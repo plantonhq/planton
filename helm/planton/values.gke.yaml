@@ -42,6 +42,13 @@ platform:
     # runner:
     #   serviceAccountAnnotations:
     #     iam.gke.io/gcp-service-account: planton-runner@my-project.iam.gserviceaccount.com
+    # When builds push to Artifact Registry through a GCP connection that signs
+    # in as this runner, also let the account mint tokens for itself: a build's
+    # registry sign-in is minted as it for a full hour, so a long build still
+    # pushes, and the connection's Verify asks for this until it is there:
+    #   gcloud iam service-accounts add-iam-policy-binding planton-runner@my-project.iam.gserviceaccount.com \
+    #     --member=serviceAccount:planton-runner@my-project.iam.gserviceaccount.com \
+    #     --role=roles/iam.serviceAccountTokenCreator
 
     # -- Secrets work with zero values: the bundled secrets manager deploys
     # by default (initialized, unsealed, registered as the default secret

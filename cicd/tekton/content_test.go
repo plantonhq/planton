@@ -404,7 +404,7 @@ func TestContent_everyBuildNamesItsImageByDigestAndReusesOneCache(t *testing.T) 
 	}
 	buildkit := string(tasks["buildkit"])
 	for _, want := range []string{"--metadata-file", "type=registry,ref=$(params.cacheImage)", "ignore-error=true", "image-manifest=true",
-		"$(params.registrySignInExpiresAt)", "The registry sign-in Planton made when this build started expired at"} {
+		"$(params.registrySignInExpiresAt)", "The registry sign-in for this build expired at"} {
 		if !strings.Contains(buildkit, want) {
 			t.Errorf("the BuildKit task lacks %q", want)
 		}
@@ -425,7 +425,7 @@ func TestContent_everyBuildNamesItsImageByDigestAndReusesOneCache(t *testing.T) 
 		}
 	}
 	for _, stem := range []string{"buildkit", "buildpacks"} {
-		if !strings.Contains(string(tasks[stem]), "The registry sign-in Planton made when this build started expired at") {
+		if !strings.Contains(string(tasks[stem]), "The registry sign-in for this build expired at") {
 			t.Errorf("build task %s does not say when a push was refused after its sign-in expired", stem)
 		}
 	}
@@ -524,6 +524,7 @@ var reviewedLedger = []string{
 	"v9 674e42c1d0dbf3b624459631467f09ee6efdb7f19e34147c4ab41a213affb7b4",
 	"v10 e20b7f0efcfbf30a810cda14631b9d943734b91e6767249d4b4414e253514be3",
 	"v11 91c06969eba215aee707960adee2527469881192c6d087ff7641cb363f8fa4e7",
+	"v12 0569682c693da6c5e2e8fbef41db287d876f7fb46a022088abfa9cb76a16e647",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

@@ -279,7 +279,7 @@ spec:
           expires="$(params.registrySignInExpiresAt)"
           if [ -n "$expires" ] && grep -qiE '401 unauthorized|unauthorized:|authentication required' "$log"; then
             if [ "$(date -u +%s)" -ge "$expires" ]; then
-              echo "The registry sign-in Planton made when this build started expired at $(date -u -d "@$expires" '+%H:%M UTC'), before the push at $(date -u '+%H:%M UTC'). Give the registry connection its own key (a service-account key or an access token), which outlives any build, or shorten the build so it pushes within the hour the sign-in lasts." >&2
+              echo "The registry sign-in for this build expired at $(date -u -d "@$expires" '+%H:%M UTC'), before the push at $(date -u '+%H:%M UTC'). Planton hands every build a sign-in that outlives the build's time limit, so this one ended early: it was revoked, or this build machine's clock is wrong. Prove the registry connection with planton connect registry verify <connection>, then run the build again." >&2
             fi
           fi
           exit "$status"
