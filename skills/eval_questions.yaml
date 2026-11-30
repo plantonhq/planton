@@ -947,3 +947,66 @@ questions:
       - skill: planton
         file: references/setup.first-deployment.md
         pattern: 'and then tick `connect_git`, because you made the connection'
+
+  - id: engineer-prod-on-two-promotion-paths
+    persona: platform engineer
+    question: >
+      Our prod serves both the apps line (dev, prod, demo) and the clusters
+      line (preprod, prod). Can prod sit on both paths, what does a push do,
+      and how do I make pushes deploy prod on clusters only?
+    answer: >
+      Yes: an environment sits at most once on each path and may sit on
+      several. The paths together set one push order, so a service in dev,
+      preprod, prod and demo deploys dev, then preprod, each once, and a
+      shared prod never twice. Promotion Only is the environment's, the same
+      on every path, so prod cannot be pushed on clusters and Promotion Only
+      on apps. `planton promotion-path set clusters --stage preprod --stage
+      prod` moves where Promotion Only starts on apps too, shows both paths,
+      the push order and every stack and service whose delivery changes, and
+      asks; run it without --yes first and relay that account. An agent calls
+      preview_promotion_path_change before writing, and changes both paths in
+      one apply_promotion_path_set.
+    checks:
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)\*\*An\s+environment\s+sits\s+at\s+most\s+once\s+on\s+each\s+path,\s+and\s+may\s+sit\s+on\s+several\s+paths\.\*\*'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)\*\*Promotion\s+Only\s+is\s+the\s+environment''s,\s+the\s+same\s+on\s+every\s+path\s+it\s+sits\s+on\.\*\*'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)A\s+push\s+walks\s+the\s+service''s\s+environments\s+in\s+that\s+order,\s+each\s+once'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)So\s+first\s+run\s+the\s+command\s+without\s+`--yes`'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)change\s+both\s+paths\s+in\s+one\s+`apply_promotion_path_set`'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '`preview_promotion_path_change`'
+
+  - id: engineer-makes-a-shared-prod-promotion-only
+    persona: platform engineer whose prod is on apps (dev, prod, demo) and clusters (preprod, prod)
+    question: >
+      We want prod to change only by promotion from now on. Does an app build
+      go through preprod on its way to prod, what else changes, and can we
+      promote a cluster stack from prod back into preprod?
+    answer: >
+      No app build touches preprod: each service and stack deploys only the
+      environments it lives in, and prod waits only for what comes before it
+      on its own line (dev on apps, preprod on clusters). Promotion Only covers
+      every later stage on every path, so prod Promotion Only also makes demo
+      Promotion Only on apps; say that before saving. A promotion is allowed
+      whenever one of the stack's lines holds both environments, in either
+      direction, so prod back into preprod is allowed on clusters.
+    checks:
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)an\s+app\s+in\s+dev,\s+prod\s+and\s+demo\s+never\s+touches\s+preprod'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)\*\*Promotion\s+Only\s+covers\s+every\s+later\s+stage,\s+on\s+every\s+path\.\*\*'
+      - skill: planton
+        file: references/infra.environments.md
+        pattern: '(?s)in\s+either\s+direction:\s+a\s+stack\s+in\s+preprod\s+and\s+prod\s+may\s+be\s+promoted\s+from\s+prod\s+back\s+into\s+preprod'

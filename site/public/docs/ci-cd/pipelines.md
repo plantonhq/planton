@@ -40,7 +40,7 @@ For self-managed pipelines, the build stage runs your custom Tekton pipeline ins
 
 ### Deploy Stage
 
-The deploy stage rolls out the built artifact to each configured environment. Environments are deployed one at a time along your organization's [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) (for example: dev, then staging, then production), stage by stage, stopping on each path where Promotion Only starts. An environment on no path is never guessed into the order: the run skips it and says how to place it.
+The deploy stage rolls out the built artifact to each configured environment. Environments are deployed one at a time in the one order your organization's [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) set (for example: dev, then staging, then production), each environment once, stopping where Promotion Only starts. An environment two paths share deploys once, after the earlier stages of both. An environment on no path is never guessed into the order: the run skips it and says how to place it.
 
 For each environment, the deploy stage applies the service's Infra Components, each through an Infra Job — an atomic infrastructure operation. Only the resources whose inputs moved since their last successful deploy run a job. The rest read **Unchanged since Run #126**, naming the run whose job last applied them, and run nothing; a resource whose lifecycle events are disabled reads **Unmanaged** and is left alone. The deployment record lists every resource with what happened to it. To apply every resource anyway, deploy, promote, roll back or redeploy with `--reapply-all` (**Re-apply Every Resource** in the console's Promote, Roll Back and Redeploy dialogs).
 

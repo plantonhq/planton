@@ -80,7 +80,7 @@ The infrastructure management section. The Infra Hub route activates for Infra C
 
 **Infra Stacks tab** — lists Infra Chart deployments. Each Infra Stack groups multiple related Infra Components deployed as a coordinated unit. The detail view includes a DAG visualization showing resource dependencies and deployment progress.
 
-**Environments tab** — lists environments in the organization with creation details, grouped by the Promotion Path each sits on. Its **Promotion** page, **Promotion Paths & Protection**, sets the order each product line's work moves through your environments, in stages, and which environments are protected; every service push and every Promote follows it.
+**Environments tab** — lists environments in the organization with creation details, grouped by Promotion Path; an environment on several paths has one card listing every place it sits. Its **Promotion** page, **Promotion Paths & Protection**, sets the order each product line's work moves through your environments, in stages, and which environments are protected; an environment may sit on several paths, once on each, and every change is previewed, naming each stack and service it changes, before it is saved. Every service push and every Promote follows it.
 
 <!-- SCREENSHOT: Infra Hub Infra Components
   Page: /orgs/{org}/infra-components

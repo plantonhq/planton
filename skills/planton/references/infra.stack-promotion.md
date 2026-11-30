@@ -1,12 +1,13 @@
 # Promote, Roll Back, Upgrade, Compare — A Stack Across Its Environments
 
-A stack lives on its environment's Promotion Path, and its identity is its
-name on that path: **the same name on the same path is the same stack.**
-`app-infra` in qa, staging and prod on the homes path is three separate
-records — each with its own values, revisions, runs and access — and one
-stack at three stages. `app-infra` in an environment on another path, or on
-no path, is another stack. A template moves between stages of its path by
-**Promote**; each environment keeps the values it set. Every apply is a
+A stack's identity is its name across the Promotion Paths its records
+connect (`infra.environments.md`, Promotion Paths): `app-infra` in qa,
+staging and prod on the homes path is three separate records — each with its
+own values, revisions, runs and access — and one stack at three stages. A
+name in dev, preprod and prod, where prod sits on both apps and clusters, is
+one stack on two lines. The same name on two paths that share none of its
+environments is two stacks. A template moves between the stages of its lines
+by **Promote**; each environment keeps the values it set. Every apply is a
 revision you can return to by **Roll Back**. A stack installed from a
 catalog chart follows that chart, and **Upgrade** moves it to the chart's
 newest version while keeping its values. **Compare** puts two environments,
@@ -26,12 +27,15 @@ planton infra stack status <slug>              # writes nothing
 planton infra stack status <slug> -o json      # the path itself (or -o yaml)
 ```
 
-One section per Promotion Path the name lives on, headed by the path's name
-and where Promotion Only starts; one record per environment with its stage
-number (siblings share it): what runs there on the first line, its chart
-version and how far it is from its comparison source on the second, then
-each run moving in. The environments on no path that hold the name follow,
-then the commands that move it on:
+One section per line the stack is drawn on (`infra.environments.md` says how
+lines are worked out), headed by the path's name and where Promotion Only
+starts; one record per environment with its stage number as the path numbers
+it (siblings share it): what runs there on the first line, its chart version
+and how far it is from its comparison source on the second, then each run
+moving in. An environment on two of its lines is described once, where it
+first appears; the other line names it and points there ("prod · also on
+apps, above"). The environments on no path that hold the name follow, then
+the commands that move it on:
 
 ```
 Status · app-infra
@@ -63,7 +67,9 @@ Promote staging to prod-us: planton infra stack promote app-infra --from staging
   stack, it says so ("Promote from staging would create it").
 - **The distance** from its comparison source: the earlier-stage environment
   its live template was promoted from, else the nearest earlier stage's
-  newest — never a sibling, never another path. The first stage holding the
+  newest — never a sibling, never another line. A shared environment is
+  measured along each of its lines, and each distance is said ("1 revision
+  behind dev · Same template as preprod"). The first stage holding the
   stack compares with nothing. It is read from the revisions' template
   digests, never from timestamps — so a roll back is never mistaken for
   being behind:
@@ -95,10 +101,11 @@ planton infra stack promote <slug> --from <env> [--to <env>] \
   [--bring <name>]... [--set name=value]... [-m "<message>"]
 ```
 
-`--to` may be left out: it is then the next stage after `--from` on the
-stack's Delivery Path — its one environment, or at a terminal the sibling
-the person chooses; without a terminal, a stage of several is refused with
-the command to rerun with `--to`. Each sibling is promoted on its own.
+`--to` may be left out: it is then the next environment after `--from` on
+the stack's lines (`infra.environments.md`). One is said aloud with its line
+("→ Promoting to prod, the next stage on clusters."); with several, the
+person chooses at a terminal, and without a terminal it is refused with the
+command to rerun with `--to`. Each sibling is promoted on its own.
 
 What travels and what stays:
 
@@ -123,13 +130,15 @@ More of what to know:
 
 - **A first promotion** into an environment with no stack of that name
   creates it there, with every value from the source.
-- **Either direction works** along the path: "make qa like prod" is
-  `--from prod --to qa`. The path draws steps forward only.
-- **A promotion stays on its Promotion Path.** Across two paths, or into or
-  out of an environment on no path, it is refused, naming both places and
-  the apply that reaches any environment directly ("A promotion stays on its
-  Promotion Path: 'prod-eu' is on the homes path and 'zm-staging' is on the
-  mortgage path. ...").
+- **Either direction works** along a line: "make qa like prod" is
+  `--from prod --to qa`. The Delivery Path draws steps forward only.
+- **A promotion stays on the stack's lines** (`infra.environments.md`). It
+  is allowed when one of the stack's lines holds both environments.
+  Otherwise, or into or out of an environment on no path, it is refused,
+  naming the lines, why they are its lines, and the move that works or the
+  apply that reaches the environment directly ("agent-substrate is on
+  clusters (it lives in preprod and prod). dev is not on clusters. Promote
+  into prod from preprod, or apply it in prod (...)").
 - **The message** defaults to the source revision's message ("Raise
   replicas"); the revision's source line reads **"Promoted from staging
   r6"**, and so do its run's page, the activity feed and notifications.
@@ -143,7 +152,7 @@ More of what to know:
   required, as for any request.
 - **In a Promotion Only stage**, a template edit that did not come by
   promotion is cautioned on its plan when the stack also lives in an earlier
-  stage of that path ("prod changes by promotion from staging. This edit
+  stage of one of its lines ("prod changes by promotion from staging. This edit
   makes prod differ from staging."), and the path reads "Differs from
   staging". It is never refused; protection decides who may change the
   environment.

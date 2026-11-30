@@ -21,7 +21,7 @@ A service deploys to the environments it declares configuration for, and a push 
 
 ## How It Works
 
-Every service carries one configuration section with **one entry per environment it deploys to**. Each entry holds the environment's slug and the full manifests the service deploys there. When a pipeline reaches its deploy stage, it creates one deployment task per declared environment and runs them along the Promotion Paths those environments sit on (see [Promotion Paths](#promotion-paths-the-order-a-push-walks)). An environment with no entry is not deployed to — there is no separate filter to maintain.
+Every service carries one configuration section with **one entry per environment it deploys to**. Each entry holds the environment's slug and the full manifests the service deploys there. When a pipeline reaches its deploy stage, it creates one deployment task per declared environment and runs them in the one order your Promotion Paths set (see [Promotion Paths](#promotion-paths-the-order-a-push-walks)). An environment with no entry is not deployed to — there is no separate filter to maintain.
 
 Who writes those entries depends on the service:
 
@@ -73,14 +73,21 @@ The order your environments come in is not a setting of any service. Your organi
 
 - **A Promotion Path** is one product line's way through your environments: a name and its stages, first to last. A retail team might run `dev → staging → prod`; a second product line in the same organization runs `zm-dev → zm-staging → zm-prod` on a path of its own.
 - **A stage** holds one environment, or several side by side. Environments in one stage are **siblings**: each comes after every environment of the stages before it, and there is no order among them. `dev → {demo, prod}` is two stages, and demo and prod are both next after dev.
-- **An environment sits on at most one stage of one path.** Paths run in the order your organization lists them.
-- **Promotion Only.** A path can mark a stage Promotion Only: that stage and every stage after it change only by promotion (or by deploying a build there directly). On `dev → staging → prod` with Promotion Only from stage 3, pushes deploy dev and staging, and prod waits for someone to promote.
+- **An environment sits at most once on each path, and may sit on several.** One production environment serving two product lines is the usual case: an `apps` path `dev → prod → demo` and a `clusters` path `preprod → prod` share `prod`. Placing an environment on two stages of one path is refused.
+- **Promotion Only.** A path can mark a stage Promotion Only: that stage and every stage after it change only by promotion (or by deploying a build there directly). On `dev → staging → prod` with Promotion Only from stage 3, pushes deploy dev and staging, and prod waits for someone to promote. An environment changes only by promotion on all of its paths or on none: when `prod` is Promotion Only on `apps`, it is Promotion Only on `clusters` too.
 
-A service never names a path. It follows the paths its declared environments sit on, so the same service can span two product lines' paths without saying so.
+```mermaid
+flowchart LR
+  dev -- apps --> prod
+  preprod -- clusters --> prod
+  prod -- apps --> demo
+```
+
+A service never names a path. Its lines are worked out from the environments it declares: an environment on one path puts the service on that path, and a shared environment joins the paths the service is already on, or every path that holds it when the service is on none yet. With the paths above, a service in dev, prod and demo is on `apps` alone, a service in preprod and prod is on `clusters` alone, and a service only in prod is on both. Infra Stacks follow the same rule from the environments their name lives in.
 
 ### What a Push Walks
 
-A push to a trigger branch, a tag release, and a manual run by commit each walk every path the service's environments sit on: path by path in your organization's order, stage by stage, a stage's environments one after another by name, stopping on each path where Promotion Only starts. A failure stops the whole run, so on a service that spans two paths, a failure on the first means the second is never attempted.
+A push to a trigger branch, a tag release, and a manual run by commit each walk the service's environments in one push order: on every path, each stage's environments come before every later stage's, and each environment is deployed once. With the paths above and Promotion Only from stage 2 on both, a service in dev, preprod, prod and demo walks dev, preprod, prod, demo: a push deploys dev, then preprod, and prod and demo wait for a promotion. A shared prod is never deployed twice, and never before preprod. Ties break by your organization's path order, then by stage, then by name. A failure stops the whole run, so the environments after the one that failed are never attempted.
 
 The run still reads every environment the service declares and records why it did not deploy the ones it passed:
 
@@ -90,15 +97,19 @@ The run still reads every environment the service declares and records why it di
 
 A run left with nothing to deploy ends **Skipped**, never Succeeded, and says why: "Nothing to deploy: qa and staging are on no Promotion Path, and pushes to hotfix deploy prod — the build is kept; deploy it to an environment to run it". An organization with no paths at all walks no environment on a push; branch-mapped deploys, direct deploys and previews never read an order, so they work the same.
 
-Environments that hold shared infrastructure for every product line — a `preprod` with shared databases, a `shared` networking environment — usually sit on no path. They keep serving every path through references; they just never receive a push.
+An environment several product lines deploy into, like one `prod` for apps and clusters, sits on each of their paths. An environment that only holds infrastructure every product line reaches through references, a `shared` networking environment for example, can sit on no path: it keeps serving every path through references and never receives a push.
 
 ### Setting Your Promotion Paths
 
 #### Web Console
 
-Go to **Environments → Promotion**. The **Promotion Paths & Protection** page shows one panel per path: its stages left to right, siblings side by side, Promotion Only from the stage where it starts, and each environment's protection. Each environment has **Move To**, each stage moves up and down, and **New Path** and **Delete Path** add and remove whole paths. Environments on no path are listed beneath under **Not on a Path**, each placed with its **Move To** menu. Before any change that makes pushes start or stop deploying an environment, the confirm shows the path Now beside After and says what changes ("Pushes will then stop deploying zm-staging."), and it names any branch mapped to an environment the change makes reachable only by promotion.
+Go to **Environments → Promotion**. The **Promotion Paths & Protection** page shows one section per path: its stages, siblings side by side, where pushes stop, and each environment's protection. **New Path** and **Delete Path** add and remove whole paths, and environments on no path are listed beneath under **Not on a Path**. An environment on several paths is drawn once with its settings, where it first appears; on its other paths it is a reference row ("Settings on apps stage 2") that takes you back there. When any environment is shared, a sentence under the page title says where its lines meet and what reaches it first: "prod is on apps and clusters. A push deploys it once, after dev on apps or preprod on clusters. Each service and stack follows the line its own environments are on: one in dev, prod and demo stays on apps and never reaches preprod." Each service and stack deploys only the environments it lives in, so an app never passes through preprod.
 
-**New Environment** asks where the new environment goes: a new last stage of one of your paths (a path named after your organization when it has none yet), or on no path.
+Each path's **Add Environment** offers every environment not yet on it, at each place it can go, and **Create a New Environment**, which opens New Environment on that path. An environment's name opens its page. Its own menu offers **Move within** its path, **Add to** another path and **Take Off** a path, each with its short consequence, then **Open** and **Delete**, which takes you to its page with the delete open. A place that would order two environments both ways is disabled with its reason, naming the path that runs the other way ("would put prod before dev, the reverse of apps"). Every change asks Planton first. It saves at once only when nothing changes for anyone, and then says what it saved and that no service or stack deploys anywhere new. Otherwise it confirms: the gravest consequence and which environments pushes then reach first, then each path Now and After, then every stack and service whose delivery changes, in the same sentences the CLI shows. A change that lets every push deploy a protected environment names its approvers. When an environment's Promotion Only must change on its other paths too, they move in the same save, and the confirm shows them.
+
+**New Path** offers environments already on another path and says what the path will do as you fill it in. A path that would order two environments both ways is refused at the top of the dialog, each problem with a one-click fix. A control whose change needs a permission you lack is disabled and names the environment ("Needs Update on zm-prod"). If you can't see every environment, each path still shows its true stage count ("1 environment you can't see"), each withheld switch carries a lock, and **See Who Can Change It** names who can.
+
+**New Environment** asks where the new environment goes: a new last stage of one of your paths (a path named after your organization when it has none yet), or on no path; opened from a path's **Add Environment**, it starts on that path. The **Environments** overview gives a shared environment one card listing every place it sits, and an environment's page lists every place too. Deleting an environment (from the **More** menu on its page, or **Delete** in its menu on the Promotion page) names every place it leaves and every stack and service whose delivery changes before you confirm.
 
 <!-- SCREENSHOT: Promotion Paths & Protection
   Page: /orgs/{org}/environments/promotion
@@ -110,20 +121,24 @@ Go to **Environments → Promotion**. The **Promotion Paths & Protection** page 
 #### CLI
 
 ```bash
-# Every path on one line, in the order pushes walk them; the environments on no path close the list
+# Every path on one line; then, for each environment on more than one path, where its lines meet;
+# the environments on no path close the list
 planton promotion-path list
 
 # Set one path whole: each --stage is a stage, commas make siblings
 planton promotion-path set retail --stage dev --stage staging --stage demo,prod --promotion-only-from 3
 
-# Delete a path; its environments go on no path
+# Put prod on a second path
+planton promotion-path set clusters --stage preprod --stage prod --promotion-only-from 2
+
+# Delete a path; its environments on no other path go on none
 planton promotion-path delete mortgage
 
-# Where one environment sits
+# Every place one environment sits, one line each: "apps · stage 2 of 3", "clusters · stage 2 of 2"
 planton env get prod
 ```
 
-`set` replaces the path of that name, or adds it after your last path, and asks first when the change makes pushes start or stop deploying an environment (`--yes` answers ahead of time). `delete` always asks. `planton env create` places the new environment as it creates it: at a terminal it asks where it goes, `--path <name>` places it as a new last stage of that path (with `--stage <n>` to join stage n beside its environments), and `--no-path` leaves it on none. In a script it lands on no path and prints the command to place it.
+`set` replaces the path of that name, or adds it after your last path. It asks first when the change makes pushes start or stop deploying an environment, moves another path, or takes a way in from a stack or service, and it shows what the change does before you answer: which environments pushes will reach, every stack and service whose delivery changes, each in plain sentences ("Moves to clusters: preprod → prod", "Can't be promoted into demo any more", "Every push will deploy it to prod, once someone else approves"), and each path now and after. Only the stacks and services you can open are named; the rest are counted. `--yes` answers ahead of time. When the path you set changes whether a shared environment is Promotion Only, its other paths move with it in the same save ("apps changes with clusters: Promotion Only there starts at demo (stage 3)."), and you are shown both. Paths that would order two environments both ways are refused, because a push could not honor both: "apps puts dev before prod, and clusters puts prod before dev; a push could not honor both. Reorder one of them". `delete` always asks, naming what pushes stop deploying, where each shared environment stays, and every stack and service that changes. `planton env create` places the new environment as it creates it: at a terminal it asks where it goes, `--path <name>` places it as a new last stage of that path (with `--stage <n>` to join stage n beside its environments), and `--no-path` leaves it on none. In a script it lands on no path and prints the command to place it.
 
 The whole record also applies as a document:
 
@@ -146,11 +161,11 @@ spec:
 planton apply -f promotion-paths.yaml
 ```
 
-`reachedByPromotionFromStage` is Promotion Only: the first stage, counted from 1, that changes only by promotion (0, or left out, when pushes deploy every stage). Coding agents use the same record through `get_promotion_path_set`, `set_promotion_path`, `delete_promotion_path` and `apply_promotion_path_set`.
+`reachedByPromotionFromStage` is Promotion Only: the first stage, counted from 1, that changes only by promotion (0, or left out, when pushes deploy every stage). Coding agents use the same record through `get_promotion_path_set`, `preview_promotion_path_change` (what a change would do, before it is saved), `set_promotion_path`, `delete_promotion_path` and `apply_promotion_path_set`.
 
 #### Who May Change Them
 
-Anyone in the organization can read the paths; a developer needs them to know where a build goes next. A change needs update on the organization's Promotion Paths (Infrastructure Admin and the organization owner hold it) and update on every environment whose place it changes — so moving a protected `prod` needs an explicit grant on `prod`. Every save is made from the version you read: if someone changed the paths in between, nothing is saved, and the answer is "Promotion Paths changed since you opened them; reload them and make your change again". Deleting an environment takes it off its path, and a stage or path left empty disappears.
+Anyone in the organization can read the paths; a developer needs them to know where a build goes next. A change needs update on the organization's Promotion Paths (Infrastructure Admin and the organization owner hold it) and update on every environment whose place it changes — so moving a protected `prod` needs an explicit grant on `prod`. Every save is made from the version you read: if someone changed the paths in between, nothing is saved, and the answer is "Promotion Paths changed since you opened them; reload them and make your change again". A change on one path needs nothing on an environment's place on another. `planton promotion-path list` shows a count where a path holds environments you cannot see, never their names. A change that moves a place on such a path is refused without naming them; an Infrastructure Admin can make it. Deleting an environment takes it off every path it sits on, and a stage or path left empty disappears; `planton env delete` names every place it leaves and every stack and service whose delivery changes before it asks.
 
 ## Branch-Based Targeting
 
@@ -218,7 +233,7 @@ Teams that keep separate branches per environment used to fight over per-environ
 
 ### Progressive Rollout
 
-Start a new service with one environment and add the rest as confidence grows — on a platform-authored service, Add Environment on the Configuration tab; on a git-maintained one, add the overlay directory and push. If the environment already sits on a Promotion Path, nothing else changes: the next run walks it at its place on the path. An environment on no path is skipped, with the reason, until you place it.
+Start a new service with one environment and add the rest as confidence grows — on a platform-authored service, Add Environment on the Configuration tab; on a git-maintained one, add the overlay directory and push. If the environment already sits on a Promotion Path, nothing else changes: the next run walks it at its place in the push order. An environment on no path is skipped, with the reason, until you place it.
 
 ### Environment-Specific Services
 
@@ -226,7 +241,7 @@ Some services should never deploy everywhere — debug tooling in dev only, inte
 
 ## Where Each Environment Stands: the Delivery Path
 
-A service's **Overview** opens on its **Delivery Path**: its environments along the Promotion Paths they sit on, one row per path (headed by the path's name when there are several), stage by stage, siblings in one stage sharing a column, each with its own step into it. Each tile shows the build that runs there (its commit and the run that built it, "Built by Run #128"), its rollout verdict, its address, and how far it is from the environment it is compared with:
+A service's **Overview** opens on its **Delivery Path**: its environments on each line the service is drawn on, stage by stage, siblings in one stage sharing a column, each with its own step into it. A service on one line reads as one strip. Where two lines meet at a shared environment, they are drawn as one graph that converges on that environment's one tile, each line named. Each tile shows the build that runs there (its commit and the run that built it, "Built by Run #128"), its rollout verdict, its address, and how far it is from the environment it is compared with:
 
 - **3 commits behind dev** — the later environment runs an older commit of the same line.
 - **Same build as dev** — both run the very same build; nothing to move.
@@ -235,23 +250,23 @@ A service's **Overview** opens on its **Delivery Path**: its environments along 
 - **Runs an older build than dev** — the commits could not be compared (a GitLab repository, a comparison that timed out), so the build order answers.
 - **Nothing Deployed** — nothing has reached this environment yet.
 
-An environment in a path's first stage is compared with the head of the branch its build came from. A later one is compared with the environment its build was promoted from, when that sits in an earlier stage; otherwise with the nearest earlier stage's environment that holds a build, the newest first. Siblings are never compared with each other, and nothing is compared across paths. Environments a branch deploys into directly read "Driven by release" and are compared with their own branch ("2 commits behind release"); environments in a Promotion Only stage read "Changes only by promotion". Environments on no path follow the paths under **Not on a Promotion Path**, with **Place Them** and no step.
+An environment in a path's first stage is compared with the head of the branch its build came from. A later one is compared with the environment its build was promoted from, when that sits in an earlier stage; otherwise with the nearest earlier stage's environment that holds a build, the newest first. Siblings are never compared with each other, and nothing is compared across lines; a shared environment is measured along each line that reaches it. Environments a branch deploys into directly read "Driven by release" and are compared with their own branch ("2 commits behind release"); environments in a Promotion Only stage read "Changes only by promotion". Environments on no path follow the paths under **Not on a Promotion Path**, with **Place Them** and no step.
 
 A run moving something into an environment plays on its tile until it lands — "Promoting 'Fix login' from dev · Deploying · Run #129", or **Awaiting Your Approval** with **Review** when the decision is yours. The path is live: a promotion started from the CLI, an agent, or a push appears within a second, with no reload.
 
 **Promote lives on the step between two environments.** The step offers Promote when the earlier environment has a build and the later one is behind it or empty. It still offers Promote, behind a one-line caution, when the later environment is ahead, has diverged, was just rolled back, or the earlier one failed its checks. It stays quiet when both run the same build, or when a run already in flight will carry the build there ("Arrives with Run #130"). The confirm asks exactly what will happen — "Promote 'Fix login' to staging?" — and names where the build comes from and which run built it; when an earlier stage holds more than one build, **Change** lists the others. **Roll Back** lives in the **Deployments** tab, beside the history it restores from.
 
-**Promote stays on its path.** A build moves between stages of the same path, in either direction, and never across paths or into or out of an environment on no path; that is refused with the reason and the way through ("promotion stays on its Promotion Path: 'zm-staging' is on the mortgage path and 'staging' is on the retail path. ..."). To put a build into an environment on another path or on no path, deploy it there. **Each sibling is promoted on its own**: on `dev → {demo, prod}`, promoting into demo and promoting into prod are two independent runs, and a protected one pauses at its own gate.
+**Promote stays on the service's lines.** A build moves between stages of a line that holds both environments, in either direction, and never into or out of an environment on no path. Anything else is refused, naming the service's lines, why they are its lines, and the move that works: "edge-agent is on apps and clusters (it lives in preprod, prod and demo). No line of edge-agent holds both preprod and demo. Promote into prod from preprod first, or deploy this build to 'demo'." To put a build into an environment none of its lines reaches, deploy it there. **Each sibling is promoted on its own**: on `dev → {demo, prod}`, promoting into demo and promoting into prod are two independent runs, and a protected one pauses at its own gate.
 
 ```bash
-# Promote dev's build to the next stage on its path
+# Promote dev's build to the next stage on its lines
 planton service promote my-service --from dev
 
 # Name the target when you want one sibling in particular
 planton service promote my-service --from dev --to prod
 ```
 
-Left out, `--to` is the next stage on the source's path: its one environment, or, when that stage holds siblings, the one you choose at a terminal. In a script, a stage of siblings is refused, naming the `--to` to add.
+Left out, `--to` is the next environment after the source on the service's lines. When one comes next, it is said with its line ("→ Promoting to prod, the next stage on clusters."). When several do (siblings, or a shared source with a next stage on each line), you choose at a terminal; in a script it is refused, naming the `--to` to add.
 
 <!-- SCREENSHOT: The Delivery Path
   Page: /{org}/service/{slug}
@@ -264,7 +279,7 @@ From a terminal, `planton service status <service>` prints the same path in the 
 
 ## How It Appears in Pipelines
 
-A run's page draws the pipeline as a strip: Build, then one tile per environment, path by path and stage by stage, siblings sharing a column. Environments the service does not declare configuration for do not appear, and a push to a mapped branch shows exactly one environment tile. An environment the push left alone stands apart and says why: **Not on a Promotion Path**, with **Open Promotion Paths** as the way to place it, or "Driven by release" for one a mapped branch deploys. When a push stops before an environment that takes builds only by promotion, that environment reads **Awaiting Promotion**, and Promote sits on the strip's step into it — promoting from the run's page keeps you there and turns the environment's panel into the promotion, live.
+A run's page draws the pipeline as one chain: Build, then one tile per environment in the push order, each environment once, siblings sharing a column. Environments the service does not declare configuration for do not appear, and a push to a mapped branch shows exactly one environment tile. An environment the push left alone stands apart and says why: **Not on a Promotion Path**, with **Open Promotion Paths** as the way to place it, or "Driven by release" for one a mapped branch deploys. When a push stops before an environment that takes builds only by promotion, that environment reads **Awaiting Promotion**, and Promote sits on the strip's step into it — promoting from the run's page keeps you there and turns the environment's panel into the promotion, live.
 
 <!-- SCREENSHOT: Pipeline run page stage strip
   Page: /{org}/service/{slug}/runs/{runId}

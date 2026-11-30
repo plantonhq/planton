@@ -137,7 +137,7 @@ planton service resolve-env-manual-gate my-service 130 prod reject
 
 ## Which Environment Deploys First
 
-Deployment targets run in the order your organization's [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) place their environments, not in the order the targets are listed in the Service configuration. Each path is a product line's stages, first to last (e.g., dev, then staging, then production); a push walks them stage by stage and stops where the path marks the rest Promotion Only. A target whose environment sits on no path is skipped by a push, with the reason and how to place it, because Planton never guesses where an environment belongs. The paths decide the order only; protection decides who must approve.
+Deployment targets run in the order your organization's [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) place their environments, not in the order the targets are listed in the Service configuration. Each path is a product line's stages, first to last (e.g., dev, then staging, then production), and an environment may sit on several paths. Together the paths set one push order: a push walks it, each environment once, and stops where the rest is Promotion Only. A target whose environment sits on no path is skipped by a push, with the reason and how to place it, because Planton never guesses where an environment belongs. The paths decide the order only; protection decides who must approve.
 
 ## Configuring Deployment Targets
 

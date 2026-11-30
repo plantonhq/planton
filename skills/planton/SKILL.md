@@ -378,7 +378,7 @@ Hold these invariants in every service answer:
   declaring `deploy.kustomize`) the platform's build lane writes
   `deploy.environments`; user applies preserve the stored section. On a
   manually-declared service, the caller writes it. Nothing else ever does (`references/service.configuring-deployments.md`).
-- **Environments are the organization's, placed on its Promotion Paths** (stages; siblings share one; a push's walk skips an environment on no path); protection and
+- **Environments are the organization's, placed on its Promotion Paths** (stages; siblings share one; an environment may sit once on each of several paths; one push order, each environment once; a push's walk skips an environment on no path; `references/infra.environments.md`); protection and
   approval are the ENVIRONMENT's properties, never the service's. A delivery's initiator approves it only when no other approver exists.
 - **Receipts are exact.** Promote re-applies a captured artifact+configuration pair; rollback restores a receipt byte-for-byte; redeploy applies what runs again, exactly, to put drift back; none re-renders or needs the repository reachable. What a run no longer declares is removed after the rest applied (`references/service.delivery-verbs.md`).
 - **Refusals name their working paths**: relay them, never retry them.

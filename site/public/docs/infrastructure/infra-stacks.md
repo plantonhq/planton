@@ -142,13 +142,13 @@ This visualization makes it easy to understand the deployment topology and diagn
 
 ## One Stack, Many Environments
 
-An Infra Stack lives in exactly one environment, and its name is unique within that environment. A stack is its name on its [Promotion Path](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks): the same name in another environment of the same path is the same stack at another stage. `app-infra` in qa, staging and prod on one path is three records — each with its own values, its own history and its own runs, and changing one never touches another — and one stack moving through its stages. The same name on another path, or in an environment on no path, is another stack. A template moves between stages by [Promote](#promote), and each environment keeps the values it set. The Infra Stacks page shows one card per stack — one per name on each path, and one for each environment on no path that holds the name — with a line for each of its environments in the order a push walks them. Every command that names a stack by name also names its environment with `--env`; a stack's id identifies it on its own. A stack's environment is fixed when it is created.
+An Infra Stack lives in exactly one environment, and its name is unique within that environment. A stack is its name across the [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) its records connect: the same name in another environment of one of its paths is the same stack at another stage. `app-infra` in qa, staging and prod on one path is three records — each with its own values, its own history and its own runs, and changing one never touches another — and one stack moving through its stages. A name in dev, preprod and prod, where `prod` sits on both an `apps` and a `clusters` path, is one stack on two lines. The same name on two paths that share none of its environments is two stacks. A template moves between stages by [Promote](#promote), and each environment keeps the values it set. The Infra Stacks page shows one card per stack — the records of one name on the Promotion Paths they connect, and one for each environment on no path that holds the name — with a line for each of its environments in the order a push walks them. Every command that names a stack by name also names its environment with `--env`; a stack's id identifies it on its own. A stack's environment is fixed when it is created.
 
 The environment also decides who may change the stack. Stacks follow the same access rules as the Infra Components they deploy: a permission granted on an environment covers that environment's stacks, and a protected environment stops organization-wide deploy and destroy permissions at its boundary.
 
 ### Where Each Environment Stands
 
-*Did staging update to the latest chart version?* The stack's page opens on its **Delivery Path**, headed by its Promotion Path's name: its environments stage by stage, siblings side by side, each saying what it runs and how far it is from the environment it is compared with — the one its template was promoted from when that sits in an earlier stage, otherwise the nearest earlier stage's environment with something applied, the newest first. The first stage holding the stack is compared with nothing, siblings are never compared with each other, and the next stage after the last one holding the stack is drawn too, where Promote would create it.
+*Did staging update to the latest chart version?* The stack's page opens on its **Delivery Path**: its environments on each line the stack is drawn on, each line named, stage by stage, siblings side by side, and a shared environment drawn once where its lines meet. A stack's lines are worked out from the environments its name lives in: a stack in preprod and prod is on `clusters` alone, a stack only in prod is on both lines until its first promotion into demo or preprod. Each environment says what it runs and how far it is from the environment it is compared with — the one its template was promoted from when that sits in an earlier stage, otherwise the nearest earlier stage's environment with something applied, the newest first. The first stage holding the stack is compared with nothing, siblings are never compared with each other, a shared environment is measured along each line that reaches it, and the next stage after the last one holding the stack is drawn too, where Promote would create it.
 
 ```text
 qa       Live r9 · Raise replicas · app-infra v4
@@ -161,26 +161,26 @@ prod     Live r14 · Pin version · app-infra v3      2 revisions behind staging
 - **Update Available** when the chart has a newer version than the stage runs, and **customised** when the stack's files differ from the chart version it is on.
 - **What is moving in**, live: a run applying, a request waiting for approval ("Promoting staging r6 · Applying").
 
-The step between two stages offers **Promote**. A stage you can't read says only that. `planton infra stack status <name>` prints the same path, and agents read it with `get_infra_stack_delivery_path`.
+The step between two stages offers **Promote**. A stage you can't read says only that. `planton infra stack status <name>` prints the same path, describing a shared environment where it first appears and pointing back there from its other line ("prod · also on apps, above"), and agents read it with `get_infra_stack_delivery_path`.
 
 ## Promote
 
-Promote carries one environment's live template to another stage of its Promotion Path, with its `values.yaml` and its chart version; the target keeps every value it set.
+Promote carries one environment's live template to another stage of one of the stack's lines, with its `values.yaml` and its chart version; the target keeps every value it set.
 
 ```bash
-# To the next stage on staging's path
+# To the next stage after staging on the stack's lines
 planton infra stack promote app-infra --from staging -m "Raise replicas"
 
 # Name the target, or pick one sibling of a stage that holds several
 planton infra stack promote app-infra --from staging --to prod -m "Raise replicas"
 ```
 
-Left out, `--to` is the next stage on the source's path: its one environment, or, when that stage holds siblings, the one you choose at a terminal. Each sibling is promoted on its own, as its own plan and run.
+Left out, `--to` is the next environment after the source on the stack's lines. When one comes next, it is said with its line ("→ Promoting to prod, the next stage on clusters."). When several do, you choose at a terminal; in a script it is refused, naming the `--to` to add. Each sibling is promoted on its own, as its own plan and run.
 
 - **A value travels only when you bring it**: **Bring This Value** in the dialog, `--bring <name>` on the CLI. A param the travelling `values.yaml` newly requires asks for a value (`--set name=value`); a value for a param it no longer declares is shown as dropped.
 - **What the source keeps, the target keeps.** A resource staging removed from its templates but kept running is offered as Keep in prod too ("kept in staging r6"), never silently destroyed. A Destroy, Adopt or Re-apply chosen in one environment never carries to another.
-- **A first promotion** into an environment with no stack of that name creates it there, with every value from the source. Promotion runs in either direction along the path, so "make qa like prod" works.
-- **A promotion stays on its path.** Across two paths, or into or out of an environment on no path, it is refused, naming both places and the apply that reaches the environment directly: "A promotion stays on its Promotion Path: 'prod-eu' is on the homes path and 'zm-staging' is on the mortgage path. ..."
+- **A first promotion** into an environment with no stack of that name creates it there, with every value from the source. Promotion runs in either direction along a line, so "make qa like prod" works.
+- **A promotion stays on the stack's lines.** It is allowed when one of the stack's lines holds both environments. Otherwise, or into or out of an environment on no path, it is refused, naming the lines, why they are its lines, and the move that works or the apply that reaches the environment directly: "agent-substrate is on clusters (it lives in preprod and prod). dev is not on clusters. Promote into prod from preprod, or apply it in prod ..."
 - **The message** defaults to the source revision's, and the revision, its run, the activity feed and notifications read **"Promoted from staging r6"**.
 - **A template that names its source environment** is a warning on the plan, never a block: "templates/db.yaml names qa (line 12). It reads the same in prod. Use {{ values.env }}."
 - **Into a protected environment** a promotion is a request, and the approver reads "Promoted from staging r6" above the exact plan.
@@ -360,10 +360,10 @@ planton chart install my-stack app-infra --env <env> -f values.yaml -m "why"
 # A stack's revisions, newest first, each with where it came from
 planton infra stack history <stack-name> --env <env>
 
-# Where the stack stands in each environment along its Promotion Path
+# Where the stack stands in each environment, on each of its lines
 planton infra stack status <stack-name>
 
-# Carry staging's live template to the next stage on its path (or name it with --to); the target keeps its values
+# Carry staging's live template to the next stage on its lines (or name it with --to); the target keeps its values
 planton infra stack promote <stack-name> --from staging -m "why"
 planton infra stack promote <stack-name> --from staging --to prod -m "why"
 
