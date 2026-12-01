@@ -259,6 +259,18 @@ NOTES
   source, referencing it as `data.google_project.this[0]`. This also mirrors the
   Pulumi side's only-when-needed `GetClientConfig` lookup, keeping the engines'
   resolution behavior identical.
+- **A lookup of something the spec references hangs off the resource, never the
+  spec, when that thing can vanish out of band.** `tofu destroy` refreshes first,
+  and the refresh reads every data source: `data "aws_lb_listener" { arn =
+  var.spec.listener_arn }` fails the destroy with "couldn't find resource" once a
+  team deletes its load balancer, so the stack can never be torn down. Key the
+  lookup on the created resource instead (`arn =
+  aws_lb_listener_rule.this.listener_arn`): AWS deleted the rule with its
+  listener, the refresh drops it, the lookup's input becomes unknown, the read is
+  deferred, and the destroy completes. The same keying runs the lookup after the
+  resource exists on the first apply. The Pulumi twin takes its lookup's input
+  from the created resource's output and stands aside under
+  `iacinput.IsDestroy()`. `awslblistenerrule` is the pattern.
 - **`data "kubernetes_resources"` lists ONE namespace, never the cluster.** With
   `namespace` omitted, a read of a namespaced kind returns an empty list rather
   than every namespace's objects, so a check written as "any X anywhere on the
