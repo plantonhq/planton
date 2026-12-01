@@ -54,6 +54,8 @@ func listenerRule(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderR
 		return strconv.Itoa(priority)
 	}).(pulumi.StringOutput))
 
+	exportLoadBalancerAndAddress(ctx, spec.Conditions, createdRule, provider)
+
 	return nil
 }
 

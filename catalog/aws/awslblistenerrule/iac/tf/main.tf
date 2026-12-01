@@ -210,3 +210,22 @@ resource "aws_lb_listener_rule" "this" {
 
   tags = local.aws_tags
 }
+
+# The listener the rule attaches to and that listener's load balancer, read
+# so the rule can report the load balancer it routes on and the address it
+# answers at (locals.tf, route_url). The load balancer may be one this chart
+# never created: a listener referenced by its literal ARN reads the same.
+#
+# Keyed on the RULE's listener_arn, never var.spec.listener_arn, on purpose:
+# AWS deletes a listener's rules with the listener, so when a team removes
+# its load balancer first, the refresh before a destroy finds the rule gone,
+# and a lookup that hangs off the rule is deferred instead of failing the
+# destroy on a listener that no longer exists. (Mirrors the Pulumi module,
+# whose lookups also follow the created rule and stand aside on destroy.)
+data "aws_lb_listener" "this" {
+  arn = aws_lb_listener_rule.this.listener_arn
+}
+
+data "aws_lb" "this" {
+  arn = data.aws_lb_listener.this.load_balancer_arn
+}

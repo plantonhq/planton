@@ -4,9 +4,11 @@ go_library(
     name = "module",
     srcs = [
         "listener_rule.go",
+        "load_balancer.go",
         "locals.go",
         "main.go",
         "outputs.go",
+        "route_address.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/aws/awslblistenerrule/iac/pulumi/module",
     visibility = ["//visibility:public"],
@@ -14,6 +16,7 @@ go_library(
         "//catalog/aws/awslblistenerrule/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/datatypes/stringmaps",
         "//pkg/iac/pulumi/pulumimodule/datatypes/stringmaps/convertstringmaps",
+        "//pkg/iac/pulumi/pulumimodule/iacinput",
         "//pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/aws/pulumiawsprovider",
         "//shared/catalogkind",
@@ -25,7 +28,10 @@ go_library(
 
 go_test(
     name = "module_test",
-    srcs = ["listener_rule_test.go"],
+    srcs = [
+        "listener_rule_test.go",
+        "route_address_test.go",
+    ],
     embed = [":module"],
     deps = [
         "//catalog/aws/awslblistenerrule/v1alpha1",

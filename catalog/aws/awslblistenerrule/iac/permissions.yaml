@@ -35,3 +35,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Read-side of aws_lb_listener_rule during plan/refresh. Elastic Load Balancing Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
+      - sid: DescribeListenerAndLoadBalancer
+        actions:
+          - elasticloadbalancing:DescribeListeners
+          - elasticloadbalancing:DescribeListenerAttributes
+          - elasticloadbalancing:DescribeLoadBalancers
+          - elasticloadbalancing:DescribeLoadBalancerAttributes
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Reads the listener the rule attaches to and that listener's load balancer (the aws_lb_listener and aws_lb data sources in OpenTofu; lb.LookupListener and lb.LookupLoadBalancer in Pulumi), so the rule can export the load balancer's ARN, DNS name and hosted zone ID and the address it answers at -- including for a load balancer created outside the chart and referenced only by its listener's ARN. The data sources read listener and load balancer attributes alongside the describes. Elastic Load Balancing Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope; DescribeTags, which both lookups also call, is already granted above.

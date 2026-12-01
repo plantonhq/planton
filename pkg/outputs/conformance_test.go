@@ -3793,17 +3793,23 @@ func TestOutputsConformance(t *testing.T) {
 			mustPopulate: []string{"listener_arn"},
 		},
 		{
-			// AwsLbListenerRule: the rule ARN plus the AWS-assigned priority.
-			// Priority is emitted as a STRING by both engines (Terraform's tostring
-			// and the Pulumi module's strconv conversion) so the shapes stay
-			// byte-identical -- this case guards that contract.
+			// AwsLbListenerRule: the rule ARN plus the AWS-assigned priority,
+			// the load balancer read from the rule's listener, and the address
+			// the rule answers at. Priority is emitted as a STRING by both
+			// engines (Terraform's tostring and the Pulumi module's strconv
+			// conversion) so the shapes stay byte-identical -- this case guards
+			// that contract.
 			name: "AwsLbListenerRule",
 			kind: catalogkind.CatalogKind_AwsLbListenerRule,
 			rawOutputs: map[string]interface{}{
-				"rule_arn": "arn:aws:elasticloadbalancing:us-west-2:123456789012:listener-rule/app/demo/50dc6c495c0c9188/f2f7dc8efc522ab2/9683b2d02a6cabee",
-				"priority": "10",
+				"rule_arn":                     "arn:aws:elasticloadbalancing:us-west-2:123456789012:listener-rule/app/demo/50dc6c495c0c9188/f2f7dc8efc522ab2/9683b2d02a6cabee",
+				"priority":                     "10",
+				"load_balancer_arn":            "arn:aws:elasticloadbalancing:us-west-2:123456789012:loadbalancer/app/demo/50dc6c495c0c9188",
+				"load_balancer_dns_name":       "demo-1234567890.us-west-2.elb.amazonaws.com",
+				"load_balancer_hosted_zone_id": "Z1H1FL5HABSF5",
+				"url":                          "https://api.example.com/v1/",
 			},
-			mustPopulate: []string{"rule_arn", "priority"},
+			mustPopulate: []string{"rule_arn", "priority", "load_balancer_arn", "load_balancer_dns_name", "load_balancer_hosted_zone_id", "url"},
 		},
 		{
 			// AwsEcsTaskDefinition: the revision-carrying ARN is the handle ECS

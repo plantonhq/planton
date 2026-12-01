@@ -129,7 +129,7 @@ One optional patch is worth knowing: `AwsEcsService.spec.forceDelete: true` skip
 
 **What a pull request then does**: the platform re-stamps `env: dev → checkout-api-pr-88` on the four manifests, injects the PR's image into the task definition, and fills the rule's blank host with `checkout-api-pr-88.dev.acme.com`. Four fresh resources deploy beside dev's, riding the SHARED ALB — the preview hostname is exactly one label under the base domain, so the listener's wildcard certificate and the zone's wildcard record cover every preview with zero per-PR TLS or DNS work. Listener-rule priority can stay unset: AWS appends after the highest, and host-match rules on disjoint hostnames never shadow each other. Rollout verification watches the ECS service's own deployment state (the workload check), and the domain check probes the filled hostname. Closing the PR destroys the four preview resources; the shared ALB never notices.
 
-One honest limit: ECS exports no native endpoint of any kind — a preview whose base environment declares NO serving domain still deploys and verifies through the workload check, but discovers no URL. Give the base environment a serving domain and every preview gets an address for free.
+Without a serving domain on the base environment, the filled hostname has nowhere to come from, so the rule's blank host stays blank and the preview's address is whatever its listener rule reports (`url`): on an HTTP listener with a path condition, the load balancer's name plus that path, which every preview of one service shares, so give previews of path-routed services a serving domain or a host condition. Give the base environment a serving domain and every preview gets its own address for free.
 
 ## Reading a preview run's deploy state
 

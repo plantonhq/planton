@@ -62,6 +62,8 @@ own kind lets you:
 
 - `rule_arn`: ARN of the rule (the handle audit tooling and imports reference)
 - `priority`: the priority AWS assigned -- meaningful when the spec left it unset
+- `load_balancer_arn`, `load_balancer_dns_name`, `load_balancer_hosted_zone_id`: the load balancer the rule's listener belongs to, read from the listener at apply time -- including a load balancer created outside the chart and referenced only by its listener's ARN. The DNS name and hosted zone ID are what a Route 53 alias record for the rule's hostname needs.
+- `url`: where a plain browser GET reaches the rule, or empty when no such address exists. The scheme and port come from the listener; the host is the first `host_header` value without a wildcard (or, on an HTTP listener with no host condition, the load balancer's DNS name); the path is the first `path_pattern` value when it is a literal path or a literal prefix followed only by `*` (`/api/*` gives `/api/`). Rules matched by a header, method, query string or source IP, by wildcard or regex alone, or by path alone on an HTTPS listener (no certificate covers the load balancer's own name) have no address.
 
 ---
 

@@ -135,6 +135,10 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 |--------|-------------|----------------------|
 | `rule_arn` | ARN of the rule | Auditing and the AWS CLI |
 | `priority` | The priority AWS actually assigned | Verifying auto-appended rules landed where expected |
+| `load_balancer_arn` | The load balancer the rule's listener belongs to, whoever created it | Auditing which load balancer a service rides |
+| `load_balancer_dns_name` | That load balancer's DNS name | The target of a CNAME or Route 53 alias record for the rule's hostname |
+| `load_balancer_hosted_zone_id` | The hosted zone ID of that DNS name | The alias-target zone of a Route 53 alias record |
+| `url` | Where a plain browser GET reaches the rule (scheme and port from the listener, the rule's literal host or the load balancer's name, the rule's literal path prefix); empty when no plain GET can reach it | A health check, a dashboard link, a deployment's address |
 
 ## Common Patterns
 

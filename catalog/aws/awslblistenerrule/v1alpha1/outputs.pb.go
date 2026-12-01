@@ -22,7 +22,9 @@ const (
 )
 
 // AwsLbListenerRuleOutputs captures the observable outputs of a
-// provisioned listener rule.
+// provisioned listener rule: the rule itself, the load balancer it routes
+// on (whoever created that load balancer), and the address the rule answers
+// at.
 type AwsLbListenerRuleOutputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The ARN of the rule (e.g. "arn:aws:elasticloadbalancing:us-west-2:
@@ -31,7 +33,40 @@ type AwsLbListenerRuleOutputs struct {
 	RuleArn string `protobuf:"bytes,1,opt,name=rule_arn,json=ruleArn,proto3" json:"rule_arn,omitempty"`
 	// The priority AWS assigned to the rule -- meaningful when the spec left
 	// priority unset and AWS picked the next free slot.
-	Priority      string `protobuf:"bytes,2,opt,name=priority,proto3" json:"priority,omitempty"`
+	Priority string `protobuf:"bytes,2,opt,name=priority,proto3" json:"priority,omitempty"`
+	// The ARN of the Application Load Balancer the rule's listener belongs to,
+	// read from the listener at apply time. Present whether the load balancer
+	// is another resource in the same chart or one created outside it (by
+	// hand, or by another tool) and referenced only by its listener's ARN.
+	LoadBalancerArn string `protobuf:"bytes,3,opt,name=load_balancer_arn,json=loadBalancerArn,proto3" json:"load_balancer_arn,omitempty"`
+	// The load balancer's DNS name (e.g.
+	// "api-1234567890.us-west-2.elb.amazonaws.com") -- what a Route 53 alias
+	// record or a CNAME for the rule's hostname points at.
+	LoadBalancerDnsName string `protobuf:"bytes,4,opt,name=load_balancer_dns_name,json=loadBalancerDnsName,proto3" json:"load_balancer_dns_name,omitempty"`
+	// The Route 53 hosted zone ID of the load balancer's DNS name -- the
+	// alias-target zone a Route 53 alias record needs beside the DNS name.
+	LoadBalancerHostedZoneId string `protobuf:"bytes,5,opt,name=load_balancer_hosted_zone_id,json=loadBalancerHostedZoneId,proto3" json:"load_balancer_hosted_zone_id,omitempty"`
+	// Where a plain browser GET reaches this rule, as a complete URL, or empty
+	// when no such address exists. Composed from the listener's protocol and
+	// port and the rule's own conditions:
+	//   - scheme: "http" on an HTTP listener, "https" on an HTTPS listener;
+	//     the port is written only when it is not that scheme's default;
+	//   - host: the first host_header value without a wildcard ("*" or "?");
+	//     with no host_header condition, the load balancer's DNS name, on an
+	//     HTTP listener only -- no certificate covers that AWS-assigned name,
+	//     so an HTTPS listener matched without a host has no address;
+	//   - path: the first path_pattern value, when it is a literal path or a
+	//     literal prefix followed only by "*" ("/api/*" -> "/api/"); nothing is
+	//     written for a root path.
+	//
+	// Empty when the rule carries any condition a plain GET cannot be counted
+	// on to satisfy (http_header, http_request_method, query_string,
+	// source_ip), when its host or path matches only by wildcard or regular
+	// expression, or on an HTTPS listener with no host condition: an address
+	// that does not reach the rule is never written. Examples:
+	// "http://api-1234567890.us-west-2.elb.amazonaws.com/api/",
+	// "https://api.example.com", "https://api.example.com:8443/v2/".
+	Url           string `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -80,14 +115,46 @@ func (x *AwsLbListenerRuleOutputs) GetPriority() string {
 	return ""
 }
 
+func (x *AwsLbListenerRuleOutputs) GetLoadBalancerArn() string {
+	if x != nil {
+		return x.LoadBalancerArn
+	}
+	return ""
+}
+
+func (x *AwsLbListenerRuleOutputs) GetLoadBalancerDnsName() string {
+	if x != nil {
+		return x.LoadBalancerDnsName
+	}
+	return ""
+}
+
+func (x *AwsLbListenerRuleOutputs) GetLoadBalancerHostedZoneId() string {
+	if x != nil {
+		return x.LoadBalancerHostedZoneId
+	}
+	return ""
+}
+
+func (x *AwsLbListenerRuleOutputs) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
 var File_catalog_aws_awslblistenerrule_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awslblistenerrule_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"4catalog/aws/awslblistenerrule/v1alpha1/outputs.proto\x12*dev.planton.aws.awslblistenerrule.v1alpha1\"Q\n" +
+	"4catalog/aws/awslblistenerrule/v1alpha1/outputs.proto\x12*dev.planton.aws.awslblistenerrule.v1alpha1\"\x84\x02\n" +
 	"\x18AwsLbListenerRuleOutputs\x12\x19\n" +
 	"\brule_arn\x18\x01 \x01(\tR\aruleArn\x12\x1a\n" +
-	"\bpriority\x18\x02 \x01(\tR\bpriorityB\xea\x02\n" +
+	"\bpriority\x18\x02 \x01(\tR\bpriority\x12*\n" +
+	"\x11load_balancer_arn\x18\x03 \x01(\tR\x0floadBalancerArn\x123\n" +
+	"\x16load_balancer_dns_name\x18\x04 \x01(\tR\x13loadBalancerDnsName\x12>\n" +
+	"\x1cload_balancer_hosted_zone_id\x18\x05 \x01(\tR\x18loadBalancerHostedZoneId\x12\x10\n" +
+	"\x03url\x18\x06 \x01(\tR\x03urlB\xea\x02\n" +
 	".com.dev.planton.aws.awslblistenerrule.v1alpha1B\fOutputsProtoP\x01Z]github.com/plantonhq/planton/catalog/aws/awslblistenerrule/v1alpha1;awslblistenerrulev1alpha1\xa2\x02\x04DPAA\xaa\x02*Dev.Planton.Aws.Awslblistenerrule.V1alpha1\xca\x02*Dev\\Planton\\Aws\\Awslblistenerrule\\V1alpha1\xe2\x026Dev\\Planton\\Aws\\Awslblistenerrule\\V1alpha1\\GPBMetadata\xea\x02.Dev::Planton::Aws::Awslblistenerrule::V1alpha1b\x06proto3"
 
 var (
