@@ -70,7 +70,8 @@ planton infra state-backend verify <slug> # sign in and write/read/delete as a d
 planton infra state-backend create <slug> --provisioner terraform --type s3 \
   --auth-mode connection --s3-connection <aws-connection> --s3-bucket <b> --s3-region <r> \
   --s3-use-lockfile                       # a bucket reached through a (keyless) connection:
-                                          # nothing stored; --gcs-connection for Cloud Storage;
+                                          # nothing stored; --gcs-connection for Cloud Storage,
+                                          # --azure-connection for an Azure Blob container;
                                           # share the connection with every env it serves
 planton catalog search --server           # the catalog MINUS what the org's catalog
                                           # policy disables (offline default shows all;

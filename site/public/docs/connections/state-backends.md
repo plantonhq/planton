@@ -44,6 +44,46 @@ To switch away from Planton-managed defaults, create a new state backend connect
 
 When you configure a self-managed state backend (S3, GCS, Azure Blob, Cloudflare R2, Terraform Cloud/Enterprise, or Pulumi Cloud), you choose how the runner authenticates with the storage provider. This choice appears as the first step in the connection wizard.
 
+### Cloud Connection
+
+Each deployment signs in to your bucket or container through one of your organization's cloud connections: an AWS connection for an S3 bucket, a Google Cloud connection for a Cloud Storage bucket, or an Azure connection for an Azure Blob container. The backend records only where your state lives and which connection reaches it. With a keyless connection, nothing about your storage is stored in Planton: each deployment signs in with short-lived credentials that your cloud issues against a trust you set up once.
+
+On Azure, each deployment receives a pass for your one container (a user delegation shared access signature), signed through the connection. It works on a storage account whose shared keys are turned off.
+
+Use this mode when:
+
+- Your state must live in your own cloud account and your security review asks that no key to it be stored anywhere
+- You already connect your cloud keylessly and want your state to use the same connection
+- You run on Planton-hosted runners
+
+What the connection's identity needs:
+
+| Storage | Grant |
+|---|---|
+| S3 | Read, write, list and delete objects in the bucket; a DynamoDB lock table's item access when the backend names one |
+| Cloud Storage | Create, read, list and delete objects in the bucket |
+| Azure Blob | Storage Blob Data Contributor on the storage account, or Storage Blob Delegator on the account and Storage Blob Data Contributor on the container |
+
+A connection you set up from the state backend wizard includes these rights in its grant.
+
+How long a sign-in lasts: on AWS and Google Cloud, an hour. On Azure, as long as the deployment may run. An Azure pass cannot be withdrawn on its own; to cut every pass off at once, remove the connection identity's role on the storage account, or revoke the account's user delegation keys.
+
+Your environments must be allowed to use the connection, like any connection a deployment reaches through. Planton refuses to delete a connection while a backend keeps its state through it.
+
+```bash
+planton infra state-backend create team-state --provisioner terraform --type azurerm \
+  --auth-mode connection --azure-connection acme-azure \
+  --azure-storage-account acmestate --azure-container tfstate
+```
+
+```mermaid
+flowchart LR
+    Deploy["Deployment"] --> Runner["Runner"]
+    Runner -->|"signs in through your connection"| Cloud["Your cloud"]
+    Cloud -->|"short-lived credentials, or a pass for one container"| Runner
+    Runner --> Storage["Your bucket or container"]
+```
+
 ### Provide Credentials
 
 Planton resolves credentials from the platform's secrets system at deploy time and injects them into the IaC engine. You store secrets (access keys, service account keys, access tokens) in Planton, and the runner receives them just before executing an Infra Job.
@@ -146,6 +186,8 @@ Store Pulumi state in an Azure Blob Storage container.
 
 **When to use**: State must stay in your Azure subscription.
 
+Or skip stored credentials entirely: see [Cloud Connection](#cloud-connection).
+
 ### Encryption
 
 Every Pulumi backend encrypts the secret values in its state, and every Terraform/OpenTofu backend encrypts its whole state file, under the key the backend names: Planton's key by default (a passphrase Planton creates in your organization's secrets, which you never type), a passphrase you hold, or your own AWS KMS, Google Cloud KMS, Azure Key Vault or Vault/OpenBao key. Pulumi Cloud backends use Pulumi Cloud's own keys. You choose the key in the connection wizard's **Key** step and can change it later; [State Encryption](/docs/connections/state-encryption) covers every key source, changing and rotating a key, and the combinations that are not supported.
@@ -197,6 +239,8 @@ The S3 backend supports S3-compatible storage providers (Cloudflare R2, MinIO) b
 | Client Secret | Service principal secret |
 
 **When to use**: State must stay in your Azure subscription.
+
+Or skip stored credentials entirely: see [Cloud Connection](#cloud-connection).
 
 ### Remote Backend (Terraform Cloud, Terraform Enterprise, Scalr)
 
