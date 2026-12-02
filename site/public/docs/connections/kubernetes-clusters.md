@@ -82,6 +82,8 @@ A cluster without Entra integration has no tokens to borrow; connect it with its
 
 When Planton deploys an EKS, GKE, or AKS cluster, it publishes the Kubernetes connection for it, so the cluster's workloads deploy with no setup. The connection's page says how it signs in (for example, **Keyless, through azure-non-production**) and links the cloud connection it signs in through.
 
+A cluster connection reaches only the environments its cloud connection may. If your non-production Azure connection is authorized for `dev`, `sit` and `uat`, a deploy to `prod` through the non-production cluster's connection is refused before anything runs, and the refusal names the cloud connection and the command that authorizes it. The published connection becomes the Kubernetes default in the environments its cloud connection reaches, unless one already has a default. Its page marks the other environments as **Limited by** that cloud connection. So a production cluster you deploy later, through a production connection, becomes the default in production with nothing to wire.
+
 ## Connecting via the Web Console
 
 1. Navigate to **Connections** and click the **Kubernetes** card under Infrastructure.
