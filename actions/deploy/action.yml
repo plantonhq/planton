@@ -1,15 +1,15 @@
 name: 'Planton Deploy'
 description: >-
   Deploy from GitHub Actions through Planton, in one of two modes inferred
-  from the inputs. Connected to a Planton backend (org + audience set):
-  exchange the workflow's own OIDC token for a short-lived Planton
-  credential, optionally register the service from its manifest, deploy a
-  container image into one environment, and fail the job unless the
-  deployment verifiably succeeded. Offline (neither set): render the
-  checked-out repository's own kustomize declaration and deploy it to your
-  cloud through the open-source engine — keylessly, with no Planton backend
-  anywhere — behind a preflight report that verifies everything verifiable
-  before the first IaC handoff.
+  from the inputs. Connected to a Planton backend (org + audience set): sign
+  in with the workflow's own OIDC token, optionally register the service
+  from its manifest, deploy a container image into one environment, and fail
+  the job unless the deployment verifiably came online. An environment that
+  waits for an approval fails the step: use request-approval and follow for
+  it. Offline (neither set): render the checked-out repository's own
+  kustomize declaration and deploy it to your cloud through the open-source
+  engine — keylessly, with no Planton backend anywhere — behind a preflight
+  report that verifies everything verifiable before the first IaC handoff.
 author: 'Planton'
 branding:
   icon: 'upload-cloud'
@@ -19,7 +19,7 @@ inputs:
   org:
     description: >-
       Planton organization slug. Setting org AND audience selects the
-      connected (federated) mode; leaving BOTH out selects the offline mode.
+      connected mode; leaving BOTH out selects the offline mode.
     required: false
   service:
     description: >-
@@ -29,26 +29,35 @@ inputs:
   environment:
     description: >-
       Environment to deploy into — both modes. Connected: must be among the
-      service's declared deploy environments (a protected environment pauses
-      at its approval gate — with follow enabled, the job waits for the
-      approval). Offline: names the overlay of the working tree's kustomize
-      declaration to render.
+      service's declared deploy environments, and one that waits for an
+      approval fails the step (request-approval and follow deploy there).
+      Offline: names the overlay of the working tree's kustomize declaration
+      to render.
     required: true
   image:
     description: >-
-      Container image reference to deploy (host/path:tag or @digest) — both
-      modes. Connected, the backend injects it per the service's declared
-      deploy targets. Offline, the CLI injects it into the tree's annotated
-      image slots (blank container images receive it; authored images are
-      untouched); the `set` input remains the field-exact escape hatch.
+      Container image reference to deploy (host/path:tag@digest, or @digest)
+      — both modes. Connected, the backend injects it per the service's
+      declared deploy targets. Offline, the CLI injects it into the tree's
+      annotated image slots (blank container images receive it; authored
+      images are untouched); the `set` input remains the field-exact escape
+      hatch.
     required: false
   audience:
     description: >-
       Connected mode: the OIDC token audience — must be EXACTLY the audience
-      your organization's workload identity binding declares. There is no
-      default: the binding authors this value, and the audience check is
-      what makes Planton the token's only valid consumer.
+      your organization's trust declares. There is no default: the trust
+      authors this value, and the audience check is what makes Planton the
+      token's only valid consumer.
     required: false
+  commit:
+    description: 'Connected mode: the commit the image was built from.'
+    required: false
+    default: ${{ github.sha }}
+  branch:
+    description: 'Connected mode: the branch or tag the commit was pushed to.'
+    required: false
+    default: ${{ github.ref_name }}
   register:
     description: >-
       Connected mode: set "true" to register (apply) the service from its
@@ -57,19 +66,11 @@ inputs:
     required: false
     default: 'false'
   service-file:
-    description: 'Path to the service manifest, used when register is "true".'
+    description: >-
+      Path to the service manifest, inside working-directory, used when
+      register is "true".
     required: false
     default: 'service.yaml'
-  follow:
-    description: >-
-      Connected mode: set "false" to fire-and-forget. With "true" (the
-      default) the job waits for the run and tells the truth: it fails when
-      the run fails AND when rollout verification reports the service
-      demonstrably not online. An honestly-unverifiable rollout passes with
-      a warning. Offline deploys run inside this job and are always
-      followed.
-    required: false
-    default: 'true'
   set:
     description: >-
       Offline mode: node-addressed field overrides, one per line, each
@@ -81,8 +82,10 @@ inputs:
     default: ''
   working-directory:
     description: >-
-      Offline mode: the directory holding the service's kustomize
-      declaration (default: the repository root).
+      Both modes: a directory inside the repository's checkout, where the
+      commands run (default: the workspace root). Offline, it holds the
+      service's kustomize declaration. Connected, Planton renders a
+      kustomize service's tree from the checkout it sits in.
     required: false
     default: '.'
   cli-version:
@@ -91,23 +94,32 @@ inputs:
     default: 'latest'
 
 outputs:
-  run-id:
+  state:
     description: >-
-      The delivery run a connected deploy started (svcpipe_...). Empty in
-      offline mode — an offline deploy runs inside this job and has no
-      backend run to point at.
-    value: ${{ steps.deploy.outputs.run-id }}
+      Connected mode: where the run ended for the environment — online,
+      awaiting_approval, rejected, superseded or failed. Empty in offline
+      mode.
+    value: ${{ steps.deploy.outputs.state }}
+  run:
+    description: >-
+      Connected mode: the delivery run the deploy started or joined
+      (svcpipe_...). Empty in offline mode — an offline deploy runs inside
+      this job and has no backend run to point at.
+    value: ${{ steps.deploy.outputs.run }}
+  reason:
+    description: 'Connected mode: why the run stopped, in Planton''s words, when it did not come online.'
+    value: ${{ steps.deploy.outputs.reason }}
 
 runs:
   using: 'composite'
   steps:
     # The mode is INFERRED from the inputs — org + audience present is the
-    # connected (federated) lane, neither present is the offline lane, and
-    # any half-state refuses here with the exact line to add or remove.
+    # connected lane, neither present is the offline lane, and any
+    # half-state refuses here with the exact line to add or remove.
     # Detection is defined over DETECTABLE states only: a composite action
     # cannot distinguish an input's default from an explicitly-passed
     # identical value, so inputs whose defaults are non-empty (service-file,
-    # cli-version, follow's "true") can never be treated as mode evidence —
+    # cli-version, commit, branch) can never be treated as mode evidence —
     # only empty-default inputs and non-default values can refuse.
     # GitHub does not enforce `required:` on action inputs at runtime, so
     # this gate is the real contract for BOTH modes; every problem is
@@ -121,7 +133,6 @@ runs:
         IN_SERVICE: ${{ inputs.service }}
         IN_IMAGE: ${{ inputs.image }}
         IN_REGISTER: ${{ inputs.register }}
-        IN_FOLLOW: ${{ inputs.follow }}
         IN_ENVIRONMENT: ${{ inputs.environment }}
       run: |
         set -euo pipefail
@@ -130,12 +141,12 @@ runs:
 
         MODE=""
         if [ -n "${IN_ORG}" ] && [ -n "${IN_AUDIENCE}" ]; then
-          MODE="federated"
+          MODE="connected"
           if [ -z "${IN_SERVICE}" ]; then
             problem "a connected deploy needs the service to deploy — add:  service: <your-service-slug>"
           fi
           if [ -z "${IN_IMAGE}" ]; then
-            problem "a connected deploy needs the image to deploy — add:  image: <registry/path:tag or @digest>"
+            problem "a connected deploy needs the image to deploy — add:  image: <registry/path:tag@digest>"
           fi
         elif [ -z "${IN_ORG}" ] && [ -z "${IN_AUDIENCE}" ]; then
           MODE="offline"
@@ -145,12 +156,9 @@ runs:
           if [ "${IN_REGISTER}" = "true" ]; then
             problem "'register' applies the service manifest to a Planton backend, and offline mode has none — remove:  register: true"
           fi
-          if [ "${IN_FOLLOW}" = "false" ]; then
-            problem "an offline deploy runs inside this job and is always followed — remove:  follow: false"
-          fi
         else
           if [ -n "${IN_ORG}" ]; then
-            problem "'org' is set but 'audience' is not — a connected deploy needs both. Add:  audience: <your binding's audience>  — or remove:  org: ${IN_ORG}  to deploy offline"
+            problem "'org' is set but 'audience' is not — a connected deploy needs both. Add:  audience: <your trust's audience>  — or remove:  org: ${IN_ORG}  to deploy offline"
           else
             problem "'audience' is set but 'org' is not — a connected deploy needs both. Add:  org: <your-org-slug>  — or remove the 'audience' line to deploy offline"
           fi
@@ -167,95 +175,95 @@ runs:
         echo "mode=${MODE}" >> "${GITHUB_OUTPUT}"
         echo "planton deploy mode: ${MODE}"
 
-    - name: Install the Planton CLI
+    - name: Set up the Planton CLI
       shell: bash
+      env:
+        IN_CLI_VERSION: ${{ inputs.cli-version }}
+        IN_ORG: ${{ inputs.org }}
+        IN_AUDIENCE: ${{ inputs.audience }}
+        MODE: ${{ steps.gate.outputs.mode }}
       run: |
         set -euo pipefail
-        VERSION="${{ inputs.cli-version }}"
-        if [ "${VERSION}" = "latest" ]; then
-          VERSION="$(curl -fsSL https://downloads.planton.ai/client-apps/planton/cli/latest/version.txt | tr -d '[:space:]')"
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        planton_install "${IN_CLI_VERSION}"
+        if [ "${MODE}" = "connected" ]; then
+          planton_sign_in "${IN_ORG}" "${IN_AUDIENCE}"
         fi
-        case "${RUNNER_OS}" in
-          Linux)  OS=linux ;;
-          macOS)  OS=darwin ;;
-          *) echo "::error::unsupported runner OS '${RUNNER_OS}' — use a Linux or macOS runner" ; exit 1 ;;
-        esac
-        case "${RUNNER_ARCH}" in
-          X64)   ARCH=amd64 ;;
-          ARM64) ARCH=arm64 ;;
-          *) echo "::error::unsupported runner architecture '${RUNNER_ARCH}'" ; exit 1 ;;
-        esac
-        BIN="planton-${VERSION}-${OS}-${ARCH}"
-        DIR="${RUNNER_TEMP}/planton-cli"
-        mkdir -p "${DIR}"
-        curl -fsSL -o "${DIR}/${BIN}" "https://downloads.planton.ai/client-apps/planton/cli/${VERSION}/${BIN}"
-        curl -fsSL -o "${DIR}/checksums.txt" "https://downloads.planton.ai/client-apps/planton/cli/${VERSION}/checksums.txt"
-        # The release's checksums are the integrity contract: a binary that
-        # does not match is never executed.
-        EXPECTED="$(grep -E "  ?${BIN}\$" "${DIR}/checksums.txt" | awk '{print $1}')"
-        if [ -z "${EXPECTED}" ]; then
-          echo "::error::release ${VERSION} publishes no checksum for ${BIN}" ; exit 1
-        fi
-        if command -v sha256sum >/dev/null 2>&1; then
-          ACTUAL="$(sha256sum "${DIR}/${BIN}" | awk '{print $1}')"
-        else
-          ACTUAL="$(shasum -a 256 "${DIR}/${BIN}" | awk '{print $1}')"
-        fi
-        if [ "${EXPECTED}" != "${ACTUAL}" ]; then
-          echo "::error::checksum mismatch for ${BIN} (expected ${EXPECTED}, got ${ACTUAL})" ; exit 1
-        fi
-        mv "${DIR}/${BIN}" "${DIR}/planton"
-        chmod +x "${DIR}/planton"
-        echo "${DIR}" >> "${GITHUB_PATH}"
-        echo "installed planton ${VERSION} (${OS}/${ARCH})"
-
-    - name: Exchange this workflow's OIDC token for a Planton credential
-      if: ${{ steps.gate.outputs.mode == 'federated' }}
-      shell: bash
-      run: |
-        set -euo pipefail
-        if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-          echo "::error::this job cannot mint an OIDC token — add 'permissions: id-token: write' to the job" ; exit 1
-        fi
-        OIDC_TOKEN="$(curl -fsSL \
-          -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
-          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${{ inputs.audience }}" | jq -r '.value')"
-        # The CI token is exchange-only: it buys exactly one thing — a
-        # short-lived Planton credential scoped to this repository's service.
-        PLANTON_API_KEY="$(PLANTON_OIDC_TOKEN="${OIDC_TOKEN}" planton iam federate --org "${{ inputs.org }}")"
-        echo "::add-mask::${PLANTON_API_KEY}"
-        echo "PLANTON_API_KEY=${PLANTON_API_KEY}" >> "${GITHUB_ENV}"
 
     - name: Register the service from its manifest
-      if: ${{ steps.gate.outputs.mode == 'federated' && inputs.register == 'true' }}
+      if: ${{ steps.gate.outputs.mode == 'connected' && inputs.register == 'true' }}
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        IN_ORG: ${{ inputs.org }}
+        IN_SERVICE_FILE: ${{ inputs.service-file }}
       run: |
         set -euo pipefail
-        planton service register -f "${{ inputs.service-file }}" --org "${{ inputs.org }}"
+        planton service register -f "${IN_SERVICE_FILE}" --org "${IN_ORG}"
 
+    # A connected deploy follows the run to online and never waits at an
+    # approval gate: a runner holding still for a person costs money and
+    # outlives nothing. Reaching a gate means the environment became
+    # protected after the workflow was written, so the step fails with the
+    # way forward; a re-run after the approval joins the same run and
+    # follows it to online.
     - name: Deploy
       id: deploy
-      if: ${{ steps.gate.outputs.mode == 'federated' }}
+      if: ${{ steps.gate.outputs.mode == 'connected' }}
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        IN_ORG: ${{ inputs.org }}
+        IN_SERVICE: ${{ inputs.service }}
+        IN_ENVIRONMENT: ${{ inputs.environment }}
+        IN_IMAGE: ${{ inputs.image }}
+        IN_COMMIT: ${{ inputs.commit }}
+        IN_BRANCH: ${{ inputs.branch }}
       run: |
-        set -euo pipefail
-        FOLLOW_FLAGS=""
-        if [ "${{ inputs.follow }}" = "true" ]; then
-          FOLLOW_FLAGS="--follow --plain"
+        set -uo pipefail
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        ANSWER="${RUNNER_TEMP}/planton-deploy.json"
+        rc=0
+        planton service deploy "${IN_SERVICE}" \
+          --org "${IN_ORG}" \
+          --env "${IN_ENVIRONMENT}" \
+          --image "${IN_IMAGE}" \
+          --commit "${IN_COMMIT}" \
+          --branch "${IN_BRANCH}" \
+          --follow --stop-at-approval -o json > "${ANSWER}" || rc=$?
+        if ! planton_answer "${ANSWER}"; then
+          planton_error "planton service deploy stopped before a run started (exit ${rc}); its words are above"
+          exit 1
         fi
-        # tee keeps the run's progress in the job log while the run id is
-        # extracted for downstream steps; pipefail keeps the CLI's honest
-        # exit code (run failed, or rollout verification failed) as the
-        # job's own.
-        planton service deploy "${{ inputs.service }}" \
-          --org "${{ inputs.org }}" \
-          --env "${{ inputs.environment }}" \
-          --image "${{ inputs.image }}" \
-          --commit "${GITHUB_SHA}" \
-          --branch "${GITHUB_REF_NAME}" \
-          ${FOLLOW_FLAGS} | tee "${RUNNER_TEMP}/planton-deploy.log"
-        RUN_ID="$(grep -oE 'svcpipe_[A-Za-z0-9]+' "${RUNNER_TEMP}/planton-deploy.log" | head -1 || true)"
-        echo "run-id=${RUN_ID}" >> "${GITHUB_OUTPUT}"
+        STATE="$(planton_field "${ANSWER}" state)"
+        RUN="$(planton_field "${ANSWER}" run)"
+        ENVIRONMENT="$(planton_field "${ANSWER}" environment)"
+        ENVIRONMENT="${ENVIRONMENT:-${IN_ENVIRONMENT}}"
+        if [ "${STATE}" = "approved" ]; then
+          # This is a re-run after the approval: follow the run it joined.
+          FOLLOWED="${RUNNER_TEMP}/planton-follow.json"
+          planton service follow "${RUN}" -o json > "${FOLLOWED}" || true
+          if ! planton_answer "${FOLLOWED}"; then
+            planton_error "planton service follow ${RUN} stopped without an answer; its words are above"
+            exit 1
+          fi
+          ANSWER="${FOLLOWED}"
+          STATE="$(planton_field "${ANSWER}" state)"
+        fi
+        case "${STATE}" in
+          online)
+            echo "${ENVIRONMENT} is online"
+            ;;
+          awaiting_approval)
+            planton_error "${ENVIRONMENT} now needs approval. Approve in Planton, then re-run this job, and update your workflow from the ship screen."
+            exit 1
+            ;;
+          *)
+            REASON="$(planton_field "${ANSWER}" reason)"
+            planton_error "${ENVIRONMENT}: ${STATE}${REASON:+ — ${REASON}}"
+            exit 1
+            ;;
+        esac
 
     - name: Deploy the working tree offline through the open-source engine
       if: ${{ steps.gate.outputs.mode == 'offline' }}

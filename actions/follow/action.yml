@@ -1,0 +1,90 @@
+name: 'Planton Follow'
+description: >-
+  Follow a Planton delivery run to its end, and fail the job unless every
+  environment it deployed verifiably came online. Pairs with
+  request-approval: the job after an approved request follows its run.
+  Signed in with the workflow's own OIDC token: no stored key.
+author: 'Planton'
+branding:
+  icon: 'activity'
+  color: 'purple'
+
+inputs:
+  run:
+    description: 'The delivery run to follow (svcpipe_...): request-approval''s run output.'
+    required: true
+  org:
+    description: 'Planton organization slug.'
+    required: true
+  audience:
+    description: >-
+      The OIDC token audience — must be EXACTLY the audience your
+      organization's trust declares.
+    required: true
+  cli-version:
+    description: 'Planton CLI version to install (default: the latest release).'
+    required: false
+    default: 'latest'
+
+outputs:
+  state:
+    description: 'How the run ended: online (the step succeeded), or rejected, superseded or failed.'
+    value: ${{ steps.follow.outputs.state }}
+  reason:
+    description: 'Why the run did not come online, in Planton''s words.'
+    value: ${{ steps.follow.outputs.reason }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check the inputs
+      shell: bash
+      env:
+        IN_RUN: ${{ inputs.run }}
+        IN_ORG: ${{ inputs.org }}
+        IN_AUDIENCE: ${{ inputs.audience }}
+      run: |
+        set -euo pipefail
+        FAILED=0
+        problem() { echo "::error::$1" ; FAILED=1 ; }
+        [ -n "${IN_RUN}" ] || problem "add:  run: \${{ needs.<approval job>.outputs.run }}  — the run request-approval started"
+        [ -n "${IN_ORG}" ] || problem "add:  org: <your-org-slug>"
+        [ -n "${IN_AUDIENCE}" ] || problem "add:  audience: <your trust's audience>"
+        if [ "${FAILED}" -eq 1 ]; then exit 1; fi
+
+    - name: Set up the Planton CLI
+      shell: bash
+      env:
+        IN_CLI_VERSION: ${{ inputs.cli-version }}
+        IN_ORG: ${{ inputs.org }}
+        IN_AUDIENCE: ${{ inputs.audience }}
+      run: |
+        set -euo pipefail
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        planton_install "${IN_CLI_VERSION}"
+        planton_sign_in "${IN_ORG}" "${IN_AUDIENCE}"
+
+    - name: Follow the run
+      id: follow
+      shell: bash
+      env:
+        IN_RUN: ${{ inputs.run }}
+      run: |
+        set -uo pipefail
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        ANSWER="${RUNNER_TEMP}/planton-follow.json"
+        rc=0
+        planton service follow "${IN_RUN}" -o json > "${ANSWER}" || rc=$?
+        if ! planton_answer "${ANSWER}"; then
+          planton_error "planton service follow ${IN_RUN} stopped without an answer (exit ${rc}); its words are above"
+          exit 1
+        fi
+        STATE="$(planton_field "${ANSWER}" state)"
+        RUN_NUMBER="$(planton_field "${ANSWER}" run_number)"
+        if [ "${STATE}" = "online" ]; then
+          echo "run #${RUN_NUMBER} is online"
+          exit 0
+        fi
+        REASON="$(planton_field "${ANSWER}" reason)"
+        planton_error "run #${RUN_NUMBER}: ${STATE}${REASON:+ — ${REASON}}"
+        exit 1

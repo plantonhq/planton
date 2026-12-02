@@ -3,7 +3,9 @@
 Deploy from GitHub Actions through Planton — in either of two modes, inferred from the inputs, with **zero stored Planton secrets** in both:
 
 - **Offline** — no Planton backend anywhere. The action renders the checked-out repository's own kustomize declaration and deploys it to **your** cloud through the open-source engine, in dependency order, behind a preflight report that verifies everything verifiable before the first IaC handoff. Your runner authenticates to your cloud with the provider's own official OIDC action — keyless end to end.
-- **Connected** — deploy through your Planton backend. The action exchanges the workflow's own OIDC token for a short-lived Planton credential, optionally registers the service from its manifest, deploys your container image into one environment, and fails the job unless the deployment verifiably succeeded.
+- **Connected** — deploy through your Planton backend. The action signs in with the workflow's own OIDC token, optionally registers the service from its manifest, deploys your container image into one environment, and fails the job unless the deployment verifiably came online.
+
+In connected mode this action is one of three. Your workflow run is the pipeline and Planton is a step in it: each environment a push deploys is a job. An environment with no approval uses this action. A protected environment uses two jobs, [`request-approval`](../request-approval/README.md) and [`follow`](../follow/README.md), so no runner waits while a person decides. The console writes the whole workflow for you.
 
 Set `org` and `audience` and you are connected; leave both out and you are offline. Any half-state fails immediately with the exact line to add or remove.
 
@@ -65,7 +67,7 @@ jobs:
       id-token: write   # lets the job mint its OIDC token
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4   # Planton renders a kustomize service's tree from this checkout
 
       # ... build and push your image ...
 
@@ -73,10 +75,61 @@ jobs:
         with:
           org: 'acme'
           service: checkout-api
-          environment: prod
-          image: ghcr.io/acme/checkout-api@${{ steps.build.outputs.digest }}
+          environment: staging
+          image: ghcr.io/acme/checkout-api:${{ github.sha }}@${{ steps.build.outputs.digest }}
           audience: https://acme.example/planton   # must match your trust's audience
 ```
+
+Name the image by its digest, so every environment deploys the very bytes this run built.
+
+### A whole path, with an approval
+
+The console writes `.github/workflows/planton-deploy.yml` from the service's Delivery Path. A service that ships to staging, then to a protected production, reads like this (the build job, the endpoint and the sign-in inputs are left out here):
+
+```yaml
+jobs:
+  build:
+    # ... pushes the image, outputs it as image ...
+
+  deploy-staging:
+    name: 'Staging'
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: plantonhq/planton/actions/deploy@main
+        with:
+          environment: 'staging'
+          image: ${{ needs.build.outputs.image }}
+
+  # Your own jobs (integration tests) fit here: needs: deploy-staging.
+
+  approve-production:
+    name: 'Production · approval'
+    needs: [build, deploy-staging]
+    outputs:
+      state: ${{ steps.approval.outputs.state }}
+      run: ${{ steps.approval.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: approval
+        uses: plantonhq/planton/actions/request-approval@main
+        with:
+          environment: 'production'
+          image: ${{ needs.build.outputs.image }}
+
+  deploy-production:
+    name: 'Production'
+    needs: approve-production
+    if: needs.approve-production.outputs.state == 'approved'
+    steps:
+      - uses: plantonhq/planton/actions/follow@main
+        with:
+          run: ${{ needs.approve-production.outputs.run }}
+```
+
+The first attempt deploys staging, then `Production · approval` asks Planton and ends green in seconds. `Production` shows as skipped, so the run ends green with no runner waiting. After someone approves in Planton, re-run `Production · approval`: it answers `approved`, and `Production` follows the deploy to online. If the approver rejects, the re-run fails with their reason.
+
+An environment that changes only by promotion is never in this file: a push stops before it. The console writes a second file, `.github/workflows/planton-promote.yml`, that a person starts from the Actions tab, picking where to promote from and into.
 
 ### One-time setup for connected mode (keyless trust)
 
@@ -85,8 +138,8 @@ The keyless exchange works because your organization **trusts the repository**: 
 **In the console** — **Organization Settings → Trusted Workflows → Trust a Repository**:
 
 1. Name the repository (`owner/repository`). Only workflows in exactly that repository are trusted; a fork or a copy elsewhere is refused.
-2. Optionally narrow it: **Branch or Tag** (one branch or one tag) and a **GitHub Environment**, so only jobs that target that environment are trusted and GitHub can make them wait for a reviewer.
-3. Pick the service the repository builds and the environment it deploys to, then copy the workflow. Every value in it — `org`, `audience`, `service`, `environment`, the Planton address — is already filled in, and the repository needs no Actions secret or variable.
+2. Optionally narrow it: **Branch or Tag** (one branch or one tag) and a **GitHub Environment**, so only jobs that target that environment are trusted. Approvals happen in Planton, not in GitHub.
+3. Pick the service the repository builds, then copy the workflow. Every value in it — `org`, `audience`, `service`, each environment, the Planton address — is already filled in, and the repository needs no Actions secret or variable.
 
 The trust acts as a service account. Name none and Planton provisions one for the repository, `ci-<owner>-<repo>`, shared by every trust of that repository and removed with the last trust that uses it. The trust's page shows each run it admitted and what the run shipped. **Pause Trust** and **Remove Trust** take effect at once: the credentials a trust already handed out stop working, not only the next exchange.
 
@@ -106,7 +159,7 @@ spec:
   # serviceAccount: ci-deployer        # optional: an existing service account; omit it and Planton provisions ci-acme-checkout-api
 ```
 
-There is no API key to create, rotate, or leak — in either mode. Each connected workflow run proves itself with GitHub's own token; the exchanged credential expires in minutes and can act only on the service this repository's token names. Offline mode never talks to Planton at all: the only credentials in play are the ones your provider's own OIDC action minted for the job.
+There is no API key to create, rotate, or leak — in either mode. Each connected job proves itself with GitHub's own token. The CLI trades it for a Planton credential that expires in minutes and can act only on the service this repository's token names, and trades again before it expires, so a long deploy never outlives its sign-in. Offline mode never talks to Planton at all: the only credentials in play are the ones your provider's own OIDC action minted for the job.
 
 ### When a run is refused
 
@@ -126,23 +179,26 @@ That is deliberate: the answer never tells a stranger's workflow whether the org
 
 | Input | Mode | Required | Default | Description |
 |---|---|---|---|---|
-| `environment` | both | yes | | Environment to deploy into. Connected: must be among the service's declared deploy environments. Offline: names the overlay of the working tree's kustomize declaration to render. |
+| `environment` | both | yes | | Environment to deploy into. Connected: must be among the service's declared deploy environments; one that waits for an approval fails the step. Offline: names the overlay of the working tree's kustomize declaration to render. |
 | `org` | connected | yes | | Planton organization slug. Setting `org` AND `audience` selects connected mode. |
 | `audience` | connected | yes | | The OIDC token audience — exactly the value your trust declares. The console fills it in: this Planton's own address. |
 | `service` | connected | yes | | Service slug or id to deploy. |
-| `image` | both | connected: yes | | Container image reference (`host/path:tag` or `@digest`). Connected, the backend injects it per the service's declared targets. Offline, the CLI injects it into the tree's annotated image slots — blank container images receive it, authored images (sidecars) are untouched. |
+| `image` | both | connected: yes | | Container image reference (`host/path:tag@digest`, or `@digest`). Connected, the backend injects it per the service's declared targets. Offline, the CLI injects it into the tree's annotated image slots — blank container images receive it, authored images (sidecars) are untouched. |
+| `commit` | connected | no | the run's commit | The commit the image was built from. |
+| `branch` | connected | no | the run's branch or tag | The branch or tag the commit was pushed to. |
 | `register` | connected | no | `false` | Apply the service manifest before deploying. The manifest's declared repository is **proven** against this workflow's token, never trusted as typed. |
-| `service-file` | connected | no | `service.yaml` | Manifest path, used with `register: true`. |
-| `follow` | connected | no | `true` | Wait for the run and fail the job honestly (see below). Set `false` to fire-and-forget. Offline deploys run inside this job and are always followed. |
+| `service-file` | connected | no | `service.yaml` | Manifest path inside `working-directory`, used with `register: true`. |
 | `set` | offline | no | | Node-addressed field overrides, one per line: `<kind>/<name>:<fieldPath>=<value>`. A tree holds many documents, so the override names its document — the field-exact escape hatch when `image` alone is not enough. |
-| `working-directory` | offline | no | `.` | Directory holding the service's kustomize declaration. |
+| `working-directory` | both | no | `.` | A directory inside the repository's checkout, where the commands run. Offline, it holds the service's kustomize declaration. Connected, Planton renders a kustomize service's tree from the checkout it sits in. |
 | `cli-version` | both | no | `latest` | Planton CLI version to install. The download is checksum-verified before it is ever executed. |
 
 ## Outputs
 
 | Output | Description |
 |---|---|
-| `run-id` | The delivery run a connected deploy started (`svcpipe_...`). Empty in offline mode — the deploy runs inside this job and has no backend run to point at. |
+| `state` | Connected: where the run ended for the environment — `online`, or `awaiting_approval`, `rejected`, `superseded` or `failed` (the step failed). Empty in offline mode. |
+| `run` | Connected: the delivery run the deploy started or joined (`svcpipe_...`). Empty in offline mode — the deploy runs inside this job and has no backend run to point at. |
+| `reason` | Connected: why the run did not come online, in Planton's words. |
 
 ## What makes the job red
 
@@ -154,20 +210,23 @@ That is deliberate: the answer never tells a stranger's workflow whether the org
 - **A resource failed to deploy** — the engine's own error is in the log, verbatim. Completed resources are safe in state: re-running the job re-applies them as no-ops and continues from the failure.
 - **Green** means every resource in the tree is live.
 
-**Connected**, with `follow: true` (the default), green means something:
+**Connected**, green means the environment is online:
 
 - The **run failed** (a resource failed to apply) → the job fails with the failed resources named.
 - The run succeeded but **rollout verification reported `failed`** — Planton watched the workload on your own cloud and it demonstrably never came online (crash loops, unreachable endpoints) → the job fails with each failed check and the provider's own diagnostic words.
 - Verification was honestly **unverifiable** (no declared endpoint, no runner to probe from) → the job passes with a note; honesty is not an alarm.
+- The environment **waits for an approval** → the step fails at once with: `production now needs approval. Approve in Planton, then re-run this job, and update your workflow from the ship screen.` The environment became protected after the workflow was written. After the approval, re-running the job joins the same run and follows it to online. The console's ship screen writes the approval pair for it from then on.
+- A newer push **superseded** the run, or it was **rejected** → the job fails with which run, or the approver's reason.
 
 ## Behavior worth knowing
 
 - **Offline needs remote state on CI runners**: runners are ephemeral, so point the engine at your own bucket — `PLANTON_BACKEND_TYPE` + `PLANTON_BACKEND_BUCKET` (+ `PLANTON_BACKEND_REGION`/`PLANTON_BACKEND_ENDPOINT` where the backend needs them) as job env, or the equivalent annotations in the manifests themselves. The preflight report states where state lives and probes that it is reachable with the credentials in hand.
 - **Offline cloud auth is the provider's business, deliberately**: use `aws-actions/configure-aws-credentials`, `google-github-actions/auth`, or `azure/login` before this action — the world already trusts them — and the preflight verifies the ambient result honestly.
-- **Protected environments (connected)**: a deploy into a protected environment pauses at that environment's approval gate, and the deployer can never be the approver. With `follow: true` the job waits for the approval — bound your job with `timeout-minutes` if that wait should not be open-ended.
-- **A connected deploy runs like a push**: it holds the short-lived credential `planton iam federate` minted for this repository, so when the service's configuration no longer declares something in the target environment, the log prints what the run removes and the run starts — there is no question to answer and no `--yes` to pass. In a protected environment the approver decides every removal at the gate. Mark a resource `planton.dev/keep-on-provider: "true"` (and deploy) to keep it running when it leaves the configuration. A `planton service deploy` signed in any other way, or run by a coding agent, asks first instead, and takes `--yes` without a terminal.
+- **No runner waits for a person (connected)**: a deploy never parks at an approval gate. A protected environment's deploy is `request-approval`, which asks and ends, then `follow`, which runs once the approval job answers `approved`.
+- **Pushes take turns in Planton (connected)**: an older push never overtakes a newer one, and a push that arrives while another is deploying waits its turn instead of failing. Give Planton's jobs no `concurrency` group: GitHub would cancel a run Planton is holding in line.
+- **A connected deploy runs like a push**: when the service's configuration no longer declares something in the target environment, the log prints what the run removes and the run starts — there is no question to answer and no `--yes` to pass. In a protected environment the approver decides every removal at the gate. Mark a resource `planton.dev/keep-on-provider: "true"` (and deploy) to keep it running when it leaves the configuration. A `planton service deploy` signed in any other way, or run by a coding agent, asks first instead, and takes `--yes` without a terminal.
 - **Offline approval is `--auto-approve`**: the offline deploy passes it to approve the whole set, and destroys nothing.
-- **Connected deploys render from the service's deploy declaration on the record**: inline environments render as declared. A kustomize tree is rendered only by a build Planton runs itself, and a CI job cannot send its checkout, so a kustomize service that Planton never builds refuses its first connected deploy with the working alternatives named (declare the environments inline, let Planton build, or deploy that tree offline, where the kustomize declaration is exactly what renders).
-- **Ship to one environment, promote from there (connected)**: the deploy prepares every other declared environment with the same image, so Promote on the service's Delivery Path carries this build to the next environment, with the configuration it shipped with, through that environment's approval gate.
+- **A kustomize service deploys this commit's own tree (connected)**: the CLI renders every overlay from the job's checkout at the commit the run is for, and the environment deploys its own overlay. On a branch that drives environments, Planton also writes those environments' configuration onto the service's record, as a push to that branch would. A tag or pull request run writes nothing. Inline environments render as declared on the record.
+- **Ship along the path, promote where only promotion goes (connected)**: each environment a push deploys is its own job, in push order. A deploy also prepares every other declared environment with the same image and configuration, so Promote carries this build onward. An environment that changes only by promotion is reached through `planton-promote.yml` or Promote in Planton; a deploy into it is refused, unless it sits in its path's first stage, which nothing can promote into.
 - **Provenance rides along (connected)**: the action passes the workflow's commit and branch, so the run header and history read honestly for an image Planton never built.
-- **Runners**: Linux and macOS runners, x64 and arm64. The CLI download is checksum-verified against the release's published checksums before it is ever executed.
+- **Runners**: Linux and macOS runners, x64 and arm64, with `jq` (GitHub's hosted runners carry it). The CLI download is checksum-verified against the release's published checksums before it is ever executed.

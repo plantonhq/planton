@@ -1010,3 +1010,118 @@ questions:
       - skill: planton
         file: references/infra.environments.md
         pattern: '(?s)in\s+either\s+direction:\s+a\s+stack\s+in\s+preprod\s+and\s+prod\s+may\s+be\s+promoted\s+from\s+prod\s+back\s+into\s+preprod'
+
+  - id: developer-ships-from-github-actions-with-an-approval
+    persona: developer whose team keeps its own GitHub Actions workflow
+    question: >
+      We build and test in our own GitHub Actions workflow and want to keep
+      it. How do we ship our service through Planton from it, staging first
+      and then a protected production, without a runner sitting idle while
+      someone approves?
+    answer: >
+      Keep the workflow: the run is the pipeline and Planton is a step in it.
+      Each environment a push deploys is its own job, in the order Planton
+      walks them, with the team's tests between them. Staging uses the deploy
+      action, which follows to online. Production is two jobs: `production ·
+      approval` runs request-approval, asks Planton and ends green in seconds;
+      `production` runs follow only when the approval job's state is
+      `approved`, so it shows as skipped and nothing waits. After someone
+      approves in Planton, re-run the approval job: it answers `approved` and
+      production follows the deploy to online. Hand over the files the console
+      writes from the service's Delivery Path, not hand-written ones; no
+      secret is needed, only `id-token: write` on Planton's jobs.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Each environment a push deploys is a job, in the order Planton walks them'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '`<env> · approval` runs `request-approval` and ends green in seconds'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 're-run the `<env> · approval` job: it answers `approved`'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Hand over the console''s files, not hand-written ones'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Every job that talks to Planton needs `permissions: id-token: write`'
+
+  - id: developer-asks-for-a-concurrency-group
+    persona: developer worried about two pushes deploying at once
+    question: >
+      Two pushes land a minute apart. Should we add a concurrency group to our
+      Planton jobs so the older one cannot overwrite the newer one?
+    answer: >
+      No. Planton orders a service's runs itself: an older push never
+      overtakes a newer one (the older run stops, saying so), and a push that
+      arrives while another is deploying waits its turn instead of failing. A
+      concurrency group would make GitHub cancel a run Planton is holding in
+      line, so Planton's jobs take none.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'An older push never overtakes a newer one'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'A push that arrives while another is deploying waits its turn instead of failing'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'give Planton''s jobs no `concurrency` group'
+
+  - id: developer-deploys-a-kustomize-service-from-ci
+    persona: developer whose service keeps its environments in a kustomize tree
+    question: >
+      Our service's staging and production differences live in a kustomize
+      tree, and only our GitHub Actions workflow builds it. What does a CI
+      deploy deploy, and does it change what Planton has on record?
+    answer: >
+      Run the deploy inside the job's checkout. The CLI renders every overlay
+      of the tree from it and sends them; the environment deploys its own
+      overlay from that commit, and Planton accepts the tree only at the
+      commit the run was started for. On a branch that drives environments,
+      Planton also writes what that branch drives onto the record, as a push
+      to that branch would; a tag or pull request run writes nothing. Name the
+      image by its digest.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'the CLI renders every overlay of the service''s kustomize tree from it'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Planton accepts the tree only at the commit the run was started for'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'a tag or pull request run writes nothing'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '\*\*Name the image by its digest\*\*'
+
+  - id: engineer-reaches-a-promotion-only-production-from-ci
+    persona: platform engineer whose production changes only by promotion
+    question: >
+      Our production is marked as reached only by promotion. Can the GitHub
+      Actions workflow deploy there on a push, and if not, how does a build
+      get there from GitHub?
+    answer: >
+      A push stops where Planton's pushes stop, so the push workflow never
+      deploys production and a CI deploy into it is refused, naming the ways
+      in. A person starts `.github/workflows/planton-promote.yml` from the
+      Actions tab, picking the environment to promote from and into; a
+      protected target gets the same approval pair. Promote in Planton or
+      `planton service promote` work too. The one exception is a path whose
+      first stage is reached only by promotion: nothing can promote into a
+      first stage, so the deploy is its way in.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'A push stops where Planton''s pushes stop'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'a CI deploy into it is refused, naming those'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '`\.github/workflows/planton-promote\.yml`, is started by a person from the Actions tab'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'nothing can promote into a first stage, so the deploy is its way in'

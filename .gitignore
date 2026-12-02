@@ -78,6 +78,9 @@ web-app/src/gen/
 !tools/ci/**/*.sh
 # The website's deploy scripts, run by its workflows (release.site.yaml, publish.site-preview.yaml).
 !site/deploy/*.sh
+# The script Planton's GitHub Actions source from their steps (actions/*/action.yml). GitHub
+# fetches the repository to run an action, so an ignored copy would break every workflow using it.
+!actions/_shared/*.sh
 # CI guard scripts must be tracked (run by .github/workflows/lint.*.yaml)
 !hack/guards/*.sh
 # Scenario SETUP-phase scripts (see e2e/README.md). The blanket *.sh

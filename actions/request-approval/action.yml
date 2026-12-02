@@ -1,0 +1,207 @@
+name: 'Planton Request Approval'
+description: >-
+  Deploy (or promote, with promote-from) through Planton up to an
+  environment's approval gate, then end: no runner waits for a person. The
+  state output says what Planton answered — awaiting_approval on the first
+  attempt, approved when the job is re-run after the approval — so the next
+  job follows the deploy with the follow action only once it is approved.
+  An environment with no approval deploys to online here. Signed in with the
+  workflow's own OIDC token: no stored key.
+author: 'Planton'
+branding:
+  icon: 'user-check'
+  color: 'purple'
+
+inputs:
+  org:
+    description: 'Planton organization slug.'
+    required: true
+  audience:
+    description: >-
+      The OIDC token audience — must be EXACTLY the audience your
+      organization's trust declares.
+    required: true
+  service:
+    description: 'Service slug or id (svc_...) to deploy or promote.'
+    required: true
+  environment:
+    description: 'The environment to deploy or promote into.'
+    required: true
+  image:
+    description: >-
+      Container image reference to deploy (host/path:tag@digest, or @digest).
+      Required to deploy; a promotion carries the source environment's
+      deployment, so it takes no image.
+    required: false
+  promote-from:
+    description: >-
+      Promote into the environment from this environment instead of
+      deploying an image: the deployment it runs travels, with the
+      configuration it shipped with.
+    required: false
+  commit:
+    description: 'The commit the image was built from, when deploying.'
+    required: false
+    default: ${{ github.sha }}
+  branch:
+    description: 'The branch or tag the commit was pushed to, when deploying.'
+    required: false
+    default: ${{ github.ref_name }}
+  register:
+    description: >-
+      Set "true" to register (apply) the service from its manifest before
+      deploying — the manifest's declared repository is proven against this
+      workflow's own token, never trusted as typed.
+    required: false
+    default: 'false'
+  service-file:
+    description: 'Path to the service manifest, inside working-directory, used when register is "true".'
+    required: false
+    default: 'service.yaml'
+  working-directory:
+    description: >-
+      A directory inside the repository's checkout, where the commands run
+      (default: the workspace root). Planton renders a kustomize service's
+      tree from the checkout it sits in.
+    required: false
+    default: '.'
+  cli-version:
+    description: 'Planton CLI version to install (default: the latest release).'
+    required: false
+    default: 'latest'
+
+outputs:
+  state:
+    description: >-
+      What Planton answered for the environment: awaiting_approval, approved
+      or online (the step succeeded), or rejected, superseded or failed (it
+      failed). Gate the job that follows on state == 'approved'.
+    value: ${{ steps.request.outputs.state }}
+  run:
+    description: 'The delivery run (svcpipe_...): what the follow action follows.'
+    value: ${{ steps.request.outputs.run }}
+  reason:
+    description: 'Why the run stopped, in Planton''s words: the approver''s reason, or the newer run that superseded it.'
+    value: ${{ steps.request.outputs.reason }}
+
+runs:
+  using: 'composite'
+  steps:
+    # GitHub does not enforce `required:` on action inputs at runtime, so
+    # this gate is the contract: every problem is reported before the first
+    # network call, all of them at once.
+    - name: Check the inputs
+      shell: bash
+      env:
+        IN_ORG: ${{ inputs.org }}
+        IN_AUDIENCE: ${{ inputs.audience }}
+        IN_SERVICE: ${{ inputs.service }}
+        IN_ENVIRONMENT: ${{ inputs.environment }}
+        IN_IMAGE: ${{ inputs.image }}
+        IN_PROMOTE_FROM: ${{ inputs.promote-from }}
+        IN_REGISTER: ${{ inputs.register }}
+      run: |
+        set -euo pipefail
+        FAILED=0
+        problem() { echo "::error::$1" ; FAILED=1 ; }
+        [ -n "${IN_ORG}" ] || problem "add:  org: <your-org-slug>"
+        [ -n "${IN_AUDIENCE}" ] || problem "add:  audience: <your trust's audience>"
+        [ -n "${IN_SERVICE}" ] || problem "add:  service: <your-service-slug>"
+        [ -n "${IN_ENVIRONMENT}" ] || problem "add:  environment: <env-slug>"
+        if [ -n "${IN_PROMOTE_FROM}" ]; then
+          if [ -n "${IN_IMAGE}" ]; then
+            problem "a promotion carries what ${IN_PROMOTE_FROM} runs, so 'image' selects nothing — remove:  image: ${IN_IMAGE}"
+          fi
+          if [ "${IN_REGISTER}" = "true" ]; then
+            problem "a promotion moves an existing deployment and registers nothing — remove:  register: true"
+          fi
+        elif [ -z "${IN_IMAGE}" ]; then
+          problem "a deploy needs the image to deploy — add:  image: <registry/path:tag@digest>  (or promote-from: <env> to promote)"
+        fi
+        if [ "${FAILED}" -eq 1 ]; then exit 1; fi
+
+    - name: Set up the Planton CLI
+      shell: bash
+      env:
+        IN_CLI_VERSION: ${{ inputs.cli-version }}
+        IN_ORG: ${{ inputs.org }}
+        IN_AUDIENCE: ${{ inputs.audience }}
+      run: |
+        set -euo pipefail
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        planton_install "${IN_CLI_VERSION}"
+        planton_sign_in "${IN_ORG}" "${IN_AUDIENCE}"
+
+    - name: Register the service from its manifest
+      if: ${{ inputs.register == 'true' }}
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        IN_ORG: ${{ inputs.org }}
+        IN_SERVICE_FILE: ${{ inputs.service-file }}
+      run: |
+        set -euo pipefail
+        planton service register -f "${IN_SERVICE_FILE}" --org "${IN_ORG}"
+
+    # The first attempt asks and ends at the gate. A re-run of this job after
+    # the approval joins the same run (Planton finds it by this workflow
+    # run's id) and answers approved, so the job after it follows the deploy.
+    - name: Ask Planton
+      id: request
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        IN_ORG: ${{ inputs.org }}
+        IN_SERVICE: ${{ inputs.service }}
+        IN_ENVIRONMENT: ${{ inputs.environment }}
+        IN_IMAGE: ${{ inputs.image }}
+        IN_PROMOTE_FROM: ${{ inputs.promote-from }}
+        IN_COMMIT: ${{ inputs.commit }}
+        IN_BRANCH: ${{ inputs.branch }}
+      run: |
+        set -uo pipefail
+        source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
+        ANSWER="${RUNNER_TEMP}/planton-request.json"
+        rc=0
+        if [ -n "${IN_PROMOTE_FROM}" ]; then
+          VERB="promote"
+          planton service promote "${IN_SERVICE}" \
+            --org "${IN_ORG}" \
+            --from "${IN_PROMOTE_FROM}" \
+            --to "${IN_ENVIRONMENT}" \
+            --follow --stop-at-approval -o json > "${ANSWER}" || rc=$?
+        else
+          VERB="deploy"
+          planton service deploy "${IN_SERVICE}" \
+            --org "${IN_ORG}" \
+            --env "${IN_ENVIRONMENT}" \
+            --image "${IN_IMAGE}" \
+            --commit "${IN_COMMIT}" \
+            --branch "${IN_BRANCH}" \
+            --follow --stop-at-approval -o json > "${ANSWER}" || rc=$?
+        fi
+        if ! planton_answer "${ANSWER}"; then
+          planton_error "planton service ${VERB} stopped before a run started (exit ${rc}); its words are above"
+          exit 1
+        fi
+        STATE="$(planton_field "${ANSWER}" state)"
+        RUN_NUMBER="$(planton_field "${ANSWER}" run_number)"
+        REASON="$(planton_field "${ANSWER}" reason)"
+        ENVIRONMENT="$(planton_field "${ANSWER}" environment)"
+        ENVIRONMENT="${ENVIRONMENT:-${IN_ENVIRONMENT}}"
+        case "${STATE}" in
+          awaiting_approval)
+            echo "::notice title=Waiting for approval in Planton::${ENVIRONMENT} waits for approval in Planton (run #${RUN_NUMBER}). After it is approved, re-run this job."
+            echo "**${ENVIRONMENT}** waits for approval in Planton (run #${RUN_NUMBER}). After it is approved, re-run this job: it answers \`approved\`, and the job after it follows the deploy." >> "${GITHUB_STEP_SUMMARY}"
+            ;;
+          approved)
+            echo "::notice title=Approved in Planton::${ENVIRONMENT} was approved (run #${RUN_NUMBER}); the next job follows the deploy."
+            ;;
+          online)
+            echo "${ENVIRONMENT} is online (run #${RUN_NUMBER}); it needed no approval."
+            ;;
+          *)
+            planton_error "${ENVIRONMENT}: ${STATE}${REASON:+ — ${REASON}}"
+            exit 1
+            ;;
+        esac
