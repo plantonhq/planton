@@ -96,7 +96,7 @@ With a [keyless connection](/docs/connections/keyless-cloud-connections), **noth
 
 Each token lives minutes and is never written down. A stored-key connection works too: the backend reads the key from the connection's own secret, and the key exists only there. Connections that sign in on a runner or through a Vault broker cannot serve a secret backend, because Planton's control plane reads and writes your secrets itself, on your organization's behalf.
 
-The connection's identity needs permission to manage secrets, and the connection's grant says so: **Everything Planton Can Deploy** includes it, and with **Only What I Pick**, tick **Secret Backend** under **Used by Planton Itself** on the connection's **Permissions** step. A keyless setup gives the connection's own role those permissions; for a stored key, grant the role or policies the step shows to the key's identity.
+The connection's identity needs permission to manage secrets, and the connection's grant says so: **Everything Planton Can Deploy** includes it, and with **Only What I Pick**, tick **Secret Backend** under **Planton's Own Uses** on the connection's **Permissions** step. A keyless setup gives the connection's own role those permissions; for a stored key, grant the role or policies the step shows to the key's identity.
 
 Three guarantees come with it:
 

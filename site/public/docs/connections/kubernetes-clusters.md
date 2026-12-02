@@ -68,11 +68,19 @@ To get your kubeconfig:
 
 ### Amazon EKS
 
-An EKS connection names the cluster (name, endpoint, CA data, and region) and borrows an AWS connection whose IAM principal has access to the cluster. Every sign-in method of that AWS connection works, including keyless.
+An EKS connection names the cluster (name, endpoint, CA data, and region) and signs in through an AWS connection whose IAM principal has access to the cluster. Every sign-in method of that AWS connection works, including keyless. The EKS connection itself stores no credential.
 
 ### Azure AKS
 
-An AKS connection names an Entra-integrated cluster (endpoint and CA data) and borrows an Azure connection whose principal holds RBAC on the cluster. Every sign-in method of that Azure connection works, including keyless. A cluster without Entra integration has no tokens to borrow; connect it with its kubeconfig instead.
+An AKS connection names an Entra-integrated cluster (endpoint and CA data) and signs in through an Azure connection. Every sign-in method of that Azure connection works, including keyless, and the AKS connection itself stores no credential.
+
+What that Azure connection may do inside the cluster is your cluster's decision. Signing in proves who it is; the cluster lets it in only when one of its admin groups holds the connection's identity, or that identity holds an AKS role on the cluster (with Azure RBAC for Kubernetes on). Deploying into a cluster means being its admin, Secrets included, so Planton grants itself nothing there: you add the identity yourself, in your own tenant. When Planton creates the cluster, the wizard's Access Control step names the identity and the one command that lets it in.
+
+A cluster without Entra integration has no tokens to borrow; connect it with its kubeconfig instead.
+
+### Connections Planton publishes for its clusters
+
+When Planton deploys an EKS, GKE, or AKS cluster, it publishes the Kubernetes connection for it, so the cluster's workloads deploy with no setup. The connection's page says how it signs in (for example, **Keyless, through azure-non-production**) and links the cloud connection it signs in through.
 
 ## Connecting via the Web Console
 

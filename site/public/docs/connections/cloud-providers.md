@@ -88,7 +88,7 @@ Your HashiCorp Vault or OpenBao issues short-lived cloud credentials at deploy t
 Every cloud connection, whatever its method, asks what Planton may deploy through it. The wizard's **Permissions** step offers two answers:
 
 - **Everything Planton Can Deploy** (recommended) — every kind in Planton's catalog for that cloud, and what Planton itself uses the connection for.
-- **Only What I Pick** — the kinds you tick, shelved by the cloud's own service groups, beside **Used by Planton Itself** (the pickers that list your projects and networks, and Verify, are always included; a state backend, a secret backend, a container registry or Kubernetes access you tick when the connection serves one). Deploying anything else waits for an update to the grant.
+- **Only What I Pick** — the kinds you tick, shelved by the cloud's own service groups, beside **Planton's Own Uses** (the pickers that list your projects and networks, and Verify, are always included; a state backend, a secret backend, a container registry or Kubernetes access you tick when the connection serves one). Deploying anything else waits for an update to the grant.
 
 Two kinds of access stay off unless you turn them on, and each says how many kinds need it: **Organization Access** (what sits above the connection's target: AWS Organizations, Google Cloud folders, the organization and billing accounts, Azure management groups) and **Access Granting** (giving people and identities access across the account, project or subscription: roles, policies and keys). Access to what a kind deploys is always included.
 

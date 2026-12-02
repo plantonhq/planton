@@ -11,7 +11,7 @@ This preset deploys a compliance-posture AKS cluster: Azure AD RBAC with local a
 
 ## Key Configuration Choices
 
-- **AAD RBAC, local accounts off** (`azureActiveDirectoryRoleBasedAccessControl.azureRbacEnabled: true`, `localAccountDisabled: true`) -- Azure AD is the only way in; Kubernetes RBAC is managed through Azure role assignments
+- **AAD RBAC, local accounts off** (`azureActiveDirectoryRoleBasedAccessControl.azureRbacEnabled: true`, `localAccountDisabled: true`) -- Azure AD is the only way in; Kubernetes RBAC is managed through Azure role assignments. That includes Planton: the Kubernetes connection Planton publishes for the cluster signs in as your Azure connection's identity, and deploys only once that identity holds an AKS role on the cluster (`Azure Kubernetes Service RBAC Cluster Admin`) or sits in an admin group you add. Planton grants itself nothing inside the cluster
 - **Authorized IP ranges** (`apiServerAccessProfile.authorizedIpRanges`) -- public endpoint restricted to your networks
 - **Pinned version** (`kubernetesVersion`) -- upgrades happen when you choose, not when you redeploy
 - **Network policy** (`networkProfile.networkPolicy: AZURE`) -- pod-level traffic rules enforced

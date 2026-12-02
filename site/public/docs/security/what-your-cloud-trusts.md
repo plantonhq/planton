@@ -98,7 +98,7 @@ Read the trust in your cloud and compare it with the values above:
 - **Google Cloud**: the OIDC provider in the workload identity pool (`planton` by default), and the `roles/iam.workloadIdentityUser` binding on the service account.
 - **Azure**: the federated identity credentials of the app registration (`planton-conn-<connection slug>` when the console's setup created it).
 
-[Keyless Cloud Connections](/docs/connections/keyless-cloud-connections#check-what-the-script-created) has the exact commands for each cloud. In the console, **Verify** on a connection shows the subject and issuer Planton presented next to what your cloud granted.
+[Keyless Cloud Connections](/docs/connections/keyless-cloud-connections#check-what-the-script-created) has the exact commands for each cloud. In the console, a keyless connection opens on **Security at a Glance**: no stored secret, the exact issuer and subject your cloud trusts and what pins them, what the connection's role can do, and what to delete in your cloud to switch it off. Anyone who can read the connection, a read-only security reviewer included, can open it. **Check With** your cloud runs **Verify**, which shows the subject and issuer Planton presented next to what your cloud granted.
 
 ## How to Revoke
 
