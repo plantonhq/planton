@@ -79,6 +79,13 @@ Rules of the pattern:
   (`"{{ values.env }}-{{ values.cluster_name }}"` against a cluster named
   without an env prefix). Prefer the explicit `connection-name` pattern in new
   charts; it composes cleanly with env-prefixed resource names.
+- The published connection reaches only the environments the cloud
+  connection it signs in through may use. A deploy through it into any other
+  environment is refused before anything runs, naming the cloud connection and
+  the `planton connection auth create` command that authorizes it. It becomes
+  the Kubernetes default where that cloud connection reaches and no default
+  exists yet, so workloads without an explicit connection land on the cluster
+  of their own environment class.
 
 ## Scenario 2 — the cluster already exists
 
