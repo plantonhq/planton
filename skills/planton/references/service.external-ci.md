@@ -69,6 +69,7 @@ The deploy renders manifests from the service's CURRENT deploy declaration (the 
 - **A kustomize-source service deploys what its last push rendered onto the record** (the rendering runs on the build lane). Until a push to a branch that drives the environment has rendered it, the deploy verb refuses; the working paths are that push, or promoting an existing deployment. `--from-tree` is for a person at a terminal and refuses a CI credential.
 - **The environment must be declared** in the service's deploy configuration; the refusal names the declared set.
 - **A protected environment parks the run at its approval gate** — a followed CI job waits for the approval; set the job's own timeout accordingly.
+- **Ship to the first environment, then promote.** The deploy captures every other declared environment it can prepare with the same image, so the deployment promotes onward exactly like a build Planton made: `planton service promote <service> --from staging --to prod`, or Promote on the service's Delivery Path. Production receives the image with the configuration that was in force when CI shipped it, and waits at its gate. That keeps the path to production in Planton, not in the workflow file. If a promotion says the target was not prepared, deploy the image to the source environment again; `planton service deploy <service> --env <target> --image <ref> --dry-run` says why the target can't be prepared.
 
 ## The GitHub Action
 
