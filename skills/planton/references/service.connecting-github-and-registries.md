@@ -11,7 +11,7 @@ Where a sign-in already exists — on the machine running Planton, or in another
 | | Sign-in on this machine (`host_login`) | GitHub App (`platform_app` / `customer_app`) |
 |---|---|---|
 | Where it fits | A local instance (Planton Desktop on a laptop); a self-hosted server whose environment carries `GITHUB_TOKEN` | Hosted Planton; GitHub Enterprise Server with the customer's own App |
-| What the record stores | The account login and the GitHub host — never a token; the control plane reads `gh`'s sign-in (or `GH_TOKEN` / `GITHUB_TOKEN`) at each use | The installation (and the customer App's references) |
+| What the record stores | The account login and the GitHub host — never a token; the control plane reads `gh`'s sign-in (or `GH_TOKEN` / `GITHUB_TOKEN`) at each use | The installation (and the customer App's references); linked only when GitHub vouches for the person (below) |
 | Clones, reads files, lists repositories, private IaC modules | Yes | Yes |
 | GitHub starts runs on push (webhooks) | **No** — GitHub cannot call a machine it does not know; Planton **watches the repository** and hands new commits to the same run door | Yes |
 | Check runs / commit statuses on pull requests | **No** — refused with one sentence before GitHub is called | Yes |
@@ -25,6 +25,16 @@ Which family an instance offers is a fact about the deployment, read from the me
 - **CLI**: `planton connect github detect` (add `--github-account <login>` when the machine holds several; `--yes` to skip the prompt; `-o json` to inspect). It writes `github.account.<login>` (slug `github-account-<login>`) and reads **GitHub Connection Ready** or the exact sentence to act on.
 - **Not signed in yet?** Say the two ways: `gh auth login` (takes effect at once), or export `GH_TOKEN` in the shell profile and restart Planton (a shell token is read when Planton starts).
 - **Proving it later**: **Verify Sign-In** on the connection's page answers a verdict — **Confirmed** with the account, or **Sign-In Not Working Yet** with the `gh auth login` to run. Prefer it to guessing: it is one live call.
+
+### Linking an installation of the Planton GitHub App
+
+On an instance that offers the Planton App, an installation is linked to an organization only when GitHub vouches for the person: an installation number alone is refused, because anyone could type one. Never write a `GithubConnection` manifest with `authMode: platform_app` and an `installationId` and `apply` it. It is refused with *Nobody has shown Planton they may link GitHub installation … to …*, and the command it names is the way:
+
+- **`planton connect github link`** (in the organization of the current context). It opens GitHub's sign-in in the browser and waits. The person signs in with GitHub; a coding agent hands them the printed address and never signs in for them. It then lists the installations grouped **Ready to Link**, **Needs an Owner** and **Already Linked**. `--installation <id or account login>` picks one without a prompt, and `--name` names the connection (default `github-<account>`). It creates the connection and verifies it.
+- **Who may link.** The account's own person, or someone who administers every repository the installation covers (organization owners always do). For **Needs an Owner**, the command prints a request link for an owner of that GitHub organization and waits up to 7 days. The owner approves by signing in with GitHub on that page and needs no Planton account. Relay the link to the person; never approve it yourself.
+- **An owner installed the App from GitHub.** That installation appears in the list like any other. GitHub's own redirect after an install opens the console's setup page, which takes the owner straight into linking it.
+- **The console.** Connections → **GitHub** → **Planton GitHub App**: Sign In with GitHub, pick from the list, or **Ask an Owner**.
+- **This instance can't link.** If the method catalog says the platform can't confirm GitHub sign-ins (its App has no client secret), say that sentence. **Your Own GitHub App** still works, and the operator fixes the rest.
 
 ### The GitHub sentences and what to do
 

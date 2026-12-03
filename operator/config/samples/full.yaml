@@ -58,6 +58,7 @@ spec:
   #         clientId: Iv1.8a61f9b3a7aba766
   #         privateKeySecretRef: {name: planton-github-example, key: private-key.pem}
   #         webhookSecretRef:    {name: planton-github-example, key: webhook-secret}
+  #         clientSecretRef:     {name: planton-github-example, key: client-secret}   # the App's sign-in: how teams link its installations
   #       webhooks: reachable                     # auto (default) | reachable | unreachable
   #     - host: github.com                        # offered second; teams bring their own App
   #   hostLogin: false                            # a GITHUB_TOKEN in the control plane's environment acts for everyone; off on a shared install

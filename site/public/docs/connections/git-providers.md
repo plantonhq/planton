@@ -59,17 +59,23 @@ If the machine is not signed in yet, the card and the command say exactly what t
 
 ### The GitHub App
 
-The App path is an installation flow, never a credential you paste:
+The App path is a sign-in and a choice, never a credential you paste:
 
-1. You initiate the connection from the Planton console and choose **Planton GitHub App** (or **Your Own GitHub App**).
-2. Planton sends you to GitHub to install the App.
-3. You choose which GitHub organization (or personal account) to install it on.
-4. GitHub returns you to Planton with the installation, and the connection is created.
+1. In the Planton console, open **Connections → GitHub** and choose **Planton GitHub App** (or **Your Own GitHub App**).
+2. Sign in with GitHub. Planton shows the accounts and organizations where the App is installed, including one your GitHub owner installed from GitHub's side.
+3. Pick one, or install the App on GitHub first.
+4. Review and create. The connection's page then checks that GitHub accepts it.
+
+**Who can link an installation.** The account's own person, or someone who administers every repository the installation covers (organization owners always can). Anyone else sends an owner a request link. The owner sees who is asking and which Planton organization would get access, and approves by signing in with GitHub. They don't need a Planton account.
+
+**Installed from GitHub's side?** GitHub returns the owner to Planton, which takes them straight into linking it.
+
+From a terminal or a coding agent: `planton connect github link`.
 
 Advantages of the App identity:
 
-- **Scoped permissions** — the App requests only what it needs (repository read, webhooks, commit status).
-- **Organization-level** — one installation covers every repository in the organization.
+- **Scoped to what you choose** — the App reads and writes code, pull requests, checks, deployments and Actions only in the repositories the installation covers.
+- **An owner's consent** — no Planton organization links your GitHub without an owner's approval.
 - **No token rotation** — GitHub mints short-lived installation tokens; nothing to rotate by hand.
 - **Audit trail** — GitHub logs every API call the installation makes.
 
@@ -84,7 +90,7 @@ Advantages of the App identity:
 
 1. Navigate to **Connections** and click the **GitHub** card.
 2. On a local instance, the detected card offers the account this machine is signed in as — **Use This Account**. Otherwise (or with **Set Up Manually**), the wizard's **Identity** step asks how Planton should sign in: **Sign-In on This Machine**, **Planton GitHub App**, or **Your Own GitHub App**. An instance only offers the identities it can honor.
-3. For an App, GitHub asks you to install it; for the sign-in, you confirm the account.
+3. For the Planton App, sign in with GitHub and pick the installation; for Your Own GitHub App, follow its setup steps; for the sign-in, you confirm the account.
 4. The connection's page shows **Verify Sign-In**: press it and read **Confirmed — GitHub attributes this sign-in to priya-dev**, or the exact sentence explaining what to fix.
 
 ### Your Own GitHub App: Webhook URL and Secret

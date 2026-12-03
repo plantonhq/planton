@@ -17,7 +17,9 @@ import (
 // control plane re-reads it when it answers a wizard. App private keys ride
 // the email credentials' shape: projected files under one directory, the PEM
 // exactly as GitHub generated it, so nobody encodes a key by hand and a
-// rotated key is live on the next token mint.
+// rotated key is live on the next token mint. The webhook secret and the
+// client secret (the App's sign-in, which links installations) ride beside
+// the key the same way.
 //
 // The facts JSON is a cross-repo contract: the control plane's reader parses
 // exactly this shape and pins the same fixture (testdata/github-facts.json).
@@ -39,6 +41,7 @@ const (
 
 	GithubAppPrivateKeyFileName    = "private-key.pem"
 	GithubAppWebhookSecretFileName = "webhook-secret"
+	GithubAppClientSecretFileName  = "client-secret"
 
 	// GithubDefaultHost is the host every install works with when nothing is
 	// declared: the github.com adopter's posture, unchanged.
@@ -103,6 +106,9 @@ type GithubAppBinding struct {
 	// WebhookSecretName is empty when the App declares no webhook secret.
 	WebhookSecretName string
 	WebhookSecretKey  string
+	// ClientSecretName is empty when the App declares no client secret.
+	ClientSecretName string
+	ClientSecretKey  string
 }
 
 // GithubFacts is the operator→product projection contract for GitHub.
@@ -135,6 +141,10 @@ type GithubAppFacts struct {
 	PrivateKeyFile string `json:"privateKeyFile"`
 	// WebhookSecretFile is empty when the App declares no webhook secret.
 	WebhookSecretFile string `json:"webhookSecretFile,omitempty"`
+	// ClientSecretFile is empty when the App declares no client secret; the
+	// control plane then refuses to link installations of the App, because
+	// it cannot confirm who signed in with GitHub.
+	ClientSecretFile string `json:"clientSecretFile,omitempty"`
 }
 
 // GithubWebhooksFacts is one host's webhook verdict and how it was reached.
@@ -184,6 +194,9 @@ func GithubFactsFrom(binding *GithubBinding, defaultWebhooksReachable bool) Gith
 			}
 			if h.App.WebhookSecretName != "" {
 				hostFacts.App.WebhookSecretFile = GithubAppCredentialFilePath(h.Host, GithubAppWebhookSecretFileName)
+			}
+			if h.App.ClientSecretName != "" {
+				hostFacts.App.ClientSecretFile = GithubAppCredentialFilePath(h.Host, GithubAppClientSecretFileName)
 			}
 		} else if hostFacts.AppUnavailableReason == "" {
 			hostFacts.AppUnavailableReason = PlatformAppUnavailableReason
@@ -275,6 +288,10 @@ func githubCredentialSources(binding *GithubBinding) []corev1.VolumeProjection {
 		if h.App.WebhookSecretName != "" {
 			sources = append(sources, secretProjection(h.App.WebhookSecretName,
 				corev1.KeyToPath{Key: h.App.WebhookSecretKey, Path: path.Join(h.Host, GithubAppWebhookSecretFileName)}))
+		}
+		if h.App.ClientSecretName != "" {
+			sources = append(sources, secretProjection(h.App.ClientSecretName,
+				corev1.KeyToPath{Key: h.App.ClientSecretKey, Path: path.Join(h.Host, GithubAppClientSecretFileName)}))
 		}
 	}
 	return sources

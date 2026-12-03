@@ -6,7 +6,8 @@
       "app": {
         "clientId": "Iv1.8a61f9b3a7aba766",
         "privateKeyFile": "/etc/planton/github-credentials/github.example.com/private-key.pem",
-        "webhookSecretFile": "/etc/planton/github-credentials/github.example.com/webhook-secret"
+        "webhookSecretFile": "/etc/planton/github-credentials/github.example.com/webhook-secret",
+        "clientSecretFile": "/etc/planton/github-credentials/github.example.com/client-secret"
       },
       "webhooks": {
         "reachable": true,

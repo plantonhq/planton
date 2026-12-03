@@ -103,5 +103,14 @@ func preflightGithubApp(ctx context.Context, c client.Client, namespace string, 
 		app.WebhookSecretName = wh.Name
 		app.WebhookSecretKey = wh.Key
 	}
+	if cs := h.App.ClientSecretRef; cs != nil {
+		msg, err := preflightSecretKeys(ctx, c, namespace, cs.Name,
+			githubSecretPreflight(h.Host, field+".clientSecretRef", "a client secret of the App, as GitHub showed it", cs.Key))
+		if msg != "" || err != nil {
+			return nil, msg, err
+		}
+		app.ClientSecretName = cs.Name
+		app.ClientSecretKey = cs.Key
+	}
 	return app, "", nil
 }

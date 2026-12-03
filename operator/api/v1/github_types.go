@@ -100,6 +100,16 @@ type GithubAppSpec struct {
 	// on a host that cannot deliver at all.
 	// +optional
 	WebhookSecretRef *SecretKeyRef `json:"webhookSecretRef,omitempty"`
+
+	// clientSecretRef names the Secret key holding one of the App's client
+	// secrets (generated on its settings page), the text exactly as GitHub
+	// showed it. GitHub tells the platform who a person is only through the
+	// App's own sign-in, which needs this secret; it is how a team links an
+	// installation of the App, and how a GitHub owner approves one. Without
+	// it the App still mints tokens, but linking an installation is refused
+	// and the connection wizard says why.
+	// +optional
+	ClientSecretRef *SecretKeyRef `json:"clientSecretRef,omitempty"`
 }
 
 // GitHub declaration echo for status.github: how the install's GitHub is

@@ -24,6 +24,8 @@ func exampleGithubBinding() *GithubBinding {
 					PrivateKeySecretKey:  "private-key.pem",
 					WebhookSecretName:    "planton-github-example",
 					WebhookSecretKey:     "webhook-secret",
+					ClientSecretName:     "planton-github-example",
+					ClientSecretKey:      "client-secret",
 				},
 				WebhooksReachable: true,
 				WebhooksPosture:   "reachable",
@@ -98,7 +100,8 @@ func TestGithubFacts_DeclaredHosts(t *testing.T) {
 	app := facts.Hosts[0].App
 	if app == nil || app.ClientID != "Iv1.8a61f9b3a7aba766" ||
 		app.PrivateKeyFile != "/etc/planton/github-credentials/github.example.com/private-key.pem" ||
-		app.WebhookSecretFile != "/etc/planton/github-credentials/github.example.com/webhook-secret" {
+		app.WebhookSecretFile != "/etc/planton/github-credentials/github.example.com/webhook-secret" ||
+		app.ClientSecretFile != "/etc/planton/github-credentials/github.example.com/client-secret" {
 		t.Errorf("the App's files live under the host's directory, got %+v", app)
 	}
 	if !facts.Hosts[0].Declared || !facts.Hosts[1].Declared {
@@ -131,7 +134,7 @@ func TestGithubCredentialsVolume(t *testing.T) {
 		t.Fatalf("expected a read-only whole-directory mount at %s, got %+v", GithubCredentialsMountPath, mount)
 	}
 	sources := volume.Projected.Sources
-	if len(sources) != 2 {
+	if len(sources) != 3 {
 		t.Fatalf("one projection per (Secret, key), got %d", len(sources))
 	}
 	if sources[0].Secret.Name != "planton-github-example" || sources[0].Secret.Items[0].Key != "private-key.pem" ||
@@ -140,6 +143,31 @@ func TestGithubCredentialsVolume(t *testing.T) {
 	}
 	if sources[1].Secret.Items[0].Path != "github.example.com/webhook-secret" {
 		t.Errorf("the webhook secret lands beside it, got %+v", sources[1].Secret.Items)
+	}
+	if sources[2].Secret.Items[0].Key != "client-secret" || sources[2].Secret.Items[0].Path != "github.example.com/client-secret" {
+		t.Errorf("the client secret lands beside it, got %+v", sources[2].Secret.Items)
+	}
+}
+
+// An App that declares no client secret names no client secret file: the
+// control plane then refuses to link its installations, and says why.
+func TestGithubFacts_NoClientSecretNamesNoFile(t *testing.T) {
+	binding := exampleGithubBinding()
+	binding.Hosts[0].App.ClientSecretName = ""
+	binding.Hosts[0].App.ClientSecretKey = ""
+	facts := GithubFactsFrom(binding, true)
+	if file := facts.Hosts[0].App.ClientSecretFile; file != "" {
+		t.Fatalf("no client secret declared, got file %q", file)
+	}
+	payload, err := json.Marshal(facts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(payload), "clientSecretFile") {
+		t.Errorf("an absent client secret is absent from the facts, got %s", payload)
+	}
+	if volume, _ := githubCredentialsVolume(binding); len(volume.Projected.Sources) != 2 {
+		t.Errorf("no client secret, no projection for it")
 	}
 }
 

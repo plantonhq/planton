@@ -26,6 +26,7 @@ func enterpriseHost(webhooks v1.GithubWebhooksPosture) v1.GithubHostSpec {
 			ClientID:            "Iv1.8a61f9b3a7aba766",
 			PrivateKeySecretRef: v1.SecretKeyRef{Name: "planton-github-example", Key: "private-key.pem"},
 			WebhookSecretRef:    &v1.SecretKeyRef{Name: "planton-github-example", Key: "webhook-secret"},
+			ClientSecretRef:     &v1.SecretKeyRef{Name: "planton-github-example", Key: "client-secret"},
 		},
 		Webhooks: webhooks,
 	}
@@ -49,7 +50,7 @@ func TestResolveGithub_DeclaredAndPreflighted(t *testing.T) {
 	p.Spec.Github.HostLogin = true
 	c := fake.NewClientBuilder().WithScheme(bindingScheme(t)).
 		WithObjects(p, federationTestSecret("planton-github-example", map[string]string{
-			"private-key.pem": "-----BEGIN RSA PRIVATE KEY-----", "webhook-secret": "s3cret"})).Build()
+			"private-key.pem": "-----BEGIN RSA PRIVATE KEY-----", "webhook-secret": "s3cret", "client-secret": "0123abcd"})).Build()
 
 	binding, refusal, err := resolveGithub(context.Background(), c, p, false)
 	if err != nil || refusal != "" {
@@ -59,7 +60,8 @@ func TestResolveGithub_DeclaredAndPreflighted(t *testing.T) {
 		t.Fatalf("expected host login and two hosts, got %+v", binding)
 	}
 	ent := binding.Hosts[0]
-	if ent.App == nil || ent.App.ClientID != "Iv1.8a61f9b3a7aba766" || ent.App.PrivateKeySecretKey != "private-key.pem" || ent.App.WebhookSecretKey != "webhook-secret" {
+	if ent.App == nil || ent.App.ClientID != "Iv1.8a61f9b3a7aba766" || ent.App.PrivateKeySecretKey != "private-key.pem" || ent.App.WebhookSecretKey != "webhook-secret" ||
+		ent.App.ClientSecretName != "planton-github-example" || ent.App.ClientSecretKey != "client-secret" {
 		t.Errorf("the App resolves whole, got %+v", ent.App)
 	}
 	if !ent.WebhooksReachable || ent.WebhooksPosture != "reachable" || !strings.Contains(ent.WebhooksReason, "share a network") {
@@ -98,12 +100,25 @@ func TestResolveGithub_MissingSecretIsRefusedInWords(t *testing.T) {
 	t.Run("webhook key missing", func(t *testing.T) {
 		p := githubPlatform(enterpriseHost(v1.GithubWebhooksAuto))
 		c := fake.NewClientBuilder().WithScheme(bindingScheme(t)).
-			WithObjects(p, federationTestSecret("planton-github-example", map[string]string{"private-key.pem": "pem"})).Build()
+			WithObjects(p, federationTestSecret("planton-github-example", map[string]string{"private-key.pem": "pem", "client-secret": "c"})).Build()
 		_, refusal, err := resolveGithub(ctx, c, p, true)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !strings.Contains(refusal, `has no "webhook-secret" key`) || !strings.Contains(refusal, "spec.github.hosts[0].app.webhookSecretRef") {
+			t.Errorf("the missing key and its field are named, got: %s", refusal)
+		}
+	})
+
+	t.Run("client secret key missing", func(t *testing.T) {
+		p := githubPlatform(enterpriseHost(v1.GithubWebhooksAuto))
+		c := fake.NewClientBuilder().WithScheme(bindingScheme(t)).
+			WithObjects(p, federationTestSecret("planton-github-example", map[string]string{"private-key.pem": "pem", "webhook-secret": "w"})).Build()
+		_, refusal, err := resolveGithub(ctx, c, p, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(refusal, `has no "client-secret" key`) || !strings.Contains(refusal, "spec.github.hosts[0].app.clientSecretRef") {
 			t.Errorf("the missing key and its field are named, got: %s", refusal)
 		}
 	})
