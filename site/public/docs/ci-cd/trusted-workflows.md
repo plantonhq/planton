@@ -95,7 +95,7 @@ jobs:
           service: 'checkout-api'
           environment: 'production'
           image: ${{ needs.build.outputs.image }}
-          wait-for-approval: 2m
+          wait-for-approval: '2m'
 
   deploy-production:
     name: 'Production'
