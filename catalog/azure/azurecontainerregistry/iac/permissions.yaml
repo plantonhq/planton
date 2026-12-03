@@ -15,9 +15,10 @@ spec:
           - Microsoft.ContainerRegistry/registries/read
           - Microsoft.ContainerRegistry/registries/write
           - Microsoft.ContainerRegistry/registries/delete
+          - Microsoft.ContainerRegistry/registries/operationStatuses/read
         provenance: derived
         privilege: ordinary
-        notes: Covers azurerm_container_registry (tf main.tf) and containerservice.NewRegistry (pulumi module/main.go) -- create, refresh, in-place updates (SKU, network rules, policies, geo-replications, all properties of the one registry resource), and destroy. Geo-replications are inline blocks of the same resource, so no extra action is needed for them. Casing copied from pkg/iac/actioninventory/azure.yaml (Microsoft.ContainerRegistry).
+        notes: Covers azurerm_container_registry (tf main.tf) and containerservice.NewRegistry (pulumi module/main.go) -- create, refresh, in-place updates (SKU, network rules, policies, geo-replications, all properties of the one registry resource), and destroy. Geo-replications are inline blocks of the same resource, so no extra action is needed for them. Creating a registry is asynchronous, and both engines poll its operation status after the create call, so without operationStatuses/read the registry is created in Azure while the deploy fails with AuthorizationFailed and keeps no state of it. Casing copied from pkg/iac/actioninventory/azure.yaml (Microsoft.ContainerRegistry).
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
