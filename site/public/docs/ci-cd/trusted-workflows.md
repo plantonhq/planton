@@ -27,10 +27,10 @@ Trusting a repository is an access decision, so it's open to the people who mana
 2. Name the **Repository** as GitHub writes it, `owner/repository`. Only workflows in exactly that repository are trusted.
 3. Optionally narrow the trust:
    - **Branch or Tag**: **One Branch** or **One Tag**, and runs from anywhere else in the repository are refused.
-   - **GitHub Environment**: only jobs that target that environment are trusted. GitHub can make those jobs wait for a reviewer.
+   - **GitHub Environment**, under **Advanced**: only jobs that declare that GitHub environment are trusted. The workflow Planton writes declares none, because approvals happen in Planton, so leave it empty for that workflow.
    - **Audience**, under **Advanced**: filled in with this Planton's own address. Change it only if you know why.
 4. Pick the service the repository builds and the environment it deploys to. When no service builds from the repository yet, the workflow can register one from a `service.yaml` you write, or you register the service in the console first.
-5. Copy the workflow into `.github/workflows/planton-deploy.yml` and push. The dialog waits for the first run and says when it lands.
+5. Copy the workflow into `.github/workflows/planton-deploy.yml` (and, when a stage changes only by promotion, `planton-promote.yml` beside it) and push. The dialog waits for the first run and says when it lands.
 
 ### The Account a Trust Acts As
 
@@ -40,7 +40,7 @@ The account grants the workflow nothing beyond shipping its own service. The exc
 
 ## The Workflow
 
-The console writes the whole file with every value filled in. The repository needs no Actions secret and no variable: GitHub mints the only credentials involved, `GITHUB_TOKEN` to push the image to GHCR and the OIDC token Planton exchanges. With example values, it looks like this:
+Your workflow run is the pipeline, and Planton is a step in it. The console writes the whole file from the service's Delivery Path, with every value filled in: a build job that pushes the image, then one job per environment a push deploys, in the order Planton walks them. Your own jobs (tests, scans) go between them. The repository needs no Actions secret and no variable: GitHub mints the only credentials involved, `GITHUB_TOKEN` to push the image to GHCR and the OIDC token Planton exchanges. For a service that deploys to staging, then to a protected production, it looks like this with example values (the build job is shortened):
 
 ```yaml
 name: planton-deploy
@@ -48,38 +48,120 @@ on:
   push:
     branches:
       - 'main'
-permissions:
-  contents: read
-  id-token: write
-  packages: write
 jobs:
-  ship:
+  build:
+    # ... pushes ghcr.io/<repository>:<sha> and outputs it by digest as `image`
+
+  deploy-staging:
+    name: 'Staging'
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     env:
       PLANTON_API_ENDPOINT: planton.acme.example:443
     steps:
       - uses: actions/checkout@v4
-      - name: Build and push the image to GHCR
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker build --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" -t "ghcr.io/${{ github.repository }}:${{ github.sha }}" .
-          docker push "ghcr.io/${{ github.repository }}:${{ github.sha }}"
-      - name: Register and deploy with Planton
-        uses: plantonhq/planton/actions/deploy@main
+      - name: Deploy with Planton
+        uses: plantonhq/planton/actions/deploy@v0.6.41
         with:
-          org: acme
-          audience: https://planton.acme.example
-          service: checkout-api
-          environment: prod
-          image: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          org: 'acme'
+          audience: 'https://planton.acme.example'
+          service: 'checkout-api'
+          environment: 'staging'
+          image: ${{ needs.build.outputs.image }}
+
+  approve-production:
+    name: 'Production · approval'
+    needs: [build, deploy-staging]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PLANTON_API_ENDPOINT: planton.acme.example:443
+    outputs:
+      state: ${{ steps.approval.outputs.state }}
+      run: ${{ steps.approval.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Planton for approval
+        id: approval
+        uses: plantonhq/planton/actions/request-approval@v0.6.41
+        with:
+          org: 'acme'
+          audience: 'https://planton.acme.example'
+          service: 'checkout-api'
+          environment: 'production'
+          image: ${{ needs.build.outputs.image }}
+          wait-for-approval: 2m
+
+  deploy-production:
+    name: 'Production'
+    needs: approve-production
+    if: needs.approve-production.outputs.state == 'approved'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    env:
+      PLANTON_API_ENDPOINT: planton.acme.example:443
+    steps:
+      - name: Follow the deploy in Planton
+        uses: plantonhq/planton/actions/follow@v0.6.41
+        with:
+          org: 'acme'
+          audience: 'https://planton.acme.example'
+          run: ${{ needs.approve-production.outputs.run }}
 ```
 
-- **`id-token: write`** lets the action ask GitHub for the token it exchanges. **`packages: write`** lets `GITHUB_TOKEN` push the image.
-- **The trigger follows the trust.** A trust narrowed to one branch gets a workflow that runs on pushes to that branch, and a tag trust gets one that runs on that tag, so the workflow never runs where its trust would refuse it. A trust open to any branch or tag runs on the service's default branch, or on every push when Planton doesn't know it.
-- **The image path names no repository.** It's built from GitHub's expressions, and the source label links the package to the repository, so it inherits the repository's access.
-- **Registering first.** When the workflow registers the service from a manifest, the step also carries `register: 'true'` and `service-file`. The manifest's repository is proven against the run's token, never taken as typed.
+- **`id-token: write`** lets each Planton job ask GitHub for the token it exchanges. Only the build job gets **`packages: write`**, to push the image.
+- **The image travels by digest.** Every environment deploys the exact bytes the build pushed, and a re-run never picks up a tag that moved.
+- **The actions are pinned** to the release of `plantonhq/planton` they were written for, never to a branch.
+- **The trigger follows the trust and the service.** The file runs only on the branches and tags whose pushes deploy something, and never where the trust would refuse it.
+- **No `concurrency` group.** Planton orders a service's pushes itself: an older push never overtakes a newer one, and a push that arrives while another deploys waits its turn. A group would let GitHub cancel a run Planton is holding.
+- **Registering first.** When the workflow registers the service from a manifest, the first deploy carries `register: 'true'` and `service-file`. The manifest's repository is proven against the run's token, never taken as typed.
 
-The deploy step waits for the run and fails the job unless the deployment verifiably came online. The [Deploy from GitHub Actions](/docs/ci-cd/deploy-from-github-actions) page and the [action's README](https://github.com/plantonhq/planton/tree/main/actions/deploy) cover every input.
+A stage that changes only by promotion is never in this file, because a push stops before it. The console writes a second file, `planton-promote.yml`, that a person starts from the Actions tab, choosing where to promote from and into. The [Deploy from GitHub Actions](/docs/ci-cd/deploy-from-github-actions) page and the [actions' READMEs](https://github.com/plantonhq/planton/tree/main/actions) cover every input.
+
+## Approvals Without a Waiting Runner
+
+A protected environment is two jobs. `Production · approval` asks Planton to deploy, which stops at the environment's approval, and listens for the decision for up to `wait-for-approval` (two minutes in the console's file):
+
+- **Someone approves within the wait** in Planton, on the web or the desktop app. The job answers `approved`, `Production` follows the deploy until it is online, and your jobs after it run. One attempt, nothing skipped.
+- **Nobody decides in time.** The job ends green with "Waiting for approval in Planton", and `Production` shows as skipped, so no runner waits for a person. When the decision comes, Planton re-runs `Production · approval` in the same workflow run, and its new attempt hears the decision.
+
+```mermaid
+sequenceDiagram
+    participant Run as Your GitHub run
+    participant Planton
+    participant Ryan as Approver
+    Run->>Planton: Production · approval asks to deploy
+    Planton-->>Run: waits for approval
+    Note over Run: the job waits up to 2 minutes, then ends green
+    Ryan->>Planton: approves
+    Planton->>Run: re-runs Production · approval
+    Run->>Planton: asks again in the same run
+    Planton-->>Run: approved
+    Run->>Planton: Production follows the deploy to online
+```
+
+What the approval job answers:
+
+| Answer | What happens next |
+|---|---|
+| `approved` | `Production` follows the deploy to online, then your jobs after it run |
+| `rejected` | The job fails with the approver's reason |
+| `superseded` | A newer push reached production first; the job fails naming that run |
+| `cancelled` | Someone cancelled the run in Planton; the job fails naming who |
+
+Worth knowing:
+
+- **Planton continues the run when the service's GitHub connection can.** It must reach the repository and be allowed to re-run jobs: "Actions: Read and write" for a GitHub App. The service's **Ship from GitHub Actions** panel checks this before your first push, and the approval job says, when it ends, whether Planton will continue the run. When it can't, it says why, and someone re-runs the job after the decision.
+- **The wait holds a runner.** It counts toward your Actions minutes and the job's `timeout-minutes`. Set `wait-for-approval: 0` if nobody watches your pushes: the job then ends as soon as it asks, and Planton's re-run does the rest.
+- **A busy run is continued when it ends.** GitHub re-runs a job only in a finished run, so a decision that lands while your other jobs still run is acted on when the run ends.
+- **A job is never re-run twice.** Planton re-runs the approval job only when GitHub shows it ended still waiting. If your tests skipped it, Planton says so instead of running past them.
+- **The credential never approves.** Approvals, and the rule that the person who started a deploy cannot approve it, are Planton's, exactly as for any deploy.
 
 ## Pause and Remove
 
