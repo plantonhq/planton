@@ -84,7 +84,7 @@ message AwsLbListenerRuleSpec {
 message AwsLbListenerRuleCondition {
   // Match on the Host header, e.g. "api.example.com" or "*.example.com"
   // (wildcards: "*" spans any characters, "?" one character).
-  AwsLbListenerRuleHostHeaderCondition host_header = 1;
+  AwsLbListenerRuleHostHeaderCondition host_header = 1 [(dev.planton.shared.options.serving_hostname_slot) = true];
 
   // Match on the request path, e.g. "/admin/*".
   AwsLbListenerRulePathPatternCondition path_pattern = 2;

@@ -513,11 +513,11 @@ const file_catalog_aws_awsalb_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0e_http2_enabled\"\xa0\x01\n" +
 	"\x11AwsAlbLogDelivery\x12s\n" +
 	"\x06bucket\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\xbaH\x03\xc8\x01\x01\x88\xd4a\xf5\a\x92\xd4a\x18status.outputs.bucket_idR\x06bucket\x12\x16\n" +
-	"\x06prefix\x18\x02 \x01(\tR\x06prefix\"\xce\x01\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix\"\xd2\x01\n" +
 	"\tAwsAlbDns\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x7f\n" +
-	"\x0froute53_zone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xf4\a\x92\xd4a\x16status.outputs.zone_id\x98\xd4a\x01R\rroute53ZoneId\x12&\n" +
-	"\thostnames\x18\x03 \x03(\tB\b\xbaH\x05\x92\x01\x02\x18\x01R\thostnamesB\x9a\x02\n" +
+	"\x0froute53_zone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xf4\a\x92\xd4a\x16status.outputs.zone_id\x98\xd4a\x01R\rroute53ZoneId\x12*\n" +
+	"\thostnames\x18\x03 \x03(\tB\f\xbaH\x05\x92\x01\x02\x18\x01\xf8\xa6\x1d\x01R\thostnamesB\x9a\x02\n" +
 	"#com.dev.planton.aws.awsalb.v1alpha1B\tSpecProtoP\x01ZGgithub.com/plantonhq/planton/catalog/aws/awsalb/v1alpha1;awsalbv1alpha1\xa2\x02\x04DPAA\xaa\x02\x1fDev.Planton.Aws.Awsalb.V1alpha1\xca\x02\x1fDev\\Planton\\Aws\\Awsalb\\V1alpha1\xe2\x02+Dev\\Planton\\Aws\\Awsalb\\V1alpha1\\GPBMetadata\xea\x02#Dev::Planton::Aws::Awsalb::V1alpha1b\x06proto3"
 
 var (

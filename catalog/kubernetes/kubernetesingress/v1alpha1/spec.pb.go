@@ -9,6 +9,7 @@ package kubernetesingressv1alpha1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -540,7 +541,7 @@ var File_catalog_kubernetes_kubernetesingress_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_kubernetes_kubernetesingress_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesingress/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesingress.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xca\v\n" +
+	"8catalog/kubernetes/kubernetesingress/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesingress.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xca\v\n" +
 	"\x15KubernetesIngressSpec\x12d\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x12\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\xe5\x01\n" +
 	"\x04name\x18\x02 \x01(\tB\xd0\x01\xbaH\xcc\x01\xba\x01\xc1\x01\n" +
@@ -558,10 +559,10 @@ const file_catalog_kubernetes_kubernetesingress_v1alpha1_spec_proto_rawDesc = ""
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc6\x01\xbaH\xc2\x01\x1a\xbf\x01\n" +
-	"!rules_or_default_backend_required\x12fat least one rule or a default_backend must be specified — an Ingress with neither routes no traffic\x1a2this.rules.size() > 0 || has(this.default_backend)\"\xcf\x03\n" +
-	"\x15KubernetesIngressRule\x12\xc7\x02\n" +
-	"\x04host\x18\x01 \x01(\tB\xb2\x02\xbaH\xae\x02\xba\x01\xa5\x02\n" +
-	"\x18host.precise_or_wildcard\x12\x9d\x01host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\"); IPs and ports are not allowed\x1aithis == '' || this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')r\x03\x18\xfd\x01R\x04host\x12l\n" +
+	"!rules_or_default_backend_required\x12fat least one rule or a default_backend must be specified — an Ingress with neither routes no traffic\x1a2this.rules.size() > 0 || has(this.default_backend)\"\xd3\x03\n" +
+	"\x15KubernetesIngressRule\x12\xcb\x02\n" +
+	"\x04host\x18\x01 \x01(\tB\xb6\x02\xbaH\xae\x02\xba\x01\xa5\x02\n" +
+	"\x18host.precise_or_wildcard\x12\x9d\x01host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\"); IPs and ports are not allowed\x1aithis == '' || this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')r\x03\x18\xfd\x01\xf8\xa6\x1d\x01R\x04host\x12l\n" +
 	"\x05paths\x18\x02 \x03(\v2L.dev.planton.kubernetes.kubernetesingress.v1alpha1.KubernetesIngressHttpPathB\b\xbaH\x05\x92\x01\x02\b\x01R\x05paths\"\xda\x05\n" +
 	"\x19KubernetesIngressHttpPath\x12\x88\x01\n" +
 	"\x04path\x18\x01 \x01(\tBt\xbaHq\xba\x01i\n" +
@@ -584,10 +585,10 @@ const file_catalog_kubernetes_kubernetesingress_v1alpha1_spec_proto_rawDesc = ""
 	"portNumber\x12\xc9\x02\n" +
 	"\tport_name\x18\x03 \x01(\tB\xab\x02\xbaH\xa7\x02\xba\x01\xa3\x02\n" +
 	"\x17port_name.iana_svc_name\x12\x94\x01port_name must be a valid IANA service name: lowercase alphanumeric and hyphens, at most 15 characters, containing at least one letter (e.g. \"http\")\x1aqthis == '' || (this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$') && this.size() <= 15 && this.matches('.*[a-z].*'))R\bportName:\xc7\x01\xbaH\xc3\x01\x1a\xc0\x01\n" +
-	"\x18backend_port.exactly_one\x12@exactly one of port_number or port_name must be set on a backend\x1ab(this.port_number != 0 && this.port_name == '') || (this.port_number == 0 && this.port_name != '')\"\xbe\x03\n" +
-	"\x14KubernetesIngressTls\x12\xab\x02\n" +
-	"\x05hosts\x18\x01 \x03(\tB\x94\x02\xbaH\x90\x02\x92\x01\x8c\x02\"\x89\x02\xba\x01\x85\x02\n" +
-	"\x1ctls_host.precise_or_wildcard\x12\x87\x01each TLS host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\")\x1a[this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')R\x05hosts\x12x\n" +
+	"\x18backend_port.exactly_one\x12@exactly one of port_number or port_name must be set on a backend\x1ab(this.port_number != 0 && this.port_name == '') || (this.port_number == 0 && this.port_name != '')\"\xc2\x03\n" +
+	"\x14KubernetesIngressTls\x12\xaf\x02\n" +
+	"\x05hosts\x18\x01 \x03(\tB\x98\x02\xbaH\x90\x02\x92\x01\x8c\x02\"\x89\x02\xba\x01\x85\x02\n" +
+	"\x1ctls_host.precise_or_wildcard\x12\x87\x01each TLS host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\")\x1a[this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')\xf8\xa6\x1d\x01R\x05hosts\x12x\n" +
 	"\vsecret_name\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xa7\x1f\x92\xd4a\x1astatus.outputs.secret_nameR\n" +
 	"secretNameB\x91\x03\n" +
 	"5com.dev.planton.kubernetes.kubernetesingress.v1alpha1B\tSpecProtoP\x01Zdgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesingress/v1alpha1;kubernetesingressv1alpha1\xa2\x02\x04DPKK\xaa\x021Dev.Planton.Kubernetes.Kubernetesingress.V1alpha1\xca\x021Dev\\Planton\\Kubernetes\\Kubernetesingress\\V1alpha1\xe2\x02=Dev\\Planton\\Kubernetes\\Kubernetesingress\\V1alpha1\\GPBMetadata\xea\x025Dev::Planton::Kubernetes::Kubernetesingress::V1alpha1b\x06proto3"

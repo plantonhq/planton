@@ -56,6 +56,7 @@ message GcpCloudRunDomainMappingSpec {
   // create otherwise. Subdomains of a verified domain need no separate
   // verification. Immutable: changing it replaces the mapping.
   string domain = 3 [
+    (dev.planton.shared.options.serving_hostname_slot) = true,
     (buf.validate.field).required = true,
     (buf.validate.field).string = {
       pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"

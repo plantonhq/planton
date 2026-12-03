@@ -4,6 +4,7 @@ package dev.planton.kubernetes.kubernetesingress.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 /**
  * **KubernetesIngressSpec** declares HTTP(S) exposure for in-cluster services as a
@@ -137,6 +138,7 @@ message KubernetesIngressRule {
    * IPs are not allowed.
    */
   string host = 1 [
+    (dev.planton.shared.options.serving_hostname_slot) = true,
     (buf.validate.field).string.max_len = 253,
     (buf.validate.field).cel = {
       id: "host.precise_or_wildcard"
@@ -274,11 +276,14 @@ message KubernetesIngressTls {
    * multiplexes multiple TLS entries on port 443 via SNI. Wildcard entries
    * ("*.example.com") follow the same single-label semantics as rule hosts.
    */
-  repeated string hosts = 1 [(buf.validate.field).repeated.items.cel = {
-    id: "tls_host.precise_or_wildcard"
-    message: "each TLS host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\")"
-    expression: "this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')"
-  }];
+  repeated string hosts = 1 [
+    (dev.planton.shared.options.serving_hostname_slot) = true,
+    (buf.validate.field).repeated.items.cel = {
+      id: "tls_host.precise_or_wildcard"
+      message: "each TLS host must be a lowercase DNS name, optionally with a single leading wildcard label (e.g. \"app.example.com\" or \"*.example.com\")"
+      expression: "this.matches('^(\\\\*\\\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$')"
+    }
+  ];
 
   /**
    * The name of the `kubernetes.io/tls` Secret (in the Ingress's namespace)

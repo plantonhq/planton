@@ -5,6 +5,7 @@ package dev.planton.kubernetes.kuberneteshttproute.v1alpha1;
 import "buf/validate/validate.proto";
 import "catalog/kubernetes/gateway_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 // KubernetesHttpRouteSpec defines a Kubernetes Gateway API HTTPRoute: a
 // namespaced set of rules that match HTTP requests (by hostname, path, header,
@@ -47,16 +48,19 @@ message KubernetesHttpRouteSpec {
   //
   // Each value is an RFC 1123 hostname (IPs not allowed). Pattern (wildcard
   // prefix allowed): ^(\*\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
-  repeated string hostnames = 4 [(buf.validate.field).repeated = {
-    max_items: 16
-    items: {
-      string: {
-        min_len: 1
-        max_len: 253
-        pattern: "^(\\*\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+  repeated string hostnames = 4 [
+    (dev.planton.shared.options.serving_hostname_slot) = true,
+    (buf.validate.field).repeated = {
+      max_items: 16
+      items: {
+        string: {
+          min_len: 1
+          max_len: 253
+          pattern: "^(\\*\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+        }
       }
     }
-  }];
+  ];
 
   // Routing rules: each rule matches requests, optionally applies filters, and
   // forwards to one or more backends. At least one rule is required. Upstream

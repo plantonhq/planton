@@ -228,5 +228,8 @@ message AwsAlbDns {
 
   // Domain names that will point to the ALB via Route53 alias records.
   // Each hostname gets its own A record aliased to the ALB's DNS name.
-  repeated string hostnames = 3 [(buf.validate.field).repeated = {unique: true}];
+  repeated string hostnames = 3 [
+    (buf.validate.field).repeated = {unique: true},
+    (dev.planton.shared.options.serving_hostname_slot) = true
+  ];
 }

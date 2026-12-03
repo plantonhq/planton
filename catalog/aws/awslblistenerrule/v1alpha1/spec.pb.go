@@ -1634,9 +1634,9 @@ const file_catalog_aws_awslblistenerrule_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
 	"transforms\x18\x06 \x03(\v2F.dev.planton.aws.awslblistenerrule.v1alpha1.AwsLbListenerRuleTransformB\b\xbaH\x05\x92\x01\x02\x10\x02R\n" +
 	"transforms:\x8c\x01\xbaH\x88\x01\x1a\x85\x01\n" +
-	"\x0epriority_range\x12-priority must be between 1 and 50000 when set\x1aDthis.priority == 0 || (this.priority >= 1 && this.priority <= 50000)\"\xa8\b\n" +
-	"\x1aAwsLbListenerRuleCondition\x12q\n" +
-	"\vhost_header\x18\x01 \x01(\v2P.dev.planton.aws.awslblistenerrule.v1alpha1.AwsLbListenerRuleHostHeaderConditionR\n" +
+	"\x0epriority_range\x12-priority must be between 1 and 50000 when set\x1aDthis.priority == 0 || (this.priority >= 1 && this.priority <= 50000)\"\xae\b\n" +
+	"\x1aAwsLbListenerRuleCondition\x12w\n" +
+	"\vhost_header\x18\x01 \x01(\v2P.dev.planton.aws.awslblistenerrule.v1alpha1.AwsLbListenerRuleHostHeaderConditionB\x04\xf8\xa6\x1d\x01R\n" +
 	"hostHeader\x12t\n" +
 	"\fpath_pattern\x18\x02 \x01(\v2Q.dev.planton.aws.awslblistenerrule.v1alpha1.AwsLbListenerRulePathPatternConditionR\vpathPattern\x12q\n" +
 	"\vhttp_header\x18\x03 \x01(\v2P.dev.planton.aws.awslblistenerrule.v1alpha1.AwsLbListenerRuleHttpHeaderConditionR\n" +

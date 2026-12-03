@@ -213,6 +213,27 @@ extend google.protobuf.FieldOptions {
   // carries `{key: {name: ...}}`. Honored once, in pkg/iac/specprojection,
   // which both engines' modules read.
   bool kubernetes_map_valued_map = 60014;
+
+  // Marks a field where a hosting platform places a service's SERVING
+  // HOSTNAME when the author leaves the field blank: the listener rule's
+  // host-header condition, an ingress rule's host, a route's hostnames, a
+  // domain mapping's domain, a worker's custom-domain hostname, an ALB's
+  // managed DNS names. It is the address half of a kind's deploy-target
+  // contract, beside artifact_image_slot's image half.
+  //
+  // The slot is filled only while it is blank as written: an empty string,
+  // an empty list, or an empty message (a host-header condition with no
+  // values). A value the author wrote is never touched and always judged.
+  // Whether a blank slot is filled at all is the platform's call (it fills
+  // one only for an environment that declares a serving domain), so a blank
+  // slot outside such an environment fails at apply, naming the field.
+  //
+  // Consumers: a platform's offline validation sets aside the rule findings
+  // on a blank slot (the deploy judges the filled value), and hosted control
+  // planes keep authored per-kind injectors held to these annotations by an
+  // agreement test, so the two can never drift silently. Annotate a field
+  // ONLY where a hosted injector fills it.
+  bool serving_hostname_slot = 60015;
 }
 
 // The part of a Kubernetes object's metadata a spec field holds. See

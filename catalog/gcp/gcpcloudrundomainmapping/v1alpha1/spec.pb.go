@@ -228,13 +228,13 @@ var File_catalog_gcp_gcpcloudrundomainmapping_v1alpha1_spec_proto protoreflect.F
 
 const file_catalog_gcp_gcpcloudrundomainmapping_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/gcp/gcpcloudrundomainmapping/v1alpha1/spec.proto\x121dev.planton.gcp.gcpcloudrundomainmapping.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x88\n" +
+	"8catalog/gcp/gcpcloudrundomainmapping/v1alpha1/spec.proto\x121dev.planton.gcp.gcpcloudrundomainmapping.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8c\n" +
 	"\n" +
 	"\x1cGcpCloudRunDomainMappingSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x127\n" +
-	"\x06region\x18\x02 \x01(\tB\x1f\xbaH\x1c\xc8\x01\x01r\x172\x15^[a-z]+-[a-z]+[0-9]+$R\x06region\x12f\n" +
-	"\x06domain\x18\x03 \x01(\tBN\xbaHK\xc8\x01\x01rF\x18\xfd\x012A^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$R\x06domain\x12t\n" +
+	"\x06region\x18\x02 \x01(\tB\x1f\xbaH\x1c\xc8\x01\x01r\x172\x15^[a-z]+-[a-z]+[0-9]+$R\x06region\x12j\n" +
+	"\x06domain\x18\x03 \x01(\tBR\xbaHK\xc8\x01\x01rF\x18\xfd\x012A^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$\xf8\xa6\x1d\x01R\x06domain\x12t\n" +
 	"\x05route\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\xbaH\x03\xc8\x01\x01\x88\xd4a\xbb\x17\x92\xd4a\x1bstatus.outputs.service_nameR\x05route\x12\xe1\x01\n" +
 	"\x10certificate_mode\x18\x05 \x01(\tB\xb5\x01\xbaH\xa4\x01\xba\x01\xa0\x01\n" +
 	"\x16valid_certificate_mode\x12Ycertificate_mode must be AUTOMATIC (managed certificate) or NONE (no managed certificate)\x1a+this == '' || this in ['AUTOMATIC', 'NONE']\x8a\xa6\x1d\tAUTOMATICR\x0fcertificateMode\x12%\n" +

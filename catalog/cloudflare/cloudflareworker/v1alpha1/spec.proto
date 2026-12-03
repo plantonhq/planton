@@ -479,7 +479,10 @@ message CloudflareWorkerWorkersDev {
 message CloudflareWorkerCustomDomain {
   // The fully qualified hostname to route to the Worker (e.g. "api.example.com").
   // Cloudflare provisions and manages TLS for it automatically.
-  string hostname = 1 [(buf.validate.field).required = true];
+  string hostname = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.serving_hostname_slot) = true
+  ];
 
   // The Cloudflare Zone ID hosting the hostname, or a reference to a
   // CloudflareDnsZone. Optional — Cloudflare can infer the zone from the hostname.
