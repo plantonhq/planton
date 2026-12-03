@@ -1023,29 +1023,102 @@ questions:
       Each environment a push deploys is its own job, in the order Planton
       walks them, with the team's tests between them. Staging uses the deploy
       action, which follows to online. Production is two jobs: `production ·
-      approval` runs request-approval, asks Planton and ends green in seconds;
-      `production` runs follow only when the approval job's state is
-      `approved`, so it shows as skipped and nothing waits. After someone
-      approves in Planton, re-run the approval job: it answers `approved` and
-      production follows the deploy to online. Hand over the files the console
-      writes from the service's Delivery Path, not hand-written ones; no
-      secret is needed, only `id-token: write` on Planton's jobs.
+      approval` runs request-approval, asks Planton and waits up to
+      `wait-for-approval` (2m) for the decision; `production` runs follow only
+      when the approval job's state is `approved`. Approved in the wait, the
+      run goes on in one attempt. Undecided, the approval job ends green,
+      `production` shows as skipped and no runner waits; when the decision
+      comes, Planton re-runs the approval job in the same run and it answers
+      the decision. Hand over the files the console writes from the service's
+      Delivery Path, not hand-written ones; no secret is needed, only
+      `id-token: write` on Planton's jobs.
     checks:
       - skill: planton
         file: references/service.external-ci.md
         pattern: 'Each environment a push deploys is a job, in the order Planton walks them'
       - skill: planton
         file: references/service.external-ci.md
-        pattern: '`<env> · approval` runs `request-approval` and ends green in seconds'
+        pattern: 'waits up to `wait-for-approval` \(default `2m`\) for the decision'
       - skill: planton
         file: references/service.external-ci.md
-        pattern: 're-run the `<env> · approval` job: it answers `approved`'
+        pattern: 'Planton re-runs `<env> · approval` in the same workflow run'
       - skill: planton
         file: references/service.external-ci.md
         pattern: 'Hand over the console''s files, not hand-written ones'
       - skill: planton
         file: references/service.external-ci.md
         pattern: 'Every job that talks to Planton needs `permissions: id-token: write`'
+
+  - id: developer-asks-what-happens-when-the-approval-comes-late
+    persona: platform engineer setting up GitHub Actions with Planton for a team that keeps its own workflow
+    question: >
+      Our production approver is often in meetings. If he approves an hour
+      after the push, what happens to our GitHub Actions run, and what does
+      waiting for him cost us?
+    answer: >
+      The approval job waits up to wait-for-approval (2m) for the decision,
+      holding its runner, then ends green with "Waiting for approval in
+      Planton" and production shows as skipped, so nothing waits for him.
+      When he approves, Planton re-runs the approval job in the same workflow
+      run; the new attempt answers approved and production follows the
+      deploy, then the team's later jobs run. That needs the service's GitHub
+      connection to reach the repository and re-run jobs (Actions: Read and
+      write for an App); the approval job's notice says whether Planton will.
+      The wait costs runner minutes and counts toward timeout-minutes; set
+      wait-for-approval: 0 when nobody watches pushes. GitHub allows a re-run
+      for 30 days and 50 times per run.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Planton re-runs `<env> · approval` in the same workflow run'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '"Actions: Read and write" for a GitHub App'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'counts toward Actions minutes and the job''s `timeout-minutes`'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'GitHub allows a re-run for 30 days after a run and 50 times per run'
+
+  - id: developer-asks-how-to-retry-after-a-rejection
+    persona: developer whose push was rejected at production's approval in Planton
+    question: >
+      Ryan rejected our production approval. Can we just re-run the failed
+      approval job in GitHub to ask again?
+    answer: >
+      No: the decision is final for that GitHub run, and re-running its jobs
+      answers the same rejection. Fix what he asked for and push again; the
+      new run makes a new approval request. A cancel is the same.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'After a rejection, push again'
+
+  - id: agent-writes-the-github-actions-workflow-without-the-console
+    persona: coding agent with no console access asked to write the team's GitHub Actions workflow
+    question: >
+      Write the GitHub Actions workflow that deploys our service through
+      Planton to staging, then to a protected production. How does each job
+      reach our self-hosted Planton, and which inputs does each action take?
+    answer: >
+      Every Planton job sets PLANTON_API_ENDPOINT to the organization's API
+      address and has id-token: write; deploy and request-approval take org,
+      audience, service, environment and image by digest (request-approval
+      also wait-for-approval), follow takes org, audience and run; deploying
+      jobs check out the repository first; the actions are pinned to the
+      latest plantonhq/planton release. The skill shows the whole file, and
+      the console's own file is the one to hand over.
+    checks:
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '`PLANTON_API_ENDPOINT: <host>:443`'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: '`follow` takes `org`, `audience` and `run`'
+      - skill: planton
+        file: references/service.external-ci.md
+        pattern: 'Pin the three actions to the latest release of `plantonhq/planton`'
 
   - id: developer-asks-for-a-concurrency-group
     persona: developer worried about two pushes deploying at once
@@ -1067,7 +1140,7 @@ questions:
         pattern: 'A push that arrives while another is deploying waits its turn instead of failing'
       - skill: planton
         file: references/service.external-ci.md
-        pattern: 'give Planton''s jobs no `concurrency` group'
+        pattern: 'no `concurrency` group may cover Planton''s jobs, neither one on the workflow nor one on a Planton job'
 
   - id: developer-deploys-a-kustomize-service-from-ci
     persona: developer whose service keeps its environments in a kustomize tree

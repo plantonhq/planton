@@ -97,8 +97,8 @@ outputs:
   state:
     description: >-
       Connected mode: where the run ended for the environment — online,
-      awaiting_approval, rejected, superseded or failed. Empty in offline
-      mode.
+      awaiting_approval, rejected, superseded, cancelled or failed. Empty in
+      offline mode.
     value: ${{ steps.deploy.outputs.state }}
   run:
     description: >-

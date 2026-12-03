@@ -116,6 +116,7 @@ jobs:
         with:
           environment: 'production'
           image: ${{ needs.build.outputs.image }}
+          wait-for-approval: 2m
 
   deploy-production:
     name: 'Production'
@@ -127,7 +128,7 @@ jobs:
           run: ${{ needs.approve-production.outputs.run }}
 ```
 
-The first attempt deploys staging, then `Production · approval` asks Planton and ends green in seconds. `Production` shows as skipped, so the run ends green with no runner waiting. After someone approves in Planton, re-run `Production · approval`: it answers `approved`, and `Production` follows the deploy to online. If the approver rejects, the re-run fails with their reason.
+The run deploys staging, then `Production · approval` asks Planton and waits up to two minutes for the decision. Approved in that time, it answers `approved`, and `Production` follows the deploy to online in the same attempt. Undecided, it ends green and `Production` shows as skipped, so no runner waits long. When the decision comes, Planton re-runs `Production · approval` in the same workflow run: approved, and `Production` follows the deploy; rejected, and the job fails with the approver's reason. The [request-approval README](../request-approval/README.md) says when Planton can continue the run and what it needs.
 
 An environment that changes only by promotion is never in this file: a push stops before it. The console writes a second file, `.github/workflows/planton-promote.yml`, that a person starts from the Actions tab, picking where to promote from and into.
 

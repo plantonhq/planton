@@ -28,7 +28,7 @@ inputs:
 
 outputs:
   state:
-    description: 'How the run ended: online (the step succeeded), or rejected, superseded or failed.'
+    description: 'How the run ended: online (the step succeeded), or rejected, superseded, cancelled or failed.'
     value: ${{ steps.follow.outputs.state }}
   reason:
     description: 'Why the run did not come online, in Planton''s words.'

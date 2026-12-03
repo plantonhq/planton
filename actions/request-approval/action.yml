@@ -1,12 +1,13 @@
 name: 'Planton Request Approval'
 description: >-
   Deploy (or promote, with promote-from) through Planton up to an
-  environment's approval gate, then end: no runner waits for a person. The
-  state output says what Planton answered — awaiting_approval on the first
-  attempt, approved when the job is re-run after the approval — so the next
-  job follows the deploy with the follow action only once it is approved.
-  An environment with no approval deploys to online here. Signed in with the
-  workflow's own OIDC token: no stored key.
+  environment's approval gate, wait briefly for the decision, then end: no
+  runner waits long for a person. The state output says what Planton
+  answered — approved when someone approves within wait-for-approval, or
+  awaiting_approval, after which Planton re-runs this job once it is decided
+  and it answers again — so the next job follows the deploy with the follow
+  action only once it is approved. An environment with no approval deploys to
+  online here. Signed in with the workflow's own OIDC token: no stored key.
 author: 'Planton'
 branding:
   icon: 'user-check'
@@ -39,6 +40,16 @@ inputs:
       deploying an image: the deployment it runs travels, with the
       configuration it shipped with.
     required: false
+  wait-for-approval:
+    description: >-
+      How long the job waits at the approval for the decision (2m, 90s, 15m),
+      holding its runner: someone approving in that time lets the run go on
+      in this attempt, with nothing skipped. Undecided by then, the job ends
+      green and Planton re-runs it when the decision comes. 0 ends at once.
+      The wait counts toward your Actions minutes and the job's
+      timeout-minutes.
+    required: false
+    default: '2m'
   commit:
     description: 'The commit the image was built from, when deploying.'
     required: false
@@ -74,14 +85,14 @@ outputs:
   state:
     description: >-
       What Planton answered for the environment: awaiting_approval, approved
-      or online (the step succeeded), or rejected, superseded or failed (it
-      failed). Gate the job that follows on state == 'approved'.
+      or online (the step succeeded), or rejected, superseded, cancelled or
+      failed (it failed). Gate the job that follows on state == 'approved'.
     value: ${{ steps.request.outputs.state }}
   run:
     description: 'The delivery run (svcpipe_...): what the follow action follows.'
     value: ${{ steps.request.outputs.run }}
   reason:
-    description: 'Why the run stopped, in Planton''s words: the approver''s reason, or the newer run that superseded it.'
+    description: 'Why the run stopped, in Planton''s words: the approver''s reason, the newer run that superseded it, or who cancelled it.'
     value: ${{ steps.request.outputs.reason }}
 
 runs:
@@ -100,6 +111,7 @@ runs:
         IN_IMAGE: ${{ inputs.image }}
         IN_PROMOTE_FROM: ${{ inputs.promote-from }}
         IN_REGISTER: ${{ inputs.register }}
+        IN_WAIT: ${{ inputs.wait-for-approval }}
       run: |
         set -euo pipefail
         FAILED=0
@@ -117,6 +129,9 @@ runs:
           fi
         elif [ -z "${IN_IMAGE}" ]; then
           problem "a deploy needs the image to deploy — add:  image: <registry/path:tag@digest>  (or promote-from: <env> to promote)"
+        fi
+        if ! [[ "${IN_WAIT}" =~ ^0$|^([0-9]+(ms|s|m|h))+$ ]]; then
+          problem "wait-for-approval is a duration like 2m, 90s or 15m (0 ends at once) — got:  ${IN_WAIT}"
         fi
         if [ "${FAILED}" -eq 1 ]; then exit 1; fi
 
@@ -143,9 +158,12 @@ runs:
         set -euo pipefail
         planton service register -f "${IN_SERVICE_FILE}" --org "${IN_ORG}"
 
-    # The first attempt asks and ends at the gate. A re-run of this job after
-    # the approval joins the same run (Planton finds it by this workflow
-    # run's id) and answers approved, so the job after it follows the deploy.
+    # The first attempt asks, waits up to wait-for-approval at the gate, and
+    # ends. Undecided by then, it writes the notice titled "Waiting for
+    # approval in Planton": Planton reads that title from GitHub to know the
+    # job stopped before it heard the decision, and re-runs it once the
+    # decision is made. Keep the title as it is. The re-run joins the same run
+    # (Planton finds it by this workflow run's id) and answers the decision.
     - name: Ask Planton
       id: request
       shell: bash
@@ -158,6 +176,7 @@ runs:
         IN_PROMOTE_FROM: ${{ inputs.promote-from }}
         IN_COMMIT: ${{ inputs.commit }}
         IN_BRANCH: ${{ inputs.branch }}
+        IN_WAIT: ${{ inputs.wait-for-approval }}
       run: |
         set -uo pipefail
         source "${GITHUB_ACTION_PATH}/../_shared/planton.sh"
@@ -169,7 +188,7 @@ runs:
             --org "${IN_ORG}" \
             --from "${IN_PROMOTE_FROM}" \
             --to "${IN_ENVIRONMENT}" \
-            --follow --stop-at-approval -o json > "${ANSWER}" || rc=$?
+            --follow --stop-at-approval --wait-for-approval "${IN_WAIT}" -o json > "${ANSWER}" || rc=$?
         else
           VERB="deploy"
           planton service deploy "${IN_SERVICE}" \
@@ -178,7 +197,7 @@ runs:
             --image "${IN_IMAGE}" \
             --commit "${IN_COMMIT}" \
             --branch "${IN_BRANCH}" \
-            --follow --stop-at-approval -o json > "${ANSWER}" || rc=$?
+            --follow --stop-at-approval --wait-for-approval "${IN_WAIT}" -o json > "${ANSWER}" || rc=$?
         fi
         if ! planton_answer "${ANSWER}"; then
           planton_error "planton service ${VERB} stopped before a run started (exit ${rc}); its words are above"
@@ -189,10 +208,12 @@ runs:
         REASON="$(planton_field "${ANSWER}" reason)"
         ENVIRONMENT="$(planton_field "${ANSWER}" environment)"
         ENVIRONMENT="${ENVIRONMENT:-${IN_ENVIRONMENT}}"
+        CONTINUATION="$(planton_field "${ANSWER}" continuation)"
+        CONTINUATION="${CONTINUATION:-Re-run this job after the decision: it answers it, and the job after it follows the deploy.}"
         case "${STATE}" in
           awaiting_approval)
-            echo "::notice title=Waiting for approval in Planton::${ENVIRONMENT} waits for approval in Planton (run #${RUN_NUMBER}). After it is approved, re-run this job."
-            echo "**${ENVIRONMENT}** waits for approval in Planton (run #${RUN_NUMBER}). After it is approved, re-run this job: it answers \`approved\`, and the job after it follows the deploy." >> "${GITHUB_STEP_SUMMARY}"
+            echo "::notice title=Waiting for approval in Planton::${ENVIRONMENT} waits for approval in Planton (run #${RUN_NUMBER}). ${CONTINUATION}"
+            echo "**${ENVIRONMENT}** waits for approval in Planton (run #${RUN_NUMBER}). ${CONTINUATION}" >> "${GITHUB_STEP_SUMMARY}"
             ;;
           approved)
             echo "::notice title=Approved in Planton::${ENVIRONMENT} was approved (run #${RUN_NUMBER}); the next job follows the deploy."

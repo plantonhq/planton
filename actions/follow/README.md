@@ -39,13 +39,13 @@ The job needs no checkout: the run already holds everything it deploys.
 
 | Output | Description |
 |---|---|
-| `state` | How the run ended: `online` (the step succeeded), or `rejected`, `superseded` or `failed`. |
+| `state` | How the run ended: `online` (the step succeeded), or `rejected`, `superseded`, `cancelled` or `failed`. |
 | `reason` | Why the run did not come online, in Planton's words. |
 
 ## What makes the job red
 
 - The **run failed** (a resource failed to apply) → the job fails with the failed resources named.
 - The run succeeded but **rollout verification reported `failed`** for an environment it deployed → the job fails with each failed check and the provider's own words.
-- The run was **rejected** or **superseded** → the job fails with the approver's reason, or the newer run.
+- The run was **rejected**, **superseded** or **cancelled** → the job fails with the approver's reason, the newer run, or who cancelled it.
 
 Verification that is honestly **unverifiable** (no declared endpoint, no runner to probe from) passes with a note.

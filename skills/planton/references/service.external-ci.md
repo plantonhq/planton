@@ -1,6 +1,6 @@
 ---
 title: Keyless CI — Workload Identity Bindings, CI-Step Registration, and the Deploy Step
-description: External CI (GitHub Actions, gitlab.com) calls Planton with zero stored secrets — the org trusts one repository (a workload identity binding, "Trusted Workflows" in the console), the CLI in the CI job trades its provider's OIDC token for a Planton credential and renews it, and the credential can register and deploy exactly the service its token proves. The team's own run is the pipeline: one job per environment a push deploys, a protected environment as an approval job that ends plus a follow job, and planton-promote.yml for stages reached only by promotion. Read when someone asks how CI authenticates, how to deploy from a CI step, how to set up GitHub Actions with Planton (the deploy, request-approval and follow actions), how approvals work from CI, or why a run was refused (the workflow's answer is deliberately identical; the organization's refusal records say which condition missed).
+description: External CI (GitHub Actions, gitlab.com) calls Planton with zero stored secrets — the org trusts one repository (a workload identity binding, "Trusted Workflows" in the console), the CLI in the CI job trades its provider's OIDC token for a Planton credential and renews it, and the credential can register and deploy exactly the service its token proves. The team's own run is the pipeline: one job per environment a push deploys, a protected environment as an approval job that waits briefly for the decision plus a follow job, Planton re-running the approval job to continue the run when the decision comes later, and planton-promote.yml for stages reached only by promotion. Read when someone asks how CI authenticates, how to deploy from a CI step, how to set up GitHub Actions with Planton (the deploy, request-approval and follow actions), how approvals work from CI, or why a run was refused (the workflow's answer is deliberately identical; the organization's refusal records say which condition missed).
 ---
 
 # Keyless CI — Workload Identity Bindings, CI-Step Registration, and the Deploy Step
@@ -71,26 +71,83 @@ The deploy rides the same engine as every deploy: protection gates, separation o
 - **Name the image by its digest** (`host/path:tag@sha256:...`), so every environment deploys the very bytes the run built.
 - **A kustomize service deploys the commit's own tree.** Run the deploy inside the job's checkout: the CLI renders every overlay of the service's kustomize tree from it and sends them, and the environment deploys its own overlay. Planton accepts the tree only at the commit the run was started for. On a branch that drives environments, Planton also writes what that branch drives onto the service's record, exactly as a push to that branch would; a tag or pull request run writes nothing. A service whose environments are declared inline renders from the record, as always.
 - **The environment must be declared** in the service's deploy configuration; the refusal names the declared set.
-- **Pushes take turns.** An older push never overtakes a newer one: a run that arrives after a newer run of the same workflow reached the environment stops, saying so. A push that arrives while another is deploying waits its turn instead of failing. So give Planton's jobs no `concurrency` group: GitHub would cancel a run Planton is holding in line.
-- **A protected environment never parks a waiting job.** `--stop-at-approval` returns as soon as the run reaches the gate, with `-o json` printing `{run, run_number, environment, state, reason, existing_run}` on stdout. `state` is `awaiting_approval` the first time. After someone approves in Planton, running the same command again in the same CI run joins that run and answers `approved`; then `planton service follow <run> -o json` follows it to online. A rejected run answers `rejected` with the approver's reason, and one a newer push superseded answers `superseded`.
+- **Pushes take turns.** An older push never overtakes a newer one: a run that arrives after a newer run of the same workflow reached the environment stops, saying so. A push that arrives while another is deploying waits its turn instead of failing. So no `concurrency` group may cover Planton's jobs, neither one on the workflow nor one on a Planton job: GitHub would cancel a run Planton is holding in line, or the run whose approval Planton continues later. A group on the team's own test jobs alone is theirs to keep.
+- **A protected environment never parks a job for long.** `--stop-at-approval` follows the run to the gate, listens there for the decision for up to `--wait-for-approval` (`2m`; `0` answers as the gate opens), then answers, with `-o json` printing `{run, run_number, environment, state, reason, existing_run, continuation}` on stdout. A decision in the wait answers it: `approved`, `rejected` (with the approver's reason), `superseded` (a newer push took the environment) or `cancelled` (with who cancelled it). Undecided, it answers `awaiting_approval`, and `continuation` is the run's own sentence on whether Planton continues the CI run once it is decided. The same command run again in the same CI run joins that run and answers the decision; then `planton service follow <run> -o json` follows an approved run to online.
 - **A push stops where Planton's pushes stop.** An environment in a stage reached only by promotion is reached by promoting into it (`planton service promote <service> --from <env> --to <env>`, Promote on the service's Delivery Path, or the `planton-promote.yml` workflow below); a CI deploy into it is refused, naming those. The one exception is a path whose first stage is reached only by promotion: nothing can promote into a first stage, so the deploy is its way in.
 - **Everything ships promotable.** The deploy captures every other declared environment it can prepare with the same image and configuration, so Promote carries the build onward like one Planton made. If a promotion says the target was not prepared, deploy the image to the source environment again; `planton service deploy <service> --env <target> --image <ref> --dry-run` says why the target can't be prepared.
 
 ## GitHub Actions: the team's run is the pipeline
 
-The team keeps its own workflow, and Planton is a step in it. Each environment a push deploys is a job, in the order Planton walks them, so the team's own jobs (tests, checks) sit between them with `needs:`. Three actions, all at `plantonhq/planton/actions/<name>@main`:
+The team keeps its own workflow, and Planton is a step in it. Each environment a push deploys is a job, in the order Planton walks them, so the team's own jobs (tests, checks) sit between them with `needs:`. Three actions, `plantonhq/planton/actions/<name>`, pinned to a release tag of `plantonhq/planton` (as the console's files are), never to a branch:
 
 | Action | What it does |
 |---|---|
 | `deploy` | Deploys an image into an environment with no approval and follows it to online. If the environment now waits for an approval, the step fails with "<env> now needs approval. Approve in Planton, then re-run this job, and update your workflow from the ship screen." |
-| `request-approval` | Deploys (or, with `promote-from`, promotes) up to the approval gate and ends. Outputs `state` (`awaiting_approval`, `approved`, or `online` when no approval was needed), `run` and `reason`; fails on `rejected`, `superseded` or `failed`. |
-| `follow` | Follows a `run` to its end, and fails unless every environment it deployed is online. |
+| `request-approval` | Deploys (or, with `promote-from`, promotes) up to the approval gate, waits up to `wait-for-approval` (default `2m`) for the decision, and ends. Outputs `state` (`awaiting_approval`, `approved`, or `online` when no approval was needed), `run` and `reason`; fails on `rejected`, `superseded`, `cancelled` or `failed`. |
+| `follow` | Follows a `run` to its end, and fails unless every environment it deployed is online (`rejected`, `superseded`, `cancelled` and `failed` fail it). |
 
-Each installs the CLI (checksum-verified) and signs in from the job: no secret, no API key. Every job that talks to Planton needs `permissions: id-token: write`, and the `audience` input must be exactly the trust's audience.
+Each installs the CLI (checksum-verified) and signs in from the job: no secret, no API key. Every job that talks to Planton needs `permissions: id-token: write`, and the `audience` input must be exactly the trust's audience. The job names the Planton it talks to in its environment: `PLANTON_API_ENDPOINT: <host>:443` (the organization's API address, the same one `audience` names). The inputs: `deploy` and `request-approval` take `org`, `audience`, `service`, `environment` and `image` (by digest), `request-approval` also `wait-for-approval`, and in the promote file `promote-from` instead of `image`; `follow` takes `org`, `audience` and `run`. A job that deploys a kustomize service checks out the repository first (`actions/checkout`), because the CLI renders the tree from the checkout. Pin the three actions to the latest release of `plantonhq/planton` (its releases page lists it; the console's file names the one it was proven with).
 
-**A protected environment is two jobs.** `<env> · approval` runs `request-approval` and ends green in seconds with "Waiting for approval in Planton". `<env>` runs `follow` with `if: needs.<approval job>.outputs.state == 'approved'`, so on the first attempt it shows as skipped and the run ends green, with no runner waiting. After someone approves in Planton, re-run the `<env> · approval` job: it answers `approved`, and `<env>` follows the deploy to online. If the approver rejected it, the re-run fails with their reason.
+**A protected environment is two jobs.** `<env> · approval` runs `request-approval`. `<env>` runs `follow` with `if: needs.<approval job>.outputs.state == 'approved'`.
 
-**Stages reached only by promotion are never in the push workflow.** A second file, `.github/workflows/planton-promote.yml`, is started by a person from the Actions tab (`workflow_dispatch`): they pick the environment to promote into and the one to promote from, and a protected target gets the same approval pair.
+- **Approved within the wait:** the approval job answers `approved`, `<env>` follows the deploy to online, and the team's jobs after it run, all in one attempt.
+- **Undecided when the wait runs out:** the approval job ends green with "Waiting for approval in Planton", `<env>` shows as skipped, and no runner waits for a person. When the decision comes, Planton re-runs `<env> · approval` in the same workflow run (GitHub's "re-run a job and its dependent jobs"). The new attempt hears the decision: approved, and `<env>` follows the deploy; rejected, superseded or cancelled, and the approval job goes red with the reason.
+- **What the continuation needs:** the service's GitHub connection must reach the repository and may re-run jobs ("Actions: Read and write" for a GitHub App). The approval job's notice says, when it ends, whether Planton will continue the run; when it can't, it says why, and a person re-runs the job after the decision. The service's **Ship from GitHub Actions** panel checks this before the first push.
+- **The wait costs runner time.** It holds the job's runner, so it counts toward Actions minutes and the job's `timeout-minutes`. `2m` suits a team that watches its pushes; `wait-for-approval: 0` ends the job as soon as it asks and leaves the rest to Planton's re-run.
+- **Planton never re-runs a job that heard the answer.** It re-runs the approval job only when GitHub shows it ended still waiting (its own "Waiting for approval in Planton" notice; keep that action as it is). A job the team's tests skipped is never re-run past them: the run in Planton says to re-run it once they pass. A decision that lands while other jobs of the run are still running is acted on when the run ends, because GitHub re-runs a job only in a finished run.
+- **Planton finds the job by the id GitHub signs**, never by its name: the approval job may be named anything, and Planton re-runs the very job that asked. A GitHub sign-in connection (on a self-hosted install) continues runs too, with a token that carries the `repo` scope.
+- **GitHub allows a re-run for 30 days after a run and 50 times per run**; a decision later than that is recorded in Planton, and the deploy goes on there, but the GitHub run stays where it was.
+- **After a rejection, push again.** The decision is final for that GitHub run: re-running its jobs answers the same rejection. A new push is a new run with a new approval request. The same holds for a cancel.
+- **Who approves.** A run a CI job started is started by the trust's service account, not by the person who pushed, so the two-person rule does not stop the pusher from approving their own push. The CI credential itself never approves.
+- **Never replace the approval pair with a GitHub environment's required reviewers or a waiting job.** The approval lives in Planton, with its two-person rule; a job that waits for a person on GitHub holds a paid runner and outlives nothing. The jobs declare no GitHub `environment:`, so a trust pinned to a GitHub environment refuses them: leave the pin empty for these files.
+
+**Stages reached only by promotion are never in the push workflow.** A second file, `.github/workflows/planton-promote.yml`, is started by a person from the Actions tab (`workflow_dispatch`): they pick the environment to promote into and the one to promote from, and a protected target gets the same approval pair. `promote-from` belongs only there: in the push workflow every environment a push reaches deploys the build's image.
+
+For a service that deploys to staging, then a protected production, the push file reads like this (the build job shortened; the console fills in every value and the release):
+
+```yaml
+name: planton-deploy
+on:
+  push:
+    branches: ['main']
+jobs:
+  build:   # pushes ghcr.io/<repository>:<sha>, outputs it by digest as `image`
+  deploy-staging:
+    name: 'Staging'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    env: {PLANTON_API_ENDPOINT: 'api.acme.example:443'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: plantonhq/planton/actions/deploy@<release>
+        with: {org: acme, audience: 'https://api.acme.example', service: checkout-api,
+               environment: staging, image: '${{ needs.build.outputs.image }}'}
+  approve-production:
+    name: 'Production · approval'
+    needs: [build, deploy-staging]   # the team's own tests go between, in needs:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    env: {PLANTON_API_ENDPOINT: 'api.acme.example:443'}
+    outputs: {state: '${{ steps.approval.outputs.state }}', run: '${{ steps.approval.outputs.run }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: approval
+        uses: plantonhq/planton/actions/request-approval@<release>
+        with: {org: acme, audience: 'https://api.acme.example', service: checkout-api,
+               environment: production, image: '${{ needs.build.outputs.image }}',
+               wait-for-approval: 2m}
+  deploy-production:
+    name: 'Production'
+    needs: approve-production
+    if: needs.approve-production.outputs.state == 'approved'
+    runs-on: ubuntu-latest
+    permissions: {id-token: write}
+    env: {PLANTON_API_ENDPOINT: 'api.acme.example:443'}
+    steps:
+      - uses: plantonhq/planton/actions/follow@<release>
+        with: {org: acme, audience: 'https://api.acme.example', run: '${{ needs.approve-production.outputs.run }}'}
+```
 
 **Hand over the console's files, not hand-written ones.** The console writes both files from the service's Delivery Path (**Ship from GitHub Actions** on the service, or the trust's ship step): `.github/workflows/planton-deploy.yml` builds and pushes the image to `ghcr.io/<repository>` with `GITHUB_TOKEN`, outputs it by digest, then has one job per environment a push deploys, each running only on the branch or tag that drives it, with every value filled in and only the permissions each job uses. `register: true` applies the service manifest first (its repository proven by the same token). When the path changes (an environment gains protection, a stage becomes promotion only), copy the files again. The action READMEs hold the full input tables. The `deploy` action also runs fully backendless: with `org` and `audience` absent it deploys the repository's own kustomize declaration through the open-source engine — offline mode, covered by its README.
 
