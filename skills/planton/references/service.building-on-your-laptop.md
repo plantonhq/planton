@@ -78,6 +78,7 @@ Relay the sentence verbatim (they are stable), then the next step. All of them l
 | *GitHub's hourly request limit for this account is nearly used up (N requests left) — checks pause until it refills in about N minutes, so your own `gh` keeps working. Pushes made meanwhile are picked up at the next check.* | The reserve held back | Nothing; the watch resumes |
 | *Nothing ran: environment <env> may not use the kubernetes connection <slug>* | An authorization is missing (a default alone does not authorize) | The sentence's own `planton connection auth create --provider kubernetes --connection <slug> --scope environment --environments <env>`, then rerun |
 | *No address to show — none of this environment's resources carries one. Declare a serving domain on the environment, or include a resource that carries an address (…)* | The deploy succeeded; nothing reported a URL | A serving domain, or an address-carrying kind |
+| *No address to check — GcpCloudRunWorkerPool has no address of its own: it pulls its work instead of serving requests, so the workload check is this environment's proof* | A worker, by design | Nothing; read the workload check |
 
 A run that fails to hand its build to the deploy stage ends **failed** with that step's own words within about a minute; a deploy stage that reads `queued` for longer than that on a laptop is a defect to report, never a state to wait on.
 

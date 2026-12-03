@@ -20,6 +20,7 @@ go_test(
     deps = [
         "//catalog/aws/awsecstaskdefinition/v1alpha1",
         "//catalog/gcp/gcpcloudrun/v1alpha1",
+        "//catalog/gcp/gcpcloudrunworkerpool/v1alpha1",
         "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesdeployment/v1alpha1",
         "//shared/options",

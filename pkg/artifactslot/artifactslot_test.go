@@ -6,6 +6,7 @@ import (
 
 	awsecstaskdefinitionv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecstaskdefinition/v1alpha1"
 	gcpcloudrunv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrun/v1alpha1"
+	gcpcloudrunworkerpoolv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrunworkerpool/v1alpha1"
 	"github.com/plantonhq/planton/catalog/kubernetes"
 	kubernetesdeploymentv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesdeployment/v1alpha1"
 	sharedoptions "github.com/plantonhq/planton/shared/options"
@@ -182,11 +183,10 @@ func TestParseReference(t *testing.T) {
 
 // The conformance pin: the artifact-receiver kinds carry their slot
 // annotations with exactly these shapes. The hosted control plane's
-// injector registry is held to the same set by its own agreement test, so
-// a change on either side that forgets the other fails a build. (A
-// catalog-wide every-workload-kind ratchet is deliberately not built for
-// three kinds; adopt the secret-coverage gate pattern when the receiver
-// set grows.)
+// agreement test holds its injectors to the same annotations in both
+// directions: every receiver carries its slot, and no kind the catalog
+// serves carries a slot outside the receivers -- so annotating a kind here
+// without a hosted injector fails that build, naming the kind and field.
 func TestReceiverKindsCarryTheirSlots(t *testing.T) {
 	slot := func(m interface {
 		ProtoReflect() protoreflect.Message
@@ -201,6 +201,9 @@ func TestReceiverKindsCarryTheirSlots(t *testing.T) {
 	}
 	if got := slot(&gcpcloudrunv1alpha1.GcpCloudRun{}, "containers"); got != "image" {
 		t.Fatalf("GcpCloudRun slot = %q", got)
+	}
+	if got := slot(&gcpcloudrunworkerpoolv1alpha1.GcpCloudRunWorkerPool{}, "containers"); got != "image" {
+		t.Fatalf("GcpCloudRunWorkerPool slot = %q", got)
 	}
 	if got := slot(&awsecstaskdefinitionv1alpha1.AwsEcsTaskDefinition{}, "containers"); got != "image" {
 		t.Fatalf("AwsEcsTaskDefinition slot = %q", got)
