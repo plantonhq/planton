@@ -88,7 +88,7 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesdeploymentv1alpha
 	// consume them without re-deriving the labeling convention.
 	ctx.Export(OpSelectorLabels, pulumi.String(formatSelector(locals.SelectorLabels)))
 
-	locals.EnvSecretName = fmt.Sprintf("%s-env-secrets", target.Metadata.Name)
+	locals.EnvSecretName = workloadpod.EnvSecretName(target.Metadata.Name, target.Spec.Pod)
 	locals.ImagePullSecretName = fmt.Sprintf("%s-image-pull", target.Metadata.Name)
 
 	// The image-pull Secret's data comes from the workload's OWN spec — the registry

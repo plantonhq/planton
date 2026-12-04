@@ -71,8 +71,10 @@ message EnvVar {
  * **SecretEnvVar** represents a single secret environment variable for a container.
  *
  * The value is either given directly (the module writes it into a Kubernetes Secret the
- * container reads), referenced from an existing Kubernetes Secret, or resolved from another
- * Planton resource's output.
+ * container reads), referenced from an existing Kubernetes Secret, resolved from another
+ * Planton resource's output, or -- when the pod's secrets arrive through external-secrets
+ * (WorkloadPod.secret_delivery) -- named by where it lives in the store (`remoteRef`), for the
+ * External Secrets Operator to read there itself.
  *
  * `value` is a secret field: on Planton it takes only a reference to a managed secret
  * (`$secret/<slug>`, or `$secret/@<env>/<slug>` for an environment's own), which the runner
@@ -88,6 +90,9 @@ message EnvVar {
  *     secretRef:
  *       name: my-secrets
  *       key: api-key
+ *   - name: RATING_ENGINE_API_KEY
+ *     remoteRef:
+ *       key: planton--acme--env--prod--rating-engine-api-key
  *   - name: CONNECTION_STRING
  *     valueFrom:
  *       kind: PostgresCluster
@@ -118,7 +123,46 @@ message SecretEnvVar {
     // Reference to another Planton resource's secret output field.
     // The orchestrator resolves this before invoking IaC modules.
     dev.planton.shared.foreignkey.v1.ValueFromRef value_from = 4;
+
+    // Where the value lives in the external-secrets store the pod reads from
+    // (WorkloadPod.secret_delivery.external_secret): the store's key, and the
+    // property within it. Only meaningful when secrets reach the pod through
+    // external-secrets -- the operator reads the value from the store itself,
+    // so it never passes through whoever deploys the workload. On Planton, a
+    // `$secret/<slug>` value in that mode is resolved to this location, never
+    // to the value.
+    SecretEnvRemoteRef remote_ref = 5;
   }
+}
+
+/**
+ * **SecretEnvRemoteRef** names where a secret's value lives in an
+ * external-secrets store: the store's own key, and optionally one property
+ * within it. It is external-secrets' `remoteRef`, narrowed to what an
+ * environment variable needs.
+ *
+ * Example (YAML):
+ * ```yaml
+ * remoteRef:
+ *   key: planton--acme--env--prod--rating-engine-api-key
+ * ```
+ * A Vault or OpenBao entry holding several values names the one it wants:
+ * ```yaml
+ * remoteRef:
+ *   key: kv/apps/motor-quote-api
+ *   property: rating_engine_api_key
+ * ```
+ */
+message SecretEnvRemoteRef {
+  // The key the store's backend holds the secret under (an Azure Key Vault
+  // secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+  // Vault or OpenBao path). Key names may contain '/', so the property is
+  // never folded into it.
+  string key = 1 [(buf.validate.field).string.min_len = 1];
+
+  // One property within a structured entry: a JSON key in an AWS or GCP
+  // secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
+  string property = 2;
 }
 
 /**

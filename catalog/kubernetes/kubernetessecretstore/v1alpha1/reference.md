@@ -652,7 +652,12 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| KubernetesCronJob | `spec.jobTemplate.pod.secretDelivery.externalSecret.store.secretStore.name` | `status.outputs.store_name` |
+| KubernetesDaemonSet | `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | `status.outputs.store_name` |
+| KubernetesDeployment | `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | `status.outputs.store_name` |
 | KubernetesExternalSecret | `spec.storeRef.secretStore.name` | `status.outputs.store_name` |
+| KubernetesJob | `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | `status.outputs.store_name` |
+| KubernetesStatefulSet | `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | `status.outputs.store_name` |
 
 ## See Also
 

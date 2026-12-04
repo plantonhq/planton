@@ -7,14 +7,18 @@ go_library(
         "image_registries.go",
         "pod.go",
         "projection_bodies.go",
+        "secret_delivery.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod",
     visibility = ["//visibility:public"],
     deps = [
         "//catalog/kubernetes",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/containerenv",
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/externalsecretsstore",
         "//pkg/kubernetes/dockerconfigjson",
         "@com_github_pkg_errors//:errors",
+        "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes",
+        "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/apiextensions",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/core/v1:core",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/meta/v1:meta",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
@@ -26,6 +30,7 @@ go_test(
     srcs = [
         "container_test.go",
         "image_registries_test.go",
+        "secret_delivery_test.go",
     ],
     embed = [":workloadpod"],
     deps = [

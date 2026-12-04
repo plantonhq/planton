@@ -9,7 +9,7 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// secret materializes literal secret env values into ONE workload-scoped
+// secret materializes the workload's secret env values into ONE workload-scoped
 // Kubernetes Secret, collected across the app container, every sidecar, and
 // every init container. Secrets referenced from existing Kubernetes Secrets
 // (secretRef) are wired directly as env references and never pass through here.
@@ -21,6 +21,24 @@ func secret(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.Provi
 	secretSourceContainers = append(secretSourceContainers, spec.Container.Sidecars...)
 	if spec.Pod != nil {
 		secretSourceContainers = append(secretSourceContainers, spec.Pod.InitContainers...)
+	}
+
+	opts := append([]pulumi.ResourceOption{pulumi.Provider(kubernetesProvider)}, namespaceDeps...)
+
+	// Through external-secrets, the operator writes the Secret from the store;
+	// the module declares only where each value lives, never a value.
+	if delivery := workloadpod.ExternalSecretDelivery(spec.Pod); delivery != nil {
+		entries, err := workloadpod.CollectRemoteEnvSecrets(secretSourceContainers...)
+		if err != nil {
+			return errors.Wrap(err, "failed to collect the secrets external-secrets delivers")
+		}
+		return workloadpod.NewEnvExternalSecret(ctx, workloadpod.EnvExternalSecretArgs{
+			Name:      locals.EnvSecretName,
+			Namespace: locals.Namespace,
+			Labels:    locals.Labels,
+			Delivery:  delivery,
+			Entries:   entries,
+		}, opts...)
 	}
 
 	dataMap := workloadpod.CollectLiteralEnvSecrets(secretSourceContainers...)
@@ -38,7 +56,6 @@ func secret(ctx *pulumi.Context, locals *Locals, kubernetesProvider pulumi.Provi
 		StringData: pulumi.ToStringMap(dataMap),
 	}
 
-	opts := append([]pulumi.ResourceOption{pulumi.Provider(kubernetesProvider)}, namespaceDeps...)
 	_, err := kubernetescorev1.NewSecret(ctx,
 		locals.EnvSecretName,
 		secretArgs,

@@ -236,6 +236,7 @@ type SecretEnvVar struct {
 	//	*SecretEnvVar_Value
 	//	*SecretEnvVar_SecretRef
 	//	*SecretEnvVar_ValueFrom
+	//	*SecretEnvVar_RemoteRef
 	Source        isSecretEnvVar_Source `protobuf_oneof:"source"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -312,6 +313,15 @@ func (x *SecretEnvVar) GetValueFrom() *v1.ValueFromRef {
 	return nil
 }
 
+func (x *SecretEnvVar) GetRemoteRef() *SecretEnvRemoteRef {
+	if x != nil {
+		if x, ok := x.Source.(*SecretEnvVar_RemoteRef); ok {
+			return x.RemoteRef
+		}
+	}
+	return nil
+}
+
 type isSecretEnvVar_Source interface {
 	isSecretEnvVar_Source()
 }
@@ -334,11 +344,103 @@ type SecretEnvVar_ValueFrom struct {
 	ValueFrom *v1.ValueFromRef `protobuf:"bytes,4,opt,name=value_from,json=valueFrom,proto3,oneof"`
 }
 
+type SecretEnvVar_RemoteRef struct {
+	// Where the value lives in the external-secrets store the pod reads from
+	// (WorkloadPod.secret_delivery.external_secret): the store's key, and the
+	// property within it. Only meaningful when secrets reach the pod through
+	// external-secrets -- the operator reads the value from the store itself,
+	// so it never passes through whoever deploys the workload. On Planton, a
+	// `$secret/<slug>` value in that mode is resolved to this location, never
+	// to the value.
+	RemoteRef *SecretEnvRemoteRef `protobuf:"bytes,5,opt,name=remote_ref,json=remoteRef,proto3,oneof"`
+}
+
 func (*SecretEnvVar_Value) isSecretEnvVar_Source() {}
 
 func (*SecretEnvVar_SecretRef) isSecretEnvVar_Source() {}
 
 func (*SecretEnvVar_ValueFrom) isSecretEnvVar_Source() {}
+
+func (*SecretEnvVar_RemoteRef) isSecretEnvVar_Source() {}
+
+// *
+// **SecretEnvRemoteRef** names where a secret's value lives in an
+// external-secrets store: the store's own key, and optionally one property
+// within it. It is external-secrets' `remoteRef`, narrowed to what an
+// environment variable needs.
+//
+// Example (YAML):
+// ```yaml
+// remoteRef:
+//
+//	key: planton--acme--env--prod--rating-engine-api-key
+//
+// ```
+// A Vault or OpenBao entry holding several values names the one it wants:
+// ```yaml
+// remoteRef:
+//
+//	key: kv/apps/motor-quote-api
+//	property: rating_engine_api_key
+//
+// ```
+type SecretEnvRemoteRef struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The key the store's backend holds the secret under (an Azure Key Vault
+	// secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+	// Vault or OpenBao path). Key names may contain '/', so the property is
+	// never folded into it.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// One property within a structured entry: a JSON key in an AWS or GCP
+	// secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
+	Property      string `protobuf:"bytes,2,opt,name=property,proto3" json:"property,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SecretEnvRemoteRef) Reset() {
+	*x = SecretEnvRemoteRef{}
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SecretEnvRemoteRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SecretEnvRemoteRef) ProtoMessage() {}
+
+func (x *SecretEnvRemoteRef) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SecretEnvRemoteRef.ProtoReflect.Descriptor instead.
+func (*SecretEnvRemoteRef) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SecretEnvRemoteRef) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *SecretEnvRemoteRef) GetProperty() string {
+	if x != nil {
+		return x.Property
+	}
+	return ""
+}
 
 // *
 // **EnvFromSource** imports all keys from a ConfigMap or Secret as environment variables.
@@ -369,7 +471,7 @@ type EnvFromSource struct {
 
 func (x *EnvFromSource) Reset() {
 	*x = EnvFromSource{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +483,7 @@ func (x *EnvFromSource) String() string {
 func (*EnvFromSource) ProtoMessage() {}
 
 func (x *EnvFromSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +496,7 @@ func (x *EnvFromSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnvFromSource.ProtoReflect.Descriptor instead.
 func (*EnvFromSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{2}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EnvFromSource) GetPrefix() string {
@@ -471,7 +573,7 @@ type ContainerEnv struct {
 
 func (x *ContainerEnv) Reset() {
 	*x = ContainerEnv{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -483,7 +585,7 @@ func (x *ContainerEnv) String() string {
 func (*ContainerEnv) ProtoMessage() {}
 
 func (x *ContainerEnv) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -496,7 +598,7 @@ func (x *ContainerEnv) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerEnv.ProtoReflect.Descriptor instead.
 func (*ContainerEnv) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{3}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ContainerEnv) GetVariables() []*EnvVar {
@@ -537,7 +639,7 @@ type ConfigMapKeyRef struct {
 
 func (x *ConfigMapKeyRef) Reset() {
 	*x = ConfigMapKeyRef{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +651,7 @@ func (x *ConfigMapKeyRef) String() string {
 func (*ConfigMapKeyRef) ProtoMessage() {}
 
 func (x *ConfigMapKeyRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,7 +664,7 @@ func (x *ConfigMapKeyRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigMapKeyRef.ProtoReflect.Descriptor instead.
 func (*ConfigMapKeyRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{4}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ConfigMapKeyRef) GetName() string {
@@ -600,7 +702,7 @@ type ConfigMapRef struct {
 
 func (x *ConfigMapRef) Reset() {
 	*x = ConfigMapRef{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -612,7 +714,7 @@ func (x *ConfigMapRef) String() string {
 func (*ConfigMapRef) ProtoMessage() {}
 
 func (x *ConfigMapRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -625,7 +727,7 @@ func (x *ConfigMapRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigMapRef.ProtoReflect.Descriptor instead.
 func (*ConfigMapRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{5}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ConfigMapRef) GetName() string {
@@ -656,7 +758,7 @@ type SecretRef struct {
 
 func (x *SecretRef) Reset() {
 	*x = SecretRef{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -668,7 +770,7 @@ func (x *SecretRef) String() string {
 func (*SecretRef) ProtoMessage() {}
 
 func (x *SecretRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -681,7 +783,7 @@ func (x *SecretRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SecretRef.ProtoReflect.Descriptor instead.
 func (*SecretRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SecretRef) GetName() string {
@@ -719,7 +821,7 @@ type ObjectFieldRef struct {
 
 func (x *ObjectFieldRef) Reset() {
 	*x = ObjectFieldRef{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -731,7 +833,7 @@ func (x *ObjectFieldRef) String() string {
 func (*ObjectFieldRef) ProtoMessage() {}
 
 func (x *ObjectFieldRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -744,7 +846,7 @@ func (x *ObjectFieldRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectFieldRef.ProtoReflect.Descriptor instead.
 func (*ObjectFieldRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{7}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ObjectFieldRef) GetApiVersion() string {
@@ -782,7 +884,7 @@ type ResourceFieldRef struct {
 
 func (x *ResourceFieldRef) Reset() {
 	*x = ResourceFieldRef{}
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +896,7 @@ func (x *ResourceFieldRef) String() string {
 func (*ResourceFieldRef) ProtoMessage() {}
 
 func (x *ResourceFieldRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_container_env_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +909,7 @@ func (x *ResourceFieldRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceFieldRef.ProtoReflect.Descriptor instead.
 func (*ResourceFieldRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{8}
+	return file_catalog_kubernetes_container_env_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ResourceFieldRef) GetContainerName() string {
@@ -845,7 +947,7 @@ const file_catalog_kubernetes_container_env_proto_rawDesc = "" +
 	"\x12config_map_key_ref\x18\x04 \x01(\v2'.dev.planton.kubernetes.ConfigMapKeyRefH\x00R\x0fconfigMapKeyRef\x12E\n" +
 	"\tfield_ref\x18\x05 \x01(\v2&.dev.planton.kubernetes.ObjectFieldRefH\x00R\bfieldRef\x12X\n" +
 	"\x12resource_field_ref\x18\x06 \x01(\v2(.dev.planton.kubernetes.ResourceFieldRefH\x00R\x10resourceFieldRefB\b\n" +
-	"\x06source\"\xa5\x03\n" +
+	"\x06source\"\xf2\x03\n" +
 	"\fSecretEnvVar\x12\xca\x01\n" +
 	"\x04name\x18\x01 \x01(\tB\xb5\x01\xbaH\xb1\x01\xba\x01\xaa\x01\n" +
 	"\x16env.secret.name.format\x12fMust be a valid C_IDENTIFIER (start with letter/underscore, contain only letters, digits, underscores)\x1a(this.matches('^[A-Za-z_][A-Za-z0-9_]*$')\xc8\x01\x01R\x04name\x12\x1c\n" +
@@ -853,8 +955,13 @@ const file_catalog_kubernetes_container_env_proto_rawDesc = "" +
 	"\n" +
 	"secret_ref\x18\x03 \x01(\v2..dev.planton.kubernetes.KubernetesSecretKeyRefH\x00R\tsecretRef\x12O\n" +
 	"\n" +
-	"value_from\x18\x04 \x01(\v2..dev.planton.shared.foreignkey.v1.ValueFromRefH\x00R\tvalueFromB\b\n" +
-	"\x06source\"\xc3\x01\n" +
+	"value_from\x18\x04 \x01(\v2..dev.planton.shared.foreignkey.v1.ValueFromRefH\x00R\tvalueFrom\x12K\n" +
+	"\n" +
+	"remote_ref\x18\x05 \x01(\v2*.dev.planton.kubernetes.SecretEnvRemoteRefH\x00R\tremoteRefB\b\n" +
+	"\x06source\"K\n" +
+	"\x12SecretEnvRemoteRef\x12\x19\n" +
+	"\x03key\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x03key\x12\x1a\n" +
+	"\bproperty\x18\x02 \x01(\tR\bproperty\"\xc3\x01\n" +
 	"\rEnvFromSource\x12\x16\n" +
 	"\x06prefix\x18\x01 \x01(\tR\x06prefix\x12L\n" +
 	"\x0econfig_map_ref\x18\x02 \x01(\v2$.dev.planton.kubernetes.ConfigMapRefH\x00R\fconfigMapRef\x12B\n" +
@@ -898,37 +1005,39 @@ func file_catalog_kubernetes_container_env_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_container_env_proto_rawDescData
 }
 
-var file_catalog_kubernetes_container_env_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_catalog_kubernetes_container_env_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_catalog_kubernetes_container_env_proto_goTypes = []any{
 	(*EnvVar)(nil),                 // 0: dev.planton.kubernetes.EnvVar
 	(*SecretEnvVar)(nil),           // 1: dev.planton.kubernetes.SecretEnvVar
-	(*EnvFromSource)(nil),          // 2: dev.planton.kubernetes.EnvFromSource
-	(*ContainerEnv)(nil),           // 3: dev.planton.kubernetes.ContainerEnv
-	(*ConfigMapKeyRef)(nil),        // 4: dev.planton.kubernetes.ConfigMapKeyRef
-	(*ConfigMapRef)(nil),           // 5: dev.planton.kubernetes.ConfigMapRef
-	(*SecretRef)(nil),              // 6: dev.planton.kubernetes.SecretRef
-	(*ObjectFieldRef)(nil),         // 7: dev.planton.kubernetes.ObjectFieldRef
-	(*ResourceFieldRef)(nil),       // 8: dev.planton.kubernetes.ResourceFieldRef
-	(*v1.ValueFromRef)(nil),        // 9: dev.planton.shared.foreignkey.v1.ValueFromRef
-	(*KubernetesSecretKeyRef)(nil), // 10: dev.planton.kubernetes.KubernetesSecretKeyRef
+	(*SecretEnvRemoteRef)(nil),     // 2: dev.planton.kubernetes.SecretEnvRemoteRef
+	(*EnvFromSource)(nil),          // 3: dev.planton.kubernetes.EnvFromSource
+	(*ContainerEnv)(nil),           // 4: dev.planton.kubernetes.ContainerEnv
+	(*ConfigMapKeyRef)(nil),        // 5: dev.planton.kubernetes.ConfigMapKeyRef
+	(*ConfigMapRef)(nil),           // 6: dev.planton.kubernetes.ConfigMapRef
+	(*SecretRef)(nil),              // 7: dev.planton.kubernetes.SecretRef
+	(*ObjectFieldRef)(nil),         // 8: dev.planton.kubernetes.ObjectFieldRef
+	(*ResourceFieldRef)(nil),       // 9: dev.planton.kubernetes.ResourceFieldRef
+	(*v1.ValueFromRef)(nil),        // 10: dev.planton.shared.foreignkey.v1.ValueFromRef
+	(*KubernetesSecretKeyRef)(nil), // 11: dev.planton.kubernetes.KubernetesSecretKeyRef
 }
 var file_catalog_kubernetes_container_env_proto_depIdxs = []int32{
-	9,  // 0: dev.planton.kubernetes.EnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
-	4,  // 1: dev.planton.kubernetes.EnvVar.config_map_key_ref:type_name -> dev.planton.kubernetes.ConfigMapKeyRef
-	7,  // 2: dev.planton.kubernetes.EnvVar.field_ref:type_name -> dev.planton.kubernetes.ObjectFieldRef
-	8,  // 3: dev.planton.kubernetes.EnvVar.resource_field_ref:type_name -> dev.planton.kubernetes.ResourceFieldRef
-	10, // 4: dev.planton.kubernetes.SecretEnvVar.secret_ref:type_name -> dev.planton.kubernetes.KubernetesSecretKeyRef
-	9,  // 5: dev.planton.kubernetes.SecretEnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
-	5,  // 6: dev.planton.kubernetes.EnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.ConfigMapRef
-	6,  // 7: dev.planton.kubernetes.EnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.SecretRef
-	0,  // 8: dev.planton.kubernetes.ContainerEnv.variables:type_name -> dev.planton.kubernetes.EnvVar
-	1,  // 9: dev.planton.kubernetes.ContainerEnv.secrets:type_name -> dev.planton.kubernetes.SecretEnvVar
-	2,  // 10: dev.planton.kubernetes.ContainerEnv.env_from:type_name -> dev.planton.kubernetes.EnvFromSource
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	10, // 0: dev.planton.kubernetes.EnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
+	5,  // 1: dev.planton.kubernetes.EnvVar.config_map_key_ref:type_name -> dev.planton.kubernetes.ConfigMapKeyRef
+	8,  // 2: dev.planton.kubernetes.EnvVar.field_ref:type_name -> dev.planton.kubernetes.ObjectFieldRef
+	9,  // 3: dev.planton.kubernetes.EnvVar.resource_field_ref:type_name -> dev.planton.kubernetes.ResourceFieldRef
+	11, // 4: dev.planton.kubernetes.SecretEnvVar.secret_ref:type_name -> dev.planton.kubernetes.KubernetesSecretKeyRef
+	10, // 5: dev.planton.kubernetes.SecretEnvVar.value_from:type_name -> dev.planton.shared.foreignkey.v1.ValueFromRef
+	2,  // 6: dev.planton.kubernetes.SecretEnvVar.remote_ref:type_name -> dev.planton.kubernetes.SecretEnvRemoteRef
+	6,  // 7: dev.planton.kubernetes.EnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.ConfigMapRef
+	7,  // 8: dev.planton.kubernetes.EnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.SecretRef
+	0,  // 9: dev.planton.kubernetes.ContainerEnv.variables:type_name -> dev.planton.kubernetes.EnvVar
+	1,  // 10: dev.planton.kubernetes.ContainerEnv.secrets:type_name -> dev.planton.kubernetes.SecretEnvVar
+	3,  // 11: dev.planton.kubernetes.ContainerEnv.env_from:type_name -> dev.planton.kubernetes.EnvFromSource
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_container_env_proto_init() }
@@ -948,8 +1057,9 @@ func file_catalog_kubernetes_container_env_proto_init() {
 		(*SecretEnvVar_Value)(nil),
 		(*SecretEnvVar_SecretRef)(nil),
 		(*SecretEnvVar_ValueFrom)(nil),
+		(*SecretEnvVar_RemoteRef)(nil),
 	}
-	file_catalog_kubernetes_container_env_proto_msgTypes[2].OneofWrappers = []any{
+	file_catalog_kubernetes_container_env_proto_msgTypes[3].OneofWrappers = []any{
 		(*EnvFromSource_ConfigMapRef)(nil),
 		(*EnvFromSource_SecretRef)(nil),
 	}
@@ -959,7 +1069,7 @@ func file_catalog_kubernetes_container_env_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_container_env_proto_rawDesc), len(file_catalog_kubernetes_container_env_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

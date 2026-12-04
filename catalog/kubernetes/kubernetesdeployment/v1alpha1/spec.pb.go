@@ -579,7 +579,7 @@ var File_catalog_kubernetes_kubernetesdeployment_v1alpha1_spec_proto protoreflec
 
 const file_catalog_kubernetes_kubernetesdeployment_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/kubernetes/kubernetesdeployment/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesdeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa1\x06\n" +
+	";catalog/kubernetes/kubernetesdeployment/v1alpha1/spec.proto\x124dev.planton.kubernetes.kubernetesdeployment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x85\x0e\n" +
 	"\x18KubernetesDeploymentSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\xa5\x02\n" +
@@ -587,7 +587,9 @@ const file_catalog_kubernetes_kubernetesdeployment_v1alpha1_spec_proto_rawDesc =
 	"\x13spec.version.format\x12|Version must contain only lowercase letters, numbers, and hyphens, and must not end with a hyphen (e.g. \"main\", \"review-42\")\x1aXthis == '' || this.matches('^[a-z0-9][a-z0-9-]*[a-z0-9]$') || this.matches('^[a-z0-9]$')r\x02\x18\x1e\x8a\xa6\x1d\x04main\xc0\xa6\x1d\x01H\x00R\aversion\x88\x01\x01\x12\x86\x01\n" +
 	"\tcontainer\x18\x04 \x01(\v2S.dev.planton.kubernetes.kubernetesdeployment.v1alpha1.KubernetesDeploymentContainerB\x13\xbaH\x03\xc8\x01\x01\xba\xa6\x1d\tapp.imageR\tcontainer\x125\n" +
 	"\x03pod\x18\x05 \x01(\v2#.dev.planton.kubernetes.WorkloadPodR\x03pod\x12z\n" +
-	"\favailability\x18\x06 \x01(\v2V.dev.planton.kubernetes.kubernetesdeployment.v1alpha1.KubernetesDeploymentAvailabilityR\favailabilityB\n" +
+	"\favailability\x18\x06 \x01(\v2V.dev.planton.kubernetes.kubernetesdeployment.v1alpha1.KubernetesDeploymentAvailabilityR\favailability:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
+	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))B\n" +
 	"\n" +
 	"\b_version\"\x98\x02\n" +
 	"\x1dKubernetesDeploymentContainer\x12C\n" +

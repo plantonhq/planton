@@ -236,6 +236,9 @@ spec:
 | `spec.server.extraEnv.secrets[].valueFrom.env` | `string` |  |  |  |
 | `spec.server.extraEnv.secrets[].valueFrom.name` | `string` | yes |  |  |
 | `spec.server.extraEnv.secrets[].valueFrom.fieldPath` | `string` |  |  |  |
+| `spec.server.extraEnv.secrets[].remoteRef` | `SecretEnvRemoteRef` |  |  |  |
+| `spec.server.extraEnv.secrets[].remoteRef.key` | `string` | yes |  |  |
+| `spec.server.extraEnv.secrets[].remoteRef.property` | `string` |  |  |  |
 | `spec.server.extraEnv.envFrom` | `[]EnvFromSource` |  |  |  |
 | `spec.server.extraEnv.envFrom[].prefix` | `string` |  |  |  |
 | `spec.server.extraEnv.envFrom[].configMapRef` | `ConfigMapRef` |  |  |  |
@@ -295,6 +298,9 @@ spec:
 | `spec.runner.extraEnv.secrets[].valueFrom.env` | `string` |  |  |  |
 | `spec.runner.extraEnv.secrets[].valueFrom.name` | `string` | yes |  |  |
 | `spec.runner.extraEnv.secrets[].valueFrom.fieldPath` | `string` |  |  |  |
+| `spec.runner.extraEnv.secrets[].remoteRef` | `SecretEnvRemoteRef` |  |  |  |
+| `spec.runner.extraEnv.secrets[].remoteRef.key` | `string` | yes |  |  |
+| `spec.runner.extraEnv.secrets[].remoteRef.property` | `string` |  |  |  |
 | `spec.runner.extraEnv.envFrom` | `[]EnvFromSource` |  |  |  |
 | `spec.runner.extraEnv.envFrom[].prefix` | `string` |  |  |  |
 | `spec.runner.extraEnv.envFrom[].configMapRef` | `ConfigMapRef` |  |  |  |
@@ -2843,6 +2849,36 @@ Allowed values (use exactly as shown):
 
 `string`
 
+### spec.server.extraEnv.secrets[].remoteRef
+
+`SecretEnvRemoteRef`
+
+Where the value lives in the external-secrets store the pod reads from
+(WorkloadPod.secret_delivery.external_secret): the store's key, and the
+property within it. Only meaningful when secrets reach the pod through
+external-secrets -- the operator reads the value from the store itself,
+so it never passes through whoever deploys the workload. On Planton, a
+`$secret/<slug>` value in that mode is resolved to this location, never
+to the value.
+
+### spec.server.extraEnv.secrets[].remoteRef.key
+
+`string` · required
+
+The key the store's backend holds the secret under (an Azure Key Vault
+secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+Vault or OpenBao path). Key names may contain '/', so the property is
+never folded into it.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.server.extraEnv.secrets[].remoteRef.property
+
+`string`
+
+One property within a structured entry: a JSON key in an AWS or GCP
+secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
+
 ### spec.server.extraEnv.envFrom
 
 `[]EnvFromSource`
@@ -4985,6 +5021,36 @@ Allowed values (use exactly as shown):
 ### spec.runner.extraEnv.secrets[].valueFrom.fieldPath
 
 `string`
+
+### spec.runner.extraEnv.secrets[].remoteRef
+
+`SecretEnvRemoteRef`
+
+Where the value lives in the external-secrets store the pod reads from
+(WorkloadPod.secret_delivery.external_secret): the store's key, and the
+property within it. Only meaningful when secrets reach the pod through
+external-secrets -- the operator reads the value from the store itself,
+so it never passes through whoever deploys the workload. On Planton, a
+`$secret/<slug>` value in that mode is resolved to this location, never
+to the value.
+
+### spec.runner.extraEnv.secrets[].remoteRef.key
+
+`string` · required
+
+The key the store's backend holds the secret under (an Azure Key Vault
+secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+Vault or OpenBao path). Key names may contain '/', so the property is
+never folded into it.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.runner.extraEnv.secrets[].remoteRef.property
+
+`string`
+
+One property within a structured entry: a JSON key in an AWS or GCP
+secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
 
 ### spec.runner.extraEnv.envFrom
 

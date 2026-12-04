@@ -274,6 +274,9 @@ spec:
 | `spec.container.app.env.secrets[].valueFrom.env` | `string` |  |  |  |
 | `spec.container.app.env.secrets[].valueFrom.name` | `string` | yes |  |  |
 | `spec.container.app.env.secrets[].valueFrom.fieldPath` | `string` |  |  |  |
+| `spec.container.app.env.secrets[].remoteRef` | `SecretEnvRemoteRef` |  |  |  |
+| `spec.container.app.env.secrets[].remoteRef.key` | `string` | yes |  |  |
+| `spec.container.app.env.secrets[].remoteRef.property` | `string` |  |  |  |
 | `spec.container.app.env.envFrom` | `[]EnvFromSource` |  |  |  |
 | `spec.container.app.env.envFrom[].prefix` | `string` |  |  |  |
 | `spec.container.app.env.envFrom[].configMapRef` | `ConfigMapRef` |  |  |  |
@@ -508,6 +511,9 @@ spec:
 | `spec.container.sidecars[].env.secrets[].valueFrom.env` | `string` |  |  |  |
 | `spec.container.sidecars[].env.secrets[].valueFrom.name` | `string` | yes |  |  |
 | `spec.container.sidecars[].env.secrets[].valueFrom.fieldPath` | `string` |  |  |  |
+| `spec.container.sidecars[].env.secrets[].remoteRef` | `SecretEnvRemoteRef` |  |  |  |
+| `spec.container.sidecars[].env.secrets[].remoteRef.key` | `string` | yes |  |  |
+| `spec.container.sidecars[].env.secrets[].remoteRef.property` | `string` |  |  |  |
 | `spec.container.sidecars[].env.envFrom` | `[]EnvFromSource` |  |  |  |
 | `spec.container.sidecars[].env.envFrom[].prefix` | `string` |  |  |  |
 | `spec.container.sidecars[].env.envFrom[].configMapRef` | `ConfigMapRef` |  |  |  |
@@ -751,6 +757,9 @@ spec:
 | `spec.pod.initContainers[].env.secrets[].valueFrom.env` | `string` |  |  |  |
 | `spec.pod.initContainers[].env.secrets[].valueFrom.name` | `string` | yes |  |  |
 | `spec.pod.initContainers[].env.secrets[].valueFrom.fieldPath` | `string` |  |  |  |
+| `spec.pod.initContainers[].env.secrets[].remoteRef` | `SecretEnvRemoteRef` |  |  |  |
+| `spec.pod.initContainers[].env.secrets[].remoteRef.key` | `string` | yes |  |  |
+| `spec.pod.initContainers[].env.secrets[].remoteRef.property` | `string` |  |  |  |
 | `spec.pod.initContainers[].env.envFrom` | `[]EnvFromSource` |  |  |  |
 | `spec.pod.initContainers[].env.envFrom[].prefix` | `string` |  |  |  |
 | `spec.pod.initContainers[].env.envFrom[].configMapRef` | `ConfigMapRef` |  |  |  |
@@ -1014,6 +1023,15 @@ spec:
 | `spec.pod.hostPid` | `bool` |  |  |  |
 | `spec.pod.priorityClassName` | `string` |  |  |  |
 | `spec.pod.runtimeClassName` | `string` |  |  |  |
+| `spec.pod.secretDelivery` | `WorkloadSecretDelivery` |  |  |  |
+| `spec.pod.secretDelivery.kubernetesSecret` | `WorkloadSecretDeliveryKubernetesSecret` |  |  |  |
+| `spec.pod.secretDelivery.externalSecret` | `WorkloadSecretDeliveryExternalSecret` |  |  |  |
+| `spec.pod.secretDelivery.externalSecret.store` | `KubernetesExternalSecretStoreRef` | yes |  |  |
+| `spec.pod.secretDelivery.externalSecret.store.secretStore` | `KubernetesExternalSecretSecretStoreRef` |  |  |  |
+| `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | `string \| valueFrom` | yes |  | KubernetesSecretStore (`status.outputs.store_name`) |
+| `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore` | `KubernetesExternalSecretClusterSecretStoreRef` |  |  |  |
+| `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | `string \| valueFrom` | yes |  | KubernetesClusterSecretStore (`status.outputs.store_name`) |
+| `spec.pod.secretDelivery.externalSecret.refreshInterval` | `string` |  | `1h` |  |
 | `spec.parallelism` | `int32` |  | `1` |  |
 | `spec.completions` | `int32` |  | `1` |  |
 | `spec.completionMode` | `string` |  | `NonIndexed` |  |
@@ -3167,6 +3185,36 @@ Allowed values (use exactly as shown):
 ### spec.container.app.env.secrets[].valueFrom.fieldPath
 
 `string`
+
+### spec.container.app.env.secrets[].remoteRef
+
+`SecretEnvRemoteRef`
+
+Where the value lives in the external-secrets store the pod reads from
+(WorkloadPod.secret_delivery.external_secret): the store's key, and the
+property within it. Only meaningful when secrets reach the pod through
+external-secrets -- the operator reads the value from the store itself,
+so it never passes through whoever deploys the workload. On Planton, a
+`$secret/<slug>` value in that mode is resolved to this location, never
+to the value.
+
+### spec.container.app.env.secrets[].remoteRef.key
+
+`string` · required
+
+The key the store's backend holds the secret under (an Azure Key Vault
+secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+Vault or OpenBao path). Key names may contain '/', so the property is
+never folded into it.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.container.app.env.secrets[].remoteRef.property
+
+`string`
+
+One property within a structured entry: a JSON key in an AWS or GCP
+secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
 
 ### spec.container.app.env.envFrom
 
@@ -6593,6 +6641,36 @@ Allowed values (use exactly as shown):
 ### spec.container.sidecars[].env.secrets[].valueFrom.fieldPath
 
 `string`
+
+### spec.container.sidecars[].env.secrets[].remoteRef
+
+`SecretEnvRemoteRef`
+
+Where the value lives in the external-secrets store the pod reads from
+(WorkloadPod.secret_delivery.external_secret): the store's key, and the
+property within it. Only meaningful when secrets reach the pod through
+external-secrets -- the operator reads the value from the store itself,
+so it never passes through whoever deploys the workload. On Planton, a
+`$secret/<slug>` value in that mode is resolved to this location, never
+to the value.
+
+### spec.container.sidecars[].env.secrets[].remoteRef.key
+
+`string` · required
+
+The key the store's backend holds the secret under (an Azure Key Vault
+secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+Vault or OpenBao path). Key names may contain '/', so the property is
+never folded into it.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.container.sidecars[].env.secrets[].remoteRef.property
+
+`string`
+
+One property within a structured entry: a JSON key in an AWS or GCP
+secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
 
 ### spec.container.sidecars[].env.envFrom
 
@@ -10136,6 +10214,36 @@ Allowed values (use exactly as shown):
 
 `string`
 
+### spec.pod.initContainers[].env.secrets[].remoteRef
+
+`SecretEnvRemoteRef`
+
+Where the value lives in the external-secrets store the pod reads from
+(WorkloadPod.secret_delivery.external_secret): the store's key, and the
+property within it. Only meaningful when secrets reach the pod through
+external-secrets -- the operator reads the value from the store itself,
+so it never passes through whoever deploys the workload. On Planton, a
+`$secret/<slug>` value in that mode is resolved to this location, never
+to the value.
+
+### spec.pod.initContainers[].env.secrets[].remoteRef.key
+
+`string` · required
+
+The key the store's backend holds the secret under (an Azure Key Vault
+secret name, an AWS Secrets Manager or GCP Secret Manager secret name, a
+Vault or OpenBao path). Key names may contain '/', so the property is
+never folded into it.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.pod.initContainers[].env.secrets[].remoteRef.property
+
+`string`
+
+One property within a structured entry: a JSON key in an AWS or GCP
+secret, a field of a Vault or OpenBao entry. Empty takes the whole value.
+
 ### spec.pod.initContainers[].env.envFrom
 
 `[]EnvFromSource`
@@ -12058,6 +12166,100 @@ KubernetesPriorityClass resource).
 RuntimeClass selecting an alternate container runtime configuration (e.g. gVisor
 or Kata sandboxing) installed by the cluster administrator.
 
+### spec.pod.secretDelivery
+
+`WorkloadSecretDelivery`
+
+How the containers' `env.secrets` reach the pod. Unset is a Kubernetes Secret:
+the module writes every value into the workload's `<workload>-env-secrets`
+Secret and the containers read it. With `external_secret`, the External Secrets
+Operator reads each value from the named store's backend into a
+`<workload>-env-external` Secret instead, so a value never passes through
+whoever deploys the workload: each secret names where it lives
+(`remoteRef`), or, on Planton, is a `$secret/<slug>` reference that Planton
+resolves to where it lives in the organization's own vault -- never to the
+value. Secrets from an existing Kubernetes Secret (`secretRef`) are read as
+they are in either mode.
+
+Example (YAML):
+```yaml
+secretDelivery:
+  externalSecret:
+    store:
+      clusterSecretStore:
+        name: northmere-key-vault
+```
+
+### spec.pod.secretDelivery.kubernetesSecret
+
+`WorkloadSecretDeliveryKubernetesSecret`
+
+The module writes each value into the workload's own Kubernetes Secret
+(`<workload>-env-secrets`). The default.
+
+### spec.pod.secretDelivery.externalSecret
+
+`WorkloadSecretDeliveryExternalSecret`
+
+The External Secrets Operator syncs each value from a store's backend into
+`<workload>-env-external`. Requires the operator on the cluster
+(KubernetesExternalSecretsOperator) and a store
+(KubernetesClusterSecretStore or KubernetesSecretStore).
+
+### spec.pod.secretDelivery.externalSecret.store
+
+`KubernetesExternalSecretStoreRef` · required
+
+The store the operator reads every secret of this workload from.
+
+- rule: {"required":true}
+- rule: A store is required -- choose 'secret_store' (a namespaced SecretStore in this secret's namespace) or 'cluster_secret_store' (a cluster-scoped ClusterSecretStore any namespace can read)
+
+### spec.pod.secretDelivery.externalSecret.store.secretStore
+
+`KubernetesExternalSecretSecretStoreRef`
+
+A namespaced SecretStore in this secret's namespace, by name.
+
+### spec.pod.secretDelivery.externalSecret.store.secretStore.name
+
+`string | valueFrom` · required
+
+SecretStore name. Accepts a literal name or a reference to a
+KubernetesSecretStore resource.
+
+- references: KubernetesSecretStore (`status.outputs.store_name`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}} -- a bare string does not parse
+
+### spec.pod.secretDelivery.externalSecret.store.clusterSecretStore
+
+`KubernetesExternalSecretClusterSecretStoreRef`
+
+A cluster-scoped ClusterSecretStore, by name.
+
+### spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name
+
+`string | valueFrom` · required
+
+ClusterSecretStore name. Accepts a literal name or a reference to a
+KubernetesClusterSecretStore resource.
+
+- references: KubernetesClusterSecretStore (`status.outputs.store_name`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesClusterSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}} -- a bare string does not parse
+
+### spec.pod.secretDelivery.externalSecret.refreshInterval
+
+`string` · optional (explicit presence)
+
+How often the operator re-reads the values (Go duration). Upstream default:
+"1h". A rotated value reaches the pod's Secret within this interval; pods
+read it on their next start.
+
+- default: `1h`
+- rule: {"string":{"pattern":"^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"}}
+
 ### spec.parallelism
 
 `int32` · optional (explicit presence)
@@ -12302,6 +12504,11 @@ only successes within that set are counted.
 
 - rule: {"int32":{"gte":1}}
 
+## Validation Rules
+
+- `pod.secret_delivery.external_secret.locations`: With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault
+- `pod.secret_delivery.remote_ref.needs_external_secret`: A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store
+
 ## Outputs
 
 Reference an output from another manifest as `valueFrom: {kind: KubernetesJob, name: <resource-name>, fieldPath: status.outputs.<output>}`.
@@ -12324,6 +12531,8 @@ Fields that can point at another resource's outputs:
 | `spec.pod.serviceAccount` | KubernetesServiceAccount | `status.outputs.service_account_name` |
 | `spec.pod.imagePullSecrets` | KubernetesSecret | `spec.name` |
 | `spec.pod.initContainers[].volumeMounts[].clusterTrustBundle.name` | KubernetesAgentSubstrate | `status.outputs.api_trust_bundle_name` |
+| `spec.pod.secretDelivery.externalSecret.store.secretStore.name` | KubernetesSecretStore | `status.outputs.store_name` |
+| `spec.pod.secretDelivery.externalSecret.store.clusterSecretStore.name` | KubernetesClusterSecretStore | `status.outputs.store_name` |
 
 ## See Also
 

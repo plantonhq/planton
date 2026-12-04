@@ -39,6 +39,15 @@ Identity is composed, never bundled:
 - **KubernetesSecret / KubernetesConfigMap** — consumed via `secret_ref` env entries, `env_from` imports, or volume mounts
 - **KubernetesNamespace** — `spec.namespace` accepts a reference, so an Infra Chart creates the namespace and the Job in one run
 
+## How Secrets Reach the Pod
+
+`pod.secretDelivery` chooses one way for the whole workload:
+
+- **Kubernetes Secret** (the default): the module collects every secret value from the app container, sidecars and init containers into one `<name>-env-secrets` Secret, and each container references its keys.
+- **External Secret**: `externalSecret.store` names a `KubernetesClusterSecretStore` or `KubernetesSecretStore`. The module declares one ExternalSecret, `<name>-env-external`, with one entry per secret: its `remoteRef` (`key`, and `property` for one field of a structured entry). The External Secrets Operator reads the values from the store's backend into a Secret of that name, refreshing on `refreshInterval` (default `1h`). On Planton, a secret written as `$secret/<slug>` is resolved to where it lives in the organization's own vault, never to its value. A literal value or a `valueFrom` output is refused in this mode, because it would land in the ExternalSecret in plain text.
+
+The two Secrets have different names, so switching a workload between them creates the new Secret beside the old one and rolls the pods onto it.
+
 ## Outputs
 
 After deployment, the following outputs are available in `status.outputs`:

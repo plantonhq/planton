@@ -2,7 +2,10 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "externalsecretsstore",
-    srcs = ["spec.go"],
+    srcs = [
+        "spec.go",
+        "store_ref.go",
+    ],
     importpath = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/externalsecretsstore",
     visibility = ["//visibility:public"],
     deps = [

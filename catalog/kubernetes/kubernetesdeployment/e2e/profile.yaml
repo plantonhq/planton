@@ -16,7 +16,12 @@ spec:
   # behavioral-external-scaler-keeps-size) proven live 2026-11-19 on both
   # engines with minimal, with-replicas and with-hpa: a size the inline HPA or
   # an external scaler chose survived a re-apply that rolled the pods, and
-  # turning the HPA on never dropped the Deployment below its floor.
+  # turning the HPA on never dropped the Deployment below its floor. The
+  # with-external-secret-delivery lane proven live 2026-12-04 on both engines:
+  # the module declared one ExternalSecret and wrote no value, the External
+  # Secrets Operator synced both entries (one a property of a JSON entry) from
+  # the SecretStore fixture into the env-external Secret, and the pod became
+  # Ready on it.
   status: green
   validated_provisioners:
     - pulumi

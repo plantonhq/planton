@@ -729,7 +729,7 @@ var File_catalog_kubernetes_kubernetesjob_v1alpha1_spec_proto protoreflect.FileD
 
 const file_catalog_kubernetes_kubernetesjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"4catalog/kubernetes/kubernetesjob/v1alpha1/spec.proto\x12-dev.planton.kubernetes.kubernetesjob.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x92\r\n" +
+	"4catalog/kubernetes/kubernetesjob/v1alpha1/spec.proto\x12-dev.planton.kubernetes.kubernetesjob.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf6\x14\n" +
 	"\x11KubernetesJobSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12k\n" +
@@ -750,7 +750,9 @@ const file_catalog_kubernetes_kubernetesjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0erestart_policy\x18\x0e \x01(\tB\xda\x01\xbaH\xcd\x01\xba\x01\xc9\x01\n" +
 	"\x13spec.restart_policy\x12\x83\x01Restart policy must be either \"Never\" or \"OnFailure\" — \"Always\" would restart completed containers and the Job could never finish\x1a,this == '' || this in ['Never', 'OnFailure']\x8a\xa6\x1d\x05NeverH\bR\rrestartPolicy\x88\x01\x01\x12z\n" +
 	"\x12pod_failure_policy\x18\x0f \x01(\v2L.dev.planton.kubernetes.kubernetesjob.v1alpha1.KubernetesJobPodFailurePolicyR\x10podFailurePolicy\x12p\n" +
-	"\x0esuccess_policy\x18\x10 \x01(\v2I.dev.planton.kubernetes.kubernetesjob.v1alpha1.KubernetesJobSuccessPolicyR\rsuccessPolicyB\x0e\n" +
+	"\x0esuccess_policy\x18\x10 \x01(\v2I.dev.planton.kubernetes.kubernetesjob.v1alpha1.KubernetesJobSuccessPolicyR\rsuccessPolicy:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
+	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))B\x0e\n" +
 	"\f_parallelismB\x0e\n" +
 	"\f_completionsB\x12\n" +
 	"\x10_completion_modeB\x10\n" +

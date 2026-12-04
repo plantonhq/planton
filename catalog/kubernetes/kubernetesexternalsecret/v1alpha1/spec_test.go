@@ -6,6 +6,7 @@ import (
 	"buf.build/go/protovalidate"
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
+	kubernetesv1 "github.com/plantonhq/planton/catalog/kubernetes"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
@@ -33,9 +34,9 @@ var _ = ginkgo.Describe("KubernetesExternalSecret Validation Tests", func() {
 			Metadata:   &shared.CatalogObjectMetadata{Name: "app-db-credentials"},
 			Spec: &KubernetesExternalSecretSpec{
 				Namespace: literal("team-a"),
-				StoreRef: &KubernetesExternalSecretStoreRef{
-					StoreType: &KubernetesExternalSecretStoreRef_SecretStore{
-						SecretStore: &KubernetesExternalSecretSecretStoreRef{Name: literal("team-a-gcp")},
+				StoreRef: &kubernetesv1.KubernetesExternalSecretStoreRef{
+					StoreType: &kubernetesv1.KubernetesExternalSecretStoreRef_SecretStore{
+						SecretStore: &kubernetesv1.KubernetesExternalSecretSecretStoreRef{Name: literal("team-a-gcp")},
 					},
 				},
 				Data: []*KubernetesExternalSecretData{
@@ -54,8 +55,8 @@ var _ = ginkgo.Describe("KubernetesExternalSecret Validation Tests", func() {
 		})
 
 		ginkgo.It("accepts a cluster store reference", func() {
-			input.Spec.StoreRef.StoreType = &KubernetesExternalSecretStoreRef_ClusterSecretStore{
-				ClusterSecretStore: &KubernetesExternalSecretClusterSecretStoreRef{Name: literal("platform-gcp")},
+			input.Spec.StoreRef.StoreType = &kubernetesv1.KubernetesExternalSecretStoreRef_ClusterSecretStore{
+				ClusterSecretStore: &kubernetesv1.KubernetesExternalSecretClusterSecretStoreRef{Name: literal("platform-gcp")},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 		})
@@ -130,15 +131,15 @@ var _ = ginkgo.Describe("KubernetesExternalSecret Validation Tests", func() {
 		})
 
 		ginkgo.It("rejects a store reference that names no store", func() {
-			input.Spec.StoreRef = &KubernetesExternalSecretStoreRef{}
+			input.Spec.StoreRef = &kubernetesv1.KubernetesExternalSecretStoreRef{}
 			err := protovalidate.Validate(input)
 			gomega.Expect(err).To(gomega.HaveOccurred())
 			gomega.Expect(err.Error()).To(gomega.ContainSubstring("A store is required"))
 		})
 
 		ginkgo.It("rejects a store arm without its name", func() {
-			input.Spec.StoreRef.StoreType = &KubernetesExternalSecretStoreRef_ClusterSecretStore{
-				ClusterSecretStore: &KubernetesExternalSecretClusterSecretStoreRef{},
+			input.Spec.StoreRef.StoreType = &kubernetesv1.KubernetesExternalSecretStoreRef_ClusterSecretStore{
+				ClusterSecretStore: &kubernetesv1.KubernetesExternalSecretClusterSecretStoreRef{},
 			}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
 		})

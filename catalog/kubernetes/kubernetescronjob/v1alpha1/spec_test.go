@@ -378,3 +378,47 @@ var _ = ginkgo.Describe("KubernetesCronJobSpec validations", func() {
 		})
 	})
 })
+
+// Secrets reach the pod one way for the whole workload: through external-secrets
+// every secret names where it lives, and as a Kubernetes Secret none does.
+var _ = ginkgo.Describe("KubernetesCronJobSpec secret delivery", func() {
+	external := func() *kubernetes.WorkloadPod {
+		return &kubernetes.WorkloadPod{SecretDelivery: &kubernetes.WorkloadSecretDelivery{
+			Method: &kubernetes.WorkloadSecretDelivery_ExternalSecret{ExternalSecret: &kubernetes.WorkloadSecretDeliveryExternalSecret{
+				Store: &kubernetes.KubernetesExternalSecretStoreRef{StoreType: &kubernetes.KubernetesExternalSecretStoreRef_ClusterSecretStore{
+					ClusterSecretStore: &kubernetes.KubernetesExternalSecretClusterSecretStoreRef{Name: literal("vault")},
+				}},
+			}},
+		}}
+	}
+	withSecret := func(pod *kubernetes.WorkloadPod, secret *kubernetes.SecretEnvVar) *KubernetesCronJobSpec {
+		spec := validSpec()
+		spec.JobTemplate.Pod = pod
+		spec.JobTemplate.Container.App.Env = &kubernetes.ContainerEnv{Secrets: []*kubernetes.SecretEnvVar{secret}}
+		return spec
+	}
+	located := &kubernetes.SecretEnvVar{Name: "API_KEY", Source: &kubernetes.SecretEnvVar_RemoteRef{RemoteRef: &kubernetes.SecretEnvRemoteRef{Key: "planton--acme--api-key"}}}
+	reference := &kubernetes.SecretEnvVar{Name: "API_KEY", Source: &kubernetes.SecretEnvVar_Value{Value: "$secret/@prod/api-key"}}
+	literalValue := &kubernetes.SecretEnvVar{Name: "API_KEY", Source: &kubernetes.SecretEnvVar_Value{Value: "s3cr3t"}}
+	output := &kubernetes.SecretEnvVar{Name: "API_KEY", Source: &kubernetes.SecretEnvVar_ValueFrom{ValueFrom: &foreignkeyv1.ValueFromRef{Kind: 0, Name: "db", FieldPath: "status.outputs.password"}}}
+
+	ginkgo.It("accepts a located secret and a $secret/ reference through external-secrets", func() {
+		gomega.Expect(protovalidate.Validate(withSecret(external(), located))).To(gomega.Succeed())
+		gomega.Expect(protovalidate.Validate(withSecret(external(), reference))).To(gomega.Succeed())
+	})
+
+	ginkgo.It("refuses a literal or another resource's output through external-secrets", func() {
+		gomega.Expect(protovalidate.Validate(withSecret(external(), literalValue))).To(gomega.MatchError(gomega.ContainSubstring("would land in the ExternalSecret in plain text")))
+		gomega.Expect(protovalidate.Validate(withSecret(external(), output))).To(gomega.MatchError(gomega.ContainSubstring("would land in the ExternalSecret in plain text")))
+	})
+
+	ginkgo.It("refuses a located secret when the module writes the Secret", func() {
+		gomega.Expect(protovalidate.Validate(withSecret(nil, located))).To(gomega.MatchError(gomega.ContainSubstring("needs pod.secretDelivery.externalSecret")))
+	})
+
+	ginkgo.It("needs the store external-secrets reads from", func() {
+		pod := external()
+		pod.SecretDelivery.GetExternalSecret().Store = nil
+		gomega.Expect(protovalidate.Validate(withSecret(pod, located))).NotTo(gomega.Succeed())
+	})
+})

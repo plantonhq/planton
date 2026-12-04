@@ -28,6 +28,20 @@ import "shared/options/options.proto";
  * the kind's public contract and must survive any future spec evolution.
  */
 message KubernetesDeploymentSpec {
+  // Secrets reach the pod one way for the whole workload (pod.secret_delivery):
+  // through external-secrets, every secret names where it lives in the store;
+  // as a Kubernetes Secret, none does.
+  option (buf.validate.message).cel = {
+    id: "pod.secret_delivery.external_secret.locations"
+    message: "With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault"
+    expression: "!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))"
+  };
+  option (buf.validate.message).cel = {
+    id: "pod.secret_delivery.remote_ref.needs_external_secret"
+    message: "A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store"
+    expression: "has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))"
+  };
+
   /**
    * The namespace to deploy into. Accepts a literal namespace name or a reference to a
    * KubernetesNamespace resource, so an infra chart creates the namespace and the

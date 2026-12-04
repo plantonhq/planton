@@ -11,6 +11,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Kubernetes StatefulSet** — the core workload resource with ordered pod management, persistent volume claim templates, container image, resources, environment, probes, and volume mounts
 - **ClusterIP Service** — created only when `container.app.ports` are defined; provides load-balanced access to StatefulSet pods for client traffic
 - **Kubernetes Secret** — created only when `container.app.env.secrets` carry literal values; stores them and mounts them as environment variables
+- **ExternalSecret** — created instead of that Secret when `pod.secretDelivery.externalSecret` is set: the External Secrets Operator reads each secret from the named store into a `<name>-env-external` Secret the containers read
 - **PodDisruptionBudget** — created only when `availability.podDisruptionBudget.enabled` is `true`; enforces minimum availability during voluntary disruptions
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 
@@ -100,6 +101,8 @@ These are the most important decisions when configuring a Kubernetes StatefulSet
 **Pod disruption budget** — Enable `availability.podDisruptionBudget` with `minAvailable` or `maxUnavailable` to protect availability during node drains and cluster upgrades. For a 3-member quorum system, `minAvailable: "2"` ensures a drain can never break quorum.
 
 **Environment variables and secrets** — Use `container.app.env.variables` for configuration and `container.app.env.secrets` for sensitive values. Variables support every Kubernetes source: literals, references to other Infra Components, ConfigMap keys, pod fields (a member can learn its own identity from `metadata.name`), and container resources.
+
+**How secrets reach the pod** — By default the module writes every secret value into the workload's own Kubernetes Secret. When the platform team runs the External Secrets Operator, set `pod.secretDelivery.externalSecret` with the store to read from: each secret then names where it lives in that store (`remoteRef`, a key and an optional property), or on Planton stays a `$secret/<slug>` reference that Planton resolves to where the secret lives in your own vault. The operator reads the value from the store itself, so it never passes through whoever deploys the workload. One choice covers the app container, every sidecar and every init container. A secret from another resource's output is delivered only as a Kubernetes Secret.
 
 ## Outputs and Dependencies
 

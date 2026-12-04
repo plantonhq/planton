@@ -64,7 +64,7 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetescronjobv1alpha1.K
 	// from outputs rather than from the spec.
 	ctx.Export(OpSchedule, pulumi.String(target.Spec.Schedule))
 
-	locals.EnvSecretName = fmt.Sprintf("%s-env-secrets", target.Metadata.Name)
+	locals.EnvSecretName = workloadpod.EnvSecretName(target.Metadata.Name, target.Spec.GetJobTemplate().GetPod())
 	locals.ImagePullSecretName = fmt.Sprintf("%s-image-pull", target.Metadata.Name)
 
 	// The image-pull Secret's data comes from the workload's OWN spec — the registry

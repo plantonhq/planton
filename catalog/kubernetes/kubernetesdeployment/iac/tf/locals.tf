@@ -51,7 +51,12 @@ locals {
 
   # Satellite resource names, prefixed with metadata.name so multiple
   # instances sharing a namespace never collide.
-  env_secret_name        = "${var.metadata.name}-env-secrets"
+  # How secrets reach the pod (pod.secret_delivery): as the module's own
+  # <workload>-env-secrets Secret, or through external-secrets, whose operator
+  # writes <workload>-env-external from the store. The containers reference
+  # whichever Secret this names, so the env wiring is the same in both modes.
+  env_secret_external    = try(var.spec.pod.secret_delivery.external_secret, null) != null
+  env_secret_name        = local.env_secret_external ? "${var.metadata.name}-env-external" : "${var.metadata.name}-env-secrets"
   image_pull_secret_name = "${var.metadata.name}-image-pull"
 
   # ---------------------------------------------------------------------------
@@ -70,12 +75,37 @@ locals {
   # Literal secret env values across ALL containers (app, sidecars, init),
   # materialized into one workload-scoped Secret. secretRef entries are wired
   # directly as env references and never pass through this map.
-  env_secret_data = merge([
+  env_secret_data = local.env_secret_external ? {} : merge([
     for c in concat(local.all_containers, local.init_containers) : {
       for s in try(c.env.secrets, []) : s.name => s.value
       if try(s.value, "") != "" && try(s.secret_ref, null) == null
     }
   ]...)
+
+  # Through external-secrets the module writes no value: each secret names where
+  # it lives in the store (remote_ref), and the operator reads it from there.
+  env_secret_remote = local.env_secret_external ? merge([
+    for c in concat(local.all_containers, local.init_containers) : {
+      for s in try(c.env.secrets, []) : s.name => s.remote_ref
+      if try(s.remote_ref, null) != null
+    }
+  ]...) : {}
+
+  # A secret still holding a value in that mode: a $secret/ reference only
+  # Planton resolves to where it lives, or a literal that would land in the
+  # ExternalSecret in plain text. Refused by the env_secret_delivery check.
+  env_secret_values_in_external = local.env_secret_external ? flatten([
+    for c in concat(local.all_containers, local.init_containers) : [
+      for s in try(c.env.secrets, []) : s.name
+      if try(s.value, "") != ""
+    ]
+  ]) : []
+
+  env_secret_store_ref = local.env_secret_external ? (
+    try(var.spec.pod.secret_delivery.external_secret.store.cluster_secret_store, null) != null
+    ? { name = var.spec.pod.secret_delivery.external_secret.store.cluster_secret_store.name, kind = "ClusterSecretStore" }
+    : { name = var.spec.pod.secret_delivery.external_secret.store.secret_store.name }
+  ) : null
 
   # Pod-level volumes: union of every container's mounts, first declaration of
   # a name wins. A mount with NO source references a volume defined elsewhere

@@ -3,6 +3,7 @@ syntax = "proto3";
 package dev.planton.kubernetes;
 
 import "buf/validate/validate.proto";
+import "catalog/kubernetes/external_secret_store_ref.proto";
 import "catalog/kubernetes/workload_container.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
@@ -230,6 +231,69 @@ message WorkloadPod {
    * or Kata sandboxing) installed by the cluster administrator.
    */
   string runtime_class_name = 16;
+
+  /**
+   * How the containers' `env.secrets` reach the pod. Unset is a Kubernetes Secret:
+   * the module writes every value into the workload's `<workload>-env-secrets`
+   * Secret and the containers read it. With `external_secret`, the External Secrets
+   * Operator reads each value from the named store's backend into a
+   * `<workload>-env-external` Secret instead, so a value never passes through
+   * whoever deploys the workload: each secret names where it lives
+   * (`remoteRef`), or, on Planton, is a `$secret/<slug>` reference that Planton
+   * resolves to where it lives in the organization's own vault -- never to the
+   * value. Secrets from an existing Kubernetes Secret (`secretRef`) are read as
+   * they are in either mode.
+   *
+   * Example (YAML):
+   * ```yaml
+   * secretDelivery:
+   *   externalSecret:
+   *     store:
+   *       clusterSecretStore:
+   *         name: northmere-key-vault
+   * ```
+   */
+  WorkloadSecretDelivery secret_delivery = 18;
+}
+
+/**
+ * **WorkloadSecretDelivery** is how a workload's secrets reach its pods: as a
+ * Kubernetes Secret the module writes, or through external-secrets from a store
+ * the platform team runs. One choice covers the app container, every sidecar and
+ * every init container, because they share one Secret.
+ */
+message WorkloadSecretDelivery {
+  oneof method {
+    // The module writes each value into the workload's own Kubernetes Secret
+    // (`<workload>-env-secrets`). The default.
+    WorkloadSecretDeliveryKubernetesSecret kubernetes_secret = 1;
+
+    // The External Secrets Operator syncs each value from a store's backend into
+    // `<workload>-env-external`. Requires the operator on the cluster
+    // (KubernetesExternalSecretsOperator) and a store
+    // (KubernetesClusterSecretStore or KubernetesSecretStore).
+    WorkloadSecretDeliveryExternalSecret external_secret = 2;
+  }
+}
+
+// Deliver secrets as a Kubernetes Secret the module writes. Carries nothing: it
+// is the default, named so a workload can say so.
+message WorkloadSecretDeliveryKubernetesSecret {}
+
+// Deliver secrets through the External Secrets Operator.
+message WorkloadSecretDeliveryExternalSecret {
+  // The store the operator reads every secret of this workload from.
+  KubernetesExternalSecretStoreRef store = 1 [(buf.validate.field).required = true];
+
+  /**
+   * How often the operator re-reads the values (Go duration). Upstream default:
+   * "1h". A rotated value reaches the pod's Secret within this interval; pods
+   * read it on their next start.
+   */
+  optional string refresh_interval = 2 [
+    (dev.planton.shared.options.default) = "1h",
+    (buf.validate.field).string.pattern = "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+  ];
 }
 
 /**

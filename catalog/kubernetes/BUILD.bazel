@@ -9,6 +9,7 @@ go_library(
         "cli_help.go",
         "container_env.pb.go",
         "core_v1_api.pb.go",
+        "external_secret_store_ref.pb.go",
         "external_secrets_store.pb.go",
         "gateway_api.pb.go",
         "istio_api.pb.go",

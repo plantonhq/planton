@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetesexternalsecretv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesexternalsecret/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/externalsecretsstore"
 )
 
 // buildExternalSecretSpec renders the typed spec into the
@@ -13,17 +14,7 @@ func buildExternalSecretSpec(locals *Locals) map[string]interface{} {
 	rendered := map[string]interface{}{}
 
 	// ---- store reference --------------------------------------------------
-	// The arm is the grain: a cluster store renders its kind, a namespaced
-	// store renders only its name (SecretStore is the CRD's default).
-	storeRef := map[string]interface{}{}
-	switch store := spec.GetStoreRef().GetStoreType().(type) {
-	case *kubernetesexternalsecretv1alpha1.KubernetesExternalSecretStoreRef_ClusterSecretStore:
-		storeRef["name"] = store.ClusterSecretStore.GetName().GetValue()
-		storeRef["kind"] = "ClusterSecretStore"
-	case *kubernetesexternalsecretv1alpha1.KubernetesExternalSecretStoreRef_SecretStore:
-		storeRef["name"] = store.SecretStore.GetName().GetValue()
-	}
-	rendered["secretStoreRef"] = storeRef
+	rendered["secretStoreRef"] = externalsecretsstore.StoreRef(spec.GetStoreRef())
 
 	// ---- refresh behavior ---------------------------------------------------
 	if spec.RefreshInterval != nil {

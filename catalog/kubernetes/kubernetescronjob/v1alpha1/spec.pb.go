@@ -894,7 +894,7 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"\x1a_starting_deadline_secondsB\x15\n" +
 	"\x13_concurrency_policyB \n" +
 	"\x1e_successful_jobs_history_limitB\x1c\n" +
-	"\x1a_failed_jobs_history_limit\"\x9f\f\n" +
+	"\x1a_failed_jobs_history_limit\"\x83\x14\n" +
 	"\x1cKubernetesCronJobJobTemplate\x12s\n" +
 	"\tcontainer\x18\x01 \x01(\v2M.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobContainerB\x06\xbaH\x03\xc8\x01\x01R\tcontainer\x125\n" +
 	"\x03pod\x18\x02 \x01(\v2#.dev.planton.kubernetes.WorkloadPodR\x03pod\x123\n" +
@@ -912,7 +912,9 @@ const file_catalog_kubernetes_kubernetescronjob_v1alpha1_spec_proto_rawDesc = ""
 	"\x0erestart_policy\x18\v \x01(\tB\xe7\x01\xbaH\xda\x01\xba\x01\xd6\x01\n" +
 	" spec.job_template.restart_policy\x12\x83\x01Restart policy must be either \"Never\" or \"OnFailure\" — \"Always\" would restart completed containers and the Job could never finish\x1a,this == '' || this in ['Never', 'OnFailure']\x8a\xa6\x1d\x05NeverH\bR\rrestartPolicy\x88\x01\x01\x12\x82\x01\n" +
 	"\x12pod_failure_policy\x18\f \x01(\v2T.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobPodFailurePolicyR\x10podFailurePolicy\x12x\n" +
-	"\x0esuccess_policy\x18\r \x01(\v2Q.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyR\rsuccessPolicyB\x0e\n" +
+	"\x0esuccess_policy\x18\r \x01(\v2Q.dev.planton.kubernetes.kubernetescronjob.v1alpha1.KubernetesCronJobSuccessPolicyR\rsuccessPolicy:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
+	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))B\x0e\n" +
 	"\f_parallelismB\x0e\n" +
 	"\f_completionsB\x12\n" +
 	"\x10_completion_modeB\x10\n" +

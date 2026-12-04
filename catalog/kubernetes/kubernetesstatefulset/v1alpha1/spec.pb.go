@@ -738,7 +738,7 @@ var File_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto protorefle
 
 const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xda\t\n" +
+	"<catalog/kubernetes/kubernetesstatefulset/v1alpha1/spec.proto\x125dev.planton.kubernetes.kubernetesstatefulset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xbe\x11\n" +
 	"\x19KubernetesStatefulSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12{\n" +
@@ -751,7 +751,9 @@ const file_catalog_kubernetes_kubernetesstatefulset_v1alpha1_spec_proto_rawDesc 
 	"\x1aspec.pod_management_policy\x12APod management policy must be either \"OrderedReady\" or \"Parallel\"\x1a2this == '' || this in ['OrderedReady', 'Parallel']R\x13podManagementPolicy\x12\x90\x01\n" +
 	"\x14pvc_retention_policy\x18\t \x01(\v2^.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetPvcRetentionPolicyR\x12pvcRetentionPolicy\x12p\n" +
 	"\bordinals\x18\n" +
-	" \x01(\v2T.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetOrdinalsR\bordinals\"\x99\x02\n" +
+	" \x01(\v2T.dev.planton.kubernetes.kubernetesstatefulset.v1alpha1.KubernetesStatefulSetOrdinalsR\bordinals:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
+	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))\"\x99\x02\n" +
 	"\x1eKubernetesStatefulSetContainer\x12C\n" +
 	"\x03app\x18\x01 \x01(\v2).dev.planton.kubernetes.WorkloadContainerB\x06\xbaH\x03\xc8\x01\x01R\x03app\x12\xb1\x01\n" +
 	"\bsidecars\x18\x02 \x03(\v2).dev.planton.kubernetes.WorkloadContainerBj\xbaHg\xba\x01d\n" +

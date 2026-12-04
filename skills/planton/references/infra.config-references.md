@@ -160,6 +160,50 @@ What a developer should hear, in their terms, when you choose the home:
   Kubernetes `env.secrets[].secretRef`. Then the grant and the rotation are the
   owner's.
 
+### When the cluster runs external-secrets: the value never leaves the vault
+
+A Kubernetes workload can take its secrets a second way. When the
+organization keeps the secret in a vault of its own (an Azure Key Vault,
+AWS Secrets Manager, GCP Secret Manager, Vault or OpenBao secret backend)
+and the cluster runs the External Secrets Operator, set the pod's delivery
+and name the store the operator reads:
+
+```yaml
+container:
+  app:
+    env:
+      secrets:
+        - name: RATING_ENGINE_API_KEY
+          value: $secret/@prod/rating-engine-api-key
+pod:
+  secretDelivery:
+    externalSecret:
+      store:
+        clusterSecretStore:
+          name:
+            value: northmere-key-vault
+```
+
+The reference is written the same way. Planton resolves it to where the
+secret lives in that vault (its key, and the property within it) and never to
+its value; the operator reads the value from the vault itself into the pod's
+Secret. Tell the developer what that buys them: the value never passes through
+Planton or its runner, never sits in the deployment's IaC state, and rotation
+reaches the pod within the store's refresh interval (an hour by default),
+taking effect on the pod's next start. The secret's read log shows each deploy
+that named its location.
+
+Two limits, each refused with the fix:
+
+- **A secret kept in Planton's own vault** (the default backend) cannot be
+  delivered this way: the operator cannot read Planton's vault. Move it to a
+  backend of the organization's own, or deliver the workload's secrets as a
+  Kubernetes Secret.
+- **One choice covers the whole workload** (app container, sidecars, init
+  containers). A secret from another resource's output (`valueFrom`) would land
+  in the ExternalSecret in plain text, so it is delivered only as a Kubernetes
+  Secret.
+
 The refusal, when it happens, names the field and the home: "…
 `spec.containers[0].environment.STRIPE_KEY` holds a secret reference, but
 its value is stored where anyone who can view the resource reads it -- move

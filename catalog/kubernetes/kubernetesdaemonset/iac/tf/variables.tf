@@ -58,6 +58,10 @@ variable "spec" {
           secrets = optional(list(object({
             name  = string
             value = optional(string, "")
+            remote_ref = optional(object({
+              key      = string
+              property = optional(string, "")
+            }))
             secret_ref = optional(object({
               namespace = optional(string, "")
               name      = string
@@ -343,6 +347,10 @@ variable "spec" {
           secrets = optional(list(object({
             name  = string
             value = optional(string, "")
+            remote_ref = optional(object({
+              key      = string
+              property = optional(string, "")
+            }))
             secret_ref = optional(object({
               namespace = optional(string, "")
               name      = string
@@ -592,6 +600,20 @@ variable "spec" {
       service_account                 = optional(string, "")
       automount_service_account_token = optional(bool)
       image_pull_secrets              = optional(list(string), [])
+      secret_delivery = optional(object({
+        kubernetes_secret = optional(object({}))
+        external_secret = optional(object({
+          store = object({
+            secret_store = optional(object({
+              name = string
+            }))
+            cluster_secret_store = optional(object({
+              name = string
+            }))
+          })
+          refresh_interval = optional(string)
+        }))
+      }))
       image_registries = optional(list(object({
         server   = string
         username = string
@@ -639,6 +661,10 @@ variable "spec" {
           secrets = optional(list(object({
             name  = string
             value = optional(string, "")
+            remote_ref = optional(object({
+              key      = string
+              property = optional(string, "")
+            }))
             secret_ref = optional(object({
               namespace = optional(string, "")
               name      = string

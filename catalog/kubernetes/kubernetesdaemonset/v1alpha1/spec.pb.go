@@ -307,7 +307,7 @@ var File_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto protoreflect
 
 const file_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/kubernetes/kubernetesdaemonset/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesdaemonset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x90\x05\n" +
+	":catalog/kubernetes/kubernetesdaemonset/v1alpha1/spec.proto\x123dev.planton.kubernetes.kubernetesdaemonset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xf4\f\n" +
 	"\x17KubernetesDaemonSetSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12w\n" +
@@ -315,7 +315,9 @@ const file_catalog_kubernetes_kubernetesdaemonset_v1alpha1_spec_proto_rawDesc = 
 	"\x03pod\x18\x04 \x01(\v2#.dev.planton.kubernetes.WorkloadPodR\x03pod\x12\x7f\n" +
 	"\x0fupdate_strategy\x18\x05 \x01(\v2V.dev.planton.kubernetes.kubernetesdaemonset.v1alpha1.KubernetesDaemonSetUpdateStrategyR\x0eupdateStrategy\x128\n" +
 	"\x11min_ready_seconds\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x0fminReadySeconds\x88\x01\x01\x12B\n" +
-	"\x16revision_history_limit\x18\a \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x01R\x14revisionHistoryLimit\x88\x01\x01B\x14\n" +
+	"\x16revision_history_limit\x18\a \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x01R\x14revisionHistoryLimit\x88\x01\x01:\xe1\a\xbaH\xdd\a\x1a\xe2\x04\n" +
+	"-pod.secret_delivery.external_secret.locations\x12\xca\x02With pod.secretDelivery.externalSecret, external-secrets reads each secret from the store, so each one names where it lives: a remoteRef, or on Planton a $secret/ reference. A literal value or a valueFrom output would land in the ExternalSecret in plain text -- deliver those as a Kubernetes Secret, or keep them in your own vault\x1a\xe3\x01!has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.value_from) && (!has(s.value) || s.value.startsWith('$secret/'))))\x1a\xf5\x02\n" +
+	"4pod.secret_delivery.remote_ref.needs_external_secret\x12\x8c\x01A secret's remoteRef names where it lives in an external-secrets store, so the pod needs pod.secretDelivery.externalSecret naming that store\x1a\xad\x01has(this.pod.secret_delivery.external_secret) || ([this.container.app] + this.container.sidecars + this.pod.init_containers).all(c, c.env.secrets.all(s, !has(s.remote_ref)))B\x14\n" +
 	"\x12_min_ready_secondsB\x19\n" +
 	"\x17_revision_history_limit\"\x97\x02\n" +
 	"\x1cKubernetesDaemonSetContainer\x12C\n" +

@@ -21,6 +21,62 @@ resource "kubernetes_secret_v1" "env_secrets" {
   depends_on = [kubernetes_namespace.this]
 }
 
+# env external secret: through external-secrets (pod.secret_delivery), the
+# workload's secrets reach the pod from the store. The module declares ONE
+# ExternalSecret naming where each value lives; the operator reads the values
+# and writes the <workload>-env-external Secret the containers reference. No
+# value passes through this module. Applied through kubectl_manifest, which
+# needs no cluster at plan time, the same as the KubernetesExternalSecret kind;
+# no wait: the Secret appears when the operator reaches the store.
+resource "kubectl_manifest" "env_external_secret" {
+  count = local.env_secret_external && length(local.env_secret_remote) > 0 ? 1 : 0
+
+  yaml_body = yamlencode({
+    apiVersion = "external-secrets.io/v1"
+    kind       = "ExternalSecret"
+    metadata = {
+      name      = local.env_secret_name
+      namespace = local.namespace
+      labels    = local.final_labels
+    }
+    spec = merge(
+      {
+        secretStoreRef = local.env_secret_store_ref
+        target = {
+          name           = local.env_secret_name
+          creationPolicy = "Owner"
+        }
+        data = [
+          for name in sort(keys(local.env_secret_remote)) : {
+            secretKey = name
+            remoteRef = merge(
+              { key = local.env_secret_remote[name].key },
+              try(local.env_secret_remote[name].property, "") != "" ? { property = local.env_secret_remote[name].property } : {}
+            )
+          }
+        ]
+      },
+      try(var.spec.pod.secret_delivery.external_secret.refresh_interval, null) != null ? { refreshInterval = var.spec.pod.secret_delivery.external_secret.refresh_interval } : {}
+    )
+  })
+
+  depends_on = [kubernetes_namespace.this]
+}
+
+# A secret still holding a value when the workload's secrets come through
+# external-secrets is refused before anything applies (a check block would only
+# warn): its value would otherwise land in the ExternalSecret in plain text.
+resource "terraform_data" "env_secret_delivery" {
+  count = local.env_secret_external ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = length(local.env_secret_values_in_external) == 0
+      error_message = "These secrets hold a value, but this workload's secrets reach the pod through external-secrets, which reads each value from the store: ${join(", ", local.env_secret_values_in_external)}. Name where each lives with remote_ref (a $secret/ reference is resolved to where it lives only by Planton), or deliver the workload's secrets as a Kubernetes Secret."
+    }
+  }
+}
+
 # image-pull secret: the registry logins the workload declares on
 # pod.image_registries, materialized into ONE kubernetes.io/dockerconfigjson
 # Secret named <workload>-image-pull — the twin of the env secret above. Pods

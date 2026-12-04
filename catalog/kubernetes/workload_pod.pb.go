@@ -177,8 +177,31 @@ type WorkloadPod struct {
 	// RuntimeClass selecting an alternate container runtime configuration (e.g. gVisor
 	// or Kata sandboxing) installed by the cluster administrator.
 	RuntimeClassName string `protobuf:"bytes,16,opt,name=runtime_class_name,json=runtimeClassName,proto3" json:"runtime_class_name,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// *
+	// How the containers' `env.secrets` reach the pod. Unset is a Kubernetes Secret:
+	// the module writes every value into the workload's `<workload>-env-secrets`
+	// Secret and the containers read it. With `external_secret`, the External Secrets
+	// Operator reads each value from the named store's backend into a
+	// `<workload>-env-external` Secret instead, so a value never passes through
+	// whoever deploys the workload: each secret names where it lives
+	// (`remoteRef`), or, on Planton, is a `$secret/<slug>` reference that Planton
+	// resolves to where it lives in the organization's own vault -- never to the
+	// value. Secrets from an existing Kubernetes Secret (`secretRef`) are read as
+	// they are in either mode.
+	//
+	// Example (YAML):
+	// ```yaml
+	// secretDelivery:
+	//
+	//	externalSecret:
+	//	  store:
+	//	    clusterSecretStore:
+	//	      name: northmere-key-vault
+	//
+	// ```
+	SecretDelivery *WorkloadSecretDelivery `protobuf:"bytes,18,opt,name=secret_delivery,json=secretDelivery,proto3" json:"secret_delivery,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *WorkloadPod) Reset() {
@@ -330,6 +353,202 @@ func (x *WorkloadPod) GetRuntimeClassName() string {
 	return ""
 }
 
+func (x *WorkloadPod) GetSecretDelivery() *WorkloadSecretDelivery {
+	if x != nil {
+		return x.SecretDelivery
+	}
+	return nil
+}
+
+// *
+// **WorkloadSecretDelivery** is how a workload's secrets reach its pods: as a
+// Kubernetes Secret the module writes, or through external-secrets from a store
+// the platform team runs. One choice covers the app container, every sidecar and
+// every init container, because they share one Secret.
+type WorkloadSecretDelivery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Method:
+	//
+	//	*WorkloadSecretDelivery_KubernetesSecret
+	//	*WorkloadSecretDelivery_ExternalSecret
+	Method        isWorkloadSecretDelivery_Method `protobuf_oneof:"method"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkloadSecretDelivery) Reset() {
+	*x = WorkloadSecretDelivery{}
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkloadSecretDelivery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkloadSecretDelivery) ProtoMessage() {}
+
+func (x *WorkloadSecretDelivery) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkloadSecretDelivery.ProtoReflect.Descriptor instead.
+func (*WorkloadSecretDelivery) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *WorkloadSecretDelivery) GetMethod() isWorkloadSecretDelivery_Method {
+	if x != nil {
+		return x.Method
+	}
+	return nil
+}
+
+func (x *WorkloadSecretDelivery) GetKubernetesSecret() *WorkloadSecretDeliveryKubernetesSecret {
+	if x != nil {
+		if x, ok := x.Method.(*WorkloadSecretDelivery_KubernetesSecret); ok {
+			return x.KubernetesSecret
+		}
+	}
+	return nil
+}
+
+func (x *WorkloadSecretDelivery) GetExternalSecret() *WorkloadSecretDeliveryExternalSecret {
+	if x != nil {
+		if x, ok := x.Method.(*WorkloadSecretDelivery_ExternalSecret); ok {
+			return x.ExternalSecret
+		}
+	}
+	return nil
+}
+
+type isWorkloadSecretDelivery_Method interface {
+	isWorkloadSecretDelivery_Method()
+}
+
+type WorkloadSecretDelivery_KubernetesSecret struct {
+	// The module writes each value into the workload's own Kubernetes Secret
+	// (`<workload>-env-secrets`). The default.
+	KubernetesSecret *WorkloadSecretDeliveryKubernetesSecret `protobuf:"bytes,1,opt,name=kubernetes_secret,json=kubernetesSecret,proto3,oneof"`
+}
+
+type WorkloadSecretDelivery_ExternalSecret struct {
+	// The External Secrets Operator syncs each value from a store's backend into
+	// `<workload>-env-external`. Requires the operator on the cluster
+	// (KubernetesExternalSecretsOperator) and a store
+	// (KubernetesClusterSecretStore or KubernetesSecretStore).
+	ExternalSecret *WorkloadSecretDeliveryExternalSecret `protobuf:"bytes,2,opt,name=external_secret,json=externalSecret,proto3,oneof"`
+}
+
+func (*WorkloadSecretDelivery_KubernetesSecret) isWorkloadSecretDelivery_Method() {}
+
+func (*WorkloadSecretDelivery_ExternalSecret) isWorkloadSecretDelivery_Method() {}
+
+// Deliver secrets as a Kubernetes Secret the module writes. Carries nothing: it
+// is the default, named so a workload can say so.
+type WorkloadSecretDeliveryKubernetesSecret struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkloadSecretDeliveryKubernetesSecret) Reset() {
+	*x = WorkloadSecretDeliveryKubernetesSecret{}
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkloadSecretDeliveryKubernetesSecret) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkloadSecretDeliveryKubernetesSecret) ProtoMessage() {}
+
+func (x *WorkloadSecretDeliveryKubernetesSecret) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkloadSecretDeliveryKubernetesSecret.ProtoReflect.Descriptor instead.
+func (*WorkloadSecretDeliveryKubernetesSecret) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{2}
+}
+
+// Deliver secrets through the External Secrets Operator.
+type WorkloadSecretDeliveryExternalSecret struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The store the operator reads every secret of this workload from.
+	Store *KubernetesExternalSecretStoreRef `protobuf:"bytes,1,opt,name=store,proto3" json:"store,omitempty"`
+	// *
+	// How often the operator re-reads the values (Go duration). Upstream default:
+	// "1h". A rotated value reaches the pod's Secret within this interval; pods
+	// read it on their next start.
+	RefreshInterval *string `protobuf:"bytes,2,opt,name=refresh_interval,json=refreshInterval,proto3,oneof" json:"refresh_interval,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WorkloadSecretDeliveryExternalSecret) Reset() {
+	*x = WorkloadSecretDeliveryExternalSecret{}
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkloadSecretDeliveryExternalSecret) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkloadSecretDeliveryExternalSecret) ProtoMessage() {}
+
+func (x *WorkloadSecretDeliveryExternalSecret) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkloadSecretDeliveryExternalSecret.ProtoReflect.Descriptor instead.
+func (*WorkloadSecretDeliveryExternalSecret) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *WorkloadSecretDeliveryExternalSecret) GetStore() *KubernetesExternalSecretStoreRef {
+	if x != nil {
+		return x.Store
+	}
+	return nil
+}
+
+func (x *WorkloadSecretDeliveryExternalSecret) GetRefreshInterval() string {
+	if x != nil && x.RefreshInterval != nil {
+		return *x.RefreshInterval
+	}
+	return ""
+}
+
 // *
 // **WorkloadImageRegistry** is one image registry a workload pulls from and how it
 // logs in. Every entry lands in the same `<workload>-image-pull` Secret as one
@@ -360,7 +579,7 @@ type WorkloadImageRegistry struct {
 
 func (x *WorkloadImageRegistry) Reset() {
 	*x = WorkloadImageRegistry{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[1]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -372,7 +591,7 @@ func (x *WorkloadImageRegistry) String() string {
 func (*WorkloadImageRegistry) ProtoMessage() {}
 
 func (x *WorkloadImageRegistry) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[1]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -385,7 +604,7 @@ func (x *WorkloadImageRegistry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadImageRegistry.ProtoReflect.Descriptor instead.
 func (*WorkloadImageRegistry) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{1}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WorkloadImageRegistry) GetServer() string {
@@ -460,7 +679,7 @@ type WorkloadScheduling struct {
 
 func (x *WorkloadScheduling) Reset() {
 	*x = WorkloadScheduling{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -472,7 +691,7 @@ func (x *WorkloadScheduling) String() string {
 func (*WorkloadScheduling) ProtoMessage() {}
 
 func (x *WorkloadScheduling) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -485,7 +704,7 @@ func (x *WorkloadScheduling) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadScheduling.ProtoReflect.Descriptor instead.
 func (*WorkloadScheduling) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{2}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *WorkloadScheduling) GetNodeSelector() map[string]string {
@@ -564,7 +783,7 @@ type WorkloadToleration struct {
 
 func (x *WorkloadToleration) Reset() {
 	*x = WorkloadToleration{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -576,7 +795,7 @@ func (x *WorkloadToleration) String() string {
 func (*WorkloadToleration) ProtoMessage() {}
 
 func (x *WorkloadToleration) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -589,7 +808,7 @@ func (x *WorkloadToleration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadToleration.ProtoReflect.Descriptor instead.
 func (*WorkloadToleration) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{3}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *WorkloadToleration) GetKey() string {
@@ -644,7 +863,7 @@ type WorkloadNodeAffinity struct {
 
 func (x *WorkloadNodeAffinity) Reset() {
 	*x = WorkloadNodeAffinity{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -656,7 +875,7 @@ func (x *WorkloadNodeAffinity) String() string {
 func (*WorkloadNodeAffinity) ProtoMessage() {}
 
 func (x *WorkloadNodeAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -669,7 +888,7 @@ func (x *WorkloadNodeAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadNodeAffinity.ProtoReflect.Descriptor instead.
 func (*WorkloadNodeAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{4}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *WorkloadNodeAffinity) GetRequired() []*WorkloadNodeSelectorTerm {
@@ -697,7 +916,7 @@ type WorkloadNodeSelectorTerm struct {
 
 func (x *WorkloadNodeSelectorTerm) Reset() {
 	*x = WorkloadNodeSelectorTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -709,7 +928,7 @@ func (x *WorkloadNodeSelectorTerm) String() string {
 func (*WorkloadNodeSelectorTerm) ProtoMessage() {}
 
 func (x *WorkloadNodeSelectorTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -722,7 +941,7 @@ func (x *WorkloadNodeSelectorTerm) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadNodeSelectorTerm.ProtoReflect.Descriptor instead.
 func (*WorkloadNodeSelectorTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{5}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *WorkloadNodeSelectorTerm) GetMatchExpressions() []*WorkloadNodeSelectorRequirement {
@@ -746,7 +965,7 @@ type WorkloadPreferredNodeSelectorTerm struct {
 
 func (x *WorkloadPreferredNodeSelectorTerm) Reset() {
 	*x = WorkloadPreferredNodeSelectorTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -758,7 +977,7 @@ func (x *WorkloadPreferredNodeSelectorTerm) String() string {
 func (*WorkloadPreferredNodeSelectorTerm) ProtoMessage() {}
 
 func (x *WorkloadPreferredNodeSelectorTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -771,7 +990,7 @@ func (x *WorkloadPreferredNodeSelectorTerm) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use WorkloadPreferredNodeSelectorTerm.ProtoReflect.Descriptor instead.
 func (*WorkloadPreferredNodeSelectorTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *WorkloadPreferredNodeSelectorTerm) GetWeight() int32 {
@@ -808,7 +1027,7 @@ type WorkloadNodeSelectorRequirement struct {
 
 func (x *WorkloadNodeSelectorRequirement) Reset() {
 	*x = WorkloadNodeSelectorRequirement{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -820,7 +1039,7 @@ func (x *WorkloadNodeSelectorRequirement) String() string {
 func (*WorkloadNodeSelectorRequirement) ProtoMessage() {}
 
 func (x *WorkloadNodeSelectorRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[7]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -833,7 +1052,7 @@ func (x *WorkloadNodeSelectorRequirement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadNodeSelectorRequirement.ProtoReflect.Descriptor instead.
 func (*WorkloadNodeSelectorRequirement) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{7}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *WorkloadNodeSelectorRequirement) GetKey() string {
@@ -872,7 +1091,7 @@ type WorkloadPodAffinity struct {
 
 func (x *WorkloadPodAffinity) Reset() {
 	*x = WorkloadPodAffinity{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +1103,7 @@ func (x *WorkloadPodAffinity) String() string {
 func (*WorkloadPodAffinity) ProtoMessage() {}
 
 func (x *WorkloadPodAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[8]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -897,7 +1116,7 @@ func (x *WorkloadPodAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPodAffinity.ProtoReflect.Descriptor instead.
 func (*WorkloadPodAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{8}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *WorkloadPodAffinity) GetRequired() []*WorkloadPodAffinityTerm {
@@ -935,7 +1154,7 @@ type WorkloadPodAffinityTerm struct {
 
 func (x *WorkloadPodAffinityTerm) Reset() {
 	*x = WorkloadPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -947,7 +1166,7 @@ func (x *WorkloadPodAffinityTerm) String() string {
 func (*WorkloadPodAffinityTerm) ProtoMessage() {}
 
 func (x *WorkloadPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[9]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -960,7 +1179,7 @@ func (x *WorkloadPodAffinityTerm) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPodAffinityTerm.ProtoReflect.Descriptor instead.
 func (*WorkloadPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{9}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *WorkloadPodAffinityTerm) GetMatchLabels() map[string]string {
@@ -997,7 +1216,7 @@ type WorkloadWeightedPodAffinityTerm struct {
 
 func (x *WorkloadWeightedPodAffinityTerm) Reset() {
 	*x = WorkloadWeightedPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1009,7 +1228,7 @@ func (x *WorkloadWeightedPodAffinityTerm) String() string {
 func (*WorkloadWeightedPodAffinityTerm) ProtoMessage() {}
 
 func (x *WorkloadWeightedPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[10]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1022,7 +1241,7 @@ func (x *WorkloadWeightedPodAffinityTerm) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadWeightedPodAffinityTerm.ProtoReflect.Descriptor instead.
 func (*WorkloadWeightedPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{10}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *WorkloadWeightedPodAffinityTerm) GetWeight() int32 {
@@ -1067,7 +1286,7 @@ type WorkloadTopologySpreadConstraint struct {
 
 func (x *WorkloadTopologySpreadConstraint) Reset() {
 	*x = WorkloadTopologySpreadConstraint{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1079,7 +1298,7 @@ func (x *WorkloadTopologySpreadConstraint) String() string {
 func (*WorkloadTopologySpreadConstraint) ProtoMessage() {}
 
 func (x *WorkloadTopologySpreadConstraint) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[11]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1092,7 +1311,7 @@ func (x *WorkloadTopologySpreadConstraint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadTopologySpreadConstraint.ProtoReflect.Descriptor instead.
 func (*WorkloadTopologySpreadConstraint) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{11}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *WorkloadTopologySpreadConstraint) GetMaxSkew() int32 {
@@ -1160,7 +1379,7 @@ type WorkloadPodSecurityContext struct {
 
 func (x *WorkloadPodSecurityContext) Reset() {
 	*x = WorkloadPodSecurityContext{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1172,7 +1391,7 @@ func (x *WorkloadPodSecurityContext) String() string {
 func (*WorkloadPodSecurityContext) ProtoMessage() {}
 
 func (x *WorkloadPodSecurityContext) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[12]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1185,7 +1404,7 @@ func (x *WorkloadPodSecurityContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPodSecurityContext.ProtoReflect.Descriptor instead.
 func (*WorkloadPodSecurityContext) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{12}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WorkloadPodSecurityContext) GetRunAsUser() int64 {
@@ -1258,7 +1477,7 @@ type WorkloadSysctl struct {
 
 func (x *WorkloadSysctl) Reset() {
 	*x = WorkloadSysctl{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1270,7 +1489,7 @@ func (x *WorkloadSysctl) String() string {
 func (*WorkloadSysctl) ProtoMessage() {}
 
 func (x *WorkloadSysctl) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[13]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1283,7 +1502,7 @@ func (x *WorkloadSysctl) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadSysctl.ProtoReflect.Descriptor instead.
 func (*WorkloadSysctl) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{13}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkloadSysctl) GetName() string {
@@ -1316,7 +1535,7 @@ type WorkloadPodDnsConfig struct {
 
 func (x *WorkloadPodDnsConfig) Reset() {
 	*x = WorkloadPodDnsConfig{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1328,7 +1547,7 @@ func (x *WorkloadPodDnsConfig) String() string {
 func (*WorkloadPodDnsConfig) ProtoMessage() {}
 
 func (x *WorkloadPodDnsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[14]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1341,7 +1560,7 @@ func (x *WorkloadPodDnsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPodDnsConfig.ProtoReflect.Descriptor instead.
 func (*WorkloadPodDnsConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{14}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *WorkloadPodDnsConfig) GetNameservers() []string {
@@ -1377,7 +1596,7 @@ type WorkloadPodDnsConfigOption struct {
 
 func (x *WorkloadPodDnsConfigOption) Reset() {
 	*x = WorkloadPodDnsConfigOption{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1389,7 +1608,7 @@ func (x *WorkloadPodDnsConfigOption) String() string {
 func (*WorkloadPodDnsConfigOption) ProtoMessage() {}
 
 func (x *WorkloadPodDnsConfigOption) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[15]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1402,7 +1621,7 @@ func (x *WorkloadPodDnsConfigOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPodDnsConfigOption.ProtoReflect.Descriptor instead.
 func (*WorkloadPodDnsConfigOption) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{15}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WorkloadPodDnsConfigOption) GetName() string {
@@ -1433,7 +1652,7 @@ type WorkloadHostAlias struct {
 
 func (x *WorkloadHostAlias) Reset() {
 	*x = WorkloadHostAlias{}
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1664,7 @@ func (x *WorkloadHostAlias) String() string {
 func (*WorkloadHostAlias) ProtoMessage() {}
 
 func (x *WorkloadHostAlias) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[16]
+	mi := &file_catalog_kubernetes_workload_pod_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1677,7 @@ func (x *WorkloadHostAlias) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadHostAlias.ProtoReflect.Descriptor instead.
 func (*WorkloadHostAlias) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{16}
+	return file_catalog_kubernetes_workload_pod_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *WorkloadHostAlias) GetIp() string {
@@ -1479,7 +1698,7 @@ var File_catalog_kubernetes_workload_pod_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\n" +
-	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a+catalog/kubernetes/workload_container.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb9\x0f\n" +
+	"%catalog/kubernetes/workload_pod.proto\x12\x16dev.planton.kubernetes\x1a\x1bbuf/validate/validate.proto\x1a2catalog/kubernetes/external_secret_store_ref.proto\x1a+catalog/kubernetes/workload_container.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x92\x10\n" +
 	"\vWorkloadPod\x12\x89\x01\n" +
 	"\x0fservice_account\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\x88\xd4a\xab\x1f\x92\xd4a#status.outputs.service_account_nameR\x0eserviceAccount\x12J\n" +
 	"\x1fautomount_service_account_token\x18\x02 \x01(\bH\x00R\x1cautomountServiceAccountToken\x88\x01\x01\x12\xc6\x01\n" +
@@ -1504,7 +1723,8 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\fhost_network\x18\r \x01(\bR\vhostNetwork\x12\x19\n" +
 	"\bhost_pid\x18\x0e \x01(\bR\ahostPid\x12.\n" +
 	"\x13priority_class_name\x18\x0f \x01(\tR\x11priorityClassName\x12,\n" +
-	"\x12runtime_class_name\x18\x10 \x01(\tR\x10runtimeClassName\x1a9\n" +
+	"\x12runtime_class_name\x18\x10 \x01(\tR\x10runtimeClassName\x12W\n" +
+	"\x0fsecret_delivery\x18\x12 \x01(\v2..dev.planton.kubernetes.WorkloadSecretDeliveryR\x0esecretDelivery\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -1512,7 +1732,16 @@ const file_catalog_kubernetes_workload_pod_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\"\n" +
 	" _automount_service_account_tokenB#\n" +
-	"!_termination_grace_period_seconds\"\xa5\x01\n" +
+	"!_termination_grace_period_seconds\"\xfa\x01\n" +
+	"\x16WorkloadSecretDelivery\x12m\n" +
+	"\x11kubernetes_secret\x18\x01 \x01(\v2>.dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecretH\x00R\x10kubernetesSecret\x12g\n" +
+	"\x0fexternal_secret\x18\x02 \x01(\v2<.dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecretH\x00R\x0eexternalSecretB\b\n" +
+	"\x06method\"(\n" +
+	"&WorkloadSecretDeliveryKubernetesSecret\"\xfc\x01\n" +
+	"$WorkloadSecretDeliveryExternalSecret\x12V\n" +
+	"\x05store\x18\x01 \x01(\v28.dev.planton.kubernetes.KubernetesExternalSecretStoreRefB\x06\xbaH\x03\xc8\x01\x01R\x05store\x12g\n" +
+	"\x10refresh_interval\x18\x02 \x01(\tB7\xbaH.r,2*^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$\x8a\xa6\x1d\x021hH\x00R\x0frefreshInterval\x88\x01\x01B\x13\n" +
+	"\x11_refresh_interval\"\xa5\x01\n" +
 	"\x15WorkloadImageRegistry\x12\"\n" +
 	"\x06server\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06server\x12&\n" +
@@ -1621,68 +1850,76 @@ func file_catalog_kubernetes_workload_pod_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_workload_pod_proto_rawDescData
 }
 
-var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_catalog_kubernetes_workload_pod_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_catalog_kubernetes_workload_pod_proto_goTypes = []any{
-	(*WorkloadPod)(nil),                       // 0: dev.planton.kubernetes.WorkloadPod
-	(*WorkloadImageRegistry)(nil),             // 1: dev.planton.kubernetes.WorkloadImageRegistry
-	(*WorkloadScheduling)(nil),                // 2: dev.planton.kubernetes.WorkloadScheduling
-	(*WorkloadToleration)(nil),                // 3: dev.planton.kubernetes.WorkloadToleration
-	(*WorkloadNodeAffinity)(nil),              // 4: dev.planton.kubernetes.WorkloadNodeAffinity
-	(*WorkloadNodeSelectorTerm)(nil),          // 5: dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	(*WorkloadPreferredNodeSelectorTerm)(nil), // 6: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
-	(*WorkloadNodeSelectorRequirement)(nil),   // 7: dev.planton.kubernetes.WorkloadNodeSelectorRequirement
-	(*WorkloadPodAffinity)(nil),               // 8: dev.planton.kubernetes.WorkloadPodAffinity
-	(*WorkloadPodAffinityTerm)(nil),           // 9: dev.planton.kubernetes.WorkloadPodAffinityTerm
-	(*WorkloadWeightedPodAffinityTerm)(nil),   // 10: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
-	(*WorkloadTopologySpreadConstraint)(nil),  // 11: dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	(*WorkloadPodSecurityContext)(nil),        // 12: dev.planton.kubernetes.WorkloadPodSecurityContext
-	(*WorkloadSysctl)(nil),                    // 13: dev.planton.kubernetes.WorkloadSysctl
-	(*WorkloadPodDnsConfig)(nil),              // 14: dev.planton.kubernetes.WorkloadPodDnsConfig
-	(*WorkloadPodDnsConfigOption)(nil),        // 15: dev.planton.kubernetes.WorkloadPodDnsConfigOption
-	(*WorkloadHostAlias)(nil),                 // 16: dev.planton.kubernetes.WorkloadHostAlias
-	nil,                                       // 17: dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	nil,                                       // 18: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	nil,                                       // 19: dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
-	nil,                                       // 20: dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
-	nil,                                       // 21: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
-	(*v1.StringValueOrRef)(nil),               // 22: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*WorkloadContainer)(nil),                 // 23: dev.planton.kubernetes.WorkloadContainer
-	(*WorkloadSeccompProfile)(nil),            // 24: dev.planton.kubernetes.WorkloadSeccompProfile
+	(*WorkloadPod)(nil),                            // 0: dev.planton.kubernetes.WorkloadPod
+	(*WorkloadSecretDelivery)(nil),                 // 1: dev.planton.kubernetes.WorkloadSecretDelivery
+	(*WorkloadSecretDeliveryKubernetesSecret)(nil), // 2: dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
+	(*WorkloadSecretDeliveryExternalSecret)(nil),   // 3: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
+	(*WorkloadImageRegistry)(nil),                  // 4: dev.planton.kubernetes.WorkloadImageRegistry
+	(*WorkloadScheduling)(nil),                     // 5: dev.planton.kubernetes.WorkloadScheduling
+	(*WorkloadToleration)(nil),                     // 6: dev.planton.kubernetes.WorkloadToleration
+	(*WorkloadNodeAffinity)(nil),                   // 7: dev.planton.kubernetes.WorkloadNodeAffinity
+	(*WorkloadNodeSelectorTerm)(nil),               // 8: dev.planton.kubernetes.WorkloadNodeSelectorTerm
+	(*WorkloadPreferredNodeSelectorTerm)(nil),      // 9: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
+	(*WorkloadNodeSelectorRequirement)(nil),        // 10: dev.planton.kubernetes.WorkloadNodeSelectorRequirement
+	(*WorkloadPodAffinity)(nil),                    // 11: dev.planton.kubernetes.WorkloadPodAffinity
+	(*WorkloadPodAffinityTerm)(nil),                // 12: dev.planton.kubernetes.WorkloadPodAffinityTerm
+	(*WorkloadWeightedPodAffinityTerm)(nil),        // 13: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
+	(*WorkloadTopologySpreadConstraint)(nil),       // 14: dev.planton.kubernetes.WorkloadTopologySpreadConstraint
+	(*WorkloadPodSecurityContext)(nil),             // 15: dev.planton.kubernetes.WorkloadPodSecurityContext
+	(*WorkloadSysctl)(nil),                         // 16: dev.planton.kubernetes.WorkloadSysctl
+	(*WorkloadPodDnsConfig)(nil),                   // 17: dev.planton.kubernetes.WorkloadPodDnsConfig
+	(*WorkloadPodDnsConfigOption)(nil),             // 18: dev.planton.kubernetes.WorkloadPodDnsConfigOption
+	(*WorkloadHostAlias)(nil),                      // 19: dev.planton.kubernetes.WorkloadHostAlias
+	nil,                                            // 20: dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	nil,                                            // 21: dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	nil,                                            // 22: dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
+	nil,                                            // 23: dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
+	nil,                                            // 24: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
+	(*v1.StringValueOrRef)(nil),                    // 25: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*WorkloadContainer)(nil),                      // 26: dev.planton.kubernetes.WorkloadContainer
+	(*KubernetesExternalSecretStoreRef)(nil),       // 27: dev.planton.kubernetes.KubernetesExternalSecretStoreRef
+	(*WorkloadSeccompProfile)(nil),                 // 28: dev.planton.kubernetes.WorkloadSeccompProfile
 }
 var file_catalog_kubernetes_workload_pod_proto_depIdxs = []int32{
-	22, // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	22, // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 2: dev.planton.kubernetes.WorkloadPod.image_registries:type_name -> dev.planton.kubernetes.WorkloadImageRegistry
-	23, // 3: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
-	17, // 4: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
-	18, // 5: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
-	2,  // 6: dev.planton.kubernetes.WorkloadPod.scheduling:type_name -> dev.planton.kubernetes.WorkloadScheduling
-	12, // 7: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
-	14, // 8: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfig
-	16, // 9: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.WorkloadHostAlias
-	19, // 10: dev.planton.kubernetes.WorkloadScheduling.node_selector:type_name -> dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
-	3,  // 11: dev.planton.kubernetes.WorkloadScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	4,  // 12: dev.planton.kubernetes.WorkloadScheduling.node_affinity:type_name -> dev.planton.kubernetes.WorkloadNodeAffinity
-	8,  // 13: dev.planton.kubernetes.WorkloadScheduling.pod_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	8,  // 14: dev.planton.kubernetes.WorkloadScheduling.pod_anti_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
-	11, // 15: dev.planton.kubernetes.WorkloadScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint
-	5,  // 16: dev.planton.kubernetes.WorkloadNodeAffinity.required:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	6,  // 17: dev.planton.kubernetes.WorkloadNodeAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
-	7,  // 18: dev.planton.kubernetes.WorkloadNodeSelectorTerm.match_expressions:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorRequirement
-	5,  // 19: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm.term:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
-	9,  // 20: dev.planton.kubernetes.WorkloadPodAffinity.required:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
-	10, // 21: dev.planton.kubernetes.WorkloadPodAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
-	20, // 22: dev.planton.kubernetes.WorkloadPodAffinityTerm.match_labels:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
-	9,  // 23: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm.term:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
-	21, // 24: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.match_labels:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
-	13, // 25: dev.planton.kubernetes.WorkloadPodSecurityContext.sysctls:type_name -> dev.planton.kubernetes.WorkloadSysctl
-	24, // 26: dev.planton.kubernetes.WorkloadPodSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.WorkloadSeccompProfile
-	15, // 27: dev.planton.kubernetes.WorkloadPodDnsConfig.options:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfigOption
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	25, // 0: dev.planton.kubernetes.WorkloadPod.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	25, // 1: dev.planton.kubernetes.WorkloadPod.image_pull_secrets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	4,  // 2: dev.planton.kubernetes.WorkloadPod.image_registries:type_name -> dev.planton.kubernetes.WorkloadImageRegistry
+	26, // 3: dev.planton.kubernetes.WorkloadPod.init_containers:type_name -> dev.planton.kubernetes.WorkloadContainer
+	20, // 4: dev.planton.kubernetes.WorkloadPod.labels:type_name -> dev.planton.kubernetes.WorkloadPod.LabelsEntry
+	21, // 5: dev.planton.kubernetes.WorkloadPod.annotations:type_name -> dev.planton.kubernetes.WorkloadPod.AnnotationsEntry
+	5,  // 6: dev.planton.kubernetes.WorkloadPod.scheduling:type_name -> dev.planton.kubernetes.WorkloadScheduling
+	15, // 7: dev.planton.kubernetes.WorkloadPod.security_context:type_name -> dev.planton.kubernetes.WorkloadPodSecurityContext
+	17, // 8: dev.planton.kubernetes.WorkloadPod.dns_config:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfig
+	19, // 9: dev.planton.kubernetes.WorkloadPod.host_aliases:type_name -> dev.planton.kubernetes.WorkloadHostAlias
+	1,  // 10: dev.planton.kubernetes.WorkloadPod.secret_delivery:type_name -> dev.planton.kubernetes.WorkloadSecretDelivery
+	2,  // 11: dev.planton.kubernetes.WorkloadSecretDelivery.kubernetes_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryKubernetesSecret
+	3,  // 12: dev.planton.kubernetes.WorkloadSecretDelivery.external_secret:type_name -> dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret
+	27, // 13: dev.planton.kubernetes.WorkloadSecretDeliveryExternalSecret.store:type_name -> dev.planton.kubernetes.KubernetesExternalSecretStoreRef
+	22, // 14: dev.planton.kubernetes.WorkloadScheduling.node_selector:type_name -> dev.planton.kubernetes.WorkloadScheduling.NodeSelectorEntry
+	6,  // 15: dev.planton.kubernetes.WorkloadScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
+	7,  // 16: dev.planton.kubernetes.WorkloadScheduling.node_affinity:type_name -> dev.planton.kubernetes.WorkloadNodeAffinity
+	11, // 17: dev.planton.kubernetes.WorkloadScheduling.pod_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
+	11, // 18: dev.planton.kubernetes.WorkloadScheduling.pod_anti_affinity:type_name -> dev.planton.kubernetes.WorkloadPodAffinity
+	14, // 19: dev.planton.kubernetes.WorkloadScheduling.topology_spread_constraints:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint
+	8,  // 20: dev.planton.kubernetes.WorkloadNodeAffinity.required:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
+	9,  // 21: dev.planton.kubernetes.WorkloadNodeAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm
+	10, // 22: dev.planton.kubernetes.WorkloadNodeSelectorTerm.match_expressions:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorRequirement
+	8,  // 23: dev.planton.kubernetes.WorkloadPreferredNodeSelectorTerm.term:type_name -> dev.planton.kubernetes.WorkloadNodeSelectorTerm
+	12, // 24: dev.planton.kubernetes.WorkloadPodAffinity.required:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
+	13, // 25: dev.planton.kubernetes.WorkloadPodAffinity.preferred:type_name -> dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm
+	23, // 26: dev.planton.kubernetes.WorkloadPodAffinityTerm.match_labels:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm.MatchLabelsEntry
+	12, // 27: dev.planton.kubernetes.WorkloadWeightedPodAffinityTerm.term:type_name -> dev.planton.kubernetes.WorkloadPodAffinityTerm
+	24, // 28: dev.planton.kubernetes.WorkloadTopologySpreadConstraint.match_labels:type_name -> dev.planton.kubernetes.WorkloadTopologySpreadConstraint.MatchLabelsEntry
+	16, // 29: dev.planton.kubernetes.WorkloadPodSecurityContext.sysctls:type_name -> dev.planton.kubernetes.WorkloadSysctl
+	28, // 30: dev.planton.kubernetes.WorkloadPodSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.WorkloadSeccompProfile
+	18, // 31: dev.planton.kubernetes.WorkloadPodDnsConfig.options:type_name -> dev.planton.kubernetes.WorkloadPodDnsConfigOption
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_workload_pod_proto_init() }
@@ -1690,17 +1927,23 @@ func file_catalog_kubernetes_workload_pod_proto_init() {
 	if File_catalog_kubernetes_workload_pod_proto != nil {
 		return
 	}
+	file_catalog_kubernetes_external_secret_store_ref_proto_init()
 	file_catalog_kubernetes_workload_container_proto_init()
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[0].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_pod_proto_msgTypes[1].OneofWrappers = []any{
+		(*WorkloadSecretDelivery_KubernetesSecret)(nil),
+		(*WorkloadSecretDelivery_ExternalSecret)(nil),
+	}
 	file_catalog_kubernetes_workload_pod_proto_msgTypes[3].OneofWrappers = []any{}
-	file_catalog_kubernetes_workload_pod_proto_msgTypes[12].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_pod_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_kubernetes_workload_pod_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_workload_pod_proto_rawDesc), len(file_catalog_kubernetes_workload_pod_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

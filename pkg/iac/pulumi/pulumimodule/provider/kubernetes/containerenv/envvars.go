@@ -139,6 +139,16 @@ func appendSecrets(inputs []corev1.EnvVarInput, secrets []*kubernetes.SecretEnvV
 				},
 			}
 
+		case *kubernetes.SecretEnvVar_RemoteRef:
+			// The External Secrets Operator syncs this one into the workload's
+			// env-external Secret under the env name (workloadpod.NewEnvExternalSecret).
+			args.ValueFrom = &corev1.EnvVarSourceArgs{
+				SecretKeyRef: &corev1.SecretKeySelectorArgs{
+					Name: pulumi.String(envSecretName),
+					Key:  pulumi.String(s.Name),
+				},
+			}
+
 		case *kubernetes.SecretEnvVar_ValueFrom:
 			// Orchestrator resolves ValueFromRef into a literal before IaC runs.
 			continue

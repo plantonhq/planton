@@ -28,6 +28,15 @@ Deliberately absent: Services, ingress, HPAs, and PDBs — none of them apply to
 - **`updateStrategy`** — `RollingUpdate` (node by node within `maxUnavailable`/`maxSurge` bounds) or `OnDelete` (per-node manual control). `maxSurge` gives gapless updates for agents that must never miss data, but requires old and new pods to coexist on a node — it cannot be combined with exclusive host ports.
 - **`minReadySeconds` / `revisionHistoryLimit`** — rollout flap detection and rollback depth.
 
+## How Secrets Reach the Pod
+
+`pod.secretDelivery` chooses one way for the whole workload:
+
+- **Kubernetes Secret** (the default): the module collects every secret value from the app container, sidecars and init containers into one `<name>-env-secrets` Secret, and each container references its keys.
+- **External Secret**: `externalSecret.store` names a `KubernetesClusterSecretStore` or `KubernetesSecretStore`. The module declares one ExternalSecret, `<name>-env-external`, with one entry per secret: its `remoteRef` (`key`, and `property` for one field of a structured entry). The External Secrets Operator reads the values from the store's backend into a Secret of that name, refreshing on `refreshInterval` (default `1h`). On Planton, a secret written as `$secret/<slug>` is resolved to where it lives in the organization's own vault, never to its value. A literal value or a `valueFrom` output is refused in this mode, because it would land in the ExternalSecret in plain text.
+
+The two Secrets have different names, so switching a workload between them creates the new Secret beside the old one and rolls the pods onto it.
+
 ## Outputs
 
 After deployment, the following are available in `status.outputs`:

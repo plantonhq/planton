@@ -9,6 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Kubernetes Namespace** — created only when `createNamespace` is `true`; otherwise deploys into an existing namespace
 - **Kubernetes Job** — the batch workload resource that creates pods and runs them to completion, with the configured fan-out, retry budgets, deadlines, failure/success policies, and container specification
 - **Kubernetes Secret** — created only when `container.app.env.secrets` carry literal values; stores them and mounts them as environment variables
+- **ExternalSecret** — created instead of that Secret when `pod.secretDelivery.externalSecret` is set: the External Secrets Operator reads each secret from the named store into a `<name>-env-external` Secret the containers read
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 
 ## Before You Deploy
@@ -90,6 +91,8 @@ These are the most important decisions when configuring a Kubernetes Job. Explor
 **Deadlines and cleanup** — `activeDeadlineSeconds` is the hard wall-clock guard: past it, everything is killed regardless of retries (note that suspending the Job resets this timer). `ttlSecondsAfterFinished` deletes the finished Job and its pods automatically; unset preserves them for `kubectl logs` post-mortems.
 
 **The work itself** — `container.app.command`/`args` override the image entrypoint; the app container's exit code decides the pod's success. Sidecars need an exit story: a Job pod only completes when ALL its containers exit.
+
+**How secrets reach the pod** — By default the module writes every secret value into the workload's own Kubernetes Secret. When the platform team runs the External Secrets Operator, set `pod.secretDelivery.externalSecret` with the store to read from: each secret then names where it lives in that store (`remoteRef`, a key and an optional property), or on Planton stays a `$secret/<slug>` reference that Planton resolves to where the secret lives in your own vault. The operator reads the value from the store itself, so it never passes through whoever deploys the workload. One choice covers the app container, every sidecar and every init container. A secret from another resource's output is delivered only as a Kubernetes Secret.
 
 ## Outputs and Dependencies
 

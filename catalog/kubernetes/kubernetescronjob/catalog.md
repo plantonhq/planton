@@ -9,6 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Kubernetes Namespace** — created only when `createNamespace` is `true`; otherwise deploys into an existing namespace
 - **Kubernetes CronJob** — the scheduled workload resource; at each matching time it stamps a Job from the template, and the history limits bound how many finished Jobs survive
 - **Kubernetes Secret** — created only when `jobTemplate.container.app.env.secrets` carry literal values; stores them and mounts them as environment variables
+- **ExternalSecret** — created instead of that Secret when `jobTemplate.pod.secretDelivery.externalSecret` is set: the External Secrets Operator reads each secret from the named store into a `<name>-env-external` Secret the containers read
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 
 ## Before You Deploy
@@ -91,6 +92,8 @@ These are the most important decisions when configuring a Kubernetes CronJob. Ex
 **The job template** — everything about the work mirrors Kubernetes Job: `jobTemplate.container.app` carries the image and command (the exit code decides each run's success), the batch dials (parallelism, completions, Indexed mode, per-index retries), a pod failure policy (fail fast on unrecoverable exit codes, forgive node disruptions), and a success policy for Indexed runs. Set `jobTemplate.activeDeadlineSeconds` especially under Forbid — a hung run silently blocks every subsequent run without it.
 
 **History** — `successfulJobsHistoryLimit` (default 3) and `failedJobsHistoryLimit` (default 1) bound how many finished Jobs survive for logs and post-mortems. Keep at least one failed Job.
+
+**How secrets reach the pod** — By default the module writes every secret value into the workload's own Kubernetes Secret. When the platform team runs the External Secrets Operator, set `jobTemplate.pod.secretDelivery.externalSecret` with the store to read from: each secret then names where it lives in that store (`remoteRef`, a key and an optional property), or on Planton stays a `$secret/<slug>` reference that Planton resolves to where the secret lives in your own vault. The operator reads the value from the store itself, so it never passes through whoever deploys the workload. One choice covers the app container, every sidecar and every init container. A secret from another resource's output is delivered only as a Kubernetes Secret.
 
 ## Outputs and Dependencies
 
