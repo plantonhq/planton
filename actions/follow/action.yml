@@ -47,7 +47,7 @@ runs:
         set -euo pipefail
         FAILED=0
         problem() { echo "::error::$1" ; FAILED=1 ; }
-        [ -n "${IN_RUN}" ] || problem "add:  run: \${{ needs.<approval job>.outputs.run }}  — the run request-approval started"
+        [ -n "${IN_RUN}" ] || problem "add:  run: the run request-approval started, which is needs.<approval job>.outputs.run in your workflow"
         [ -n "${IN_ORG}" ] || problem "add:  org: <your-org-slug>"
         [ -n "${IN_AUDIENCE}" ] || problem "add:  audience: <your trust's audience>"
         if [ "${FAILED}" -eq 1 ]; then exit 1; fi

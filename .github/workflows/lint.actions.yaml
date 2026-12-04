@@ -1,0 +1,45 @@
+# =============================================================================
+# GitHub Actions Metadata Guard
+# =============================================================================
+# Fails the PR when one of Planton's GitHub Actions (actions/) names, in any
+# expression GitHub evaluates, a context a composite action cannot see
+# (`needs`, `secrets`, `vars`). GitHub evaluates every ${{ ... }} in an
+# action's metadata -- run scripts and help messages included; a backslash
+# escapes nothing -- and refuses to load the whole action when one names such
+# a context, so every job using it fails at "Set up job".
+#
+# To fix a failure: write the value without expression syntax, or take it as
+# an input of the action. See actions/expressions_test.go.
+# =============================================================================
+
+name: lint.actions
+
+on:
+  pull_request:
+    paths:
+      - 'actions/**'
+      - '.github/workflows/lint.actions.yaml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'actions/**'
+      - '.github/workflows/lint.actions.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  action-metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+
+      - name: Every expression names only a context a composite action has
+        run: go test ./actions/...

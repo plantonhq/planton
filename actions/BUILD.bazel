@@ -1,0 +1,10 @@
+load("@rules_go//go:def.bzl", "go_test")
+
+# The guard over the actions' own metadata (expressions_test.go): it reads
+# every action.yml beside it, so the files ride along as data.
+go_test(
+    name = "actions_test",
+    srcs = ["expressions_test.go"],
+    data = glob(["*/action.yml"]),
+    deps = ["@io_k8s_sigs_yaml//:yaml"],
+)
