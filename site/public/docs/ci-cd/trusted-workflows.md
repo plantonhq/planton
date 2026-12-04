@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Deploy with Planton
-        uses: plantonhq/planton/actions/deploy@v0.6.41
+        uses: plantonhq/planton/actions/deploy@v0.6.44
         with:
           org: 'acme'
           audience: 'https://planton.acme.example'
@@ -88,7 +88,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ask Planton for approval
         id: approval
-        uses: plantonhq/planton/actions/request-approval@v0.6.41
+        uses: plantonhq/planton/actions/request-approval@v0.6.44
         with:
           org: 'acme'
           audience: 'https://planton.acme.example'
@@ -108,7 +108,7 @@ jobs:
       PLANTON_API_ENDPOINT: planton.acme.example:443
     steps:
       - name: Follow the deploy in Planton
-        uses: plantonhq/planton/actions/follow@v0.6.41
+        uses: plantonhq/planton/actions/follow@v0.6.44
         with:
           org: 'acme'
           audience: 'https://planton.acme.example'
