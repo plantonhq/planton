@@ -46,6 +46,21 @@ const keptCRDsPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodul
 // registry, which the gate reads to model each Apply as that custom resource.
 const manifestCRPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/manifestcr"
 
+// workloadPodPackage holds what every workload kind's pod shares. One of its
+// constructors creates a cluster object: NewEnvExternalSecret applies the
+// workload's env ExternalSecret when its secrets reach the pod through
+// external-secrets (secret_delivery.go). The gate models that call as the
+// custom resource it creates; the package's other functions build values.
+const workloadPodPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadpod"
+
+// workloadPodEnvExternalSecret is the one workloadPodPackage constructor
+// that creates an object, and the custom resource it creates.
+const (
+	workloadPodEnvExternalSecret      = "NewEnvExternalSecret"
+	workloadPodEnvExternalSecretGroup = "external-secrets.io"
+	workloadPodEnvExternalSecretKind  = "ExternalSecret"
+)
+
 // helperPackages are the repository packages outside a module that a module
 // may import although they create Kubernetes-provider resources, each with
 // why the gate needs nothing more from them. Any other repository package
@@ -53,8 +68,9 @@ const manifestCRPackage = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimod
 // are the module's, and the gate would otherwise not see them.
 var helperPackages = map[string]string{
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider": "it constructs only the Kubernetes provider itself, a Pulumi resource that is not a cluster object",
-	keptCRDsPackage:   "its CRD ConfigGroups are modelled as the CustomResourceDefinitions they apply (keptCRDsPackage)",
-	manifestCRPackage: "its one custom resource is modelled as the kind's kubernetes_manifest_projection from the kind registry (manifestCRPackage)",
+	keptCRDsPackage:    "its CRD ConfigGroups are modelled as the CustomResourceDefinitions they apply (keptCRDsPackage)",
+	manifestCRPackage:  "its one custom resource is modelled as the kind's kubernetes_manifest_projection from the kind registry (manifestCRPackage)",
+	workloadPodPackage: "its one object, the env ExternalSecret NewEnvExternalSecret applies, is modelled as that custom resource (workloadPodPackage)",
 }
 
 const (
@@ -203,7 +219,7 @@ func scanFile(root, moduleDir string, fset *token.FileSet, file *ast.File, pkg *
 				outside[path] = true
 			}
 		}
-		if !isKubernetesTypePackage(path) && path != keptCRDsPackage && path != manifestCRPackage {
+		if !isKubernetesTypePackage(path) && path != keptCRDsPackage && path != manifestCRPackage && path != workloadPodPackage {
 			continue
 		}
 		name := filepath.Base(path)
@@ -236,7 +252,7 @@ func scanFile(root, moduleDir string, fset *token.FileSet, file *ast.File, pkg *
 		if !ok || called[sel] {
 			return true
 		}
-		if id, ok := sel.X.(*ast.Ident); ok && imports[id.Name] != "" && imports[id.Name] != keptCRDsPackage && imports[id.Name] != manifestCRPackage && strings.HasPrefix(sel.Sel.Name, "New") {
+		if id, ok := sel.X.(*ast.Ident); ok && imports[id.Name] != "" && imports[id.Name] != keptCRDsPackage && imports[id.Name] != manifestCRPackage && imports[id.Name] != workloadPodPackage && strings.HasPrefix(sel.Sel.Name, "New") {
 			scan.problems = append(scan.problems, fmt.Sprintf("%s: %s.%s is used as a value, so the gate cannot see what it creates -- call the constructor directly", where(sel), imports[id.Name], sel.Sel.Name))
 		}
 		return true
@@ -316,6 +332,12 @@ func scanCall(root string, call *ast.CallExpr, where string, imports map[string]
 			scan.projectionApplies = append(scan.projectionApplies, object)
 		}
 		return
+	case importPath == workloadPodPackage:
+		if constructor != workloadPodEnvExternalSecret {
+			return
+		}
+		object.via = "workloadpod." + workloadPodEnvExternalSecret
+		object.crGroup, object.crKind = workloadPodEnvExternalSecretGroup, workloadPodEnvExternalSecretKind
 	case strings.HasPrefix(key, PulumiKubernetesSDK+"/yaml") || key == PulumiKubernetesSDK+"/helm/v3.NewChart":
 		if PulumiKubernetesDelegated[key] == "" {
 			scan.problems = append(scan.problems, fmt.Sprintf("%s: %s is a yaml constructor the gate does not model", where, key))

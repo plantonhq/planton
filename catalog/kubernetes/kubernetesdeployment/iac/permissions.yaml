@@ -144,3 +144,20 @@ spec:
         cluster_scoped: true
         provenance: derived
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
+      - api_groups:
+          - external-secrets.io
+        resources:
+          - externalsecrets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        condition:
+          spec_field_set: pod.secret_delivery.external_secret
+        notes: Covers kubectl_manifest.env_external_secret (Terraform) and the env ExternalSecret in the shared workloadpod helper (Pulumi) -- one namespaced ExternalSecret (external-secrets.io/v1) naming where each secret lives, rendered only when the workload's secrets reach the pod through external-secrets. The <workload>-env-external Secret it fills is written by the External Secrets Operator, never by the runner. list and watch serve the Pulumi provider's waits -- pulumi-kubernetes v4.33.0 watches a deleted object's kind until it is gone (provider/pkg/await/await.go:984-1006, condition/deleted.go:69-96), and without them a destroy hangs.
