@@ -396,8 +396,8 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 	// ---- github ----------------------------------------------------------------
 	// Hosts render in declaration order (the wizard's order). The webhook
 	// posture renders on presence only, so an omitted one is left to the
-	// CRD's own default (auto). An App's key and webhook secret are Secret
-	// key references, never values.
+	// CRD's own default (auto). An App's key, webhook secret and client
+	// secret are Secret key references, never values.
 	if g := spec.GetGithub(); g != nil {
 		github := map[string]interface{}{}
 		if len(g.GetHosts()) > 0 {
@@ -411,6 +411,9 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 					}
 					if ref := a.GetWebhookSecretRef(); ref != nil {
 						app["webhookSecretRef"] = secretKeyRefMap(ref)
+					}
+					if ref := a.GetClientSecretRef(); ref != nil {
+						app["clientSecretRef"] = secretKeyRefMap(ref)
 					}
 					host["app"] = app
 				}

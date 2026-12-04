@@ -557,6 +557,9 @@ func TestPlatformSpecBody_GithubRendersTheDeclarationAsDeclared(t *testing.T) {
 						WebhookSecretRef: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSecretKeyRef{
 							Name: "planton-github-app", Key: "webhook-secret",
 						},
+						ClientSecretRef: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSecretKeyRef{
+							Name: "planton-github-app", Key: "client-secret",
+						},
 					},
 				},
 				{Host: "github.acme.com", Webhooks: proto.String("reachable")},
@@ -571,6 +574,7 @@ func TestPlatformSpecBody_GithubRendersTheDeclarationAsDeclared(t *testing.T) {
 					"clientId":            "Iv23liExample",
 					"privateKeySecretRef": map[string]interface{}{"name": "planton-github-app", "key": "private-key.pem"},
 					"webhookSecretRef":    map[string]interface{}{"name": "planton-github-app", "key": "webhook-secret"},
+					"clientSecretRef":     map[string]interface{}{"name": "planton-github-app", "key": "client-secret"},
 				},
 			},
 			map[string]interface{}{"host": "github.acme.com", "webhooks": "reachable"},

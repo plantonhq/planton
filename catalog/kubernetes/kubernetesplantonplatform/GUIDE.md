@@ -81,17 +81,22 @@ App before anything runs.
 Register the App on the host it will sign for: an App on github.com
 cannot sign for a GitHub Enterprise Server, and the reverse. Point its
 webhook at the install's front door (`https://<hostname>/webhooks/github`),
-generate a private key, and keep the PEM exactly as GitHub handed it in a
-Secret in the platform's namespace beside the webhook secret:
+generate a private key and a client secret, and keep the PEM exactly as
+GitHub handed it in a Secret in the platform's namespace beside the
+webhook secret and the client secret:
 
 ```bash
 kubectl -n <namespace> create secret generic planton-github-app \
   --from-file=private-key.pem=./app.private-key.pem \
-  --from-literal=webhook-secret=<the App's webhook secret>
+  --from-literal=webhook-secret=<the App's webhook secret> \
+  --from-literal=client-secret=<one of the App's client secrets>
 ```
 
-Then declare the host with the App's Client ID and the two keys by
-reference. The operator preflights the Secret and mounts both values as
+Then declare the host with the App's Client ID and the three keys by
+reference. The client secret is how a team links an installation of the
+App: GitHub names the person only through the App's own sign-in. Without
+it the App still mints tokens, but linking an installation is refused.
+The operator preflights the Secret and mounts the values as
 files, so rotating the key is a Secret edit that is live on the next
 token, with no restart. A host whose Secret is missing shows in the
 platform's status and is offered without an App until the Secret appears.

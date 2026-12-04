@@ -72,8 +72,9 @@ func minimalValidPlatform() *KubernetesPlantonPlatform {
 	}
 }
 
-// githubWithApp declares one host carrying an install App whose key and
-// webhook secret live in one Secret, the shape the operator mounts.
+// githubWithApp declares one host carrying an install App whose key,
+// webhook secret and client secret live in one Secret, the shape the
+// operator mounts.
 func githubWithApp(host string) *KubernetesPlantonPlatformGithub {
 	return &KubernetesPlantonPlatformGithub{
 		Hosts: []*KubernetesPlantonPlatformGithubHost{{
@@ -82,6 +83,7 @@ func githubWithApp(host string) *KubernetesPlantonPlatformGithub {
 				ClientId:            "Iv23liExample",
 				PrivateKeySecretRef: &KubernetesPlantonPlatformSecretKeyRef{Name: "planton-github-app", Key: "private-key.pem"},
 				WebhookSecretRef:    &KubernetesPlantonPlatformSecretKeyRef{Name: "planton-github-app", Key: "webhook-secret"},
+				ClientSecretRef:     &KubernetesPlantonPlatformSecretKeyRef{Name: "planton-github-app", Key: "client-secret"},
 			},
 		}},
 	}

@@ -199,6 +199,7 @@ spec:
           clientId: Iv1.8a61f9b3a7aba766
           privateKeySecretRef: {name: planton-github-example, key: private-key.pem}
           webhookSecretRef:    {name: planton-github-example, key: webhook-secret}
+          clientSecretRef:     {name: planton-github-example, key: client-secret}   # links an installation through the App's sign-in
         webhooks: reachable               # it shares the install's network; pushes trigger runs
       - host: github.com                  # offered second; no install App, teams bring their own
 ```

@@ -291,6 +291,10 @@ variable "spec" {
             name = string
             key  = string
           }))
+          client_secret_ref = optional(object({
+            name = string
+            key  = string
+          }))
         }))
         # auto | reachable | unreachable; empty rides the CRD default (auto).
         webhooks = optional(string)

@@ -9,8 +9,8 @@ A platform at a real hostname with a GitHub App registered for the whole install
 
 ## Prerequisites
 
-- A GitHub App registered on github.com (or on your GitHub Enterprise Server, declared as its own host), its webhook pointed at `https://<hostname>/webhooks/github`, and its webhook secret set
-- The Secret holding the App's PEM private key and webhook secret in the platform's namespace, created before the platform is applied. The operator preflights it, and a missing Secret shows in the platform's status while the host is offered without an App
+- A GitHub App registered on github.com (or on your GitHub Enterprise Server, declared as its own host), its webhook pointed at `https://<hostname>/webhooks/github`, its webhook secret set, and a client secret generated
+- The Secret holding the App's PEM private key, webhook secret and client secret in the platform's namespace, created before the platform is applied. The operator preflights it, and a missing Secret shows in the platform's status while the host is offered without an App
 - Platform release `v0.0.140` or newer (the operator's floor; every release it runs signs with an App the install declares) and operator chart 0.26.0 or newer (the first that runs that release)
 
 ## Key Configuration Choices
@@ -25,7 +25,7 @@ A platform at a real hostname with a GitHub App registered for the whole install
 - `planton.example.com` — the install's hostname, also the App's webhook host
 - `letsencrypt` — your cert-manager issuer
 - `Iv23liExampleClientId` — the App's Client ID from its settings page
-- `planton-github-app` — the name of the Secret holding the key and webhook secret
+- `planton-github-app` — the name of the Secret holding the key, the webhook secret and the client secret
 
 ## Related Presets
 

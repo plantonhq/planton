@@ -526,6 +526,9 @@ spec:
 | `spec.github.hosts[].app.webhookSecretRef` | `KubernetesPlantonPlatformSecretKeyRef` |  |  |  |
 | `spec.github.hosts[].app.webhookSecretRef.name` | `string` | yes |  |  |
 | `spec.github.hosts[].app.webhookSecretRef.key` | `string` | yes |  |  |
+| `spec.github.hosts[].app.clientSecretRef` | `KubernetesPlantonPlatformSecretKeyRef` |  |  |  |
+| `spec.github.hosts[].app.clientSecretRef.name` | `string` | yes |  |  |
+| `spec.github.hosts[].app.clientSecretRef.key` | `string` | yes |  |  |
 | `spec.github.hosts[].webhooks` | `string` |  | `auto` |  |
 | `spec.github.hostLogin` | `bool` |  |  |  |
 | `spec.observability` | `KubernetesPlantonPlatformObservability` |  |  |  |
@@ -3341,6 +3344,34 @@ Secret name (in the platform's namespace).
 - rule: {"string":{"minLen":"1"}}
 
 ### spec.github.hosts[].app.webhookSecretRef.key
+
+`string` · required
+
+Key within the Secret holding the value.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.github.hosts[].app.clientSecretRef
+
+`KubernetesPlantonPlatformSecretKeyRef`
+
+The Secret key holding one of the App's client secrets (generated on
+its settings page), the text exactly as GitHub showed it. GitHub tells
+the platform who a person is only through the App's own sign-in, which
+needs this secret: it is how a team links an installation of the App,
+and how a GitHub owner approves one. Without it the App still mints
+tokens, but linking an installation is refused and the connection
+wizard says why.
+
+### spec.github.hosts[].app.clientSecretRef.name
+
+`string` · required
+
+Secret name (in the platform's namespace).
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.github.hosts[].app.clientSecretRef.key
 
 `string` · required
 

@@ -22,12 +22,18 @@ spec:
       - host: github.com
         # The App registered for the whole install on github.com: its webhook
         # points at https://planton.example.com/webhooks/github. Its private
-        # key, exactly as GitHub generated it, and its webhook secret live in
-        # one Secret in the platform's namespace; create it before applying:
+        # key, exactly as GitHub generated it, its webhook secret and one of
+        # its client secrets live in one Secret in the platform's namespace;
+        # create it before applying:
         #
         #   kubectl -n planton create secret generic planton-github-app \
         #     --from-file=private-key.pem=./app.private-key.pem \
-        #     --from-literal=webhook-secret=...
+        #     --from-literal=webhook-secret=... \
+        #     --from-literal=client-secret=...
+        #
+        # The client secret is how a team links an installation of the App
+        # (GitHub names the person only through the App's own sign-in);
+        # without it the App still mints tokens, but linking is refused.
         #
         # A rotated key is live on the next installation token, no restart.
         app:
@@ -38,4 +44,7 @@ spec:
           webhook_secret_ref:
             name: planton-github-app
             key: webhook-secret
+          client_secret_ref:
+            name: planton-github-app
+            key: client-secret
     # Requires operator chart 0.14.1 or newer.

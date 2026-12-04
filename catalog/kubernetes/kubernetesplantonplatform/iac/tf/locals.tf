@@ -471,6 +471,10 @@ locals {
               name = h.app.webhook_secret_ref.name
               key  = h.app.webhook_secret_ref.key
             }
+            clientSecretRef = try(h.app.client_secret_ref, null) == null ? null : {
+              name = h.app.client_secret_ref.name
+              key  = h.app.client_secret_ref.key
+            }
           } : ak => av if av != null
         }
         webhooks = try(h.webhooks, "") != "" ? h.webhooks : null

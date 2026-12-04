@@ -438,6 +438,17 @@ message KubernetesPlantonPlatformGithubApp {
    * that cannot deliver webhooks at all.
    */
   KubernetesPlantonPlatformSecretKeyRef webhook_secret_ref = 3;
+
+  /**
+   * The Secret key holding one of the App's client secrets (generated on
+   * its settings page), the text exactly as GitHub showed it. GitHub tells
+   * the platform who a person is only through the App's own sign-in, which
+   * needs this secret: it is how a team links an installation of the App,
+   * and how a GitHub owner approves one. Without it the App still mints
+   * tokens, but linking an installation is refused and the connection
+   * wizard says why.
+   */
+  KubernetesPlantonPlatformSecretKeyRef client_secret_ref = 4;
 }
 
 /**
