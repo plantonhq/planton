@@ -273,7 +273,22 @@ type Auth0DatabaseOptions struct {
 	// mfa_enabled enables Multi-Factor Authentication for this connection.
 	// When true, users will be prompted for a second factor during login.
 	// Default: false
-	MfaEnabled    bool `protobuf:"varint,8,opt,name=mfa_enabled,json=mfaEnabled,proto3" json:"mfa_enabled,omitempty"`
+	MfaEnabled bool `protobuf:"varint,8,opt,name=mfa_enabled,json=mfaEnabled,proto3" json:"mfa_enabled,omitempty"`
+	// attributes declares the connection's user attributes (Auth0's Flexible
+	// Identifiers), today the email attribute: how a new person's email is
+	// confirmed at sign-up and whether an address may hold more than one account.
+	//
+	// Left unset, the module sends no attributes and Auth0 keeps its classic
+	// database behaviour: a "verify your email" link is mailed after the account
+	// already exists, and nothing requires anyone to click it. Removing attributes
+	// from a manifest later returns the connection to that behaviour.
+	//
+	// Auth0 refuses attributes together with requires_username: true (a username
+	// becomes a third identifier there, which this kind does not declare yet).
+	//
+	// https://auth0.com/docs/manage-users/user-accounts/verify-emails
+	// https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/connection#attributes
+	Attributes    *Auth0ConnectionAttributes `protobuf:"bytes,9,opt,name=attributes,proto3" json:"attributes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -364,6 +379,254 @@ func (x *Auth0DatabaseOptions) GetMfaEnabled() bool {
 	return false
 }
 
+func (x *Auth0DatabaseOptions) GetAttributes() *Auth0ConnectionAttributes {
+	if x != nil {
+		return x.Attributes
+	}
+	return nil
+}
+
+// Auth0ConnectionAttributes holds the user attributes of a database connection.
+// Email is the attribute this kind declares, and with it alone email is the one
+// identifier people sign up and log in with: the module therefore always marks
+// the email identifier active and its sign-up status "required", the only values
+// Auth0 accepts while email is the sole identifier ("attributes must contain one
+// active identifier", "attribute email must also be required on signup"). How
+// people log in stays the connection's password; the code options below apply to
+// confirming the address, never to each login.
+type Auth0ConnectionAttributes struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// email configures the email attribute.
+	Email         *Auth0EmailAttribute `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth0ConnectionAttributes) Reset() {
+	*x = Auth0ConnectionAttributes{}
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth0ConnectionAttributes) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth0ConnectionAttributes) ProtoMessage() {}
+
+func (x *Auth0ConnectionAttributes) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth0ConnectionAttributes.ProtoReflect.Descriptor instead.
+func (*Auth0ConnectionAttributes) Descriptor() ([]byte, []int) {
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Auth0ConnectionAttributes) GetEmail() *Auth0EmailAttribute {
+	if x != nil {
+		return x.Email
+	}
+	return nil
+}
+
+// Auth0EmailAttribute configures how the connection treats a person's email address.
+type Auth0EmailAttribute struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// signup configures what Auth0 asks of a new person's email during sign-up.
+	Signup *Auth0EmailSignup `protobuf:"bytes,1,opt,name=signup,proto3" json:"signup,omitempty"`
+	// verification_method is how Auth0 confirms an email address, both at sign-up
+	// (when signup.verification.active is true) and when a person resets a
+	// forgotten password.
+	//   - "otp": Auth0 mails a one-time code and Universal Login asks for it on the
+	//     same page. With signup.verification.active, the account is created only
+	//     once the right code is entered. Needs Identifier First on the tenant
+	//     (the Auth0Prompt kind's identifier_first: true): without it Auth0 refuses
+	//     the connection ("Email verification using otp is only compatible with
+	//     Identifier First"). Available on Auth0's Free plan.
+	//   - "link": Auth0 mails a verification link.
+	//
+	// Empty leaves Auth0's default.
+	//
+	// The mail itself is the tenant's email template: Auth0EmailTemplate's
+	// verify_email_by_code for the code, verify_email for the link.
+	VerificationMethod string `protobuf:"bytes,2,opt,name=verification_method,json=verificationMethod,proto3" json:"verification_method,omitempty"`
+	// profile_required makes the email attribute required on a person's profile.
+	// Unset leaves Auth0's default (true).
+	ProfileRequired *bool `protobuf:"varint,3,opt,name=profile_required,json=profileRequired,proto3,oneof" json:"profile_required,omitempty"`
+	// unique allows only one account per email address. Unset leaves Auth0's
+	// default (true). Auth0 sets it only when the email attribute is first added
+	// to a connection: changing it later is refused, and so is adding a non-unique
+	// email attribute to a connection that already exists without one.
+	Unique        *bool `protobuf:"varint,4,opt,name=unique,proto3,oneof" json:"unique,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth0EmailAttribute) Reset() {
+	*x = Auth0EmailAttribute{}
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth0EmailAttribute) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth0EmailAttribute) ProtoMessage() {}
+
+func (x *Auth0EmailAttribute) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth0EmailAttribute.ProtoReflect.Descriptor instead.
+func (*Auth0EmailAttribute) Descriptor() ([]byte, []int) {
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Auth0EmailAttribute) GetSignup() *Auth0EmailSignup {
+	if x != nil {
+		return x.Signup
+	}
+	return nil
+}
+
+func (x *Auth0EmailAttribute) GetVerificationMethod() string {
+	if x != nil {
+		return x.VerificationMethod
+	}
+	return ""
+}
+
+func (x *Auth0EmailAttribute) GetProfileRequired() bool {
+	if x != nil && x.ProfileRequired != nil {
+		return *x.ProfileRequired
+	}
+	return false
+}
+
+func (x *Auth0EmailAttribute) GetUnique() bool {
+	if x != nil && x.Unique != nil {
+		return *x.Unique
+	}
+	return false
+}
+
+// Auth0EmailSignup configures the email attribute at sign-up.
+type Auth0EmailSignup struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// verification configures confirming the email before the account exists.
+	Verification  *Auth0EmailSignupVerification `protobuf:"bytes,1,opt,name=verification,proto3" json:"verification,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth0EmailSignup) Reset() {
+	*x = Auth0EmailSignup{}
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth0EmailSignup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth0EmailSignup) ProtoMessage() {}
+
+func (x *Auth0EmailSignup) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth0EmailSignup.ProtoReflect.Descriptor instead.
+func (*Auth0EmailSignup) Descriptor() ([]byte, []int) {
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Auth0EmailSignup) GetVerification() *Auth0EmailSignupVerification {
+	if x != nil {
+		return x.Verification
+	}
+	return nil
+}
+
+// Auth0EmailSignupVerification configures email confirmation at sign-up.
+type Auth0EmailSignupVerification struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// active makes a new person confirm their email during sign-up, by the
+	// email attribute's verification_method, before Auth0 creates the account.
+	// With verification_method "otp" this is the code screen that follows the
+	// email address on Universal Login's sign-up. Logging in afterwards asks
+	// only for the password.
+	// Default: false (sign-up creates the account without confirming the email).
+	Active        bool `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Auth0EmailSignupVerification) Reset() {
+	*x = Auth0EmailSignupVerification{}
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Auth0EmailSignupVerification) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Auth0EmailSignupVerification) ProtoMessage() {}
+
+func (x *Auth0EmailSignupVerification) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Auth0EmailSignupVerification.ProtoReflect.Descriptor instead.
+func (*Auth0EmailSignupVerification) Descriptor() ([]byte, []int) {
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Auth0EmailSignupVerification) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
 // Auth0SocialOptions configures social identity provider connections (Google, Facebook, GitHub, etc.).
 // These credentials are obtained from the respective social provider's developer console.
 type Auth0SocialOptions struct {
@@ -394,7 +657,7 @@ type Auth0SocialOptions struct {
 
 func (x *Auth0SocialOptions) Reset() {
 	*x = Auth0SocialOptions{}
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -406,7 +669,7 @@ func (x *Auth0SocialOptions) String() string {
 func (*Auth0SocialOptions) ProtoMessage() {}
 
 func (x *Auth0SocialOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -419,7 +682,7 @@ func (x *Auth0SocialOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0SocialOptions.ProtoReflect.Descriptor instead.
 func (*Auth0SocialOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Auth0SocialOptions) GetClientId() string {
@@ -511,7 +774,7 @@ type Auth0SamlOptions struct {
 
 func (x *Auth0SamlOptions) Reset() {
 	*x = Auth0SamlOptions{}
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +786,7 @@ func (x *Auth0SamlOptions) String() string {
 func (*Auth0SamlOptions) ProtoMessage() {}
 
 func (x *Auth0SamlOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +799,7 @@ func (x *Auth0SamlOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0SamlOptions.ProtoReflect.Descriptor instead.
 func (*Auth0SamlOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Auth0SamlOptions) GetSignInEndpoint() string {
@@ -656,7 +919,7 @@ type Auth0OidcOptions struct {
 
 func (x *Auth0OidcOptions) Reset() {
 	*x = Auth0OidcOptions{}
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -668,7 +931,7 @@ func (x *Auth0OidcOptions) String() string {
 func (*Auth0OidcOptions) ProtoMessage() {}
 
 func (x *Auth0OidcOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -681,7 +944,7 @@ func (x *Auth0OidcOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0OidcOptions.ProtoReflect.Descriptor instead.
 func (*Auth0OidcOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Auth0OidcOptions) GetIssuer() string {
@@ -800,7 +1063,7 @@ type Auth0AzureAdOptions struct {
 
 func (x *Auth0AzureAdOptions) Reset() {
 	*x = Auth0AzureAdOptions{}
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -812,7 +1075,7 @@ func (x *Auth0AzureAdOptions) String() string {
 func (*Auth0AzureAdOptions) ProtoMessage() {}
 
 func (x *Auth0AzureAdOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -825,7 +1088,7 @@ func (x *Auth0AzureAdOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0AzureAdOptions.ProtoReflect.Descriptor instead.
 func (*Auth0AzureAdOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Auth0AzureAdOptions) GetClientId() string {
@@ -905,7 +1168,7 @@ const file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc = "" +
 	"\x10azure_ad_options\x18\x0e \x01(\v2?.dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptionsR\x0eazureAdOptions\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc0\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc9\x06\n" +
 	"\x14Auth0DatabaseOptions\x12R\n" +
 	"\x0fpassword_policy\x18\x01 \x01(\tB)\xbaH&r$R\x00R\x04noneR\x03lowR\x04fairR\x04goodR\texcellentR\x0epasswordPolicy\x12+\n" +
 	"\x11requires_username\x18\x02 \x01(\bR\x10requiresUsername\x12%\n" +
@@ -915,7 +1178,25 @@ const file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc = "" +
 	"\x19password_no_personal_info\x18\x06 \x01(\bR\x16passwordNoPersonalInfo\x12/\n" +
 	"\x13password_dictionary\x18\a \x01(\bR\x12passwordDictionary\x12\x1f\n" +
 	"\vmfa_enabled\x18\b \x01(\bR\n" +
-	"mfaEnabled\"\xef\x02\n" +
+	"mfaEnabled\x12e\n" +
+	"\n" +
+	"attributes\x18\t \x01(\v2E.dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionAttributesR\n" +
+	"attributes:\x9f\x02\xbaH\x9b\x02\x1a\x98\x02\n" +
+	"5database_options.attributes_without_requires_username\x12\xac\x01attributes cannot be combined with requires_username: true -- Auth0 refuses a connection that sets both (\"Cannot set both options.attributes and options.requires_username\")\x1a0!has(this.attributes) || !this.requires_username\"\x9b\x02\n" +
+	"\x19Auth0ConnectionAttributes\x12U\n" +
+	"\x05email\x18\x01 \x01(\v2?.dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailAttributeR\x05email:\xa6\x01\xbaH\xa2\x01\x1a\x9f\x01\n" +
+	"\x19attributes.email_required\x12qattributes must declare email -- Auth0 needs one active identifier, and email is the attribute this kind declares\x1a\x0fhas(this.email)\"\x9d\x02\n" +
+	"\x13Auth0EmailAttribute\x12T\n" +
+	"\x06signup\x18\x01 \x01(\v2<.dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignupR\x06signup\x12C\n" +
+	"\x13verification_method\x18\x02 \x01(\tB\x12\xbaH\x0fr\rR\x00R\x04linkR\x03otpR\x12verificationMethod\x12.\n" +
+	"\x10profile_required\x18\x03 \x01(\bH\x00R\x0fprofileRequired\x88\x01\x01\x12\x1b\n" +
+	"\x06unique\x18\x04 \x01(\bH\x01R\x06unique\x88\x01\x01B\x13\n" +
+	"\x11_profile_requiredB\t\n" +
+	"\a_unique\"\x80\x01\n" +
+	"\x10Auth0EmailSignup\x12l\n" +
+	"\fverification\x18\x01 \x01(\v2H.dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignupVerificationR\fverification\"6\n" +
+	"\x1cAuth0EmailSignupVerification\x12\x16\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\"\xef\x02\n" +
 	"\x12Auth0SocialOptions\x12#\n" +
 	"\tclient_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bclientId\x12/\n" +
 	"\rclient_secret\x18\x02 \x01(\tB\n" +
@@ -981,36 +1262,44 @@ func file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescGZIP() []byte
 	return file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_catalog_auth0_auth0connection_v1alpha1_spec_proto_goTypes = []any{
-	(*Auth0ConnectionSpec)(nil),  // 0: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec
-	(*Auth0DatabaseOptions)(nil), // 1: dev.planton.auth0.auth0connection.v1alpha1.Auth0DatabaseOptions
-	(*Auth0SocialOptions)(nil),   // 2: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions
-	(*Auth0SamlOptions)(nil),     // 3: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions
-	(*Auth0OidcOptions)(nil),     // 4: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions
-	(*Auth0AzureAdOptions)(nil),  // 5: dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptions
-	nil,                          // 6: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.MetadataEntry
-	nil,                          // 7: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntry
-	nil,                          // 8: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.AttributeMappingsEntry
-	nil,                          // 9: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.AttributeMappingsEntry
-	(*v1.StringValueOrRef)(nil),  // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*Auth0ConnectionSpec)(nil),          // 0: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec
+	(*Auth0DatabaseOptions)(nil),         // 1: dev.planton.auth0.auth0connection.v1alpha1.Auth0DatabaseOptions
+	(*Auth0ConnectionAttributes)(nil),    // 2: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionAttributes
+	(*Auth0EmailAttribute)(nil),          // 3: dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailAttribute
+	(*Auth0EmailSignup)(nil),             // 4: dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignup
+	(*Auth0EmailSignupVerification)(nil), // 5: dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignupVerification
+	(*Auth0SocialOptions)(nil),           // 6: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions
+	(*Auth0SamlOptions)(nil),             // 7: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions
+	(*Auth0OidcOptions)(nil),             // 8: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions
+	(*Auth0AzureAdOptions)(nil),          // 9: dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptions
+	nil,                                  // 10: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.MetadataEntry
+	nil,                                  // 11: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntry
+	nil,                                  // 12: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.AttributeMappingsEntry
+	nil,                                  // 13: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.AttributeMappingsEntry
+	(*v1.StringValueOrRef)(nil),          // 14: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_auth0_auth0connection_v1alpha1_spec_proto_depIdxs = []int32{
-	10, // 0: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.enabled_clients:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 1: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.metadata:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.MetadataEntry
+	14, // 0: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.enabled_clients:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	10, // 1: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.metadata:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.MetadataEntry
 	1,  // 2: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.database_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0DatabaseOptions
-	2,  // 3: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.social_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions
-	3,  // 4: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.saml_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions
-	4,  // 5: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.oidc_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions
-	5,  // 6: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.azure_ad_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptions
-	7,  // 7: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.upstream_params:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntry
-	8,  // 8: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.attribute_mappings:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.AttributeMappingsEntry
-	9,  // 9: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.attribute_mappings:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.AttributeMappingsEntry
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	6,  // 3: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.social_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions
+	7,  // 4: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.saml_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions
+	8,  // 5: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.oidc_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions
+	9,  // 6: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionSpec.azure_ad_options:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptions
+	2,  // 7: dev.planton.auth0.auth0connection.v1alpha1.Auth0DatabaseOptions.attributes:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionAttributes
+	3,  // 8: dev.planton.auth0.auth0connection.v1alpha1.Auth0ConnectionAttributes.email:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailAttribute
+	4,  // 9: dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailAttribute.signup:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignup
+	5,  // 10: dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignup.verification:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignupVerification
+	11, // 11: dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.upstream_params:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntry
+	12, // 12: dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.attribute_mappings:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0SamlOptions.AttributeMappingsEntry
+	13, // 13: dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.attribute_mappings:type_name -> dev.planton.auth0.auth0connection.v1alpha1.Auth0OidcOptions.AttributeMappingsEntry
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_catalog_auth0_auth0connection_v1alpha1_spec_proto_init() }
@@ -1018,13 +1307,14 @@ func file_catalog_auth0_auth0connection_v1alpha1_spec_proto_init() {
 	if File_catalog_auth0_auth0connection_v1alpha1_spec_proto != nil {
 		return
 	}
+	file_catalog_auth0_auth0connection_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc), len(file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

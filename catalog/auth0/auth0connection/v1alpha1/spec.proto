@@ -128,6 +128,12 @@ message Auth0ConnectionSpec {
 // Auth0DatabaseOptions configures Auth0's hosted database connection.
 // These options control password policies, username requirements, and security settings.
 message Auth0DatabaseOptions {
+  option (buf.validate.message).cel = {
+    id: "database_options.attributes_without_requires_username"
+    message: "attributes cannot be combined with requires_username: true -- Auth0 refuses a connection that sets both (\"Cannot set both options.attributes and options.requires_username\")"
+    expression: "!has(this.attributes) || !this.requires_username"
+  };
+
   // password_policy defines the password complexity requirements.
   // - "none": No password requirements
   // - "low": At least 6 characters
@@ -190,6 +196,96 @@ message Auth0DatabaseOptions {
   // When true, users will be prompted for a second factor during login.
   // Default: false
   bool mfa_enabled = 8;
+
+  // attributes declares the connection's user attributes (Auth0's Flexible
+  // Identifiers), today the email attribute: how a new person's email is
+  // confirmed at sign-up and whether an address may hold more than one account.
+  //
+  // Left unset, the module sends no attributes and Auth0 keeps its classic
+  // database behaviour: a "verify your email" link is mailed after the account
+  // already exists, and nothing requires anyone to click it. Removing attributes
+  // from a manifest later returns the connection to that behaviour.
+  //
+  // Auth0 refuses attributes together with requires_username: true (a username
+  // becomes a third identifier there, which this kind does not declare yet).
+  //
+  // https://auth0.com/docs/manage-users/user-accounts/verify-emails
+  // https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/connection#attributes
+  Auth0ConnectionAttributes attributes = 9;
+}
+
+// Auth0ConnectionAttributes holds the user attributes of a database connection.
+// Email is the attribute this kind declares, and with it alone email is the one
+// identifier people sign up and log in with: the module therefore always marks
+// the email identifier active and its sign-up status "required", the only values
+// Auth0 accepts while email is the sole identifier ("attributes must contain one
+// active identifier", "attribute email must also be required on signup"). How
+// people log in stays the connection's password; the code options below apply to
+// confirming the address, never to each login.
+message Auth0ConnectionAttributes {
+  option (buf.validate.message).cel = {
+    id: "attributes.email_required"
+    message: "attributes must declare email -- Auth0 needs one active identifier, and email is the attribute this kind declares"
+    expression: "has(this.email)"
+  };
+
+  // email configures the email attribute.
+  Auth0EmailAttribute email = 1;
+}
+
+// Auth0EmailAttribute configures how the connection treats a person's email address.
+message Auth0EmailAttribute {
+  // signup configures what Auth0 asks of a new person's email during sign-up.
+  Auth0EmailSignup signup = 1;
+
+  // verification_method is how Auth0 confirms an email address, both at sign-up
+  // (when signup.verification.active is true) and when a person resets a
+  // forgotten password.
+  // - "otp": Auth0 mails a one-time code and Universal Login asks for it on the
+  //   same page. With signup.verification.active, the account is created only
+  //   once the right code is entered. Needs Identifier First on the tenant
+  //   (the Auth0Prompt kind's identifier_first: true): without it Auth0 refuses
+  //   the connection ("Email verification using otp is only compatible with
+  //   Identifier First"). Available on Auth0's Free plan.
+  // - "link": Auth0 mails a verification link.
+  // Empty leaves Auth0's default.
+  //
+  // The mail itself is the tenant's email template: Auth0EmailTemplate's
+  // verify_email_by_code for the code, verify_email for the link.
+  string verification_method = 2 [(buf.validate.field).string = {
+    in: [
+      "",
+      "link",
+      "otp"
+    ]
+  }];
+
+  // profile_required makes the email attribute required on a person's profile.
+  // Unset leaves Auth0's default (true).
+  optional bool profile_required = 3;
+
+  // unique allows only one account per email address. Unset leaves Auth0's
+  // default (true). Auth0 sets it only when the email attribute is first added
+  // to a connection: changing it later is refused, and so is adding a non-unique
+  // email attribute to a connection that already exists without one.
+  optional bool unique = 4;
+}
+
+// Auth0EmailSignup configures the email attribute at sign-up.
+message Auth0EmailSignup {
+  // verification configures confirming the email before the account exists.
+  Auth0EmailSignupVerification verification = 1;
+}
+
+// Auth0EmailSignupVerification configures email confirmation at sign-up.
+message Auth0EmailSignupVerification {
+  // active makes a new person confirm their email during sign-up, by the
+  // email attribute's verification_method, before Auth0 creates the account.
+  // With verification_method "otp" this is the code screen that follows the
+  // email address on Universal Login's sign-up. Logging in afterwards asks
+  // only for the password.
+  // Default: false (sign-up creates the account without confirming the email).
+  bool active = 1;
 }
 
 // Auth0SocialOptions configures social identity provider connections (Google, Facebook, GitHub, etc.).

@@ -1,0 +1,23 @@
+# Auth0Connection scenario: a self-serve user database that starts in Auth0's
+# classic behaviour (no attributes) and then, in place, starts confirming a new
+# person's email with a one-time code before the account exists -- the change a
+# live connection with real sign-ups makes. The upgrade proves the module adds
+# the email attribute to an existing connection without replacing it.
+# Free: a connection bills nothing on its own. The test tenant runs Universal
+# Login with Identifier First, which the code needs.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: e2e-email-code-signup
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-upgrade-manifest: email-code-at-signup.to.yaml # the in-place update: the email attribute with a code at sign-up
+spec:
+  strategy: auth0
+  display_name: E2E Email Code Sign-up
+  database_options:
+    password_policy: good
+    requires_username: false
+    disable_signup: false
+    brute_force_protection: true

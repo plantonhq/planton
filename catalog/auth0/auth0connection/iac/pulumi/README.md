@@ -5,7 +5,7 @@ This directory contains the Pulumi implementation for the Auth0Connection kind.
 ## Overview
 
 The Auth0Connection Pulumi module creates and manages Auth0 identity connections, including:
-- Database connections (Auth0 hosted)
+- Database connections (Auth0 hosted), including the email attribute that confirms a new person's email with a code or link at sign-up (`database_options.attributes.email`)
 - Social identity providers (Google, Facebook, GitHub, etc.)
 - Enterprise SSO (SAML, OIDC, Azure AD)
 

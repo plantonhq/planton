@@ -15,6 +15,33 @@ func TestAuth0Connection(t *testing.T) {
 	ginkgo.RunSpecs(t, "Auth0Connection Suite")
 }
 
+// databaseConnection returns a database connection with the given options, the
+// shape every email-attribute case below varies.
+func databaseConnection(options *Auth0DatabaseOptions) *Auth0Connection {
+	return &Auth0Connection{
+		ApiVersion: "auth0.planton.dev/v1alpha1",
+		Kind:       "Auth0Connection",
+		Metadata: &shared.CatalogObjectMetadata{
+			Name: "self-serve-users",
+		},
+		Spec: &Auth0ConnectionSpec{
+			Strategy:        "auth0",
+			DatabaseOptions: options,
+		},
+	}
+}
+
+// emailCodeAtSignup is the recipe that confirms a new person's email with a
+// one-time code before Auth0 creates the account.
+func emailCodeAtSignup() *Auth0ConnectionAttributes {
+	return &Auth0ConnectionAttributes{
+		Email: &Auth0EmailAttribute{
+			Signup:             &Auth0EmailSignup{Verification: &Auth0EmailSignupVerification{Active: true}},
+			VerificationMethod: "otp",
+		},
+	}
+}
+
 var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 
 	ginkgo.Describe("When valid input is passed", func() {
@@ -241,6 +268,32 @@ var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 				}
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).To(gomega.BeNil())
+			})
+		})
+
+		ginkgo.Context("database connection confirming email with a code at sign-up", func() {
+			ginkgo.It("should not return a validation error", func() {
+				input := databaseConnection(&Auth0DatabaseOptions{
+					PasswordPolicy: "good",
+					Attributes:     emailCodeAtSignup(),
+				})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("database connection confirming email by link, one account per address", func() {
+			ginkgo.It("should not return a validation error", func() {
+				unique := true
+				input := databaseConnection(&Auth0DatabaseOptions{
+					Attributes: &Auth0ConnectionAttributes{
+						Email: &Auth0EmailAttribute{
+							Signup:             &Auth0EmailSignup{Verification: &Auth0EmailSignupVerification{Active: true}},
+							VerificationMethod: "link",
+							Unique:             &unique,
+						},
+					},
+				})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 			})
 		})
 	})
@@ -685,6 +738,38 @@ var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 				}
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).NotTo(gomega.BeNil())
+			})
+		})
+
+		ginkgo.Context("email attributes together with requires_username", func() {
+			ginkgo.It("should return a validation error", func() {
+				input := databaseConnection(&Auth0DatabaseOptions{
+					RequiresUsername: true,
+					Attributes:       emailCodeAtSignup(),
+				})
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("cannot be combined with requires_username"))
+			})
+		})
+
+		ginkgo.Context("attributes without email", func() {
+			ginkgo.It("should return a validation error", func() {
+				input := databaseConnection(&Auth0DatabaseOptions{
+					Attributes: &Auth0ConnectionAttributes{},
+				})
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("attributes must declare email"))
+			})
+		})
+
+		ginkgo.Context("unknown email verification_method", func() {
+			ginkgo.It("should return a validation error", func() {
+				attributes := emailCodeAtSignup()
+				attributes.Email.VerificationMethod = "sms"
+				input := databaseConnection(&Auth0DatabaseOptions{Attributes: attributes})
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
 			})
 		})
 	})

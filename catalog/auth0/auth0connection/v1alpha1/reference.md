@@ -76,6 +76,14 @@ spec:
 | `spec.databaseOptions.passwordNoPersonalInfo` | `bool` |  |  |  |
 | `spec.databaseOptions.passwordDictionary` | `bool` |  |  |  |
 | `spec.databaseOptions.mfaEnabled` | `bool` |  |  |  |
+| `spec.databaseOptions.attributes` | `Auth0ConnectionAttributes` |  |  |  |
+| `spec.databaseOptions.attributes.email` | `Auth0EmailAttribute` |  |  |  |
+| `spec.databaseOptions.attributes.email.signup` | `Auth0EmailSignup` |  |  |  |
+| `spec.databaseOptions.attributes.email.signup.verification` | `Auth0EmailSignupVerification` |  |  |  |
+| `spec.databaseOptions.attributes.email.signup.verification.active` | `bool` |  |  |  |
+| `spec.databaseOptions.attributes.email.verificationMethod` | `string` |  |  |  |
+| `spec.databaseOptions.attributes.email.profileRequired` | `bool` |  |  |  |
+| `spec.databaseOptions.attributes.email.unique` | `bool` |  |  |  |
 | `spec.socialOptions` | `Auth0SocialOptions` |  |  |  |
 | `spec.socialOptions.clientId` | `string` | yes |  |  |
 | `spec.socialOptions.clientSecret` | `string` (sensitive) | yes |  |  |
@@ -213,6 +221,8 @@ Maximum 10 key-value pairs, with keys and values up to 255 characters each.
 database_options configures database connection behavior.
 Only applicable when strategy is "auth0" (Auth0 database).
 
+- rule: attributes cannot be combined with requires_username: true -- Auth0 refuses a connection that sets both ("Cannot set both options.attributes and options.requires_username")
+
 ### spec.databaseOptions.passwordPolicy
 
 `string`
@@ -291,6 +301,93 @@ Default: false (disabled)
 mfa_enabled enables Multi-Factor Authentication for this connection.
 When true, users will be prompted for a second factor during login.
 Default: false
+
+### spec.databaseOptions.attributes
+
+`Auth0ConnectionAttributes`
+
+attributes declares the connection's user attributes (Auth0's Flexible
+Identifiers), today the email attribute: how a new person's email is
+confirmed at sign-up and whether an address may hold more than one account.
+
+Left unset, the module sends no attributes and Auth0 keeps its classic
+database behaviour: a "verify your email" link is mailed after the account
+already exists, and nothing requires anyone to click it. Removing attributes
+from a manifest later returns the connection to that behaviour.
+
+Auth0 refuses attributes together with requires_username: true (a username
+becomes a third identifier there, which this kind does not declare yet).
+
+https://auth0.com/docs/manage-users/user-accounts/verify-emails
+https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/connection#attributes
+
+- rule: attributes must declare email -- Auth0 needs one active identifier, and email is the attribute this kind declares
+
+### spec.databaseOptions.attributes.email
+
+`Auth0EmailAttribute`
+
+email configures the email attribute.
+
+### spec.databaseOptions.attributes.email.signup
+
+`Auth0EmailSignup`
+
+signup configures what Auth0 asks of a new person's email during sign-up.
+
+### spec.databaseOptions.attributes.email.signup.verification
+
+`Auth0EmailSignupVerification`
+
+verification configures confirming the email before the account exists.
+
+### spec.databaseOptions.attributes.email.signup.verification.active
+
+`bool`
+
+active makes a new person confirm their email during sign-up, by the
+email attribute's verification_method, before Auth0 creates the account.
+With verification_method "otp" this is the code screen that follows the
+email address on Universal Login's sign-up. Logging in afterwards asks
+only for the password.
+Default: false (sign-up creates the account without confirming the email).
+
+### spec.databaseOptions.attributes.email.verificationMethod
+
+`string`
+
+verification_method is how Auth0 confirms an email address, both at sign-up
+(when signup.verification.active is true) and when a person resets a
+forgotten password.
+- "otp": Auth0 mails a one-time code and Universal Login asks for it on the
+  same page. With signup.verification.active, the account is created only
+  once the right code is entered. Needs Identifier First on the tenant
+  (the Auth0Prompt kind's identifier_first: true): without it Auth0 refuses
+  the connection ("Email verification using otp is only compatible with
+  Identifier First"). Available on Auth0's Free plan.
+- "link": Auth0 mails a verification link.
+Empty leaves Auth0's default.
+
+The mail itself is the tenant's email template: Auth0EmailTemplate's
+verify_email_by_code for the code, verify_email for the link.
+
+- rule: {"string":{"in":["","link","otp"]}}
+
+### spec.databaseOptions.attributes.email.profileRequired
+
+`bool` · optional (explicit presence)
+
+profile_required makes the email attribute required on a person's profile.
+Unset leaves Auth0's default (true).
+
+### spec.databaseOptions.attributes.email.unique
+
+`bool` · optional (explicit presence)
+
+unique allows only one account per email address. Unset leaves Auth0's
+default (true). Auth0 sets it only when the email attribute is first added
+to a connection: changing it later is refused, and so is adding a non-unique
+email attribute to a connection that already exists without one.
 
 ### spec.socialOptions
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/pkg/errors"
+	auth0connectionv1alpha1 "github.com/plantonhq/planton/catalog/auth0/auth0connection/v1alpha1"
 	"github.com/pulumi/pulumi-auth0/sdk/v3/go/auth0"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -114,6 +115,10 @@ func buildConnectionOptions(locals *Locals) *auth0.ConnectionOptionsArgs {
 					Active:               pulumi.Bool(true),
 					ReturnEnrollSettings: pulumi.Bool(true),
 				}
+			}
+
+			if email := db.GetAttributes().GetEmail(); email != nil {
+				options.Attributes = emailAttributeArgs(email)
 			}
 		}
 
@@ -251,4 +256,48 @@ func buildConnectionOptions(locals *Locals) *auth0.ConnectionOptionsArgs {
 		return options
 	}
 	return nil
+}
+
+// emailAttributeArgs builds the connection's attributes from the spec's email
+// attribute. Email is the only attribute the kind declares, so it is the one
+// identifier: Auth0 accepts only an active email identifier whose sign-up status
+// is "required" in that case, and the module always writes both. The remaining
+// settings are written only when the spec sets them, so Auth0 keeps its own
+// defaults (unique and profile_required are true) for the rest. A spec without
+// attributes sends none, and Auth0 keeps (or returns to) its classic database
+// behaviour. The OpenTofu module's main.tf writes the same block.
+func emailAttributeArgs(email *auth0connectionv1alpha1.Auth0EmailAttribute) auth0.ConnectionOptionsAttributeArray {
+	emailArgs := &auth0.ConnectionOptionsAttributeEmailArgs{
+		Identifiers: auth0.ConnectionOptionsAttributeEmailIdentifierArray{
+			&auth0.ConnectionOptionsAttributeEmailIdentifierArgs{Active: pulumi.Bool(true)},
+		},
+		Signups: auth0.ConnectionOptionsAttributeEmailSignupArray{
+			&auth0.ConnectionOptionsAttributeEmailSignupArgs{
+				Status: pulumi.String("required"),
+				Verifications: auth0.ConnectionOptionsAttributeEmailSignupVerificationArray{
+					&auth0.ConnectionOptionsAttributeEmailSignupVerificationArgs{
+						Active: pulumi.Bool(email.GetSignup().GetVerification().GetActive()),
+					},
+				},
+			},
+		},
+	}
+
+	if email.VerificationMethod != "" {
+		emailArgs.VerificationMethod = pulumi.String(email.VerificationMethod)
+	}
+
+	if email.ProfileRequired != nil {
+		emailArgs.ProfileRequired = pulumi.Bool(email.GetProfileRequired())
+	}
+
+	if email.Unique != nil {
+		emailArgs.Unique = pulumi.Bool(email.GetUnique())
+	}
+
+	return auth0.ConnectionOptionsAttributeArray{
+		&auth0.ConnectionOptionsAttributeArgs{
+			Emails: auth0.ConnectionOptionsAttributeEmailArray{emailArgs},
+		},
+	}
 }

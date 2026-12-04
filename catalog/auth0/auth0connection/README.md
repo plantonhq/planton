@@ -55,6 +55,37 @@ spec:
     password_dictionary: true
 ```
 
+### Self-Serve Sign-up That Confirms the Email With a Code
+
+Auth0 mails a code right after a new person enters their email and creates the account only once the code is entered. Logging in afterwards asks only for the password. The tenant needs Identifier First (an `Auth0Prompt` with `identifier_first: true`).
+
+```yaml
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: self-serve-users
+  org: my-organization
+  env: production
+spec:
+  strategy: auth0
+  display_name: Sign up with email
+  enabled_clients:
+    - value_from:
+        kind: Auth0Client
+        name: my-web-app
+  database_options:
+    password_policy: good
+    brute_force_protection: true
+    disable_signup: false
+    requires_username: false # Auth0 refuses the email attribute together with a username
+    attributes:
+      email:
+        signup:
+          verification:
+            active: true # confirm the email before the account exists
+        verification_method: otp # a one-time code; "link" mails a link instead
+```
+
 ### Google OAuth Connection
 
 ```yaml

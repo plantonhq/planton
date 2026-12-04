@@ -1,0 +1,24 @@
+# The upgrade act of email-code-at-signup.yaml: the same connection now asks a
+# new person for the code Auth0 mails before it creates the account.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: e2e-email-code-signup
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-second-act: email-code-at-signup.yaml # not a scenario of its own
+spec:
+  strategy: auth0
+  display_name: E2E Email Code Sign-up
+  database_options:
+    password_policy: good
+    requires_username: false
+    disable_signup: false
+    brute_force_protection: true
+    attributes:
+      email:
+        signup:
+          verification:
+            active: true
+        verification_method: otp

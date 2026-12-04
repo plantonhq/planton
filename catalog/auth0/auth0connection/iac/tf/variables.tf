@@ -71,6 +71,26 @@ variable "spec" {
 
       # mfa_enabled enables Multi-Factor Authentication for this connection.
       mfa_enabled = optional(bool, false)
+
+      # attributes declares the connection's email attribute (Auth0's Flexible
+      # Identifiers): confirming a new person's email at sign-up, by code or link.
+      # Unset sends no attributes. Auth0 refuses attributes with requires_username.
+      attributes = optional(object({
+        email = optional(object({
+          signup = optional(object({
+            verification = optional(object({
+              # active makes a new person confirm their email before the account exists.
+              active = optional(bool, false)
+            }))
+          }))
+          # verification_method: "otp" (a code; needs Identifier First on the tenant) or "link".
+          verification_method = optional(string)
+          # profile_required and unique leave Auth0's defaults (true) when unset.
+          profile_required = optional(bool)
+          # unique is set only when the email attribute is first added; Auth0 refuses changing it.
+          unique = optional(bool)
+        }))
+      }))
     }))
 
     # social_options configures social identity provider connections

@@ -53,6 +53,33 @@ resource "auth0_connection" "this" {
       }
     }
 
+    # The email attribute for database connections. Email is the only attribute
+    # the kind declares, so it is the one identifier: Auth0 accepts only an active
+    # email identifier with sign-up status "required", and the module always
+    # writes both. The other settings are written only when the spec sets them.
+    # No email attribute in the spec writes no attributes block, and Auth0 keeps
+    # (or returns to) its classic database behaviour. The Pulumi module's
+    # emailAttributeArgs writes the same block.
+    dynamic "attributes" {
+      for_each = local.is_database_strategy && local.database_options != null && try(local.database_options.email_attribute, null) != null ? [local.database_options.email_attribute] : []
+      content {
+        email {
+          identifier {
+            active = true
+          }
+          signup {
+            status = "required"
+            verification {
+              active = try(attributes.value.signup.verification.active, false)
+            }
+          }
+          verification_method = try(attributes.value.verification_method, null)
+          profile_required    = try(attributes.value.profile_required, null)
+          unique              = try(attributes.value.unique, null)
+        }
+      }
+    }
+
     # Social connection options (google-oauth2, facebook, github, etc.)
     client_id     = local.is_social_strategy ? try(local.social_options.client_id, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_id, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_id, null) : null))
     client_secret = local.is_social_strategy ? try(local.social_options.client_secret, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_secret, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_secret, null) : null))

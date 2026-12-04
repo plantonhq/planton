@@ -32,6 +32,12 @@ Social connections require OAuth client_id and client_secret pairs from each ide
 
 Database connections store password hashes using bcrypt (10 salt rounds by default). Auth0 never stores plaintext passwords. Custom database connections that delegate to an external user store must use secure HTTPS endpoints for the connection scripts.
 
+### Confirmed Email at Sign-up
+
+A database connection without the email attribute creates the account at sign-up and mails a verification link afterwards. Nothing requires anyone to click it, so an account can run on an address its owner never confirmed, and an application that trusts the email (invitations, billing contacts, password resets) trusts an unproven claim. For self-serve sign-up, declare `database_options.attributes.email` with `signup.verification.active: true` and `verification_method: "otp"`. Universal Login then mails a six-digit code right after the email is entered, and the account is created only once the code is right. Login afterwards asks only for the password; the code is not a second factor (that is `mfa_enabled`).
+
+The code needs Identifier First on the tenant (`Auth0Prompt.identifier_first: true`). Auth0 refuses the connection without it, and refuses the email attribute together with `requires_username: true`. Both run on the Free plan. `unique` (one account per address) is fixed when the attribute is first added, so decide it before the first apply. Removing the block returns the connection to the classic link mail.
+
 ### Enterprise Connection Security
 
 - **SAML connections**: Require X.509 certificate configuration for signature validation. SAML assertions are validated against the configured certificate.

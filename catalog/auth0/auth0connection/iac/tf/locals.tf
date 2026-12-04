@@ -3,11 +3,11 @@
 
 locals {
   # Core connection configuration
-  connection_name     = var.metadata.name
-  strategy            = var.spec.strategy
-  display_name        = coalesce(var.spec.display_name, var.metadata.name)
+  connection_name      = var.metadata.name
+  strategy             = var.spec.strategy
+  display_name         = coalesce(var.spec.display_name, var.metadata.name)
   is_domain_connection = coalesce(var.spec.is_domain_connection, false)
-  show_as_button      = coalesce(var.spec.show_as_button, true)
+  show_as_button       = coalesce(var.spec.show_as_button, true)
 
   # enabled_clients values are already flattened to plain strings by the tfvars generator.
   enabled_clients = var.spec.enabled_clients != null ? [
@@ -27,9 +27,9 @@ locals {
     "google-oauth2", "facebook", "github", "linkedin",
     "twitter", "microsoft-account", "apple"
   ], var.spec.strategy)
-  is_saml_strategy   = var.spec.strategy == "samlp"
-  is_oidc_strategy   = var.spec.strategy == "oidc"
-  is_waad_strategy   = var.spec.strategy == "waad"
+  is_saml_strategy = var.spec.strategy == "samlp"
+  is_oidc_strategy = var.spec.strategy == "oidc"
+  is_waad_strategy = var.spec.strategy == "waad"
 
   # Database options with defaults.
   # password_history_size / password_no_personal_info / password_dictionary are
@@ -46,6 +46,9 @@ locals {
     password_no_personal_info = coalesce(var.spec.database_options.password_no_personal_info, false)
     password_dictionary       = coalesce(var.spec.database_options.password_dictionary, false)
     mfa_enabled               = coalesce(var.spec.database_options.mfa_enabled, false)
+    # The email attribute, or null when the spec declares none (try, never
+    # coalesce: an absent attribute is a real "send nothing").
+    email_attribute = try(var.spec.database_options.attributes.email, null)
   } : null
 
   # Social options

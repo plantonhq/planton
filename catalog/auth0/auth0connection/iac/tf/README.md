@@ -153,6 +153,19 @@ spec = {
 }
 ```
 
+To confirm a new person's email with a one-time code before the account exists, add the email attribute (the module writes it as `options.attributes.email`; the tenant needs Identifier First, and `requires_username` must stay false):
+
+```hcl
+  database_options = {
+    attributes = {
+      email = {
+        signup              = { verification = { active = true } }
+        verification_method = "otp"
+      }
+    }
+  }
+```
+
 ### Social (google-oauth2, github, etc.)
 
 ```hcl
