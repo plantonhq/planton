@@ -12207,7 +12207,7 @@ secretDelivery:
   externalSecret:
     store:
       clusterSecretStore:
-        name: northmere-key-vault
+        name: team-vault
 ```
 
 ### spec.pod.secretDelivery.kubernetesSecret

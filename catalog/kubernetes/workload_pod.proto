@@ -250,7 +250,7 @@ message WorkloadPod {
    *   externalSecret:
    *     store:
    *       clusterSecretStore:
-   *         name: northmere-key-vault
+   *         name: team-vault
    * ```
    */
   WorkloadSecretDelivery secret_delivery = 18;

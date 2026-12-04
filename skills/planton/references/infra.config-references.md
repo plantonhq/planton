@@ -181,7 +181,7 @@ pod:
       store:
         clusterSecretStore:
           name:
-            value: northmere-key-vault
+            value: team-vault
 ```
 
 The reference is written the same way. Planton resolves it to where the

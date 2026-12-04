@@ -196,7 +196,7 @@ type WorkloadPod struct {
 	//	externalSecret:
 	//	  store:
 	//	    clusterSecretStore:
-	//	      name: northmere-key-vault
+	//	      name: team-vault
 	//
 	// ```
 	SecretDelivery *WorkloadSecretDelivery `protobuf:"bytes,18,opt,name=secret_delivery,json=secretDelivery,proto3" json:"secret_delivery,omitempty"`
