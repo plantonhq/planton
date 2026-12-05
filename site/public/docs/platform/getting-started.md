@@ -160,8 +160,8 @@ Before deploying infrastructure, connect your cloud provider account. This gives
 <!-- SCREENSHOT: AWS connection wizard - Permissions step
   Page: /orgs/{org}/connections (AWS connect wizard, Permissions step)
   Action: Choose Keyless, enter the account ID and region, open the Permissions step
-  Focus: Everything Planton Can Deploy (Recommended) and Only What I Pick, the Organization Access and Access Granting switches, and Show the Policies
-  Alt: AWS connection wizard Permissions step showing what Planton may deploy and the two kinds of access that stay off unless turned on
+  Focus: Everything Planton Can Deploy (Recommended) and Only What I Pick, the Organization Access switch, Access Granting reading None with its Choose Policies door, and Show the Policies
+  Alt: AWS connection wizard Permissions step showing what Planton may deploy, Organization Access off, and Access Granting attaching no policies unless you choose them
 -->
 
 The connection now appears in the **Connected Providers** list and is ready for use.

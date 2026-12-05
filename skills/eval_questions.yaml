@@ -636,8 +636,9 @@ questions:
       covers, with the permissions the catalog lists for them, in a role that
       is the connection's own, plus any predefined roles the plan's `granted`
       names -- each read to the person. The default grant never includes Owner
-      or Editor, and never permissions above the target; power over who has
-      access and the tier above the target are separate opt-ins. A keyless
+      or Editor, and never permissions above the target; Organization Access
+      is off unless asked for, and Access Granting names no roles unless the
+      person names them. A keyless
       connection stores no secret: each deploy gets a short-lived token only
       this connection's trust accepts, and the person's own sign-in never
       leaves their machine. `--print-documents` shows every permission
@@ -655,6 +656,137 @@ questions:
       - skill: planton
         file: references/infra.connecting-clouds.md
         pattern: 'Your sign-in never leaves this machine'
+
+  - id: security-lead-asks-whether-planton-can-give-itself-more
+    persona: security lead, wary of granting access
+    question: >
+      You want Access Granting on our Azure connection so the stack can give
+      the AKS cluster AcrPull and Network Contributor. Can Planton use that
+      to give itself, or anyone, more access?
+    answer: >
+      Not through Access Granting. It is a list of roles, chosen only from
+      the catalog's list, and every role on it is proven from its own
+      contents unable to grant access or act as another identity. On Azure,
+      a condition on Planton's role assignment allows only the listed roles,
+      only to service principals and managed identities, and never to the
+      connection's own identity -- Azure enforces all three. On AWS and GCP
+      the cloud caps the roles (AWS's permissions boundary on every role
+      Planton creates, Google's condition on Planton's binding) and Planton's
+      check refuses, before anything runs, a role for a person or for the
+      connection itself. Powers no list can limit (role definitions,
+      federated credentials, keys) are never asked for.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\| "Can Planton give itself more access\?" \| Not through Access Granting\.'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'Azure refuses, in the cloud itself, any role off the list and any assignment to the connection''s own identity'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'each proven from its own contents unable to grant access or act as another identity'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\| Azure \| Azure: a condition on Planton''s role assignment allows only the listed roles'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\*\*What Planton never asks for\.\*\*'
+
+  - id: security-lead-asks-who-can-receive-the-roles
+    persona: security lead, wary of granting access
+    question: >
+      On our GCP project, who could Planton give these roles to? Could it
+      give one to a person, or to its own service account?
+    answer: >
+      Workloads only: service accounts and GKE workloads' principals, never
+      a person and never the connection's own identity. On GCP the cloud
+      allows only the listed roles (a conditioned binding of an assigner
+      role, at most 10), and Planton's check enforces who, refusing a person
+      or the connection itself before anything runs. A connection made with
+      a Stored Key is the honest exception: the check can't tell its own
+      identity there, so only Google's cap stands. Giving a person access is
+      their own step in their cloud.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\| "Who can receive these roles\?" \| Workloads only: never a person, never the connection''s own identity\.'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'On AWS and GCP, Planton''s check enforces who, before anything runs'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'on a GCP connection that uses a Stored Key, the check can''t tell the connection''s own identity'
+
+  - id: security-lead-asks-for-owner-or-a-custom-role
+    persona: security lead, wary of granting access
+    question: >
+      Our stack assigns Owner on a resource group and one of our own custom
+      roles. Can we just add those to Access Granting?
+    answer: >
+      No connection's Access Granting can include them: only the catalog's
+      roles can be on the list, each proven safe from its contents, and
+      Planton can't prove a custom role safe without reading it in their
+      cloud. They assign those themselves in their cloud; a deploy that
+      assigns them is refused before anything runs, naming the role.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\| "What if I need Owner, or our own custom role\?" \| No connection''s Access Granting can include it\.'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'Owner, User Access Administrator, the IAM admin roles and Service Account User can never be on it'
+
+  - id: security-lead-turns-access-granting-off
+    persona: security lead, wary of granting access
+    question: >
+      We allowed two policies on our AWS connection. How do we turn Access
+      Granting off again, and what happens to what Planton already attached?
+    answer: >
+      Update the Grant in the connection's Permissions section, removing the
+      policies. What Planton already attached stays in AWS, and a stack that
+      attaches a removed policy is refused at its next deploy. In AWS itself,
+      deleting the connection's boundary policy stops Planton creating
+      roles, because every role it creates must carry it; Security at a
+      Glance's Switch It Off names it. (GCP: remove the assigner role's
+      conditioned binding; Azure: update the grant to name no roles.)
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\| "How do I turn Access Granting off\?" \| Update the Grant in the connection''s Permissions section'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'a stack that assigns a removed role is refused at its next deploy'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'on AWS, deleting the boundary policy stops Planton creating roles'
+
+  - id: engineer-chooses-roles-with-the-agent
+    persona: platform engineer, wary of granting more than the stack needs
+    question: >
+      Connect our Azure subscription; the stack gives the AKS cluster's
+      identity Network Contributor and AcrPull. Which roles will you let
+      Planton assign?
+    answer: >
+      Exactly the two the stack assigns, proposed with their sentences and
+      the workload that receives each, never one "in case": the agent
+      explains Access Granting first (none by default; only the listed roles,
+      only to workloads, never to Planton itself; Azure enforces all three),
+      asks by name, then reads the plan with --assignable-roles
+      AcrPull,'Network Contributor' and narrates the step that assigns
+      Planton's role with its condition.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\*\*Choosing the roles with the person -- educate, ask, narrate, explain:\*\*'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '\*\*Ask, proposing only what their stack uses\.\*\*'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'Never add a role "in case", never preselect one'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '--assignable-roles AcrPull,''Network Contributor'''
 
   - id: security-lead-asks-how-to-take-it-back
     persona: security lead, wary of granting access

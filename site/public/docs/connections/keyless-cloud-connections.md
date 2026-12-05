@@ -85,6 +85,7 @@ planton connect aws --profile prod-admin           # the account that profile si
 planton connect azure --subscription "Acme Prod"   # by ID or name
 ```
 
+- `--assignable-roles` names the roles Planton may assign, comma-separated, as you write them in that cloud: Azure role names (`AcrPull,'Network Contributor'`), AWS managed policy names (`AmazonEKSWorkerNodePolicy`), Google Cloud role ids (`roles/artifactregistry.reader`). Without it, Planton assigns none. `--help` lists what each cloud offers.
 - `--print-documents` prints the exact script and changes nothing, so you can read it first or run it yourself in your cloud's browser shell.
 - `-o json` prints the plan as data and changes nothing. A coding agent with the Planton skill shows you that plan and asks before it runs the command again with `--yes`. This is how the Setup Prompt connects your cloud ([Coding Agents](/docs/coding-agents)).
 - `planton connect gcp verify <name>` checks a connection again (the same under `aws` and `azure`). `planton connect gcp cleanup <name>` prints what deleting it leaves in your cloud, and the script that removes it.
@@ -110,7 +111,7 @@ Signed in to planton.ai, Planton Desktop finds the gcloud, AWS CLI or Azure CLI 
 2. **Name** the connection, for example `acme-aws-prod`. The role's name is derived from it and your organization: `planton-acme-acme-aws-prod`.
 3. Choose **Keyless**.
 4. **Account**: enter the **AWS Account ID** and the **Default Region**.
-5. **Permissions**: choose what Planton may deploy. **Everything Planton Can Deploy** (recommended) covers every AWS kind in Planton's catalog and what Planton itself uses the connection for; **Only What I Pick** shelves the kinds by AWS's own service groups for you to tick. **Organization Access** (AWS Organizations: its accounts and organizational units) and **Access Granting** (IAM users, roles, policies and keys across the account) stay off unless you turn them on; each says how many kinds need it. **Show the Policies** shows exactly what the role will hold.
+5. **Permissions**: choose what Planton may deploy. **Everything Planton Can Deploy** (recommended) covers every AWS kind in Planton's catalog and what Planton itself uses the connection for; **Only What I Pick** shelves the kinds by AWS's own service groups for you to tick. **Organization Access** (AWS Organizations: its accounts and organizational units) stays off unless you turn it on. **Access Granting** reads **None**: Planton attaches no policies unless you choose them. **Choose Policies** opens the AWS managed policies Planton may attach to the roles it creates for your workloads. AWS caps every role Planton creates at these policies. Before anything runs, Planton refuses a role for a person or for this connection itself. **Show the Policies** shows exactly what the role will hold.
 6. **Set Up**: build the role in your account.
    - **Launch Stack in AWS** (the button at the bottom of the step) opens AWS's own quick-create page with this connection's stack filled in. The step lists what AWS's page will ask, in order:
      1. Sign in to the account you entered. The stack works only in that account.
@@ -139,7 +140,7 @@ For `acme-aws-prod` with **Everything Planton Can Deploy**, the script runs thre
 
 1. **Registers `planton.ai` as an identity provider in account `123456789012`**, which every Planton connection in the account shares, or keeps it when it exists (adding the `sts.amazonaws.com` audience when it lacks it). AWS allows one provider per issuer URL in an account. The script never deletes it.
 2. **Creates this connection's own role `planton-acme-acme-aws-prod`**, which only the tokens `planton.ai` signs for this connection can assume, or rewrites its trust policy to that when it exists. The trust policy accepts a token only when `planton.ai:aud` is `sts.amazonaws.com` and `planton.ai:sub` is this connection's subject. Sessions last at most one hour.
-3. **Writes the policies rendered from this connection's grant onto the role**, replacing the ones a previous grant put there: the managed policies `planton-acme-acme-aws-prod-1`, `-2` and so on, and an inline policy when they need one, rendered from your choice and Planton's catalog. An existing policy gets a new default version (the oldest kept version is removed when AWS's five are in use), and any of the connection's own policies a narrower choice no longer needs is detached and deleted, so the role holds exactly what you chose.
+3. **Writes the policies rendered from this connection's grant onto the role**, replacing the ones a previous grant put there: the managed policies `planton-acme-acme-aws-prod-1`, `-2` and so on, and an inline policy when they need one, rendered from your choice and Planton's catalog. When Access Granting names policies, the setup also creates a boundary policy, which caps every role Planton creates at those policies and lets Planton attach only those. An existing policy gets a new default version (the oldest kept version is removed when AWS's five are in use), and any of the connection's own policies a narrower choice no longer needs is detached and deleted, so the role holds exactly what you chose.
 
 It ends by printing the role's ARN, `arn:aws:iam::123456789012:role/planton-acme-acme-aws-prod`. There is nothing to paste back: Planton already knows it.
 
@@ -163,7 +164,7 @@ A second connection in the same account, for example `acme-aws-staging`, gets it
 2. **Name** the connection, for example `acme-gcp-prod`.
 3. Choose **Keyless**.
 4. **Project**: enter the **Project ID** (`acme-prod`). The console suggests the **Service Account** `planton-provisioner@acme-prod.iam.gserviceaccount.com`, which the setup creates if it does not exist; you can name an existing one instead. If you already run a workload identity pool, click **Use My Own Workload Identity Provider** and paste its full resource name.
-5. **Permissions**: choose what Planton may deploy, as on AWS: **Everything Planton Can Deploy** (recommended) or **Only What I Pick**, with **Organization Access** (folders, the organization and billing accounts) and **Access Granting** off unless you turn them on. **Show the Role** shows the custom role the setup creates.
+5. **Permissions**: choose what Planton may deploy, as on AWS: **Everything Planton Can Deploy** (recommended) or **Only What I Pick**, with **Organization Access** (folders, the organization and billing accounts) off unless you turn it on. **Access Granting** names no roles unless you choose them: **Choose Roles** opens the Google Cloud roles Planton may assign to the workloads it deploys, at most 10. GCP allows only these roles in this project. Before anything runs, Planton refuses a role for a person or for this connection itself. **Show the Role** shows the custom role the setup creates.
 6. **Set Up**: build the trust in your project in one of two ways (or hand it to someone else, below):
    - **Set It Up for Me**: sign in with a Google account that administers the project. Planton uses the one-time consent to turn on the APIs the trust and Planton need, create the pool, the provider, the service account and the binding, and create this connection's own custom role and grant it to the service account, then discards the token. No refresh token is minted and nothing about your Google access is stored.
    - **Prefer to Run It Yourself? Show the Setup Script**: run the script, then paste the line it prints into **The Line the Script Printed** and click **Check the Trust**.
@@ -187,7 +188,7 @@ For `acme-gcp-prod` in project `acme-prod` with **Everything Planton Can Deploy*
 3. **Creates this connection's own OIDC provider `planton-acme-gcp-prod`** in that pool, accepting only the tokens `https://planton.ai` signs for this connection, or keeps it when it already trusts exactly that.
 4. **Creates the service account** `planton-provisioner@acme-prod.iam.gserviceaccount.com`, or keeps it when it exists. If you named a service account whose email is not in the standard `<name>@<project-id>.iam.gserviceaccount.com` form, the script uses your existing account and creates nothing for it.
 5. **Lets this connection act as the service account**: the role `roles/iam.workloadIdentityUser` on that account, for this connection's identity only.
-6. **Writes this connection's own role `planton_acme_acme_gcp_prod`** in the project from this connection's grant, holding exactly the permissions of what you chose, and grants it to the service account, with the few predefined roles Google keeps permissions in that a custom role cannot hold beside it. Run again after you change your choice, it updates the role to the new set. With Organization Access, the same role is created in the project's organization, and the billing roles are granted on the project's billing account.
+6. **Writes this connection's own role `planton_acme_acme_gcp_prod`** in the project from this connection's grant, holding exactly the permissions of what you chose, and grants it to the service account, with the few predefined roles Google keeps permissions in that a custom role cannot hold beside it. Run again after you change your choice, it updates the role to the new set. With Organization Access, the same role is created in the project's organization, and the billing roles are granted on the project's billing account. When Access Granting names roles, it also creates a second role, which may change the project's IAM policy, and binds it to the service account with a condition: only the roles you chose.
 
 It ends by printing the provider's full name, the line you paste back into the console.
 
@@ -213,7 +214,7 @@ Google limits provider IDs to 32 characters. For a long connection name, Planton
 2. **Name** the connection, for example `acme-azure-prod`.
 3. Choose **Keyless**.
 4. **Subscription**: enter the **Subscription ID**. **App Registration** names the app Planton signs in as, `planton-provisioner` by default; the setup creates it, or adopts it when it exists. Keep the default unless you bring your own app.
-5. **Permissions**: choose what Planton may deploy, as on AWS. **Show the Role** shows the role definition the setup creates.
+5. **Permissions**: choose what Planton may deploy, as on AWS. **Access Granting** names no roles unless you choose them: **Choose Roles** opens the Azure built-in roles Planton may assign to the workloads it deploys. Azure allows only these roles, only to service principals and managed identities, and never to this connection itself. **Show the Role** shows the role definition the setup creates.
 6. **Set Up**: build the trust in one of two ways:
    - **Set It Up for Me**: one Microsoft consent. Planton creates or adopts the app registration, its service principal, the federated credential that trusts exactly this connection, and this connection's own role and its assignment on the subscription, then discards its access. No refresh token is ever issued, and no client secret exists.
    - **Prefer to Run It Yourself? Show the Setup Scripts**: run both scripts below, then paste the **Tenant ID** and **Client ID** they print and click **Check the Trust**.
@@ -235,7 +236,7 @@ The first script, **Set Up the App and Role**, runs four steps:
 1. **Creates the app registration `planton-provisioner`**, the identity this connection signs in as, or keeps it when it exists.
 2. **Creates the app's service principal**, which the role is assigned to, or keeps it when it exists.
 3. **Writes this connection's own role `Planton Deployer (acme/acme-azure-prod)`** in the subscription from this connection's grant, holding exactly the actions of what you chose, never Contributor. It also holds the right to register the resource providers your kinds use: Planton registers each one when a kind that needs it first deploys.
-4. **Assigns that role to the app's service principal** across the subscription.
+4. **Assigns that role to the app's service principal** across the subscription. When Access Granting names roles, the assignment carries a condition: only those roles, only to service principals and managed identities, never to itself.
 
 It ends by printing the tenant ID and client ID to paste into the console. No secret is created; keyless connections never need one.
 
@@ -287,6 +288,8 @@ A self-hosted Planton instance signs tokens as its own issuer, its own public ad
 To end a keyless connection's access, delete its trust in your cloud: the IAM role on AWS, the OIDC provider (or the service account binding) on Google Cloud, or the federated identity credential on Azure. Your cloud then refuses Planton's tokens for that connection. Deleting the connection in Planton also stops Planton from signing tokens for it, and its delete dialog lists **What Stays in Your Cloud** with a script that removes exactly that. On AWS, leave the identity provider in place while other Planton connections in the account still use it. A role built by **Launch Stack in AWS** or the uploaded template belongs to its stack: delete the stack, which removes the role, its policies and the stack's own function, and keeps the identity provider (the delete dialog's script does exactly that).
 
 On Google Cloud and AWS you can also delete the connection's own role and policies (`planton_<org>_<slug>`; `planton-<org>-<slug>` and its `-1..N` policies); on Azure, its role assignment and role definition.
+
+To turn off Access Granting alone, use **Update the Grant** to name no roles. In your own cloud: on Google Cloud, remove the binding of the connection's second role, the one that may change the project's IAM policy, to its service account; on AWS, delete the boundary policy, which every role Planton creates carries, and Planton can no longer create roles; on Azure there is nothing separate to delete, and updating the grant removes the role assignment's condition and its role-assignment actions. The connection's **Security at a Glance** names each of these.
 
 ## Related Documentation
 

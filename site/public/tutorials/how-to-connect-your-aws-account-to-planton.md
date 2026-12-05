@@ -66,7 +66,7 @@ On the **Account** step, enter your 12-digit **AWS Account ID** and the **Defaul
 
 ### Step 3: Choose What Planton May Deploy
 
-On the **Permissions** step, keep **Everything Planton Can Deploy** (recommended), or choose **Only What I Pick** and tick the kinds you use, shelved by AWS's own service groups. **Organization Access** (AWS Organizations: its accounts and organizational units) and **Access Granting** (IAM users, roles, policies and keys across the account) stay off unless you turn them on. Click **Show the Policies** to read exactly what the role will hold.
+On the **Permissions** step, keep **Everything Planton Can Deploy** (recommended), or choose **Only What I Pick** and tick the kinds you use, shelved by AWS's own service groups. **Organization Access** (AWS Organizations: its accounts and organizational units) stays off unless you turn it on. **Access Granting** reads **None**: Planton attaches no policies unless you choose them, and most teams never need any. If your stack gives its own workloads AWS managed policies (EKS nodes, for example), click **Choose Policies** and tick only those. AWS caps every role Planton creates at these policies. Before anything runs, Planton refuses a role for a person or for this connection itself. Click **Show the Policies** to read exactly what the role will hold.
 
 ### Step 4: Set Up the Trust in Your Account
 

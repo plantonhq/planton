@@ -90,14 +90,26 @@ Every cloud connection, whatever its method, asks what Planton may deploy throug
 - **Everything Planton Can Deploy** (recommended) — every kind in Planton's catalog for that cloud, and what Planton itself uses the connection for.
 - **Only What I Pick** — the kinds you tick, shelved by the cloud's own service groups, beside **Planton's Own Uses** (the pickers that list your projects and networks, and Verify, are always included; a state backend, a secret backend, a container registry or Kubernetes access you tick when the connection serves one). Deploying anything else waits for an update to the grant.
 
-Two kinds of access stay off unless you turn them on, and each says how many kinds need it: **Organization Access** (what sits above the connection's target: AWS Organizations, Google Cloud folders, the organization and billing accounts, Azure management groups) and **Access Granting** (giving people and identities access across the account, project or subscription: roles, policies and keys). Access to what a kind deploys is always included.
+**Organization Access** stays off unless you turn it on: what sits above the connection's target (AWS Organizations, Google Cloud folders, the organization and billing accounts, Azure management groups). Its line names the kinds that need it.
+
+**Access Granting** is the list of roles Planton may assign to the workloads it deploys. It names none unless you choose them, and most teams never need any. A stack needs it only when it gives one of its own workloads a role, such as a cluster's identity on its own subnet. Click **Choose Roles** (**Choose Policies** on AWS) and tick from the catalog's short list for that cloud: Azure built-in roles such as AcrPull, AWS managed policies such as AmazonEKSWorkerNodePolicy (on AWS, Planton attaches policies to the roles it creates for your workloads), and Google Cloud roles such as Artifact Registry Reader. Each comes with one sentence saying what it allows, and each is proven, from its own contents, unable to grant access or act as another identity. Owner, a custom role and the like are never on the list: you assign those in your cloud yourself.
+
+Planton assigns the roles only to workloads, never to a person and never to the connection itself. Who holds it to that differs per cloud, and every screen says it:
+
+- **Azure** allows only these roles, only to service principals and managed identities, and never to this connection itself.
+- **AWS** caps every role Planton creates at these policies. Before anything runs, Planton refuses a role for a person or for this connection itself.
+- **GCP** allows only these roles in this project, at most 10. Before anything runs, Planton refuses a role for a person or for this connection itself.
+
+Some powers can't be limited to a list on any cloud, so Planton never asks for them: making role definitions and federated credentials on Azure; making users, groups, access keys and customer-managed policies, or changing a role's own boundary, on AWS; making custom roles and service account keys, changing a service account's own IAM, and deny policies on Google Cloud. A kind that needs one deploys only when you give the connection's identity that power yourself, and Verify then reads it as ready.
+
+Access to what a kind deploys is always included: granting access on one resource a kind manages, such as a secret's reader, needs no Access Granting. A Key Vault needs none either.
 
 The permissions come from the catalog: each kind declares exactly what it needs, and the connection's identity holds exactly the permissions of what you chose, never a broad role like AdministratorAccess, Owner, Editor or Contributor. **Show the Role** (**Show the Policies** on AWS, **Show the Token Recipe** on DigitalOcean and Cloudflare) shows exactly what will be applied.
 
 - A **Keyless** setup applies it for you: it creates the connection's own role (`planton_<org>_<connection>` on Google Cloud, `Planton Deployer (<org>/<connection>)` on Azure) or its own IAM role and policies on AWS (`planton-<org>-<connection>`, with policies `planton-<org>-<connection>-1`, `-2` and so on).
 - For a **Stored Key**, **Runner Identity** or **Vault Broker** connection, you grant the same role or policies to the identity yourself: the service account whose key you upload, the IAM user whose keys the connection holds, the runner's own identity, or the identity your Vault issues credentials for.
 
-When the catalog adds a kind or needs more, the connection's page offers **Update the Grant**.
+When the catalog adds a kind or needs more, the connection's page offers **Update the Grant**. It also changes the roles Access Granting names. Removing a role leaves the assignments Planton already made in your cloud, and a stack that assigns that role is refused at its next deploy.
 
 ---
 

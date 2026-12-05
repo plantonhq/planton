@@ -69,7 +69,7 @@ On the **Project** step, enter the **Project ID**, as the Google Cloud console's
 
 ### Step 3: Choose What Planton May Deploy
 
-On the **Permissions** step, keep **Everything Planton Can Deploy** (recommended), or choose **Only What I Pick** and tick the kinds you use. **Organization Access** (folders, the organization and billing accounts) and **Access Granting** (giving people and identities access across the project) stay off unless you turn them on. Click **Show the Role** to read exactly what the setup will create.
+On the **Permissions** step, keep **Everything Planton Can Deploy** (recommended), or choose **Only What I Pick** and tick the kinds you use. **Organization Access** (folders, the organization and billing accounts) stays off unless you turn it on. **Access Granting** names no roles unless you choose them, and most teams never need any. If your stack gives its own workloads roles (a service account that pulls images, for example), click **Choose Roles** and tick only those, up to 10. GCP allows only these roles in this project. Before anything runs, Planton refuses a role for a person or for this connection itself. Click **Show the Role** to read exactly what the setup will create.
 
 ### Step 4: Set Up the Trust in Your Project
 
