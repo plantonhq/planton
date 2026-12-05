@@ -335,5 +335,5 @@ resource "google_cloud_run_v2_worker_pool" "main" {
     }
   }
 
-  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env]
+  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env, google_secret_manager_secret_iam_member.env_read]
 }

@@ -32,6 +32,7 @@ go_test(
     srcs = [
         "explain_test.go",
         "render_markdown_test.go",
+        "secret_by_name_test.go",
         "secret_home_test.go",
     ],
     embed = [":explain"],

@@ -109,7 +109,7 @@ than memorizing this table — it shows the shape, not the full list:
 | Kind | Configuration (every viewer reads it) | A Planton secret goes in |
 |---|---|---|
 | `KubernetesDeployment` (any Kubernetes workload) | `env.variables[].value` | `env.secrets[].value` — kept in a Kubernetes Secret the workload owns |
-| `GcpCloudRun`, `GcpCloudRunJob` | `env[].value` | `env[].secretValue` — a Secret Manager secret the service owns |
+| `GcpCloudRun`, `GcpCloudRunJob`, `GcpCloudRunWorkerPool` | `env[].value` | `env[].secretValue` — a Secret Manager secret the service owns, or, when the secret already lives in the organization's own Secret Manager, read there by name (below) |
 | `GcpCloudFunction` | `serviceConfig.environmentVariables` | `serviceConfig.secretEnvironmentVariables[].value` — a Secret Manager secret the function owns, read natively |
 | `GcpVertexAiAgentEngine` | `spec.agent.deploymentSpec.env[].value` | `spec.agent.deploymentSpec.secretEnv[].value` — a Secret Manager secret the engine owns, read natively (not with `identityType: AGENT_IDENTITY`, whose identity exists only after create) |
 | `GcpWorkflow` | `userEnvVars` | `secretEnvVars` — a Secret Manager secret the workflow owns; the variable holds the version's resource name |
@@ -203,6 +203,30 @@ Two limits, each refused with the fix:
   containers). A secret from another resource's output (`valueFrom`) would land
   in the ExternalSecret in plain text, so it is delivered only as a Kubernetes
   Secret.
+
+### On Cloud Run, a secret in the organization's own Secret Manager is read by name
+
+A Cloud Run service, worker pool or job needs no operator and no choice. Write
+the reference in `secretValue` as always; where the secret lives decides the
+delivery. When it is a text secret in a Google Secret Manager backend of the
+organization's own, Planton hands Cloud Run that secret's own name (the
+variable becomes `valueFromSecret` with version `latest`) and grants the
+runtime identity read access to that one secret. The page marks this on the
+field: `(by name: valueFromSecret)`.
+
+Tell the developer what that buys them: the value never passes through
+Planton or its runner, no copy is kept, nothing sits in the deployment's IaC
+state, and a version added in Secret Manager reaches the next instance with no
+deploy. The secret's read log shows each deploy that named its location, and
+no read of its value.
+
+Two cases keep the copy described above, with no refusal: a secret in
+Planton's own vault (the default backend), which Cloud Run cannot read, and
+one key of a key-value secret (`$secret/<slug>/<key>`), because Secret Manager
+serves a secret whole. To have Cloud Run read such a value by name, keep it as
+a text secret of its own in the organization's Secret Manager backend. Deleting
+a secret Cloud Run reads by name breaks the service's next cold start, so
+delete the reference first.
 
 The refusal, when it happens, names the field and the home: "…
 `spec.containers[0].environment.STRIPE_KEY` holds a secret reference, but

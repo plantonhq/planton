@@ -99,6 +99,10 @@ variable "spec" {
           # GCP requires an explicit version for env vars — "latest" is the common
           # choice, at the cost of new instances silently picking up rotations.
           version = optional(string, "")
+
+          # Grant the runtime identity roles/secretmanager.secretAccessor on
+          # this one secret; removed when the service is destroyed.
+          grant_runtime_access = optional(bool, false)
         }))
 
         # A secret value this component keeps in Secret Manager for you. It

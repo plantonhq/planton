@@ -82,6 +82,9 @@ func renderFieldTree(b *strings.Builder, f Field, depth int, expandEnumDocs bool
 	if f.SecretHome != "" {
 		markers = append(markers, "(no secrets: use "+f.SecretHome+")")
 	}
+	if f.SecretByName != "" {
+		markers = append(markers, "(by name: "+f.SecretByName+")")
+	}
 	if f.Provenance != "" {
 		markers = append(markers, "("+f.Provenance+")")
 	}
@@ -97,6 +100,9 @@ func renderFieldTree(b *strings.Builder, f Field, depth int, expandEnumDocs bool
 	}
 	if f.SecretHome != "" {
 		writeIndented(b, "secrets: stored where anyone who can view the resource reads it, so a secret reference ($secret/...) here is refused -- put a secret in "+f.SecretHome, body)
+	}
+	if f.SecretByName != "" {
+		writeIndented(b, "by name: when the secret a reference names already lives in a store the workload reads itself, a platform may put the store's own name for it in "+f.SecretByName+" instead, so the value never passes through the platform or the module", body)
 	}
 	if f.RecommendedDefault != "" {
 		writeIndented(b, "default: "+f.RecommendedDefault, body)

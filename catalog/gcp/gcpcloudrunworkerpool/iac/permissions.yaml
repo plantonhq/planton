@@ -71,6 +71,17 @@ spec:
         condition:
           spec_field_set: containers.env.secret_value
         notes: The data source the modules use to name the Compute Engine default service account (<project-number>-compute@developer.gserviceaccount.com) in the secretAccessor grant when service_account is unset -- google_project reads the project to learn its number. Not exercised when service_account names the runtime identity (the condition cannot express "unset", so the entry rides the secret_value condition). Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+      - purpose: GrantRuntimeSecretAccess
+        permissions:
+          - secretmanager.secrets.getIamPolicy
+          - secretmanager.secrets.setIamPolicy
+          - resourcemanager.projects.get
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: containers.env.value_from_secret.grant_runtime_access
+        notes: Covers the read grant the modules make for each Secret Manager secret the author owns that a variable reads by name with grant_runtime_access set -- one google_secret_manager_secret_iam_member per distinct secret granting roles/secretmanager.secretAccessor to the worker pool's runtime identity (IAM member resources read the secret's policy before modifying it), removed on destroy. resourcemanager.projects.get is the google_project lookup that names the Compute Engine default service account when spec.service_account is unset. A secret named by its full resource name in another project needs these permissions on that project. A secret-level binding is not on the grants_access line (pkg/iac/actioninventory/privileged.yaml counts only project, folder, organization and account scope), the same reason ManageEnvSecrets is ordinary.
       - purpose: ReadDeployedImage
         permissions:
           - artifactregistry.repositories.downloadArtifacts

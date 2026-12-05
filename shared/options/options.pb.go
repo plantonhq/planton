@@ -79,6 +79,60 @@ func (KubernetesObjectMetadataField) EnumDescriptor() ([]byte, []int) {
 	return file_shared_options_options_proto_rawDescGZIP(), []int{0}
 }
 
+// A secret store a workload reads a secret from by name, and the shape of the
+// sibling field that names it.
+type SecretByNameStore int32
+
+const (
+	SecretByNameStore_secret_by_name_store_unspecified SecretByNameStore = 0
+	// Google Secret Manager. The sibling is a message holding `secret` (the
+	// secret's full resource name, projects/<project>/secrets/<id>), `version`
+	// (a version number or "latest") and `grant_runtime_access` (whether the
+	// module grants the workload's runtime identity
+	// roles/secretmanager.secretAccessor on that one secret). A text secret is
+	// read whole; Secret Manager cannot serve one key of a key-value secret.
+	SecretByNameStore_google_secret_manager SecretByNameStore = 1
+)
+
+// Enum value maps for SecretByNameStore.
+var (
+	SecretByNameStore_name = map[int32]string{
+		0: "secret_by_name_store_unspecified",
+		1: "google_secret_manager",
+	}
+	SecretByNameStore_value = map[string]int32{
+		"secret_by_name_store_unspecified": 0,
+		"google_secret_manager":            1,
+	}
+)
+
+func (x SecretByNameStore) Enum() *SecretByNameStore {
+	p := new(SecretByNameStore)
+	*p = x
+	return p
+}
+
+func (x SecretByNameStore) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SecretByNameStore) Descriptor() protoreflect.EnumDescriptor {
+	return file_shared_options_options_proto_enumTypes[1].Descriptor()
+}
+
+func (SecretByNameStore) Type() protoreflect.EnumType {
+	return &file_shared_options_options_proto_enumTypes[1]
+}
+
+func (x SecretByNameStore) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SecretByNameStore.Descriptor instead.
+func (SecretByNameStore) EnumDescriptor() ([]byte, []int) {
+	return file_shared_options_options_proto_rawDescGZIP(), []int{1}
+}
+
 type KeyValuePair struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -129,6 +183,64 @@ func (x *KeyValuePair) GetValue() string {
 		return x.Value
 	}
 	return ""
+}
+
+// Where a secret field's value can be delivered by name instead. See
+// secret_by_name.
+type SecretByName struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The proto field name of the sibling, in the same message as the marked
+	// field, that takes the store's name for the secret (e.g.
+	// "value_from_secret").
+	Sibling string `protobuf:"bytes,1,opt,name=sibling,proto3" json:"sibling,omitempty"`
+	// The store whose by-name contract the sibling follows.
+	Store         SecretByNameStore `protobuf:"varint,2,opt,name=store,proto3,enum=dev.planton.shared.options.SecretByNameStore" json:"store,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SecretByName) Reset() {
+	*x = SecretByName{}
+	mi := &file_shared_options_options_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SecretByName) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SecretByName) ProtoMessage() {}
+
+func (x *SecretByName) ProtoReflect() protoreflect.Message {
+	mi := &file_shared_options_options_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SecretByName.ProtoReflect.Descriptor instead.
+func (*SecretByName) Descriptor() ([]byte, []int) {
+	return file_shared_options_options_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SecretByName) GetSibling() string {
+	if x != nil {
+		return x.Sibling
+	}
+	return ""
+}
+
+func (x *SecretByName) GetStore() SecretByNameStore {
+	if x != nil {
+		return x.Store
+	}
+	return SecretByNameStore_secret_by_name_store_unspecified
 }
 
 var file_shared_options_options_proto_extTypes = []protoimpl.ExtensionInfo{
@@ -250,6 +362,14 @@ var file_shared_options_options_proto_extTypes = []protoimpl.ExtensionInfo{
 		Field:         60015,
 		Name:          "dev.planton.shared.options.serving_hostname_slot",
 		Tag:           "varint,60015,opt,name=serving_hostname_slot",
+		Filename:      "shared/options/options.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
+		ExtensionType: (*SecretByName)(nil),
+		Field:         60016,
+		Name:          "dev.planton.shared.options.secret_by_name",
+		Tag:           "bytes,60016,opt,name=secret_by_name",
 		Filename:      "shared/options/options.proto",
 	},
 	{
@@ -504,12 +624,35 @@ var (
 	//
 	// optional bool serving_hostname_slot = 60015;
 	E_ServingHostnameSlot = &file_shared_options_options_proto_extTypes[14]
+	// Marks a sensitive string field whose secret can also be delivered BY
+	// NAME: when the secret a platform's reference names already lives in a
+	// store the workload reads itself (a Google Secret Manager secret, for a
+	// Cloud Run revision), the platform may leave this field empty and fill
+	// the sibling field the mark names with the store's own name for the
+	// secret. The workload then reads the value from the store when it starts,
+	// and neither the platform nor the module ever holds it: no copy is kept,
+	// and a version added in the store reaches the next instance with no
+	// deploy.
+	//
+	// A secret the workload cannot read by name (one kept in the platform's
+	// own vault, or one key inside a key-value secret, which the store serves
+	// only whole) stays in the marked field, and the module keeps it as it
+	// always does. So the mark never changes what a manifest author writes:
+	// they put the reference in the marked field, and where the secret lives
+	// decides the delivery.
+	//
+	// The value names the sibling and the store whose by-name contract the
+	// sibling follows (SecretByName). A catalog test proves every mark names a
+	// field beside the marked one, in the same message, of the store's shape.
+	//
+	// optional dev.planton.shared.options.SecretByName secret_by_name = 60016;
+	E_SecretByName = &file_shared_options_options_proto_extTypes[15]
 )
 
 // Extension fields to descriptorpb.EnumValueOptions.
 var (
 	// optional string display_label = 60050;
-	E_DisplayLabel = &file_shared_options_options_proto_extTypes[15]
+	E_DisplayLabel = &file_shared_options_options_proto_extTypes[16]
 )
 
 var File_shared_options_options_proto protoreflect.FileDescriptor
@@ -519,12 +662,18 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x1cshared/options/options.proto\x12\x1adev.planton.shared.options\x1a google/protobuf/descriptor.proto\"6\n" +
 	"\fKeyValuePair\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value*\x8d\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"m\n" +
+	"\fSecretByName\x12\x18\n" +
+	"\asibling\x18\x01 \x01(\tR\asibling\x12C\n" +
+	"\x05store\x18\x02 \x01(\x0e2-.dev.planton.shared.options.SecretByNameStoreR\x05store*\x8d\x01\n" +
 	"\x1dKubernetesObjectMetadataField\x120\n" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +
 	"\x12object_annotations\x10\x02\x12\x0f\n" +
-	"\vobject_name\x10\x03:9\n" +
+	"\vobject_name\x10\x03*T\n" +
+	"\x11SecretByNameStore\x12$\n" +
+	" secret_by_name_store_unspecified\x10\x00\x12\x19\n" +
+	"\x15google_secret_manager\x10\x01:9\n" +
 	"\adefault\x12\x1d.google.protobuf.FieldOptions\x18\xe1\xd4\x03 \x01(\tR\adefault:P\n" +
 	"\x13recommended_default\x12\x1d.google.protobuf.FieldOptions\x18\xe2\xd4\x03 \x01(\tR\x12recommendedDefault:\x81\x01\n" +
 	"\x17recommended_default_map\x12\x1d.google.protobuf.FieldOptions\x18\xe3\xd4\x03 \x03(\v2(.dev.planton.shared.options.KeyValuePairR\x15recommendedDefaultMap:=\n" +
@@ -540,7 +689,8 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x18kubernetes_int_or_string\x12\x1d.google.protobuf.FieldOptions\x18\xec\xd4\x03 \x01(\bR\x15kubernetesIntOrString:\\\n" +
 	"\x1akubernetes_list_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xed\xd4\x03 \x01(\bR\x17kubernetesListValuedMap:Z\n" +
 	"\x19kubernetes_map_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xee\xd4\x03 \x01(\bR\x16kubernetesMapValuedMap:S\n" +
-	"\x15serving_hostname_slot\x12\x1d.google.protobuf.FieldOptions\x18\xef\xd4\x03 \x01(\bR\x13servingHostnameSlot:H\n" +
+	"\x15serving_hostname_slot\x12\x1d.google.protobuf.FieldOptions\x18\xef\xd4\x03 \x01(\bR\x13servingHostnameSlot:o\n" +
+	"\x0esecret_by_name\x12\x1d.google.protobuf.FieldOptions\x18\xf0\xd4\x03 \x01(\v2(.dev.planton.shared.options.SecretByNameR\fsecretByName:H\n" +
 	"\rdisplay_label\x12!.google.protobuf.EnumValueOptions\x18\x92\xd5\x03 \x01(\tR\fdisplayLabelB\xe7\x01\n" +
 	"\x1ecom.dev.planton.shared.optionsB\fOptionsProtoP\x01Z+github.com/plantonhq/planton/shared/options\xa2\x02\x04DPSO\xaa\x02\x1aDev.Planton.Shared.Options\xca\x02\x1aDev\\Planton\\Shared\\Options\xe2\x02&Dev\\Planton\\Shared\\Options\\GPBMetadata\xea\x02\x1dDev::Planton::Shared::Optionsb\x06proto3"
 
@@ -556,38 +706,43 @@ func file_shared_options_options_proto_rawDescGZIP() []byte {
 	return file_shared_options_options_proto_rawDescData
 }
 
-var file_shared_options_options_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_shared_options_options_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_shared_options_options_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_shared_options_options_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_shared_options_options_proto_goTypes = []any{
 	(KubernetesObjectMetadataField)(0),    // 0: dev.planton.shared.options.KubernetesObjectMetadataField
-	(*KeyValuePair)(nil),                  // 1: dev.planton.shared.options.KeyValuePair
-	(*descriptorpb.FieldOptions)(nil),     // 2: google.protobuf.FieldOptions
-	(*descriptorpb.EnumValueOptions)(nil), // 3: google.protobuf.EnumValueOptions
+	(SecretByNameStore)(0),                // 1: dev.planton.shared.options.SecretByNameStore
+	(*KeyValuePair)(nil),                  // 2: dev.planton.shared.options.KeyValuePair
+	(*SecretByName)(nil),                  // 3: dev.planton.shared.options.SecretByName
+	(*descriptorpb.FieldOptions)(nil),     // 4: google.protobuf.FieldOptions
+	(*descriptorpb.EnumValueOptions)(nil), // 5: google.protobuf.EnumValueOptions
 }
 var file_shared_options_options_proto_depIdxs = []int32{
-	2,  // 0: dev.planton.shared.options.default:extendee -> google.protobuf.FieldOptions
-	2,  // 1: dev.planton.shared.options.recommended_default:extendee -> google.protobuf.FieldOptions
-	2,  // 2: dev.planton.shared.options.recommended_default_map:extendee -> google.protobuf.FieldOptions
-	2,  // 3: dev.planton.shared.options.sensitive:extendee -> google.protobuf.FieldOptions
-	2,  // 4: dev.planton.shared.options.sensitive_exempt_reason:extendee -> google.protobuf.FieldOptions
-	2,  // 5: dev.planton.shared.options.diagram_label:extendee -> google.protobuf.FieldOptions
-	2,  // 6: dev.planton.shared.options.artifact_image_slot:extendee -> google.protobuf.FieldOptions
-	2,  // 7: dev.planton.shared.options.artifact_version_slot:extendee -> google.protobuf.FieldOptions
-	2,  // 8: dev.planton.shared.options.manifest_only:extendee -> google.protobuf.FieldOptions
-	2,  // 9: dev.planton.shared.options.secret_home:extendee -> google.protobuf.FieldOptions
-	2,  // 10: dev.planton.shared.options.kubernetes_object_metadata:extendee -> google.protobuf.FieldOptions
-	2,  // 11: dev.planton.shared.options.kubernetes_int_or_string:extendee -> google.protobuf.FieldOptions
-	2,  // 12: dev.planton.shared.options.kubernetes_list_valued_map:extendee -> google.protobuf.FieldOptions
-	2,  // 13: dev.planton.shared.options.kubernetes_map_valued_map:extendee -> google.protobuf.FieldOptions
-	2,  // 14: dev.planton.shared.options.serving_hostname_slot:extendee -> google.protobuf.FieldOptions
-	3,  // 15: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
-	1,  // 16: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
-	0,  // 17: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	16, // [16:18] is the sub-list for extension type_name
-	0,  // [0:16] is the sub-list for extension extendee
-	0,  // [0:0] is the sub-list for field type_name
+	1,  // 0: dev.planton.shared.options.SecretByName.store:type_name -> dev.planton.shared.options.SecretByNameStore
+	4,  // 1: dev.planton.shared.options.default:extendee -> google.protobuf.FieldOptions
+	4,  // 2: dev.planton.shared.options.recommended_default:extendee -> google.protobuf.FieldOptions
+	4,  // 3: dev.planton.shared.options.recommended_default_map:extendee -> google.protobuf.FieldOptions
+	4,  // 4: dev.planton.shared.options.sensitive:extendee -> google.protobuf.FieldOptions
+	4,  // 5: dev.planton.shared.options.sensitive_exempt_reason:extendee -> google.protobuf.FieldOptions
+	4,  // 6: dev.planton.shared.options.diagram_label:extendee -> google.protobuf.FieldOptions
+	4,  // 7: dev.planton.shared.options.artifact_image_slot:extendee -> google.protobuf.FieldOptions
+	4,  // 8: dev.planton.shared.options.artifact_version_slot:extendee -> google.protobuf.FieldOptions
+	4,  // 9: dev.planton.shared.options.manifest_only:extendee -> google.protobuf.FieldOptions
+	4,  // 10: dev.planton.shared.options.secret_home:extendee -> google.protobuf.FieldOptions
+	4,  // 11: dev.planton.shared.options.kubernetes_object_metadata:extendee -> google.protobuf.FieldOptions
+	4,  // 12: dev.planton.shared.options.kubernetes_int_or_string:extendee -> google.protobuf.FieldOptions
+	4,  // 13: dev.planton.shared.options.kubernetes_list_valued_map:extendee -> google.protobuf.FieldOptions
+	4,  // 14: dev.planton.shared.options.kubernetes_map_valued_map:extendee -> google.protobuf.FieldOptions
+	4,  // 15: dev.planton.shared.options.serving_hostname_slot:extendee -> google.protobuf.FieldOptions
+	4,  // 16: dev.planton.shared.options.secret_by_name:extendee -> google.protobuf.FieldOptions
+	5,  // 17: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
+	2,  // 18: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
+	0,  // 19: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
+	3,  // 20: dev.planton.shared.options.secret_by_name:type_name -> dev.planton.shared.options.SecretByName
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	18, // [18:21] is the sub-list for extension type_name
+	1,  // [1:18] is the sub-list for extension extendee
+	0,  // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_shared_options_options_proto_init() }
@@ -600,9 +755,9 @@ func file_shared_options_options_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shared_options_options_proto_rawDesc), len(file_shared_options_options_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   1,
-			NumExtensions: 16,
+			NumEnums:      2,
+			NumMessages:   2,
+			NumExtensions: 17,
 			NumServices:   0,
 		},
 		GoTypes:           file_shared_options_options_proto_goTypes,

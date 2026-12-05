@@ -45,6 +45,13 @@ func job(
 		return nil, errors.Wrap(err, "failed to store the environment's secret values")
 	}
 
+	// Secrets the author owns that a variable reads by name get their read
+	// grant here, so the job is created after it too.
+	readGrants, err := envsecrets.GrantReads(ctx, secretPlacement(locals), secretReads(tmpl), gcpProvider)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to grant the runtime identity read access to the secrets it reads by name")
+	}
+
 	deletionProtection := true
 	if spec.DeletionProtection != nil {
 		deletionProtection = spec.GetDeletionProtection()
@@ -131,7 +138,7 @@ func job(
 		pulumi.Provider(gcpProvider),
 		// The runtime identity must already read every secret the task
 		// template references, so the grants land first.
-		pulumi.DependsOn(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...)),
+		pulumi.DependsOn(append(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...), readGrants...)),
 	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create Cloud Run v2 job")

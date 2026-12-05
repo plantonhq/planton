@@ -476,11 +476,19 @@ message GcpCloudRunJobEnvVar {
   // that exact version -- the task template carries a reference, never the
   // value. A changed value adds a version and updates the template, so
   // rotation is a deploy; destroying the job removes the secret.
-  string secret_value = 4 [(dev.planton.shared.options.sensitive) = true];
+  string secret_value = 4 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_secret"
+      store: google_secret_manager
+    }
+  ];
 }
 
 // GcpCloudRunJobSecretEnvSource points an environment variable at a Secret
-// Manager secret version.
+// Manager secret version. The job's service account needs
+// roles/secretmanager.secretAccessor on the secret: grant_runtime_access
+// grants it, or grant it yourself.
 message GcpCloudRunJobSecretEnvSource {
   // The secret: a short name or full resource name (projects/*/secrets/*).
   string secret = 1 [
@@ -491,6 +499,17 @@ message GcpCloudRunJobSecretEnvSource {
 
   // Secret version: a version number or "latest".
   string version = 2 [(dev.planton.shared.options.recommended_default) = "latest"];
+
+  // Grant the job's runtime identity (spec.service_account, else the
+  // project's Compute Engine default service account)
+  // roles/secretmanager.secretAccessor on this one secret, so the variable
+  // can be read without a grant made elsewhere. The binding is one member on
+  // the secret's own IAM policy, shared by every variable naming the same
+  // secret, and it is removed when this resource is destroyed, under every
+  // deletion_policy (ABANDON included). Leave it off when the identity
+  // already holds access some other way: destroying this resource would
+  // remove the binding that access may also rest on.
+  bool grant_runtime_access = 3;
 }
 
 // GcpCloudRunJobContainerResources sets CPU and memory limits for one

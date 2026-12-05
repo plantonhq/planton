@@ -224,6 +224,9 @@ func writeFieldTable(b *strings.Builder, rows []flatField) {
 		if f.SecretHome != "" {
 			typeCell += " (no secrets: use `" + f.SecretHome + "`)"
 		}
+		if f.SecretByName != "" {
+			typeCell += " (by name: `" + f.SecretByName + "`)"
+		}
 		required := ""
 		if f.Required {
 			required = "yes"
@@ -271,6 +274,9 @@ func writeFieldDetail(b *strings.Builder, row flatField) {
 	}
 	if f.SecretHome != "" {
 		fmt.Fprintf(b, "- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `%s`, which keeps it in a secret store the workload reads by reference\n", f.SecretHome)
+	}
+	if f.SecretByName != "" {
+		fmt.Fprintf(b, "- by name: when the secret a reference names already lives in a store the workload reads itself, a platform may put the store's own name for it in `%s` instead, so the value never passes through the platform or the module\n", f.SecretByName)
 	}
 	if f.RecommendedDefault != "" {
 		fmt.Fprintf(b, "- default: `%s`\n", f.RecommendedDefault)

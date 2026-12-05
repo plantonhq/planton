@@ -25,6 +25,22 @@ func secretVariables(spec *gcpcloudrunworkerpoolv1alpha1.GcpCloudRunWorkerPoolSp
 	return variables
 }
 
+// secretReads lists the Secret Manager secrets the author owns that a
+// variable reads by name (value_from_secret) with grant_runtime_access set:
+// the module grants the runtime identity read access to each, never holding
+// its value.
+func secretReads(spec *gcpcloudrunworkerpoolv1alpha1.GcpCloudRunWorkerPoolSpec) []string {
+	var secrets []string
+	for _, container := range spec.Containers {
+		for _, envVar := range container.Env {
+			if source := envVar.GetValueFromSecret(); source.GetGrantRuntimeAccess() {
+				secrets = append(secrets, source.GetSecret())
+			}
+		}
+	}
+	return secrets
+}
+
 // secretPlacement puts the secrets where the worker pool is: its project, its
 // one region, and its runtime identity as the only reader.
 func secretPlacement(locals *Locals) envsecrets.Placement {

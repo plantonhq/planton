@@ -137,7 +137,8 @@ func TestRenderMarkdownSecretHome(t *testing.T) {
 	for _, want := range []string{
 		"| `spec.containers[].env[].value` | `string` (no secrets: use `secretValue`) |",
 		"put a secret in `secretValue`, which keeps it in a secret store the workload reads by reference",
-		"| `spec.containers[].env[].secretValue` | `string` (sensitive) |",
+		"| `spec.containers[].env[].secretValue` | `string` (sensitive) (by name: `valueFromSecret`) |",
+		"a platform may put the store's own name for it in `valueFromSecret` instead",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("markdown missing %q", want)

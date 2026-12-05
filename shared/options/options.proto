@@ -234,6 +234,28 @@ extend google.protobuf.FieldOptions {
   // agreement test, so the two can never drift silently. Annotate a field
   // ONLY where a hosted injector fills it.
   bool serving_hostname_slot = 60015;
+
+  // Marks a sensitive string field whose secret can also be delivered BY
+  // NAME: when the secret a platform's reference names already lives in a
+  // store the workload reads itself (a Google Secret Manager secret, for a
+  // Cloud Run revision), the platform may leave this field empty and fill
+  // the sibling field the mark names with the store's own name for the
+  // secret. The workload then reads the value from the store when it starts,
+  // and neither the platform nor the module ever holds it: no copy is kept,
+  // and a version added in the store reaches the next instance with no
+  // deploy.
+  //
+  // A secret the workload cannot read by name (one kept in the platform's
+  // own vault, or one key inside a key-value secret, which the store serves
+  // only whole) stays in the marked field, and the module keeps it as it
+  // always does. So the mark never changes what a manifest author writes:
+  // they put the reference in the marked field, and where the secret lives
+  // decides the delivery.
+  //
+  // The value names the sibling and the store whose by-name contract the
+  // sibling follows (SecretByName). A catalog test proves every mark names a
+  // field beside the marked one, in the same message, of the store's shape.
+  SecretByName secret_by_name = 60016;
 }
 
 // The part of a Kubernetes object's metadata a spec field holds. See
@@ -250,4 +272,28 @@ enum KubernetesObjectMetadataField {
 
 extend google.protobuf.EnumValueOptions {
   string display_label = 60050;
+}
+
+// Where a secret field's value can be delivered by name instead. See
+// secret_by_name.
+message SecretByName {
+  // The proto field name of the sibling, in the same message as the marked
+  // field, that takes the store's name for the secret (e.g.
+  // "value_from_secret").
+  string sibling = 1;
+  // The store whose by-name contract the sibling follows.
+  SecretByNameStore store = 2;
+}
+
+// A secret store a workload reads a secret from by name, and the shape of the
+// sibling field that names it.
+enum SecretByNameStore {
+  secret_by_name_store_unspecified = 0;
+  // Google Secret Manager. The sibling is a message holding `secret` (the
+  // secret's full resource name, projects/<project>/secrets/<id>), `version`
+  // (a version number or "latest") and `grant_runtime_access` (whether the
+  // module grants the workload's runtime identity
+  // roles/secretmanager.secretAccessor on that one secret). A text secret is
+  // read whole; Secret Manager cannot serve one key of a key-value secret.
+  google_secret_manager = 1;
 }

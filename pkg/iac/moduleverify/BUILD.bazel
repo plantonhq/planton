@@ -6,6 +6,7 @@ go_library(
         "moduleverify.go",
         "outputs.go",
         "pulumi.go",
+        "secretbyname.go",
         "secrethome.go",
         "secretoutputs.go",
         "tofu.go",
@@ -38,6 +39,7 @@ go_test(
     srcs = [
         "moduleverify_test.go",
         "outputs_parity_test.go",
+        "secretbyname_test.go",
         "secrethome_test.go",
         "secretoutputs_test.go",
     ],

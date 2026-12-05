@@ -139,7 +139,7 @@ For a complete example, see `e2e/manifest.yaml`. Scenario variants live under `e
 - **GcpServiceAccount** -- the runtime identity
 - **GcpVpcNetwork** / **GcpSubnetwork** -- direct VPC egress; **GcpServerlessVpcConnector** -- the connector alternative
 - **GcpRedisCluster**, **GcpCloudSql**, **GcpPubSubSubscription** -- what a worker typically talks to
-- **GcpSecretManagerSecret** -- secrets you already own, for env vars (`valueFromSecret`) and volumes; a variable's `secretValue` needs none -- the module creates its secret, replicated in the pool's region and readable only by the pool's identity; **GcpKmsKey** -- CMEK
+- **GcpSecretManagerSecret** -- secrets you already own, for env vars (`valueFromSecret`, with `grantRuntimeAccess` to have the module grant the pool's identity read access to that one secret) and volumes; a variable's `secretValue` needs none -- the module creates its secret, replicated in the pool's region and readable only by the pool's identity; **GcpKmsKey** -- CMEK
 
 ---
 

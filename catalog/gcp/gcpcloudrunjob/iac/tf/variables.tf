@@ -84,6 +84,10 @@ variable "spec" {
 
             # Secret version: a version number or "latest".
             version = optional(string, "")
+
+            # Grant the runtime identity roles/secretmanager.secretAccessor on
+            # this one secret; removed when the job is destroyed.
+            grant_runtime_access = optional(bool, false)
           }))
 
           # A secret value this component keeps in Secret Manager for you. It

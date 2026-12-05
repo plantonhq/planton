@@ -115,9 +115,11 @@ resources:
       never authored.
   google_secret_manager_secret_iam_member:
     internal: >-
-      the roles/secretmanager.secretAccessor grant on each stored secret
-      for the pool's runtime identity (its service account, else the
-      project's Compute Engine default) -- derived, never authored.
+      the roles/secretmanager.secretAccessor grant on each stored secret,
+      and on each secret the author owns that a variable reads by name with
+      value_from_secret.grant_runtime_access set, for the pool's runtime
+      identity (its service account, else the project's Compute Engine
+      default) -- derived, never authored.
   google_secret_manager_secret_version:
     specRoot: spec.containers.env
     mappings:
@@ -138,3 +140,11 @@ resources:
         reason: companion of the unused write-only arm (see secret_data_wo)
       - arg: deletion_policy
         reason: a replaced or removed version is deleted (the provider default) -- the copy is derived, and a disabled or abandoned version would outlive the value's source
+
+specExclusions:
+  - field: spec.containers.env.value_from_secret.grant_runtime_access
+    reason: >-
+      A module switch, not a provider argument: when set, the module adds a
+      google_secret_manager_secret_iam_member granting the runtime identity
+      roles/secretmanager.secretAccessor on the secret value_from_secret
+      names (see google_secret_manager_secret_iam_member above).

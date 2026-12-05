@@ -30,6 +30,7 @@ func verifyPulumi(kind catalogkind.CatalogKind, kindName, moduleDir string, in I
 	checkPulumiEntrypoint(kindName, moduleDir, result)
 	checkEnclosingGoMod(moduleDir, result)
 	checkSecretHomesPulumi(declaredSecretHomes(kind), moduleDir, result)
+	checkSecretByNamesPulumi(declaredSecretByNames(kind), moduleDir, result)
 
 	// The outputs override machinery is engine-neutral: a pulumi module can
 	// carry the same output_transform.yaml / transform-outputs override, and

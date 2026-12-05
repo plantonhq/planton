@@ -48,6 +48,13 @@ func service(
 		return nil, errors.Wrap(err, "failed to store the environment's secret values")
 	}
 
+	// Secrets the author owns that a variable reads by name get their read
+	// grant here, so the service is created after it too.
+	readGrants, err := envsecrets.GrantReads(ctx, secretPlacement(locals), secretReads(spec), gcpProvider)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to grant the runtime identity read access to the secrets it reads by name")
+	}
+
 	// Deletion guard, honest by default: an unset spec field means true, so
 	// a destroy fails until the manifest explicitly opts out.
 	deletionProtection := true
@@ -227,7 +234,7 @@ func service(
 		pulumi.Provider(gcpProvider),
 		// Cloud Run checks the runtime identity's access to every secret a
 		// revision reads when it creates the revision, so the grants land first.
-		pulumi.DependsOn(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...)),
+		pulumi.DependsOn(append(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...), readGrants...)),
 	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create Cloud Run v2 service")

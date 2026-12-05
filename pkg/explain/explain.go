@@ -117,6 +117,12 @@ type Field struct {
 	// the sibling field where the kind keeps a secret instead. A platform
 	// that resolves secret references refuses one anywhere within this field.
 	SecretHome string `json:"secretHome,omitempty"`
+	// SecretByName is set on a secret field whose secret can also be
+	// delivered by name: it names (in the authored spelling) the sibling a
+	// platform fills with the store's own name for the secret when the
+	// secret already lives in a store the workload reads itself, so the
+	// value never passes through the platform or the module.
+	SecretByName string `json:"secretByName,omitempty"`
 	// RecommendedDefault is the value the platform recommends when the
 	// field is left unset.
 	RecommendedDefault string `json:"recommendedDefault,omitempty"`

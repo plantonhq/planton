@@ -162,7 +162,8 @@ spec:
 | `spec.containers[].env[].valueFromSecret` | `GcpCloudRunSecretEnvSource` |  |  |  |
 | `spec.containers[].env[].valueFromSecret.secret` | `string` | yes |  |  |
 | `spec.containers[].env[].valueFromSecret.version` | `string` |  | `latest` |  |
-| `spec.containers[].env[].secretValue` | `string` (sensitive) |  |  |  |
+| `spec.containers[].env[].valueFromSecret.grantRuntimeAccess` | `bool` |  |  |  |
+| `spec.containers[].env[].secretValue` | `string` (sensitive) (by name: `valueFromSecret`) |  |  |  |
 | `spec.containers[].ports` | `GcpCloudRunContainerPort` |  |  |  |
 | `spec.containers[].ports.containerPort` | `int32` |  | `8080` |  |
 | `spec.containers[].ports.name` | `string` |  |  |  |
@@ -476,6 +477,20 @@ choice, at the cost of new instances silently picking up rotations.
 
 - default: `latest`
 
+### spec.containers[].env[].valueFromSecret.grantRuntimeAccess
+
+`bool`
+
+Grant the service's runtime identity (spec.service_account, else the
+project's Compute Engine default service account)
+roles/secretmanager.secretAccessor on this one secret, so the variable
+can be read without a grant made elsewhere. The binding is one member on
+the secret's own IAM policy, shared by every variable naming the same
+secret, and it is removed when this resource is destroyed, under every
+deletion_policy (ABANDON included). Leave it off when the identity
+already holds access some other way: destroying this resource would
+remove the binding that access may also rest on.
+
 ### spec.containers[].env[].secretValue
 
 `string` · sensitive
@@ -489,6 +504,7 @@ A changed value adds a version and stamps a new revision, so rotation is
 a deploy; destroying the service removes the secret, under every
 deletion_policy (ABANDON included -- see deletion_policy).
 
+- by name: when the secret a reference names already lives in a store the workload reads itself, a platform may put the store's own name for it in `valueFromSecret` instead, so the value never passes through the platform or the module
 ### spec.containers[].ports
 
 `GcpCloudRunContainerPort`

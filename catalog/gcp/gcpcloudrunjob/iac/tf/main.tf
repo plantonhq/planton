@@ -262,5 +262,5 @@ resource "google_cloud_run_v2_job" "main" {
 
   # The runtime identity must already read every secret the task template
   # references, so the grants land first.
-  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env]
+  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env, google_secret_manager_secret_iam_member.env_read]
 }

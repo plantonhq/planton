@@ -34,6 +34,25 @@ locals {
 
   env_secret_ids = [for key, secret in local.env_secrets : secret.secret_id]
 
+  # The Secret Manager secrets the author owns that a variable reads by name
+  # (value_from_secret) and asked the module to grant
+  # (grant_runtime_access): one binding per secret, however many variables
+  # read it, so removing one variable never takes another's access away. A
+  # short name lives in the service's project; a full name may live in another.
+  # The Pulumi module's envsecrets.Reads applies the same rule.
+  env_secret_reads = {
+    for secret in distinct(flatten([
+      for container in var.spec.containers : [
+        for env in container.env : env.value_from_secret.secret
+        if env.value_from_secret != null && env.value_from_secret.grant_runtime_access
+      ]
+    ])) :
+    secret => {
+      project   = can(regex("^projects/[^/]+/secrets/[^/]+$", secret)) ? split("/", secret)[1] : local.project_id
+      secret_id = can(regex("^projects/[^/]+/secrets/[^/]+$", secret)) ? split("/", secret)[3] : secret
+    }
+  }
+
   env_secret_member = local.service_account != null ? "serviceAccount:${local.service_account}" : (
     length(data.google_project.env_secrets) > 0
     ? "serviceAccount:${data.google_project.env_secrets[0].number}-compute@developer.gserviceaccount.com"
@@ -44,7 +63,7 @@ locals {
 # The project number names the Compute Engine default service account, the
 # identity Cloud Run runs as when the spec names none.
 data "google_project" "env_secrets" {
-  count      = length(local.env_secrets) > 0 && local.service_account == null ? 1 : 0
+  count      = length(local.env_secrets) + length(local.env_secret_reads) > 0 && local.service_account == null ? 1 : 0
   project_id = local.project_id
 }
 
@@ -106,6 +125,18 @@ resource "google_secret_manager_secret_iam_member" "env" {
 
   project   = google_secret_manager_secret.env[each.key].project
   secret_id = google_secret_manager_secret.env[each.key].secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = local.env_secret_member
+}
+
+# Read access, for the runtime identity, to each secret the author owns that a
+# variable reads by name with grant_runtime_access set. One member on that
+# secret's own IAM policy; removed when the service is destroyed.
+resource "google_secret_manager_secret_iam_member" "env_read" {
+  for_each = local.env_secret_reads
+
+  project   = each.value.project
+  secret_id = each.value.secret_id
   role      = "roles/secretmanager.secretAccessor"
   member    = local.env_secret_member
 }

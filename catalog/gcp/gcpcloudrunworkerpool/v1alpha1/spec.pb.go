@@ -777,7 +777,8 @@ func (x *GcpCloudRunWorkerPoolEnvVar) GetSecretValue() string {
 
 // GcpCloudRunWorkerPoolSecretEnvSource points an environment variable at a
 // Secret Manager secret version. The instance's service account needs
-// roles/secretmanager.secretAccessor on the secret.
+// roles/secretmanager.secretAccessor on the secret: grant_runtime_access
+// grants it, or grant it yourself.
 type GcpCloudRunWorkerPoolSecretEnvSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The secret: a short name for a secret in the same project
@@ -787,9 +788,19 @@ type GcpCloudRunWorkerPoolSecretEnvSource struct {
 	// Secret version to resolve: a version number or "latest". GCP requires
 	// an explicit version for env vars -- "latest" is the common choice, at
 	// the cost of new instances silently picking up rotations.
-	Version       string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// Grant the worker pool's runtime identity (spec.service_account, else the
+	// project's Compute Engine default service account)
+	// roles/secretmanager.secretAccessor on this one secret, so the variable
+	// can be read without a grant made elsewhere. The binding is one member on
+	// the secret's own IAM policy, shared by every variable naming the same
+	// secret, and it is removed when this resource is destroyed, under every
+	// deletion_policy (ABANDON included). Leave it off when the identity
+	// already holds access some other way: destroying this resource would
+	// remove the binding that access may also rest on.
+	GrantRuntimeAccess bool `protobuf:"varint,3,opt,name=grant_runtime_access,json=grantRuntimeAccess,proto3" json:"grant_runtime_access,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GcpCloudRunWorkerPoolSecretEnvSource) Reset() {
@@ -834,6 +845,13 @@ func (x *GcpCloudRunWorkerPoolSecretEnvSource) GetVersion() string {
 		return x.Version
 	}
 	return ""
+}
+
+func (x *GcpCloudRunWorkerPoolSecretEnvSource) GetGrantRuntimeAccess() bool {
+	if x != nil {
+		return x.GrantRuntimeAccess
+	}
+	return false
 }
 
 // GcpCloudRunWorkerPoolContainerResources sets this container's share of
@@ -2342,17 +2360,19 @@ const file_catalog_gcp_gcpcloudrunworkerpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0eliveness_probe\x18\n" +
 	" \x01(\v2R.dev.planton.gcp.gcpcloudrunworkerpool.v1alpha1.GcpCloudRunWorkerPoolLivenessProbeR\rlivenessProbe\x120\n" +
 	"\n" +
-	"depends_on\x18\v \x03(\tB\x11\xbaH\x0e\xd8\x01\x01\x92\x01\b\x18\x01\"\x04r\x02\x10\x01R\tdependsOn\"\xa5\x04\n" +
+	"depends_on\x18\v \x03(\tB\x11\xbaH\x0e\xd8\x01\x01\x92\x01\b\x18\x01\"\x04r\x02\x10\x01R\tdependsOn\"\xbe\x04\n" +
 	"\x1bGcpCloudRunWorkerPoolEnvVar\x128\n" +
 	"\x04name\x18\x01 \x01(\tB$\xbaH!\xc8\x01\x01r\x1c2\x1a^[A-Za-z_][A-Za-z0-9_.-]*$R\x04name\x12&\n" +
 	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12\x80\x01\n" +
-	"\x11value_from_secret\x18\x03 \x01(\v2T.dev.planton.gcp.gcpcloudrunworkerpool.v1alpha1.GcpCloudRunWorkerPoolSecretEnvSourceR\x0fvalueFromSecret\x12'\n" +
-	"\fsecret_value\x18\x04 \x01(\tB\x04\xa0\xa6\x1d\x01R\vsecretValue:\xf7\x01\xbaH\xf3\x01\x1a\xf0\x01\n" +
-	"\x14env.value_xor_secret\x12kan environment variable takes exactly one of a literal value, a Secret Manager reference, or a secret value\x1ak(this.value != '' ? 1 : 0) + (has(this.value_from_secret) ? 1 : 0) + (this.secret_value != '' ? 1 : 0) <= 1\"\xd7\x01\n" +
+	"\x11value_from_secret\x18\x03 \x01(\v2T.dev.planton.gcp.gcpcloudrunworkerpool.v1alpha1.GcpCloudRunWorkerPoolSecretEnvSourceR\x0fvalueFromSecret\x12@\n" +
+	"\fsecret_value\x18\x04 \x01(\tB\x1d\xa0\xa6\x1d\x01\x82\xa7\x1d\x15\n" +
+	"\x11value_from_secret\x10\x01R\vsecretValue:\xf7\x01\xbaH\xf3\x01\x1a\xf0\x01\n" +
+	"\x14env.value_xor_secret\x12kan environment variable takes exactly one of a literal value, a Secret Manager reference, or a secret value\x1ak(this.value != '' ? 1 : 0) + (has(this.value_from_secret) ? 1 : 0) + (this.secret_value != '' ? 1 : 0) <= 1\"\x89\x02\n" +
 	"$GcpCloudRunWorkerPoolSecretEnvSource\x12\x88\x01\n" +
 	"\x06secret\x18\x01 \x01(\tBp\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dbSecret Manager secret NAME/identifier only -- the secret material itself never appears in the specR\x06secret\x12$\n" +
 	"\aversion\x18\x02 \x01(\tB\n" +
-	"\x92\xa6\x1d\x06latestR\aversion\"\xa5\x01\n" +
+	"\x92\xa6\x1d\x06latestR\aversion\x120\n" +
+	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\xa5\x01\n" +
 	"'GcpCloudRunWorkerPoolContainerResources\x129\n" +
 	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
 	"\x06memory\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\x06memory\"\x8d\t\n" +

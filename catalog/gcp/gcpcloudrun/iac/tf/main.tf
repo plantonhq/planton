@@ -475,7 +475,7 @@ resource "google_cloud_run_v2_service" "main" {
 
   # Cloud Run checks the runtime identity's access to every secret a
   # revision reads when it creates the revision, so the grants land first.
-  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env]
+  depends_on = [google_project_service.run_api, google_secret_manager_secret_iam_member.env, google_secret_manager_secret_iam_member.env_read]
 }
 
 # Public access: grants roles/run.invoker to allUsers when the spec says so.

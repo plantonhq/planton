@@ -474,12 +474,19 @@ message GcpCloudRunWorkerPoolEnvVar {
   // A changed value adds a version and stamps a new revision, so rotation is
   // a deploy; destroying the worker pool removes the secret, under every
   // deletion_policy (ABANDON included -- see deletion_policy).
-  string secret_value = 4 [(dev.planton.shared.options.sensitive) = true];
+  string secret_value = 4 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_secret"
+      store: google_secret_manager
+    }
+  ];
 }
 
 // GcpCloudRunWorkerPoolSecretEnvSource points an environment variable at a
 // Secret Manager secret version. The instance's service account needs
-// roles/secretmanager.secretAccessor on the secret.
+// roles/secretmanager.secretAccessor on the secret: grant_runtime_access
+// grants it, or grant it yourself.
 message GcpCloudRunWorkerPoolSecretEnvSource {
   // The secret: a short name for a secret in the same project
   // ("db-password") or a full resource name (projects/*/secrets/*) for
@@ -494,6 +501,17 @@ message GcpCloudRunWorkerPoolSecretEnvSource {
   // an explicit version for env vars -- "latest" is the common choice, at
   // the cost of new instances silently picking up rotations.
   string version = 2 [(dev.planton.shared.options.recommended_default) = "latest"];
+
+  // Grant the worker pool's runtime identity (spec.service_account, else the
+  // project's Compute Engine default service account)
+  // roles/secretmanager.secretAccessor on this one secret, so the variable
+  // can be read without a grant made elsewhere. The binding is one member on
+  // the secret's own IAM policy, shared by every variable naming the same
+  // secret, and it is removed when this resource is destroyed, under every
+  // deletion_policy (ABANDON included). Leave it off when the identity
+  // already holds access some other way: destroying this resource would
+  // remove the binding that access may also rest on.
+  bool grant_runtime_access = 3;
 }
 
 // GcpCloudRunWorkerPoolContainerResources sets this container's share of

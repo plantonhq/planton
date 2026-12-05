@@ -257,6 +257,19 @@ var _ = Describe("GcpCloudRunSpec validations", func() {
 			Expect(protovalidate.Validate(spec)).To(BeNil())
 		})
 
+		It("accepts a Secret Manager reference by full name with the runtime grant", func() {
+			spec := makeValidSpec()
+			spec.Containers[0].Env = []*GcpCloudRunEnvVar{{
+				Name: "DB_PASSWORD",
+				ValueFromSecret: &GcpCloudRunSecretEnvSource{
+					Secret:             "projects/acme-shared/secrets/db-password",
+					Version:            "latest",
+					GrantRuntimeAccess: true,
+				},
+			}}
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
 		It("rejects both a value and a secret reference", func() {
 			spec := makeValidSpec()
 			spec.Containers[0].Env = []*GcpCloudRunEnvVar{{

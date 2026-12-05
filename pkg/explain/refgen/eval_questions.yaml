@@ -592,7 +592,10 @@ questions:
     answer: >
       GcpCloudRun: the env entry's `secretValue: $secret/stripe-key` (the
       kind keeps it in a Secret Manager secret the service owns and
-      pins the variable to that version). AwsEcsTaskDefinition: the
+      pins the variable to that version; when stripe-key already lives in
+      the organization's own Google Secret Manager, the field's by-name mark
+      lets the platform hand the service that secret's name through
+      `valueFromSecret` instead). AwsEcsTaskDefinition: the
       container's `secretEnvironment: {STRIPE_KEY: $secret/stripe-key}`
       (a Secrets Manager secret readable only by the execution role). The
       plain fields (`env[].value`, `environment`) are marked "no secrets":
@@ -605,7 +608,7 @@ questions:
         pattern: '\| `spec\.containers\[\]\.env\[\]\.value` \| `string` \(no secrets: use `secretValue`\) \|'
       - kind: GcpCloudRun
         file: reference.md
-        pattern: '\| `spec\.containers\[\]\.env\[\]\.secretValue` \| `string` \(sensitive\) \|'
+        pattern: '\| `spec\.containers\[\]\.env\[\]\.secretValue` \| `string` \(sensitive\) \(by name: `valueFromSecret`\) \|'
       - kind: AwsEcsTaskDefinition
         file: reference.md
         pattern: '\(no secrets: use `secretEnvironment`\)'

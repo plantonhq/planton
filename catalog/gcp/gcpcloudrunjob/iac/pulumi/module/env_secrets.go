@@ -25,6 +25,22 @@ func secretVariables(tmpl *gcpcloudrunjobv1alpha1.GcpCloudRunJobTemplate) []envs
 	return variables
 }
 
+// secretReads lists the Secret Manager secrets the author owns that a
+// variable reads by name (value_from_secret) with grant_runtime_access set:
+// the module grants the runtime identity read access to each, never holding
+// its value.
+func secretReads(tmpl *gcpcloudrunjobv1alpha1.GcpCloudRunJobTemplate) []string {
+	var secrets []string
+	for _, container := range tmpl.GetContainers() {
+		for _, envVar := range container.Env {
+			if source := envVar.GetValueFromSecret(); source.GetGrantRuntimeAccess() {
+				secrets = append(secrets, source.GetSecret())
+			}
+		}
+	}
+	return secrets
+}
+
 // secretPlacement puts the secrets where the job is: its project, its one
 // region, and its runtime identity as the only reader.
 func secretPlacement(locals *Locals) envsecrets.Placement {

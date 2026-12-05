@@ -1,0 +1,108 @@
+// The secret_by_name option's catalog-wide law: every secret field that says
+// "this secret can also be delivered by name" sits on a sensitive string and
+// names a sibling, in the same message, of the shape its store's by-name
+// contract defines. Platforms fill that sibling from the mark alone, so a
+// typo'd sibling or a drifted shape would send a store's name into a field
+// that is not there, or one the module reads differently.
+// What this pins: the walk reaches every kind's spec (a floor on the marked
+// fields found), and each mark's sibling has its store's shape.
+package explain
+
+import (
+	"testing"
+
+	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/shared/options"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+)
+
+// byNameFieldsFloor is the number of secret_by_name fields the catalog
+// carried when the law was written (the secret_value of a Cloud Run service,
+// worker pool and job); the walk must find at least that many.
+const byNameFieldsFloor = 3
+
+// byNameShapes is each store's sibling contract: the fields the sibling
+// message must carry, and their kinds.
+var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protoreflect.Kind{
+	options.SecretByNameStore_google_secret_manager: {
+		"secret":               protoreflect.StringKind,
+		"version":              protoreflect.StringKind,
+		"grant_runtime_access": protoreflect.BoolKind,
+	},
+}
+
+func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
+	visited := map[protoreflect.FullName]bool{}
+	marked := 0
+	var walk func(protoreflect.MessageDescriptor)
+	walk = func(message protoreflect.MessageDescriptor) {
+		if visited[message.FullName()] {
+			return
+		}
+		visited[message.FullName()] = true
+		fields := message.Fields()
+		for i := 0; i < fields.Len(); i++ {
+			field := fields.Get(i)
+			if byName := secretByNameOf(field); byName != nil {
+				marked++
+				checkSecretByName(t, message, field, byName)
+			}
+			if next := field.Message(); next != nil {
+				walk(next)
+			}
+			if field.IsMap() {
+				if value := field.MapValue().Message(); value != nil {
+					walk(value)
+				}
+			}
+		}
+	}
+	for _, message := range catalogkindreflect.ToMessageMap {
+		walk(message.ProtoReflect().Descriptor())
+	}
+	if marked < byNameFieldsFloor {
+		t.Fatalf("found %d secret_by_name fields across every kind, fewer than the %d the catalog carries -- the walk is not reaching the specs", marked, byNameFieldsFloor)
+	}
+}
+
+func checkSecretByName(t *testing.T, message protoreflect.MessageDescriptor, field protoreflect.FieldDescriptor, byName *options.SecretByName) {
+	t.Helper()
+	if field.Kind() != protoreflect.StringKind || field.IsList() || field.IsMap() || !isSensitive(field) {
+		t.Errorf("%s carries secret_by_name but is not a sensitive singular string", field.FullName())
+	}
+	shape, known := byNameShapes[byName.GetStore()]
+	if !known {
+		t.Errorf("%s names store %s, which has no by-name contract", field.FullName(), byName.GetStore())
+		return
+	}
+	sibling := message.Fields().ByName(protoreflect.Name(byName.GetSibling()))
+	if sibling == nil {
+		t.Errorf("%s names sibling %q, which %s does not have", field.FullName(), byName.GetSibling(), message.FullName())
+		return
+	}
+	if sibling.Message() == nil || sibling.IsList() || sibling.IsMap() {
+		t.Errorf("%s names sibling %q, which is not a singular message", field.FullName(), byName.GetSibling())
+		return
+	}
+	for name, kind := range shape {
+		got := sibling.Message().Fields().ByName(name)
+		if got == nil || got.Kind() != kind || got.IsList() {
+			t.Errorf("%s's by-name sibling %s needs a singular %s field %q for store %s", field.FullName(), sibling.Message().FullName(), kind, name, byName.GetStore())
+		}
+	}
+}
+
+func secretByNameOf(field protoreflect.FieldDescriptor) *options.SecretByName {
+	opts, ok := field.Options().(proto.Message)
+	if !ok || opts == nil || !proto.HasExtension(opts, options.E_SecretByName) {
+		return nil
+	}
+	return proto.GetExtension(opts, options.E_SecretByName).(*options.SecretByName)
+}
+
+func isSensitive(field protoreflect.FieldDescriptor) bool {
+	opts, ok := field.Options().(proto.Message)
+	return ok && opts != nil && proto.HasExtension(opts, options.E_Sensitive) &&
+		proto.GetExtension(opts, options.E_Sensitive).(bool)
+}

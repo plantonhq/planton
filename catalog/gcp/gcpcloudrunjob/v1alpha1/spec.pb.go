@@ -1130,15 +1130,27 @@ func (x *GcpCloudRunJobEnvVar) GetSecretValue() string {
 }
 
 // GcpCloudRunJobSecretEnvSource points an environment variable at a Secret
-// Manager secret version.
+// Manager secret version. The job's service account needs
+// roles/secretmanager.secretAccessor on the secret: grant_runtime_access
+// grants it, or grant it yourself.
 type GcpCloudRunJobSecretEnvSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The secret: a short name or full resource name (projects/*/secrets/*).
 	Secret string `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
 	// Secret version: a version number or "latest".
-	Version       string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// Grant the job's runtime identity (spec.service_account, else the
+	// project's Compute Engine default service account)
+	// roles/secretmanager.secretAccessor on this one secret, so the variable
+	// can be read without a grant made elsewhere. The binding is one member on
+	// the secret's own IAM policy, shared by every variable naming the same
+	// secret, and it is removed when this resource is destroyed, under every
+	// deletion_policy (ABANDON included). Leave it off when the identity
+	// already holds access some other way: destroying this resource would
+	// remove the binding that access may also rest on.
+	GrantRuntimeAccess bool `protobuf:"varint,3,opt,name=grant_runtime_access,json=grantRuntimeAccess,proto3" json:"grant_runtime_access,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GcpCloudRunJobSecretEnvSource) Reset() {
@@ -1183,6 +1195,13 @@ func (x *GcpCloudRunJobSecretEnvSource) GetVersion() string {
 		return x.Version
 	}
 	return ""
+}
+
+func (x *GcpCloudRunJobSecretEnvSource) GetGrantRuntimeAccess() bool {
+	if x != nil {
+		return x.GrantRuntimeAccess
+	}
+	return false
 }
 
 // GcpCloudRunJobContainerResources sets CPU and memory limits for one
@@ -2173,17 +2192,19 @@ const file_catalog_gcp_gcpcloudrunjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18GcpCloudRunJobGrpcAction\x12$\n" +
 	"\x04port\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01H\x00R\x04port\x88\x01\x01\x12\x18\n" +
 	"\aservice\x18\x02 \x01(\tR\aserviceB\a\n" +
-	"\x05_port\"\x8f\x04\n" +
+	"\x05_port\"\xa8\x04\n" +
 	"\x14GcpCloudRunJobEnvVar\x128\n" +
 	"\x04name\x18\x01 \x01(\tB$\xbaH!\xc8\x01\x01r\x1c2\x1a^[A-Za-z_][A-Za-z0-9_.-]*$R\x04name\x12&\n" +
 	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12r\n" +
-	"\x11value_from_secret\x18\x03 \x01(\v2F.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobSecretEnvSourceR\x0fvalueFromSecret\x12'\n" +
-	"\fsecret_value\x18\x04 \x01(\tB\x04\xa0\xa6\x1d\x01R\vsecretValue:\xf7\x01\xbaH\xf3\x01\x1a\xf0\x01\n" +
-	"\x14env.value_xor_secret\x12kan environment variable takes exactly one of a literal value, a Secret Manager reference, or a secret value\x1ak(this.value != '' ? 1 : 0) + (has(this.value_from_secret) ? 1 : 0) + (this.secret_value != '' ? 1 : 0) <= 1\"\xd1\x01\n" +
+	"\x11value_from_secret\x18\x03 \x01(\v2F.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobSecretEnvSourceR\x0fvalueFromSecret\x12@\n" +
+	"\fsecret_value\x18\x04 \x01(\tB\x1d\xa0\xa6\x1d\x01\x82\xa7\x1d\x15\n" +
+	"\x11value_from_secret\x10\x01R\vsecretValue:\xf7\x01\xbaH\xf3\x01\x1a\xf0\x01\n" +
+	"\x14env.value_xor_secret\x12kan environment variable takes exactly one of a literal value, a Secret Manager reference, or a secret value\x1ak(this.value != '' ? 1 : 0) + (has(this.value_from_secret) ? 1 : 0) + (this.secret_value != '' ? 1 : 0) <= 1\"\x83\x02\n" +
 	"\x1dGcpCloudRunJobSecretEnvSource\x12\x89\x01\n" +
 	"\x06secret\x18\x01 \x01(\tBq\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dcSecret Manager secret NAME/identifier only — the secret material itself never appears in the specR\x06secret\x12$\n" +
 	"\aversion\x18\x02 \x01(\tB\n" +
-	"\x92\xa6\x1d\x06latestR\aversion\"\x9e\x01\n" +
+	"\x92\xa6\x1d\x06latestR\aversion\x120\n" +
+	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\x9e\x01\n" +
 	" GcpCloudRunJobContainerResources\x129\n" +
 	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
 	"\x06memory\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\x06memory\"\xd0\x04\n" +

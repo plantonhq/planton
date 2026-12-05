@@ -46,6 +46,13 @@ func workerPool(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) 
 		return errors.Wrap(err, "failed to store the environment's secret values")
 	}
 
+	// Secrets the author owns that a variable reads by name get their read
+	// grant here, so the pool is created after it too.
+	readGrants, err := envsecrets.GrantReads(ctx, secretPlacement(locals), secretReads(spec), gcpProvider)
+	if err != nil {
+		return errors.Wrap(err, "failed to grant the runtime identity read access to the secrets it reads by name")
+	}
+
 	// Deletion guard, honest by default: an unset spec field means true, so
 	// a destroy fails until the manifest explicitly opts out (identical to
 	// the Terraform module).
@@ -147,7 +154,7 @@ func workerPool(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) 
 		pulumi.Provider(gcpProvider),
 		// The runtime identity must already read every secret the revision
 		// references, so the grants land first.
-		pulumi.DependsOn(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...)),
+		pulumi.DependsOn(append(append([]pulumi.Resource{createdProjectService}, storedSecrets.Grants...), readGrants...)),
 	)
 	if err != nil {
 		return errors.Wrap(err, "failed to create Cloud Run v2 worker pool")

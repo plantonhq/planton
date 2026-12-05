@@ -67,19 +67,10 @@ func Store(ctx *pulumi.Context, placement Placement, variables []Variable, provi
 		project = pulumi.String(placement.Project)
 	}
 
-	projectNumber := ""
-	if placement.RuntimeServiceAccount == "" {
-		var projectID *string
-		if placement.Project != "" {
-			projectID = &placement.Project
-		}
-		found, err := organizations.LookupProject(ctx, &organizations.LookupProjectArgs{ProjectId: projectID}, pulumi.Provider(provider))
-		if err != nil {
-			return nil, errors.Wrap(err, "failed to look up the project number for the default runtime identity the secret grant names")
-		}
-		projectNumber = found.Number
+	member, err := runtimeMember(ctx, placement, provider)
+	if err != nil {
+		return nil, err
 	}
-	member := RuntimeMember(placement, projectNumber)
 
 	api, err := projects.NewService(ctx, APIResourceName(placement), &projects.ServiceArgs{
 		Project:                  project,
@@ -142,4 +133,23 @@ func Store(ctx *pulumi.Context, placement Placement, variables []Variable, provi
 // Secret Manager API for one placement's kind.
 func APIResourceName(placement Placement) string {
 	return placement.Kind + "-secretmanager.googleapis.com"
+}
+
+// runtimeMember is the IAM member every grant names: the resource's own
+// runtime identity, or its fallback identity, whose email needs the
+// project's number.
+func runtimeMember(ctx *pulumi.Context, placement Placement, provider pulumi.ProviderResource) (string, error) {
+	projectNumber := ""
+	if placement.RuntimeServiceAccount == "" {
+		var projectID *string
+		if placement.Project != "" {
+			projectID = &placement.Project
+		}
+		found, err := organizations.LookupProject(ctx, &organizations.LookupProjectArgs{ProjectId: projectID}, pulumi.Provider(provider))
+		if err != nil {
+			return "", errors.Wrap(err, "failed to look up the project number for the default runtime identity the secret grant names")
+		}
+		projectNumber = found.Number
+	}
+	return RuntimeMember(placement, projectNumber), nil
 }
