@@ -26,10 +26,12 @@ spec:
           - cloudscheduler.jobs.get
           - cloudscheduler.jobs.update
           - cloudscheduler.jobs.delete
+          - cloudscheduler.jobs.enable
+          - cloudscheduler.jobs.pause
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers google_cloud_scheduler_job for all three target arms -- create, read/refresh, in-place updates (schedule, targets, retry config, paused state), and destroy. Job mutations return synchronously, so no operations permission exists or is needed (Cloud Scheduler defines no cloudscheduler.operations.* permissions in IAM's testable-permissions inventory -- verified live). Pause/resume driven through the paused field authorizes as cloudscheduler.jobs.update on this provider version, not the separate jobs.pause/jobs.enable permissions the API also defines for its dedicated pause/resume RPCs.
+        notes: Covers google_cloud_scheduler_job for all three target arms -- create, read/refresh, in-place updates (schedule, targets, retry config), the job's state, and destroy. After every create, and whenever paused changes, the provider sets the job's state through Cloud Scheduler's dedicated resume and pause methods, which authorize as cloudscheduler.jobs.enable and cloudscheduler.jobs.pause, never as jobs.update. A create under a role without jobs.enable makes the job and then fails with "Error setting Cloud Scheduler Job status ... lacks IAM permission cloudscheduler.jobs.enable" (measured live on OpenTofu; the Pulumi provider bridges the same Google provider). Job mutations return synchronously, so no operations permission exists or is needed (Cloud Scheduler defines no cloudscheduler.operations.* permissions in IAM's testable-permissions inventory -- verified live).
       - purpose: ActAsOauthTokenServiceAccount
         permissions:
           - iam.serviceAccounts.actAs
