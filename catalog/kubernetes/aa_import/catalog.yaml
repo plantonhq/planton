@@ -56,11 +56,6 @@ spec:
     - terraform_type: kubernetes_namespace_v1
       pulumi_type: kubernetes:core/v1:Namespace
       id_format: "{namespace_name}"
-    # Workload kinds also create their namespace through this type when
-    # create_namespace is set; the plain (non-_v1) resource shares the format.
-    - terraform_type: kubernetes_namespace
-      pulumi_type: kubernetes:core/v1:Namespace
-      id_format: "{namespace_name}"
     - terraform_type: kubernetes_storage_class_v1
       pulumi_type: kubernetes:storage.k8s.io/v1:StorageClass
       id_format: "{storage_class_name}"

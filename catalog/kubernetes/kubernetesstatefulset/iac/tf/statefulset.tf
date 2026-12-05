@@ -873,5 +873,5 @@ resource "kubernetes_stateful_set_v1" "this" {
     }
   }
 
-  depends_on = [kubernetes_namespace.this, kubernetes_service_v1.this]
+  depends_on = [kubernetes_namespace_v1.this, kubernetes_service_v1.this]
 }

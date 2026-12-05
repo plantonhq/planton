@@ -47,10 +47,19 @@ func (v *WorkloadVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) 
 // engine to use, and nothing reaches the cluster.
 const failureEngineUnsupportedVolumeSource = "engine-unsupported-volume-source"
 
+// failureRolloutNeverReady is a first deploy whose pods never become ready
+// (the app reads a key of a Secret that does not exist): the create fails on
+// the rollout and leaves the Deployment behind, so the lane's destroy that
+// follows proves a workload whose first rollout failed can still be removed.
+const failureRolloutNeverReady = "rollout-never-ready"
+
 // VerifyExpectedDeployFailure pins the one designed workload refusal: the
 // plan explains itself (the unsupported sources and the engine that writes
 // them) and the workload was never created.
 func (v *WorkloadVerifier) VerifyExpectedDeployFailure(ctx context.Context, kubeconfig, expectation string, deployErr error) error {
+	if expectation == failureRolloutNeverReady {
+		return v.verifyRolloutNeverReady(ctx, kubeconfig, deployErr)
+	}
 	if expectation != failureEngineUnsupportedVolumeSource {
 		return errors.Errorf("workload verifier pins no deploy failure %q", expectation)
 	}
@@ -65,4 +74,18 @@ func (v *WorkloadVerifier) VerifyExpectedDeployFailure(ctx context.Context, kube
 		}
 	}
 	return v.VerifyAbsent(ctx, kubeconfig)
+}
+
+// verifyRolloutNeverReady pins the failed first rollout: the deploy failed on
+// the workload never becoming ready, and the workload was created (it is the
+// destroy after this that the scenario proves).
+func (v *WorkloadVerifier) verifyRolloutNeverReady(ctx context.Context, kubeconfig string, deployErr error) error {
+	if deployErr == nil {
+		return errors.New("expected the first rollout to fail, but the deploy succeeded")
+	}
+	text := strings.ToLower(strings.Join(strings.Fields(deployErr.Error()), " "))
+	if !strings.Contains(text, "progress deadline") && !strings.Contains(text, "rollout") && !strings.Contains(text, "timeout") {
+		return errors.Errorf("the deploy failed, but not on the rollout -- got: %s", deployErr.Error())
+	}
+	return KubectlResourceExists(ctx, kubeconfig, v.Kind, v.Name, v.Namespace)
 }

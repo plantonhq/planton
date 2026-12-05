@@ -18,7 +18,7 @@ resource "kubernetes_secret_v1" "env_secrets" {
   # wire (there is no string_data argument on kubernetes_secret_v1).
   data = local.env_secret_data
 
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 }
 
 # env external secret: through external-secrets (pod.secret_delivery), the
@@ -60,7 +60,7 @@ resource "kubectl_manifest" "env_external_secret" {
     )
   })
 
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 }
 
 # A secret still holding a value when the workload's secrets come through
@@ -99,5 +99,5 @@ resource "kubernetes_secret_v1" "image_pull" {
     ".dockerconfigjson" = local.image_pull_docker_config_json
   }
 
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 }

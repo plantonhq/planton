@@ -21,7 +21,10 @@ spec:
   # the module declared one ExternalSecret and wrote no value, the External
   # Secrets Operator synced both entries (one a property of a JSON entry) from
   # the SecretStore fixture into the env-external Secret, and the pod became
-  # Ready on it.
+  # Ready on it. The tofu-first-rollout-fails-then-destroys lane proven live
+  # 2026-12-05 on OpenTofu: at hashicorp/kubernetes 2.38.0 the destroy after a
+  # failed first rollout refused with "Unexpected Identity Change" and left the
+  # Deployment running; at 3.6.0 it destroys it and nothing is left.
   status: green
   validated_provisioners:
     - pulumi

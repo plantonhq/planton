@@ -866,5 +866,5 @@ resource "kubernetes_cron_job_v1" "this" {
     }
   }
 
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 }

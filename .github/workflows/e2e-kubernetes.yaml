@@ -158,8 +158,11 @@ jobs:
           go install gotest.tools/gotestsum@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
+      # The OpenTofu the platform's runner runs (its Dockerfile's
+      # OPENTOFU_VERSION), so a lane proves what customers' deploys execute.
       - uses: opentofu/setup-opentofu@v1
         with:
+          tofu_version: 1.13.1
           tofu_wrapper: false
 
       - name: Install Pulumi

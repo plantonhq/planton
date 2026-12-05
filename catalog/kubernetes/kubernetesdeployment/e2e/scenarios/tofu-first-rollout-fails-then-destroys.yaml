@@ -1,0 +1,45 @@
+# A first deploy whose pods never become ready, then its teardown. The app
+# reads a key of a Secret that does not exist, so its container never starts
+# and the Deployment passes its progress deadline: the create fails and the
+# OpenTofu state keeps the Deployment, tainted. The lane then destroys it and
+# proves nothing is left, the namespace included. A destroy that cannot read
+# back a Deployment its first create left tainted would leave the workload
+# running with nothing able to remove it.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesDeployment
+metadata:
+  name: e2e-dep-rollout-fails
+  annotations:
+    planton.dev/e2e-engines: "terraform"
+    planton.dev/e2e-expect-deploy-failure: rollout-never-ready
+spec:
+  namespace:
+    value: e2e-dep-rollout-fails-ns
+  create_namespace: true
+  version: main
+  availability:
+    progress_deadline_seconds: 30
+  container:
+    app:
+      image:
+        repo: nginx
+        tag: "1.27-alpine"
+      resources:
+        requests:
+          cpu: "10m"
+          memory: "32Mi"
+        limits:
+          cpu: "100m"
+          memory: "64Mi"
+      ports:
+        - name: http
+          container_port: 80
+          network_protocol: TCP
+          app_protocol: http
+          service_port: 80
+      env:
+        secrets:
+          - name: API_KEY
+            secret_ref:
+              name: e2e-dep-secret-that-does-not-exist
+              key: api-key

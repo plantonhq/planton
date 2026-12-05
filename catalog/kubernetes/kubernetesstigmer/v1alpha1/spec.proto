@@ -491,6 +491,11 @@ message KubernetesStigmerServer {
       expression: "size(this.env_from) == 0"
     },
     (buf.validate.field).cel = {
+      id: "server.extra_env.no_remote_ref"
+      message: "server.extra_env.secrets cannot name where a value lives in your vault (remote_ref): Stigmer's extra settings are not delivered through external-secrets. Give the value or an organization secret ($secret/...), or a key of a Secret already on the cluster"
+      expression: "!this.secrets.exists(s, has(s.remote_ref))"
+    },
+    (buf.validate.field).cel = {
       id: "server.extra_env.unique_names"
       message: "a setting may be declared in server.extra_env.variables or server.extra_env.secrets, not both"
       expression: "!this.variables.exists(v, this.secrets.exists(s, s.name == v.name))"
@@ -593,6 +598,11 @@ message KubernetesStigmerRunner {
       id: "runner.extra_env.no_env_from"
       message: "runner.extra_env.env_from is not accepted: Stigmer takes single settings, so list each one under variables or secrets"
       expression: "size(this.env_from) == 0"
+    },
+    (buf.validate.field).cel = {
+      id: "runner.extra_env.no_remote_ref"
+      message: "runner.extra_env.secrets cannot name where a value lives in your vault (remote_ref): Stigmer's extra settings are not delivered through external-secrets. Give the value or an organization secret ($secret/...), or a key of a Secret already on the cluster"
+      expression: "!this.secrets.exists(s, has(s.remote_ref))"
     },
     (buf.validate.field).cel = {
       id: "runner.extra_env.unique_names"

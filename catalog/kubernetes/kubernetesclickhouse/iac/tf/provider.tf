@@ -18,7 +18,7 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 2.20"
+      version = ">= 3.3.0, < 4.0"
     }
     kubectl = {
       source  = "alekc/kubectl"

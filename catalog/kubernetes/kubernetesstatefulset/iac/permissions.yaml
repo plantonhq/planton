@@ -22,7 +22,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: derived
-        notes: Covers kubernetes_namespace.this (Terraform) and namespace.go (Pulumi) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
+        notes: Covers kubernetes_namespace_v1.this (Terraform) and namespace.go (Pulumi) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - apps
         resources:

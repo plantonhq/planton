@@ -8,11 +8,18 @@
 # objects, certificates, gateways, or routes — and Jobs front no Service, so
 # nothing here creates exposure either.
 
-resource "kubernetes_namespace" "this" {
+resource "kubernetes_namespace_v1" "this" {
   count = var.spec.create_namespace ? 1 : 0
 
   metadata {
     name   = local.namespace
     labels = local.final_labels
   }
+}
+
+# The namespace was declared as the deprecated kubernetes_namespace before the
+# provider's 3.x line; a state that holds it moves to the _v1 address in place.
+moved {
+  from = kubernetes_namespace.this
+  to   = kubernetes_namespace_v1.this
 }

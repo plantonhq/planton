@@ -2,7 +2,7 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 2.35"
+      version = ">= 3.3.0, < 4.0"
     }
     # alekc/kubectl for the PlantonPlatform CR: kubectl_manifest needs no
     # cluster connection at plan time — the CRD installed by the

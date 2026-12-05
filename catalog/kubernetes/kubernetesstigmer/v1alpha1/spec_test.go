@@ -488,6 +488,22 @@ var _ = ginkgo.Describe("KubernetesStigmerSpec", func() {
 			expectRule(in, "server.extra_env.unique_names")
 		})
 
+		ginkgo.It("refuses a server secret named by where it lives in a vault", func() {
+			in := minimalStigmer()
+			in.Spec.Server = &KubernetesStigmerServer{ExtraEnv: &kubernetes.ContainerEnv{
+				Secrets: []*kubernetes.SecretEnvVar{{Name: "MCP_TOKEN", Source: &kubernetes.SecretEnvVar_RemoteRef{RemoteRef: &kubernetes.SecretEnvRemoteRef{Key: "team/mcp", Property: "token"}}}},
+			}}
+			expectRule(in, "server.extra_env.no_remote_ref")
+		})
+
+		ginkgo.It("refuses a runner secret named by where it lives in a vault", func() {
+			in := minimalStigmer()
+			in.Spec.Runner.ExtraEnv = &kubernetes.ContainerEnv{
+				Secrets: []*kubernetes.SecretEnvVar{{Name: "MCP_TOKEN", Source: &kubernetes.SecretEnvVar_RemoteRef{RemoteRef: &kubernetes.SecretEnvRemoteRef{Key: "team/mcp"}}}},
+			}
+			expectRule(in, "runner.extra_env.no_remote_ref")
+		})
+
 		ginkgo.It("accepts operator sizes by cpu, memory and ephemeral-storage", func() {
 			in := minimalStigmer()
 			in.Spec.Operator.Resources = &kubernetes.KubernetesCoreV1ApiResourceRequirements{

@@ -157,7 +157,7 @@ module "kubernetes_job" {
 
 ## Resources Created
 
-- `kubernetes_namespace` (conditional)
+- `kubernetes_namespace_v1` (conditional)
 - `kubernetes_secret_v1` (conditional -- env secrets and image pull)
 - `kubernetes_job_v1`
 
