@@ -1036,6 +1036,8 @@ func TestLoadPrivilegedRefusals(t *testing.T) {
 		{"on both lists", "providers:\n  - provider: aws\n    uses_identity: [iam:PassRole]\n    grants_access: [iam:PassRole]\n", "both lists"},
 		{"unsorted list", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:PutRolePolicy, iam:CreateRole]\n", "not sorted"},
 		{"unknown field", "providers:\n  - provider: aws\n    grants: []\n", "not found"},
+		{"limitable off grants_access", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:CreateRole]\n    limitable: [iam:AttachRolePolicy]\n", "not on grants_access"},
+		{"unsorted limitable", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:AttachRolePolicy, iam:CreateRole]\n    limitable: [iam:CreateRole, iam:AttachRolePolicy]\n", "not sorted"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -1357,4 +1359,231 @@ func renderRaw(inv *Inventory) string {
 func writeFile(t *testing.T, path, content string) error {
 	t.Helper()
 	return os.WriteFile(path, []byte(content), 0o644)
+}
+
+// assignedRolesEntry is one manifest entry's access-granting facts, read
+// the same way for every provider.
+type assignedRolesEntry struct {
+	provider    string
+	where       string
+	privilege   permissionsv1.PermissionPrivilege
+	permissions []string
+	assigned    *permissionsv1.AssignedRoles
+}
+
+func forEachAssignedRolesEntry(t *testing.T, visit func(entry assignedRolesEntry)) {
+	t.Helper()
+	forEachManifest(t, func(provider, kind string, manifest *permissionsv1.CatalogKindPermissions) {
+		spec := manifest.GetSpec()
+		for _, statement := range spec.GetAws().GetStatements() {
+			visit(assignedRolesEntry{"aws", provider + "/" + kind + " " + statement.GetSid(), statement.GetPrivilege(), statement.GetActions(), statement.GetAssignedRoles()})
+		}
+		for _, group := range spec.GetGcp().GetGroups() {
+			visit(assignedRolesEntry{"gcp", provider + "/" + kind + " " + group.GetPurpose(), group.GetPrivilege(), group.GetPermissions(), group.GetAssignedRoles()})
+		}
+		for _, group := range spec.GetAzure().GetGroups() {
+			all := append(append([]string{}, group.GetActions()...), group.GetDataActions()...)
+			visit(assignedRolesEntry{"azure", provider + "/" + kind + " " + group.GetPurpose(), group.GetPrivilege(), all, group.GetAssignedRoles()})
+		}
+	})
+}
+
+// TestAssignedRolesHoldOnlyLimitablePermissions is the one-way rule: an
+// entry carrying assigned_roles says a connection can hold its
+// access-granting permissions to a list of roles, so every grants_access
+// permission in it must be one its cloud can limit (privileged.yaml's
+// limitable line). An entry claiming it otherwise would let a connection
+// grant a power whole while its screens said "only these roles". An entry
+// without the field is never limited, which is always safe. The roles the
+// entry's module always assigns must be on the assignable list (a kind whose
+// fixed role no list may hold could never deploy under one), and the actions
+// a connection's boundary must allow its roles (fixed_boundary_actions) must
+// exist and be ordinary.
+func TestAssignedRolesHoldOnlyLimitablePermissions(t *testing.T) {
+	privileged, err := LoadPrivileged(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading privileged list: %v", err)
+	}
+	list, err := LoadAssignableRoles(repoRoot(t))
+	if err != nil {
+		t.Fatalf("loading assignable roles: %v", err)
+	}
+	listed := map[string]map[string]bool{}
+	for provider, roles := range AssignableRolesByProvider(list) {
+		listed[provider] = map[string]bool{}
+		for _, role := range roles {
+			// AWS and GCP name a fixed role by id (ARN, roles/...); Azure
+			// by its built-in name, the way its manifests name roles.
+			listed[provider][role.GetId()] = true
+			listed[provider][role.GetName()] = true
+		}
+	}
+	aws, err := LoadAws(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading aws inventory: %v", err)
+	}
+	forEachAssignedRolesEntry(t, func(entry assignedRolesEntry) {
+		if entry.assigned == nil {
+			return
+		}
+		lines := privileged.For(entry.provider)
+		if entry.privilege != permissionsv1.PermissionPrivilege_grants_access {
+			t.Errorf("%s: carries assigned_roles but its privilege is %s -- the field limits access-granting permissions, and this entry grants no access", entry.where, entry.privilege)
+		}
+		if unlimitable := lines.Unlimitable(entry.permissions); len(unlimitable) > 0 {
+			t.Errorf("%s: carries assigned_roles, but %v grant access in a way %s cannot limit to a list of roles (not on the limitable line of %s) -- split them into an entry without the field", entry.where, unlimitable, entry.provider, PrivilegedFileName)
+		}
+		for _, role := range entry.assigned.GetFixedRoles() {
+			if !listed[entry.provider][role] {
+				t.Errorf("%s: fixed role %s is not on the %s assignable roles list (%s) -- no connection could ever allow what this kind always assigns", entry.where, role, entry.provider, AssignableRolesPath("."))
+			}
+		}
+		boundaryActions := entry.assigned.GetFixedBoundaryActions()
+		for _, action := range boundaryActions {
+			prefix, name, _ := strings.Cut(action, ":")
+			if MatchAction(aws.ServiceActions(prefix), name) == 0 {
+				t.Errorf("%s: fixed boundary action %s does not exist in the AWS inventory snapshot", entry.where, action)
+			}
+		}
+		if held := privileged.For("aws").Holds(boundaryActions, nil); len(boundaryActions) > 0 && len(held) > 0 {
+			t.Errorf("%s: fixed boundary actions hold %v, which grant access or act as another identity -- a connection's boundary must never allow them", entry.where, held)
+		}
+	})
+}
+
+// TestAssignableRolesAreProvenSafe is the proof behind Access Granting's
+// list: every role a connection may let Planton assign is read from the
+// snapshot of its contents as the cloud publishes them, and refused if it
+// holds any permission on the grants_access or uses_identity line -- a role
+// that could give anyone more access, or let its holder act as another
+// identity (Planton's own included), can never be on the list. Azure's
+// notActions are subtracted and wildcards match the way each cloud matches
+// them. The snapshot must hold exactly the listed roles, under the names the
+// list gives them.
+func TestAssignableRolesAreProvenSafe(t *testing.T) {
+	privileged, err := LoadPrivileged(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading privileged list: %v", err)
+	}
+	list, err := LoadAssignableRoles(repoRoot(t))
+	if err != nil {
+		t.Fatalf("loading assignable roles: %v", err)
+	}
+	loaders := map[string]func(string) (*Inventory, error){"aws": LoadAws, "azure": LoadAzure, "gcp": LoadGcp}
+	for provider, roles := range AssignableRolesByProvider(list) {
+		inv, err := loaders[provider](packageDir(t))
+		if err != nil {
+			t.Fatalf("loading %s inventory: %v", provider, err)
+		}
+		lines := privileged.For(provider)
+		ids := map[string]bool{}
+		for _, role := range roles {
+			ids[role.GetId()] = true
+			contents := inv.AssignableRole(role.GetId())
+			if contents == nil {
+				t.Errorf("%s role %s (%s) has no snapshot of its contents -- run `make generate-action-inventory ARMS=%s`", provider, role.GetName(), role.GetId(), provider)
+				continue
+			}
+			if contents.Name != role.GetName() {
+				t.Errorf("%s role %s: the snapshot names it %q -- the id points at a different role than the list describes", provider, role.GetId(), contents.Name)
+			}
+			if held := lines.Holds(contents.Actions, contents.NotActions); len(held) > 0 {
+				t.Errorf("%s role %s holds %v -- it can grant access or act as another identity, so it can never be on the list", provider, role.GetName(), held)
+			}
+		}
+		for _, contents := range inv.AssignableRoles {
+			if !ids[contents.ID] {
+				t.Errorf("the %s snapshot records assignable role %s which the list does not name -- run `make generate-action-inventory ARMS=%s`", provider, contents.ID, provider)
+			}
+		}
+	}
+}
+
+// TestPrivilegedLimitsAndHolds pins how the one-way rule and the proof read
+// the lines: a pattern is unlimitable when it covers any grants_access
+// permission off the limitable line; a role holds a listed permission when an
+// allowed pattern covers it and no excluded pattern does.
+func TestPrivilegedLimitsAndHolds(t *testing.T) {
+	list, err := LoadPrivileged(packageDir(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	unlimitable := []struct {
+		provider    string
+		permissions []string
+		want        int
+	}{
+		{"azure", []string{"Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/roleAssignments/delete"}, 0},
+		{"azure", []string{"Microsoft.Authorization/roleDefinitions/write"}, 1},
+		{"azure", []string{"Microsoft.Authorization/*"}, 1},
+		{"aws", []string{"iam:CreateRole", "iam:AttachRolePolicy", "iam:UpdateAssumeRolePolicy", "iam:GetRole"}, 0},
+		{"aws", []string{"iam:PutRolePolicy"}, 1},
+		{"aws", []string{"iam:PutRolePermissionsBoundary"}, 0},
+		{"aws", []string{"iam:DeleteRolePermissionsBoundary"}, 1},
+		{"gcp", []string{"resourcemanager.projects.setIamPolicy"}, 0},
+		{"gcp", []string{"iam.serviceAccounts.setIamPolicy"}, 1},
+	}
+	for _, c := range unlimitable {
+		if got := list.For(c.provider).Unlimitable(c.permissions); len(got) != c.want {
+			t.Errorf("%s %v: unlimitable %v, want %d", c.provider, c.permissions, got, c.want)
+		}
+	}
+	holds := []struct {
+		provider          string
+		allowed, excluded []string
+		want              bool
+	}{
+		{"azure", []string{"*"}, nil, true},
+		{"azure", []string{"*"}, []string{"Microsoft.Authorization/*/Write", "Microsoft.Authorization/*/Delete", "Microsoft.ManagedIdentity/userAssignedIdentities/*"}, false},
+		{"azure", []string{"Microsoft.Authorization/*/read", "Microsoft.Network/*"}, nil, false},
+		{"azure", []string{"microsoft.authorization/roleassignments/*"}, nil, true},
+		{"aws", []string{"iam:*"}, nil, true},
+		{"aws", []string{"iam:PassRole"}, nil, true},
+		{"aws", []string{"iam:CreateServiceLinkedRole", "ec2:*"}, nil, false},
+		{"gcp", []string{"iam.serviceAccounts.actAs"}, nil, true},
+		{"gcp", []string{"resourcemanager.projects.get", "logging.logEntries.create"}, nil, false},
+	}
+	for _, c := range holds {
+		if got := list.For(c.provider).Holds(c.allowed, c.excluded); (len(got) > 0) != c.want {
+			t.Errorf("%s allowed %v excluded %v: holds %v, want any=%t", c.provider, c.allowed, c.excluded, got, c.want)
+		}
+	}
+}
+
+// TestRenderLoadRoundTripAssignableRoles proves the renderer and the strict
+// loader agree on the assignable-role contents, quoting an Azure wildcard
+// action YAML would otherwise misread.
+func TestRenderLoadRoundTripAssignableRoles(t *testing.T) {
+	inv := &Inventory{
+		Provider: "azure",
+		Services: []Service{{
+			Prefix:      "Microsoft.Network",
+			SourceURL:   "https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Network?api-version=2022-04-01&$expand=resourceTypes",
+			RetrievedOn: "2026-12-04",
+			Actions:     []string{"virtualNetworks/subnets/join/action"},
+		}},
+		AssignableRoles: []AssignableRoleContents{{
+			ID:          "4d97b98b-1d4f-4787-a291-c67834d212e7",
+			Name:        "Network Contributor",
+			SourceURL:   "https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7?api-version=2022-04-01",
+			RetrievedOn: "2026-12-04",
+			Actions:     []string{"*/read", "Microsoft.Network/*"},
+			NotActions:  []string{"Microsoft.Authorization/*/Write"},
+		}},
+	}
+	dir := t.TempDir()
+	rendered := Render(inv)
+	if err := writeFile(t, filepath.Join(dir, AzureFileName), rendered); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := LoadAzure(dir)
+	if err != nil {
+		t.Fatalf("round-trip load: %v", err)
+	}
+	if Render(loaded) != rendered {
+		t.Error("render -> load -> render is not byte-stable")
+	}
+	if got := loaded.AssignableRole("4d97b98b-1d4f-4787-a291-c67834d212e7"); got == nil || got.Actions[0] != "*/read" {
+		t.Errorf("the wildcard action did not survive the round trip: %+v", got)
+	}
 }

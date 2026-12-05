@@ -4,14 +4,20 @@ This module provisions a standing Planton runner appliance on ECS
 Fargate: the runner token in the `<name>-token` Secrets Manager secret
 (zero-day recovery window -- the token is re-mintable credential
 material -- injected into the container by the ECS agent at task
-start), the execution role (image pull, logs, and a read grant scoped
-to exactly the one secret), the runtime IAM role (the runner's own AWS
+start; the secret's own resource policy lets only the execution role
+read it), the execution role (image pull and logs, through the AWS
+managed execution policy), the runtime IAM role (the runner's own AWS
 identity -- created permissionless, or the referenced `task_role`
 passed through), an explicit-retention CloudWatch log group, an
 outbound-only security group in the VPC derived from the first
 referenced subnet, a dedicated ECS cluster, the task definition, and a
 Fargate service holding exactly one runner. The appliance's name basis
 is `metadata.name`, matching the Terraform module key-for-key.
+
+When the connection's Access Granting names roles, both roles the
+module creates carry the connection's permissions boundary (the
+provider config's `permissions_boundary_arn`; empty, the roles carry
+none).
 
 The container's environment contract: `PLANTON_RUNNER_TOKEN` (resolved
 from the secret by the ECS agent), `PLANTON_RUNNER_NAME` (the

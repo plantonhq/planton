@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package dev.planton.iac.assignableroles.v1;
+
+import "iac/assignableroles/v1/spec.proto";
+import "shared/metadata.proto";
+
+// AssignableRoles is the catalog's list, per cloud, of the roles a
+// connection may let Planton assign to the workloads it deploys -- the
+// choices a person picks from under Access Granting. Every role on it is
+// proven, from its contents as the cloud publishes them, to hold no
+// permission that grants access to others or lets the holder act as another
+// identity: no role on the list can be used to give anyone more than the
+// list, or to become Planton. Roles a company defines for itself (an Azure
+// custom role, a GCP custom role, a customer-managed AWS policy) are never on
+// it, because nothing here can read their contents. Follows the KRM pattern
+// (apiVersion + kind + metadata + spec). Lives at
+// catalog/_permissions/assignable-roles.yaml and ships in the catalog bundle
+// as assignable-roles.yaml, so the platform reads the roles, their ids and
+// their sentences from the release it deploys with. The bundle's copy also
+// carries each role's contents (AssignableRole.contents), joined from the
+// inventory snapshot at build time and never authored here.
+//
+// Example:
+//   apiVersion: iac.planton.dev/v1
+//   kind: AssignableRoles
+//   metadata:
+//     name: planton-assignable-roles
+//   spec:
+//     azure:
+//       - name: AcrPull
+//         id: 7f951dda-4ed3-4680-a7ca-43fe172d538d
+//         sentence: Pull images from a container registry.
+message AssignableRoles {
+  string api_version = 1;
+  string kind = 2;
+  dev.planton.shared.CatalogObjectMetadata metadata = 3;
+  AssignableRolesSpec spec = 4;
+}

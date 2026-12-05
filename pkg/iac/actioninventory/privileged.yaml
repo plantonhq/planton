@@ -1,18 +1,58 @@
 # AUTHORED -- edit by hand, never generated.
 #
 # The permissions that let a principal do more than create, change and
-# delete resources, per provider. A connection's permission choices are
-# drawn along this line: "uses_identity" lets a resource run as an identity
-# that already exists, which deploying needs (a Cloud Run service runs as a
-# service account, a Lambda function assumes its execution role), so it is
-# granted by default; "grants_access" changes who holds power over the
-# whole account -- roles on a project, folder, organization, account or
-# subscription, roles and policies themselves, users, keys, and acting as
-# another identity -- so it is granted only when asked for. A principal
-# holding it could grant itself anything. A deny policy is on this side of
-# the line too: attached to a project, folder or organization, it takes
-# access away from anyone beneath it, so writing one decides who may do
-# what across that scope.
+# delete resources, per provider, drawn in three lines.
+#
+# uses_identity lets a resource run as an identity that already exists,
+# which deploying needs (a Cloud Run service runs as a service account, a
+# Lambda function assumes its execution role), so a connection grants it by
+# default.
+#
+# grants_access changes who holds power over the whole account -- roles on a
+# project, folder, organization, account or subscription, roles and policies
+# themselves, users, keys, and acting as another identity. A principal
+# holding it could grant itself anything, so no connection is granted it
+# whole. A deny policy is on this side of the line too: attached to a
+# project, folder or organization, it takes access away from anyone beneath
+# it, so writing one decides who may do what across that scope.
+#
+# limitable is the part of grants_access a cloud can hold to a list of
+# roles: a connection's Access Granting names the roles, and the cloud
+# refuses any other. Every name here is also on grants_access. Each cloud's
+# evidence:
+#   - Azure: a condition on a role assignment can constrain the role
+#     assignments its holder writes and deletes to named role definition ids
+#     and principal types (Microsoft, role-based-access-control/
+#     delegate-role-assignments-overview).
+#   - GCP: a condition on a role binding can limit the roles its holder may
+#     grant (iam.googleapis.com/modifiedGrantsByRole, up to ten roles), and
+#     "only projects, folders, and organizations accept conditions to limit
+#     role granting in their allow policies" (Google, iam/docs/setting-limits-
+#     on-granting-roles, read 2026-12-04).
+#   - AWS: a permissions boundary every role Planton creates must carry,
+#     required through the iam:PermissionsBoundary condition key, and the
+#     policies Planton may attach, through iam:PolicyARN. AWS's Service
+#     Authorization Reference for IAM (list_awsidentityandaccessmanagementiam,
+#     and its machine-readable twin servicereference.us-east-1.amazonaws.com
+#     /v1/iam/iam.json, read 2026-12-04) lists iam:PermissionsBoundary as a
+#     condition key of CreateRole, AttachRolePolicy, PutRolePermissionsBoundary
+#     and UpdateAssumeRolePolicy, and iam:PolicyARN of AttachRolePolicy. Only
+#     actions taking one of those keys are here. iam:PutRolePolicy takes the
+#     boundary key too, but an inline policy names no role on any list, so a
+#     list cannot describe what it grants: it is never limitable.
+#     PutRolePermissionsBoundary is limitable because the key "filters access
+#     if the specified policy is set as the permissions boundary" (the same
+#     reference), so a connection holding it can only ever set its own
+#     boundary. A role created with its boundary needs no
+#     PutRolePermissionsBoundary: the reference's API-operations table maps
+#     the CreateRole operation to iam:CreateRole and iam:TagRole alone, and
+#     the Terraform provider's aws_iam_role (which pulumi-aws's iam.Role
+#     bridges) passes the boundary inside CreateRole. It calls
+#     PutRolePermissionsBoundary only to change a live role's boundary -- a
+#     role made before its connection allowed any roles, or a connection
+#     whose boundary changed -- which is why the kinds that create roles
+#     list it. iam:DeleteRolePermissionsBoundary takes the key too, but
+#     removing a boundary lifts the role's ceiling: it is never limitable.
 #
 # Granting access to ONE resource a kind manages (a secret its service
 # reads, a bucket's reader, a service's public invoker) is part of managing
@@ -21,8 +61,9 @@
 #
 # Every permissions manifest entry's privilege is the highest of its
 # permissions' on this list (ordinary when none is listed), and the
-# conformance gate holds every entry to it. Every name here must exist in
-# the provider's inventory snapshot.
+# conformance gate holds every entry to it. An entry that carries
+# assigned_roles may hold only limitable grants_access permissions. Every
+# name here must exist in the provider's inventory snapshot.
 providers:
   - provider: aws
     uses_identity:
@@ -41,18 +82,28 @@ providers:
       - iam:DeleteRolePermissionsBoundary
       - iam:DeleteUserPermissionsBoundary
       - iam:PutGroupPolicy
+      - iam:PutRolePermissionsBoundary
       - iam:PutRolePolicy
       - iam:PutUserPolicy
       - iam:SetDefaultPolicyVersion
       - iam:UpdateAssumeRolePolicy
       - iam:UpdateLoginProfile
+    limitable:
+      - iam:AttachRolePolicy
+      - iam:CreateRole
+      - iam:PutRolePermissionsBoundary
+      - iam:UpdateAssumeRolePolicy
   - provider: azure
     uses_identity:
       - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
     grants_access:
+      - Microsoft.Authorization/roleAssignments/delete
       - Microsoft.Authorization/roleAssignments/write
       - Microsoft.Authorization/roleDefinitions/write
       - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
+    limitable:
+      - Microsoft.Authorization/roleAssignments/delete
+      - Microsoft.Authorization/roleAssignments/write
   - provider: gcp
     uses_identity:
       - iam.serviceAccounts.actAs
@@ -70,6 +121,10 @@ providers:
       - iam.serviceAccounts.setIamPolicy
       - iam.serviceAccounts.signBlob
       - iam.serviceAccounts.signJwt
+      - resourcemanager.folders.setIamPolicy
+      - resourcemanager.organizations.setIamPolicy
+      - resourcemanager.projects.setIamPolicy
+    limitable:
       - resourcemanager.folders.setIamPolicy
       - resourcemanager.organizations.setIamPolicy
       - resourcemanager.projects.setIamPolicy

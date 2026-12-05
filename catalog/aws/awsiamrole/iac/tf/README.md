@@ -3,6 +3,8 @@
 This module provisions an AWS IAM role with support for trust policies, managed policies, and inline policies.
 It includes configurable role paths, descriptions, and comprehensive policy management capabilities.
 
+When the connection's Access Granting names roles, the role carries the connection's permissions boundary, which Planton delivers as `TF_VAR_permissions_boundary_arn` (declared in `permissions_boundary.tf`). A spec that sets its own `permissions_boundary` under such a connection is refused at plan, never silently overridden.
+
 Generated `variables.tf` reflects the proto schema for `AwsIamRole`.
 
 ## Usage

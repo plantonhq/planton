@@ -25,7 +25,7 @@ type Bundle struct {
 	// entries holds the raw bundle contents by entry name (conversions/**,
 	// presets/**, entries/**, the fact-sheet cargo trees costs/**,
 	// controls/**, permissions/**, estimates/**, compliance/**,
-	// pricebooks/**, and descriptors.binpb).
+	// pricebooks/**, assignable-roles.yaml, and descriptors.binpb).
 	entries map[string][]byte
 	// catalogEntries are the decoded entries/** documents, sorted by kind.
 	catalogEntries []CatalogEntry
@@ -168,6 +168,13 @@ func (b *Bundle) Compliance() map[string][]byte {
 // entry name (pricebooks/<provider>.yaml), sorted.
 func (b *Bundle) PriceBooks() map[string][]byte {
 	return b.subtree(pricebooksPrefix)
+}
+
+// AssignableRoles returns the bundle's list of roles a connection may let
+// Planton assign (assignable-roles.yaml), or nil when the bundle carries
+// none.
+func (b *Bundle) AssignableRoles() []byte {
+	return b.entries[assignableRolesEntryName]
 }
 
 func (b *Bundle) subtree(prefix string) map[string][]byte {

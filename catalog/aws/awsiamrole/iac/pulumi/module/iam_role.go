@@ -63,8 +63,12 @@ func iamRole(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResour
 	// intersection of this policy and the role's permission policies. A
 	// valueFrom reference is resolved to the AwsIamPolicy's policy_arn before
 	// the module runs.
-	if spec.PermissionsBoundary.GetValue() != "" {
-		roleArgs.PermissionsBoundary = pulumi.StringPtr(spec.PermissionsBoundary.GetValue())
+	boundary, err := roleBoundary(spec.PermissionsBoundary.GetValue(), locals.ConnectionPermissionsBoundaryArn)
+	if err != nil {
+		return err
+	}
+	if boundary != "" {
+		roleArgs.PermissionsBoundary = pulumi.StringPtr(boundary)
 	}
 	// When enabled, deletion force-detaches policies still attached to the
 	// role (including attachments made outside this resource) instead of
@@ -122,6 +126,24 @@ func iamRole(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResour
 	ctx.Export(OpRoleId, createdRole.UniqueId)
 
 	return nil
+}
+
+// roleBoundary is the role's permissions boundary: the connection's when it
+// names one (every role a deployment creates must then carry it), else the
+// spec's own, else none. A spec choosing its own boundary under a connection
+// that names one can never deploy -- the connection's identity may create a
+// role only with the connection's boundary -- so the pair is refused rather
+// than one silently chosen over the other. The platform refuses it before
+// anything runs; the Terraform module's precondition says the same.
+func roleBoundary(specBoundary, connectionBoundary string) (string, error) {
+	switch {
+	case connectionBoundary != "" && specBoundary != "":
+		return "", errors.Errorf("this role sets its own permissions_boundary (%s), but the connection deploying it requires every role it creates to carry the connection's boundary (%s) -- remove permissions_boundary from the spec, or deploy through a connection whose Access Granting names no roles", specBoundary, connectionBoundary)
+	case connectionBoundary != "":
+		return connectionBoundary, nil
+	default:
+		return specBoundary, nil
+	}
 }
 
 // sanitizeForLogicalName reduces an ARN to a stable Pulumi logical-name

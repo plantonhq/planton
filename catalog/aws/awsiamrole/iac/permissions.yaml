@@ -17,31 +17,69 @@ spec:
           - iam:UpdateRole
           - iam:UpdateRoleDescription
           - iam:UpdateAssumeRolePolicy
-          - iam:DeleteRole
           - iam:PutRolePermissionsBoundary
-          - iam:DeleteRolePermissionsBoundary
+          - iam:DeleteRole
           - iam:TagRole
           - iam:UntagRole
           - iam:ListRoleTags
           - iam:ListInstanceProfilesForRole
+          - iam:ListAttachedRolePolicies
+          - iam:ListRolePolicies
+          - iam:DetachRolePolicy
+          - iam:DeleteRolePolicy
         resources:
           - arn:aws:iam::*:role/*
         provenance: derived
         reach: target
         privilege: grants_access
-        notes: "Covers aws_iam_role / iam.Role -- creation with name, path, trust document (free-form or composed OIDC form), description, session-duration ceiling, and boundary; in-place updates of every mutable argument; tagging; and deletion. IAM ARNs carry no region, and role/* spans custom paths because '*' matches path separators. All role APIs authorize on the role ARN alone. Deleting a role first lists the instance profiles it belongs to (the provider removes it from each before DeleteRole), so a destroy is refused without ListInstanceProfilesForRole -- observed on a live teardown."
-      - sid: ManageRolePolicyWiring
+        assigned_roles:
+          roles_fields:
+            - managed_policy_arns
+          grantee:
+            shape: aws_trust
+            trust_fields:
+              - trust_policy
+              - oidc_trust
+        notes: "Covers aws_iam_role / iam.Role -- creation with name, path, trust document (free-form trust_policy or the composed oidc_trust form), description and session-duration ceiling; in-place updates of every mutable argument, the trust included (UpdateAssumeRolePolicy); tagging; and deletion. The List actions are the read side of the role's attachments and inline policies on every plan and refresh, and a destroy -- with force_detach_policies, or after the last attachment or inline policy leaves the spec -- sweeps them through DetachRolePolicy and DeleteRolePolicy, which only take access away. Deleting a role first lists the instance profiles it belongs to (the provider removes it from each before DeleteRole), so a destroy is refused without ListInstanceProfilesForRole -- observed on a live teardown. IAM ARNs carry no region, and role/* spans custom paths because '*' matches path separators; every action here authorizes on the role ARN alone. CreateRole and UpdateAssumeRolePolicy grant access (the role's trust decides who may assume it), and AWS can hold both to a connection's permissions boundary through the iam:PermissionsBoundary condition key, so a connection's Access Granting limits them: the role carries the boundary, which caps it at the managed policies the connection allows. When the connection names one, the module sets it on every role it creates (provider_config.permissions_boundary_arn). CreateRole carries the boundary itself; PutRolePermissionsBoundary is the provider's call only when a live role's boundary changes -- a role made before its connection allowed any roles, or one whose connection's boundary changed -- and the same condition key holds it to the connection's own boundary."
+      - sid: AttachManagedPolicies
         actions:
           - iam:AttachRolePolicy
-          - iam:DetachRolePolicy
-          - iam:ListAttachedRolePolicies
-          - iam:PutRolePolicy
-          - iam:GetRolePolicy
-          - iam:DeleteRolePolicy
-          - iam:ListRolePolicies
         resources:
           - arn:aws:iam::*:role/*
         provenance: derived
         reach: target
         privilege: grants_access
-        notes: Covers aws_iam_role_policy_attachment / iam.RolePolicyAttachment (managed-policy attach and detach, reconciled per entry) and aws_iam_role_policy / iam.RolePolicy (inline policies embedded in the role). The List actions are the read-side during plan/refresh, and force_detach_policies deletion sweeps attachments and inline policies through the same List/Detach/Delete calls. Every action here authorizes on the ROLE ARN, not the policy ARN -- attaching an AWS-managed or foreign policy needs no grant on the policy itself.
+        condition:
+          spec_field_set: managed_policy_arns
+        assigned_roles:
+          roles_fields:
+            - managed_policy_arns
+          grantee:
+            shape: aws_trust
+            trust_fields:
+              - trust_policy
+              - oidc_trust
+        notes: "Covers aws_iam_role_policy_attachment / iam.RolePolicyAttachment, one attachment per managed_policy_arns entry, reconciled per entry. AttachRolePolicy authorizes on the ROLE ARN, not the policy ARN -- attaching an AWS-managed or foreign policy needs no grant on the policy itself -- and AWS's iam:PolicyARN condition key names the policy being attached, so a connection's Access Granting holds it to the managed policies the connection allows."
+      - sid: ManageInlinePolicies
+        actions:
+          - iam:PutRolePolicy
+          - iam:GetRolePolicy
+        resources:
+          - arn:aws:iam::*:role/*
+        provenance: derived
+        reach: target
+        privilege: grants_access
+        condition:
+          spec_field_set: inline_policies
+        notes: "Covers aws_iam_role_policy / iam.RolePolicy, one inline policy per inline_policies entry -- write on create and update, read on every refresh. An inline policy is free-form, so no list of roles can describe what it grants; a connection never limits PutRolePolicy to a list, and a deployment that sets inline_policies needs it granted to the connection's identity whole."
+      - sid: ManageOwnPermissionsBoundary
+        actions:
+          - iam:DeleteRolePermissionsBoundary
+        resources:
+          - arn:aws:iam::*:role/*
+        provenance: derived
+        reach: target
+        privilege: grants_access
+        condition:
+          spec_field_set: permissions_boundary
+        notes: "Covers removing the role's own permissions_boundary on aws_iam_role / iam.Role, which the provider does when the field is cleared. Removing a boundary lifts the cap on what the role may do, so the delete grants access and a connection never limits it to a list; a deployment that manages its own boundary needs it granted to the connection's identity whole. Setting or replacing the boundary rides CreateRole and PutRolePermissionsBoundary on ManageRole. A role that sets its own permissions_boundary never deploys through a connection that names a boundary of its own: the module refuses the pair rather than choose between them."

@@ -56,7 +56,8 @@ const (
 // named by PLANTON_GCP_BILLING_ACCOUNT -- and union the results, because
 // the inventory is scope-typed (see the anchor constants above). It also
 // fetches the predefined roles manifests name in a custom role's place,
-// keeping the permissions of theirs that manifests reference.
+// keeping the permissions of theirs that manifests reference, and every
+// role the assignable-roles list names for GCP, whole.
 func refreshGcp(repoRoot string) error {
 	services, referenced, predefinedRoles, err := referencedGcp(repoRoot)
 	if err != nil {
@@ -143,7 +144,7 @@ func refreshGcp(repoRoot string) error {
 		inv.Services = append(inv.Services, *svc)
 	}
 	for _, role := range predefinedRoles {
-		included, err := predefinedRolePermissions(client, token, role)
+		_, included, err := predefinedRole(client, token, role)
 		if err != nil {
 			return err
 		}
@@ -159,6 +160,11 @@ func refreshGcp(repoRoot string) error {
 		sort.Strings(kept)
 		inv.PredefinedRoles = append(inv.PredefinedRoles, actioninventory.PredefinedRole{Name: role, Permissions: kept})
 	}
+	assignable, err := gcpAssignableRoles(repoRoot, client, token)
+	if err != nil {
+		return err
+	}
+	inv.AssignableRoles = assignable
 
 	out := filepath.Join(repoRoot, "pkg", "iac", "actioninventory", actioninventory.GcpFileName)
 	if err := os.WriteFile(out, []byte(actioninventory.Render(inv)), 0o644); err != nil {
@@ -334,29 +340,31 @@ func mergeTestablePermissions(client *http.Client, token, scope, fullResourceNam
 // ("roles/billing.user") is its resource path.
 const predefinedRoleURL = "https://iam.googleapis.com/v1/"
 
-// predefinedRolePermissions reads the permissions a predefined role holds.
-func predefinedRolePermissions(client *http.Client, token, role string) ([]string, error) {
+// predefinedRole reads a predefined role's title (what Google's console
+// shows a person, "Logs Writer") and the permissions it holds.
+func predefinedRole(client *http.Client, token, role string) (string, []string, error) {
 	if !strings.HasPrefix(role, "roles/") {
-		return nil, fmt.Errorf("predefined role %q is not a predefined role name (roles/<name>)", role)
+		return "", nil, fmt.Errorf("predefined role %q is not a predefined role name (roles/<name>)", role)
 	}
 	request, err := http.NewRequest(http.MethodGet, predefinedRoleURL+role, nil)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	request.Header.Set("Authorization", "Bearer "+token)
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s%s: %s -- the role a manifest names does not exist", predefinedRoleURL, role, response.Status)
+		return "", nil, fmt.Errorf("GET %s%s: %s -- the role a manifest names does not exist", predefinedRoleURL, role, response.Status)
 	}
 	var doc struct {
+		Title               string   `json:"title"`
 		IncludedPermissions []string `json:"includedPermissions"`
 	}
 	if err := json.NewDecoder(response.Body).Decode(&doc); err != nil {
-		return nil, fmt.Errorf("GET %s%s: decoding: %w", predefinedRoleURL, role, err)
+		return "", nil, fmt.Errorf("GET %s%s: decoding: %w", predefinedRoleURL, role, err)
 	}
-	return doc.IncludedPermissions, nil
+	return doc.Title, doc.IncludedPermissions, nil
 }

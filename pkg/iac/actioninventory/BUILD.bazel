@@ -4,11 +4,14 @@ go_library(
     name = "actioninventory",
     srcs = [
         "actioninventory.go",
+        "assignableroles.go",
         "privileged.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/iac/actioninventory",
     visibility = ["//visibility:public"],
     deps = [
+        "//iac/assignableroles/v1:assignableroles",
+        "//pkg/protobufyaml",
         "//pkg/yamlemit",
         "@in_gopkg_yaml_v3//:yaml_v3",
     ],

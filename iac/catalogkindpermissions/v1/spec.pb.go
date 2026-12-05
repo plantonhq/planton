@@ -222,6 +222,71 @@ func (PermissionPrivilege) EnumDescriptor() ([]byte, []int) {
 	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{2}
 }
 
+// AssignedRolesGranteeShape is the form a grantee takes.
+type AssignedRolesGranteeShape int32
+
+const (
+	AssignedRolesGranteeShape_assigned_roles_grantee_shape_unspecified AssignedRolesGranteeShape = 0
+	// An Azure principal named by object id and type: a user, a group, a
+	// service principal or a managed identity.
+	AssignedRolesGranteeShape_azure_principal AssignedRolesGranteeShape = 1
+	// A GCP IAM member string: "serviceAccount:...", "user:...", "group:...",
+	// "principal://..." and the other forms Google accepts in a binding.
+	AssignedRolesGranteeShape_gcp_member AssignedRolesGranteeShape = 2
+	// An AWS role whose trust policy, written by the same deployment, says who
+	// may assume it and so who receives the attached policies.
+	AssignedRolesGranteeShape_aws_trust AssignedRolesGranteeShape = 3
+	// The identity the kind itself creates: a GCP service account given
+	// project or organization roles, an AWS role whose trust the module fixes
+	// (ECS tasks). The kind's own resource is the only grantee there can be.
+	AssignedRolesGranteeShape_resource_itself AssignedRolesGranteeShape = 4
+)
+
+// Enum value maps for AssignedRolesGranteeShape.
+var (
+	AssignedRolesGranteeShape_name = map[int32]string{
+		0: "assigned_roles_grantee_shape_unspecified",
+		1: "azure_principal",
+		2: "gcp_member",
+		3: "aws_trust",
+		4: "resource_itself",
+	}
+	AssignedRolesGranteeShape_value = map[string]int32{
+		"assigned_roles_grantee_shape_unspecified": 0,
+		"azure_principal":                          1,
+		"gcp_member":                               2,
+		"aws_trust":                                3,
+		"resource_itself":                          4,
+	}
+)
+
+func (x AssignedRolesGranteeShape) Enum() *AssignedRolesGranteeShape {
+	p := new(AssignedRolesGranteeShape)
+	*p = x
+	return p
+}
+
+func (x AssignedRolesGranteeShape) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AssignedRolesGranteeShape) Descriptor() protoreflect.EnumDescriptor {
+	return file_iac_catalogkindpermissions_v1_spec_proto_enumTypes[3].Descriptor()
+}
+
+func (AssignedRolesGranteeShape) Type() protoreflect.EnumType {
+	return &file_iac_catalogkindpermissions_v1_spec_proto_enumTypes[3]
+}
+
+func (x AssignedRolesGranteeShape) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AssignedRolesGranteeShape.Descriptor instead.
+func (AssignedRolesGranteeShape) EnumDescriptor() ([]byte, []int) {
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{3}
+}
+
 // CatalogKindPermissionsSpec holds per-provider permission manifests. A
 // kind fills exactly the sections its modules touch: an AWS kind
 // fills aws; a Kubernetes kind fills kubernetes (and a cloud section
@@ -403,6 +468,205 @@ func (x *PermissionCondition) GetSpecFieldSet() string {
 	return ""
 }
 
+// AssignedRoles says an access-granting entry does one thing only: it gives
+// roles to an identity. A connection can then limit that power to the roles
+// its owner allows -- its Access Granting list -- instead of granting it
+// whole. Each cloud enforces the list where it can: Azure through a condition
+// on Planton's own role assignment, AWS through a permissions boundary every
+// role Planton creates must carry, Google Cloud through a condition on
+// Planton's role binding. Planton's own check covers the rest before anything
+// runs: which roles this entry would give, read from the fields below, and who
+// would receive them.
+//
+// The field is one-way. When an entry carries it, every grants_access
+// permission in the entry is one its cloud can limit to a list of roles (the
+// `limitable` line of pkg/iac/actioninventory/privileged.yaml), and the
+// inventory gate refuses an entry that claims it otherwise. An entry without
+// it is never limited: a connection grants it only as access someone gives
+// the connection's identity in their own cloud. Leaving it off is always
+// safe; adding it wrongly would let a connection hand out a power it claims to
+// hold to a list.
+//
+// The entry keeps privilege grants_access: what the permissions can do does
+// not change, only whether a connection can hold them to a list.
+type AssignedRoles struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The spec fields whose values name the roles the kind assigns, as paths
+	// in the kind's own spec (the same dot-path grammar as
+	// PermissionCondition.spec_field_set, e.g. "role_definition_name",
+	// "managed_policy_arns", "project_iam_roles"). A kind that can name its
+	// role more than one way lists every path (an Azure role assignment names
+	// its role by name or by id); whichever a manifest sets carries the roles.
+	// A repeated field gives one role per element. The permissions gate proves
+	// every path exists in the kind's spec.
+	RolesFields []string `protobuf:"bytes,1,rep,name=roles_fields,json=rolesFields,proto3" json:"roles_fields,omitempty"`
+	// Roles the kind's module assigns on every deployment, whatever the spec
+	// says, in the cloud's own form: an AWS managed policy ARN
+	// ("arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"),
+	// a GCP role ("roles/logging.logWriter"), an Azure built-in role name.
+	// A connection's list must include them for the kind to deploy under it.
+	FixedRoles []string `protobuf:"bytes,2,rep,name=fixed_roles,json=fixedRoles,proto3" json:"fixed_roles,omitempty"`
+	// AWS only: actions a role the kind creates always performs beyond what its
+	// fixed roles allow, granted by the module through a resource policy on a
+	// resource the same deployment owns (e.g. "secretsmanager:GetSecretValue",
+	// which the token secret's own policy lets the runner's execution role
+	// perform). AWS caps a resource policy that names a role ARN by the role's
+	// permissions boundary ("resource-based policies that grant permissions to
+	// an IAM role ARN are limited by an implicit deny in a permissions
+	// boundary", IAM policy evaluation logic), so a connection's boundary must
+	// allow these actions for the role to work. The inventory gate proves each
+	// exists and none can grant access or act as another identity. Never an
+	// inline policy: writing one is never limitable.
+	FixedBoundaryActions []string `protobuf:"bytes,3,rep,name=fixed_boundary_actions,json=fixedBoundaryActions,proto3" json:"fixed_boundary_actions,omitempty"`
+	// Who receives the roles.
+	Grantee       *AssignedRolesGrantee `protobuf:"bytes,4,opt,name=grantee,proto3" json:"grantee,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignedRoles) Reset() {
+	*x = AssignedRoles{}
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignedRoles) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignedRoles) ProtoMessage() {}
+
+func (x *AssignedRoles) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignedRoles.ProtoReflect.Descriptor instead.
+func (*AssignedRoles) Descriptor() ([]byte, []int) {
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AssignedRoles) GetRolesFields() []string {
+	if x != nil {
+		return x.RolesFields
+	}
+	return nil
+}
+
+func (x *AssignedRoles) GetFixedRoles() []string {
+	if x != nil {
+		return x.FixedRoles
+	}
+	return nil
+}
+
+func (x *AssignedRoles) GetFixedBoundaryActions() []string {
+	if x != nil {
+		return x.FixedBoundaryActions
+	}
+	return nil
+}
+
+func (x *AssignedRoles) GetGrantee() *AssignedRolesGrantee {
+	if x != nil {
+		return x.Grantee
+	}
+	return nil
+}
+
+// AssignedRolesGrantee says who an entry's roles are given to, in the shape
+// its cloud names a grantee, so Planton's check can refuse a person, a
+// principal outside the workload shapes it allows, or the connection's own
+// identity before anything runs.
+type AssignedRolesGrantee struct {
+	state protoimpl.MessageState    `protogen:"open.v1"`
+	Shape AssignedRolesGranteeShape `protobuf:"varint,1,opt,name=shape,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeShape" json:"shape,omitempty"`
+	// The spec field naming the grantee. For azure_principal, the principal's
+	// object id ("principal_id"); for gcp_member, the IAM member string
+	// ("member", e.g. "serviceAccount:runner@acme-prod.iam.gserviceaccount.com").
+	// Empty for aws_trust and resource_itself.
+	PrincipalField string `protobuf:"bytes,2,opt,name=principal_field,json=principalField,proto3" json:"principal_field,omitempty"`
+	// azure_principal only: the spec field naming the principal's type
+	// ("principal_type": User, Group or ServicePrincipal). Azure itself refuses
+	// an assignment whose principal is not a service principal when the
+	// connection's condition says so; the check reads this field to say so
+	// first, in words.
+	PrincipalTypeField string `protobuf:"bytes,3,opt,name=principal_type_field,json=principalTypeField,proto3" json:"principal_type_field,omitempty"`
+	// aws_trust only: the spec fields that write the trust policy of the role
+	// receiving the policies -- who may assume it ("trust_policy" for a free-form
+	// document, "oidc_trust" for a federated trust the module composes). Every
+	// path is proven to exist in the kind's spec.
+	TrustFields   []string `protobuf:"bytes,4,rep,name=trust_fields,json=trustFields,proto3" json:"trust_fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignedRolesGrantee) Reset() {
+	*x = AssignedRolesGrantee{}
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignedRolesGrantee) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignedRolesGrantee) ProtoMessage() {}
+
+func (x *AssignedRolesGrantee) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignedRolesGrantee.ProtoReflect.Descriptor instead.
+func (*AssignedRolesGrantee) Descriptor() ([]byte, []int) {
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AssignedRolesGrantee) GetShape() AssignedRolesGranteeShape {
+	if x != nil {
+		return x.Shape
+	}
+	return AssignedRolesGranteeShape_assigned_roles_grantee_shape_unspecified
+}
+
+func (x *AssignedRolesGrantee) GetPrincipalField() string {
+	if x != nil {
+		return x.PrincipalField
+	}
+	return ""
+}
+
+func (x *AssignedRolesGrantee) GetPrincipalTypeField() string {
+	if x != nil {
+		return x.PrincipalTypeField
+	}
+	return ""
+}
+
+func (x *AssignedRolesGrantee) GetTrustFields() []string {
+	if x != nil {
+		return x.TrustFields
+	}
+	return nil
+}
+
 // AwsPermissions is the least-privilege IAM policy material for the runner's
 // AWS principal, expressed as policy-ready statements.
 type AwsPermissions struct {
@@ -414,7 +678,7 @@ type AwsPermissions struct {
 
 func (x *AwsPermissions) Reset() {
 	*x = AwsPermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[2]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +690,7 @@ func (x *AwsPermissions) String() string {
 func (*AwsPermissions) ProtoMessage() {}
 
 func (x *AwsPermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[2]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,7 +703,7 @@ func (x *AwsPermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsPermissions.ProtoReflect.Descriptor instead.
 func (*AwsPermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{2}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AwsPermissions) GetStatements() []*AwsStatement {
@@ -477,14 +741,17 @@ type AwsStatement struct {
 	// Where the actions are granted: the account, or AWS Organizations.
 	Reach PermissionReach `protobuf:"varint,7,opt,name=reach,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionReach" json:"reach,omitempty"`
 	// What the actions let the principal do beyond managing resources.
-	Privilege     PermissionPrivilege `protobuf:"varint,8,opt,name=privilege,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege" json:"privilege,omitempty"`
+	Privilege PermissionPrivilege `protobuf:"varint,8,opt,name=privilege,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege" json:"privilege,omitempty"`
+	// Set when the statement's access-granting actions only give roles, so a
+	// connection can limit them to the roles it allows. Absent: never limited.
+	AssignedRoles *AssignedRoles `protobuf:"bytes,9,opt,name=assigned_roles,json=assignedRoles,proto3" json:"assigned_roles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AwsStatement) Reset() {
 	*x = AwsStatement{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[3]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -496,7 +763,7 @@ func (x *AwsStatement) String() string {
 func (*AwsStatement) ProtoMessage() {}
 
 func (x *AwsStatement) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[3]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -509,7 +776,7 @@ func (x *AwsStatement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsStatement.ProtoReflect.Descriptor instead.
 func (*AwsStatement) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{3}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AwsStatement) GetSid() string {
@@ -568,6 +835,13 @@ func (x *AwsStatement) GetPrivilege() PermissionPrivilege {
 	return PermissionPrivilege_permission_privilege_unspecified
 }
 
+func (x *AwsStatement) GetAssignedRoles() *AssignedRoles {
+	if x != nil {
+		return x.AssignedRoles
+	}
+	return nil
+}
+
 // GcpPermissions is the least-privilege permission material for the
 // runner's GCP principal.
 type GcpPermissions struct {
@@ -599,7 +873,7 @@ type GcpPermissions struct {
 
 func (x *GcpPermissions) Reset() {
 	*x = GcpPermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[4]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -611,7 +885,7 @@ func (x *GcpPermissions) String() string {
 func (*GcpPermissions) ProtoMessage() {}
 
 func (x *GcpPermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[4]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -624,7 +898,7 @@ func (x *GcpPermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpPermissions.ProtoReflect.Descriptor instead.
 func (*GcpPermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{4}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GcpPermissions) GetGroups() []*GcpPermissionGroup {
@@ -677,13 +951,16 @@ type GcpPermissionGroup struct {
 	// inventory gate proves the role holds every permission of the group and
 	// refuses the basic roles (owner, editor, viewer).
 	PredefinedRole string `protobuf:"bytes,8,opt,name=predefined_role,json=predefinedRole,proto3" json:"predefined_role,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Set when the group's access-granting permissions only give roles, so a
+	// connection can limit them to the roles it allows. Absent: never limited.
+	AssignedRoles *AssignedRoles `protobuf:"bytes,9,opt,name=assigned_roles,json=assignedRoles,proto3" json:"assigned_roles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GcpPermissionGroup) Reset() {
 	*x = GcpPermissionGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[5]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -695,7 +972,7 @@ func (x *GcpPermissionGroup) String() string {
 func (*GcpPermissionGroup) ProtoMessage() {}
 
 func (x *GcpPermissionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[5]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -708,7 +985,7 @@ func (x *GcpPermissionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpPermissionGroup.ProtoReflect.Descriptor instead.
 func (*GcpPermissionGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{5}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GcpPermissionGroup) GetPurpose() string {
@@ -767,6 +1044,13 @@ func (x *GcpPermissionGroup) GetPredefinedRole() string {
 	return ""
 }
 
+func (x *GcpPermissionGroup) GetAssignedRoles() *AssignedRoles {
+	if x != nil {
+		return x.AssignedRoles
+	}
+	return nil
+}
+
 // AzurePermissions is the least-privilege RBAC material for the runner's
 // Azure principal.
 type AzurePermissions struct {
@@ -778,7 +1062,7 @@ type AzurePermissions struct {
 
 func (x *AzurePermissions) Reset() {
 	*x = AzurePermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[6]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -790,7 +1074,7 @@ func (x *AzurePermissions) String() string {
 func (*AzurePermissions) ProtoMessage() {}
 
 func (x *AzurePermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[6]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -803,7 +1087,7 @@ func (x *AzurePermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzurePermissions.ProtoReflect.Descriptor instead.
 func (*AzurePermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{6}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AzurePermissions) GetGroups() []*AzureActionGroup {
@@ -833,14 +1117,17 @@ type AzureActionGroup struct {
 	// What the actions let the principal do beyond managing resources. Azure
 	// entries carry no reach: every catalog kind is granted at the
 	// connection's subscription.
-	Privilege     PermissionPrivilege `protobuf:"varint,7,opt,name=privilege,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege" json:"privilege,omitempty"`
+	Privilege PermissionPrivilege `protobuf:"varint,7,opt,name=privilege,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege" json:"privilege,omitempty"`
+	// Set when the group's access-granting actions only give roles, so a
+	// connection can limit them to the roles it allows. Absent: never limited.
+	AssignedRoles *AssignedRoles `protobuf:"bytes,8,opt,name=assigned_roles,json=assignedRoles,proto3" json:"assigned_roles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AzureActionGroup) Reset() {
 	*x = AzureActionGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[7]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +1139,7 @@ func (x *AzureActionGroup) String() string {
 func (*AzureActionGroup) ProtoMessage() {}
 
 func (x *AzureActionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[7]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +1152,7 @@ func (x *AzureActionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureActionGroup.ProtoReflect.Descriptor instead.
 func (*AzureActionGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{7}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AzureActionGroup) GetPurpose() string {
@@ -917,6 +1204,13 @@ func (x *AzureActionGroup) GetPrivilege() PermissionPrivilege {
 	return PermissionPrivilege_permission_privilege_unspecified
 }
 
+func (x *AzureActionGroup) GetAssignedRoles() *AssignedRoles {
+	if x != nil {
+		return x.AssignedRoles
+	}
+	return nil
+}
+
 // CloudflarePermissions is the least-privilege API-token material for the
 // runner's Cloudflare credential. Cloudflare has no IAM-statement
 // policies: a token IS the policy, assembled from named permission groups
@@ -933,7 +1227,7 @@ type CloudflarePermissions struct {
 
 func (x *CloudflarePermissions) Reset() {
 	*x = CloudflarePermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[8]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -945,7 +1239,7 @@ func (x *CloudflarePermissions) String() string {
 func (*CloudflarePermissions) ProtoMessage() {}
 
 func (x *CloudflarePermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[8]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -958,7 +1252,7 @@ func (x *CloudflarePermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflarePermissions.ProtoReflect.Descriptor instead.
 func (*CloudflarePermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{8}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CloudflarePermissions) GetGroups() []*CloudflareTokenGroup {
@@ -1004,7 +1298,7 @@ type CloudflareTokenGroup struct {
 
 func (x *CloudflareTokenGroup) Reset() {
 	*x = CloudflareTokenGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[9]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1016,7 +1310,7 @@ func (x *CloudflareTokenGroup) String() string {
 func (*CloudflareTokenGroup) ProtoMessage() {}
 
 func (x *CloudflareTokenGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[9]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1029,7 +1323,7 @@ func (x *CloudflareTokenGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareTokenGroup.ProtoReflect.Descriptor instead.
 func (*CloudflareTokenGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{9}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CloudflareTokenGroup) GetPurpose() string {
@@ -1093,7 +1387,7 @@ type DigitalOceanPermissions struct {
 
 func (x *DigitalOceanPermissions) Reset() {
 	*x = DigitalOceanPermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[10]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1399,7 @@ func (x *DigitalOceanPermissions) String() string {
 func (*DigitalOceanPermissions) ProtoMessage() {}
 
 func (x *DigitalOceanPermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[10]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1412,7 @@ func (x *DigitalOceanPermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DigitalOceanPermissions.ProtoReflect.Descriptor instead.
 func (*DigitalOceanPermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{10}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DigitalOceanPermissions) GetGroups() []*DigitalOceanScopeGroup {
@@ -1163,7 +1457,7 @@ type DigitalOceanScopeGroup struct {
 
 func (x *DigitalOceanScopeGroup) Reset() {
 	*x = DigitalOceanScopeGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[11]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1175,7 +1469,7 @@ func (x *DigitalOceanScopeGroup) String() string {
 func (*DigitalOceanScopeGroup) ProtoMessage() {}
 
 func (x *DigitalOceanScopeGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[11]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1188,7 +1482,7 @@ func (x *DigitalOceanScopeGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DigitalOceanScopeGroup.ProtoReflect.Descriptor instead.
 func (*DigitalOceanScopeGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{11}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DigitalOceanScopeGroup) GetPurpose() string {
@@ -1255,7 +1549,7 @@ type DigitalOceanSpacesGrant struct {
 
 func (x *DigitalOceanSpacesGrant) Reset() {
 	*x = DigitalOceanSpacesGrant{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[12]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1267,7 +1561,7 @@ func (x *DigitalOceanSpacesGrant) String() string {
 func (*DigitalOceanSpacesGrant) ProtoMessage() {}
 
 func (x *DigitalOceanSpacesGrant) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[12]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1280,7 +1574,7 @@ func (x *DigitalOceanSpacesGrant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DigitalOceanSpacesGrant.ProtoReflect.Descriptor instead.
 func (*DigitalOceanSpacesGrant) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{12}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DigitalOceanSpacesGrant) GetPurpose() string {
@@ -1335,7 +1629,7 @@ type Auth0Permissions struct {
 
 func (x *Auth0Permissions) Reset() {
 	*x = Auth0Permissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[13]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1347,7 +1641,7 @@ func (x *Auth0Permissions) String() string {
 func (*Auth0Permissions) ProtoMessage() {}
 
 func (x *Auth0Permissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[13]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1654,7 @@ func (x *Auth0Permissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0Permissions.ProtoReflect.Descriptor instead.
 func (*Auth0Permissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{13}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Auth0Permissions) GetGroups() []*Auth0ScopeGroup {
@@ -1401,7 +1695,7 @@ type Auth0ScopeGroup struct {
 
 func (x *Auth0ScopeGroup) Reset() {
 	*x = Auth0ScopeGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[14]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1413,7 +1707,7 @@ func (x *Auth0ScopeGroup) String() string {
 func (*Auth0ScopeGroup) ProtoMessage() {}
 
 func (x *Auth0ScopeGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[14]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1426,7 +1720,7 @@ func (x *Auth0ScopeGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Auth0ScopeGroup.ProtoReflect.Descriptor instead.
 func (*Auth0ScopeGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{14}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Auth0ScopeGroup) GetPurpose() string {
@@ -1487,7 +1781,7 @@ type StripePermissions struct {
 
 func (x *StripePermissions) Reset() {
 	*x = StripePermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[15]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1499,7 +1793,7 @@ func (x *StripePermissions) String() string {
 func (*StripePermissions) ProtoMessage() {}
 
 func (x *StripePermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[15]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1512,7 +1806,7 @@ func (x *StripePermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StripePermissions.ProtoReflect.Descriptor instead.
 func (*StripePermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{15}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *StripePermissions) GetGroups() []*StripePermissionGroup {
@@ -1543,7 +1837,7 @@ type StripePermissionGroup struct {
 
 func (x *StripePermissionGroup) Reset() {
 	*x = StripePermissionGroup{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[16]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1555,7 +1849,7 @@ func (x *StripePermissionGroup) String() string {
 func (*StripePermissionGroup) ProtoMessage() {}
 
 func (x *StripePermissionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[16]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1568,7 +1862,7 @@ func (x *StripePermissionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StripePermissionGroup.ProtoReflect.Descriptor instead.
 func (*StripePermissionGroup) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{16}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *StripePermissionGroup) GetPurpose() string {
@@ -1621,7 +1915,7 @@ type StripeResourcePermission struct {
 
 func (x *StripeResourcePermission) Reset() {
 	*x = StripeResourcePermission{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[17]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1633,7 +1927,7 @@ func (x *StripeResourcePermission) String() string {
 func (*StripeResourcePermission) ProtoMessage() {}
 
 func (x *StripeResourcePermission) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[17]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1646,7 +1940,7 @@ func (x *StripeResourcePermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StripeResourcePermission.ProtoReflect.Descriptor instead.
 func (*StripeResourcePermission) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{17}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *StripeResourcePermission) GetResource() string {
@@ -1675,7 +1969,7 @@ type KubernetesPermissions struct {
 
 func (x *KubernetesPermissions) Reset() {
 	*x = KubernetesPermissions{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[18]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1687,7 +1981,7 @@ func (x *KubernetesPermissions) String() string {
 func (*KubernetesPermissions) ProtoMessage() {}
 
 func (x *KubernetesPermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[18]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1700,7 +1994,7 @@ func (x *KubernetesPermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesPermissions.ProtoReflect.Descriptor instead.
 func (*KubernetesPermissions) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{18}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *KubernetesPermissions) GetRules() []*KubernetesRule {
@@ -1735,7 +2029,7 @@ type KubernetesRule struct {
 
 func (x *KubernetesRule) Reset() {
 	*x = KubernetesRule{}
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[19]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1747,7 +2041,7 @@ func (x *KubernetesRule) String() string {
 func (*KubernetesRule) ProtoMessage() {}
 
 func (x *KubernetesRule) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[19]
+	mi := &file_iac_catalogkindpermissions_v1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1760,7 +2054,7 @@ func (x *KubernetesRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesRule.ProtoReflect.Descriptor instead.
 func (*KubernetesRule) Descriptor() ([]byte, []int) {
-	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{19}
+	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *KubernetesRule) GetApiGroups() []string {
@@ -1831,11 +2125,22 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\x05auth0\x18\a \x01(\v2;.dev.planton.iac.catalogkindpermissions.v1.Auth0PermissionsR\x05auth0\x12T\n" +
 	"\x06stripe\x18\b \x01(\v2<.dev.planton.iac.catalogkindpermissions.v1.StripePermissionsR\x06stripe\";\n" +
 	"\x13PermissionCondition\x12$\n" +
-	"\x0espec_field_set\x18\x01 \x01(\tR\fspecFieldSet\"i\n" +
+	"\x0espec_field_set\x18\x01 \x01(\tR\fspecFieldSet\"\xe4\x01\n" +
+	"\rAssignedRoles\x12!\n" +
+	"\froles_fields\x18\x01 \x03(\tR\vrolesFields\x12\x1f\n" +
+	"\vfixed_roles\x18\x02 \x03(\tR\n" +
+	"fixedRoles\x124\n" +
+	"\x16fixed_boundary_actions\x18\x03 \x03(\tR\x14fixedBoundaryActions\x12Y\n" +
+	"\agrantee\x18\x04 \x01(\v2?.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeR\agrantee\"\xf0\x01\n" +
+	"\x14AssignedRolesGrantee\x12Z\n" +
+	"\x05shape\x18\x01 \x01(\x0e2D.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeShapeR\x05shape\x12'\n" +
+	"\x0fprincipal_field\x18\x02 \x01(\tR\x0eprincipalField\x120\n" +
+	"\x14principal_type_field\x18\x03 \x01(\tR\x12principalTypeField\x12!\n" +
+	"\ftrust_fields\x18\x04 \x03(\tR\vtrustFields\"i\n" +
 	"\x0eAwsPermissions\x12W\n" +
 	"\n" +
 	"statements\x18\x01 \x03(\v27.dev.planton.iac.catalogkindpermissions.v1.AwsStatementR\n" +
-	"statements\"\xd3\x03\n" +
+	"statements\"\xb4\x04\n" +
 	"\fAwsStatement\x12\x10\n" +
 	"\x03sid\x18\x01 \x01(\tR\x03sid\x12\x18\n" +
 	"\aactions\x18\x02 \x03(\tR\aactions\x12\x1c\n" +
@@ -1846,11 +2151,12 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\x05notes\x18\x05 \x01(\tR\x05notes\x12\\\n" +
 	"\tcondition\x18\x06 \x01(\v2>.dev.planton.iac.catalogkindpermissions.v1.PermissionConditionR\tcondition\x12P\n" +
 	"\x05reach\x18\a \x01(\x0e2:.dev.planton.iac.catalogkindpermissions.v1.PermissionReachR\x05reach\x12\\\n" +
-	"\tprivilege\x18\b \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\"\xc5\x01\n" +
+	"\tprivilege\x18\b \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\x12_\n" +
+	"\x0eassigned_roles\x18\t \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\"\xc5\x01\n" +
 	"\x0eGcpPermissions\x12U\n" +
 	"\x06groups\x18\x01 \x03(\v2=.dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroupR\x06groups\x12$\n" +
 	"\x0eapi_enabled_by\x18\x02 \x03(\tR\fapiEnabledBy\x126\n" +
-	"\x17caller_project_services\x18\x03 \x03(\tR\x15callerProjectServices\"\xf4\x03\n" +
+	"\x17caller_project_services\x18\x03 \x03(\tR\x15callerProjectServices\"\xd5\x04\n" +
 	"\x12GcpPermissionGroup\x12\x18\n" +
 	"\apurpose\x18\x01 \x01(\tR\apurpose\x12 \n" +
 	"\vpermissions\x18\x02 \x03(\tR\vpermissions\x12U\n" +
@@ -1861,9 +2167,10 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\tcondition\x18\x05 \x01(\v2>.dev.planton.iac.catalogkindpermissions.v1.PermissionConditionR\tcondition\x12P\n" +
 	"\x05reach\x18\x06 \x01(\x0e2:.dev.planton.iac.catalogkindpermissions.v1.PermissionReachR\x05reach\x12\\\n" +
 	"\tprivilege\x18\a \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\x12'\n" +
-	"\x0fpredefined_role\x18\b \x01(\tR\x0epredefinedRole\"g\n" +
+	"\x0fpredefined_role\x18\b \x01(\tR\x0epredefinedRole\x12_\n" +
+	"\x0eassigned_roles\x18\t \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\"g\n" +
 	"\x10AzurePermissions\x12S\n" +
-	"\x06groups\x18\x01 \x03(\v2;.dev.planton.iac.catalogkindpermissions.v1.AzureActionGroupR\x06groups\"\x92\x03\n" +
+	"\x06groups\x18\x01 \x03(\v2;.dev.planton.iac.catalogkindpermissions.v1.AzureActionGroupR\x06groups\"\xf3\x03\n" +
 	"\x10AzureActionGroup\x12\x18\n" +
 	"\apurpose\x18\x01 \x01(\tR\apurpose\x12\x18\n" +
 	"\aactions\x18\x02 \x03(\tR\aactions\x12!\n" +
@@ -1873,7 +2180,8 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"provenance\x12\x14\n" +
 	"\x05notes\x18\x05 \x01(\tR\x05notes\x12\\\n" +
 	"\tcondition\x18\x06 \x01(\v2>.dev.planton.iac.catalogkindpermissions.v1.PermissionConditionR\tcondition\x12\\\n" +
-	"\tprivilege\x18\a \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\"p\n" +
+	"\tprivilege\x18\a \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\x12_\n" +
+	"\x0eassigned_roles\x18\b \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\"p\n" +
 	"\x15CloudflarePermissions\x12W\n" +
 	"\x06groups\x18\x01 \x03(\v2?.dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroupR\x06groups\"\xa5\x02\n" +
 	"\x14CloudflareTokenGroup\x12\x18\n" +
@@ -1958,7 +2266,14 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	" permission_privilege_unspecified\x10\x00\x12\f\n" +
 	"\bordinary\x10\x01\x12\x11\n" +
 	"\ruses_identity\x10\x02\x12\x11\n" +
-	"\rgrants_access\x10\x03B\xd8\x02\n" +
+	"\rgrants_access\x10\x03*\x92\x01\n" +
+	"\x19AssignedRolesGranteeShape\x12,\n" +
+	"(assigned_roles_grantee_shape_unspecified\x10\x00\x12\x13\n" +
+	"\x0fazure_principal\x10\x01\x12\x0e\n" +
+	"\n" +
+	"gcp_member\x10\x02\x12\r\n" +
+	"\taws_trust\x10\x03\x12\x13\n" +
+	"\x0fresource_itself\x10\x04B\xd8\x02\n" +
 	"-com.dev.planton.iac.catalogkindpermissions.v1B\tSpecProtoP\x01ZSgithub.com/plantonhq/planton/iac/catalogkindpermissions/v1;catalogkindpermissionsv1\xa2\x02\x04DPIC\xaa\x02)Dev.Planton.Iac.Catalogkindpermissions.V1\xca\x02)Dev\\Planton\\Iac\\Catalogkindpermissions\\V1\xe2\x025Dev\\Planton\\Iac\\Catalogkindpermissions\\V1\\GPBMetadata\xea\x02-Dev::Planton::Iac::Catalogkindpermissions::V1b\x06proto3"
 
 var (
@@ -1973,80 +2288,88 @@ func file_iac_catalogkindpermissions_v1_spec_proto_rawDescGZIP() []byte {
 	return file_iac_catalogkindpermissions_v1_spec_proto_rawDescData
 }
 
-var file_iac_catalogkindpermissions_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_iac_catalogkindpermissions_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_iac_catalogkindpermissions_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_iac_catalogkindpermissions_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_iac_catalogkindpermissions_v1_spec_proto_goTypes = []any{
 	(Provenance)(0),                    // 0: dev.planton.iac.catalogkindpermissions.v1.Provenance
 	(PermissionReach)(0),               // 1: dev.planton.iac.catalogkindpermissions.v1.PermissionReach
 	(PermissionPrivilege)(0),           // 2: dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
-	(*CatalogKindPermissionsSpec)(nil), // 3: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec
-	(*PermissionCondition)(nil),        // 4: dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	(*AwsPermissions)(nil),             // 5: dev.planton.iac.catalogkindpermissions.v1.AwsPermissions
-	(*AwsStatement)(nil),               // 6: dev.planton.iac.catalogkindpermissions.v1.AwsStatement
-	(*GcpPermissions)(nil),             // 7: dev.planton.iac.catalogkindpermissions.v1.GcpPermissions
-	(*GcpPermissionGroup)(nil),         // 8: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup
-	(*AzurePermissions)(nil),           // 9: dev.planton.iac.catalogkindpermissions.v1.AzurePermissions
-	(*AzureActionGroup)(nil),           // 10: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup
-	(*CloudflarePermissions)(nil),      // 11: dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions
-	(*CloudflareTokenGroup)(nil),       // 12: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup
-	(*DigitalOceanPermissions)(nil),    // 13: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions
-	(*DigitalOceanScopeGroup)(nil),     // 14: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup
-	(*DigitalOceanSpacesGrant)(nil),    // 15: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant
-	(*Auth0Permissions)(nil),           // 16: dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions
-	(*Auth0ScopeGroup)(nil),            // 17: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup
-	(*StripePermissions)(nil),          // 18: dev.planton.iac.catalogkindpermissions.v1.StripePermissions
-	(*StripePermissionGroup)(nil),      // 19: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup
-	(*StripeResourcePermission)(nil),   // 20: dev.planton.iac.catalogkindpermissions.v1.StripeResourcePermission
-	(*KubernetesPermissions)(nil),      // 21: dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions
-	(*KubernetesRule)(nil),             // 22: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule
+	(AssignedRolesGranteeShape)(0),     // 3: dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeShape
+	(*CatalogKindPermissionsSpec)(nil), // 4: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec
+	(*PermissionCondition)(nil),        // 5: dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	(*AssignedRoles)(nil),              // 6: dev.planton.iac.catalogkindpermissions.v1.AssignedRoles
+	(*AssignedRolesGrantee)(nil),       // 7: dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGrantee
+	(*AwsPermissions)(nil),             // 8: dev.planton.iac.catalogkindpermissions.v1.AwsPermissions
+	(*AwsStatement)(nil),               // 9: dev.planton.iac.catalogkindpermissions.v1.AwsStatement
+	(*GcpPermissions)(nil),             // 10: dev.planton.iac.catalogkindpermissions.v1.GcpPermissions
+	(*GcpPermissionGroup)(nil),         // 11: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup
+	(*AzurePermissions)(nil),           // 12: dev.planton.iac.catalogkindpermissions.v1.AzurePermissions
+	(*AzureActionGroup)(nil),           // 13: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup
+	(*CloudflarePermissions)(nil),      // 14: dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions
+	(*CloudflareTokenGroup)(nil),       // 15: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup
+	(*DigitalOceanPermissions)(nil),    // 16: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions
+	(*DigitalOceanScopeGroup)(nil),     // 17: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup
+	(*DigitalOceanSpacesGrant)(nil),    // 18: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant
+	(*Auth0Permissions)(nil),           // 19: dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions
+	(*Auth0ScopeGroup)(nil),            // 20: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup
+	(*StripePermissions)(nil),          // 21: dev.planton.iac.catalogkindpermissions.v1.StripePermissions
+	(*StripePermissionGroup)(nil),      // 22: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup
+	(*StripeResourcePermission)(nil),   // 23: dev.planton.iac.catalogkindpermissions.v1.StripeResourcePermission
+	(*KubernetesPermissions)(nil),      // 24: dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions
+	(*KubernetesRule)(nil),             // 25: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule
 }
 var file_iac_catalogkindpermissions_v1_spec_proto_depIdxs = []int32{
-	5,  // 0: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.aws:type_name -> dev.planton.iac.catalogkindpermissions.v1.AwsPermissions
-	7,  // 1: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.gcp:type_name -> dev.planton.iac.catalogkindpermissions.v1.GcpPermissions
-	9,  // 2: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.azure:type_name -> dev.planton.iac.catalogkindpermissions.v1.AzurePermissions
-	21, // 3: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.kubernetes:type_name -> dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions
-	11, // 4: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.cloudflare:type_name -> dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions
-	13, // 5: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.digital_ocean:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions
-	16, // 6: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.auth0:type_name -> dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions
-	18, // 7: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.stripe:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripePermissions
-	6,  // 8: dev.planton.iac.catalogkindpermissions.v1.AwsPermissions.statements:type_name -> dev.planton.iac.catalogkindpermissions.v1.AwsStatement
-	0,  // 9: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 10: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	1,  // 11: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
-	2,  // 12: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
-	8,  // 13: dev.planton.iac.catalogkindpermissions.v1.GcpPermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup
-	0,  // 14: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 15: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	1,  // 16: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
-	2,  // 17: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
-	10, // 18: dev.planton.iac.catalogkindpermissions.v1.AzurePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup
-	0,  // 19: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 20: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	2,  // 21: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
-	12, // 22: dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup
-	0,  // 23: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 24: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	14, // 25: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup
-	15, // 26: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions.spaces_grants:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant
-	0,  // 27: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 28: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	0,  // 29: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 30: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	17, // 31: dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup
-	0,  // 32: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 33: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	19, // 34: dev.planton.iac.catalogkindpermissions.v1.StripePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup
-	20, // 35: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.permissions:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripeResourcePermission
-	0,  // 36: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 37: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	22, // 38: dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions.rules:type_name -> dev.planton.iac.catalogkindpermissions.v1.KubernetesRule
-	0,  // 39: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
-	4,  // 40: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
-	41, // [41:41] is the sub-list for method output_type
-	41, // [41:41] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	8,  // 0: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.aws:type_name -> dev.planton.iac.catalogkindpermissions.v1.AwsPermissions
+	10, // 1: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.gcp:type_name -> dev.planton.iac.catalogkindpermissions.v1.GcpPermissions
+	12, // 2: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.azure:type_name -> dev.planton.iac.catalogkindpermissions.v1.AzurePermissions
+	24, // 3: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.kubernetes:type_name -> dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions
+	14, // 4: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.cloudflare:type_name -> dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions
+	16, // 5: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.digital_ocean:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions
+	19, // 6: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.auth0:type_name -> dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions
+	21, // 7: dev.planton.iac.catalogkindpermissions.v1.CatalogKindPermissionsSpec.stripe:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripePermissions
+	7,  // 8: dev.planton.iac.catalogkindpermissions.v1.AssignedRoles.grantee:type_name -> dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGrantee
+	3,  // 9: dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGrantee.shape:type_name -> dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeShape
+	9,  // 10: dev.planton.iac.catalogkindpermissions.v1.AwsPermissions.statements:type_name -> dev.planton.iac.catalogkindpermissions.v1.AwsStatement
+	0,  // 11: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 12: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	1,  // 13: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
+	2,  // 14: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
+	6,  // 15: dev.planton.iac.catalogkindpermissions.v1.AwsStatement.assigned_roles:type_name -> dev.planton.iac.catalogkindpermissions.v1.AssignedRoles
+	11, // 16: dev.planton.iac.catalogkindpermissions.v1.GcpPermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup
+	0,  // 17: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 18: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	1,  // 19: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
+	2,  // 20: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
+	6,  // 21: dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroup.assigned_roles:type_name -> dev.planton.iac.catalogkindpermissions.v1.AssignedRoles
+	13, // 22: dev.planton.iac.catalogkindpermissions.v1.AzurePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup
+	0,  // 23: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 24: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	2,  // 25: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.privilege:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege
+	6,  // 26: dev.planton.iac.catalogkindpermissions.v1.AzureActionGroup.assigned_roles:type_name -> dev.planton.iac.catalogkindpermissions.v1.AssignedRoles
+	15, // 27: dev.planton.iac.catalogkindpermissions.v1.CloudflarePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup
+	0,  // 28: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 29: dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	17, // 30: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup
+	18, // 31: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanPermissions.spaces_grants:type_name -> dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant
+	0,  // 32: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 33: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanScopeGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	0,  // 34: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 35: dev.planton.iac.catalogkindpermissions.v1.DigitalOceanSpacesGrant.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	20, // 36: dev.planton.iac.catalogkindpermissions.v1.Auth0Permissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup
+	0,  // 37: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 38: dev.planton.iac.catalogkindpermissions.v1.Auth0ScopeGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	22, // 39: dev.planton.iac.catalogkindpermissions.v1.StripePermissions.groups:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup
+	23, // 40: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.permissions:type_name -> dev.planton.iac.catalogkindpermissions.v1.StripeResourcePermission
+	0,  // 41: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 42: dev.planton.iac.catalogkindpermissions.v1.StripePermissionGroup.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	25, // 43: dev.planton.iac.catalogkindpermissions.v1.KubernetesPermissions.rules:type_name -> dev.planton.iac.catalogkindpermissions.v1.KubernetesRule
+	0,  // 44: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule.provenance:type_name -> dev.planton.iac.catalogkindpermissions.v1.Provenance
+	5,  // 45: dev.planton.iac.catalogkindpermissions.v1.KubernetesRule.condition:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionCondition
+	46, // [46:46] is the sub-list for method output_type
+	46, // [46:46] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_iac_catalogkindpermissions_v1_spec_proto_init() }
@@ -2059,8 +2382,8 @@ func file_iac_catalogkindpermissions_v1_spec_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_iac_catalogkindpermissions_v1_spec_proto_rawDesc), len(file_iac_catalogkindpermissions_v1_spec_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   20,
+			NumEnums:      4,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

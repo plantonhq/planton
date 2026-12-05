@@ -7,7 +7,10 @@
 // DigitalOcean, and Auth0 from their own arms' files. It reads the
 // committed runner permissions manifests to learn which service prefixes
 // / namespaces / services the catalog actually uses, fetches exactly
-// those inventories, and rewrites each snapshot in its canonical form.
+// those inventories, and rewrites each snapshot in its canonical form. The
+// AWS, Azure and GCP arms also snapshot, whole, every role the catalog's
+// assignable-roles list (catalog/_permissions/assignable-roles.yaml) names
+// for their cloud.
 // Deterministic-or-dead: a manifest prefix the provider does not define
 // is a hard error (a genuinely wrong prefix, not a refresh problem), and a
 // service with an empty action list refuses rather than committing an
@@ -85,7 +88,10 @@ func main() {
 }
 
 // refreshAws rewrites the committed AWS snapshot from the service
-// reference, scoped to the service prefixes the manifests reference.
+// reference, scoped to the service prefixes the manifests reference, and
+// reads every managed policy the assignable-roles list names for AWS. The
+// service reference is public; the policy documents need a signed-in AWS
+// CLI (see awsAssignableRoles).
 func refreshAws(repoRoot string) error {
 	prefixes, err := referencedAwsPrefixes(repoRoot)
 	if err != nil {
@@ -124,6 +130,12 @@ func refreshAws(repoRoot string) error {
 			NonScopableActions: nonScopable,
 		})
 	}
+
+	assignable, err := awsAssignableRoles(repoRoot)
+	if err != nil {
+		return err
+	}
+	inv.AssignableRoles = assignable
 
 	out := filepath.Join(repoRoot, "pkg", "iac", "actioninventory", actioninventory.AwsFileName)
 	if err := os.WriteFile(out, []byte(actioninventory.Render(inv)), 0o644); err != nil {

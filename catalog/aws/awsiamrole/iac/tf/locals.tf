@@ -75,6 +75,15 @@ locals {
     Statement = local.oidc_statements
   }) : jsonencode(var.spec.trust_policy)
 
+  # The role's permissions boundary: the connection's when it names one
+  # (every role a deployment creates must then carry it), else the spec's own,
+  # else none. The two never both apply -- the role's precondition refuses the
+  # pair.
+  permissions_boundary = (
+    var.permissions_boundary_arn != "" ? var.permissions_boundary_arn :
+    var.spec.permissions_boundary != "" ? var.spec.permissions_boundary : null
+  )
+
   # inline_policies is free-form JSON (map<string, google.protobuf.Struct>), typed `any` in
   # variables.tf because its entries have heterogeneous shapes. Encode each policy document to a
   # JSON string here so the result is a homogeneous map(string): aws_iam_role_policy.for_each

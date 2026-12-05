@@ -25,6 +25,9 @@ on:
       - 'buf.gen.catalog-schema.yaml'
       - 'pkg/catalogbundle/**'
       - 'pkg/catalogschema/**'
+      # The bundle's assignable-roles.yaml joins each role's contents from
+      # these snapshots, so a refreshed snapshot changes the artifact.
+      - 'pkg/iac/actioninventory/*.yaml'
       - '.github/workflows/lint.catalog-artifacts.yaml'
   workflow_dispatch: {}
 

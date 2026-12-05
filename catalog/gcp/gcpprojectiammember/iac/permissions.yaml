@@ -17,4 +17,10 @@ spec:
         provenance: derived
         reach: target
         privilege: grants_access
-        notes: "Covers google_project_iam_member (Pulumi projects.IAMMember) -- the provider implements the additive grant as a read-modify-write of the project's IAM policy: getIamPolicy on create, every refresh, and destroy; setIamPolicy on create (merging the pair in) and destroy (subtracting exactly it). Both permissions are carried by roles/resourcemanager.projectIamAdmin, the role the READMEs recommend granting on the target project. State the privilege honestly: setIamPolicy writes the WHOLE policy, so a runner holding it can grant any role to any member on that project -- it is project-admin-equivalent power, scoped only by which project it is granted on. The modules' client-config lookup (count-gated data.google_client_config / Pulumi GetClientConfig, used only when project_id is omitted) reads local provider configuration and makes no authorized API call."
+        assigned_roles:
+          roles_fields:
+            - role
+          grantee:
+            shape: gcp_member
+            principal_field: member
+        notes: "Covers google_project_iam_member (Pulumi projects.IAMMember) -- the provider implements the additive grant as a read-modify-write of the project's IAM policy: getIamPolicy on create, every refresh, and destroy; setIamPolicy on create (merging the pair in) and destroy (subtracting exactly it). Both permissions are carried by roles/resourcemanager.projectIamAdmin, the role the READMEs recommend granting on the target project. State the privilege honestly: setIamPolicy writes the WHOLE policy, so a runner holding it can grant any role to any member on that project -- it is project-admin-equivalent power when granted whole. A connection's Access Granting holds it to the roles the connection allows instead: Google's condition on the connection's binding (iam.googleapis.com/modifiedGrantsByRole) refuses any other role. The modules' client-config lookup (count-gated data.google_client_config / Pulumi GetClientConfig, used only when project_id is omitted) reads local provider configuration and makes no authorized API call."

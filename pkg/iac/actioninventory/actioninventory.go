@@ -105,6 +105,7 @@ import (
 	"os"
 	"path"
 	"sort"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -147,6 +148,57 @@ type Inventory struct {
 	// of its permissions that manifests reference, sorted by name. Only the
 	// GCP arm populates it.
 	PredefinedRoles []PredefinedRole `yaml:"predefined_roles,omitempty"`
+	// AssignableRoles are the full contents of every role the catalog's
+	// assignable-roles list (catalog/_permissions/assignable-roles.yaml)
+	// names for this provider, as the cloud publishes them, sorted by id.
+	// The conformance gate proves from them that no role a connection may
+	// let Planton assign can grant access or act as another identity.
+	AssignableRoles []AssignableRoleContents `yaml:"assignable_roles,omitempty"`
+}
+
+// AssignableRoleContents is one listed role as its cloud publishes it: an
+// Azure built-in role definition, an AWS managed policy's default version,
+// or a GCP predefined role. Its lists are what the role allows, never a
+// subset -- the proof reads them whole.
+type AssignableRoleContents struct {
+	// ID is the role's id as the list names it: the Azure role definition
+	// GUID, the AWS managed policy ARN, the GCP role name.
+	ID string `yaml:"id"`
+	// Name is the role's name as the cloud returned it -- the Azure built-in
+	// role's roleName, the AWS managed policy's name, the GCP role's title --
+	// and the fetcher refuses a role whose cloud-side name disagrees with the
+	// list's.
+	Name string `yaml:"name"`
+	// SourceURL is the cloud API the contents were read from.
+	SourceURL string `yaml:"source_url"`
+	// Version is the AWS managed policy's default version id ("v10"), the
+	// version every attachment of the policy uses. Empty elsewhere: Azure and
+	// GCP publish no version for a built-in or predefined role.
+	Version string `yaml:"version,omitempty"`
+	// RetrievedOn is the date the contents were fetched (UTC).
+	RetrievedOn string `yaml:"retrieved_on"`
+	// Actions are what the role allows: an Azure role's actions, the actions
+	// of an AWS policy's Allow statements, a GCP role's permissions. Sorted.
+	Actions []string `yaml:"actions,omitempty"`
+	// NotActions are an Azure role's notActions: management operations its
+	// actions' wildcards cover but the role does not allow. Sorted.
+	NotActions []string `yaml:"not_actions,omitempty"`
+	// DataActions and NotDataActions are an Azure role's data-plane
+	// operations, recorded for the reader; no data action grants access or
+	// acts as another identity. Sorted.
+	DataActions    []string `yaml:"data_actions,omitempty"`
+	NotDataActions []string `yaml:"not_data_actions,omitempty"`
+}
+
+// AssignableRole returns the snapshot's contents of a listed role by id, or
+// nil when the snapshot does not hold it.
+func (inv *Inventory) AssignableRole(id string) *AssignableRoleContents {
+	for i := range inv.AssignableRoles {
+		if inv.AssignableRoles[i].ID == id {
+			return &inv.AssignableRoles[i]
+		}
+	}
+	return nil
 }
 
 // PredefinedRole is one of the provider's own roles as the snapshot
@@ -344,6 +396,30 @@ func load(dir, fileName, provider string, requireSourceModified bool) (*Inventor
 		}
 		if err := checkActionList(fileName, role.Name, "permissions", role.Permissions); err != nil {
 			return nil, err
+		}
+	}
+	for i, role := range inv.AssignableRoles {
+		if role.ID == "" || role.Name == "" || role.SourceURL == "" || role.RetrievedOn == "" {
+			return nil, fmt.Errorf("%s: assignable role %d: id, name, source_url, and retrieved_on are all required", fileName, i)
+		}
+		if i > 0 && inv.AssignableRoles[i-1].ID >= role.ID {
+			return nil, fmt.Errorf("%s: assignable roles not sorted or duplicated at %q", fileName, role.ID)
+		}
+		if len(role.Actions) == 0 && len(role.DataActions) == 0 {
+			return nil, fmt.Errorf("%s: assignable role %q allows nothing", fileName, role.ID)
+		}
+		for _, list := range []struct {
+			name    string
+			actions []string
+		}{
+			{"actions", role.Actions},
+			{"not_actions", role.NotActions},
+			{"data_actions", role.DataActions},
+			{"not_data_actions", role.NotDataActions},
+		} {
+			if err := checkActionList(fileName, role.ID, list.name, list.actions); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return inv, nil
@@ -556,7 +632,51 @@ func Render(inv *Inventory) string {
 			}
 		}
 	}
+	if len(inv.AssignableRoles) > 0 {
+		b.WriteString("assignable_roles:\n")
+		roles := append([]AssignableRoleContents(nil), inv.AssignableRoles...)
+		sort.Slice(roles, func(i, j int) bool { return roles[i].ID < roles[j].ID })
+		for _, role := range roles {
+			b.WriteString("  - id: " + yamlScalar(role.ID) + "\n")
+			b.WriteString("    name: " + yamlScalar(role.Name) + "\n")
+			b.WriteString("    source_url: " + role.SourceURL + "\n")
+			if role.Version != "" {
+				b.WriteString("    version: " + role.Version + "\n")
+			}
+			b.WriteString("    retrieved_on: \"" + role.RetrievedOn + "\"\n")
+			writeRoleList(&b, "actions", role.Actions)
+			writeRoleList(&b, "not_actions", role.NotActions)
+			writeRoleList(&b, "data_actions", role.DataActions)
+			writeRoleList(&b, "not_data_actions", role.NotDataActions)
+		}
+	}
 	return b.String()
+}
+
+// writeRoleList writes one of an assignable role's lists under its key,
+// sorted, or nothing when the list is empty. Entries are quoted when YAML
+// would read them as something else (an Azure action may start with "*").
+func writeRoleList(b *strings.Builder, key string, actions []string) {
+	if len(actions) == 0 {
+		return
+	}
+	b.WriteString("    " + key + ":\n")
+	sorted := append([]string(nil), actions...)
+	sort.Strings(sorted)
+	for _, action := range sorted {
+		b.WriteString("      - " + yamlScalar(action) + "\n")
+	}
+}
+
+// yamlScalar renders a plain string as a YAML scalar, double-quoted when it
+// holds a character a plain scalar cannot start with or carry (a leading
+// "*", a ": ", a "#").
+func yamlScalar(value string) string {
+	if value == "" || strings.ContainsAny(value[:1], "*&!|>'\"%@`[]{},#?-") ||
+		strings.Contains(value, ": ") || strings.Contains(value, " #") {
+		return strconv.Quote(value)
+	}
+	return value
 }
 
 // writeSortedList writes one of a service's optional action lists under

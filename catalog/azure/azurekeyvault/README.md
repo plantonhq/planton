@@ -124,8 +124,15 @@ spec:
   disabled.
 - `soft_delete_retention_days` can only be set at creation; changing it
   replaces the vault.
-- The deployer permissions this component needs (including the extra grant
-  required to switch authorization modes on a live vault) are cataloged in
+- **Switching an existing vault's permission model is your own step.**
+  Creating a vault in either model needs only the permissions in
+  [`iac/permissions.yaml`](iac/permissions.yaml), but Azure lets a principal
+  flip `rbac_authorization_enabled` on a live vault only when it holds
+  unrestricted `Microsoft.Authorization/roleAssignments/write` there
+  ([Microsoft](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide)),
+  which Planton never asks for. Make that change yourself, as an Owner or
+  User Access Administrator on the vault, then update the manifest to match.
+- The deployer permissions this component needs are cataloged in
   [`iac/permissions.yaml`](iac/permissions.yaml).
 
 ---

@@ -17,7 +17,15 @@ spec:
           - Microsoft.Authorization/roleAssignments/delete
         provenance: derived
         privilege: grants_access
-        notes: Covers azurerm_role_assignment -- create, read/refresh, and destroy (every field is immutable, so updates are replacements). The write must be held AT THE TARGET SCOPE, typically via Owner, User Access Administrator, or Role Based Access Control Administrator; Contributor alone is NOT sufficient -- it manages resources, not authorization, and a deploy failing with AuthorizationFailed almost always means the runner holds Contributor-level rights but no authorization-plane rights at that scope.
+        assigned_roles:
+          roles_fields:
+            - role_definition_name
+            - role_definition_id
+          grantee:
+            shape: azure_principal
+            principal_field: principal_id
+            principal_type_field: principal_type
+        notes: "Covers azurerm_role_assignment -- create, read/refresh, and destroy (every field is immutable, so updates are replacements). The write must be held AT THE TARGET SCOPE, typically via Owner, User Access Administrator, or Role Based Access Control Administrator; Contributor alone is NOT sufficient -- it manages resources, not authorization, and a deploy failing with AuthorizationFailed almost always means the runner holds Contributor-level rights but no authorization-plane rights at that scope. The write and delete only give a role to a principal, so a connection's Access Granting can hold them to the roles it allows: Azure's condition on the connection's own role assignment matches the role definition id and the principal type on both."
       - purpose: ResolveRoleDefinition
         actions:
           - Microsoft.Authorization/roleDefinitions/read

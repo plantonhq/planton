@@ -33,6 +33,11 @@ locals {
   # below. one() over the splat stays null-safe when count is 0.
   task_role_arn = var.spec.task_role != "" ? var.spec.task_role : one(aws_iam_role.runtime[*].arn)
 
+  # The connection's permissions boundary, set on both roles the module
+  # creates when the connection's Access Granting names roles
+  # (permissions_boundary.tf); null leaves the roles without one.
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
+
   # The service's security groups: always the created outbound-only group,
   # plus any referenced extras (groups a private target trusts).
   security_group_ids = concat([aws_security_group.runner.id], var.spec.security_groups)

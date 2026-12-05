@@ -23,6 +23,14 @@ import (
 //   - static keys -> emit them, including AWS_SESSION_TOKEN for temporary (ASIA) credentials.
 //   - neither -> region only; the provider resolves credentials from the ambient chain.
 //
+// Whatever the credential mode, the connection's permissions boundary (permissions_boundary_arn,
+// set when its Access Granting names roles) is emitted as TF_VAR_permissions_boundary_arn: it is no
+// provider argument, so it reaches the OpenTofu modules that create IAM roles (AwsIamRole,
+// AwsPlantonRunner) as the variable they declare in iac/tf/permissions_boundary.tf, and those
+// modules set it on every role they make. Terraform/OpenTofu ignores a TF_VAR_* a module does not
+// declare, so emitting it for every AWS kind is safe. It is emitted only when set: an absent
+// boundary leaves the variable at its empty default, and no role gets one.
+//
 // Credential env vars are never emitted with empty values: an empty AWS_ACCESS_KEY_ID would
 // poison the SDK's ambient credential chain (the runner / region-only mode).
 func loadAwsEnvVars(providerConfigYaml []byte, hasProviderConfig bool, resourceRegion string,
@@ -40,6 +48,7 @@ func loadAwsEnvVars(providerConfigYaml []byte, hasProviderConfig bool, resourceR
 		if region == "" {
 			region = config.GetRegion()
 		}
+		putIfSet(envVars, "TF_VAR_permissions_boundary_arn", config.GetPermissionsBoundaryArn())
 	}
 
 	if region != "" {

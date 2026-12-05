@@ -8,10 +8,11 @@ import (
 )
 
 // Resources provisions the runner appliance. The pieces, in dependency
-// order: the token secret, the two IAM roles (setup vs runtime -- kept
-// separate so neither accumulates the other's permissions), the log
-// group, the outbound-only security group, and finally the compute
-// (cluster, task definition, service) that runs the container.
+// order: the execution role, the token secret only that role may read, the
+// runtime role (setup and runtime identities kept separate so neither
+// accumulates the other's permissions), the log group, the outbound-only
+// security group, and finally the compute (cluster, task definition,
+// service) that runs the container.
 //
 // ENROLLMENT IS TOKEN-FIRST: the task ships the runner TOKEN (via Secrets
 // Manager), never an identity. The runner joins the control plane on
@@ -29,14 +30,14 @@ func Resources(ctx *pulumi.Context, iacInput *awsplantonrunnerv1alpha1.AwsPlanto
 		return errors.Wrap(err, "failed to create AWS provider")
 	}
 
-	createdSecret, err := tokenSecret(ctx, locals, provider)
-	if err != nil {
-		return errors.Wrap(err, "failed to create token secret")
-	}
-
-	createdExecutionRole, err := executionRole(ctx, locals, provider, createdSecret)
+	createdExecutionRole, err := executionRole(ctx, locals, provider)
 	if err != nil {
 		return errors.Wrap(err, "failed to create execution role")
+	}
+
+	createdSecret, err := tokenSecret(ctx, locals, provider, createdExecutionRole)
+	if err != nil {
+		return errors.Wrap(err, "failed to create token secret")
 	}
 
 	taskRoleArn, err := runtimeRole(ctx, locals, provider)

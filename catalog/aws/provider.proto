@@ -124,6 +124,24 @@ message AwsProviderConfig {
     message: "retry_mode must be 'standard' or 'adaptive' (or empty for the provider default)"
     expression: "this == '' || this == 'standard' || this == 'adaptive'"
   }];
+
+  // The managed policy every IAM role this deployment creates must carry as
+  // its permissions boundary. Set by the platform when the connection's
+  // Access Granting names roles: the connection's identity may then create a
+  // role only with this boundary (AWS's iam:PermissionsBoundary condition
+  // key), and the boundary caps every such role at what the listed managed
+  // policies allow. Empty otherwise, and no role gets a boundary from the
+  // connection. Never a provider argument: the modules that create roles
+  // (AwsIamRole, AwsPlantonRunner) read it -- the Pulumi modules from this
+  // config, the OpenTofu modules as TF_VAR_permissions_boundary_arn -- and set
+  // it on every role they make. A role whose own spec names a different
+  // boundary is refused rather than silently overridden. Example:
+  // "arn:aws:iam::123456789012:policy/planton-connection-boundary".
+  string permissions_boundary_arn = 12 [(buf.validate.field).cel = {
+    id: "spec.aws.permissions_boundary_arn"
+    message: "permissions_boundary_arn must be empty or an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)"
+    expression: "this == '' || this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')"
+  }];
 }
 
 // AwsAssumeRole models one hop of an STS role-assumption chain -- the full

@@ -7,7 +7,7 @@ Deploys a standing Planton runner appliance inside your AWS VPC — an always-on
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Secrets Manager secret** — holds the runner token; the container reads it at start through native secret injection, so the token never appears in the task definition
-- **IAM execution role** — the setup identity: pulls the runner image, writes logs, and reads exactly the one token secret
+- **IAM execution role** — the setup identity: pulls the runner image, writes logs, and reads exactly the one token secret, which the secret's own resource policy allows to this role alone
 - **IAM runtime role** — the runner's own AWS identity while executing work; created permissionless, and only when `taskRole` does not reference an existing role
 - **CloudWatch log group** — the audit trail of every operation the runner executes, with configurable retention
 - **Security group** — outbound-only, no inbound rules, created in the VPC derived from the referenced subnets

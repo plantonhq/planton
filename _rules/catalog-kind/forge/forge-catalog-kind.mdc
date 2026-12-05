@@ -734,8 +734,22 @@ them and the `lint.catalog-data` lane holds their content to schema:
    assign, `grants_access` for account-wide IAM, roles, users, keys and role
    assignments -- the highest of its permissions' on
    `pkg/iac/actioninventory/privileged.yaml`). Connections grant by these:
-   `ordinary` and `uses_identity` by default, `grants_access` and the reaches
-   above the target only when asked for. A GCP group a custom role cannot
+   `ordinary` and `uses_identity` by default, the reaches above the target
+   only when asked for, and `grants_access` never whole. A `grants_access`
+   entry whose permissions only give roles to an identity (a role
+   assignment, a project IAM grant, a role and its policy attachments)
+   carries `assigned_roles`: where the roles come from (`roles_fields`, spec
+   paths; `fixed_roles` the module always assigns; on AWS
+   `fixed_boundary_actions`, what its roles always do through a resource
+   policy on a resource of its own, which the connection's boundary must
+   allow) and who receives them
+   (`grantee`: `azure_principal`, `gcp_member`, `aws_trust`, or
+   `resource_itself`). A connection then limits it to the roles its Access
+   Granting allows, from `catalog/_permissions/assignable-roles.yaml`. The
+   field is one-way: every `grants_access` permission in the entry must be
+   on `privileged.yaml`'s `limitable` line, so split a permission that is not
+   (an inline policy write, a boundary change) into its own entry without
+   the field -- leaving the field off is always safe. A GCP group a custom role cannot
    carry (a billing-account reach, or a permission Google publishes as
    unsupported in custom roles) names its `predefined_role`. A GCP kind
    turns its own APIs on (`serviceusage.services.enable` and the module's

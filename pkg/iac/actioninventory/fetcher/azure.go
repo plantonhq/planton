@@ -30,7 +30,9 @@ const providerOperationsURL = "https://management.azure.com/providers/Microsoft.
 // supplies the ARM bearer token (network in make, never in CI). Azure
 // splits management-plane operations from data-plane operations, and the
 // snapshot preserves that split so the conformance gate can hold a
-// manifest's `actions` and `data_actions` each to its own plane.
+// manifest's `actions` and `data_actions` each to its own plane. It also
+// reads every built-in role the assignable-roles list names for Azure, by
+// its role definition id, whole.
 func refreshAzure(repoRoot string) error {
 	namespaces, err := referencedAzureNamespaces(repoRoot)
 	if err != nil {
@@ -66,6 +68,12 @@ func refreshAzure(repoRoot string) error {
 			DataActions: dataOperations,
 		})
 	}
+
+	assignable, err := azureAssignableRoles(repoRoot, client, token)
+	if err != nil {
+		return err
+	}
+	inv.AssignableRoles = assignable
 
 	out := filepath.Join(repoRoot, "pkg", "iac", "actioninventory", actioninventory.AzureFileName)
 	if err := os.WriteFile(out, []byte(actioninventory.Render(inv)), 0o644); err != nil {

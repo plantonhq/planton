@@ -25,7 +25,10 @@ go_library(
 
 go_test(
     name = "module_test",
-    srcs = ["oidc_trust_test.go"],
+    srcs = [
+        "oidc_trust_test.go",
+        "permissions_boundary_test.go",
+    ],
     embed = [":module"],
     deps = [
         "//catalog/aws/awsiamrole/v1alpha1",

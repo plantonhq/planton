@@ -159,6 +159,7 @@ func TestPermissionsConformance(t *testing.T) {
 				checkAuth0(t, spec.GetAuth0())
 				checkStripe(t, spec.GetStripe())
 				checkConditions(t, kindDir, spec)
+				checkAssignedRoles(t, kindDir, spec)
 			})
 		}
 	}
@@ -984,6 +985,134 @@ func specFieldExists(message protoreflect.MessageDescriptor, path string) error 
 		}
 	}
 	return nil
+}
+
+// granteeShapesByProvider are the grantee shapes each provider's entries may
+// declare: the form that cloud names a grantee in, plus the kind's own
+// identity where the kind creates the identity it gives roles to.
+var granteeShapesByProvider = map[string]map[permissionsv1.AssignedRolesGranteeShape]bool{
+	"aws":   {permissionsv1.AssignedRolesGranteeShape_aws_trust: true, permissionsv1.AssignedRolesGranteeShape_resource_itself: true},
+	"azure": {permissionsv1.AssignedRolesGranteeShape_azure_principal: true},
+	"gcp":   {permissionsv1.AssignedRolesGranteeShape_gcp_member: true, permissionsv1.AssignedRolesGranteeShape_resource_itself: true},
+}
+
+// checkAssignedRoles holds every entry's assigned_roles to its contract: it
+// says where the roles come from (a spec field, or what the module always
+// assigns), its grantee has a shape that fits the provider and names exactly
+// the fields that shape reads, boundary actions appear only on AWS, and every
+// path -- the roles fields, the principal fields, the trust fields -- exists in
+// the kind's own spec, proven the way a condition's path is. A path naming a
+// field the spec lacks would leave Planton's check reading nothing: a role
+// given through a field it never reads is a role it never refuses. Whether
+// the entry's permissions may carry the field at all is the inventory gate's
+// (pkg/iac/actioninventory), which reads the limitable line.
+func checkAssignedRoles(t *testing.T, kindDir string, spec *permissionsv1.CatalogKindPermissionsSpec) {
+	t.Helper()
+	type entry struct {
+		provider string
+		where    string
+		assigned *permissionsv1.AssignedRoles
+	}
+	var entries []entry
+	for _, statement := range spec.GetAws().GetStatements() {
+		if statement.GetAssignedRoles() != nil {
+			entries = append(entries, entry{"aws", "aws " + statement.GetSid(), statement.GetAssignedRoles()})
+		}
+	}
+	for _, group := range spec.GetGcp().GetGroups() {
+		if group.GetAssignedRoles() != nil {
+			entries = append(entries, entry{"gcp", "gcp " + group.GetPurpose(), group.GetAssignedRoles()})
+		}
+	}
+	for _, group := range spec.GetAzure().GetGroups() {
+		if group.GetAssignedRoles() != nil {
+			entries = append(entries, entry{"azure", "azure " + group.GetPurpose(), group.GetAssignedRoles()})
+		}
+	}
+	if len(entries) == 0 {
+		return
+	}
+	specFields := kindSpecDescriptor(t, kindDir)
+	checkPath := func(where, role, path string) {
+		if strings.TrimSpace(path) == "" {
+			t.Errorf("%s: assigned_roles %s is empty", where, role)
+			return
+		}
+		if err := specFieldExists(specFields, path); err != nil {
+			t.Errorf("%s: assigned_roles %s names spec field %q, which %s does not have (%v) -- Planton's check would read nothing there", where, role, path, specFields.FullName(), err)
+		}
+	}
+	for _, e := range entries {
+		assigned := e.assigned
+		if len(assigned.GetRolesFields()) == 0 && len(assigned.GetFixedRoles()) == 0 {
+			t.Errorf("%s: assigned_roles names neither roles_fields nor fixed_roles -- say where the roles come from", e.where)
+		}
+		for _, path := range assigned.GetRolesFields() {
+			checkPath(e.where, "roles_fields", path)
+		}
+		for _, role := range assigned.GetFixedRoles() {
+			if strings.TrimSpace(role) == "" {
+				t.Errorf("%s: assigned_roles has an empty fixed role", e.where)
+			}
+		}
+		if len(assigned.GetFixedBoundaryActions()) > 0 && e.provider != "aws" {
+			t.Errorf("%s: fixed_boundary_actions are what an AWS permissions boundary must allow; a %s entry has none", e.where, e.provider)
+		}
+		for _, action := range assigned.GetFixedBoundaryActions() {
+			if !awsActionPattern.MatchString(action) || strings.ContainsAny(action, "*?") {
+				t.Errorf("%s: fixed boundary action %q is not an exact service:Action name", e.where, action)
+			}
+		}
+		grantee := assigned.GetGrantee()
+		shape := grantee.GetShape()
+		if !granteeShapesByProvider[e.provider][shape] {
+			t.Errorf("%s: grantee shape %s does not fit a %s entry", e.where, shape, e.provider)
+			continue
+		}
+		wantPrincipal := shape == permissionsv1.AssignedRolesGranteeShape_azure_principal || shape == permissionsv1.AssignedRolesGranteeShape_gcp_member
+		switch {
+		case wantPrincipal:
+			checkPath(e.where, "grantee.principal_field", grantee.GetPrincipalField())
+		case grantee.GetPrincipalField() != "":
+			t.Errorf("%s: grantee shape %s reads no principal_field", e.where, shape)
+		}
+		switch {
+		case shape == permissionsv1.AssignedRolesGranteeShape_azure_principal:
+			checkPath(e.where, "grantee.principal_type_field", grantee.GetPrincipalTypeField())
+		case grantee.GetPrincipalTypeField() != "":
+			t.Errorf("%s: grantee shape %s reads no principal_type_field", e.where, shape)
+		}
+		switch {
+		case shape == permissionsv1.AssignedRolesGranteeShape_aws_trust:
+			if len(grantee.GetTrustFields()) == 0 {
+				t.Errorf("%s: grantee shape aws_trust names no trust_fields -- say which fields write who may assume the role", e.where)
+			}
+			for _, path := range grantee.GetTrustFields() {
+				checkPath(e.where, "grantee.trust_fields", path)
+			}
+		case len(grantee.GetTrustFields()) > 0:
+			t.Errorf("%s: grantee shape %s reads no trust_fields", e.where, shape)
+		}
+	}
+}
+
+// kindSpecDescriptor resolves a kind directory to its spec message, the way
+// the catalog locates a kind's directory (catalogkindreflect.KindVersionDir).
+func kindSpecDescriptor(t *testing.T, kindDir string) protoreflect.MessageDescriptor {
+	t.Helper()
+	kind := catalogkindreflect.KindFromString(kindDir)
+	if kind == catalogkind.CatalogKind_unspecified {
+		t.Fatalf("kind %q resolves to no kind", kindDir)
+	}
+	instance, err := catalogkindreflect.NewInstance(kind)
+	if err != nil {
+		t.Fatalf("kind %s has no message: %v", kind, err)
+	}
+	specField := instance.ProtoReflect().Descriptor().Fields().ByName("spec")
+	if specField == nil || specField.Message() == nil {
+		t.Fatalf("kind %s's message has no spec", kind)
+	}
+	return specField.Message()
 }
 
 const (

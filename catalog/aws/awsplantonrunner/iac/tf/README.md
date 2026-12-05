@@ -4,8 +4,9 @@ This module provisions a standing Planton runner appliance on ECS
 Fargate: the runner token in the `<name>-token` Secrets Manager secret
 (zero-day recovery window -- the token is re-mintable credential
 material -- injected into the container by the ECS agent at task
-start), the execution role (image pull, logs, and a read grant scoped
-to exactly the one secret), the runtime IAM role (the runner's own AWS
+start; the secret's own resource policy lets only the execution role
+read it), the execution role (image pull and logs, through the AWS
+managed execution policy), the runtime IAM role (the runner's own AWS
 identity -- created permissionless, or the referenced `task_role`
 passed through), an explicit-retention CloudWatch log group, an
 outbound-only security group in the VPC derived from the first
@@ -24,6 +25,11 @@ response.
 The service deliberately does not gate on task steady state: the
 runner's readiness contract is its work queue (operations wait there
 until the worker polls), never ECS task liveness.
+
+When the connection's Access Granting names roles, both roles the
+module creates carry the connection's permissions boundary, which
+Planton delivers as `TF_VAR_permissions_boundary_arn` (declared in
+`permissions_boundary.tf`; empty, the roles carry none).
 
 `variables.tf` reflects the proto schema for `AwsPlantonRunner`.
 

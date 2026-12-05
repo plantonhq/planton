@@ -601,7 +601,7 @@ rather than trusted.
 | `aws_iam_organizations_features` | consumed by AwsOrganization |
 | `aws_iam_policy` | consumed by AwsIamPolicy |
 | `aws_iam_role` | consumed by AwsIamRole, AwsPlantonRunner |
-| `aws_iam_role_policy` | consumed by AwsIamRole, AwsPlantonRunner |
+| `aws_iam_role_policy` | consumed by AwsIamRole |
 | `aws_iam_role_policy_attachment` | consumed by AwsIamRole, AwsPlantonRunner |
 | `aws_iam_saml_provider` | consumed by AwsIamSamlProvider |
 | `aws_iam_security_token_service_preferences` | consumed by AwsIamAccountSettings |

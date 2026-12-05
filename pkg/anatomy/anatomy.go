@@ -172,12 +172,12 @@ func Check(repoRoot string) ([]Violation, error) {
 		return nil, err
 	}
 	for _, p := range providers {
-		if p.Name() == "_docs" || p.Name() == "_patterns" || p.Name() == "_compliance" || p.Name() == "_pricing" || p.Name() == "_providers" {
+		if p.Name() == "_docs" || p.Name() == "_patterns" || p.Name() == "_compliance" || p.Name() == "_pricing" || p.Name() == "_permissions" || p.Name() == "_providers" {
 			continue // non-kind homes at the catalog root
 		}
 		if !p.IsDir() {
 			add(filepath.Join("catalog", p.Name()), RuleUnexpectedEntry,
-				"the catalog root holds only provider directories (and _docs/, _patterns/, _compliance/, _pricing/, _providers/)")
+				"the catalog root holds only provider directories (and _docs/, _patterns/, _compliance/, _pricing/, _permissions/, _providers/)")
 			continue
 		}
 		providerRel := filepath.Join("catalog", p.Name())

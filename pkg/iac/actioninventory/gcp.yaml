@@ -10,7 +10,7 @@ provider: gcp
 services:
   - prefix: aiplatform
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - agentAnomalyDetectionScopes.create
       - agentAnomalyDetectionScopes.delete
@@ -114,6 +114,13 @@ services:
       - deploymentResourcePools.list
       - deploymentResourcePools.queryDeployedModels
       - deploymentResourcePools.update
+      - detectors.create
+      - detectors.delete
+      - detectors.disable
+      - detectors.enable
+      - detectors.get
+      - detectors.list
+      - detectors.update
       - edgeDeploymentJobs.create
       - edgeDeploymentJobs.delete
       - edgeDeploymentJobs.get
@@ -153,6 +160,7 @@ services:
       - evaluationExperiments.get
       - evaluationExperiments.list
       - evaluationExperiments.update
+      - evaluationItemRevisions.get
       - evaluationItems.create
       - evaluationItems.delete
       - evaluationItems.get
@@ -169,6 +177,8 @@ services:
       - evaluationRuns.get
       - evaluationRuns.list
       - evaluationRuns.update
+      - evaluationSetRevisions.delete
+      - evaluationSetRevisions.get
       - evaluationSets.create
       - evaluationSets.delete
       - evaluationSets.get
@@ -502,7 +512,7 @@ services:
       - tuningJobs.vertexTune
   - prefix: alloydb
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - backups.create
       - backups.createTagBinding
@@ -558,7 +568,7 @@ services:
       - users.update
   - prefix: apikeys
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - keys.create
       - keys.delete
@@ -570,7 +580,7 @@ services:
       - keys.update
   - prefix: artifactregistry
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - aptartifacts.create
       - attachments.create
@@ -636,7 +646,7 @@ services:
       - yumartifacts.create
   - prefix: bigquery
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - bireservations.get
       - bireservations.update
@@ -773,7 +783,7 @@ services:
       - transfers.update
   - prefix: bigtable
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - appProfiles.create
       - appProfiles.delete
@@ -867,7 +877,7 @@ services:
       - tables.update
   - prefix: billing
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - accounts.close
       - accounts.create
@@ -975,7 +985,7 @@ services:
       - subscriptions.update
   - prefix: binaryauthorization
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - attestors.create
       - attestors.delete
@@ -1002,7 +1012,7 @@ services:
       - policy.update
   - prefix: certificatemanager
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - certissuanceconfigs.create
       - certissuanceconfigs.createTagBinding
@@ -1073,7 +1083,7 @@ services:
       - trustconfigs.use
   - prefix: cloudbuild
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - builds.approve
       - builds.create
@@ -1112,7 +1122,7 @@ services:
       - workerpools.use
   - prefix: clouddeploy
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - automationRuns.cancel
       - automationRuns.get
@@ -1184,7 +1194,7 @@ services:
       - targets.update
   - prefix: cloudfunctions
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - functions.call
       - functions.create
@@ -1204,7 +1214,7 @@ services:
       - operations.list
   - prefix: cloudkms
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - autokeyConfigs.get
       - autokeyConfigs.update
@@ -1296,7 +1306,7 @@ services:
       - folders.showEffectiveAutokeyConfig
   - prefix: cloudscheduler
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - jobs.create
       - jobs.delete
@@ -1311,7 +1321,7 @@ services:
       - locations.list
   - prefix: cloudsql
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - backupRuns.create
       - backupRuns.delete
@@ -1324,6 +1334,9 @@ services:
       - blueGreenDeployments.get
       - blueGreenDeployments.list
       - blueGreenDeployments.switchover
+      - customerManagedCertificates.delete
+      - customerManagedCertificates.list
+      - customerManagedCertificates.update
       - databases.create
       - databases.delete
       - databases.get
@@ -1343,6 +1356,7 @@ services:
       - instances.deleteTagBinding
       - instances.demoteMaster
       - instances.executeSql
+      - instances.executeSqlReadOnly
       - instances.export
       - instances.failover
       - instances.get
@@ -1362,6 +1376,7 @@ services:
       - instances.performDiskShrink
       - instances.preCheckMajorVersionUpgrade
       - instances.promoteReplica
+      - instances.reconcileNetworking
       - instances.reencrypt
       - instances.resetReplicaSize
       - instances.resetSslConfig
@@ -1370,7 +1385,9 @@ services:
       - instances.rotateEntraIdCertificate
       - instances.rotateServerCa
       - instances.rotateServerCertificate
+      - instances.start
       - instances.startReplica
+      - instances.stop
       - instances.stopReplica
       - instances.truncateLog
       - instances.update
@@ -1392,7 +1409,7 @@ services:
       - workloadCaptures.stopReplay
   - prefix: cloudtasks
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - cmekConfig.get
       - cmekConfig.update
@@ -1417,7 +1434,7 @@ services:
       - tasks.run
   - prefix: composer
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - dags.execute
       - dags.get
@@ -1449,8 +1466,19 @@ services:
       - userworkloadssecrets.update
   - prefix: compute
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
+      - acceleratorInterconnectMemberInstances.list
+      - acceleratorInterconnects.create
+      - acceleratorInterconnects.delete
+      - acceleratorInterconnects.get
+      - acceleratorInterconnects.list
+      - acceleratorInterconnects.queryFormability
+      - acceleratorPodControllers.create
+      - acceleratorPodControllers.delete
+      - acceleratorPodControllers.get
+      - acceleratorPodControllers.list
+      - acceleratorPodControllers.update
       - acceleratorTypes.get
       - acceleratorTypes.list
       - addresses.create
@@ -1518,6 +1546,12 @@ services:
       - crossSiteNetworks.get
       - crossSiteNetworks.list
       - crossSiteNetworks.update
+      - dhcpOptionsConfigs.create
+      - dhcpOptionsConfigs.delete
+      - dhcpOptionsConfigs.get
+      - dhcpOptionsConfigs.list
+      - dhcpOptionsConfigs.update
+      - dhcpOptionsConfigs.use
       - diskSettings.get
       - diskSettings.update
       - diskTypes.get
@@ -2592,7 +2626,7 @@ services:
       - securityPolicies.removeAssociation
   - prefix: container
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - apiServices.create
       - apiServices.delete
@@ -3009,7 +3043,7 @@ services:
       - volumeSnapshots.updateStatus
   - prefix: containeranalysis
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - notes.attachOccurrence
       - notes.create
@@ -3029,7 +3063,7 @@ services:
       - occurrences.update
   - prefix: dataproc
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - agents.create
       - agents.delete
@@ -3107,7 +3141,7 @@ services:
       - workflowTemplates.update
   - prefix: datastore
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - backupSchedules.create
       - backupSchedules.delete
@@ -3168,7 +3202,7 @@ services:
       - userCreds.update
   - prefix: datastream
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - connectionProfiles.create
       - connectionProfiles.createTagBinding
@@ -3231,7 +3265,7 @@ services:
       - streams.update
   - prefix: dialogflow
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - agents.create
       - agents.delete
@@ -3428,7 +3462,7 @@ services:
       - webhooks.update
   - prefix: discoveryengine
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - accounts.create
       - aclConfigs.get
@@ -3726,7 +3760,7 @@ services:
       - billingAccountLicenseConfigs.retract
   - prefix: dns
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - changes.create
       - changes.get
@@ -3735,6 +3769,8 @@ services:
       - dnsKeys.list
       - gkeClusters.bindDNSResponsePolicy
       - gkeClusters.bindPrivateDNSZone
+      - locations.get
+      - locations.list
       - managedZoneOperations.get
       - managedZoneOperations.list
       - managedZones.create
@@ -3749,6 +3785,17 @@ services:
       - networks.bindPrivateDNSZone
       - networks.targetWithPeeringZone
       - networks.useHealthSignals
+      - operations.cancel
+      - operations.delete
+      - operations.get
+      - operations.list
+      - outboundEndpoints.bindPrivateDNSPolicy
+      - outboundEndpoints.bindPrivateDNSZone
+      - outboundEndpoints.create
+      - outboundEndpoints.delete
+      - outboundEndpoints.get
+      - outboundEndpoints.list
+      - outboundEndpoints.update
       - policies.create
       - policies.createTagBinding
       - policies.delete
@@ -3776,11 +3823,8 @@ services:
       - responsePolicyRules.update
   - prefix: documentai
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
-      - dataLabelingJobs.cancel
-      - dataLabelingJobs.create
-      - dataLabelingJobs.list
       - datasetSchemas.get
       - datasetSchemas.update
       - datasets.createDocuments
@@ -3847,7 +3891,7 @@ services:
       - validators.update
   - prefix: eventarc
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - channelConnections.create
       - channelConnections.createTagBinding
@@ -3939,7 +3983,7 @@ services:
       - multiProjectSources.collectGoogleApiEvents
   - prefix: file
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - backups.create
       - backups.createTagBinding
@@ -3980,7 +4024,7 @@ services:
       - snapshots.update
   - prefix: firebase
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - billingPlans.get
       - billingPlans.update
@@ -4002,7 +4046,7 @@ services:
       - projects.update
   - prefix: firebaseappcheck
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - appAttestConfig.get
       - appAttestConfig.update
@@ -4033,7 +4077,7 @@ services:
       - tokens.mint
   - prefix: firebaseauth
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - configs.create
       - configs.get
@@ -4048,7 +4092,7 @@ services:
       - users.update
   - prefix: firebasestorage
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - buckets.addFirebase
       - buckets.get
@@ -4059,7 +4103,7 @@ services:
       - defaultBucket.get
   - prefix: gkehub
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - endpoints.connect
       - features.create
@@ -4132,7 +4176,7 @@ services:
       - fleet.update
   - prefix: iam
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - accesspolicies.bind
       - accesspolicies.create
@@ -4487,7 +4531,7 @@ services:
       - principalaccessboundarypolicies.update
   - prefix: identitytoolkit
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - tenants.create
       - tenants.delete
@@ -4498,7 +4542,7 @@ services:
       - tenants.update
   - prefix: logging
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - buckets.copyLogEntries
       - buckets.create
@@ -4587,7 +4631,7 @@ services:
       - views.update
   - prefix: managedkafka
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - acls.create
       - acls.delete
@@ -4658,10 +4702,25 @@ services:
       - versions.referencedby
   - prefix: memorystore
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
+      - aclPolicies.create
+      - aclPolicies.delete
+      - aclPolicies.get
+      - aclPolicies.list
+      - aclPolicies.update
+      - aclPolicyRevisions.get
+      - aclPolicyRevisions.list
+      - authTokens.create
+      - authTokens.delete
+      - authTokens.get
+      - authTokens.list
+      - backupCollections.createTagBinding
+      - backupCollections.deleteTagBinding
       - backupCollections.get
       - backupCollections.list
+      - backupCollections.listEffectiveTags
+      - backupCollections.listTagBindings
       - backups.delete
       - backups.export
       - backups.get
@@ -4669,10 +4728,14 @@ services:
       - instances.backup
       - instances.connect
       - instances.create
+      - instances.createTagBinding
       - instances.delete
+      - instances.deleteTagBinding
       - instances.finishMigration
       - instances.get
       - instances.list
+      - instances.listEffectiveTags
+      - instances.listTagBindings
       - instances.startMigration
       - instances.update
       - locations.get
@@ -4681,9 +4744,13 @@ services:
       - operations.delete
       - operations.get
       - operations.list
+      - tokenAuthUsers.create
+      - tokenAuthUsers.delete
+      - tokenAuthUsers.get
+      - tokenAuthUsers.list
   - prefix: modelarmor
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - callouts.invoke
       - floorSettings.computeEffectiveFloorSetting
@@ -4704,7 +4771,7 @@ services:
       - templates.useToStreamSanitizeUserPrompt
   - prefix: monitoring
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - alertPolicies.create
       - alertPolicies.createTagBinding
@@ -4771,7 +4838,7 @@ services:
       - uptimeCheckConfigs.update
   - prefix: networkconnectivity
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - gatewayAdvertisedRoutes.create
       - gatewayAdvertisedRoutes.delete
@@ -4884,7 +4951,7 @@ services:
       - transports.update
   - prefix: networksecurity
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - addressGroups.create
       - addressGroups.delete
@@ -5054,6 +5121,23 @@ services:
       - tlsInspectionPolicies.list
       - tlsInspectionPolicies.update
       - tlsInspectionPolicies.use
+      - ullMirroringCollectorRules.create
+      - ullMirroringCollectorRules.delete
+      - ullMirroringCollectorRules.get
+      - ullMirroringCollectorRules.list
+      - ullMirroringCollectorRules.update
+      - ullMirroringCollectors.create
+      - ullMirroringCollectors.delete
+      - ullMirroringCollectors.get
+      - ullMirroringCollectors.list
+      - ullMirroringCollectors.update
+      - ullMirroringEngines.create
+      - ullMirroringEngines.delete
+      - ullMirroringEngines.get
+      - ullMirroringEngines.list
+      - ullMirroringEngines.listNetworks
+      - ullMirroringEngines.update
+      - ullMirroringEngines.use
       - urlLists.create
       - urlLists.delete
       - urlLists.get
@@ -5062,7 +5146,7 @@ services:
       - urlLists.use
   - prefix: notebooks
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - environments.create
       - environments.delete
@@ -5127,7 +5211,7 @@ services:
       - schedules.setIamPolicy
   - prefix: orgpolicy
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - constraints.list
       - customConstraints.create
@@ -5157,7 +5241,7 @@ services:
       - policy.set
   - prefix: privateca
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - caPools.create
       - caPools.createTagBinding
@@ -5218,7 +5302,7 @@ services:
       - reusableConfigs.update
   - prefix: pubsub
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - messageTransforms.validate
       - schemas.attach
@@ -5273,7 +5357,7 @@ services:
       - topics.updateTag
   - prefix: redis
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - aclPolicies.create
       - aclPolicies.delete
@@ -5325,7 +5409,7 @@ services:
       - operations.list
   - prefix: resourcemanager
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - boundaries.associateToCapabilityConfig
       - boundaries.create
@@ -5445,7 +5529,7 @@ services:
       - projects.list
   - prefix: run
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - configurations.get
       - configurations.list
@@ -5518,10 +5602,20 @@ services:
       - workerpools.update
   - prefix: secretmanager
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
+      - backups.create
+      - backups.delete
+      - backups.get
+      - backups.list
+      - backups.restore
+      - backups.update
       - locations.get
       - locations.list
+      - operations.cancel
+      - operations.get
+      - operations.list
+      - secrets.backup
       - secrets.create
       - secrets.createTagBinding
       - secrets.delete
@@ -5532,6 +5626,7 @@ services:
       - secrets.list
       - secrets.listEffectiveTags
       - secrets.listTagBindings
+      - secrets.restore
       - secrets.rotate
       - secrets.setIamPolicy
       - secrets.update
@@ -5544,7 +5639,7 @@ services:
       - versions.list
   - prefix: securitycenter
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - assets.group
       - assets.list
@@ -5655,7 +5750,7 @@ services:
       - subscription.get
   - prefix: servicenetworking
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - operations.cancel
       - operations.delete
@@ -5681,7 +5776,7 @@ services:
       - services.use
   - prefix: serviceusage
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - apiKeys.create
       - apiKeys.delete
@@ -5718,7 +5813,7 @@ services:
       - values.test
   - prefix: spanner
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - backupOperations.cancel
       - backupOperations.get
@@ -5806,7 +5901,7 @@ services:
       - sessions.list
   - prefix: storage
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - anywhereCaches.create
       - anywhereCaches.disable
@@ -5884,7 +5979,7 @@ services:
       - objects.updateContext
   - prefix: tpu
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - acceleratortypes.get
       - acceleratortypes.list
@@ -5913,7 +6008,7 @@ services:
       - tensorflowversions.list
   - prefix: vectorsearch
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - collections.create
       - collections.delete
@@ -5941,7 +6036,7 @@ services:
       - operations.list
   - prefix: vpcaccess
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - connectors.create
       - connectors.delete
@@ -5953,7 +6048,7 @@ services:
       - operations.list
   - prefix: workflows
     source_url: https://iam.googleapis.com/v1/permissions:queryTestablePermissions
-    retrieved_on: "2026-10-19"
+    retrieved_on: "2026-12-04"
     actions:
       - callbacks.list
       - callbacks.send
@@ -6037,3 +6132,99 @@ predefined_roles:
       - orgpolicy.policies.delete
       - orgpolicy.policies.update
       - orgpolicy.policy.get
+assignable_roles:
+  - id: roles/artifactregistry.reader
+    name: Artifact Registry Reader
+    source_url: https://iam.googleapis.com/v1/roles/artifactregistry.reader
+    retrieved_on: "2026-12-04"
+    actions:
+      - artifactregistry.attachments.get
+      - artifactregistry.attachments.list
+      - artifactregistry.dockerimages.get
+      - artifactregistry.dockerimages.list
+      - artifactregistry.files.download
+      - artifactregistry.files.get
+      - artifactregistry.files.list
+      - artifactregistry.locations.get
+      - artifactregistry.locations.list
+      - artifactregistry.mavenartifacts.get
+      - artifactregistry.mavenartifacts.list
+      - artifactregistry.npmpackages.get
+      - artifactregistry.npmpackages.list
+      - artifactregistry.packages.get
+      - artifactregistry.packages.list
+      - artifactregistry.projectconfigs.get
+      - artifactregistry.projectsettings.get
+      - artifactregistry.pythonpackages.get
+      - artifactregistry.pythonpackages.list
+      - artifactregistry.repositories.downloadArtifacts
+      - artifactregistry.repositories.exportArtifacts
+      - artifactregistry.repositories.get
+      - artifactregistry.repositories.list
+      - artifactregistry.repositories.listEffectiveTags
+      - artifactregistry.repositories.listTagBindings
+      - artifactregistry.repositories.readViaVirtualRepository
+      - artifactregistry.rules.get
+      - artifactregistry.rules.list
+      - artifactregistry.tags.get
+      - artifactregistry.tags.list
+      - artifactregistry.versions.get
+      - artifactregistry.versions.list
+      - resourcemanager.projects.get
+  - id: roles/cloudsql.client
+    name: Cloud SQL Client
+    source_url: https://iam.googleapis.com/v1/roles/cloudsql.client
+    retrieved_on: "2026-12-04"
+    actions:
+      - cloudsql.instances.connect
+      - cloudsql.instances.get
+  - id: roles/container.defaultNodeServiceAccount
+    name: Kubernetes Engine Default Node Service Account
+    source_url: https://iam.googleapis.com/v1/roles/container.defaultNodeServiceAccount
+    retrieved_on: "2026-12-04"
+    actions:
+      - autoscaling.sites.writeMetrics
+      - logging.logEntries.create
+      - monitoring.metricDescriptors.create
+      - monitoring.metricDescriptors.list
+      - monitoring.timeSeries.create
+      - monitoring.timeSeries.list
+  - id: roles/logging.logWriter
+    name: Logs Writer
+    source_url: https://iam.googleapis.com/v1/roles/logging.logWriter
+    retrieved_on: "2026-12-04"
+    actions:
+      - logging.logEntries.create
+      - logging.logEntries.route
+  - id: roles/monitoring.metricWriter
+    name: Monitoring Metric Writer
+    source_url: https://iam.googleapis.com/v1/roles/monitoring.metricWriter
+    retrieved_on: "2026-12-04"
+    actions:
+      - monitoring.metricDescriptors.create
+      - monitoring.metricDescriptors.get
+      - monitoring.metricDescriptors.list
+      - monitoring.monitoredResourceDescriptors.get
+      - monitoring.monitoredResourceDescriptors.list
+      - monitoring.timeSeries.create
+  - id: roles/secretmanager.secretAccessor
+    name: Secret Manager Secret Accessor
+    source_url: https://iam.googleapis.com/v1/roles/secretmanager.secretAccessor
+    retrieved_on: "2026-12-04"
+    actions:
+      - resourcemanager.projects.get
+      - resourcemanager.projects.list
+      - secretmanager.versions.access
+  - id: roles/storage.objectViewer
+    name: Storage Object Viewer
+    source_url: https://iam.googleapis.com/v1/roles/storage.objectViewer
+    retrieved_on: "2026-12-04"
+    actions:
+      - resourcemanager.projects.get
+      - resourcemanager.projects.list
+      - storage.folders.get
+      - storage.folders.list
+      - storage.managedFolders.get
+      - storage.managedFolders.list
+      - storage.objects.get
+      - storage.objects.list

@@ -19,6 +19,8 @@ spec:
           - secretsmanager:PutSecretValue
           - secretsmanager:UpdateSecret
           - secretsmanager:GetResourcePolicy
+          - secretsmanager:PutResourcePolicy
+          - secretsmanager:DeleteResourcePolicy
           - secretsmanager:TagResource
           - secretsmanager:UntagResource
         resources:
@@ -26,7 +28,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_secretsmanager_secret plus its aws_secretsmanager_secret_version -- creation with a zero-day recovery window, the version write (PutSecretValue) and read-back (GetSecretValue) during refresh, description/metadata updates, and tagging. The secret name is "<metadata.name>-token" with an AWS-appended random suffix, so the ARN cannot be narrowed further in a static grant.
+        notes: "Covers aws_secretsmanager_secret plus its aws_secretsmanager_secret_version -- creation with a zero-day recovery window, the version write (PutSecretValue) and read-back (GetSecretValue) during refresh, description/metadata updates, and tagging -- and the secret's own resource policy, which lets the module's execution role read it and no one else: written with PutResourcePolicy after the secret is created (the provider retries while IAM propagates the new role), read back with GetResourcePolicy on every refresh, removed with DeleteResourcePolicy when the policy leaves the secret. Granting one role access to the one secret this kind owns is part of managing that secret, so the entry stays ordinary. The secret name is \"<metadata.name>-token\" with an AWS-appended random suffix, so the ARN cannot be narrowed further in a static grant."
       - sid: ManageIamRoles
         actions:
           - iam:CreateRole
@@ -34,20 +36,25 @@ spec:
           - iam:GetRole
           - iam:TagRole
           - iam:UntagRole
+          - iam:PutRolePermissionsBoundary
           - iam:AttachRolePolicy
           - iam:DetachRolePolicy
-          - iam:PutRolePolicy
-          - iam:GetRolePolicy
-          - iam:DeleteRolePolicy
-          - iam:ListRolePolicies
           - iam:ListAttachedRolePolicies
+          - iam:ListRolePolicies
           - iam:ListInstanceProfilesForRole
         resources:
           - arn:aws:iam::*:role/*
         provenance: derived
         reach: target
         privilege: grants_access
-        notes: Covers the execution role (always created, with the AmazonECSTaskExecutionRolePolicy attachment and an inline secret-read policy scoped to the one token secret) and the permissionless runtime role created only when spec.task_role is unset. ListInstanceProfilesForRole rides the provider's role-deletion path.
+        assigned_roles:
+          fixed_roles:
+            - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+          fixed_boundary_actions:
+            - secretsmanager:GetSecretValue
+          grantee:
+            shape: resource_itself
+        notes: "Covers the execution role (always created, trusted by ecs-tasks.amazonaws.com, with the AmazonECSTaskExecutionRolePolicy attachment) and the permissionless runtime role created only when spec.task_role is unset, both with the module's fixed ECS trust and, when the connection names one, its permissions boundary (provider_config.permissions_boundary_arn). CreateRole carries the boundary itself; PutRolePermissionsBoundary is the provider's call only when a live role's boundary changes. ListRolePolicies is the provider's read of a role's inline policies on every refresh (the module writes none), and ListInstanceProfilesForRole rides the role-deletion path. The module attaches only the one AWS managed policy and writes no inline policy -- the execution role reads the token secret through the secret's own resource policy -- so a connection's Access Granting can hold this statement to a list that allows AmazonECSTaskExecutionRolePolicy. AWS caps a resource policy naming a role by the role's boundary, so the boundary must also allow secretsmanager:GetSecretValue (fixed_boundary_actions)."
       - sid: PassRolesToEcsTasks
         actions:
           - iam:PassRole

@@ -24,13 +24,21 @@ type Locals struct {
 	// destroy); changing this formula breaks arrival attribution and
 	// managed teardown.
 	RegistrationName string
+
+	// PermissionsBoundaryArn is the connection's permissions boundary, set on
+	// both roles the module creates when the connection's Access Granting
+	// names roles (the provider config's permissions_boundary_arn; the
+	// Terraform module reads the same value as var.permissions_boundary_arn).
+	// Empty otherwise, and the roles carry no boundary.
+	PermissionsBoundaryArn string
 }
 
 // initializeLocals pulls values from the IaC input and populates the
 // Locals struct. Similar to Terraform's "locals" concept.
 func initializeLocals(ctx *pulumi.Context, iacInput *awsplantonrunnerv1alpha1.AwsPlantonRunnerIacInput) *Locals {
 	locals := &Locals{
-		AwsPlantonRunner: iacInput.Target,
+		AwsPlantonRunner:       iacInput.Target,
+		PermissionsBoundaryArn: iacInput.GetProviderConfig().GetPermissionsBoundaryArn(),
 	}
 
 	locals.RegistrationName = locals.AwsPlantonRunner.Metadata.Name

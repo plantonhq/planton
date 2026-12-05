@@ -4,6 +4,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -11,13 +12,16 @@ import (
 	"sigs.k8s.io/yaml"
 
 	costestimatev1 "github.com/plantonhq/planton/finops/catalogkindcostestimate/v1"
+	assignablerolesv1 "github.com/plantonhq/planton/iac/assignableroles/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
+	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
 // The fact-sheet cargo end to end over the REAL tree: a covered exemplar's
-// four documents ride the bundle byte-identical to their tree sources, the
-// central documents ride beside them, and the exemplar's entry summaries
+// five documents ride the bundle byte-identical to their tree sources, the
+// assignable roles ride with their contents joined from the inventory
+// snapshot, the central documents ride beside them, and the exemplar's entry summaries
 // agree with an INDEPENDENT read of the tree -- computed here from the
 // estimate document itself, so a price refresh can never rot this test and
 // a projection bug can never hide behind its own arithmetic.
@@ -58,6 +62,51 @@ func TestFactSheetCargoRoundTrip(t *testing.T) {
 		}
 		if string(got) != string(want) {
 			t.Errorf("%s is not byte-identical to its tree source %s", entryName, treePath)
+		}
+	}
+
+	// The assignable roles ride as the authored list with every role's
+	// contents joined from the inventory snapshot -- exactly what the proof
+	// read, for every role on every cloud.
+	shipped := &assignablerolesv1.AssignableRoles{}
+	if err := protobufyaml.LoadYamlBytes(bundle.AssignableRoles(), shipped); err != nil {
+		t.Fatalf("%s does not parse: %v", assignableRolesEntryName, err)
+	}
+	repoRoot := filepath.Dir(catalogDir(t))
+	authored, err := actioninventory.LoadAssignableRoles(repoRoot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshots := map[string]func(string) (*actioninventory.Inventory, error){
+		"aws": actioninventory.LoadAws, "azure": actioninventory.LoadAzure, "gcp": actioninventory.LoadGcp,
+	}
+	shippedByCloud := actioninventory.AssignableRolesByProvider(shipped)
+	for cloud, roles := range actioninventory.AssignableRolesByProvider(authored) {
+		inv, err := snapshots[cloud](actioninventory.InventoryDir(repoRoot))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(shippedByCloud[cloud]) != len(roles) {
+			t.Errorf("%s: %d roles shipped, %d authored", cloud, len(shippedByCloud[cloud]), len(roles))
+			continue
+		}
+		for i, role := range roles {
+			got := shippedByCloud[cloud][i]
+			if got.GetName() != role.GetName() || got.GetId() != role.GetId() || got.GetSentence() != role.GetSentence() {
+				t.Errorf("%s role %d ships as %q/%q, authored %q/%q", cloud, i, got.GetName(), got.GetId(), role.GetName(), role.GetId())
+			}
+			want := inv.AssignableRole(role.GetId())
+			if want == nil {
+				t.Errorf("%s role %s has no snapshot", cloud, role.GetId())
+				continue
+			}
+			if !slices.Equal(got.GetContents().GetActions(), want.Actions) || !slices.Equal(got.GetContents().GetNotActions(), want.NotActions) ||
+				!slices.Equal(got.GetContents().GetDataActions(), want.DataActions) || !slices.Equal(got.GetContents().GetNotDataActions(), want.NotDataActions) {
+				t.Errorf("%s role %s ships contents that differ from the snapshot the proof read", cloud, role.GetName())
+			}
+			if got.GetContents().GetRetrievedOn() != want.RetrievedOn || got.GetContents().GetVersion() != want.Version {
+				t.Errorf("%s role %s ships provenance that differs from the snapshot", cloud, role.GetName())
+			}
 		}
 	}
 

@@ -6,7 +6,6 @@ import (
 	"github.com/pkg/errors"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/iam"
-	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/secretsmanager"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -31,19 +30,20 @@ const ecsTaskExecutionManagedPolicyArn = "arn:aws:iam::aws:policy/service-role/A
 
 // executionRole creates the SETUP identity: the role the ECS agent (not
 // the runner) assumes to pull the image, write logs, and read the token
-// secret at task start. Secret access is an inline policy scoped to
-// exactly the one secret ARN -- the managed execution policy deliberately
-// grants no secret permissions.
-func executionRole(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, createdSecret *secretsmanager.Secret) (*iam.Role, error) {
+// secret at task start. It carries no inline policy: the token secret's own
+// resource policy lets this role read it (tokenSecret), and the managed
+// execution policy deliberately grants no secret permissions.
+func executionRole(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*iam.Role, error) {
 	runnerName := locals.AwsPlantonRunner.Metadata.Name
 
 	createdRole, err := iam.NewRole(ctx,
 		"execution-role",
 		&iam.RoleArgs{
-			Name:             pulumi.String(fmt.Sprintf("%s-exec", runnerName)),
-			AssumeRolePolicy: pulumi.String(ecsTasksTrustPolicy),
-			Description:      pulumi.String(fmt.Sprintf("ECS task execution role for Planton runner '%s'", runnerName)),
-			Tags:             pulumi.ToStringMap(locals.AwsTags),
+			Name:                pulumi.String(fmt.Sprintf("%s-exec", runnerName)),
+			AssumeRolePolicy:    pulumi.String(ecsTasksTrustPolicy),
+			Description:         pulumi.String(fmt.Sprintf("ECS task execution role for Planton runner '%s'", runnerName)),
+			PermissionsBoundary: permissionsBoundary(locals),
+			Tags:                pulumi.ToStringMap(locals.AwsTags),
 		},
 		pulumi.Provider(provider))
 	if err != nil {
@@ -62,33 +62,16 @@ func executionRole(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, 
 		return nil, errors.Wrap(err, "failed to attach execution policy")
 	}
 
-	secretsReadPolicy := createdSecret.Arn.ApplyT(func(secretArn string) (string, error) {
-		return fmt.Sprintf(`{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": ["secretsmanager:GetSecretValue"],
-      "Resource": "%s"
-    }
-  ]
-}`, secretArn), nil
-	}).(pulumi.StringOutput)
-
-	_, err = iam.NewRolePolicy(ctx,
-		"execution-role-secret-read",
-		&iam.RolePolicyArgs{
-			Name:   pulumi.String("token-secret-read"),
-			Role:   createdRole.Name,
-			Policy: secretsReadPolicy,
-		},
-		pulumi.Provider(provider),
-		pulumi.Parent(createdRole))
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to attach secret-read policy")
-	}
-
 	return createdRole, nil
+}
+
+// permissionsBoundary is the connection's permissions boundary for a role
+// the module creates, or nil (no boundary) when the connection names none.
+func permissionsBoundary(locals *Locals) pulumi.StringPtrInput {
+	if locals.PermissionsBoundaryArn == "" {
+		return nil
+	}
+	return pulumi.StringPtr(locals.PermissionsBoundaryArn)
 }
 
 // runtimeRole resolves the RUNTIME identity: the role the runner itself
@@ -109,10 +92,11 @@ func runtimeRole(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (p
 	createdRole, err := iam.NewRole(ctx,
 		"runtime-role",
 		&iam.RoleArgs{
-			Name:             pulumi.String(fmt.Sprintf("%s-runtime", runnerName)),
-			AssumeRolePolicy: pulumi.String(ecsTasksTrustPolicy),
-			Description:      pulumi.String(fmt.Sprintf("Runtime identity for Planton runner '%s' -- grant it the permissions keyless operations need", runnerName)),
-			Tags:             pulumi.ToStringMap(locals.AwsTags),
+			Name:                pulumi.String(fmt.Sprintf("%s-runtime", runnerName)),
+			AssumeRolePolicy:    pulumi.String(ecsTasksTrustPolicy),
+			Description:         pulumi.String(fmt.Sprintf("Runtime identity for Planton runner '%s' -- grant it the permissions keyless operations need", runnerName)),
+			PermissionsBoundary: permissionsBoundary(locals),
+			Tags:                pulumi.ToStringMap(locals.AwsTags),
 		},
 		pulumi.Provider(provider))
 	if err != nil {

@@ -97,9 +97,22 @@ type AwsProviderConfig struct {
 	// default). Maps to the Terraform provider's retry_mode / AWS_RETRY_MODE. The
 	// pulumi-aws-native provider has no retry-mode surface and fails loudly when this
 	// is set rather than deploying with silently different retry semantics.
-	RetryMode     string `protobuf:"bytes,11,opt,name=retry_mode,json=retryMode,proto3" json:"retry_mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RetryMode string `protobuf:"bytes,11,opt,name=retry_mode,json=retryMode,proto3" json:"retry_mode,omitempty"`
+	// The managed policy every IAM role this deployment creates must carry as
+	// its permissions boundary. Set by the platform when the connection's
+	// Access Granting names roles: the connection's identity may then create a
+	// role only with this boundary (AWS's iam:PermissionsBoundary condition
+	// key), and the boundary caps every such role at what the listed managed
+	// policies allow. Empty otherwise, and no role gets a boundary from the
+	// connection. Never a provider argument: the modules that create roles
+	// (AwsIamRole, AwsPlantonRunner) read it -- the Pulumi modules from this
+	// config, the OpenTofu modules as TF_VAR_permissions_boundary_arn -- and set
+	// it on every role they make. A role whose own spec names a different
+	// boundary is refused rather than silently overridden. Example:
+	// "arn:aws:iam::123456789012:policy/planton-connection-boundary".
+	PermissionsBoundaryArn string `protobuf:"bytes,12,opt,name=permissions_boundary_arn,json=permissionsBoundaryArn,proto3" json:"permissions_boundary_arn,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *AwsProviderConfig) Reset() {
@@ -205,6 +218,13 @@ func (x *AwsProviderConfig) GetMaxRetries() int32 {
 func (x *AwsProviderConfig) GetRetryMode() string {
 	if x != nil {
 		return x.RetryMode
+	}
+	return ""
+}
+
+func (x *AwsProviderConfig) GetPermissionsBoundaryArn() string {
+	if x != nil {
+		return x.PermissionsBoundaryArn
 	}
 	return ""
 }
@@ -478,7 +498,7 @@ var File_catalog_aws_provider_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x1acatalog/aws/provider.proto\x12\x0fdev.planton.aws\x1a\x1bbuf/validate/validate.proto\"\xd8\v\n" +
+	"\x1acatalog/aws/provider.proto\x12\x0fdev.planton.aws\x1a\x1bbuf/validate/validate.proto\"\xff\r\n" +
 	"\x11AwsProviderConfig\x12w\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBX\xbaHU\xba\x01O\n" +
@@ -499,7 +519,9 @@ const file_catalog_aws_provider_proto_rawDesc = "" +
 	"maxRetries\x88\x01\x01\x12\xc6\x01\n" +
 	"\n" +
 	"retry_mode\x18\v \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9e\x01\n" +
-	"\x13spec.aws.retry_mode\x12Oretry_mode must be 'standard' or 'adaptive' (or empty for the provider default)\x1a6this == '' || this == 'standard' || this == 'adaptive'R\tretryMode\x1a<\n" +
+	"\x13spec.aws.retry_mode\x12Oretry_mode must be 'standard' or 'adaptive' (or empty for the provider default)\x1a6this == '' || this == 'standard' || this == 'adaptive'R\tretryMode\x12\xa4\x02\n" +
+	"\x18permissions_boundary_arn\x18\f \x01(\tB\xe9\x01\xbaH\xe5\x01\xba\x01\xe1\x01\n" +
+	"!spec.aws.permissions_boundary_arn\x12mpermissions_boundary_arn must be empty or an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)\x1aMthis == '' || this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')R\x16permissionsBoundaryArn\x1a<\n" +
 	"\x0eEndpointsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +

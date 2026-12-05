@@ -35,3 +35,43 @@ spec:
         provenance: proven
         privilege: ordinary
         notes: "Needed when maintenance_window, maintenance_window_auto_upgrade, or maintenance_window_node_os is set -- the provider manages each window as a maintenanceConfigurations child resource (write on create/update, delete when a window is removed). The provider also Gets the three well-known configurations on every read but deliberately ignores errors there, so read is only strictly exercised when windows are in use. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - purpose: JoinNodeSubnet
+        actions:
+          - Microsoft.Network/virtualNetworks/subnets/join/action
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: default_node_pool.vnet_subnet_id
+        notes: "Needed when the default pool deploys into your own subnet (default_node_pool.vnet_subnet_id). ARM checks the deployer's right to place resources in every subnet a managed cluster's payload names (a linked access check, refused as LinkedAuthorizationFailed), on top of managedClusters/write; azurerm_kubernetes_cluster sends the subnet in the default pool's vnet_subnet_id. Held via Network Contributor on the subnet or its virtual network. Separate from the cluster identity's own Network Contributor on the subnet, which an AzureRoleAssignment composes."
+      - purpose: JoinPodSubnet
+        actions:
+          - Microsoft.Network/virtualNetworks/subnets/join/action
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: default_node_pool.pod_subnet_id
+        notes: "Needed when pods take their IPs from a separate subnet (default_node_pool.pod_subnet_id, Azure CNI with dynamic pod IP allocation) -- the same linked access check as the node subnet, on the pod subnet the default pool's pod_subnet_id names."
+      - purpose: JoinApiServerSubnet
+        actions:
+          - Microsoft.Network/virtualNetworks/subnets/join/action
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: api_server_access_profile.subnet_id
+        notes: "Needed when API Server VNet Integration projects the API server into your delegated subnet (api_server_access_profile.subnet_id) -- the same linked access check, on the subnet the managed cluster's api_server_access_profile names."
+      - purpose: AssignClusterIdentity
+        actions:
+          - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+        provenance: derived
+        privilege: uses_identity
+        condition:
+          spec_field_set: identity.identity_ids
+        notes: "Needed when the control plane runs as your user-assigned identity (identity.identity_ids). ARM lets a deployer attach a user-assigned identity to a resource only when it holds assign/action on that identity (a linked access check, refused as LinkedAuthorizationFailed); azurerm_kubernetes_cluster sends the ids in its identity block. Held via Managed Identity Operator on the identity."
+      - purpose: AssignKubeletIdentity
+        actions:
+          - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+        provenance: derived
+        privilege: uses_identity
+        condition:
+          spec_field_set: kubelet_identity
+        notes: "Needed when nodes run as your user-assigned kubelet identity (kubelet_identity.user_assigned_identity_id) -- the same linked access check, on the identity the managed cluster's kubelet_identity names."

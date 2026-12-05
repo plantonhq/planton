@@ -10,7 +10,7 @@ AWS IAM roles enable secure delegation of permissions to AWS services, applicati
 - managed_policy_arns: Managed policies to attach — references to AwsIamPolicy resources or literal ARNs (how AWS-managed policies attach)
 - inline_policies: Map of policy name to JSON document for permissions unique to this role
 - max_session_duration: Ceiling for assumed-session duration in seconds (3600–43200; AWS defaults to 3600)
-- permissions_boundary: Managed policy (reference or literal ARN) capping the role's maximum permissions
+- permissions_boundary: Managed policy (reference or literal ARN) capping the role's maximum permissions. When the deploying connection's Access Granting names roles, the role carries the connection's own boundary instead, and a spec that also sets this field is refused rather than overridden
 - force_detach_policies: Force-detach remaining attachments on deletion instead of failing
 
 ## Outputs

@@ -23,11 +23,30 @@
 # data. Secrets Manager's default 30-day soft-delete would block
 # re-creating a same-named runner for a month after a destroy, with no
 # compensating benefit for a value that can simply be re-issued.
+#
+# Only the execution role reads the secret, through the secret's own
+# resource policy. The role carries no inline policy: writing one is a power
+# no connection can limit to a list of roles, so a module that wrote one could
+# never deploy through a connection whose Access Granting names roles. Within
+# one account the resource policy alone admits the read; when the role
+# carries the connection's permissions boundary, the boundary must allow it
+# too.
 resource "aws_secretsmanager_secret" "token" {
   name                    = "${local.runner_name}-token"
   description             = "Runner token for Planton runner '${local.runner_name}'"
   recovery_window_in_days = 0
   tags                    = local.aws_tags
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "ExecutionRoleReadsAtTaskStart"
+      Effect    = "Allow"
+      Principal = { AWS = aws_iam_role.execution.arn }
+      Action    = "secretsmanager:GetSecretValue"
+      Resource  = "*"
+    }]
+  })
 }
 
 resource "aws_secretsmanager_secret_version" "token" {
@@ -55,10 +74,11 @@ data "aws_iam_policy_document" "ecs_tasks_trust" {
 }
 
 resource "aws_iam_role" "execution" {
-  name               = "${local.runner_name}-exec"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
-  description        = "ECS task execution role for Planton runner '${local.runner_name}'"
-  tags               = local.aws_tags
+  name                 = "${local.runner_name}-exec"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_trust.json
+  description          = "ECS task execution role for Planton runner '${local.runner_name}'"
+  permissions_boundary = local.permissions_boundary
+  tags                 = local.aws_tags
 }
 
 # Baseline execution permissions: pull images, write CloudWatch logs.
@@ -67,33 +87,16 @@ resource "aws_iam_role_policy_attachment" "execution_managed" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# Secret access is an inline policy scoped to exactly the one secret ARN
-# -- the managed execution policy deliberately grants no secret
-# permissions.
-resource "aws_iam_role_policy" "execution_secret_read" {
-  name = "token-secret-read"
-  role = aws_iam_role.execution.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect   = "Allow"
-        Action   = ["secretsmanager:GetSecretValue"]
-        Resource = aws_secretsmanager_secret.token.arn
-      }
-    ]
-  })
-}
-
 # Created permissionless when no task_role is referenced, so the identity
 # seam always exists: permissions can be granted later without replacing
 # the runner.
 resource "aws_iam_role" "runtime" {
-  count              = var.spec.task_role != "" ? 0 : 1
-  name               = "${local.runner_name}-runtime"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
-  description        = "Runtime identity for Planton runner '${local.runner_name}' -- grant it the permissions keyless operations need"
-  tags               = local.aws_tags
+  count                = var.spec.task_role != "" ? 0 : 1
+  name                 = "${local.runner_name}-runtime"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_trust.json
+  description          = "Runtime identity for Planton runner '${local.runner_name}' -- grant it the permissions keyless operations need"
+  permissions_boundary = local.permissions_boundary
+  tags                 = local.aws_tags
 }
 
 # ── Logs ────────────────────────────────────────────────────────────────

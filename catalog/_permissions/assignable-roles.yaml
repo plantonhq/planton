@@ -1,0 +1,88 @@
+# AUTHORED -- edit by hand, never generated.
+#
+# The roles a connection may let Planton assign to the workloads it deploys,
+# per cloud: the choices a person picks from under Access Granting. Each role
+# is the cloud's own (an Azure built-in role, an AWS managed policy, a GCP
+# predefined role), so its contents are published by the cloud and the same
+# everywhere. The inventory fetcher (`make generate-action-inventory`) reads
+# each role's contents by its id into pkg/iac/actioninventory/<cloud>.yaml,
+# and the conformance gate there refuses any role holding a permission on the
+# grants_access or uses_identity line of
+# pkg/iac/actioninventory/privileged.yaml -- so no role here can be used to
+# give anyone more access, or to act as another identity (Planton's own
+# included). Owner, User Access Administrator, the IAM admin roles and
+# roles/iam.serviceAccountUser can never pass.
+#
+# Add a role only for a workload the catalog deploys, with one plain
+# sentence a person choosing it understands. Azure ids are the built-in role
+# definition GUIDs (identical in every tenant; Microsoft's built-in roles
+# page lists them), AWS ids are the managed policy ARNs, GCP ids are the role
+# names (roles/...). A name is the role as its cloud shows it to a person:
+# Azure's role name, the AWS policy name, the GCP role's title (what Google's
+# console leads with). Sorted by name within each cloud. Schema:
+# iac/assignableroles/v1.
+apiVersion: iac.planton.dev/v1
+kind: AssignableRoles
+metadata:
+  name: planton-assignable-roles
+spec:
+  azure:
+    - name: AcrPull
+      id: 7f951dda-4ed3-4680-a7ca-43fe172d538d
+      sentence: Pull images from a container registry.
+    - name: Key Vault Secrets User
+      id: 4633458b-17de-408a-b874-0445c86b69e6
+      sentence: Read secrets in a key vault.
+    - name: Monitoring Metrics Publisher
+      id: 3913510d-42f4-4e42-8a64-420c390055eb
+      sentence: Send metrics to Azure Monitor.
+    - name: Network Contributor
+      id: 4d97b98b-1d4f-4787-a291-c67834d212e7
+      sentence: Manage networks, such as a cluster's own subnet.
+    - name: Storage Blob Data Contributor
+      id: ba92f5b4-2d11-453d-a403-e96b0029c9fe
+      sentence: Read and write blobs in a storage account.
+    - name: Storage Blob Data Reader
+      id: 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1
+      sentence: Read blobs in a storage account.
+  aws:
+    - name: AmazonEBSCSIDriverPolicy
+      id: arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy
+      sentence: Lets a cluster attach EBS volumes.
+    - name: AmazonEC2ContainerRegistryReadOnly
+      id: arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+      sentence: Pull images from ECR.
+    - name: AmazonECSTaskExecutionRolePolicy
+      id: arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      sentence: Lets ECS pull images and write logs for a task.
+    - name: AmazonEKSClusterPolicy
+      id: arn:aws:iam::aws:policy/AmazonEKSClusterPolicy
+      sentence: Lets an EKS cluster manage its own AWS resources.
+    - name: AmazonEKSWorkerNodePolicy
+      id: arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
+      sentence: Lets EKS nodes join their cluster.
+    - name: AmazonEKS_CNI_Policy
+      id: arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy
+      sentence: Lets EKS pods get VPC addresses.
+  gcp:
+    - name: Artifact Registry Reader
+      id: roles/artifactregistry.reader
+      sentence: Pull images from Artifact Registry.
+    - name: Cloud SQL Client
+      id: roles/cloudsql.client
+      sentence: Connect to Cloud SQL.
+    - name: Kubernetes Engine Default Node Service Account
+      id: roles/container.defaultNodeServiceAccount
+      sentence: What a GKE node needs to run.
+    - name: Logs Writer
+      id: roles/logging.logWriter
+      sentence: Write logs.
+    - name: Monitoring Metric Writer
+      id: roles/monitoring.metricWriter
+      sentence: Write metrics.
+    - name: Secret Manager Secret Accessor
+      id: roles/secretmanager.secretAccessor
+      sentence: Read secret versions.
+    - name: Storage Object Viewer
+      id: roles/storage.objectViewer
+      sentence: Read objects in Cloud Storage.

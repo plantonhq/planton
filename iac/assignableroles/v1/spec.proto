@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package dev.planton.iac.assignableroles.v1;
+
+// AssignableRolesSpec holds each cloud's roles, sorted by name. A cloud with
+// no roles here offers no Access Granting: a connection to it can never let
+// Planton assign a role. DigitalOcean and Cloudflare have no section, because
+// nothing in their catalogs assigns roles.
+message AssignableRolesSpec {
+  // Azure built-in roles. Azure's condition on Planton's role assignment
+  // matches each by its role definition id.
+  repeated AssignableRole azure = 1;
+  // AWS managed policies. The permissions boundary on every role Planton
+  // creates, and the condition on Planton's own attach permission, match
+  // each by its ARN.
+  repeated AssignableRole aws = 2;
+  // GCP predefined roles. Google's condition on Planton's role binding
+  // matches each by its id (roles/...), and accepts at most ten, so a
+  // connection allows at most ten of these.
+  repeated AssignableRole gcp = 3;
+}
+
+// AssignableRole is one role a connection may allow.
+message AssignableRole {
+  // The role as its cloud shows it to a person: the Azure built-in role's
+  // name ("AcrPull"), the AWS managed policy's name without its ARN
+  // ("AmazonEKSWorkerNodePolicy"), the GCP role's title ("Artifact Registry
+  // Reader"), which Google's console leads with.
+  string name = 1;
+  // What the cloud's limit matches: the Azure built-in role definition's id
+  // (a GUID, the same in every tenant), the AWS managed policy's ARN, the GCP
+  // role's resource name ("roles/artifactregistry.reader"). The inventory
+  // fetcher reads each role by this id and refuses one whose cloud-side name
+  // -- the Azure roleName, the AWS policy name, the GCP title -- disagrees
+  // with `name`.
+  string id = 2;
+  // One plain sentence saying what a workload given this role can do, as a
+  // person choosing it reads it ("Pull images from a container registry.").
+  string sentence = 3;
+  // What the role allows, as its cloud publishes it -- the contents the
+  // proof read when it showed the role grants no access and acts as no other
+  // identity. Never authored: the list at
+  // catalog/_permissions/assignable-roles.yaml leaves it empty (its loader
+  // refuses one that sets it), and the catalog bundle fills it at build time
+  // from the inventory snapshot (pkg/iac/actioninventory/<cloud>.yaml), so the
+  // bundle's assignable-roles.yaml carries it for every role on every cloud.
+  // The platform renders a connection's AWS permissions boundary from it: the
+  // boundary allows exactly the union of the allowed policies' actions, so a
+  // role Planton creates can never do more than the policies on the list.
+  AssignableRoleContents contents = 4;
+}
+
+// AssignableRoleContents is a role's published contents as the inventory
+// snapshot recorded them.
+message AssignableRoleContents {
+  // What the role allows, sorted and unique. AWS: the actions of the managed
+  // policy's Allow statements as the policy writes them ("ecr:BatchGetImage",
+  // "logs:CreateLogStream"), a wildcard kept as written -- the proof matches
+  // patterns with IAM's own wildcard semantics rather than expanding them, so
+  // a boundary built from these allows exactly what the policy does,
+  // including actions AWS later adds under a wildcard. Azure: the built-in role's
+  // actions, wildcards as written. GCP: the predefined role's permissions,
+  // exact names (Google's roles hold no wildcards).
+  repeated string actions = 1;
+  // Azure only: the role's notActions -- management operations its actions'
+  // wildcards cover but the role does not allow, subtracted by the proof as
+  // Azure subtracts them. Empty on AWS (an Allow written with NotAction is
+  // refused by the fetcher) and GCP.
+  repeated string not_actions = 2;
+  // The cloud API the contents were read from.
+  string source_url = 3;
+  // AWS only: the managed policy's default version ("v10") the contents are
+  // from -- the version every attachment of the policy uses.
+  string version = 4;
+  // The date (UTC, YYYY-MM-DD) the snapshot read the contents.
+  string retrieved_on = 5;
+  // Azure only: the role's dataActions, the data-plane operations it allows
+  // (reading a secret's value, pulling a blob). A role may hold only these --
+  // Key Vault Secrets User has no management actions at all -- so a role's
+  // contents are its actions and its data actions together. No data action
+  // grants access or acts as another identity, so the proof does not read
+  // them; they ride for the reader.
+  repeated string data_actions = 6;
+  // Azure only: the role's notDataActions, subtracted from its data
+  // actions' wildcards as Azure subtracts them.
+  repeated string not_data_actions = 7;
+}

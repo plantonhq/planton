@@ -42,6 +42,11 @@ spec:
         privilege: grants_access
         condition:
           spec_field_set: project_iam_roles
+        assigned_roles:
+          roles_fields:
+            - project_iam_roles
+          grantee:
+            shape: resource_itself
         notes: Covers google_project_iam_member's read-modify-write of the project allow policy, one additive (role, member) grant per listed role, on the account's home project. The pair lives inside roles/resourcemanager.projectIamAdmin (verified live).
       - purpose: GrantOrgIamRoles
         permissions:
@@ -52,4 +57,9 @@ spec:
         privilege: grants_access
         condition:
           spec_field_set: org_iam_roles
+        assigned_roles:
+          roles_fields:
+            - org_iam_roles
+          grantee:
+            shape: resource_itself
         notes: Covers google_organization_iam_member's read-modify-write of the organization allow policy, one additive grant per role in org_iam_roles, on the organization named by org_id. The pair authorizes on the ORGANIZATION itself and is the heart of roles/resourcemanager.organizationAdmin; grant it to the deploying principal on the org.

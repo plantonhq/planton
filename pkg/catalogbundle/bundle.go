@@ -32,6 +32,10 @@
 //	                      crosswalks the control profiles are read against
 //	pricebooks/**         the pinned per-provider price books the estimates
 //	                      were generated from and the derivations price by
+//	assignable-roles.yaml the roles a connection may let Planton assign, per
+//	                      cloud (catalog/_permissions/assignable-roles.yaml),
+//	                      each proven unable to grant access or act as
+//	                      another identity
 //
 // Fact-sheet coverage is presence-based: a kind without the cost/
 // controls/permissions sidecars ships no cargo and its entry carries no

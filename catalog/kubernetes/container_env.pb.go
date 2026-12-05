@@ -203,8 +203,10 @@ func (*EnvVar_ResourceFieldRef) isEnvVar_Source() {}
 // **SecretEnvVar** represents a single secret environment variable for a container.
 //
 // The value is either given directly (the module writes it into a Kubernetes Secret the
-// container reads), referenced from an existing Kubernetes Secret, or resolved from another
-// Planton resource's output.
+// container reads), referenced from an existing Kubernetes Secret, resolved from another
+// Planton resource's output, or -- when the pod's secrets arrive through external-secrets
+// (WorkloadPod.secret_delivery) -- named by where it lives in the store (`remoteRef`), for the
+// External Secrets Operator to read there itself.
 //
 // `value` is a secret field: on Planton it takes only a reference to a managed secret
 // (`$secret/<slug>`, or `$secret/@<env>/<slug>` for an environment's own), which the runner
@@ -220,6 +222,9 @@ func (*EnvVar_ResourceFieldRef) isEnvVar_Source() {}
 //     secretRef:
 //     name: my-secrets
 //     key: api-key
+//   - name: RATING_ENGINE_API_KEY
+//     remoteRef:
+//     key: planton--acme--env--prod--rating-engine-api-key
 //   - name: CONNECTION_STRING
 //     valueFrom:
 //     kind: PostgresCluster

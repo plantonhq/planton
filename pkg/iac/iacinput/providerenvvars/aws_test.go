@@ -165,3 +165,52 @@ func TestLoadAwsEnvVars_WebIdentity_ResolverError_Propagates(t *testing.T) {
 		Options{Engine: EngineReadsEnvironment}, resolve)
 	assert.Error(t, err)
 }
+
+func TestLoadAwsEnvVars_PermissionsBoundary_ReachesTheModulesAsTfVar(t *testing.T) {
+	// A connection whose Access Granting names roles carries the boundary every role it creates
+	// must carry. It is no provider argument, so the OpenTofu modules that create roles read it as
+	// TF_VAR_permissions_boundary_arn -- whatever the credential mode, the pulumi path included.
+	const boundary = "arn:aws:iam::123456789012:policy/planton-connection-boundary"
+	for _, tc := range []struct {
+		name   string
+		cfg    *awsprovider.AwsProviderConfig
+		engine Engine
+	}{
+		{"static keys", &awsprovider.AwsProviderConfig{
+			AccessKeyId:            "AKIAIOSFODNN7EXAMPLE",
+			SecretAccessKey:        "wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY123",
+			PermissionsBoundaryArn: boundary,
+		}, EngineReadsEnvironment},
+		{"region only", &awsprovider.AwsProviderConfig{
+			Region:                 "us-east-1",
+			PermissionsBoundaryArn: boundary,
+		}, EngineReadsEnvironment},
+		{"web identity, pulumi", &awsprovider.AwsProviderConfig{
+			WebIdentity: &awsprovider.AwsWebIdentityProviderConfig{
+				WebIdentityToken: "eyJhbGciOiJSUzI1NiJ9.payload.sig",
+				RoleArn:          "arn:aws:iam::123456789012:role/customer-oidc",
+			},
+			PermissionsBoundaryArn: boundary,
+		}, EngineBuildsProviders},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env, err := loadAwsEnvVars(awsConfigYaml(t, tc.cfg), true, "us-west-2",
+				Options{Engine: tc.engine}, failingResolver(t))
+			require.NoError(t, err)
+			assert.Equal(t, boundary, env["TF_VAR_permissions_boundary_arn"])
+		})
+	}
+}
+
+func TestLoadAwsEnvVars_NoPermissionsBoundary_NoTfVar(t *testing.T) {
+	// Without a boundary the variable stays at the modules' empty default: an empty
+	// TF_VAR_permissions_boundary_arn is never emitted.
+	cfg := &awsprovider.AwsProviderConfig{Region: "us-east-1"}
+
+	env, err := loadAwsEnvVars(awsConfigYaml(t, cfg), true, "",
+		Options{Engine: EngineReadsEnvironment}, failingResolver(t))
+	require.NoError(t, err)
+
+	_, has := env["TF_VAR_permissions_boundary_arn"]
+	assert.False(t, has)
+}

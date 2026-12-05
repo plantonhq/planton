@@ -26,9 +26,3 @@ spec:
         provenance: proven
         privilege: ordinary
         notes: "Soft delete is always on, and the azurerm provider's default features act on it twice: on destroy it PURGES the soft-deleted vault so the globally unique name frees immediately (purge_soft_delete_on_destroy, default true -- skipped when purge protection is on, where destroy becomes a scheduled deletion), and on a name-colliding create it reads the soft-deleted record and auto-recovers the vault instead of failing (recover_soft_deleted_key_vaults, default true; the recovery itself is a vaults/write with createMode recover). Purges are long-running and polled through the location's operation results. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
-      - purpose: SwitchAuthorizationMode
-        actions:
-          - Microsoft.Authorization/roleAssignments/write
-        provenance: derived
-        privilege: grants_access
-        notes: "Conditional -- needed only when an UPDATE flips rbac_authorization_enabled on a live vault: ARM authorizes the enableRbacAuthorization change service-side by requiring Microsoft.Authorization write permission on the vault's scope (held via Owner or User Access Administrator), on top of the vaults/write that carries it. Steady-state creates and destroys never touch this namespace. Migrated from the module READMEs' operational notes."

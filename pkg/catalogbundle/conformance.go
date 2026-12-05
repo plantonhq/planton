@@ -16,6 +16,7 @@ import (
 	costestimatev1 "github.com/plantonhq/planton/finops/catalogkindcostestimate/v1"
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
+	assignablerolesv1 "github.com/plantonhq/planton/iac/assignableroles/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/conversion"
@@ -386,8 +387,8 @@ func cargoProblems(bundle *Bundle) []string {
 // centralCargoProblems checks the central documents that must ride with any
 // kind cargo: the control catalog every control profile cites (with
 // every cited control id resolving in it), at least one framework
-// crosswalk, and at least one price book -- each parsing against its
-// schema.
+// crosswalk, at least one price book, and the assignable roles -- each
+// parsing against its schema.
 func centralCargoProblems(bundle *Bundle, aboard map[string]*kindCargo) []string {
 	var problems []string
 
@@ -438,6 +439,29 @@ func centralCargoProblems(bundle *Bundle, aboard map[string]*kindCargo) []string
 	}
 	if len(priceBooks) == 0 {
 		problems = append(problems, "kind fact-sheet cargo is aboard but no price book is")
+	}
+
+	if rolesRaw := bundle.AssignableRoles(); rolesRaw == nil {
+		problems = append(problems, fmt.Sprintf(
+			"kind fact-sheet cargo is aboard but %s is not -- assigned_roles entries without the roles they are limited to are unreadable", assignableRolesEntryName))
+	} else {
+		roles := &assignablerolesv1.AssignableRoles{}
+		if err := protobufyaml.LoadYamlBytes(rolesRaw, roles); err != nil {
+			problems = append(problems, fmt.Sprintf("%s: does not parse against its schema: %v", assignableRolesEntryName, err))
+		}
+		// Every role carries the contents the proof read: the platform renders
+		// a connection's AWS permissions boundary from them, and a role with
+		// none would render a boundary allowing nothing of what it grants. An
+		// Azure role may grant data actions alone (Key Vault Secrets User).
+		for cloud, list := range map[string][]*assignablerolesv1.AssignableRole{
+			"azure": roles.GetSpec().GetAzure(), "aws": roles.GetSpec().GetAws(), "gcp": roles.GetSpec().GetGcp(),
+		} {
+			for _, role := range list {
+				if len(role.GetContents().GetActions()) == 0 && len(role.GetContents().GetDataActions()) == 0 {
+					problems = append(problems, fmt.Sprintf("%s: %s role %s carries no contents -- the build joins them from the inventory snapshot", assignableRolesEntryName, cloud, role.GetName()))
+				}
+			}
+		}
 	}
 
 	return problems

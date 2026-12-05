@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
 	controlprofilev1 "github.com/plantonhq/planton/compliance/catalogkindcontrolprofile/v1"
@@ -18,6 +19,7 @@ import (
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
+	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
@@ -37,6 +39,17 @@ const (
 	derivationsPrefix = "derivations/" // derivations/<provider>/<kind>.yaml <- catalog/_pricing/derivations/<kind>.yaml
 	compliancePrefix  = "compliance/"  // the control catalog + frameworks/<framework>.yaml crosswalks
 	pricebooksPrefix  = "pricebooks/"  // pricebooks/<provider>.yaml         <- catalog/_pricing/pricebook/<provider>.yaml
+
+	// assignableRolesEntryName is the catalog's list of roles a connection
+	// may let Planton assign (<- catalog/_permissions/assignable-roles.yaml):
+	// one document for every cloud, read by the platform for the roles, their
+	// ids and their sentences. Unlike the other cargo it is not packed
+	// byte-identical to its tree source: the build joins each role's contents
+	// (what the role allows) from the inventory snapshots under
+	// pkg/iac/actioninventory, the same contents the proof read, because the
+	// platform renders a connection's AWS permissions boundary from them and
+	// reads nothing but the bundle. The list never authors them twice.
+	assignableRolesEntryName = "assignable-roles.yaml"
 
 	controlsCatalogEntryName = compliancePrefix + "controls-catalog.yaml"
 	frameworksEntryPrefix    = compliancePrefix + "frameworks/"
@@ -213,9 +226,11 @@ func collectCargo(catalogDir string, entries map[string][]byte) (map[string]*kin
 	}
 
 	// The central documents ride whenever any kind cargo does: control
-	// profiles are meaningless without the control catalog they cite, and
-	// the crosswalks and price books are the release-owned context every
-	// consuming surface reads beside the fact-sheets.
+	// profiles are meaningless without the control catalog they cite, the
+	// crosswalks and price books are the release-owned context every
+	// consuming surface reads beside the fact-sheets, and the assignable
+	// roles are what a permission manifest's assigned_roles entries are
+	// limited to.
 	if len(cargo) > 0 {
 		centralProblems, err := collectCentralCargo(catalogDir, entries)
 		if err != nil {
@@ -234,9 +249,19 @@ func collectCargo(catalogDir string, entries map[string][]byte) (map[string]*kin
 }
 
 // collectCentralCargo packs the control catalog, the framework crosswalks,
-// and the per-provider price books, each strictly parsed before packing.
+// the per-provider price books, and the assignable roles, each strictly
+// parsed before packing.
 func collectCentralCargo(catalogDir string, entries map[string][]byte) ([]string, error) {
 	var problems []string
+
+	// The catalog tree sits at the repository root, beside pkg/ -- the same
+	// layout actioninventory.LoadAssignableRoles reads the list through.
+	rolesContent, err := assignableRolesCargo(filepath.Dir(catalogDir))
+	if err != nil {
+		problems = append(problems, fmt.Sprintf("kind cargo is aboard but the assignable roles cannot ship: %v", err))
+	} else {
+		entries[assignableRolesEntryName] = rolesContent
+	}
 
 	catalogPath := filepath.Join(catalogDir, "_compliance", "controls-catalog.yaml")
 	content, err := os.ReadFile(catalogPath)
@@ -280,6 +305,24 @@ func collectCentralCargo(catalogDir string, entries map[string][]byte) ([]string
 		}
 	}
 	return problems, nil
+}
+
+// assignableRolesCargo renders the bundle's assignable-roles.yaml: the
+// authored list, strictly validated, with every role's contents joined from
+// the inventory snapshot (actioninventory.AssignableRolesWithContents). The
+// document is rendered through protojson and the yaml.v3 lineage the rest
+// of the catalog loads through, so it reads back against its schema exactly;
+// map keys come out sorted, so the same tree always renders the same bytes.
+func assignableRolesCargo(repoRoot string) ([]byte, error) {
+	list, err := actioninventory.AssignableRolesWithContents(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	asJSON, err := protojson.Marshal(list)
+	if err != nil {
+		return nil, fmt.Errorf("rendering the assignable roles: %w", err)
+	}
+	return protobufyaml.JSONToYAML(asJSON)
 }
 
 // applyCargoSummaries projects a covered kind's fact-sheet summaries

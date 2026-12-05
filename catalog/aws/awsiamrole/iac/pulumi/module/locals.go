@@ -13,11 +13,19 @@ import (
 type Locals struct {
 	AwsIamRole *iamrolev1.AwsIamRole
 	AwsTags    map[string]string
+
+	// ConnectionPermissionsBoundaryArn is the managed policy every role this
+	// deployment creates must carry as its permissions boundary, set when the
+	// connection's Access Granting names roles (the provider config's
+	// permissions_boundary_arn; the Terraform module reads the same value as
+	// var.permissions_boundary_arn). Empty otherwise.
+	ConnectionPermissionsBoundaryArn string
 }
 
 func initializeLocals(ctx *pulumi.Context, iacInput *iamrolev1.AwsIamRoleIacInput) *Locals {
 	locals := &Locals{}
 	locals.AwsIamRole = iacInput.Target
+	locals.ConnectionPermissionsBoundaryArn = iacInput.GetProviderConfig().GetPermissionsBoundaryArn()
 
 	// Resource-identity tags match the Terraform module key-for-key
 	// (Name plus the planton.ai identity keys).

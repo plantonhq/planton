@@ -122,6 +122,101 @@ message PermissionCondition {
   string spec_field_set = 1;
 }
 
+// AssignedRoles says an access-granting entry does one thing only: it gives
+// roles to an identity. A connection can then limit that power to the roles
+// its owner allows -- its Access Granting list -- instead of granting it
+// whole. Each cloud enforces the list where it can: Azure through a condition
+// on Planton's own role assignment, AWS through a permissions boundary every
+// role Planton creates must carry, Google Cloud through a condition on
+// Planton's role binding. Planton's own check covers the rest before anything
+// runs: which roles this entry would give, read from the fields below, and who
+// would receive them.
+//
+// The field is one-way. When an entry carries it, every grants_access
+// permission in the entry is one its cloud can limit to a list of roles (the
+// `limitable` line of pkg/iac/actioninventory/privileged.yaml), and the
+// inventory gate refuses an entry that claims it otherwise. An entry without
+// it is never limited: a connection grants it only as access someone gives
+// the connection's identity in their own cloud. Leaving it off is always
+// safe; adding it wrongly would let a connection hand out a power it claims to
+// hold to a list.
+//
+// The entry keeps privilege grants_access: what the permissions can do does
+// not change, only whether a connection can hold them to a list.
+message AssignedRoles {
+  // The spec fields whose values name the roles the kind assigns, as paths
+  // in the kind's own spec (the same dot-path grammar as
+  // PermissionCondition.spec_field_set, e.g. "role_definition_name",
+  // "managed_policy_arns", "project_iam_roles"). A kind that can name its
+  // role more than one way lists every path (an Azure role assignment names
+  // its role by name or by id); whichever a manifest sets carries the roles.
+  // A repeated field gives one role per element. The permissions gate proves
+  // every path exists in the kind's spec.
+  repeated string roles_fields = 1;
+  // Roles the kind's module assigns on every deployment, whatever the spec
+  // says, in the cloud's own form: an AWS managed policy ARN
+  // ("arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"),
+  // a GCP role ("roles/logging.logWriter"), an Azure built-in role name.
+  // A connection's list must include them for the kind to deploy under it.
+  repeated string fixed_roles = 2;
+  // AWS only: actions a role the kind creates always performs beyond what its
+  // fixed roles allow, granted by the module through a resource policy on a
+  // resource the same deployment owns (e.g. "secretsmanager:GetSecretValue",
+  // which the token secret's own policy lets the runner's execution role
+  // perform). AWS caps a resource policy that names a role ARN by the role's
+  // permissions boundary ("resource-based policies that grant permissions to
+  // an IAM role ARN are limited by an implicit deny in a permissions
+  // boundary", IAM policy evaluation logic), so a connection's boundary must
+  // allow these actions for the role to work. The inventory gate proves each
+  // exists and none can grant access or act as another identity. Never an
+  // inline policy: writing one is never limitable.
+  repeated string fixed_boundary_actions = 3;
+  // Who receives the roles.
+  AssignedRolesGrantee grantee = 4;
+}
+
+// AssignedRolesGrantee says who an entry's roles are given to, in the shape
+// its cloud names a grantee, so Planton's check can refuse a person, a
+// principal outside the workload shapes it allows, or the connection's own
+// identity before anything runs.
+message AssignedRolesGrantee {
+  AssignedRolesGranteeShape shape = 1;
+  // The spec field naming the grantee. For azure_principal, the principal's
+  // object id ("principal_id"); for gcp_member, the IAM member string
+  // ("member", e.g. "serviceAccount:runner@acme-prod.iam.gserviceaccount.com").
+  // Empty for aws_trust and resource_itself.
+  string principal_field = 2;
+  // azure_principal only: the spec field naming the principal's type
+  // ("principal_type": User, Group or ServicePrincipal). Azure itself refuses
+  // an assignment whose principal is not a service principal when the
+  // connection's condition says so; the check reads this field to say so
+  // first, in words.
+  string principal_type_field = 3;
+  // aws_trust only: the spec fields that write the trust policy of the role
+  // receiving the policies -- who may assume it ("trust_policy" for a free-form
+  // document, "oidc_trust" for a federated trust the module composes). Every
+  // path is proven to exist in the kind's spec.
+  repeated string trust_fields = 4;
+}
+
+// AssignedRolesGranteeShape is the form a grantee takes.
+enum AssignedRolesGranteeShape {
+  assigned_roles_grantee_shape_unspecified = 0;
+  // An Azure principal named by object id and type: a user, a group, a
+  // service principal or a managed identity.
+  azure_principal = 1;
+  // A GCP IAM member string: "serviceAccount:...", "user:...", "group:...",
+  // "principal://..." and the other forms Google accepts in a binding.
+  gcp_member = 2;
+  // An AWS role whose trust policy, written by the same deployment, says who
+  // may assume it and so who receives the attached policies.
+  aws_trust = 3;
+  // The identity the kind itself creates: a GCP service account given
+  // project or organization roles, an AWS role whose trust the module fixes
+  // (ECS tasks). The kind's own resource is the only grantee there can be.
+  resource_itself = 4;
+}
+
 // AwsPermissions is the least-privilege IAM policy material for the runner's
 // AWS principal, expressed as policy-ready statements.
 message AwsPermissions {
@@ -156,6 +251,9 @@ message AwsStatement {
   PermissionReach reach = 7;
   // What the actions let the principal do beyond managing resources.
   PermissionPrivilege privilege = 8;
+  // Set when the statement's access-granting actions only give roles, so a
+  // connection can limit them to the roles it allows. Absent: never limited.
+  AssignedRoles assigned_roles = 9;
 }
 
 // GcpPermissions is the least-privilege permission material for the
@@ -212,6 +310,9 @@ message GcpPermissionGroup {
   // inventory gate proves the role holds every permission of the group and
   // refuses the basic roles (owner, editor, viewer).
   string predefined_role = 8;
+  // Set when the group's access-granting permissions only give roles, so a
+  // connection can limit them to the roles it allows. Absent: never limited.
+  AssignedRoles assigned_roles = 9;
 }
 
 // AzurePermissions is the least-privilege RBAC material for the runner's
@@ -240,6 +341,9 @@ message AzureActionGroup {
   // entries carry no reach: every catalog kind is granted at the
   // connection's subscription.
   PermissionPrivilege privilege = 7;
+  // Set when the group's access-granting actions only give roles, so a
+  // connection can limit them to the roles it allows. Absent: never limited.
+  AssignedRoles assigned_roles = 8;
 }
 
 // CloudflarePermissions is the least-privilege API-token material for the

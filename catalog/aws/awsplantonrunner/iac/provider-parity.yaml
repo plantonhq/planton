@@ -3,7 +3,7 @@
 # lint.provider-parity CI lane; format documented in pkg/providerparity).
 #
 # AwsPlantonRunner is the Planton-internal runner APPLIANCE: a composite of
-# ten provider resources (ECS Fargate worker + IAM + secret + logs + security
+# nine provider resources (ECS Fargate worker + IAM + secret + logs + security
 # group) whose spec deliberately models INTENT — placement, sizing, version, the
 # runner token — and not the underlying resources. Every
 # consumed resource is module-shaped plumbing (the internal judgment); every
@@ -22,10 +22,7 @@ resources:
     internal: module-shaped appliance plumbing -- the always-on runner service; spec.subnets/spec.security_groups/spec.assign_public_ip form its network configuration
 
   aws_iam_role:
-    internal: module-shaped appliance plumbing -- two module-owned roles (the execution role that pulls the image and reads the credentials secret, and a runtime fallback used only when spec.task_role is not provided); trust policies and names are module decisions
-
-  aws_iam_role_policy:
-    internal: module-shaped appliance plumbing -- the execution role's inline read grant on the module-owned credentials secret
+    internal: module-shaped appliance plumbing -- two module-owned roles (the execution role that pulls the image and reads the credentials secret, and a runtime fallback used only when spec.task_role is not provided); trust policies, names and the connection's permissions boundary are module decisions
 
   aws_iam_role_policy_attachment:
     internal: module-shaped appliance plumbing -- the AWS-managed ECS task execution policy attached to the module-owned execution role
@@ -34,7 +31,7 @@ resources:
     internal: module-shaped appliance plumbing -- the runner's log destination; spec.log_retention_days sets its retention, everything else is a module decision
 
   aws_secretsmanager_secret:
-    internal: module-shaped appliance plumbing -- the module-owned secret holding spec.token so the runner token never rides the task definition in plaintext
+    internal: module-shaped appliance plumbing -- the module-owned secret holding spec.token so the runner token never rides the task definition in plaintext; its resource policy lets only the module-owned execution role read it
 
   aws_secretsmanager_secret_version:
     internal: module-shaped appliance plumbing -- the token payload written into the module-owned secret

@@ -39,11 +39,16 @@ type PrivilegedProvider struct {
 	UsesIdentity []string `yaml:"uses_identity"`
 	// GrantsAccess changes who holds power over the whole account.
 	GrantsAccess []string `yaml:"grants_access"`
+	// Limitable is the part of GrantsAccess the provider's cloud can hold to
+	// a list of roles: an entry that carries assigned_roles may hold only
+	// these access-granting permissions.
+	Limitable []string `yaml:"limitable"`
 }
 
 // LoadPrivileged reads and strictly parses the authored list and enforces
 // its invariants: providers sorted and unique, each list sorted and
-// unique, and no permission on both lists.
+// unique, no permission on both uses_identity and grants_access, and every
+// limitable permission also on grants_access.
 func LoadPrivileged(dir string) (*Privileged, error) {
 	raw, err := os.ReadFile(path.Join(dir, PrivilegedFileName))
 	if err != nil {
@@ -68,9 +73,17 @@ func LoadPrivileged(dir string) (*Privileged, error) {
 		if err := checkActionList(PrivilegedFileName, provider.Provider, "grants_access", provider.GrantsAccess); err != nil {
 			return nil, err
 		}
+		if err := checkActionList(PrivilegedFileName, provider.Provider, "limitable", provider.Limitable); err != nil {
+			return nil, err
+		}
 		for _, permission := range provider.UsesIdentity {
 			if containsString(provider.GrantsAccess, permission) {
 				return nil, fmt.Errorf("%s: %s permission %q is on both lists", PrivilegedFileName, provider.Provider, permission)
+			}
+		}
+		for _, permission := range provider.Limitable {
+			if !containsString(provider.GrantsAccess, permission) {
+				return nil, fmt.Errorf("%s: %s limitable permission %q is not on grants_access -- only a power that grants access can be limited to a list of roles", PrivilegedFileName, provider.Provider, permission)
 			}
 		}
 	}
@@ -103,6 +116,66 @@ func (p *PrivilegedProvider) Of(permissions []string) string {
 		}
 	}
 	return privilege
+}
+
+// Unlimitable returns the permissions of a set that grant access and that
+// the provider's cloud cannot hold to a list of roles -- the ones an entry
+// carrying assigned_roles may never hold. A permission is matched the way Of
+// matches it: a pattern covering a listed grants_access permission counts
+// as that permission, and is limitable only when every grants_access
+// permission it covers is.
+func (p *PrivilegedProvider) Unlimitable(permissions []string) []string {
+	var unlimitable []string
+	for _, permission := range permissions {
+		for _, granted := range p.GrantsAccess {
+			if !p.matches([]string{granted}, permission) {
+				continue
+			}
+			if !containsString(p.Limitable, granted) {
+				unlimitable = append(unlimitable, permission)
+				break
+			}
+		}
+	}
+	return unlimitable
+}
+
+// Holds returns the provider's grants_access and uses_identity
+// permissions a role holds, given what the role allows and what it excludes
+// (an Azure role's notActions; nothing elsewhere). A permission is held when
+// some allowed pattern covers it and no excluded pattern does. Matching is
+// the provider's own: case-insensitive with "*" and "?" wildcards on AWS and
+// Azure, so "iam:*" or "Microsoft.Authorization/*" holds every listed
+// permission it covers; exact names on GCP.
+func (p *PrivilegedProvider) Holds(allowed, excluded []string) []string {
+	var held []string
+	for _, permission := range append(append([]string{}, p.GrantsAccess...), p.UsesIdentity...) {
+		granted := false
+		for _, pattern := range allowed {
+			if p.patternCovers(pattern, permission) {
+				granted = true
+				break
+			}
+		}
+		for _, pattern := range excluded {
+			if granted && p.patternCovers(pattern, permission) {
+				granted = false
+			}
+		}
+		if granted {
+			held = append(held, permission)
+		}
+	}
+	return held
+}
+
+// patternCovers reports whether one of a role's action patterns covers a
+// listed permission, in the provider's matching semantics.
+func (p *PrivilegedProvider) patternCovers(pattern, permission string) bool {
+	if p.Provider == "gcp" {
+		return pattern == permission
+	}
+	return globMatch(strings.ToLower(pattern), strings.ToLower(permission))
 }
 
 func (p *PrivilegedProvider) matches(listed []string, permission string) bool {
