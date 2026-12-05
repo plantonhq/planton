@@ -916,6 +916,7 @@ declaration; `env_from` is not accepted, because Stigmer takes single
 settings only.
 
 - rule: server.extra_env.env_from is not accepted: Stigmer takes single settings, so list each one under variables or secrets
+- rule: server.extra_env.secrets cannot name where a value lives in your vault (remote_ref): Stigmer's extra settings are not delivered through external-secrets. Give the value or an organization secret ($secret/...), or a key of a Secret already on the cluster
 - rule: a setting may be declared in server.extra_env.variables or server.extra_env.secrets, not both
 - rule: server.extra_env names a setting Stigmer's operator sets from the declaration, and a second value would silently replace it: set it through its own field, or remove the entry. The operator sets ANTHROPIC_*, OPENAI_API_KEY, AWS_BEARER_TOKEN_BEDROCK, DATABASE_URL, PG*, S3_*, TEMPORAL_*, GRPC_PORT, ARTIFACT_*, SANDBOX_PROVISIONER_TYPE, SKILL_* and most STIGMER_* settings
 
@@ -3089,6 +3090,7 @@ Extra settings for the runner container, as for the server. A name the
 operator sets itself is refused; `env_from` is not accepted.
 
 - rule: runner.extra_env.env_from is not accepted: Stigmer takes single settings, so list each one under variables or secrets
+- rule: runner.extra_env.secrets cannot name where a value lives in your vault (remote_ref): Stigmer's extra settings are not delivered through external-secrets. Give the value or an organization secret ($secret/...), or a key of a Secret already on the cluster
 - rule: a setting may be declared in runner.extra_env.variables or runner.extra_env.secrets, not both
 - rule: runner.extra_env names a setting Stigmer's operator sets from the declaration, and a second value would silently replace it: set it through its own field, or remove the entry. The operator sets ANTHROPIC_*, OPENAI_API_KEY, AWS_BEARER_TOKEN_BEDROCK, ARTIFACT_STORAGE_TYPE, LOCAL_ARTIFACT_PATH, MODE, TEMPORAL_NAMESPACE, TEMPORAL_SERVICE_ADDRESS, WORKSPACE_ROOT_DIR and the runner's STIGMER_* settings
 
