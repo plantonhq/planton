@@ -61,12 +61,13 @@ spec:
         notes: "Needed when API Server VNet Integration projects the API server into your delegated subnet (api_server_access_profile.subnet_id) -- the same linked access check, on the subnet the managed cluster's api_server_access_profile names."
       - purpose: EnableContainerInsights
         actions:
+          - Microsoft.OperationsManagement/solutions/read
           - Microsoft.OperationsManagement/solutions/write
         provenance: derived
         privilege: ordinary
         condition:
           spec_field_set: oms_agent.log_analytics_workspace_id
-        notes: "Needed when the monitoring add-on sends Container Insights to your Log Analytics workspace (oms_agent.log_analytics_workspace_id). AKS installs the ContainerInsights solution on that workspace as part of the managed-cluster write, and ARM checks the deployer's right to do so on the workspace (a linked access check, refused as LinkedAuthorizationFailed naming solutions/write on the workspace). Held via Log Analytics Contributor on the workspace."
+        notes: "Needed when the monitoring add-on sends Container Insights to your Log Analytics workspace (oms_agent.log_analytics_workspace_id). AKS installs the ContainerInsights solution on that workspace as part of the managed-cluster write, and ARM checks the deployer's right to read and write that solution on the workspace (linked access checks, refused one at a time as LinkedAuthorizationFailed naming solutions/write, then solutions/read). A private cluster with the add-on was created live through a connection holding the kind's rendered role plus exactly these two actions. Held via Log Analytics Contributor on the workspace."
       - purpose: AssignClusterIdentity
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
