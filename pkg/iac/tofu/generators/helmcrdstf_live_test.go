@@ -170,7 +170,7 @@ const scratchProviders = `terraform {
   required_providers {
     kubernetes = { source = "hashicorp/kubernetes", version = ">= 2.20" }
     helm       = { source = "hashicorp/helm", version = ">= 3.1" }
-    kubectl    = { source = "alekc/kubectl", version = ">= 2.0" }
+    kubectl    = { source = "alekc/kubectl", version = ">= 3.0.3, < 4.0" }
     http       = { source = "hashicorp/http", version = "~> 3.4" }
   }
 }
