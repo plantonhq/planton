@@ -108,11 +108,13 @@ planton service env check   # per-reference resolution report
 
 ## The Read Story
 
-Every read of a secret's **value** — a console reveal, a CLI read, a deploy-time resolution — writes one immutable audit entry in the same breath as serving the value. Each entry records who (the person, the API key, or the exact platform work such as a specific Infra Job), through which surface, when, and **exactly which version was served**. A read whose record cannot be written is refused.
+Every read of a secret's **value** through Planton — a console reveal, a CLI read, a deploy-time resolution — writes one immutable audit entry in the same breath as serving the value. Each entry records who (the person, the API key, or the exact platform work such as a specific Infra Job), through which surface, when, and **exactly which version was served**. A read whose record cannot be written is refused.
+
+A workload that reads a secret from your own store itself — a Cloud Run service reading a Google Cloud Secret Manager secret by name, or a Kubernetes workload through the External Secrets Operator — never has its value read by Planton. Its deploy only names where the secret lives, and the story records that as the deploy's own entry ("booking-api named its location"), so a secret delivered this way shows every deploy that used it and no read of its value at all. The story opens with a count across the whole history: "No one has read this value through Planton", or how many times someone did. Reads made in your store itself (its console, its CLI) are your store's to log.
 
 The feed rides the same permission as reading the value itself:
 
-- **Console** — the Recent Access card on the secret's detail page.
+- **Console** — the Recent Access card on the secret's detail page: each entry as a sentence naming who or what acted, a deploy's entry opening its job.
 - **CLI** — `planton secret access <slug>` (alias `reads`).
 
 Entries carry coordinates and actors, never values.

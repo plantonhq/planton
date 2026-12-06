@@ -51,7 +51,7 @@ Secrets are stored in a dedicated backend. Every organization starts with a zero
 |---------|-----------------------|
 | **Built-in default** | Hosted organizations get a Planton-operated OpenBAO vault (native KV values, per-organization isolation); a local desktop instance gets a built-in store, envelope-encrypted in the instance's own database |
 | **AWS Secrets Manager** | Your AWS account — native values, tags, and hierarchy |
-| **GCP Secret Manager** | Your GCP project — native values and labels |
+| **Google Cloud Secret Manager** | Your Google Cloud project — native values and labels |
 | **Azure Key Vault** | Your Azure tenant — native values and tags |
 | **HashiCorp Vault / OpenBAO** | Your vault, native KV v2 entries |
 
@@ -72,7 +72,7 @@ planton service env pull
 ## Getting Started
 
 1. **Create your first secret** — Settings → Secrets in the web console, or `planton secret set my-api-key 'the-value'`. The default backend is ready out of the box.
-2. **See where it lives** — the secret's detail page shows its real remote name, its logical path, and a deep link to your provider's console.
+2. **See where it lives** — the secret's detail page shows the store, its project or region, the connection it signs in through, the secret's real name there with the tools of yours that read it, and a link to your provider's console.
 3. **Wire it in** — copy the integration snippet for wherever the value needs to go, or reference it from service and infrastructure manifests with `$secret/...`.
 4. **(Optional) Bring your own backend** — if compliance requires secrets to stay in your own account, connect your store and verify it before saving.
 

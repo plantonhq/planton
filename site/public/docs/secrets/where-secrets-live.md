@@ -16,7 +16,7 @@ Most secrets managers store your values in their own format, in their own databa
 
 ## Your Store Holds the Real Value
 
-When a secret's backend is AWS Secrets Manager, GCP Secret Manager, Azure Key Vault, HashiCorp Vault, or OpenBAO:
+When a secret's backend is AWS Secrets Manager, Google Cloud Secret Manager, Azure Key Vault, HashiCorp Vault, or OpenBAO:
 
 - A **text secret** is stored byte-for-byte. What you wrote is exactly what `gcloud secrets versions access`, the AWS console, or `vault kv get` returns.
 - A **key-value secret** is stored as one canonical JSON object (Vault-family stores hold native KV fields). An External Secrets Operator extractor or a Cloud Run `secretKeyRef` reads each key directly.
@@ -39,7 +39,7 @@ The prefix defaults to `planton` and is configurable per backend. The path is re
 | Provider | Rendering | Example |
 |----------|-----------|---------|
 | AWS Secrets Manager | verbatim (slashes make a hierarchy in the AWS console) | `planton/acme/env/prod/db-password` |
-| GCP Secret Manager | segments joined with `_` | `planton_acme_env_prod_db-password` |
+| Google Cloud Secret Manager | segments joined with `_` | `planton_acme_env_prod_db-password` |
 | Azure Key Vault | segments joined with `--` | `planton--acme--env--prod--db-password` |
 | Vault / OpenBAO | native KV path | `planton/acme/env/prod/db-password` |
 

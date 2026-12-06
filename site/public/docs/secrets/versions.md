@@ -16,9 +16,13 @@ A secret's version history in Planton is **live**: the storage backend is the so
 
 ## Two Kinds of Entries
 
-**Versions written through Planton** carry an authorship record: who wrote them, when, and through which surface. The timeline shows "via Planton by *name*".
+**Versions written through Planton** carry an authorship record: who wrote them, when, and through which surface. The timeline shows "Added through Planton by *name*".
 
-**Versions written outside Planton** — a teammate rotating a value in the GCP console, a script calling the AWS API — appear in the timeline the moment anyone looks, marked as added outside Planton, carrying the backend's own creation time. They are not second-class: you can reveal them, roll back to them, and delete them, addressed by the backend's own version identifier.
+**Versions written outside Planton** — a teammate rotating a value in the GCP console, a script calling the AWS API — appear in the timeline the moment anyone looks, marked "Added in *your store*, outside Planton", carrying the backend's own creation time. They are not second-class: you can reveal them, roll back to them, and delete them, addressed by the backend's own version identifier.
+
+## Reading a Value Is Always on Purpose
+
+Opening a version in the timeline shows its facts and reads nothing. Its value is read from your store only when you press **Reveal Value**, which says beforehand that the read is recorded in the secret's [read story](/docs/secrets/managing-secrets#the-read-story). A rollback reads the old version when you confirm it, never when its dialog opens. Looking around a secret's page never adds a line to its audit trail.
 
 ## Latest Means the Store's Latest
 

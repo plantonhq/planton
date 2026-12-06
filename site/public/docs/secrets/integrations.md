@@ -26,7 +26,7 @@ planton secret snippet db-password --target eso -o plain > external-secret.yaml
 
 ## Through Planton
 
-- **Planton manifest reference** — the `$secret/...` reference for service and infrastructure manifests, resolved just-in-time on the Runner at deployment.
+- **Planton manifest references** — the `$secret/...` reference in the secret field of a Kubernetes workload, a Cloud Run service or job, or an ECS task, one ready-to-paste manifest each. Each says who reads the value: Cloud Run reads a text secret in your Google Cloud Secret Manager by name, and Planton never reads it; otherwise the runner (Planton-hosted, or your own) reads it at deploy and writes it into that target's own secret store in your cloud.
 - **Connection field reference** — the typed reference for connection credential fields (organization-scoped secrets).
 - **CLI one-liner** — `planton secret get <slug> --reveal -o plain` for scripts and local shells. It exits 3 with an empty stdout when the secret does not exist, and 1 when the instance could not be asked.
 

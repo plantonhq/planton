@@ -31,7 +31,7 @@ For teams getting started, the default is the right choice. Connect your own sto
 | Backend | When to Use |
 |---------|-------------|
 | **AWS Secrets Manager** | Your organization standardizes on AWS, or compliance requires secrets in your AWS account |
-| **GCP Secret Manager** | Your organization standardizes on GCP, or you need secrets co-located with GCP workloads |
+| **Google Cloud Secret Manager** | Your organization standardizes on GCP, or you need secrets co-located with GCP workloads |
 | **Azure Key Vault** | Your organization standardizes on Azure, or policy requires secrets in your tenant |
 | **HashiCorp Vault** | You already operate a Vault cluster |
 | **Self-hosted OpenBAO** | The same technology as the hosted default, operated by you |
