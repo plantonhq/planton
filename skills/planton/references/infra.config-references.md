@@ -190,8 +190,8 @@ its value; the operator reads the value from the vault itself into the pod's
 Secret. Tell the developer what that buys them: the value never passes through
 Planton or its runner, never sits in the deployment's IaC state, and rotation
 reaches the pod within the store's refresh interval (an hour by default),
-taking effect on the pod's next start. The secret's read log shows each deploy
-that named its location.
+taking effect on the pod's next start. The secret's read log shows each job (a
+deploy, a drift check) that named its location.
 
 Two limits, each refused with the fix:
 
@@ -217,8 +217,8 @@ field: `(by name: valueFromSecret)`.
 Tell the developer what that buys them: the value never passes through
 Planton or its runner, no copy is kept, nothing sits in the deployment's IaC
 state, and a version added in Secret Manager reaches the next instance with no
-deploy. The secret's read log shows each deploy that named its location, and
-no read of its value: `planton secret access <slug>` opens with "No one has
+deploy. The secret's read log shows each job (a deploy, a drift check) that
+named its location, and no read of its value: `planton secret access <slug>` opens with "No one has
 read this value through Planton", from a count over the whole history.
 
 Two cases keep the copy described above, with no refusal: a secret in
