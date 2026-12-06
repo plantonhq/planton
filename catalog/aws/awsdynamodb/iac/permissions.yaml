@@ -50,12 +50,15 @@ spec:
           - application-autoscaling:PutScheduledAction
           - application-autoscaling:DeleteScheduledAction
           - application-autoscaling:DescribeScheduledActions
+          - application-autoscaling:ListTagsForResource
+          - application-autoscaling:TagResource
+          - application-autoscaling:UntagResource
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_appautoscaling_target/policy (read and write) and aws_appautoscaling_scheduled_action -- the modules pin provisioned capacity through a scalable target even without user autoscaling. Application Auto Scaling APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
+        notes: "Covers aws_appautoscaling_target/policy (read and write) and aws_appautoscaling_scheduled_action -- the modules pin provisioned capacity through a scalable target even without user autoscaling. Each scalable target's resource reads its tags on every create and refresh, on both engines (ListTagsForResource), and writes or removes the connection's provider default tags on it when the connection sets any (TagResource, UntagResource); the modules set no tags of their own. The wildcard is forced by the Describe actions, which AWS scopes to no resource."
       - sid: CreateAutoscalingServiceLinkedRole
         actions:
           - iam:CreateServiceLinkedRole

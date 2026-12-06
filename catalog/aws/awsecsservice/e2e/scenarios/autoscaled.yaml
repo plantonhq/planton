@@ -1,0 +1,50 @@
+# Autoscaled AwsEcsService scenario: the minimal scenario's wiring plus a
+# scalable target between 0 and 1 tasks with a CPU target-tracking policy,
+# the shape the console writes for a task range. A floor of 0 keeps the
+# promise that no task ever launches, while every Application Auto Scaling
+# call (register, tag reads, the policy) runs.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsService
+metadata:
+  name: planton-oss-e2e-ecs-autoscaled
+  id: planton-oss-e2e-ecs-autoscaled
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecsservice
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  clusterArn:
+    valueFrom:
+      kind: AwsEcsCluster
+      name: planton-oss-e2e-ecs-cluster-prereq
+      fieldPath: status.outputs.cluster_arn
+  taskDefinition:
+    valueFrom:
+      kind: AwsEcsTaskDefinition
+      name: planton-oss-e2e-ecs-taskdef
+      fieldPath: status.outputs.task_definition_arn
+  desiredCount: 0
+  network:
+    subnets:
+      - valueFrom:
+          kind: AwsSubnet
+          name: planton-oss-e2e-awssubnet-prereq-a
+          fieldPath: status.outputs.subnet_id
+      - valueFrom:
+          kind: AwsSubnet
+          name: planton-oss-e2e-awssubnet-prereq-b
+          fieldPath: status.outputs.subnet_id
+  deploymentCircuitBreaker:
+    enable: true
+    rollback: true
+  autoscaling:
+    minTasks: 0
+    maxTasks: 1
+    cpu:
+      targetPercent: 70

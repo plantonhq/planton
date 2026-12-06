@@ -33,12 +33,15 @@ spec:
           - application-autoscaling:PutScalingPolicy
           - application-autoscaling:DeleteScalingPolicy
           - application-autoscaling:DescribeScalingPolicies
+          - application-autoscaling:ListTagsForResource
+          - application-autoscaling:TagResource
+          - application-autoscaling:UntagResource
         resources:
           - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_appautoscaling_target and the three aws_appautoscaling_policy resources (cpu, memory, requests), created only when spec.autoscaling is set. Application Auto Scaling does not support resource-level ARN scoping for these actions -- the wildcard is the service's own documented policy shape; condition keys can pin the ecs service namespace in a hardened deployment.
+        notes: "Covers aws_appautoscaling_target and the three aws_appautoscaling_policy resources (cpu, memory, requests), created only when spec.autoscaling is set. The scalable target's resource reads its tags on every create and refresh, on both engines (ListTagsForResource), and writes or removes the connection's provider default tags on it when the connection sets any (TagResource, UntagResource); the module sets no tags of its own. The wildcard is forced by the Describe actions, which AWS scopes to no resource; condition keys can pin the ecs service namespace in a hardened deployment."
       - sid: PassTaskRoles
         actions:
           - iam:PassRole
