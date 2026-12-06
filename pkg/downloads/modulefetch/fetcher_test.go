@@ -178,3 +178,18 @@ func TestDownloadZipExtractsOnlyVerifiedBytes(t *testing.T) {
 		t.Fatal("a file nobody vouched for stayed in the verified module")
 	}
 }
+
+func TestADownloadThatIsNotA404KeepsItsOwnError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	t.Cleanup(srv.Close)
+	f := New("modulefetch-test")
+	f.BlobURL = func(sum string) string { return srv.URL + "/" + sum }
+
+	err := f.DownloadGzip(context.Background(), strings.Repeat("a", 64), filepath.Join(t.TempDir(), "bin"))
+
+	if err == nil || IsNotFound(err) || !strings.Contains(err.Error(), "HTTP 403") {
+		t.Fatalf("DownloadGzip() error = %v, want the 403 named and never read as not published", err)
+	}
+}
