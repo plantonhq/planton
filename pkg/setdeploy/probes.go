@@ -15,11 +15,8 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	awss3 "github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
-	"github.com/plantonhq/planton/internal/cli/version"
 	"github.com/plantonhq/planton/pkg/iac/provisioner"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumibinary"
 	"github.com/plantonhq/planton/pkg/iac/tofu/backendconfig"
-	"github.com/plantonhq/planton/pkg/iac/tofu/tofuzip"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"golang.org/x/oauth2/google"
 	goyaml "gopkg.in/yaml.v3"
@@ -62,10 +59,10 @@ type Probes interface {
 
 	// ModulePublished verifies a catalog module exists for the kind: the kind
 	// registry answers structurally (an unknown kind is a refusal), and the
-	// published artifact is HEAD-probed when a release version is pinned (a
-	// missing artifact is a warning — the engine falls back to a source
-	// checkout — surfaced here so version skew is loud instead of a silently
-	// slower deploy).
+	// release's module manifest is asked when a release version is pinned (a
+	// module it doesn't publish is a warning — the engine falls back to a
+	// source checkout — surfaced here so version skew is loud instead of a
+	// silently slower deploy).
 	ModulePublished(kindName string, prov provisioner.ProvisionerType, moduleVersion string) ProbeResult
 
 	// TofuBackend verifies the state backend is reachable with the
@@ -109,47 +106,6 @@ func (LiveProbes) PulumiBinary() ProbeResult {
 		return refused("pulumi is not on PATH — install it (https://www.pulumi.com/docs/install) or switch the manifest's provisioner")
 	}
 	return verified("pulumi binary on PATH")
-}
-
-func (LiveProbes) ModulePublished(kindName string, prov provisioner.ProvisionerType, moduleVersion string) ProbeResult {
-	// The same version resolution the module resolvers apply: an explicit
-	// --module-version wins, else the CLI's own release version; a dev build
-	// has no pinned artifact and resolves from a source checkout.
-	targetVersion := moduleVersion
-	if targetVersion == "" && version.Version != "" && version.Version != version.DefaultVersion {
-		targetVersion = version.Version
-	}
-
-	var url string
-	var err error
-	switch prov {
-	case provisioner.ProvisionerTypePulumi:
-		url, err = pulumibinary.BuildDownloadURL(kindName, targetVersion)
-	default:
-		url, err = tofuzip.BuildDownloadURL(kindName, targetVersion)
-	}
-	if err != nil {
-		// The registry does not know the kind — no module can exist for it.
-		return refused("no %s module exists for kind %s in the catalog — check the kind name, or upgrade the CLI (`planton upgrade`)", prov, kindName)
-	}
-
-	if targetVersion == "" {
-		return assumed("kind %s resolves in the module catalog; dev build — the module comes from a source checkout, not a published artifact", kindName)
-	}
-
-	client := &http.Client{Timeout: probeTimeout}
-	resp, headErr := client.Head(url)
-	if headErr != nil {
-		return assumed("kind %s resolves in the module catalog; artifact availability not verified (%v)", kindName, headErr)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		// Not a refusal: the engine falls back to a source checkout — slower,
-		// not broken. The Assumed arm carries it; the wall renders module
-		// assumptions as warnings so version skew is loud.
-		return assumed("module artifact for %s at %s is not published (HTTP %d) — the deploy falls back to a source checkout, which is slower", kindName, targetVersion, resp.StatusCode)
-	}
-	return verified("%s module for %s published at %s", prov, kindName, targetVersion)
 }
 
 func (LiveProbes) TofuBackend(cfg *backendconfig.TofuBackendConfig) ProbeResult {

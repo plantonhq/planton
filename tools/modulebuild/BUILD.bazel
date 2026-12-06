@@ -8,11 +8,13 @@ go_library(
         "manifest.go",
         "modules.go",
         "pack.go",
+        "stored.go",
     ],
     importpath = "github.com/plantonhq/planton/tools/modulebuild",
     visibility = ["//visibility:private"],
     deps = [
         "//pkg/detzip",
+        "//pkg/downloads",
         "//pkg/downloads/modulemanifest",
     ],
 )

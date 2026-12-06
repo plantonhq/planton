@@ -14,13 +14,15 @@
 #   - Matrix: one job per provider
 #   - Modules: `modulebuild list`, the tracked catalog/{provider}/{kind}/iac/tf
 #     directories
-#   - Each leg records what it published (module dir, artifact, the published
-#     sha256 publish_once.sh reports) and uploads that list as a workflow
-#     artifact; release.yaml's terraform-module-manifest job merges every
-#     leg's list into this engine's module manifest the moment the lane is done
+#   - Each leg records what it published (module dir, artifact name, sha256)
+#     and uploads that list as a workflow artifact; release.yaml's
+#     terraform-module-manifest job merges every leg's list into this
+#     engine's module manifest the moment the lane is done
 #
-# Upload path: s3://planton-foundation-downloads/releases/{tag}/modules/terraform/{kind}/module.zip
-# Public URL:  https://downloads.planton.ai/releases/{tag}/modules/terraform/{kind}/module.zip
+# Storage:    s3://planton-foundation-downloads/modules/blobs/sha256/{sha256}
+#             (publish_blob.sh: an archive an earlier release stored is not
+#             uploaded again)
+# Public URL: https://downloads.planton.ai/modules/blobs/sha256/{sha256}
 #
 # Called by: .github/workflows/release.yaml (after CLI release creates the release)
 # =============================================================================

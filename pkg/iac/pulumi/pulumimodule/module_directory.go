@@ -11,6 +11,7 @@ import (
 	"github.com/plantonhq/planton/internal/cli/staging"
 	"github.com/plantonhq/planton/internal/cli/version"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
 	"github.com/plantonhq/planton/pkg/fileutil"
 	"github.com/plantonhq/planton/pkg/iac/provisioner"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumibinary"
@@ -29,9 +30,11 @@ type GetPathResult struct {
 
 // GetPath returns the path to the Pulumi module directory.
 // Local resolution comes first (see resolveLocalModuleDir for the explicit
-// vs implicit semantics). Otherwise, it tries to use pre-built binaries
-// (faster, no compilation needed).
-// If binary download fails, it falls back to the staging approach (clone + compile).
+// vs implicit semantics). Otherwise, it tries to use the release's pre-built
+// binary (faster, no compilation needed).
+// If the release publishes no binary this CLI can use, it falls back to the
+// staging approach (clone + compile). A binary whose bytes are not the ones
+// the release published never falls back: that is an error, said loudly.
 // If moduleVersion is provided, it checks out that version (tag, branch, or commit SHA) in the workspace copy.
 // The returned GetPathResult includes a cleanup function that should be called after execution
 // unless noCleanup is true.
@@ -58,7 +61,7 @@ func GetPath(moduleDir string, stackFqdn, kindName string, moduleVersion string,
 	}
 
 	// Determine target version for binary download:
-	// 1. If moduleVersion is specified, use that (e.g., "v0.3.9" or "v0.3.1-pulumi-awsecsservice-20260107.01")
+	// 1. If moduleVersion is specified, use that (a catalog release, e.g. "v0.3.9")
 	// 2. Otherwise, use CLI version if set and not default
 	cliVersion := ""
 	if version.Version != "" && version.Version != version.DefaultVersion {
@@ -78,6 +81,10 @@ func GetPath(moduleDir string, stackFqdn, kindName string, moduleVersion string,
 		if err == nil {
 			return result, nil
 		}
+		if modulefetch.IsChecksumMismatch(err) {
+			return nil, errors.Wrapf(err, "the %s module downloaded from release %s is not the binary that release published, "+
+				"so it was not run; try again, and report it to Planton if it keeps failing", kindName, binaryVersion)
+		}
 		// Log warning and fall through to legacy approach
 		cliprint.PrintWarning(fmt.Sprintf("Binary download not available, falling back to source: %v", err))
 	}
@@ -87,9 +94,8 @@ func GetPath(moduleDir string, stackFqdn, kindName string, moduleVersion string,
 }
 
 // tryBinaryApproach attempts to use pre-built binary for execution.
-// releaseVersion can be:
-// - CLI version like "v0.3.2" (downloads from main planton release)
-// - Module version like "v0.3.1-pulumi-awsecsservice-20260107.01" (downloads from kind-specific release)
+// releaseVersion is the catalog release whose Pulumi manifest names the
+// binary: the CLI's own release, or --module-version.
 // Returns an error if binary is not available or download fails.
 func tryBinaryApproach(stackFqdn, kindName, releaseVersion string, noCleanup bool) (*GetPathResult, error) {
 	cliprint.PrintStep(fmt.Sprintf("Checking for Pulumi module: %s (%s)...", kindName, releaseVersion))

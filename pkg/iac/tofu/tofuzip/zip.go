@@ -1,9 +1,8 @@
 package tofuzip
 
 import (
+	"context"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,6 +13,8 @@ import (
 	"github.com/plantonhq/planton/internal/cli/workspace"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/downloads"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
+	"github.com/plantonhq/planton/pkg/downloads/modulemanifest"
 	"github.com/plantonhq/planton/pkg/fileutil"
 )
 
@@ -67,25 +68,42 @@ func GetModulePath(kindName, releaseVersion string) (string, error) {
 	return filepath.Join(cacheDir, moduleFolderName), nil
 }
 
-// BuildDownloadURL constructs the Cloudflare R2 download URL for a Terraform module zip.
-//
-// The key is versionless (one live module set per kind); the release tag
-// segment versions the artifact. Known skew edge: when releaseVersion is an
-// OLDER tag whose lanes uploaded the pre-anatomy key shape, the download 404s
-// and the caller falls back to staging (a git checkout of that tag), which
-// self-corrects.
-//
-// Examples:
-//
-//	BuildDownloadURL("AwsEcsService", "v0.3.50")
-//	  -> https://downloads.planton.ai/releases/v0.3.50/modules/terraform/awsecsservice/module.zip
-func BuildDownloadURL(kindName, releaseVersion string) (string, error) {
-	// Validate against the registry before composing: an unknown kind must
-	// fail plainly here, not as a 404 the fallback path silently absorbs.
-	if _, err := catalogkindreflect.KindVersionDir(kindName); err != nil {
-		return "", errors.Wrapf(err, "cannot build the download URL for the %s terraform module", kindName)
+// fetcher reads release manifests and stored module artifacts for this
+// process; it remembers every manifest it proved.
+var fetcher = modulefetch.New("planton-cli")
+
+// NotPublishedError is a release whose OpenTofu manifest lists no module for
+// a kind: the release does not ship it.
+type NotPublishedError struct {
+	Kind, Release string
+}
+
+func (e *NotPublishedError) Error() string {
+	return fmt.Sprintf("release %s publishes no %s OpenTofu module", e.Release, e.Kind)
+}
+
+// PublishedChecksum is the sha256 the release's OpenTofu manifest lists for
+// kindName's module zip, which is also where the zip is stored. A release
+// that does not ship it is a *NotPublishedError; a release with no OpenTofu
+// manifest is a *modulefetch.NotFoundError; one from before module artifacts
+// were stored by checksum is an older *modulemanifest.FormatError
+// (modulefetch.IsOlderFormat).
+func PublishedChecksum(ctx context.Context, kindName, releaseVersion string) (string, error) {
+	// Resolve the kind first: an unknown kind fails plainly here, not as a
+	// module the release seems not to ship.
+	dir, err := catalogkindreflect.ModuleDir(kindName, modulemanifest.Terraform.ModuleDirName())
+	if err != nil {
+		return "", errors.Wrapf(err, "cannot find the %s terraform module", kindName)
 	}
-	return downloads.BuildTerraformDownloadURL(kindName, releaseVersion), nil
+	manifest, err := fetcher.Manifest(ctx, releaseVersion, modulemanifest.Terraform)
+	if err != nil {
+		return "", err
+	}
+	sum, listed := manifest.Modules[dir].Artifacts[modulemanifest.TerraformArtifact]
+	if !listed {
+		return "", &NotPublishedError{Kind: kindName, Release: releaseVersion}
+	}
+	return sum, nil
 }
 
 // IsModuleCached checks if a module is already cached and has .tf files
@@ -115,13 +133,12 @@ func IsModuleCached(kindName, releaseVersion string) (bool, error) {
 	return false, nil
 }
 
-// EnsureModule ensures the module for a kind is downloaded and cached.
-// The releaseVersion can be:
-// - CLI version like "v0.3.2" (uses main planton release)
-// - Module version like "v0.3.2+terraform.awsecsservice.20260108.0" (uses kind-specific release)
-// Returns the path to the module folder.
+// EnsureModule ensures the module for a kind is downloaded and cached, and
+// returns the path to its folder. releaseVersion is the catalog release whose
+// manifest names the module (the CLI's own release, or --module-version). A
+// cached module was verified when it was downloaded, so reusing it needs no
+// network.
 func EnsureModule(kindName, releaseVersion string) (string, error) {
-	// Check if already cached
 	cached, err := IsModuleCached(kindName, releaseVersion)
 	if err != nil {
 		return "", errors.Wrap(err, "failed to check module cache")
@@ -137,9 +154,7 @@ func EnsureModule(kindName, releaseVersion string) (string, error) {
 		return modulePath, nil
 	}
 
-	// Download the module
 	cliprint.PrintStep(fmt.Sprintf("Downloading Terraform module for %s...", kindName))
-
 	if err := DownloadAndExtractZip(kindName, releaseVersion); err != nil {
 		return "", errors.Wrapf(err, "failed to download module for %s", kindName)
 	}
@@ -148,76 +163,22 @@ func EnsureModule(kindName, releaseVersion string) (string, error) {
 	return modulePath, nil
 }
 
-// DownloadAndExtractZip downloads and extracts a kind's Terraform module zip from Cloudflare R2.
+// DownloadAndExtractZip downloads a kind's module zip into the cache: the
+// bytes the release's OpenTofu manifest lists, from where they are stored,
+// extracted only when they hash to the published checksum. Bytes that don't
+// match are a *modulefetch.ChecksumMismatchError, and nothing is extracted.
 func DownloadAndExtractZip(kindName, releaseVersion string) error {
-	// Ensure cache directory exists
-	cacheDir, err := GetModuleCacheDir(releaseVersion)
+	ctx := context.Background()
+	sum, err := PublishedChecksum(ctx, kindName, releaseVersion)
 	if err != nil {
 		return err
 	}
-
-	if !fileutil.IsDirExists(cacheDir) {
-		if err := os.MkdirAll(cacheDir, 0755); err != nil {
-			return errors.Wrapf(err, "failed to create cache directory %s", cacheDir)
-		}
-	}
-
-	// Build download URL - the release version IS the tag
-	downloadURL, err := BuildDownloadURL(kindName, releaseVersion)
-	if err != nil {
-		return err
-	}
-
-	cliprint.PrintInfo(fmt.Sprintf("Downloading from: %s", downloadURL))
-
-	// Download the zip file
-	resp, err := http.Get(downloadURL)
-	if err != nil {
-		return errors.Wrapf(err, "failed to download from %s", downloadURL)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return errors.Errorf("download failed with status %d: %s", resp.StatusCode, resp.Status)
-	}
-
-	// Create a temporary file to store the zip
-	tmpFile, err := os.CreateTemp("", "terraform-module-*.zip")
-	if err != nil {
-		return errors.Wrap(err, "failed to create temporary file")
-	}
-	tmpPath := tmpFile.Name()
-	defer os.Remove(tmpPath) // Clean up temp file
-
-	// Copy response to temp file
-	written, err := io.Copy(tmpFile, resp.Body)
-	if err != nil {
-		tmpFile.Close()
-		return errors.Wrap(err, "failed to download zip file")
-	}
-	tmpFile.Close()
-
-	cliprint.PrintInfo(fmt.Sprintf("Downloaded %d bytes", written))
-
-	// Get the module destination path
 	modulePath, err := GetModulePath(kindName, releaseVersion)
 	if err != nil {
 		return err
 	}
-
-	// Create module directory
-	if err := os.MkdirAll(modulePath, 0755); err != nil {
-		return errors.Wrapf(err, "failed to create module directory %s", modulePath)
-	}
-
-	// Extract zip to module directory
-	if err := fileutil.ExtractZip(tmpPath, modulePath); err != nil {
-		// Clean up partial extraction
-		os.RemoveAll(modulePath)
-		return errors.Wrap(err, "failed to extract zip file")
-	}
-
-	return nil
+	cliprint.PrintInfo(fmt.Sprintf("Downloading from: %s", downloads.BuildModuleBlobURL(sum)))
+	return fetcher.DownloadZip(ctx, sum, modulePath)
 }
 
 // GetCurrentCLIVersion returns the current CLI version, falling back to "dev" if not set

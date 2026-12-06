@@ -251,3 +251,27 @@ func TestReadPartsMergesLegsAndRefusesTwoChecksums(t *testing.T) {
 		t.Fatal("a malformed part line was accepted")
 	}
 }
+
+func TestRequireStoredRefusesAChecksumWithNothingBehindIt(t *testing.T) {
+	stored := strings.Repeat("a", 64)
+	gone := strings.Repeat("b", 64)
+	listing := filepath.Join(t.TempDir(), "stored.txt")
+	// The listing is what `aws s3api list-objects-v2 --output text` prints:
+	// tab-separated keys, possibly over several lines.
+	if err := os.WriteFile(listing, []byte("modules/blobs/sha256/"+stored+"\tmodules/blobs/sha256/"+strings.Repeat("c", 64)+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sums, err := ReadStored(listing)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	whole := map[string]map[string]string{"catalog/aws/awsvpc/iac/tf": {"module.zip": stored}}
+	if err := RequireStored(whole, sums); err != nil {
+		t.Fatalf("every recorded artifact is stored, but RequireStored() = %v", err)
+	}
+	broken := map[string]map[string]string{"catalog/aws/awsvpc/iac/tf": {"module.zip": gone}}
+	if err := RequireStored(broken, sums); err == nil || !strings.Contains(err.Error(), gone) {
+		t.Fatalf("RequireStored() = %v, want a refusal naming the missing blob", err)
+	}
+}

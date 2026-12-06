@@ -8,47 +8,56 @@ import (
 )
 
 const (
-	// BaseURL is the base URL for Planton artifact downloads hosted on Cloudflare R2.
-	// All non-CLI release artifacts (Pulumi binaries, Terraform modules, content zips)
-	// are published here. CLI binaries remain on GitHub Releases via GoReleaser.
-	BaseURL = "https://downloads.planton.ai/releases"
+	// Host serves every Planton artifact download, from Cloudflare R2. CLI
+	// binaries are the exception: they stay on GitHub Releases via GoReleaser.
+	Host = "https://downloads.planton.ai"
+
+	// BaseURL is the root of the per-release artifacts: a release's module
+	// manifests and module sources, its content zips and its definitions.
+	BaseURL = Host + "/releases"
+
+	// ModuleBlobPrefix is the key prefix module artifacts are stored under,
+	// each once, at the sha256 of its bytes. It sits outside releases/
+	// because a stored artifact belongs to every release whose manifest
+	// names it, not to one.
+	ModuleBlobPrefix = "modules/blobs/sha256/"
 )
 
 // This package is pure URL grammar: every function composes the R2 key shapes
 // that the release workflows upload (release.terraform-modules.yaml,
 // release.pulumi-modules.yaml, and the per-engine module manifests release.yaml
-// publishes as each of those finishes). The two sides MUST stay in lockstep — a shape
-// change here or in CI without the matching change on the other side does not
-// fail loudly; it turns every module fetch into a 404 that downstream code
-// masks with a slow git-clone fallback. The unit tests in this package pin the
-// shapes, and the release lanes probe one uploaded artifact per run, so drift
-// surfaces in CI rather than in the field.
+// publishes as each of those finishes). The two sides MUST stay in lockstep: a
+// shape change on one side without the other turns every fetch into a 404.
+// The unit tests in this package pin the shapes, and the release lanes probe
+// what they upload, so drift surfaces in CI rather than in the field.
 //
-// Module artifacts are keyed per kind ({kind}/...): a kind has
-// exactly one live module set regardless of how many API versions it serves
-// (modules speak the hub version; older versions convert at the boundary), so
-// the key carries no version segment. The release tag above the key versions
-// the artifact, so shape stability holds across releases.
+// A module artifact has no per-release address. A release's module manifest
+// (BuildModuleManifestURL) lists the sha256 of every artifact it ships, and
+// the artifact is fetched from BuildModuleBlobURL of that sha256 -- the same
+// address for every release that ships the same bytes (package modulefetch
+// does both steps and checks the bytes). Module sources are the one
+// per-release module file: they are what a person ejects, nothing executes
+// them, and they are keyed per kind, since a kind has exactly one live module
+// set however many API versions it serves.
 
-// BuildPulumiDownloadURL constructs the R2 download URL for a Pulumi module binary.
+// BuildModuleBlobURL constructs the R2 download URL of a stored module
+// artifact, from the sha256 its release's manifest lists for it. The address
+// carries no file extension: the checksum is the artifact's whole identity,
+// and the manifest's artifact name says what the bytes are.
 //
-// URL format: https://downloads.planton.ai/releases/{version}/modules/pulumi/{kind}/{platform}.gz
-// (windows artifacts carry the executable suffix: {platform}.exe.gz)
+// URL format: https://downloads.planton.ai/modules/blobs/sha256/{sha256}
 //
-// Examples (on darwin/arm64):
+// Examples:
 //
-//	BuildPulumiDownloadURL("AwsEcsService", "v0.3.50", "darwin_arm64")
-//	  -> https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/awsecsservice/darwin_arm64.gz
-func BuildPulumiDownloadURL(kindDir, releaseVersion, platform string) string {
-	// The artifact name is the module manifest's (the windows binary carries
-	// ".exe.gz"); local cache naming re-adds the ".exe" independently (see
-	// pulumibinary.BuildBinaryName).
-	return fmt.Sprintf("%s/%s/modules/pulumi/%s/%s", BaseURL, releaseVersion, strings.ToLower(kindDir), modulemanifest.PulumiArtifact(platform))
+//	BuildModuleBlobURL("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08")
+//	  -> https://downloads.planton.ai/modules/blobs/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+func BuildModuleBlobURL(sha256 string) string {
+	return fmt.Sprintf("%s/%s%s", Host, ModuleBlobPrefix, sha256)
 }
 
 // BuildPulumiSourceDownloadURL constructs the R2 download URL for a Pulumi
-// kind's source zip — the module's Go source tree, as opposed to the
-// compiled per-platform binaries served by BuildPulumiDownloadURL. Source is
+// kind's source zip: the module's Go source tree, as opposed to the compiled
+// per-platform binaries its release's manifest lists. Source is
 // platform-independent, so the key carries no platform segment.
 //
 // URL format: https://downloads.planton.ai/releases/{version}/modules/pulumi/{kind}/source.zip
@@ -61,24 +70,12 @@ func BuildPulumiSourceDownloadURL(kindDir, releaseVersion string) string {
 	return fmt.Sprintf("%s/%s/modules/pulumi/%s/source.zip", BaseURL, releaseVersion, strings.ToLower(kindDir))
 }
 
-// BuildTerraformDownloadURL constructs the R2 download URL for a Terraform module zip.
-//
-// URL format: https://downloads.planton.ai/releases/{version}/modules/terraform/{kind}/module.zip
-//
-// Examples:
-//
-//	BuildTerraformDownloadURL("AwsEcsService", "v0.3.50")
-//	  -> https://downloads.planton.ai/releases/v0.3.50/modules/terraform/awsecsservice/module.zip
-func BuildTerraformDownloadURL(kindDir, releaseVersion string) string {
-	return fmt.Sprintf("%s/%s/modules/terraform/%s/%s", BaseURL, releaseVersion, strings.ToLower(kindDir), modulemanifest.TerraformArtifact)
-}
-
 // BuildModuleManifestURL constructs the R2 download URL for a release's
 // module manifest for one engine: that engine's every platform module, with
 // its published artifact checksums and digest (see package modulemanifest).
-// The release publishes it beside the engine's artifacts once that engine's
-// lane has uploaded every module, so its presence means the engine's modules
-// are complete -- whatever the other engine's lane is still doing.
+// The release publishes it once that engine's lane has stored every module,
+// so its presence means the engine's modules are complete -- whatever the
+// other engine's lane is still doing.
 //
 // URL format: https://downloads.planton.ai/releases/{version}/modules/{engine}/manifest.json
 //

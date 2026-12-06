@@ -308,18 +308,19 @@ type ControlPlaneSpec struct {
 	// +optional
 	SecretsKeySecretName string `json:"secretsKeySecretName,omitempty"`
 
-	// iacModulesVersion overrides the release the platform downloads its
-	// IaC module artifacts from (both engines: the OpenTofu module zips and
-	// the Pulumi module binaries ride the same release tag). Unset -- the
-	// shape every install should have -- the platform resolves modules at its
-	// own catalog release: the same pin its schemas and chart bundle come
-	// from, so a kind the platform accepts always has its module published.
-	// Set it only to route around a retracted artifact set; it selects among
+	// iacModulesVersion overrides the release whose module manifests name
+	// the IaC module artifacts the platform runs (both engines: the OpenTofu
+	// module zips and the Pulumi module binaries). Unset -- the shape every
+	// install should have -- the platform resolves modules at its own catalog
+	// release: the same pin its schemas and chart bundle come from, so a kind
+	// the platform accepts always has its module published. It selects among
 	// published releases and controls nothing else -- deliberately NOT the
-	// platform image version (spec.version) and NOT the chart bundle. Every
-	// value must have a published artifact set under
-	// downloads.planton.ai/releases/<version>/ or deploys fail at module
-	// download.
+	// platform image version (spec.version) and NOT the chart bundle. A
+	// release shares every artifact it did not change with the releases
+	// before it, so another release is no way around a bad artifact; the
+	// release after the fix is. Every value must publish its module manifests
+	// under downloads.planton.ai/releases/<version>/modules/, in the format
+	// this platform reads, or deploys fail at module download.
 	// +kubebuilder:validation:Pattern=`^v\d+\.\d+\.\d+$`
 	// +optional
 	IacModulesVersion string `json:"iacModulesVersion,omitempty"`

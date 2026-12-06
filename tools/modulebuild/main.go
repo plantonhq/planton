@@ -15,7 +15,7 @@
 //	pulumi    -module <dir> -platform <goos_goarch> -out <file.gz>
 //	terraform -module <dir> -out <module.zip>
 //	source    -module <dir> -out <source.zip>
-//	manifest  -engine pulumi|terraform -tag <tag> -parts <dir> -out <manifest.json>
+//	manifest  -engine pulumi|terraform -tag <tag> -parts <dir> -stored <listing> -out <manifest.json>
 //
 // Every subcommand runs from the repository root.
 package main
@@ -123,10 +123,11 @@ func runManifest(args []string) error {
 	engine := fs.String("engine", "", "pulumi or terraform: whose modules the manifest describes")
 	tag := fs.String("tag", "", "release tag the manifest describes")
 	parts := fs.String("parts", "", "directory holding every leg's published-artifact list for the engine")
+	stored := fs.String("stored", "", "listing of every key stored under the module blob prefix, read from the bucket")
 	out := fs.String("out", "", "manifest.json to write")
 	_ = fs.Parse(args)
-	if *engine == "" || *tag == "" || *parts == "" || *out == "" {
-		return fmt.Errorf("-engine, -tag, -parts and -out are required")
+	if *engine == "" || *tag == "" || *parts == "" || *stored == "" || *out == "" {
+		return fmt.Errorf("-engine, -tag, -parts, -stored and -out are required")
 	}
 	e, err := modulemanifest.ParseEngine(*engine)
 	if err != nil {
@@ -138,6 +139,13 @@ func runManifest(args []string) error {
 	}
 	published, err := ReadParts(*parts)
 	if err != nil {
+		return err
+	}
+	storedSums, err := ReadStored(*stored)
+	if err != nil {
+		return err
+	}
+	if err := RequireStored(published, storedSums); err != nil {
 		return err
 	}
 	data, err := BuildManifest(*tag, e, modules, published)

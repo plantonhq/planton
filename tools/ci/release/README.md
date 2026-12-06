@@ -58,8 +58,8 @@ When you run `make release`, here's what happens:
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │  GitHub Actions (.github/workflows/release.yaml)                            │
 │  ├── Create the GitHub Release with auto-generated notes                    │
-│  ├── Pulumi module binaries    -> Cloudflare R2 (downloads.planton.ai)      │
-│  ├── Terraform module zips     -> Cloudflare R2 (downloads.planton.ai)      │
+│  ├── Pulumi module binaries    -> R2, stored once each, by checksum         │
+│  ├── Terraform module zips     -> R2, stored once each, by checksum         │
 │  ├── Module manifest per engine (after its lane) -> Cloudflare R2           │
 │  ├── Content distribution zips -> Cloudflare R2 (downloads.planton.ai)      │
 │  └── Definitions               -> Cloudflare R2 (downloads.planton.ai)      │
@@ -70,10 +70,12 @@ When you run `make release`, here's what happens:
 
 A platform that deploys Planton's platform IaC modules recognises each module by its **module digest**: sha256 over the `"<artifact> <sha256>"` lines, in name order, of every artifact a runner may execute for it (one gzipped Pulumi binary per platform, or the OpenTofu/Terraform `module.zip`). The digest is computed from the bytes a release actually published, so it is exact: two releases carry the same digest for a module only when they published byte-identical artifacts for it. A platform records the digest each resource was last applied with and re-runs a resource on a new release only when its module's digest moved; a runner refuses a download whose bytes are not the ones the release published.
 
-Three pieces make that hold:
+Four pieces make that hold:
 
 - **`tools/modulebuild` is the only place a module is built or packed.** The release lanes call it and upload what it produces. A `module.zip` holds the module directory's git-tracked files except Markdown (so a README edit never moves the digest), its provider lock file included, plus `LICENSE` and `NOTICE`. A Pulumi binary is compiled with the toolchain `go.mod` names, `GOWORK=off`, cgo off, default microarchitecture levels, `-trimpath -buildvcs=false -ldflags "-s -w -buildid="`, and gzipped with no file name or time. Archives are written by `pkg/detzip`: lexical entry order, no timestamps, stored entries. `modulebuild list` names the modules a release ships (every tracked `catalog/<provider>/<kind>/iac/{pulumi,tf}`, internal `_`-prefixed providers excluded).
-- **One module manifest per engine.** Each module leg records what it published -- module directory, artifact, and the checksum of the bytes the key holds, which `publish_once.sh` reports even for an object a rerun kept -- and uploads that list as a workflow artifact named `module-part-<engine>-…`. The moment a module lane has finished, its own manifest job in `release.yaml` (`terraform-module-manifest`, `pulumi-module-manifest`) merges that lane's lists with `modulebuild manifest -engine <engine>` and publishes `releases/<tag>/modules/<engine>/manifest.json`, beside the engine's artifacts. Neither waits for the other lane: OpenTofu's manifest lands minutes after the tag, Pulumi's once its binaries are built, so a platform that runs OpenTofu by default pins a release without waiting for the Pulumi build. Each refuses an incomplete engine (a module missing a platform, a module no leg recorded, another engine's module), so a manifest's presence means that engine's modules are complete. A failed leg is fixed by rerunning it: `publish_once.sh` keeps what was already published, and the manifest job then publishes. The grammar, and the reader platforms use, is `pkg/downloads/modulemanifest`.
+- **Each artifact is stored once, at its checksum.** `publish_blob.sh` stores an artifact at `modules/blobs/sha256/<sha256>`, outside any release, and uploads nothing when those bytes are already stored. Most releases change few modules, so most of a release's artifacts are already there: a release that changes no module uploads no binaries at all. `source.zip`, the one per-release module file, stays at `releases/<tag>/modules/pulumi/<kind>/source.zip`: nothing executes it, and it is what a person ejects.
+- **One module manifest per engine, the release's only record of its modules.** Each module leg records what it published -- module directory, artifact name, and sha256 -- and uploads that list as a workflow artifact named `module-part-<engine>-…`. The moment a module lane has finished, its own manifest job in `release.yaml` (`terraform-module-manifest`, `pulumi-module-manifest`) merges that lane's lists with `modulebuild manifest -engine <engine>` and publishes `releases/<tag>/modules/<engine>/manifest.json`. Neither waits for the other lane: OpenTofu's manifest lands minutes after the tag, Pulumi's once its binaries are built, so a platform that runs OpenTofu by default pins a release without waiting for the Pulumi build. Each refuses an incomplete engine (a module missing a platform, a module no leg recorded, another engine's module), and a checksum the bucket does not store (read from one listing of the bucket itself, never the CDN), so a manifest's presence means that engine's modules are complete and downloadable. A failed leg is fixed by rerunning it: `publish_blob.sh` uploads only what is missing, and the manifest job then publishes. A reader fetches the manifest, takes the artifact's checksum and downloads the blob at that checksum (`pkg/downloads/modulefetch`); the grammar is `pkg/downloads/modulemanifest`, format 3.
+- **The platform collects what no kept release names.** Storage holds every blob some release named; planton-platform's nightly collector (`tools/prune_catalog_modules.py` there) deletes the module folders of releases it no longer keeps, then the blobs no remaining manifest names that are older than 14 days, and never runs while a release does.
 - **Reproducibility gates.** `lint.reproducible-modules.yaml` builds representative modules twice, in two checkouts of one commit with empty build caches, and fails unless the bytes are identical (`check_reproducible_modules.sh`). Correctness never depends on it -- a module that rebuilt differently would only read as changed -- but it keeps a release from re-running resources whose modules it did not change.
 
 What moves a module's digest, and so re-runs the resources built from it: any change to the files it ships (its lock file included), to `LICENSE` or `NOTICE`, and for a Pulumi module to anything compiled into its binary -- its own code, every package it imports (the kind registry included, so a release that adds a kind moves every Pulumi module), its dependencies' versions, and the Go toolchain.
@@ -103,15 +105,13 @@ The script:
 
 Tests: `cd tools/ci/release && python3 -m unittest next_version_test.py`.
 
-### detect_module_dirs.sh
-
-Which changed files count as Pulumi/Terraform module changes (maturity-grammar-aware), with a `--self-test` that proves the patterns fire for every version channel.
-
-Not wired to CI since 2026-09-04: module auto-tags are dispatch-only by founder direction (`force_*_all` tags every module, so nothing detects changes), and `auto-tag.yaml` no longer calls this script or its self-test. It stays because it is what push-time module tagging needs and that may come back; re-enabling restores the two `iac/` push paths, the detector call, and the self-test step in `auto-tag.yaml` (see `.github/workflows/docs/auto-tags.md`). Run `bash tools/ci/release/detect_module_dirs.sh --self-test` by hand to prove it still works.
-
 ### publish_once.sh
 
-Uploads an artifact under its tag exactly once (a tag's artifacts never change: a rerun keeps what is published) and prints on stdout the sha256 of the bytes the key holds. Every upload records its sha256 as object metadata; a kept object without one is hashed. A rebuild that differs from a kept object is a warning, because the published bytes stand. Tests: `cd tools/ci/release && python3 -m unittest publish_once_test.py`.
+Uploads an artifact under its key exactly once (a published key's bytes never change: a rerun keeps what is published) and prints on stdout the sha256 of the bytes the key holds. Every upload records its sha256 as object metadata; a kept object without one is hashed. A rebuild that differs from a kept object is a warning, because the published bytes stand. Tests: `cd tools/ci/release && python3 -m unittest publish_once_test.py`.
+
+### publish_blob.sh
+
+Stores a module artifact at `modules/blobs/sha256/<sha256>` through `publish_once.sh`, so bytes an earlier release stored are not uploaded again, and prints the sha256. `pkg/downloads` (`ModuleBlobPrefix`, `BuildModuleBlobURL`) owns the address; the two change together. Tested through `publish_pulumi_module_test.py`, including a later release with the same bytes uploading nothing.
 
 ### check_reproducible_modules.sh
 
@@ -139,9 +139,9 @@ Those are every lane a platform pin reads. The Pulumi modules and their
 manifest (about 4,200 Go builds), the definitions, the `plantonhq/skills`
 distribution and the Stigmer skills are left to the tag's own release run:
 re-run it once Actions can run, and it keeps everything already published.
-Every per-tag artifact goes through `publish_once.sh` and the stub SDKs are
-sealed by their manifest, so either path, in either order, publishes one set
-of bytes per tag.
+Every per-tag artifact goes through `publish_once.sh`, every module artifact
+through `publish_blob.sh`, and the stub SDKs are sealed by their manifest, so
+either path, in either order, publishes one set of bytes per tag.
 
 It needs the R2 key pair in `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, the
 endpoint in `AWS_ENDPOINT_URL`, gh and buf signed in, and Go, git, curl, jq,

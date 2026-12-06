@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tests for publish_pulumi_module.sh: run with `python3 -m unittest tools/ci/release/publish_pulumi_module_test.py`.
 
-The fake `aws` from publish_once_test.py stands in for R2, and a fake
-modulebuild writes bytes derived from the module directory (and fails for a
+The fake `aws` from publish_once_test.py stands in for R2 (binaries land at
+their checksum's key through publish_blob.sh), and a fake modulebuild writes
+bytes derived from the module directory (and fails for a
 module whose directory says "broken"), so what is published, and what the
 part file records, can be checked exactly.
 """
@@ -74,18 +75,32 @@ class PublishPulumiModuleTest(unittest.TestCase):
         with open(os.path.join(self.parts, kind + ".tsv")) as f:
             return f.read()
 
-    def test_publishes_the_binary_and_its_source_and_records_the_published_checksum(self):
+    def blob(self, data):
+        return self.published("modules/blobs/sha256/" + sha256(data))
+
+    def test_stores_the_binary_by_checksum_and_its_source_under_the_release(self):
         result = self.run_script("catalog/aws/awsvpc/iac/pulumi", "linux_amd64")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        binary = self.published("releases/v1.2.3/modules/pulumi/awsvpc/linux_amd64.gz")
-        self.assertEqual(binary, b"pulumi catalog/aws/awsvpc/iac/pulumi linux_amd64")
+        expected = b"pulumi catalog/aws/awsvpc/iac/pulumi linux_amd64"
+        self.assertEqual(self.blob(expected), expected)
+        self.assertIsNone(self.published("releases/v1.2.3/modules/pulumi/awsvpc/linux_amd64.gz"))
         self.assertIsNotNone(self.published("releases/v1.2.3/modules/pulumi/awsvpc/source.zip"))
-        self.assertEqual(self.part("awsvpc"), f"catalog/aws/awsvpc/iac/pulumi\tlinux_amd64.gz\t{sha256(binary)}\n")
+        self.assertEqual(self.part("awsvpc"), f"catalog/aws/awsvpc/iac/pulumi\tlinux_amd64.gz\t{sha256(expected)}\n")
 
-    def test_windows_carries_the_executable_suffix_and_only_linux_amd64_ships_the_source(self):
+    def test_a_later_release_with_the_same_bytes_uploads_nothing(self):
+        self.assertEqual(self.run_script("catalog/aws/awsvpc/iac/pulumi", "linux_arm64").returncode, 0)
+        stored = sorted(os.listdir(self.store))
+        later = subprocess.run([SCRIPT, "catalog/aws/awsvpc/iac/pulumi"],
+                               env=dict(self.env, PLATFORM="linux_arm64", TAG="v1.2.4"), capture_output=True, text=True)
+        self.assertEqual(later.returncode, 0, later.stdout + later.stderr)
+        self.assertIn("= Kept:", later.stderr)
+        self.assertNotIn("Uploaded", later.stderr)
+        self.assertEqual(sorted(os.listdir(self.store)), stored)
+
+    def test_windows_records_the_executable_suffix_and_only_linux_amd64_ships_the_source(self):
         result = self.run_script("catalog/aws/awsvpc/iac/pulumi", "windows_amd64")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIsNotNone(self.published("releases/v1.2.3/modules/pulumi/awsvpc/windows_amd64.exe.gz"))
+        self.assertIsNotNone(self.blob(b"pulumi catalog/aws/awsvpc/iac/pulumi windows_amd64"))
         self.assertIsNone(self.published("releases/v1.2.3/modules/pulumi/awsvpc/source.zip"))
         self.assertIn("\twindows_amd64.exe.gz\t", self.part("awsvpc"))
 
@@ -104,9 +119,9 @@ class PublishPulumiModuleTest(unittest.TestCase):
             run.stdout.close()
             run.stderr.close()
         for k in kinds:
-            binary = self.published(f"releases/v1.2.3/modules/pulumi/{k}/linux_arm64.gz")
-            self.assertEqual(binary, f"pulumi catalog/aws/{k}/iac/pulumi linux_arm64".encode())
-            self.assertEqual(self.part(k), f"catalog/aws/{k}/iac/pulumi\tlinux_arm64.gz\t{sha256(binary)}\n")
+            expected = f"pulumi catalog/aws/{k}/iac/pulumi linux_arm64".encode()
+            self.assertEqual(self.blob(expected), expected)
+            self.assertEqual(self.part(k), f"catalog/aws/{k}/iac/pulumi\tlinux_arm64.gz\t{sha256(expected)}\n")
 
 
 if __name__ == "__main__":

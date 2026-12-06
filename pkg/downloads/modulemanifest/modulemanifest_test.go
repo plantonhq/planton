@@ -1,9 +1,13 @@
 package modulemanifest
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
+
+// sum is a well-formed sha256 for test manifests; only its form matters.
+var sum = strings.Repeat("ab", 32)
 
 func TestDigestIsOrderIndependentAndMovesWithAnyByte(t *testing.T) {
 	a := map[string]string{"linux_amd64.gz": "aa", "darwin_arm64.gz": "bb"}
@@ -28,7 +32,7 @@ func TestDigestIsOrderIndependentAndMovesWithAnyByte(t *testing.T) {
 }
 
 func TestParseProvesTheManifestWhole(t *testing.T) {
-	artifacts := map[string]string{TerraformArtifact: "abc"}
+	artifacts := map[string]string{TerraformArtifact: sum}
 	good := &Manifest{FormatVersion: FormatVersion, ReleaseTag: "v0.6.15", Engine: Terraform, Modules: map[string]Module{
 		"catalog/aws/awsvpc/iac/tf": {Digest: Digest(artifacts), Artifacts: artifacts},
 	}}
@@ -49,12 +53,17 @@ func TestParseProvesTheManifestWhole(t *testing.T) {
 		edit func(m *Manifest)
 		want string
 	}{
-		{"another format", func(m *Manifest) { m.FormatVersion = 3 }, "format 3"},
+		{"an older format", func(m *Manifest) { m.FormatVersion = 2 }, "format 2"},
+		{"a newer format", func(m *Manifest) { m.FormatVersion = FormatVersion + 1 }, "is not the format"},
+		{"a checksum that is not a sha256", func(m *Manifest) {
+			bad := map[string]string{TerraformArtifact: "../../releases/v0.6.1/modules/x"}
+			m.Modules["catalog/aws/awsvpc/iac/tf"] = Module{Digest: Digest(bad), Artifacts: bad}
+		}, "not a sha256"},
 		{"no tag", func(m *Manifest) { m.ReleaseTag = "" }, "no release tag"},
 		{"no engine", func(m *Manifest) { m.Engine = "" }, "neither pulumi nor terraform"},
 		{"an unknown engine", func(m *Manifest) { m.Engine = "tf" }, "neither pulumi nor terraform"},
 		{"another engine's module", func(m *Manifest) {
-			pulumi := map[string]string{PulumiArtifact("linux_amd64"): "abc"}
+			pulumi := map[string]string{PulumiArtifact("linux_amd64"): sum}
 			m.Modules["catalog/aws/awsvpc/iac/pulumi"] = Module{Digest: Digest(pulumi), Artifacts: pulumi}
 		}, "not a terraform module directory"},
 		{"a directory that is no module's", func(m *Manifest) {
@@ -82,6 +91,23 @@ func TestParseProvesTheManifestWhole(t *testing.T) {
 				t.Fatalf("Parse() error = %v, want one mentioning %q", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestParseRefusesAnotherFormatAsAFormatError(t *testing.T) {
+	for got, older := range map[int]bool{2: true, FormatVersion + 1: false} {
+		data, err := Encode(&Manifest{FormatVersion: got, ReleaseTag: "v0.6.15", Engine: Terraform})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = Parse(data)
+		var formatErr *FormatError
+		if !errors.As(err, &formatErr) {
+			t.Fatalf("format %d: Parse() error = %v, want a *FormatError", got, err)
+		}
+		if formatErr.Got != got || formatErr.Older() != older {
+			t.Fatalf("format %d: FormatError{Got: %d}.Older() = %v, want %v", got, formatErr.Got, formatErr.Older(), older)
+		}
 	}
 }
 

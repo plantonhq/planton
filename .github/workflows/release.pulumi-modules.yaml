@@ -20,14 +20,17 @@
 #     tools/ci/release/publish_pulumi_module.sh (one run per module, each with
 #     its own scratch directory and part file): the first alone, which puts
 #     the provider's SDK in the build cache, then the rest three at a time
-#   - Each leg records what it published (module dir, artifact, the published
-#     sha256 publish_once.sh reports) and uploads that list as a workflow
-#     artifact; release.yaml's pulumi-module-manifest job merges every
-#     leg's list into this engine's module manifest the moment the lane is done
+#   - Each leg records what it published (module dir, artifact name, sha256)
+#     and uploads that list as a workflow artifact; release.yaml's
+#     pulumi-module-manifest job merges every leg's list into this engine's
+#     module manifest the moment the lane is done
 #
-# Upload path: s3://planton-foundation-downloads/releases/{tag}/modules/pulumi/{kind}/{platform}.gz
-#              (windows artifacts carry the executable suffix: {platform}.exe.gz)
-# Public URL:  https://downloads.planton.ai/releases/{tag}/modules/pulumi/{kind}/{platform}.gz
+# Storage:    s3://planton-foundation-downloads/modules/blobs/sha256/{sha256}
+#             (publish_blob.sh: bytes an earlier release stored are not
+#             uploaded again, so an unchanged module costs no upload)
+# Public URL: https://downloads.planton.ai/modules/blobs/sha256/{sha256}
+# The artifact's name ({platform}.gz, {platform}.exe.gz on windows) lives
+# only in the manifest, beside its checksum.
 #
 # Each kind also publishes its module SOURCE alongside the binaries:
 #   releases/{tag}/modules/pulumi/{kind}/source.zip
@@ -175,16 +178,16 @@ jobs:
           cat "${PARTS_DIR}"/*.tsv > "${RUNNER_TEMP}/published.tsv" 2>/dev/null || : > "${RUNNER_TEMP}/published.tsv"
           PUBLISHED=$(( $(wc -l < "${RUNNER_TEMP}/published.tsv") ))
 
-          # Probe one uploaded artifact (and, on linux_amd64, its source)
+          # Probe one stored artifact (and, on linux_amd64, its source)
           # through the public URL. The CLI and runners compose these URLs
           # from a shape pinned in pkg/downloads; this probe pins the OTHER
-          # half of the contract -- that what CI just uploaded actually
+          # half of the contract -- that what CI just stored actually
           # serves at that shape.
           PROBE_KIND="$(head -n1 "${RUNNER_TEMP}/published.tsv" | cut -f1 | cut -d/ -f3)"
-          PROBE_ARTIFACT="$(head -n1 "${RUNNER_TEMP}/published.tsv" | cut -f2)"
+          PROBE_SHA="$(head -n1 "${RUNNER_TEMP}/published.tsv" | cut -f3)"
           PROBE_KEYS=()
           if [ -n "${PROBE_KIND}" ]; then
-            PROBE_KEYS+=("releases/${TAG}/modules/pulumi/${PROBE_KIND}/${PROBE_ARTIFACT}")
+            PROBE_KEYS+=("modules/blobs/sha256/${PROBE_SHA}")
             if [ "${PLATFORM}" = "linux_amd64" ]; then
               PROBE_KEYS+=("releases/${TAG}/modules/pulumi/${PROBE_KIND}/source.zip")
             fi
@@ -196,7 +199,7 @@ jobs:
             if [ "${PROBE_CODE}" = "200" ]; then
               echo "✓ Public URL probe passed: ${PROBE_URL}"
             else
-              echo "✗ ERROR: uploaded artifact does not serve at its public URL (HTTP ${PROBE_CODE}): ${PROBE_URL}"
+              echo "✗ ERROR: a stored artifact does not serve at its public URL (HTTP ${PROBE_CODE}): ${PROBE_URL}"
               FAILED=1
             fi
           done

@@ -6,15 +6,14 @@
 #   publish_terraform_modules.sh <tag> <parts-directory> <provider>
 #
 # Each module the release ships (`modulebuild list -engine terraform`) is
-# archived reproducibly (`modulebuild terraform`) and published once under
-# releases/<tag>/modules/terraform/<kind>/module.zip: a tag's artifacts never
-# change, so a rerun keeps the published bytes. The sha256 of the bytes each
-# key holds goes into <parts-directory>/<provider>.tsv, one
-# "<module dir>\t<artifact>\t<sha256>" line per module, which
-# publish_module_manifest.sh turns into the engine's manifest. One uploaded
-# artifact is then probed on downloads.planton.ai: the CLI and runners compose
-# these URLs from a shape pinned in pkg/downloads, and the probe pins the other
-# half of that contract.
+# archived reproducibly (`modulebuild terraform`) and stored once, by checksum,
+# at modules/blobs/sha256/<sha256> (publish_blob.sh): an archive an earlier
+# release already stored is not uploaded again. The sha256 goes into
+# <parts-directory>/<provider>.tsv, one "<module dir>\t<artifact>\t<sha256>"
+# line per module, which publish_module_manifest.sh turns into the engine's
+# manifest. One stored archive is then probed on downloads.planton.ai: the CLI
+# and runners compose these URLs from a shape pinned in pkg/downloads, and the
+# probe pins the other half of that contract.
 #
 # Runs from the repository root at the tag. Reads R2_BUCKET and the R2
 # credentials from the environment, as every lane does.
@@ -54,16 +53,15 @@ failed=0
 last_key=""
 for module_dir in "${modules[@]}"; do
   kind="$(echo "${module_dir}" | cut -d/ -f3)"
-  key="releases/${tag}/modules/terraform/${kind}/module.zip"
   zip="${work}/${kind}.zip"
   if ! "${work}/modulebuild" terraform -module "${module_dir}" -out "${zip}"; then
     echo "ERROR: failed to archive ${kind}" >&2
     failed=$((failed + 1))
     continue
   fi
-  if sha="$(bash "${release_dir}/publish_once.sh" "${zip}" "${key}" --cache-control "public, max-age=31536000, immutable")"; then
+  if sha="$(bash "${release_dir}/publish_blob.sh" "${zip}" application/zip)"; then
     printf '%s\t%s\t%s\n' "${module_dir}" module.zip "${sha}" >> "${part}"
-    last_key="${key}"
+    last_key="modules/blobs/sha256/${sha}"
   else
     echo "ERROR: failed to publish the module of ${kind}" >&2
     failed=$((failed + 1))
@@ -75,7 +73,7 @@ if [ -n "${last_key}" ]; then
   url="https://downloads.planton.ai/${last_key}"
   code="$(curl -sf -I -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 5 --retry-all-errors "${url}" || true)"
   if [ "${code}" != "200" ]; then
-    echo "ERROR: an uploaded module does not serve at its public URL (HTTP ${code}): ${url}" >&2
+    echo "ERROR: a stored module does not serve at its public URL (HTTP ${code}): ${url}" >&2
     failed=$((failed + 1))
   fi
 fi

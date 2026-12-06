@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Publish a release artifact under its tag exactly once, and say which bytes
-# the tag holds.
+# Publish a release artifact under its key exactly once, and say which bytes
+# the key holds.
 #
-# A tag names exactly one set of bytes for every artifact under it, forever:
-# platforms that deploy a module record "this resource ran release vX.Y.Z" and
-# trust the tag to mean those exact bytes, so an artifact that changed under
-# its tag would let a resource read as unchanged while different code is what
-# deploys. The first write under a key wins; a later write to the same key --
-# a rerun of a failed lane, or a release re-dispatched by hand for an old tag --
+# A published key names exactly one set of bytes, forever. A release's keys
+# (its module manifests, sources, content and stubs) are what platforms trust
+# a tag to mean: a manifest that changed under its tag would let a resource
+# read as unchanged while different code is what deploys. A stored module
+# artifact's key is its own checksum (publish_blob.sh), so it can only ever
+# hold those bytes. The first write under a key wins; a later write to the
+# same key -- a rerun of a failed lane, a release re-dispatched by hand for an
+# old tag, or a release whose module bytes an earlier release already stored --
 # keeps what is already published and says so, which keeps reruns working
 # without ever replacing a published artifact.
 #
@@ -56,7 +58,7 @@ if published_sha="$(aws s3api head-object --bucket "${R2_BUCKET}" --key "${key}"
     published_sha="$(sha256_of "${kept}")"
     rm -f "${kept}"
   fi
-  echo "= Kept: https://downloads.planton.ai/${key} (already published under this tag; a tag's artifacts never change)" >&2
+  echo "= Kept: https://downloads.planton.ai/${key} (already published; a published key's bytes never change)" >&2
   if [ "${published_sha}" != "${local_sha}" ]; then
     echo "::warning::${key}: this rebuild (${local_sha}) differs from the published bytes (${published_sha}); the published bytes stand" >&2
   fi

@@ -25,6 +25,7 @@ go_library(
         "//internal/cli/workspace",
         "//internal/manifest",
         "//pkg/catalogkindreflect",
+        "//pkg/downloads/modulefetch",
         "//pkg/failure",
         "//pkg/fileutil",
         "//pkg/iac/iacinput",

@@ -1,38 +1,90 @@
 package tofuzip
 
 import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/plantonhq/planton/internal/cli/version"
-	"github.com/plantonhq/planton/pkg/downloads"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
+	"github.com/plantonhq/planton/pkg/downloads/modulemanifest"
 )
 
-// Pins the wiring, not the shape (pkg/downloads owns the shape): this package
-// must compose exactly the key the release lanes upload, for a kind the
-// registry knows.
-func TestBuildDownloadURLMatchesDownloadsGrammar(t *testing.T) {
-	const kindDir = "AwsS3Bucket"
-	const release = "v0.3.50"
-
-	got, err := BuildDownloadURL(kindDir, release)
+// serveRelease points the package's fetcher at a local host publishing one
+// release whose OpenTofu manifest lists AwsVpc's module zip.
+func serveRelease(t *testing.T, release string) {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	w, _ := zw.Create("main.tf")
+	w.Write([]byte("# awsvpc\n"))
+	zw.Close()
+	digest := sha256.Sum256(buf.Bytes())
+	sum := hex.EncodeToString(digest[:])
+	artifacts := map[string]string{modulemanifest.TerraformArtifact: sum}
+	manifest, err := modulemanifest.Encode(&modulemanifest.Manifest{
+		FormatVersion: modulemanifest.FormatVersion, ReleaseTag: release, Engine: modulemanifest.Terraform,
+		Modules: map[string]modulemanifest.Module{
+			"catalog/aws/awsvpc/iac/tf": {Digest: modulemanifest.Digest(artifacts), Artifacts: artifacts},
+		},
+	})
 	if err != nil {
-		t.Fatalf("BuildDownloadURL() error: %v", err)
+		t.Fatal(err)
 	}
+	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/manifest/" + release:
+			rw.Write(manifest)
+		case "/blob/" + sum:
+			rw.Write(buf.Bytes())
+		default:
+			http.NotFound(rw, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
 
-	want := downloads.BuildTerraformDownloadURL(kindDir, release)
-	if got != want {
-		t.Errorf("BuildDownloadURL() = %q, want %q", got, want)
+	saved := fetcher
+	fetcher = modulefetch.New("tofuzip-test")
+	fetcher.ManifestURL = func(r string, _ modulemanifest.Engine) string { return srv.URL + "/manifest/" + r }
+	fetcher.BlobURL = func(s string) string { return srv.URL + "/blob/" + s }
+	t.Cleanup(func() { fetcher = saved })
+}
+
+func TestEnsureModuleExtractsTheZipTheManifestNames(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	serveRelease(t, "v1.2.3")
+
+	path, err := EnsureModule("AwsVpc", "v1.2.3")
+	if err != nil {
+		t.Fatalf("EnsureModule() = %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(path, "main.tf")); err != nil {
+		t.Fatalf("the module's main.tf was not extracted: %v", err)
 	}
 }
 
-func TestBuildDownloadURLUnknownKindFailsPlainly(t *testing.T) {
-	_, err := BuildDownloadURL("NoSuchKind", "v0.3.50")
-	if err == nil {
-		t.Fatal("BuildDownloadURL() with an unknown kind must fail instead of composing a URL that 404s")
+func TestPublishedChecksumSaysWhatTheReleaseDoesNotShip(t *testing.T) {
+	serveRelease(t, "v1.2.3")
+	ctx := context.Background()
+
+	var notPublished *NotPublishedError
+	if _, err := PublishedChecksum(ctx, "AwsS3Bucket", "v1.2.3"); !errors.As(err, &notPublished) {
+		t.Fatalf("a kind the manifest doesn't list: error = %v, want a *NotPublishedError", err)
 	}
-	if !strings.Contains(err.Error(), "NoSuchKind") {
-		t.Errorf("error %q does not name the unresolvable kind", err.Error())
+	if _, err := PublishedChecksum(ctx, "AwsVpc", "v9.9.9"); !modulefetch.IsNotFound(err) {
+		t.Fatalf("a release with no OpenTofu manifest: error = %v, want a *modulefetch.NotFoundError", err)
+	}
+	if _, err := PublishedChecksum(ctx, "NoSuchKind", "v1.2.3"); err == nil || !strings.Contains(err.Error(), "NoSuchKind") {
+		t.Fatalf("an unknown kind: error = %v, want one naming it, before any manifest is read", err)
 	}
 }
 

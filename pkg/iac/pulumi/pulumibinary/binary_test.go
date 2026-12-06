@@ -1,36 +1,91 @@
 package pulumibinary
 
 import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
-	"github.com/plantonhq/planton/pkg/downloads"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
+	"github.com/plantonhq/planton/pkg/downloads/modulemanifest"
 )
 
-// Pins the wiring, not the shape (pkg/downloads owns the shape): this package
-// must compose exactly the key the release lanes upload, for a kind the
-// registry knows.
-func TestBuildDownloadURLMatchesDownloadsGrammar(t *testing.T) {
-	const kindDir = "AwsS3Bucket"
-	const release = "v0.3.50"
-
-	got, err := BuildDownloadURL(kindDir, release)
+// serveRelease points the package's fetcher at a local host publishing one
+// release whose Pulumi manifest lists this platform's AwsVpc binary.
+func serveRelease(t *testing.T, release string, binary []byte) (sum string) {
+	t.Helper()
+	var gz bytes.Buffer
+	w := gzip.NewWriter(&gz)
+	w.Write(binary)
+	w.Close()
+	digest := sha256.Sum256(gz.Bytes())
+	sum = hex.EncodeToString(digest[:])
+	artifacts := map[string]string{modulemanifest.PulumiArtifact(GetPlatformSuffix()): sum}
+	manifest, err := modulemanifest.Encode(&modulemanifest.Manifest{
+		FormatVersion: modulemanifest.FormatVersion, ReleaseTag: release, Engine: modulemanifest.Pulumi,
+		Modules: map[string]modulemanifest.Module{
+			"catalog/aws/awsvpc/iac/pulumi": {Digest: modulemanifest.Digest(artifacts), Artifacts: artifacts},
+		},
+	})
 	if err != nil {
-		t.Fatalf("BuildDownloadURL() error: %v", err)
+		t.Fatal(err)
 	}
+	srv := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/manifest/" + release:
+			rw.Write(manifest)
+		case "/blob/" + sum:
+			rw.Write(gz.Bytes())
+		default:
+			http.NotFound(rw, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
 
-	want := downloads.BuildPulumiDownloadURL(kindDir, release, GetPlatformSuffix())
-	if got != want {
-		t.Errorf("BuildDownloadURL() = %q, want %q", got, want)
+	saved := fetcher
+	fetcher = modulefetch.New("pulumibinary-test")
+	fetcher.ManifestURL = func(r string, _ modulemanifest.Engine) string { return srv.URL + "/manifest/" + r }
+	fetcher.BlobURL = func(s string) string { return srv.URL + "/blob/" + s }
+	t.Cleanup(func() { fetcher = saved })
+	return sum
+}
+
+func TestDownloadBinaryWritesTheBytesTheManifestNames(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	binary := []byte("#!/bin/sh\necho awsvpc\n")
+	serveRelease(t, "v1.2.3", binary)
+
+	path, err := EnsureBinary("AwsVpc", "v1.2.3")
+	if err != nil {
+		t.Fatalf("EnsureBinary() = %v", err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || !bytes.Equal(got, binary) {
+		t.Fatalf("the cached binary is %q (%v), want the published one", got, err)
 	}
 }
 
-func TestBuildDownloadURLUnknownKindFailsPlainly(t *testing.T) {
-	_, err := BuildDownloadURL("NoSuchKind", "v0.3.50")
-	if err == nil {
-		t.Fatal("BuildDownloadURL() with an unknown kind must fail instead of composing a URL that 404s")
+func TestPublishedChecksumSaysWhatTheReleaseDoesNotShip(t *testing.T) {
+	serveRelease(t, "v1.2.3", []byte("binary"))
+	ctx := context.Background()
+
+	_, err := PublishedChecksum(ctx, "AwsS3Bucket", "v1.2.3")
+	var notPublished *NotPublishedError
+	if !errors.As(err, &notPublished) {
+		t.Fatalf("a kind the manifest doesn't list: error = %v, want a *NotPublishedError", err)
 	}
-	if !strings.Contains(err.Error(), "NoSuchKind") {
-		t.Errorf("error %q does not name the unresolvable kind", err.Error())
+	if _, err := PublishedChecksum(ctx, "AwsVpc", "v9.9.9"); !modulefetch.IsNotFound(err) {
+		t.Fatalf("a release with no Pulumi manifest: error = %v, want a *modulefetch.NotFoundError", err)
+	}
+	_, err = PublishedChecksum(ctx, "NoSuchKind", "v1.2.3")
+	if err == nil || !strings.Contains(err.Error(), "NoSuchKind") {
+		t.Fatalf("an unknown kind: error = %v, want one naming it, before any manifest is read", err)
 	}
 }

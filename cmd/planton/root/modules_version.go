@@ -81,7 +81,7 @@ func printPinnedRelease() {
 		fmt.Println("Release:  (none -- a development build; modules come from the staging area below)")
 	} else {
 		fmt.Printf("Release:  %s\n", version.Version)
-		fmt.Printf("Source:   %s/%s/modules/{terraform,pulumi}/<kind>/\n", downloads.BaseURL, version.Version)
+		fmt.Printf("Source:   %s/%s/modules/{terraform,pulumi}/manifest.json\n", downloads.BaseURL, version.Version)
 	}
 	fmt.Println("")
 }

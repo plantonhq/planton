@@ -2,17 +2,22 @@
 // documents that say which bytes every platform IaC module of a release is,
 // and what each module's digest is.
 //
-// A release publishes one manifest per engine, beside that engine's
-// artifacts: releases/<tag>/modules/terraform/manifest.json and
-// releases/<tag>/modules/pulumi/manifest.json. Each engine's modules are
+// A release publishes one manifest per engine: releases/<tag>/modules/terraform/manifest.json
+// and releases/<tag>/modules/pulumi/manifest.json. Each engine's modules are
 // built by their own release lane, and each manifest is published the moment
-// its lane has uploaded every module of that engine -- so the presence of an
+// its lane has stored every module of that engine -- so the presence of an
 // engine's manifest means that engine's modules are complete, and one
 // engine's slow build never holds back a platform that runs the other.
 // A manifest is keyed by module directory, exactly as the catalog names it
 // (catalog/aws/awsrdsinstance/iac/tf), and records, for every artifact a
-// runner may execute, the sha256 of the bytes actually published under the
-// tag.
+// runner may execute, the sha256 of its published bytes.
+//
+// That sha256 is also where the bytes live. Module artifacts are stored once
+// each, addressed by their checksum (downloads.BuildModuleBlobURL), and
+// shared by every release that ships them unchanged: a release that changes
+// no module stores nothing but its manifests. The manifest is therefore the
+// release's only record of its modules, and it is immutable: once published,
+// a tag names the same bytes forever.
 //
 // A module's digest is computed from those checksums (see Digest), so it is
 // exact by construction: two releases carry the same digest for a module only
@@ -29,6 +34,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -37,9 +43,32 @@ import (
 // modules/<engine>/ prefix.
 const FileName = "manifest.json"
 
-// FormatVersion is the manifest shape this package writes and reads. Format 2
-// is one manifest per engine, naming its engine.
-const FormatVersion = 2
+// FormatVersion is the manifest format this package writes and reads.
+// Format 3 is one manifest per engine, naming its engine, whose artifacts are
+// stored at their checksums' addresses. Format 2 had the same shape, but its
+// artifacts sat under each release's own tag, where no reader looks any more;
+// a reader tells the two apart by this number (see FormatError).
+const FormatVersion = 3
+
+// FormatError is a manifest written in a format other than FormatVersion.
+// A format below it is a release published before module artifacts were
+// stored by checksum: whole and genuine, but not readable here. A format
+// above it was written by a newer release lane than this reader knows.
+type FormatError struct {
+	Got int
+}
+
+func (e *FormatError) Error() string {
+	return fmt.Sprintf("module manifest format %d is not the format %d this reader knows", e.Got, FormatVersion)
+}
+
+// Older reports whether the manifest predates FormatVersion.
+func (e *FormatError) Older() bool { return e.Got < FormatVersion }
+
+// sha256Hex is the only form an artifact checksum takes. Each checksum is
+// also a download address, so anything else is refused before it can become
+// part of a URL.
+var sha256Hex = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // Engine is the IaC engine a manifest describes. Its value is the engine's
 // segment in the release's artifact keys (releases/<tag>/modules/<engine>/).
@@ -131,7 +160,9 @@ type Module struct {
 	// Digest is Digest(Artifacts).
 	Digest string `json:"digest"`
 	// Artifacts maps each executable artifact's name (module.zip, or one
-	// gzipped binary per platform) to the sha256 of its published bytes.
+	// gzipped binary per platform) to the sha256 of its published bytes,
+	// which is also the address the bytes are stored at. The name says what
+	// the bytes are (a zip, or a gzipped binary for one platform).
 	Artifacts map[string]string `json:"artifacts"`
 }
 
@@ -152,16 +183,18 @@ func Digest(artifacts map[string]string) string {
 }
 
 // Parse reads a manifest and proves it whole: its format, its tag, its
-// engine, that every module it lists is that engine's, and that every
-// module's digest is the digest of the artifacts it lists. A manifest that
-// fails any of these is refused rather than trusted in part.
+// engine, that every module it lists is that engine's, that every checksum is
+// a sha256, and that every module's digest is the digest of the artifacts it
+// lists. A manifest that fails any of these is refused rather than trusted in
+// part. The format is checked first and refused as a *FormatError, so a
+// reader can tell an older release from a broken manifest.
 func Parse(data []byte) (*Manifest, error) {
 	var m Manifest
 	if err := json.Unmarshal(data, &m); err != nil {
 		return nil, fmt.Errorf("module manifest is not valid JSON: %w", err)
 	}
 	if m.FormatVersion != FormatVersion {
-		return nil, fmt.Errorf("module manifest format %d is not the format %d this reader knows", m.FormatVersion, FormatVersion)
+		return nil, &FormatError{Got: m.FormatVersion}
 	}
 	if m.ReleaseTag == "" {
 		return nil, fmt.Errorf("module manifest names no release tag")
@@ -175,6 +208,11 @@ func Parse(data []byte) (*Manifest, error) {
 		}
 		if len(module.Artifacts) == 0 {
 			return nil, fmt.Errorf("module manifest lists no artifacts for %s", dir)
+		}
+		for name, sum := range module.Artifacts {
+			if !sha256Hex.MatchString(sum) {
+				return nil, fmt.Errorf("module manifest's checksum for %s of %s is %q, not a sha256", name, dir, sum)
+			}
 		}
 		if want := Digest(module.Artifacts); module.Digest != want {
 			return nil, fmt.Errorf("module manifest's digest for %s is %s, but its artifacts digest to %s", dir, module.Digest, want)

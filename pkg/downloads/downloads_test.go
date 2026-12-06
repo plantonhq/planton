@@ -7,91 +7,22 @@ import (
 )
 
 // These tests pin the R2 key shapes to what the release workflows upload
-// (release.terraform-modules.yaml, release.pulumi-modules.yaml, release.yaml's
+// (publish_blob.sh's module blobs, the Pulumi lane's source zips, release.yaml's
 // per-engine module manifests). The expected
 // strings are deliberate literals: if either side changes its shape, exactly
 // one of the two must fail — that failure is the contract doing its job.
 // Update the workflows and these literals together, never one alone.
 
-func TestBuildTerraformDownloadURL(t *testing.T) {
-	tests := []struct {
-		name    string
-		kindDir string
-		release string
-		want    string
-	}{
-		{
-			name:    "canonical kind",
-			kindDir: "AwsEcsService",
-			release: "v0.3.50",
-			want:    "https://downloads.planton.ai/releases/v0.3.50/modules/terraform/awsecsservice/module.zip",
-		},
-		{
-			// One live module set per kind: the key stays identical when
-			// a kind graduates API versions -- pin that invariance.
-			name:    "key carries no API version segment",
-			kindDir: "AwsS3Bucket",
-			release: "v0.4.0",
-			want:    "https://downloads.planton.ai/releases/v0.4.0/modules/terraform/awss3bucket/module.zip",
-		},
+func TestBuildModuleBlobURL(t *testing.T) {
+	// One address per checksum, outside any release, with no extension: the
+	// same bytes shipped by two releases are fetched from the same place.
+	sum := "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+	want := "https://downloads.planton.ai/modules/blobs/sha256/" + sum
+	if got := BuildModuleBlobURL(sum); got != want {
+		t.Errorf("BuildModuleBlobURL() = %q, want %q", got, want)
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := BuildTerraformDownloadURL(tt.kindDir, tt.release); got != tt.want {
-				t.Errorf("BuildTerraformDownloadURL() = %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
-func TestBuildPulumiDownloadURL(t *testing.T) {
-	tests := []struct {
-		name     string
-		kindDir  string
-		release  string
-		platform string
-		want     string
-	}{
-		{
-			name:     "darwin arm64",
-			kindDir:  "AwsEcsService",
-			release:  "v0.3.50",
-			platform: "darwin_arm64",
-			want:     "https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/awsecsservice/darwin_arm64.gz",
-		},
-		{
-			name:     "linux amd64",
-			kindDir:  "AwsS3Bucket",
-			release:  "v0.3.50",
-			platform: "linux_amd64",
-			want:     "https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/awss3bucket/linux_amd64.gz",
-		},
-		{
-			// Every ARM runner the platform ships (Graviton, kind on an Apple
-			// Silicon Mac) asks for this shape.
-			name:     "linux arm64",
-			kindDir:  "KubernetesDeployment",
-			release:  "v0.3.50",
-			platform: "linux_arm64",
-			want:     "https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/kubernetesdeployment/linux_arm64.gz",
-		},
-		{
-			// The release lane gzips "{kind}.exe" on windows, so the
-			// remote artifact carries ".exe.gz" — pin it so the windows fast
-			// path cannot regress to the extensionless shape.
-			name:     "windows carries the executable suffix",
-			kindDir:  "AwsEcsService",
-			release:  "v0.3.50",
-			platform: "windows_amd64",
-			want:     "https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/awsecsservice/windows_amd64.exe.gz",
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := BuildPulumiDownloadURL(tt.kindDir, tt.release, tt.platform); got != tt.want {
-				t.Errorf("BuildPulumiDownloadURL() = %q, want %q", got, tt.want)
-			}
-		})
+	if got := Host + "/" + ModuleBlobPrefix + sum; got != want {
+		t.Errorf("Host + ModuleBlobPrefix = %q, want the blob URL %q", got, want)
 	}
 }
 
@@ -110,7 +41,7 @@ func TestBuildPulumiSourceDownloadURL(t *testing.T) {
 		},
 		{
 			// Source is platform-independent -- pin that the key carries no
-			// platform segment (the binary key beside it does).
+			// platform segment.
 			name:    "key carries no platform segment",
 			kindDir: "AwsS3Bucket",
 			release: "v0.4.0",
@@ -141,7 +72,7 @@ func TestBuildDefinitionsExplodedFileURL(t *testing.T) {
 }
 
 func TestBuildModuleManifestURL(t *testing.T) {
-	// Each engine's manifest sits beside that engine's artifacts.
+	// Each engine's manifest is the release's one record of its modules.
 	for engine, want := range map[modulemanifest.Engine]string{
 		modulemanifest.Terraform: "https://downloads.planton.ai/releases/v0.6.20/modules/terraform/manifest.json",
 		modulemanifest.Pulumi:    "https://downloads.planton.ai/releases/v0.6.20/modules/pulumi/manifest.json",

@@ -28,9 +28,10 @@
 # the release's artifact inventory.
 #
 # Artifact hosting:
-#   - Pulumi modules -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/modules/pulumi/)
-#   - Terraform zips -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/modules/terraform/)
-#   - Module manifests -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/modules/{terraform,pulumi}/manifest.json)
+#   - Pulumi modules -> Cloudflare R2 (downloads.planton.ai/modules/blobs/sha256/{sha256}, stored once each)
+#   - Terraform zips -> Cloudflare R2 (downloads.planton.ai/modules/blobs/sha256/{sha256}, stored once each)
+#   - Module manifests -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/modules/{terraform,pulumi}/manifest.json),
+#                        each the release's only record of that engine's modules, by checksum
 #   - Content zips   -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/content/)
 #   - Stub SDKs      -> Cloudflare R2 (downloads.planton.ai/releases/{tag}/stubs/)
 #   - Buf module     -> BSR (buf.build/planton/planton, labeled with the tag)

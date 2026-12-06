@@ -1,10 +1,8 @@
 package pulumibinary
 
 import (
-	"compress/gzip"
+	"context"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,6 +14,8 @@ import (
 	"github.com/plantonhq/planton/internal/cli/workspace"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/downloads"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
+	"github.com/plantonhq/planton/pkg/downloads/modulemanifest"
 	"github.com/plantonhq/planton/pkg/fileutil"
 )
 
@@ -96,25 +96,43 @@ func BuildBinaryName(kindName string) string {
 	return fmt.Sprintf("%s_%s", baseName, suffix)
 }
 
-// BuildDownloadURL constructs the Cloudflare R2 download URL for a platform-specific kind binary.
-//
-// The key is versionless (one live module set per kind); the release tag
-// segment versions the artifact. Known skew edge: when releaseVersion is an
-// OLDER tag whose lanes uploaded the pre-anatomy key shape, the download 404s
-// and the caller falls back to staging (a git checkout of that tag), which
-// self-corrects.
-//
-// Examples (on darwin/arm64):
-//
-//	BuildDownloadURL("AwsEcsService", "v0.3.50")
-//	  -> https://downloads.planton.ai/releases/v0.3.50/modules/pulumi/awsecsservice/darwin_arm64.gz
-func BuildDownloadURL(kindName, releaseVersion string) (string, error) {
-	// Validate against the registry before composing: an unknown kind must
-	// fail plainly here, not as a 404 the fallback path silently absorbs.
-	if _, err := catalogkindreflect.KindVersionDir(kindName); err != nil {
-		return "", errors.Wrapf(err, "cannot build the download URL for the %s pulumi module", kindName)
+// fetcher reads release manifests and stored module artifacts for this
+// process; it remembers every manifest it proved.
+var fetcher = modulefetch.New("planton-cli")
+
+// NotPublishedError is a release whose Pulumi manifest lists no binary of a
+// kind for this platform: the release does not ship it.
+type NotPublishedError struct {
+	Kind, Release, Artifact string
+}
+
+func (e *NotPublishedError) Error() string {
+	return fmt.Sprintf("release %s publishes no %s Pulumi module for %s", e.Release, e.Kind, e.Artifact)
+}
+
+// PublishedChecksum is the sha256 the release's Pulumi manifest lists for
+// this platform's binary of kindName, which is also where the binary is
+// stored. A release that does not ship it is a *NotPublishedError; a release
+// with no Pulumi manifest is a *modulefetch.NotFoundError; one from before
+// module artifacts were stored by checksum is an older
+// *modulemanifest.FormatError (modulefetch.IsOlderFormat).
+func PublishedChecksum(ctx context.Context, kindName, releaseVersion string) (string, error) {
+	// Resolve the kind first: an unknown kind fails plainly here, not as a
+	// module the release seems not to ship.
+	dir, err := catalogkindreflect.ModuleDir(kindName, modulemanifest.Pulumi.ModuleDirName())
+	if err != nil {
+		return "", errors.Wrapf(err, "cannot find the %s pulumi module", kindName)
 	}
-	return downloads.BuildPulumiDownloadURL(kindName, releaseVersion, GetPlatformSuffix()), nil
+	manifest, err := fetcher.Manifest(ctx, releaseVersion, modulemanifest.Pulumi)
+	if err != nil {
+		return "", err
+	}
+	artifact := modulemanifest.PulumiArtifact(GetPlatformSuffix())
+	sum, listed := manifest.Modules[dir].Artifacts[artifact]
+	if !listed {
+		return "", &NotPublishedError{Kind: kindName, Release: releaseVersion, Artifact: artifact}
+	}
+	return sum, nil
 }
 
 // IsBinaryCached checks if a binary is already cached
@@ -143,13 +161,11 @@ func IsBinaryCached(kindName, releaseVersion string) (bool, error) {
 	return info.Mode()&0111 != 0, nil
 }
 
-// EnsureBinary ensures the binary for a kind is downloaded and cached.
-// The releaseVersion can be:
-// - CLI version like "v0.3.2" (uses main planton release)
-// - Module version like "v0.3.1-pulumi-awsecsservice-20260107.01" (uses kind-specific release)
-// Returns the path to the binary.
+// EnsureBinary ensures the binary for a kind is downloaded and cached, and
+// returns its path. releaseVersion is the catalog release whose manifest
+// names the binary (the CLI's own release, or --module-version). A cached
+// binary was verified when it was downloaded, so reusing it needs no network.
 func EnsureBinary(kindName, releaseVersion string) (string, error) {
-	// Check if already cached
 	cached, err := IsBinaryCached(kindName, releaseVersion)
 	if err != nil {
 		return "", errors.Wrap(err, "failed to check binary cache")
@@ -165,9 +181,7 @@ func EnsureBinary(kindName, releaseVersion string) (string, error) {
 		return binaryPath, nil
 	}
 
-	// Download the binary
 	cliprint.PrintStep(fmt.Sprintf("Downloading Pulumi module: %s...", kindName))
-
 	if err := DownloadBinary(kindName, releaseVersion); err != nil {
 		return "", errors.Wrapf(err, "failed to download binary for %s", kindName)
 	}
@@ -176,69 +190,22 @@ func EnsureBinary(kindName, releaseVersion string) (string, error) {
 	return binaryPath, nil
 }
 
-// DownloadBinary downloads and extracts a platform-specific kind binary from Cloudflare R2.
-// The binary downloaded is platform-specific based on runtime.GOOS and runtime.GOARCH.
+// DownloadBinary downloads this platform's binary of a kind into the cache:
+// the bytes the release's Pulumi manifest lists, from where they are stored,
+// kept only when they hash to the published checksum. Bytes that don't match
+// are a *modulefetch.ChecksumMismatchError, and nothing is written.
 func DownloadBinary(kindName, releaseVersion string) error {
-	// Ensure cache directory exists
-	cacheDir, err := GetBinaryCacheDir(releaseVersion)
+	ctx := context.Background()
+	sum, err := PublishedChecksum(ctx, kindName, releaseVersion)
 	if err != nil {
 		return err
 	}
-
-	if !fileutil.IsDirExists(cacheDir) {
-		if err := os.MkdirAll(cacheDir, 0755); err != nil {
-			return errors.Wrapf(err, "failed to create cache directory %s", cacheDir)
-		}
-	}
-
-	// Build download URL - the release version IS the tag
-	downloadURL, err := BuildDownloadURL(kindName, releaseVersion)
-	if err != nil {
-		return err
-	}
-
-	cliprint.PrintInfo(fmt.Sprintf("Downloading from: %s", downloadURL))
-
-	// Download the gzipped binary
-	resp, err := http.Get(downloadURL)
-	if err != nil {
-		return errors.Wrapf(err, "failed to download from %s", downloadURL)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return errors.Errorf("download failed with status %d: %s", resp.StatusCode, resp.Status)
-	}
-
-	// Create gzip reader
-	gzReader, err := gzip.NewReader(resp.Body)
-	if err != nil {
-		return errors.Wrap(err, "failed to create gzip reader")
-	}
-	defer gzReader.Close()
-
-	// Write to destination
 	binaryPath, err := GetBinaryPath(kindName, releaseVersion)
 	if err != nil {
 		return err
 	}
-
-	outFile, err := os.OpenFile(binaryPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0755)
-	if err != nil {
-		return errors.Wrapf(err, "failed to create binary file at %s", binaryPath)
-	}
-	defer outFile.Close()
-
-	written, err := io.Copy(outFile, gzReader)
-	if err != nil {
-		// Clean up partial file
-		os.Remove(binaryPath)
-		return errors.Wrap(err, "failed to extract binary")
-	}
-
-	cliprint.PrintInfo(fmt.Sprintf("Extracted %d bytes", written))
-
-	return nil
+	cliprint.PrintInfo(fmt.Sprintf("Downloading from: %s", downloads.BuildModuleBlobURL(sum)))
+	return fetcher.DownloadGzip(ctx, sum, binaryPath)
 }
 
 // GetCurrentCLIVersion returns the current CLI version, falling back to "dev" if not set

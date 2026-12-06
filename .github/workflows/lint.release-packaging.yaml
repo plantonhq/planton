@@ -9,7 +9,7 @@
 #      never ship a silently empty (or silently shrunken) zip.
 #   2. The _test provider never reaches a user surface: it carries the full
 #      per-kind file shape as permanent test infrastructure, and packaging
-#      and module auto-tagging both exclude it explicitly.
+#      and skill auto-tagging both exclude it explicitly.
 #      See hack/guards/ensure_test_provider_stays_internal.sh for the
 #      contract.
 #   3. A module is its directory: every published form of a module (the
@@ -20,8 +20,9 @@
 #   4. The module release tooling holds: tools/modulebuild (what a module
 #      ships, how it is built and each engine's module manifest), the
 #      deterministic zip writer, the module manifests' grammar,
-#      publish_once.sh's recorded checksums, the Pulumi lane's per-module
-#      publishing (publish_pulumi_module.sh), the release matrices covering
+#      publish_once.sh's recorded checksums, module artifacts stored once by
+#      checksum (publish_blob.sh), the Pulumi lane's per-module publishing
+#      (publish_pulumi_module.sh), the release matrices covering
 #      every module's provider and platform, and each engine's manifest job
 #      waiting only for its own lane. Byte-for-byte reproducibility has its own, slower gate:
 #      lint.reproducible-modules.yaml.

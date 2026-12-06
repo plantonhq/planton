@@ -1,0 +1,27 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "modulefetch",
+    srcs = [
+        "artifact.go",
+        "errors.go",
+        "fetcher.go",
+        "manifest.go",
+        "request.go",
+        "unzip.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/downloads/modulefetch",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/downloads",
+        "//pkg/downloads/modulemanifest",
+        "@com_github_pkg_errors//:errors",
+    ],
+)
+
+go_test(
+    name = "modulefetch_test",
+    srcs = ["fetcher_test.go"],
+    embed = [":modulefetch"],
+    deps = ["//pkg/downloads/modulemanifest"],
+)

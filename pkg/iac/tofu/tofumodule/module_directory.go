@@ -12,6 +12,7 @@ import (
 	"github.com/plantonhq/planton/internal/cli/version"
 	"github.com/plantonhq/planton/internal/cli/workspace"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/downloads/modulefetch"
 	"github.com/plantonhq/planton/pkg/fileutil"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tofuzip"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -27,9 +28,11 @@ type GetModulePathResult struct {
 
 // GetModulePath returns the path to the Terraform/OpenTofu module directory.
 // Local resolution comes first (see resolveLocalModuleDir for the explicit
-// vs implicit semantics). Otherwise, it tries to download the module zip from
-// the release artifacts (fast path). If zip download fails or is unavailable,
-// it falls back to the staging area (clone repo).
+// vs implicit semantics). Otherwise, it tries to download the module zip the
+// release published (fast path). If the release publishes no zip this CLI can
+// use, it falls back to the staging area (clone repo). A zip whose bytes are
+// not the ones the release published never falls back: that is an error,
+// said loudly.
 // If moduleVersion is provided, it uses that version for the download/checkout.
 // The returned GetModulePathResult includes a cleanup function that should be called after execution
 // unless noCleanup is true.
@@ -57,6 +60,10 @@ func GetModulePath(moduleDir, kindName, moduleVersion string, noCleanup bool) (*
 	// Only available for released versions, not dev builds
 	if targetVersion != "" && tofuzip.CanUseZipMode() {
 		result, err := tryZipDownload(kindName, targetVersion)
+		if modulefetch.IsChecksumMismatch(err) {
+			return nil, errors.Wrapf(err, "the %s module downloaded from release %s is not the module that release published, "+
+				"so it was not run; try again, and report it to Planton if it keeps failing", kindName, targetVersion)
+		}
 		if err != nil {
 			// Log warning and fall back to staging
 			cliprint.PrintWarning(fmt.Sprintf("Zip download failed, falling back to staging: %v", err))
@@ -69,7 +76,7 @@ func GetModulePath(moduleDir, kindName, moduleVersion string, noCleanup bool) (*
 	return getModulePathFromStaging(kindName, moduleVersion, noCleanup)
 }
 
-// tryZipDownload attempts to download the Terraform module zip from GitHub releases.
+// tryZipDownload attempts to download the Terraform module zip the release published.
 // Returns nil, nil if zip mode is not available (indicating fallback should be used).
 // Returns result, nil on success.
 // Returns nil, error on failure (indicating fallback should be used with a warning).

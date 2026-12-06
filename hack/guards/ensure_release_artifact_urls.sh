@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Guard: the module artifact URLs the CLI composes must resolve (HTTP 200)
-# against the live R2 release layout.
+# Guard: the module artifact URLs the CLI and runners compose must resolve
+# (HTTP 200) against the live R2 layout.
 #
 # WHY THIS EXISTS
-# The CLI's URL builders (pkg/downloads) and the release lanes
+# The URL builders (pkg/downloads) and the release lanes
 # (release.terraform-modules.yaml, release.pulumi-modules.yaml) each own half
-# of one contract: the R2 key shape
-#   modules/terraform/{kind}/module.zip
-#   modules/pulumi/{kind}/{platform}.gz (.exe.gz on windows)
-#   modules/pulumi/{kind}/source.zip
-# When the two halves drift, nothing fails loudly — every released CLI
-# silently degrades each module fetch into a full git clone. Unit tests in
-# pkg/downloads pin the CLI half and a post-upload probe in the release lanes
-# pins the CI half; this guard is the end-to-end check that a given release
-# tag actually serves the shapes the CLI will request.
+# of one contract: the R2 key shapes
+#   releases/{tag}/modules/{terraform,pulumi}/manifest.json
+#   modules/blobs/sha256/{sha256}     (every artifact a manifest lists)
+#   releases/{tag}/modules/pulumi/{kind}/source.zip
+# When the two halves drift, nothing fails loudly until a download. Unit tests
+# in pkg/downloads pin the reader's half and a post-upload probe in the
+# release lanes pins the CI half; this guard is the end-to-end check that a
+# given release tag serves what a reader will request: each manifest, then
+# every artifact it lists for the probed kinds, through the public URL.
 #
 # SCOPE
 # NETWORK-DEPENDENT and therefore NOT a PR gate (unlike the sibling offline
@@ -27,7 +27,8 @@ set -euo pipefail
 repo_root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root_dir"
 
-base_url="https://downloads.planton.ai/releases"
+host="https://downloads.planton.ai"
+base_url="${host}/releases"
 
 tag="${1:-}"
 if [ -z "$tag" ]; then
@@ -50,18 +51,28 @@ probe_kinds=(
 failures=0
 
 probe() {
-  local url="$1"
+  local url="$1" what="${2:-}"
   local code
   code=$(curl -s -o /dev/null -w "%{http_code}" -I "$url")
   if [ "$code" = "200" ]; then
-    echo "  200  $url"
+    echo "  200  $url  ${what}"
   else
-    echo "  $code  $url  <-- EXPECTED 200"
+    echo "  $code  $url  ${what}  <-- EXPECTED 200"
     failures=$((failures + 1))
   fi
 }
 
 echo "Probing release artifact URLs at tag: $tag"
+
+manifest_dir="$(mktemp -d)"
+trap 'rm -rf "$manifest_dir"' EXIT
+for engine in terraform pulumi; do
+  url="${base_url}/${tag}/modules/${engine}/manifest.json"
+  if ! curl -sf -o "${manifest_dir}/${engine}.json" "$url"; then
+    echo "ERROR: the ${engine} module manifest does not serve: $url" >&2
+    exit 1
+  fi
+done
 
 for entry in "${probe_kinds[@]}"; do
   provider="${entry%%/*}"
@@ -77,24 +88,33 @@ for entry in "${probe_kinds[@]}"; do
     exit 1
   fi
 
-  # Keys are versionless (one live module set per kind); the release tag
-  # segment versions the artifact. These shapes are pinned by pkg/downloads'
-  # tests and uploaded by the release lanes -- three homes, one contract.
+  # The manifest names each artifact by checksum; every one must serve at
+  # its blob address. These shapes are pinned by pkg/downloads' tests and
+  # written by the release lanes -- three homes, one contract.
   echo ""
   echo "${kind}:"
-  probe "${base_url}/${tag}/modules/terraform/${kind}/module.zip"
-  probe "${base_url}/${tag}/modules/pulumi/${kind}/darwin_arm64.gz"
-  probe "${base_url}/${tag}/modules/pulumi/${kind}/linux_amd64.gz"
-  probe "${base_url}/${tag}/modules/pulumi/${kind}/linux_arm64.gz"
-  probe "${base_url}/${tag}/modules/pulumi/${kind}/windows_amd64.exe.gz"
-  # A 404 here at an old tag is expected: source.zip ships only with releases
-  # cut after the pulumi source lane joined the workflow. Probe a newer tag.
-  probe "${base_url}/${tag}/modules/pulumi/${kind}/source.zip"
+  for engine in terraform pulumi; do
+    module_dir="${kind_path}/iac/$([ "$engine" = terraform ] && echo tf || echo pulumi)"
+    sums=$(python3 -c '
+import json, sys
+m = json.load(sys.stdin)
+for name, s in sorted(m["modules"].get(sys.argv[1], {}).get("artifacts", {}).items()):
+    print(name, s)' "$module_dir" < "${manifest_dir}/${engine}.json")
+    if [ -z "$sums" ]; then
+      echo "  ---  ${module_dir}  <-- not listed in the ${engine} manifest"
+      failures=$((failures + 1))
+      continue
+    fi
+    while read -r name sum; do
+      probe "${host}/modules/blobs/sha256/${sum}" "${engine} ${name}"
+    done <<< "$sums"
+  done
+  probe "${base_url}/${tag}/modules/pulumi/${kind}/source.zip" "source"
 done
 
 echo ""
 if [ $failures -gt 0 ]; then
-  echo "FAIL: ${failures} artifact URL(s) did not resolve at ${tag} — the CLI's fast download path degrades to git clone for these."
+  echo "FAIL: ${failures} artifact URL(s) did not resolve at ${tag} — readers of this release fail to download these modules."
   exit 1
 fi
 echo "PASS: every probed artifact URL resolves at ${tag}."
