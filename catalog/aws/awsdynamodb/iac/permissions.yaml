@@ -55,10 +55,10 @@ spec:
           - application-autoscaling:UntagResource
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
-        notes: "Covers aws_appautoscaling_target/policy (read and write) and aws_appautoscaling_scheduled_action -- the modules pin provisioned capacity through a scalable target even without user autoscaling. Each scalable target's resource reads its tags on every create and refresh, on both engines (ListTagsForResource), and writes or removes the connection's provider default tags on it when the connection sets any (TagResource, UntagResource); the modules set no tags of their own. The wildcard is forced by the Describe actions, which AWS scopes to no resource."
+        notes: "Covers aws_appautoscaling_target/policy (read and write) and aws_appautoscaling_scheduled_action -- the modules pin provisioned capacity through a scalable target even without user autoscaling. Each scalable target's resource reads its tags on every create and refresh, on both engines (ListTagsForResource), and writes or removes the connection's provider default tags on it when the connection sets any (TagResource, UntagResource); the modules set no tags of their own. The wildcard is forced by the Describe actions, which AWS scopes to no resource. Proven 2026-12-06 on dev by the least-privilege lane on OpenTofu, with the provisioned-autoscaled scenario: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
       - sid: CreateAutoscalingServiceLinkedRole
         actions:
           - iam:CreateServiceLinkedRole
