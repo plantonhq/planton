@@ -100,8 +100,15 @@ variable "spec" {
           # choice, at the cost of new instances silently picking up rotations.
           version = optional(string, "")
 
-          # Grant the runtime identity roles/secretmanager.secretAccessor on
-          # this one secret; removed when the service is destroyed.
+          # Grant the service's runtime identity (spec.service_account, else the
+          # project's Compute Engine default service account)
+          # roles/secretmanager.secretAccessor on this one secret, so the variable
+          # can be read without a grant made elsewhere. The binding is one member on
+          # the secret's own IAM policy, shared by every variable naming the same
+          # secret, and it is removed when this resource is destroyed, under every
+          # deletion_policy (ABANDON included). Leave it off when the identity
+          # already holds access some other way: destroying this resource would
+          # remove the binding that access may also rest on.
           grant_runtime_access = optional(bool, false)
         }))
 
