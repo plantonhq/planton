@@ -115,6 +115,7 @@ than memorizing this table — it shows the shape, not the full list:
 | `GcpWorkflow` | `userEnvVars` | `secretEnvVars` — a Secret Manager secret the workflow owns; the variable holds the version's resource name |
 | `GcpCloudComposerEnvironment` | `softwareConfig.envVariables` | `softwareConfig.secretEnvVariables` — a Secret Manager secret the environment owns; the variable holds the version's resource name |
 | `AwsEcsTaskDefinition` | `environment` | `secretEnvironment` — a Secrets Manager secret only the execution role reads |
+| `AwsEcsExpressGatewayService` | `primaryContainer.environment[].value` | `primaryContainer.environment[].secretValue` — a Secrets Manager secret only the execution role reads, or, when the secret already lives in the organization's own Secrets Manager in the service's account and region, read there by ARN, the platform naming the execution role in the secret's own policy |
 
 ```yaml
 # GcpCloudRun container
@@ -156,7 +157,7 @@ What a developer should hear, in their terms, when you choose the home:
 - **When the secret has another owner** (another team rotates it, several
   services share it), point at the store directly instead: Cloud Run's
   `valueFromSecret`, Cloud Functions' `secretEnvironmentVariables[].secret`,
-  Agent Engine's `secretEnv[].secretRef`, ECS's `secrets` (an ARN), a
+  Agent Engine's `secretEnv[].secretRef`, ECS's `secrets` (an ARN), ECS Express's `valueFromSecretsManager` (an ARN, with an optional JSON key), a
   Kubernetes `env.secrets[].secretRef`. Then the grant and the rotation are the
   owner's.
 
@@ -228,6 +229,27 @@ serves a secret whole. To have Cloud Run read such a value by name, keep it as
 a text secret of its own in the organization's Secret Manager backend. Deleting
 a secret Cloud Run reads by name breaks the service's next cold start, so
 delete the reference first.
+
+### On ECS Express Mode, a secret in the organization's own Secrets Manager is read by ARN
+
+An ECS Express service works the same way. Write the reference in an
+`environment` entry's `secretValue`; where the secret lives decides the
+delivery. When it is in an AWS Secrets Manager backend of the organization's
+own, in the service's account and region, Planton hands the service the
+secret's ARN (the variable becomes `valueFromSecretsManager`), and for one
+key of a key-value secret (`$secret/<slug>/<key>`) that key as its
+`jsonKey`. The service's execution role reads it when a task starts. Planton
+adds that role to one statement of its own in the secret's policy, at the
+moment a run that will apply begins, after any approval; the secret's policy
+in AWS's console lists every role that reads it. The value never passes
+through Planton or its runner, and no copy is kept. A role with a
+permissions boundary of the company's own must allow
+`secretsmanager:GetSecretValue` inside it.
+
+A secret in Planton's own vault, or in another account or region, keeps the
+copy described above. A deploy is refused, naming the connection, when the
+secret backend's connection cannot yet write a secret's policy: re-run that
+connection's update script.
 
 The refusal, when it happens, names the field and the home: "…
 `spec.containers[0].environment.STRIPE_KEY` holds a secret reference, but

@@ -285,6 +285,13 @@ message SecretByName {
   string sibling = 1;
   // The store whose by-name contract the sibling follows.
   SecretByNameStore store = 2;
+  // For a store the workload reads with a role named elsewhere in the spec
+  // (aws_secrets_manager): the dotted path, from the spec's root, of the field
+  // holding that role (e.g. "execution_role"). The secret's own policy must
+  // let that role read it, so a platform that keeps the secret reads the role
+  // here to name it as a reader. Empty for the other stores: Google's grant
+  // rides in the sibling, and Azure's sibling names its identity itself.
+  string reader_field = 3;
 }
 
 // A secret store a workload reads a secret from by name, and the shape of the
@@ -310,9 +317,11 @@ enum SecretByNameStore {
   // AWS Secrets Manager. The sibling is a message holding `secret` (the
   // secret's ARN, a typed reference the platform writes as a literal) and
   // `json_key` (one key of a JSON secret, empty for the whole secret
-  // string). The workload's execution role reads the secret when a task
-  // starts, so that role must be allowed to read it
-  // (secretsmanager:GetSecretValue, and kms:Decrypt for a customer managed
-  // key); the module grants nothing for it.
+  // string). The role the mark's reader_field names (a task's execution
+  // role) reads the secret when a task starts, so the secret's own policy,
+  // or the role's, must allow it secretsmanager:GetSecretValue (and
+  // kms:Decrypt for a customer managed key); the module grants nothing for
+  // it. A role with a permissions boundary also needs those actions inside
+  // the boundary, which caps a secret policy naming the role.
   aws_secrets_manager = 3;
 }

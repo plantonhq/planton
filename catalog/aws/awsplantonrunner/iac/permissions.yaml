@@ -50,10 +50,10 @@ spec:
         assigned_roles:
           fixed_roles:
             - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
-          fixed_boundary_actions:
-            - secretsmanager:GetSecretValue
           grantee:
             shape: resource_itself
+        fixed_boundary_actions:
+          - secretsmanager:GetSecretValue
         notes: "Covers the execution role (always created, trusted by ecs-tasks.amazonaws.com, with the AmazonECSTaskExecutionRolePolicy attachment) and the permissionless runtime role created only when spec.task_role is unset, both with the module's fixed ECS trust and, when the connection names one, its permissions boundary (provider_config.permissions_boundary_arn). CreateRole carries the boundary itself; PutRolePermissionsBoundary is the provider's call only when a live role's boundary changes. ListRolePolicies is the provider's read of a role's inline policies on every refresh (the module writes none), and ListInstanceProfilesForRole rides the role-deletion path. The module attaches only the one AWS managed policy and writes no inline policy -- the execution role reads the token secret through the secret's own resource policy -- so a connection's Access Granting can hold this statement to a list that allows AmazonECSTaskExecutionRolePolicy. AWS caps a resource policy naming a role by the role's boundary, so the boundary must also allow secretsmanager:GetSecretValue (fixed_boundary_actions)."
       - sid: PassRolesToEcsTasks
         actions:

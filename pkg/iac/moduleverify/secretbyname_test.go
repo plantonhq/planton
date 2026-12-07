@@ -47,9 +47,10 @@ func TestDeclaredSecretByNames_ReadFromTheKindsSchema(t *testing.T) {
 		t.Errorf("AzureContainerApp delivers env[].secret_value by name through env[].value_from_key_vault; found %+v", byNames)
 	}
 	byNames = declaredSecretByNames(catalogkindreflect.KindFromString("AwsEcsExpressGatewayService"))
-	if len(byNames) != 1 || byNames[0].Marked != "primary_container.environment.secret_value" ||
-		byNames[0].ReadPath != "primary_container.environment.value_from_secrets_manager.secret" {
-		t.Errorf("AwsEcsExpressGatewayService delivers environment[].secret_value by name through environment[].value_from_secrets_manager; found %+v", byNames)
+	if len(byNames) != 2 || byNames[0].Marked != "primary_container.environment.secret_value" ||
+		byNames[0].ReadPath != "primary_container.environment.value_from_secrets_manager.json_key" ||
+		byNames[1].ReadPath != "primary_container.environment.value_from_secrets_manager.secret" {
+		t.Errorf("AwsEcsExpressGatewayService delivers environment[].secret_value by name through environment[].value_from_secrets_manager's secret and json_key; found %+v", byNames)
 	}
 }
 
@@ -61,8 +62,14 @@ func TestByNameReads_CoverEveryStore(t *testing.T) {
 		if store == options.SecretByNameStore_secret_by_name_store_unspecified {
 			continue
 		}
-		if read, ok := byNameReads[store]; !ok || read.field == "" || read.why == "" {
+		reads, ok := byNameReads[store]
+		if !ok || len(reads) == 0 {
 			t.Errorf("store %s has no module contract in byNameReads", name)
+		}
+		for _, read := range reads {
+			if read.field == "" || read.why == "" {
+				t.Errorf("store %s has a module contract with no field or no reason in byNameReads", name)
+			}
 		}
 	}
 }

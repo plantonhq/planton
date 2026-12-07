@@ -1398,7 +1398,7 @@ func forEachAssignedRolesEntry(t *testing.T, visit func(entry assignedRolesEntry
 // entry's module always assigns must be on the assignable list (a kind whose
 // fixed role no list may hold could never deploy under one), and the actions
 // a connection's boundary must allow its roles (fixed_boundary_actions) must
-// exist and be ordinary.
+// exist and be ordinary, on whichever AWS statement declares them.
 func TestAssignedRolesHoldOnlyLimitablePermissions(t *testing.T) {
 	privileged, err := LoadPrivileged(packageDir(t))
 	if err != nil {
@@ -1438,15 +1438,20 @@ func TestAssignedRolesHoldOnlyLimitablePermissions(t *testing.T) {
 				t.Errorf("%s: fixed role %s is not on the %s assignable roles list (%s) -- no connection could ever allow what this kind always assigns", entry.where, role, entry.provider, AssignableRolesPath("."))
 			}
 		}
-		boundaryActions := entry.assigned.GetFixedBoundaryActions()
-		for _, action := range boundaryActions {
-			prefix, name, _ := strings.Cut(action, ":")
-			if MatchAction(aws.ServiceActions(prefix), name) == 0 {
-				t.Errorf("%s: fixed boundary action %s does not exist in the AWS inventory snapshot", entry.where, action)
+	})
+	forEachManifest(t, func(provider, kind string, manifest *permissionsv1.CatalogKindPermissions) {
+		for _, statement := range manifest.GetSpec().GetAws().GetStatements() {
+			where := provider + "/" + kind + " " + statement.GetSid()
+			boundaryActions := statement.GetFixedBoundaryActions()
+			for _, action := range boundaryActions {
+				prefix, name, _ := strings.Cut(action, ":")
+				if MatchAction(aws.ServiceActions(prefix), name) == 0 {
+					t.Errorf("%s: fixed boundary action %s does not exist in the AWS inventory snapshot", where, action)
+				}
 			}
-		}
-		if held := privileged.For("aws").Holds(boundaryActions, nil); len(boundaryActions) > 0 && len(held) > 0 {
-			t.Errorf("%s: fixed boundary actions hold %v, which grant access or act as another identity -- a connection's boundary must never allow them", entry.where, held)
+			if held := privileged.For("aws").Holds(boundaryActions, nil); len(boundaryActions) > 0 && len(held) > 0 {
+				t.Errorf("%s: fixed boundary actions hold %v, which grant access or act as another identity -- a connection's boundary must never allow them", where, held)
+			}
 		}
 	})
 }

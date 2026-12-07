@@ -104,10 +104,12 @@ const (
 	// AWS Secrets Manager. The sibling is a message holding `secret` (the
 	// secret's ARN, a typed reference the platform writes as a literal) and
 	// `json_key` (one key of a JSON secret, empty for the whole secret
-	// string). The workload's execution role reads the secret when a task
-	// starts, so that role must be allowed to read it
-	// (secretsmanager:GetSecretValue, and kms:Decrypt for a customer managed
-	// key); the module grants nothing for it.
+	// string). The role the mark's reader_field names (a task's execution
+	// role) reads the secret when a task starts, so the secret's own policy,
+	// or the role's, must allow it secretsmanager:GetSecretValue (and
+	// kms:Decrypt for a customer managed key); the module grants nothing for
+	// it. A role with a permissions boundary also needs those actions inside
+	// the boundary, which caps a secret policy naming the role.
 	SecretByNameStore_aws_secrets_manager SecretByNameStore = 3
 )
 
@@ -215,7 +217,14 @@ type SecretByName struct {
 	// "value_from_secret", "value_from_key_vault").
 	Sibling string `protobuf:"bytes,1,opt,name=sibling,proto3" json:"sibling,omitempty"`
 	// The store whose by-name contract the sibling follows.
-	Store         SecretByNameStore `protobuf:"varint,2,opt,name=store,proto3,enum=dev.planton.shared.options.SecretByNameStore" json:"store,omitempty"`
+	Store SecretByNameStore `protobuf:"varint,2,opt,name=store,proto3,enum=dev.planton.shared.options.SecretByNameStore" json:"store,omitempty"`
+	// For a store the workload reads with a role named elsewhere in the spec
+	// (aws_secrets_manager): the dotted path, from the spec's root, of the field
+	// holding that role (e.g. "execution_role"). The secret's own policy must
+	// let that role read it, so a platform that keeps the secret reads the role
+	// here to name it as a reader. Empty for the other stores: Google's grant
+	// rides in the sibling, and Azure's sibling names its identity itself.
+	ReaderField   string `protobuf:"bytes,3,opt,name=reader_field,json=readerField,proto3" json:"reader_field,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -262,6 +271,13 @@ func (x *SecretByName) GetStore() SecretByNameStore {
 		return x.Store
 	}
 	return SecretByNameStore_secret_by_name_store_unspecified
+}
+
+func (x *SecretByName) GetReaderField() string {
+	if x != nil {
+		return x.ReaderField
+	}
+	return ""
 }
 
 var file_shared_options_options_proto_extTypes = []protoimpl.ExtensionInfo{
@@ -685,10 +701,11 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x1cshared/options/options.proto\x12\x1adev.planton.shared.options\x1a google/protobuf/descriptor.proto\"6\n" +
 	"\fKeyValuePair\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"m\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"\x90\x01\n" +
 	"\fSecretByName\x12\x18\n" +
 	"\asibling\x18\x01 \x01(\tR\asibling\x12C\n" +
-	"\x05store\x18\x02 \x01(\x0e2-.dev.planton.shared.options.SecretByNameStoreR\x05store*\x8d\x01\n" +
+	"\x05store\x18\x02 \x01(\x0e2-.dev.planton.shared.options.SecretByNameStoreR\x05store\x12!\n" +
+	"\freader_field\x18\x03 \x01(\tR\vreaderField*\x8d\x01\n" +
 	"\x1dKubernetesObjectMetadataField\x120\n" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +

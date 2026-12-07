@@ -751,17 +751,19 @@ them and the `lint.catalog-data` lane holds their content to schema:
    entry whose permissions only give roles to an identity (a role
    assignment, a project IAM grant, a role and its policy attachments)
    carries `assigned_roles`: where the roles come from (`roles_fields`, spec
-   paths; `fixed_roles` the module always assigns; on AWS
-   `fixed_boundary_actions`, what its roles always do through a resource
-   policy on a resource of its own, which the connection's boundary must
-   allow) and who receives them
+   paths; `fixed_roles` the module always assigns) and who receives them
    (`grantee`: `azure_principal`, `gcp_member`, `aws_trust`, or
    `resource_itself`). A connection then limits it to the roles its Access
    Granting allows, from `catalog/_permissions/assignable-roles.yaml`. The
    field is one-way: every `grants_access` permission in the entry must be
    on `privileged.yaml`'s `limitable` line, so split a permission that is not
    (an inline policy write, a boundary change) into its own entry without
-   the field -- leaving the field off is always safe. A GCP group a custom role cannot
+   the field -- leaving the field off is always safe. An AWS statement whose
+   workload reads through a resource's own policy (a task whose execution
+   role reads a secret that names it) lists those actions in
+   `fixed_boundary_actions` (`secretsmanager:GetSecretValue`, `kms:Decrypt`):
+   AWS caps such a policy by the role's permissions boundary, so a
+   connection's boundary must allow them for the roles Planton creates. A GCP group a custom role cannot
    carry (a billing-account reach, or a permission Google publishes as
    unsupported in custom roles) names its `predefined_role`. A GCP kind
    turns its own APIs on (`serviceusage.services.enable` and the module's

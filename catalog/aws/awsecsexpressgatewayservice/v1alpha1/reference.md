@@ -206,7 +206,9 @@ Reference an AwsEcsCluster's cluster_arn output or pass a literal.
 `AwsEcsExpressGatewayServiceContainer` · required
 
 The one container the service runs: its image, port, command and
-variables.
+variables. Deployment pipelines set the built image at `image` on every
+deploy (the image-slot contract): the service runs exactly one
+container, so there is no sidecar to leave alone.
 
 - rule: {"required":true}
 - rule: each environment variable name may appear only once
@@ -278,7 +280,10 @@ as a version, and points the variable at that exact version: the
 service's configuration carries the secret's ARN, never the value. A
 changed value stores a new version and rolls the service, so rotation
 is a deploy. Destroying the service deletes the secret at once (no
-recovery window: the value's owner still holds it).
+recovery window: the value's owner still holds it). A platform whose
+secret already lives in this account's and region's Secrets Manager may
+instead hand the service that secret's ARN in value_from_secrets_manager,
+naming the execution role in the secret's own policy, so no copy is kept.
 
 - by name: when the secret a reference names already lives in the organization's own AWS Secrets Manager, a platform may put the secret's ARN (and the JSON key to read, if any) in `valueFromSecretsManager` instead, which the workload's execution role reads when a task starts (so it must be allowed to read the secret), so the value never passes through the platform or the module
 ### spec.primaryContainer.environment[].valueFromSecretsManager

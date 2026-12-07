@@ -88,7 +88,9 @@ type AwsEcsExpressGatewayServiceSpec struct {
 	// Reference an AwsEcsCluster's cluster_arn output or pass a literal.
 	Cluster *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=cluster,proto3" json:"cluster,omitempty"`
 	// The one container the service runs: its image, port, command and
-	// variables.
+	// variables. Deployment pipelines set the built image at `image` on every
+	// deploy (the image-slot contract): the service runs exactly one
+	// container, so there is no sidecar to leave alone.
 	PrimaryContainer *AwsEcsExpressGatewayServiceContainer `protobuf:"bytes,6,opt,name=primary_container,json=primaryContainer,proto3" json:"primary_container,omitempty"`
 	// CPU units per task: 256 (.25 vCPU), 512, 1024 (1 vCPU), 2048, 4096,
 	// 8192 or 16384. Express runs Fargate tasks, so cpu and memory must be one
@@ -348,7 +350,10 @@ type AwsEcsExpressGatewayServiceEnvVar struct {
 	// service's configuration carries the secret's ARN, never the value. A
 	// changed value stores a new version and rolls the service, so rotation
 	// is a deploy. Destroying the service deletes the secret at once (no
-	// recovery window: the value's owner still holds it).
+	// recovery window: the value's owner still holds it). A platform whose
+	// secret already lives in this account's and region's Secrets Manager may
+	// instead hand the service that secret's ARN in value_from_secrets_manager,
+	// naming the execution role in the secret's own policy, so no copy is kept.
 	SecretValue string `protobuf:"bytes,3,opt,name=secret_value,json=secretValue,proto3" json:"secret_value,omitempty"`
 	// A Secrets Manager secret you already own, read by the execution role
 	// when each task starts. The value never passes through this component.
@@ -764,14 +769,14 @@ var File_catalog_aws_awsecsexpressgatewayservice_v1alpha1_spec_proto protoreflec
 
 const file_catalog_aws_awsecsexpressgatewayservice_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/aws/awsecsexpressgatewayservice/v1alpha1/spec.proto\x124dev.planton.aws.awsecsexpressgatewayservice.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8f\x16\n" +
+	";catalog/aws/awsecsexpressgatewayservice/v1alpha1/spec.proto\x124dev.planton.aws.awsecsexpressgatewayservice.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x98\x16\n" +
 	"\x1fAwsEcsExpressGatewayServiceSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12\x8b\x01\n" +
 	"\x13infrastructure_role\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\x12infrastructureRole\x12\x81\x01\n" +
 	"\x0eexecution_role\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\rexecutionRole\x12q\n" +
 	"\ttask_role\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\btaskRole\x12q\n" +
-	"\acluster\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xed\a\x92\xd4a\x1astatus.outputs.cluster_arnR\acluster\x12\x8f\x01\n" +
-	"\x11primary_container\x18\x06 \x01(\v2Z.dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceContainerB\x06\xbaH\x03\xc8\x01\x01R\x10primaryContainer\x12:\n" +
+	"\acluster\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xed\a\x92\xd4a\x1astatus.outputs.cluster_arnR\acluster\x12\x98\x01\n" +
+	"\x11primary_container\x18\x06 \x01(\v2Z.dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceContainerB\x0f\xbaH\x03\xc8\x01\x01\xba\xa6\x1d\x05imageR\x10primaryContainer\x12:\n" +
 	"\x03cpu\x18\a \x01(\x05B#\xbaH\x18\x1a\x160\x80\x020\x80\x040\x80\b0\x80\x100\x80 0\x80@0\x80\x80\x01\x8a\xa6\x1d\x041024H\x00R\x03cpu\x88\x01\x01\x12-\n" +
 	"\x06memory\x18\b \x01(\x05B\x10\xbaH\x05\x1a\x03(\x80\x04\x8a\xa6\x1d\x042048H\x01R\x06memory\x88\x01\x01\x12A\n" +
 	"\x11health_check_path\x18\t \x01(\tB\x10\xbaH\br\x06\x18\x80\b:\x01/\x8a\xa6\x1d\x01/H\x02R\x0fhealthCheckPath\x88\x01\x01\x12r\n" +
@@ -792,12 +797,12 @@ const file_catalog_aws_awsecsexpressgatewayservice_v1alpha1_spec_proto_rawDesc =
 	"\x16repository_credentials\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x85\x01\xaa\xa6\x1d_Secrets Manager secret ARN only -- the registry credentials themselves never appear in the spec\x88\xd4a\x9c\t\x92\xd4a\x19status.outputs.secret_arnR\x15repositoryCredentials\x12\x8b\x01\n" +
 	"\x16aws_logs_configuration\x18\x06 \x01(\v2U.dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceLogsR\x14awsLogsConfiguration:\xa9\x01\xbaH\xa5\x01\x1a\xa2\x01\n" +
 	"\x18environment_names_unique\x123each environment variable name may appear only once\x1aQthis.environment.all(e, this.environment.filter(f, f.name == e.name).size() == 1)B\x11\n" +
-	"\x0f_container_port\"\xf1\x06\n" +
+	"\x0f_container_port\"\x81\a\n" +
 	"!AwsEcsExpressGatewayServiceEnvVar\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xbaH$\xc8\x01\x01r\x1f\x18\xff\x012\x1a^[A-Za-z_][A-Za-z0-9_.-]*$R\x04name\x12&\n" +
-	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12I\n" +
-	"\fsecret_value\x18\x03 \x01(\tB&\xa0\xa6\x1d\x01\x82\xa7\x1d\x1e\n" +
-	"\x1avalue_from_secrets_manager\x10\x03R\vsecretValue\x12\xa2\x01\n" +
+	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12Y\n" +
+	"\fsecret_value\x18\x03 \x01(\tB6\xa0\xa6\x1d\x01\x82\xa7\x1d.\n" +
+	"\x1avalue_from_secrets_manager\x10\x03\x1a\x0eexecution_roleR\vsecretValue\x12\xa2\x01\n" +
 	"\x1avalue_from_secrets_manager\x18\x04 \x01(\v2e.dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceSecretsManagerSourceR\x17valueFromSecretsManager\x12\xa2\x01\n" +
 	"\x1avalue_from_parameter_store\x18\x05 \x01(\v2e.dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceParameterStoreSourceR\x17valueFromParameterStore:\xd1\x02\xbaH\xcd\x02\x1a\xca\x02\n" +
 	"\x12env_var_one_source\x12\x8b\x01an environment variable takes exactly one of a literal value, a secret_value, a value_from_secrets_manager, or a value_from_parameter_store\x1a\xa5\x01(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_secrets_manager) ? 1 : 0) + (has(this.value_from_parameter_store) ? 1 : 0) <= 1\"\xf1\x03\n" +

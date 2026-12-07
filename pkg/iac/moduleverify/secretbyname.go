@@ -27,9 +27,11 @@ const grantRuntimeAccessField = "grant_runtime_access"
 //   - Azure Key Vault: the sibling's key_vault_secret_id. A platform puts the
 //     secret's URI there, so a module that never reads it deploys a workload
 //     without the variable's value.
-//   - AWS Secrets Manager: the sibling's secret. A platform puts the secret's
-//     ARN there, so a module that never reads it deploys a workload without
-//     the variable's value.
+//   - AWS Secrets Manager: the sibling's secret and json_key. A platform puts
+//     the secret's ARN in the first and, for one key of a key-value secret,
+//     the key in the second, so a module that drops the ARN deploys a workload
+//     without the variable's value, and one that drops the key hands it the
+//     whole JSON document.
 type secretByName struct {
 	// Marked is the marked field's path from the spec root, e.g.
 	// "containers.env.secret_value".
@@ -44,22 +46,29 @@ type secretByName struct {
 	Why string
 }
 
-// byNameReads is each store's contract with a module: the sibling's field
+// byNameRead is one sibling field a module must read for a store's
+// delivery to work, and why.
+type byNameRead struct{ field, why string }
+
+// byNameReads is each store's contract with a module: the sibling's fields
 // the module must read, and why. A store missing here fails
 // declaredSecretByNames' callers' tests, never passes them silently.
-var byNameReads = map[options.SecretByNameStore]struct{ field, why string }{
-	options.SecretByNameStore_google_secret_manager: {
+var byNameReads = map[options.SecretByNameStore][]byNameRead{
+	options.SecretByNameStore_google_secret_manager: {{
 		field: grantRuntimeAccessField,
 		why:   "sets it so the workload's identity can read the secret, and without the grant the workload cannot start",
-	},
-	options.SecretByNameStore_azure_key_vault: {
+	}},
+	options.SecretByNameStore_azure_key_vault: {{
 		field: "key_vault_secret_id",
 		why:   "puts the secret's Key Vault URI there, and a module that drops it deploys the workload without that variable's value",
-	},
-	options.SecretByNameStore_aws_secrets_manager: {
+	}},
+	options.SecretByNameStore_aws_secrets_manager: {{
 		field: "secret",
 		why:   "puts the secret's ARN there, and a module that drops it deploys the workload without that variable's value",
-	},
+	}, {
+		field: "json_key",
+		why:   "puts one key of a key-value secret there, and a module that drops it hands the workload the whole JSON document",
+	}},
 }
 
 // declaredSecretByNames walks the kind's spec and returns every by-name
@@ -88,13 +97,19 @@ func declaredSecretByNames(kind catalogkind.CatalogKind) []secretByName {
 			field := fields.Get(i)
 			path := prefix + string(field.Name())
 			if byName := secretByNameOf(field); byName != nil {
-				read := byNameReads[byName.GetStore()]
-				found = append(found, secretByName{
-					Marked:    path,
-					ReadPath:  prefix + byName.GetSibling() + "." + read.field,
-					ReadField: read.field,
-					Why:       read.why,
-				})
+				reads := byNameReads[byName.GetStore()]
+				if len(reads) == 0 {
+					// A store with no contract: every check reports it instead of skipping.
+					found = append(found, secretByName{Marked: path})
+				}
+				for _, read := range reads {
+					found = append(found, secretByName{
+						Marked:    path,
+						ReadPath:  prefix + byName.GetSibling() + "." + read.field,
+						ReadField: read.field,
+						Why:       read.why,
+					})
+				}
 			}
 			if field.IsMap() {
 				if value := field.MapValue().Message(); value != nil {

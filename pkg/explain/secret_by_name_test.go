@@ -9,10 +9,13 @@
 // Secret Manager a message holding the secret's name, version and grant; on
 // Azure Key Vault a message holding the secret's URI and the identity that
 // reads it; on AWS Secrets Manager a message holding the secret's ARN and the
-// JSON key to read. A store with no contract here fails the law.
+// JSON key to read, and a reader_field naming, from the spec's root, the
+// role field whose role reads it. A store with no contract here fails the
+// law.
 package explain
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
@@ -46,9 +49,17 @@ var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protorefl
 	},
 }
 
+// readerFieldStores are the stores read by a role named elsewhere in the
+// spec, whose mark must say where (reader_field); every other store's mark
+// must leave it empty.
+var readerFieldStores = map[options.SecretByNameStore]bool{
+	options.SecretByNameStore_aws_secrets_manager: true,
+}
+
 func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 	visited := map[protoreflect.FullName]bool{}
 	marked := 0
+	var spec protoreflect.MessageDescriptor
 	var walk func(protoreflect.MessageDescriptor)
 	walk = func(message protoreflect.MessageDescriptor) {
 		if visited[message.FullName()] {
@@ -61,6 +72,7 @@ func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 			if byName := secretByNameOf(field); byName != nil {
 				marked++
 				checkSecretByName(t, message, field, byName)
+				checkReaderField(t, spec, field, byName)
 			}
 			if next := field.Message(); next != nil {
 				walk(next)
@@ -73,7 +85,12 @@ func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 		}
 	}
 	for _, message := range catalogkindreflect.ToMessageMap {
-		walk(message.ProtoReflect().Descriptor())
+		specField := message.ProtoReflect().Descriptor().Fields().ByName("spec")
+		if specField == nil || specField.Message() == nil {
+			continue
+		}
+		spec = specField.Message()
+		walk(spec)
 	}
 	if marked < byNameFieldsFloor {
 		t.Fatalf("found %d secret_by_name fields across every kind, fewer than the %d the catalog carries -- the walk is not reaching the specs", marked, byNameFieldsFloor)
@@ -104,6 +121,40 @@ func checkSecretByName(t *testing.T, message protoreflect.MessageDescriptor, fie
 		if got == nil || got.Kind() != kind || got.IsList() {
 			t.Errorf("%s's by-name sibling %s needs a singular %s field %q for store %s", field.FullName(), sibling.Message().FullName(), kind, name, byName.GetStore())
 		}
+	}
+}
+
+// checkReaderField holds reader_field to its store: required, and resolving
+// from the spec's root to a singular field, for a store read by a role;
+// empty for every other store.
+func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field protoreflect.FieldDescriptor, byName *options.SecretByName) {
+	t.Helper()
+	path := byName.GetReaderField()
+	if !readerFieldStores[byName.GetStore()] {
+		if path != "" {
+			t.Errorf("%s names reader_field %q, which store %s does not take", field.FullName(), path, byName.GetStore())
+		}
+		return
+	}
+	if path == "" {
+		t.Errorf("%s's store %s is read by a role, so its mark must name that role's field (reader_field)", field.FullName(), byName.GetStore())
+		return
+	}
+	message := spec
+	var reader protoreflect.FieldDescriptor
+	for _, name := range strings.Split(path, ".") {
+		if message == nil {
+			reader = nil
+			break
+		}
+		reader = message.Fields().ByName(protoreflect.Name(name))
+		if reader == nil {
+			break
+		}
+		message = reader.Message()
+	}
+	if reader == nil || reader.IsList() || reader.IsMap() {
+		t.Errorf("%s names reader_field %q, which is not a singular field of %s", field.FullName(), path, spec.FullName())
 	}
 }
 

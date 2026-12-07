@@ -23,17 +23,17 @@ Inline deployment targets close this gap. They enable complete service onboardin
 
 ## Supported Platforms
 
-Service Hub deploys to any catalog kind marked as service-deployable in the platform. The following targets are available through the web console creation wizard:
+The web console's creation wizard offers these targets, each picked from what your cloud account already runs:
 
-| Provider | Resource Type | Description |
-|----------|--------------|-------------|
-| Kubernetes | Deployment | Standard stateless workload on any Kubernetes cluster (EKS, GKE, AKS, self-managed) |
-| Kubernetes | StatefulSet | Stateful workload with persistent storage |
-| AWS | ECS Service | Managed container service on Amazon ECS |
-| GCP | Cloud Run | Serverless containers on Google Cloud Run |
-| Cloudflare | Worker | Edge computing worker (for Cloudflare Worker script artifacts) |
+| Provider | Target | What you get |
+|----------|--------|--------------|
+| Kubernetes | Deployment | Replicas on your cluster (EKS, GKE, AKS, self-managed), rolling updates and rollout verification |
+| AWS | ECS Express Mode | One Fargate service; AWS runs the cluster, the HTTPS load balancer, its certificate and autoscaling, and the service answers at its own HTTPS address |
+| AWS | Amazon ECS | Fargate tasks on the cluster and load balancer you already run |
+| Google Cloud | Cloud Run | Serverless containers that scale with traffic and serve a URL from the first deploy |
+| Azure | Container Apps | An app in a Container Apps environment you already run |
 
-Additional service-deployable types — including DigitalOcean App Platform — are defined in the platform's resource catalog and can be targeted through the Git-based deployment path.
+Any of these can also be written in a Git-based `_kustomize` tree, as can the other workload kinds Service Hub deploys (a Cloud Run worker pool, for example).
 
 ## Git-Based Deployment (Kustomize)
 

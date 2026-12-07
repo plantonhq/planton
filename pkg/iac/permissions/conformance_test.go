@@ -1015,6 +1015,11 @@ func checkAssignedRoles(t *testing.T, kindDir string, spec *permissionsv1.Catalo
 	}
 	var entries []entry
 	for _, statement := range spec.GetAws().GetStatements() {
+		for _, action := range statement.GetFixedBoundaryActions() {
+			if !awsActionPattern.MatchString(action) || strings.ContainsAny(action, "*?") {
+				t.Errorf("aws %s: fixed boundary action %q is not an exact service:Action name", statement.GetSid(), action)
+			}
+		}
 		if statement.GetAssignedRoles() != nil {
 			entries = append(entries, entry{"aws", "aws " + statement.GetSid(), statement.GetAssignedRoles()})
 		}
@@ -1053,14 +1058,6 @@ func checkAssignedRoles(t *testing.T, kindDir string, spec *permissionsv1.Catalo
 		for _, role := range assigned.GetFixedRoles() {
 			if strings.TrimSpace(role) == "" {
 				t.Errorf("%s: assigned_roles has an empty fixed role", e.where)
-			}
-		}
-		if len(assigned.GetFixedBoundaryActions()) > 0 && e.provider != "aws" {
-			t.Errorf("%s: fixed_boundary_actions are what an AWS permissions boundary must allow; a %s entry has none", e.where, e.provider)
-		}
-		for _, action := range assigned.GetFixedBoundaryActions() {
-			if !awsActionPattern.MatchString(action) || strings.ContainsAny(action, "*?") {
-				t.Errorf("%s: fixed boundary action %q is not an exact service:Action name", e.where, action)
 			}
 		}
 		grantee := assigned.GetGrantee()

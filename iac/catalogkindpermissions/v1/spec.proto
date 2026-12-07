@@ -159,20 +159,8 @@ message AssignedRoles {
   // a GCP role ("roles/logging.logWriter"), an Azure built-in role name.
   // A connection's list must include them for the kind to deploy under it.
   repeated string fixed_roles = 2;
-  // AWS only: actions a role the kind creates always performs beyond what its
-  // fixed roles allow, granted by the module through a resource policy on a
-  // resource the same deployment owns (e.g. "secretsmanager:GetSecretValue",
-  // which the token secret's own policy lets the runner's execution role
-  // perform). AWS caps a resource policy that names a role ARN by the role's
-  // permissions boundary ("resource-based policies that grant permissions to
-  // an IAM role ARN are limited by an implicit deny in a permissions
-  // boundary", IAM policy evaluation logic), so a connection's boundary must
-  // allow these actions for the role to work. The inventory gate proves each
-  // exists and none can grant access or act as another identity. Never an
-  // inline policy: writing one is never limitable.
-  repeated string fixed_boundary_actions = 3;
   // Who receives the roles.
-  AssignedRolesGrantee grantee = 4;
+  AssignedRolesGrantee grantee = 3;
 }
 
 // AssignedRolesGrantee says who an entry's roles are given to, in the shape
@@ -254,6 +242,19 @@ message AwsStatement {
   // Set when the statement's access-granting actions only give roles, so a
   // connection can limit them to the roles it allows. Absent: never limited.
   AssignedRoles assigned_roles = 9;
+  // Actions a role Planton creates must be able to perform because this
+  // statement's workload reads through a resource's own policy: a secret
+  // whose policy names the task's execution role ("secretsmanager:GetSecretValue"),
+  // the key that encrypts it ("kms:Decrypt"). AWS caps a resource policy that
+  // names a role ARN by the role's permissions boundary ("resource-based
+  // policies that grant permissions to an IAM role ARN are limited by an
+  // implicit deny in a permissions boundary", IAM policy evaluation logic),
+  // so when a connection's Access Granting gives the roles it creates a
+  // boundary, the boundary allows these actions for every kind the connection
+  // covers. A boundary is a ceiling, never a grant: the read still needs the
+  // resource's own policy. The inventory gate proves each action exists and
+  // none can grant access or act as another identity.
+  repeated string fixed_boundary_actions = 10;
 }
 
 // GcpPermissions is the least-privilege permission material for the

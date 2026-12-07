@@ -506,20 +506,8 @@ type AssignedRoles struct {
 	// a GCP role ("roles/logging.logWriter"), an Azure built-in role name.
 	// A connection's list must include them for the kind to deploy under it.
 	FixedRoles []string `protobuf:"bytes,2,rep,name=fixed_roles,json=fixedRoles,proto3" json:"fixed_roles,omitempty"`
-	// AWS only: actions a role the kind creates always performs beyond what its
-	// fixed roles allow, granted by the module through a resource policy on a
-	// resource the same deployment owns (e.g. "secretsmanager:GetSecretValue",
-	// which the token secret's own policy lets the runner's execution role
-	// perform). AWS caps a resource policy that names a role ARN by the role's
-	// permissions boundary ("resource-based policies that grant permissions to
-	// an IAM role ARN are limited by an implicit deny in a permissions
-	// boundary", IAM policy evaluation logic), so a connection's boundary must
-	// allow these actions for the role to work. The inventory gate proves each
-	// exists and none can grant access or act as another identity. Never an
-	// inline policy: writing one is never limitable.
-	FixedBoundaryActions []string `protobuf:"bytes,3,rep,name=fixed_boundary_actions,json=fixedBoundaryActions,proto3" json:"fixed_boundary_actions,omitempty"`
 	// Who receives the roles.
-	Grantee       *AssignedRolesGrantee `protobuf:"bytes,4,opt,name=grantee,proto3" json:"grantee,omitempty"`
+	Grantee       *AssignedRolesGrantee `protobuf:"bytes,3,opt,name=grantee,proto3" json:"grantee,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -564,13 +552,6 @@ func (x *AssignedRoles) GetRolesFields() []string {
 func (x *AssignedRoles) GetFixedRoles() []string {
 	if x != nil {
 		return x.FixedRoles
-	}
-	return nil
-}
-
-func (x *AssignedRoles) GetFixedBoundaryActions() []string {
-	if x != nil {
-		return x.FixedBoundaryActions
 	}
 	return nil
 }
@@ -745,8 +726,21 @@ type AwsStatement struct {
 	// Set when the statement's access-granting actions only give roles, so a
 	// connection can limit them to the roles it allows. Absent: never limited.
 	AssignedRoles *AssignedRoles `protobuf:"bytes,9,opt,name=assigned_roles,json=assignedRoles,proto3" json:"assigned_roles,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Actions a role Planton creates must be able to perform because this
+	// statement's workload reads through a resource's own policy: a secret
+	// whose policy names the task's execution role ("secretsmanager:GetSecretValue"),
+	// the key that encrypts it ("kms:Decrypt"). AWS caps a resource policy that
+	// names a role ARN by the role's permissions boundary ("resource-based
+	// policies that grant permissions to an IAM role ARN are limited by an
+	// implicit deny in a permissions boundary", IAM policy evaluation logic),
+	// so when a connection's Access Granting gives the roles it creates a
+	// boundary, the boundary allows these actions for every kind the connection
+	// covers. A boundary is a ceiling, never a grant: the read still needs the
+	// resource's own policy. The inventory gate proves each action exists and
+	// none can grant access or act as another identity.
+	FixedBoundaryActions []string `protobuf:"bytes,10,rep,name=fixed_boundary_actions,json=fixedBoundaryActions,proto3" json:"fixed_boundary_actions,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *AwsStatement) Reset() {
@@ -838,6 +832,13 @@ func (x *AwsStatement) GetPrivilege() PermissionPrivilege {
 func (x *AwsStatement) GetAssignedRoles() *AssignedRoles {
 	if x != nil {
 		return x.AssignedRoles
+	}
+	return nil
+}
+
+func (x *AwsStatement) GetFixedBoundaryActions() []string {
+	if x != nil {
+		return x.FixedBoundaryActions
 	}
 	return nil
 }
@@ -2125,13 +2126,12 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\x05auth0\x18\a \x01(\v2;.dev.planton.iac.catalogkindpermissions.v1.Auth0PermissionsR\x05auth0\x12T\n" +
 	"\x06stripe\x18\b \x01(\v2<.dev.planton.iac.catalogkindpermissions.v1.StripePermissionsR\x06stripe\";\n" +
 	"\x13PermissionCondition\x12$\n" +
-	"\x0espec_field_set\x18\x01 \x01(\tR\fspecFieldSet\"\xe4\x01\n" +
+	"\x0espec_field_set\x18\x01 \x01(\tR\fspecFieldSet\"\xae\x01\n" +
 	"\rAssignedRoles\x12!\n" +
 	"\froles_fields\x18\x01 \x03(\tR\vrolesFields\x12\x1f\n" +
 	"\vfixed_roles\x18\x02 \x03(\tR\n" +
-	"fixedRoles\x124\n" +
-	"\x16fixed_boundary_actions\x18\x03 \x03(\tR\x14fixedBoundaryActions\x12Y\n" +
-	"\agrantee\x18\x04 \x01(\v2?.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeR\agrantee\"\xf0\x01\n" +
+	"fixedRoles\x12Y\n" +
+	"\agrantee\x18\x03 \x01(\v2?.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeR\agrantee\"\xf0\x01\n" +
 	"\x14AssignedRolesGrantee\x12Z\n" +
 	"\x05shape\x18\x01 \x01(\x0e2D.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesGranteeShapeR\x05shape\x12'\n" +
 	"\x0fprincipal_field\x18\x02 \x01(\tR\x0eprincipalField\x120\n" +
@@ -2140,7 +2140,7 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\x0eAwsPermissions\x12W\n" +
 	"\n" +
 	"statements\x18\x01 \x03(\v27.dev.planton.iac.catalogkindpermissions.v1.AwsStatementR\n" +
-	"statements\"\xb4\x04\n" +
+	"statements\"\xea\x04\n" +
 	"\fAwsStatement\x12\x10\n" +
 	"\x03sid\x18\x01 \x01(\tR\x03sid\x12\x18\n" +
 	"\aactions\x18\x02 \x03(\tR\aactions\x12\x1c\n" +
@@ -2152,7 +2152,9 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\tcondition\x18\x06 \x01(\v2>.dev.planton.iac.catalogkindpermissions.v1.PermissionConditionR\tcondition\x12P\n" +
 	"\x05reach\x18\a \x01(\x0e2:.dev.planton.iac.catalogkindpermissions.v1.PermissionReachR\x05reach\x12\\\n" +
 	"\tprivilege\x18\b \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\x12_\n" +
-	"\x0eassigned_roles\x18\t \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\"\xc5\x01\n" +
+	"\x0eassigned_roles\x18\t \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\x124\n" +
+	"\x16fixed_boundary_actions\x18\n" +
+	" \x03(\tR\x14fixedBoundaryActions\"\xc5\x01\n" +
 	"\x0eGcpPermissions\x12U\n" +
 	"\x06groups\x18\x01 \x03(\v2=.dev.planton.iac.catalogkindpermissions.v1.GcpPermissionGroupR\x06groups\x12$\n" +
 	"\x0eapi_enabled_by\x18\x02 \x03(\tR\fapiEnabledBy\x126\n" +

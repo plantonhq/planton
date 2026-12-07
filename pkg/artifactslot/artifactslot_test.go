@@ -4,7 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	awsecsexpressgatewayservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsexpressgatewayservice/v1alpha1"
 	awsecstaskdefinitionv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecstaskdefinition/v1alpha1"
+	azurecontainerappv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurecontainerapp/v1alpha1"
 	gcpcloudrunv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrun/v1alpha1"
 	gcpcloudrunworkerpoolv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrunworkerpool/v1alpha1"
 	"github.com/plantonhq/planton/catalog/kubernetes"
@@ -70,6 +72,25 @@ func TestInject_EcsTaskDefinitionBlankFill(t *testing.T) {
 		t.Fatalf("expected one injection, got %v / %v", injections, err)
 	}
 	if got := manifest.Spec.Containers[0].Image; got != "123.dkr.ecr.us-west-2.amazonaws.com/api:1.4.2" {
+		t.Fatalf("image = %q", got)
+	}
+}
+
+// A singular slot resolving to a string: the service's one container
+// receives the whole reference on every deploy, an authored image included.
+func TestInject_EcsExpressSingularStringOverwrites(t *testing.T) {
+	manifest := &awsecsexpressgatewayservicev1alpha1.AwsEcsExpressGatewayService{
+		Spec: &awsecsexpressgatewayservicev1alpha1.AwsEcsExpressGatewayServiceSpec{
+			PrimaryContainer: &awsecsexpressgatewayservicev1alpha1.AwsEcsExpressGatewayServiceContainer{
+				Image: "public.ecr.aws/nginx/nginx:latest",
+			},
+		},
+	}
+	injections, err := Inject(manifest, "123.dkr.ecr.us-west-2.amazonaws.com/api@sha256:abc", "")
+	if err != nil || len(injections) != 1 {
+		t.Fatalf("expected one injection, got %v / %v", injections, err)
+	}
+	if got := manifest.Spec.PrimaryContainer.Image; got != "123.dkr.ecr.us-west-2.amazonaws.com/api@sha256:abc" {
 		t.Fatalf("image = %q", got)
 	}
 }
@@ -207,6 +228,12 @@ func TestReceiverKindsCarryTheirSlots(t *testing.T) {
 	}
 	if got := slot(&awsecstaskdefinitionv1alpha1.AwsEcsTaskDefinition{}, "containers"); got != "image" {
 		t.Fatalf("AwsEcsTaskDefinition slot = %q", got)
+	}
+	if got := slot(&awsecsexpressgatewayservicev1alpha1.AwsEcsExpressGatewayService{}, "primary_container"); got != "image" {
+		t.Fatalf("AwsEcsExpressGatewayService slot = %q", got)
+	}
+	if got := slot(&azurecontainerappv1alpha1.AzureContainerApp{}, "containers"); got != "image" {
+		t.Fatalf("AzureContainerApp slot = %q", got)
 	}
 	if got := slot(&kubernetesdeploymentv1alpha1.KubernetesDeployment{}, "container"); got != "app.image" {
 		t.Fatalf("KubernetesDeployment slot = %q", got)

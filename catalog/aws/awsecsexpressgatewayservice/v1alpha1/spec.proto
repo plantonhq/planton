@@ -88,8 +88,13 @@ message AwsEcsExpressGatewayServiceSpec {
   ];
 
   // The one container the service runs: its image, port, command and
-  // variables.
-  AwsEcsExpressGatewayServiceContainer primary_container = 6 [(buf.validate.field).required = true];
+  // variables. Deployment pipelines set the built image at `image` on every
+  // deploy (the image-slot contract): the service runs exactly one
+  // container, so there is no sidecar to leave alone.
+  AwsEcsExpressGatewayServiceContainer primary_container = 6 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.artifact_image_slot) = "image"
+  ];
 
   // CPU units per task: 256 (.25 vCPU), 512, 1024 (1 vCPU), 2048, 4096,
   // 8192 or 16384. Express runs Fargate tasks, so cpu and memory must be one
@@ -244,12 +249,16 @@ message AwsEcsExpressGatewayServiceEnvVar {
   // service's configuration carries the secret's ARN, never the value. A
   // changed value stores a new version and rolls the service, so rotation
   // is a deploy. Destroying the service deletes the secret at once (no
-  // recovery window: the value's owner still holds it).
+  // recovery window: the value's owner still holds it). A platform whose
+  // secret already lives in this account's and region's Secrets Manager may
+  // instead hand the service that secret's ARN in value_from_secrets_manager,
+  // naming the execution role in the secret's own policy, so no copy is kept.
   string secret_value = 3 [
     (dev.planton.shared.options.sensitive) = true,
     (dev.planton.shared.options.secret_by_name) = {
       sibling: "value_from_secrets_manager"
       store: aws_secrets_manager
+      reader_field: "execution_role"
     }
   ];
 
