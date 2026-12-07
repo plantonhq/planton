@@ -28,10 +28,10 @@ how far that has progressed.
 | | |
 |---|---|
 | Provider schema (parity baseline) | `aws@6.69.1` |
-| Kinds in the catalog | 201 |
-| Distinct provider resources consumed | 517 |
-| Spec fields authored across all kinds | 7424 |
-| Module pins on `aws` | `~> 6.58` × 201 |
+| Kinds in the catalog | 202 |
+| Distinct provider resources consumed | 518 |
+| Spec fields authored across all kinds | 7452 |
+| Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 1 |
 
 The GA provider is the parity baseline. Capability that exists only in a
@@ -65,7 +65,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**178 of 201 kinds are at total accounting; 181 proven live.**
+**179 of 202 kinds are at total accounting; 181 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -139,6 +139,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsEcrRegistrySettings | 36 | 7 | 25 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcrRepo | 17 | 5 | 7 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcsCluster | 81 | 7 | 64 | 9 | 1 | ❌ | ✅ pulumi, terraform |
+| AwsEcsExpressGatewayService | 22 | 10 | 9 | 3 | 0 | ✅ | — |
 | AwsEcsService | 101 | 53 | 34 | 11 | 3 | ❌ | ✅ pulumi, terraform |
 | AwsEcsTaskDefinition | 56 | 13 | 22 | 21 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEfsAccessPoint | 11 | 9 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
@@ -277,11 +278,11 @@ All resources of `aws@6.69.1` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
-| Modeled | 516 | consumed by a kind's Terraform module today |
+| Modeled | 517 | consumed by a kind's Terraform module today |
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
 | Composed | 34 | capability covered through an existing kind's surface rather than a kind of its own |
-| Planned | 460 | judged to be covered by a planned kind or planned composition, not built yet |
+| Planned | 459 | judged to be covered by a planned kind or planned composition, not built yet |
 | Deferred | 543 | deliberately not offered, each with the recorded reason |
 | Excluded as deprecated | 138 | deprecated or superseded provider surface |
 | UNDISPOSITIONED | 44 | awaiting recorded judgment -- carried loudly in the CI baseline |
@@ -292,7 +293,7 @@ All resources of `aws@6.69.1` land in exactly one class:
 The full per-resource record, so the accounting above is verifiable
 rather than trusted.
 
-### Modeled (516)
+### Modeled (517)
 
 | Resource | Consuming kinds |
 |---|---|
@@ -530,6 +531,7 @@ rather than trusted.
 | `aws_ecs_capacity_provider` | consumed by AwsEcsCluster |
 | `aws_ecs_cluster` | consumed by AwsEcsCluster, AwsPlantonRunner |
 | `aws_ecs_cluster_capacity_providers` | consumed by AwsEcsCluster |
+| `aws_ecs_express_gateway_service` | consumed by AwsEcsExpressGatewayService |
 | `aws_ecs_service` | consumed by AwsEcsService, AwsPlantonRunner |
 | `aws_ecs_task_definition` | consumed by AwsEcsTaskDefinition, AwsPlantonRunner |
 | `aws_efs_access_point` | consumed by AwsEfsAccessPoint |
@@ -760,10 +762,10 @@ rather than trusted.
 | `aws_sagemaker_user_profile` | consumed by AwsSagemakerDomain |
 | `aws_scheduler_schedule` | consumed by AwsEventBridgeScheduler |
 | `aws_scheduler_schedule_group` | consumed by AwsEventBridgeScheduler |
-| `aws_secretsmanager_secret` | consumed by AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
+| `aws_secretsmanager_secret` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
 | `aws_secretsmanager_secret_policy` | consumed by AwsSecretsManagerSecret |
 | `aws_secretsmanager_secret_rotation` | consumed by AwsSecretsManagerSecret |
-| `aws_secretsmanager_secret_version` | consumed by AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
+| `aws_secretsmanager_secret_version` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
 | `aws_security_group` | consumed by AwsPlantonRunner, AwsSecurityGroup |
 | `aws_service_discovery_http_namespace` | consumed by AwsCloudMapNamespace |
 | `aws_service_discovery_instance` | consumed by AwsCloudMapNamespace |
@@ -852,7 +854,7 @@ rather than trusted.
 | `aws_wafv2_web_acl_rule` | covered by AwsWafWebAcl.spec.rules -- this satellite manages a single rule of an existing web ACL out-of-band, an alternative delivery mechanism for the same statement grammar the kind models inline in full; mixing out-of-band rules with an ACL whose rules are declared inline fights over one rule set |
 | `aws_wafv2_web_acl_rule_group_association` | covered by AwsWafWebAcl.spec.rules (the rule_group_reference and managed_rule_group arms with rule_action_overrides) -- this satellite injects a group-reference rule into an existing web ACL out-of-band; the kind models the same attachment inline, and mixing the two fights over one rule set |
 
-### Planned (460)
+### Planned (459)
 
 | Resource | Recorded reason |
 |---|---|
@@ -1001,7 +1003,6 @@ rather than trusted.
 | `aws_ecs_account_setting_default` | account-level ECS setting defaults (a per-account singleton, not per-cluster surface); planned as its own account-posture admission, not a fold into AwsEcsCluster |
 | `aws_ecs_daemon` | the ECS daemon workload paradigm (provider 6.50); planned alongside aws_ecs_daemon_task_definition as its own admission when daemon demand lands -- DAEMON-strategy services remain covered by AwsEcsService |
 | `aws_ecs_daemon_task_definition` | the ECS daemon workload paradigm (provider 6.50); planned alongside aws_ecs_daemon as its own admission when daemon demand lands |
-| `aws_ecs_express_gateway_service` | ECS Express -- a distinct gateway-fronted service paradigm with its own lifecycle; planned as its own kind admission, not a fold into AwsEcsService |
 | `aws_ecs_task_set` | task sets exist only under the EXTERNAL deployment controller; folds into AwsEcsService if the external-controller workflow is ever admitted (its native and blue/green controllers are fully modeled) |
 | `aws_eks_capability` | EKS managed capabilities (ACK, KRO, Argo CD; provider 6.25.0) with their own configuration tree (IAM Identity Center wiring, RBAC role mappings, network access); a cluster-scoped companion with independent lifecycle -- its own kind (AwsEksCapability) on the EKS family's composition pattern (addon/fargate-profile/access-entry precedent), not a cluster fold-in |
 | `aws_eks_identity_provider_config` | associates an external OIDC identity provider with a cluster for user authentication; an associable cluster companion with independent (create-only) lifecycle -- its own kind (AwsEksIdentityProviderConfig) on the EKS family's composition pattern, not a cluster fold-in |

@@ -1118,9 +1118,6 @@ resources:
   - resource: aws_ecs_daemon_task_definition
     disposition: model-planned
     reason: "the ECS daemon workload paradigm (provider 6.50); planned alongside aws_ecs_daemon as its own admission when daemon demand lands"
-  - resource: aws_ecs_express_gateway_service
-    disposition: model-planned
-    reason: "ECS Express -- a distinct gateway-fronted service paradigm with its own lifecycle; planned as its own kind admission, not a fold into AwsEcsService"
   - resource: aws_ecs_tag
     disposition: deferred
     reason: "imperative state/tag helpers, not durable infrastructure"

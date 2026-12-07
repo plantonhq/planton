@@ -101,6 +101,14 @@ const (
 	// module grants nothing for it. A text secret is read whole; Key Vault
 	// cannot serve one key of a key-value secret.
 	SecretByNameStore_azure_key_vault SecretByNameStore = 2
+	// AWS Secrets Manager. The sibling is a message holding `secret` (the
+	// secret's ARN, a typed reference the platform writes as a literal) and
+	// `json_key` (one key of a JSON secret, empty for the whole secret
+	// string). The workload's execution role reads the secret when a task
+	// starts, so that role must be allowed to read it
+	// (secretsmanager:GetSecretValue, and kms:Decrypt for a customer managed
+	// key); the module grants nothing for it.
+	SecretByNameStore_aws_secrets_manager SecretByNameStore = 3
 )
 
 // Enum value maps for SecretByNameStore.
@@ -109,11 +117,13 @@ var (
 		0: "secret_by_name_store_unspecified",
 		1: "google_secret_manager",
 		2: "azure_key_vault",
+		3: "aws_secrets_manager",
 	}
 	SecretByNameStore_value = map[string]int32{
 		"secret_by_name_store_unspecified": 0,
 		"google_secret_manager":            1,
 		"azure_key_vault":                  2,
+		"aws_secrets_manager":              3,
 	}
 )
 
@@ -683,11 +693,12 @@ const file_shared_options_options_proto_rawDesc = "" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +
 	"\x12object_annotations\x10\x02\x12\x0f\n" +
-	"\vobject_name\x10\x03*i\n" +
+	"\vobject_name\x10\x03*\x82\x01\n" +
 	"\x11SecretByNameStore\x12$\n" +
 	" secret_by_name_store_unspecified\x10\x00\x12\x19\n" +
 	"\x15google_secret_manager\x10\x01\x12\x13\n" +
-	"\x0fazure_key_vault\x10\x02:9\n" +
+	"\x0fazure_key_vault\x10\x02\x12\x17\n" +
+	"\x13aws_secrets_manager\x10\x03:9\n" +
 	"\adefault\x12\x1d.google.protobuf.FieldOptions\x18\xe1\xd4\x03 \x01(\tR\adefault:P\n" +
 	"\x13recommended_default\x12\x1d.google.protobuf.FieldOptions\x18\xe2\xd4\x03 \x01(\tR\x12recommendedDefault:\x81\x01\n" +
 	"\x17recommended_default_map\x12\x1d.google.protobuf.FieldOptions\x18\xe3\xd4\x03 \x03(\v2(.dev.planton.shared.options.KeyValuePairR\x15recommendedDefaultMap:=\n" +

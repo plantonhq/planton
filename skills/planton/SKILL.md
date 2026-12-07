@@ -169,7 +169,9 @@ silently taken is a bug; an assumption named is an invitation to refine.
 
 1. Restate the target architecture as a list of concrete resources
    ("HTTPS web service on ECS" -> VPC, subnets, security group, ALB, ECS
-   cluster, ECR repo, IAM role, ECS service, Route53 zone, ACM cert). On
+   cluster, ECR repo, IAM role, ECS service, Route53 zone, ACM cert; or,
+   for one container behind an address AWS manages, ECR repo, two IAM
+   roles and an ECS Express service). On
    AWS, choose the combination deliberately -- secure and cost-efficient
    for the user's motive (`references/cloud.aws-architecture.md`). On
    Kubernetes, read `references/cloud.kubernetes-architecture.md` -- the

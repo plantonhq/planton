@@ -1,0 +1,76 @@
+# Consumer-scoped AwsIamRole install profile for the ECS Express service:
+# the two roles every Express service names. Scoping the fixture to these
+# roles keeps the chain off the shared fixed-name set and keeps
+# DEPENDENCIES-UP to two role creates.
+#
+# Task execution role: trusts ecs-tasks.amazonaws.com and carries
+# AmazonECSTaskExecutionRolePolicy (image pulls, log writes). That policy
+# reads no secrets, so an inline policy lets it read the one secret the
+# with-secrets scenario's variable names by ARN -- exactly what a team
+# grants for its own secrets. Values the module keeps need nothing here:
+# their resource policy names this role.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamRole
+metadata:
+  name: planton-oss-e2e-ecs-express-execution-role
+  id: planton-oss-e2e-ecs-express-execution-role
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamrole
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E prerequisite role for ECS Express task execution
+  managedPolicyArns:
+    - value: arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+  inlinePolicies:
+    read-e2e-secret:
+      Version: "2012-10-17"
+      Statement:
+        - Effect: Allow
+          Action: secretsmanager:GetSecretValue
+          Resource: arn:aws:secretsmanager:us-west-2:*:secret:planton-oss-e2e-ecs-express-secret-*
+  trustPolicy:
+    Version: "2012-10-17"
+    Statement:
+      - Effect: Allow
+        Principal:
+          Service: ecs-tasks.amazonaws.com
+        Action: sts:AssumeRole
+---
+# Express infrastructure role: trusts ecs.amazonaws.com and carries
+# AmazonECSInfrastructureRoleforExpressGatewayServices -- the role ECS
+# assumes to create the service's load balancer, certificate, security
+# groups, scaling and alarms. The caller applying the service needs
+# iam:PassRole on it.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamRole
+metadata:
+  name: planton-oss-e2e-ecs-express-infra-role
+  id: planton-oss-e2e-ecs-express-infra-role
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamrole
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E prerequisite role for ECS Express infrastructure
+  managedPolicyArns:
+    - value: arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
+  trustPolicy:
+    Version: "2012-10-17"
+    Statement:
+      - Effect: Allow
+        Principal:
+          Service: ecs.amazonaws.com
+        Action: sts:AssumeRole

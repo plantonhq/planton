@@ -3848,6 +3848,25 @@ func TestOutputsConformance(t *testing.T) {
 			},
 		},
 		{
+			// AwsEcsExpressGatewayService: flat scalar outputs -- the HTTPS
+			// address and its access type come from the service's one ingress
+			// path, the service ARN is the E2E verifier's key, and the
+			// revision ARN changes with every rollout.
+			name: "AwsEcsExpressGatewayService",
+			kind: catalogkind.CatalogKind_AwsEcsExpressGatewayService,
+			rawOutputs: map[string]interface{}{
+				"endpoint":             "https://pl-9a35a1296f164453b42059ec26be6f39.ecs.us-west-2.on.aws",
+				"ingress_access_type":  "PUBLIC",
+				"service_arn":          "arn:aws:ecs:us-west-2:123456789012:service/default/api",
+				"service_name":         "api",
+				"service_revision_arn": "arn:aws:ecs:us-west-2:123456789012:service-revision/default/api/4071399426292297735",
+				"cluster":              "arn:aws:ecs:us-west-2:123456789012:cluster/default",
+			},
+			mustPopulate: []string{
+				"endpoint", "ingress_access_type", "service_arn", "service_name", "service_revision_arn", "cluster",
+			},
+		},
+		{
 			// AwsPlantonRunner: flat scalar outputs -- the compute handles
 			// (service/cluster/task-definition ARNs, the E2E verifier keys on
 			// service_arn), the security-group id private targets trust, the

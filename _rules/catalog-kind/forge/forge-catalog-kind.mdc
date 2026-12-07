@@ -611,6 +611,15 @@ retrofitting it later means re-deriving every naming decision:
    enablement, module-wired parent linkage) -- the resource-level `internal`
    disposition. For every uncovered spec field, either fix the mapping or
    record a `specExclusions` entry (platform-level fields).
+   An OBJECT-TYPED attribute (a provider attribute whose type is a list of
+   objects, common in plugin-framework resources: `network_configuration`,
+   `scaling_target`) is ONE argument to the accounting -- its fields are not
+   walked -- so one mapping cannot reach the spec leaves that model them.
+   Fan it in instead: one `mappings` entry per spec leaf, each naming the
+   same `arg` (the accounting credits a fan-in argument to every mapped leaf
+   that exists). The same fan-in records a provider list the spec renders
+   from per-entry sources (a `secret.value_from` filled by several typed
+   arms of one variable entry).
    An argument that makes the provider create a SECOND object inline -- a
    `*_data` block such as a product's `default_price_data` (a price) or a
    price's `product_data` (a product), or a file's inline link -- is never
@@ -802,6 +811,23 @@ still lacks is invented: find the permission the provider actually checks
     Then run `make generate-reference`: the new kind's reference page, its guide head
     link, and the catalog indexes all materialize in one pass, and the reference
     freshness gate fails any new kind whose pages were not regenerated.
+
+### Phase 9b: What the catalog says about itself (orchestrator step -- no flow-rule file)
+
+A new kind changes what the catalog's public surfaces count and teach, in
+the same change:
+
+- **The site's counts.** `site/src/data/platform-stats.ts` records the exact
+  catalog-kind count per provider, the control-profile count, and the date
+  they were counted, and derives the printed figure from them by its own
+  rounding rule. Recount with the file's stated method and update the
+  record; the printed figure changes only when the rounding says so.
+- **The customer skill.** When the kind is a new answer to a question an
+  agent composing infrastructure asks ("how should I run a container on
+  AWS?"), the skill's judgment for that provider names it, with when to
+  choose it over its neighbors (`skills/planton/references/cloud.<provider>-architecture.md`
+  and the planning examples in `skills/planton/SKILL.md`). Then run
+  `go test ./pkg/skills/... ./skills/...`.
 
 ### Phase 10: Logo (Rule 021)
 

@@ -2390,6 +2390,19 @@ enum CatalogKind {
     service_group: aws_application_integration
   }];
 
+  // ECS Express Mode: one service AWS fronts with its own HTTPS load
+  // balancer, certificate, scaling and logs, from an image and two roles.
+  // 1370 opens the ECS Express sub-band (1370-1379). AwsIamRole is the
+  // prerequisite because the service names an infrastructure role and an
+  // execution role that must exist before ECS can assume them.
+  AwsEcsExpressGatewayService = 1370 [(kind_meta) = {
+    provider: aws
+    version: "v1alpha1"
+    id_prefix: "awsecsx"
+    prerequisites: [AwsIamRole]
+    service_group: aws_containers
+  }];
+
   // 2000–2999: Azure resources
   AzureResourceGroup = 2000 [(kind_meta) = {
     provider: azure

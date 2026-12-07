@@ -307,4 +307,12 @@ enum SecretByNameStore {
   // module grants nothing for it. A text secret is read whole; Key Vault
   // cannot serve one key of a key-value secret.
   azure_key_vault = 2;
+  // AWS Secrets Manager. The sibling is a message holding `secret` (the
+  // secret's ARN, a typed reference the platform writes as a literal) and
+  // `json_key` (one key of a JSON secret, empty for the whole secret
+  // string). The workload's execution role reads the secret when a task
+  // starts, so that role must be allowed to read it
+  // (secretsmanager:GetSecretValue, and kms:Decrypt for a customer managed
+  // key); the module grants nothing for it.
+  aws_secrets_manager = 3;
 }

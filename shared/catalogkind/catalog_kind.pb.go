@@ -848,6 +848,12 @@ const (
 	// account+region): the suppression list and VDM posture. 1360 opens
 	// the SES P1 sub-band (1360-1369).
 	CatalogKind_AwsSesAccountSettings CatalogKind = 1360
+	// ECS Express Mode: one service AWS fronts with its own HTTPS load
+	// balancer, certificate, scaling and logs, from an image and two roles.
+	// 1370 opens the ECS Express sub-band (1370-1379). AwsIamRole is the
+	// prerequisite because the service names an infrastructure role and an
+	// execution role that must exist before ECS can assume them.
+	CatalogKind_AwsEcsExpressGatewayService CatalogKind = 1370
 	// 2000–2999: Azure resources
 	CatalogKind_AzureResourceGroup CatalogKind = 2000
 	// AzureResourceGroup is the only required parent: the cluster is created
@@ -3076,6 +3082,7 @@ var (
 		1354:  "AwsEcrRegistrySettings",
 		1355:  "AwsPrivateCa",
 		1360:  "AwsSesAccountSettings",
+		1370:  "AwsEcsExpressGatewayService",
 		2000:  "AzureResourceGroup",
 		2001:  "AzureAksCluster",
 		2002:  "AzureAksNodePool",
@@ -3929,6 +3936,7 @@ var (
 		"AwsEcrRegistrySettings":                         1354,
 		"AwsPrivateCa":                                   1355,
 		"AwsSesAccountSettings":                          1360,
+		"AwsEcsExpressGatewayService":                    1370,
 		"AzureResourceGroup":                             2000,
 		"AzureAksCluster":                                2001,
 		"AzureAksNodePool":                               2002,
@@ -5026,7 +5034,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x1cKubernetesManifestProjection\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*ǜ\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*\x8a\x9d\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5272,7 +5280,9 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\fAwsPrivateCa\x10\xcb\n" +
 	"\x1a\x1a\xa2\xf7\x04\x16\b\f\x12\bv1alpha1\"\x06awspcaPi\x128\n" +
 	"\x15AwsSesAccountSettings\x10\xd0\n" +
-	"\x1a\x1c\xa2\xf7\x04\x18\b\f\x12\bv1alpha1\"\bawssesasPk\x124\n" +
+	"\x1a\x1c\xa2\xf7\x04\x18\b\f\x12\bv1alpha1\"\bawssesasPk\x12A\n" +
+	"\x1bAwsEcsExpressGatewayService\x10\xda\n" +
+	"\x1a\x1f\xa2\xf7\x04\x1b\b\f\x12\bv1alpha1\"\aawsecsx:\x02\xf0\aPe\x124\n" +
 	"\x12AzureResourceGroup\x10\xd0\x0f\x1a\x1b\xa2\xf7\x04\x17\b\r\x12\bv1alpha1\"\x04azrg0\x01P\xd3\x01\x126\n" +
 	"\x0fAzureAksCluster\x10\xd1\x0f\x1a \xa2\xf7\x04\x1c\b\r\x12\bv1alpha1\"\x03aks0\x01:\x02\xd0\x0fP\xc9\x01X\x01\x125\n" +
 	"\x10AzureAksNodePool\x10\xd2\x0f\x1a\x1e\xa2\xf7\x04\x1a\b\r\x12\bv1alpha1\"\x05aksnp:\x02\xd1\x0fP\xc9\x01\x129\n" +

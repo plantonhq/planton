@@ -52,6 +52,9 @@ spec:
     - name: AmazonEC2ContainerRegistryReadOnly
       id: arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
       sentence: Pull images from ECR.
+    - name: AmazonECSInfrastructureRoleforExpressGatewayServices
+      id: arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
+      sentence: Lets ECS run an Express service's load balancer, certificate, scaling and logs.
     - name: AmazonECSTaskExecutionRolePolicy
       id: arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
       sentence: Lets ECS pull images and write logs for a task.

@@ -1,0 +1,80 @@
+# Provider-parity manifest: this kind's recorded judgment against the pinned
+# aws provider (checked by `planton provider-parity --check` and the
+# lint.provider-parity CI lane; format documented in pkg/providerparity).
+#
+# Only divergences are recorded -- an argument absent from this file must
+# match its spec field by exact name. Every exclusion carries its reason:
+# omission is a decision, never an accident.
+
+resources:
+  aws_ecs_express_gateway_service:
+    mappings:
+      # The spec names references for what they carry (a role), and drops
+      # the provider's one-field wrapper around repository credentials.
+      - arg: infrastructure_role_arn
+        spec: spec.infrastructure_role
+      - arg: execution_role_arn
+        spec: spec.execution_role
+      - arg: task_role_arn
+        spec: spec.task_role
+      - arg: primary_container.repository_credentials.credentials_parameter
+        spec: spec.primary_container.repository_credentials
+      # network_configuration, scaling_target and aws_logs_configuration are
+      # object-typed attributes at the pin: each is one argument whose
+      # fields the spec models as leaves, so each fans in to them.
+      - arg: network_configuration
+        spec: spec.network.subnets
+      - arg: network_configuration
+        spec: spec.network.security_groups
+      - arg: scaling_target
+        spec: spec.scaling_target.auto_scaling_metric
+      - arg: scaling_target
+        spec: spec.scaling_target.auto_scaling_target_value
+      - arg: scaling_target
+        spec: spec.scaling_target.min_task_count
+      - arg: scaling_target
+        spec: spec.scaling_target.max_task_count
+      - arg: primary_container.aws_logs_configuration
+        spec: spec.primary_container.aws_logs_configuration.log_group
+      - arg: primary_container.aws_logs_configuration
+        spec: spec.primary_container.aws_logs_configuration.log_stream_prefix
+      # The provider lists plain variables and secret references apart; the
+      # spec gives each variable one entry with one source, and the module
+      # renders every secret-sourced entry into the provider's secret list:
+      # a kept value as its secret's pinned ARN, a Secrets Manager source in
+      # ECS's "<arn>:<json-key>:<version-stage>:<version-id>" grammar, a
+      # parameter as its ARN.
+      - arg: primary_container.secret.name
+        spec: spec.primary_container.environment.name
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.secret_value
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.value_from_secrets_manager.secret
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.value_from_secrets_manager.json_key
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.value_from_secrets_manager.version_stage
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.value_from_secrets_manager.version_id
+      - arg: primary_container.secret.value_from
+        spec: spec.primary_container.environment.value_from_parameter_store.parameter
+    exclusions:
+      - arg: service_name
+        reason: wired by the module from metadata.name -- the component's name IS the service name
+      # Apply-behavior knobs, not infrastructure: they shape how ONE apply
+      # behaves and register nothing durable in AWS.
+      - arg: wait_for_steady_state
+        reason: IaC apply behavior (block until the service stabilizes), not durable infrastructure -- the platform's own verification owns readiness
+      - arg: tags
+        reason: wired by the module from metadata (the Name tag and planton.ai identity keys) -- never free-form user surface
+
+  aws_secretsmanager_secret:
+    internal: >-
+      created by the module per primary_container.environment[].secret_value --
+      its name (<service>/<variable>), zero recovery window, resource policy
+      naming the execution role, and tags are all module-shaped
+  aws_secretsmanager_secret_version:
+    internal: >-
+      the stored value of each primary_container.environment[].secret_value; the
+      service pins its version id into valueFrom -- the value itself is the
+      spec's sensitive field

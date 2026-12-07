@@ -1022,6 +1022,7 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| AwsEcsExpressGatewayService | `spec.cluster` | `status.outputs.cluster_arn` |
 | AwsEcsService | `spec.clusterArn` | `status.outputs.cluster_arn` |
 | AwsEventBridgeScheduler | `spec.target.arn` | `status.outputs.cluster_arn` |
 

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package dev.planton.aws.awsecsexpressgatewayservice.v1alpha1;
+
+// AwsEcsExpressGatewayServiceOutputs captures what a provisioned Express
+// service exposes to people and to the resources that use it.
+message AwsEcsExpressGatewayServiceOutputs {
+  // The service's HTTPS address, "https://<id>.ecs.<region>.on.aws": where
+  // users and other services reach it. Point a DNS CNAME here to give it a
+  // friendlier name for humans; TLS still presents AWS's certificate for
+  // this address.
+  string endpoint = 1;
+
+  // Who can reach the address: "PUBLIC" (the internet, when the service runs
+  // in public subnets) or "PRIVATE" (only inside the VPC).
+  string ingress_access_type = 2;
+
+  // The ARN of the service (e.g. "arn:aws:ecs:us-west-2:123456789012:
+  // service/default/api"), the handle for IAM policies, audit tooling and
+  // imports.
+  string service_arn = 3;
+
+  // The service's name (metadata.name), the ECS API's join key together
+  // with the cluster.
+  string service_name = 4;
+
+  // The ARN of the service revision currently deployed. It changes with
+  // every update, so a downstream that must follow each rollout can key on
+  // it.
+  string service_revision_arn = 5;
+
+  // The cluster the service runs in, as AWS reports it (the "default"
+  // cluster's ARN when none was named).
+  string cluster = 6;
+}

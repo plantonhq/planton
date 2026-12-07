@@ -8,7 +8,8 @@
 // fields found), and each mark's sibling has its store's shape: on Google
 // Secret Manager a message holding the secret's name, version and grant; on
 // Azure Key Vault a message holding the secret's URI and the identity that
-// reads it. A store with no contract here fails the law.
+// reads it; on AWS Secrets Manager a message holding the secret's ARN and the
+// JSON key to read. A store with no contract here fails the law.
 package explain
 
 import (
@@ -21,9 +22,10 @@ import (
 )
 
 // byNameFieldsFloor is the number of secret_by_name fields the catalog
-// carries (the secret_value of a Cloud Run service, worker pool and job, and
-// of a Container App's variables); the walk must find at least that many.
-const byNameFieldsFloor = 4
+// carries (the secret_value of a Cloud Run service, worker pool and job, of a
+// Container App's variables, and of an ECS Express service's variables); the
+// walk must find at least that many.
+const byNameFieldsFloor = 5
 
 // byNameShapes is each store's sibling contract: the fields the sibling
 // message must carry, and their kinds. A message-kind field is a typed
@@ -37,6 +39,10 @@ var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protorefl
 	options.SecretByNameStore_azure_key_vault: {
 		"key_vault_secret_id": protoreflect.StringKind,
 		"identity":            protoreflect.MessageKind,
+	},
+	options.SecretByNameStore_aws_secrets_manager: {
+		"secret":   protoreflect.MessageKind,
+		"json_key": protoreflect.StringKind,
 	},
 }
 

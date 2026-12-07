@@ -121,6 +121,7 @@ go_library(
         "//catalog/aws/awsecrregistrysettings/v1alpha1",
         "//catalog/aws/awsecrrepo/v1alpha1",
         "//catalog/aws/awsecscluster/v1alpha1",
+        "//catalog/aws/awsecsexpressgatewayservice/v1alpha1",
         "//catalog/aws/awsecsservice/v1alpha1",
         "//catalog/aws/awsecstaskdefinition/v1alpha1",
         "//catalog/aws/awsefsaccesspoint/v1alpha1",

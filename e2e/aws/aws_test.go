@@ -506,6 +506,15 @@ func TestAwsEcsService_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "awsecsservice", "terraform")
 }
 
+// --- AWS ECS Express Gateway Service (the infrastructure + execution role prerequisites; AWS runs the load balancer) ---
+
+func TestAwsEcsExpressGatewayService_Pulumi(t *testing.T) {
+	runAllScenariosForKind(t, "awsecsexpressgatewayservice", "pulumi")
+}
+func TestAwsEcsExpressGatewayService_Terraform(t *testing.T) {
+	runAllScenariosForKind(t, "awsecsexpressgatewayservice", "terraform")
+}
+
 func TestAwsPlantonRunner_Pulumi(t *testing.T) {
 	runAllScenariosForKind(t, "awsplantonrunner", "pulumi")
 }

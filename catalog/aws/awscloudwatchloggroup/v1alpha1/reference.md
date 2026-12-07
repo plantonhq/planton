@@ -1363,6 +1363,7 @@ Fields on other kinds that can point at this resource:
 | AwsCloudwatchLogResourcePolicy | `spec.resourceArn` | `status.outputs.log_group_arn` |
 | AwsCodeBuildProject | `spec.logsConfig.cloudwatchLogs.groupName` | `status.outputs.log_group_name` |
 | AwsCognitoUserPool | `spec.logConfigurations[].cloudwatchLogGroupArn` | `status.outputs.log_group_arn` |
+| AwsEcsExpressGatewayService | `spec.primaryContainer.awsLogsConfiguration.logGroup` | `status.outputs.log_group_name` |
 | AwsEcsTaskDefinition | `spec.logging.logGroup` | `status.outputs.log_group_name` |
 | AwsEventBridgePipe | `spec.logConfiguration.cloudwatchLogs.logGroupArn` | `status.outputs.log_group_arn` |
 | AwsFsxLustreFileSystem | `spec.logConfiguration.destination` | `status.outputs.log_group_arn` |

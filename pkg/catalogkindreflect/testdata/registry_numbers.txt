@@ -215,6 +215,7 @@ AwsAuroraDsql=1353
 AwsEcrRegistrySettings=1354
 AwsPrivateCa=1355
 AwsSesAccountSettings=1360
+AwsEcsExpressGatewayService=1370
 AzureResourceGroup=2000
 AzureAksCluster=2001
 AzureAksNodePool=2002

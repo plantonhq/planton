@@ -7,7 +7,8 @@ package moduleverify
 // a workload its secret's store name sets grant_runtime_access so the workload's identity can read
 // it, and a module that ignores the grant deploys a workload that cannot start. On Azure Key Vault
 // a platform puts the secret's URI in the sibling's key_vault_secret_id, and a module that ignores
-// it deploys a workload without the variable's value. This suite pins that every platform module of
+// it deploys a workload without the variable's value. On AWS Secrets Manager a platform puts the
+// secret's ARN in the sibling's secret, with the same consequence when a module ignores it. This suite pins that every platform module of
 // every kind declaring one reads what its store needs in both engines, that every store has a
 // contract, and that the check fires on a module that does not.
 
@@ -44,6 +45,11 @@ func TestDeclaredSecretByNames_ReadFromTheKindsSchema(t *testing.T) {
 	if len(byNames) != 1 || byNames[0].Marked != "containers.env.secret_value" ||
 		byNames[0].ReadPath != "containers.env.value_from_key_vault.key_vault_secret_id" {
 		t.Errorf("AzureContainerApp delivers env[].secret_value by name through env[].value_from_key_vault; found %+v", byNames)
+	}
+	byNames = declaredSecretByNames(catalogkindreflect.KindFromString("AwsEcsExpressGatewayService"))
+	if len(byNames) != 1 || byNames[0].Marked != "primary_container.environment.secret_value" ||
+		byNames[0].ReadPath != "primary_container.environment.value_from_secrets_manager.secret" {
+		t.Errorf("AwsEcsExpressGatewayService delivers environment[].secret_value by name through environment[].value_from_secrets_manager; found %+v", byNames)
 	}
 }
 
@@ -91,8 +97,8 @@ func TestVerify_SecretByNames_EveryPlatformModuleReadsItsGrant(t *testing.T) {
 			})
 		}
 	}
-	if kinds < 4 {
-		t.Fatalf("found %d kinds declaring a by-name delivery; the catalog carries at least 4 -- the walk is not reaching the specs", kinds)
+	if kinds < 5 {
+		t.Fatalf("found %d kinds declaring a by-name delivery; the catalog carries at least 5 -- the walk is not reaching the specs", kinds)
 	}
 }
 

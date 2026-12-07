@@ -27,6 +27,9 @@ const grantRuntimeAccessField = "grant_runtime_access"
 //   - Azure Key Vault: the sibling's key_vault_secret_id. A platform puts the
 //     secret's URI there, so a module that never reads it deploys a workload
 //     without the variable's value.
+//   - AWS Secrets Manager: the sibling's secret. A platform puts the secret's
+//     ARN there, so a module that never reads it deploys a workload without
+//     the variable's value.
 type secretByName struct {
 	// Marked is the marked field's path from the spec root, e.g.
 	// "containers.env.secret_value".
@@ -52,6 +55,10 @@ var byNameReads = map[options.SecretByNameStore]struct{ field, why string }{
 	options.SecretByNameStore_azure_key_vault: {
 		field: "key_vault_secret_id",
 		why:   "puts the secret's Key Vault URI there, and a module that drops it deploys the workload without that variable's value",
+	},
+	options.SecretByNameStore_aws_secrets_manager: {
+		field: "secret",
+		why:   "puts the secret's ARN there, and a module that drops it deploys the workload without that variable's value",
 	},
 }
 

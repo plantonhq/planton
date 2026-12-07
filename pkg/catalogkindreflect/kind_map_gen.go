@@ -98,6 +98,7 @@ import (
 	awsecrregistrysettingsv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecrregistrysettings/v1alpha1"
 	awsecrrepov1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecrrepo/v1alpha1"
 	awsecsclusterv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecscluster/v1alpha1"
+	awsecsexpressgatewayservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsexpressgatewayservice/v1alpha1"
 	awsecsservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsservice/v1alpha1"
 	awsecstaskdefinitionv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecstaskdefinition/v1alpha1"
 	awsefsaccesspointv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsefsaccesspoint/v1alpha1"
@@ -969,6 +970,7 @@ var ProviderAwsMap = map[catalogkind.CatalogKind]proto.Message{
 	catalogkind.CatalogKind_AwsEcrRegistrySettings:            &awsecrregistrysettingsv1alpha1.AwsEcrRegistrySettings{},
 	catalogkind.CatalogKind_AwsEcrRepo:                        &awsecrrepov1alpha1.AwsEcrRepo{},
 	catalogkind.CatalogKind_AwsEcsCluster:                     &awsecsclusterv1alpha1.AwsEcsCluster{},
+	catalogkind.CatalogKind_AwsEcsExpressGatewayService:       &awsecsexpressgatewayservicev1alpha1.AwsEcsExpressGatewayService{},
 	catalogkind.CatalogKind_AwsEcsService:                     &awsecsservicev1alpha1.AwsEcsService{},
 	catalogkind.CatalogKind_AwsEcsTaskDefinition:              &awsecstaskdefinitionv1alpha1.AwsEcsTaskDefinition{},
 	catalogkind.CatalogKind_AwsEfsAccessPoint:                 &awsefsaccesspointv1alpha1.AwsEfsAccessPoint{},

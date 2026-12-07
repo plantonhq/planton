@@ -518,8 +518,7 @@ message AzureContainerAppKeyVaultSecretSource {
   // https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
   string key_vault_secret_id = 1 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string.min_len = 1,
-    (dev.planton.shared.options.sensitive_exempt_reason) = "Key Vault secret URI only -- the secret material itself never appears in the spec"
+    (buf.validate.field).string.min_len = 1
   ];
 
   // The managed identity the app reads the vault with: "System" (the app's

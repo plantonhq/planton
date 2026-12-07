@@ -9298,7 +9298,7 @@ services:
       - UntagResource
   - prefix: ses
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ses/ses.json
-    source_modified: "2026-12-04"
+    source_modified: "2026-12-07"
     retrieved_on: "2026-12-07"
     actions:
       - AllowVendedLogDeliveryForResource
@@ -10299,6 +10299,63 @@ assignable_roles:
       - ec2:EnableFastSnapshotRestores
       - ec2:LockSnapshot
       - ec2:ModifyVolume
+  - id: arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
+    name: AmazonECSInfrastructureRoleforExpressGatewayServices
+    source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonECSInfrastructureRoleforExpressGatewayServices&VersionId=v6
+    version: v6
+    retrieved_on: "2026-12-07"
+    actions:
+      - acm:AddTagsToCertificate
+      - acm:DeleteCertificate
+      - acm:DescribeCertificate
+      - acm:RequestCertificate
+      - application-autoscaling:DeleteScalingPolicy
+      - application-autoscaling:DeregisterScalableTarget
+      - application-autoscaling:DescribeScalableTargets
+      - application-autoscaling:DescribeScalingActivities
+      - application-autoscaling:DescribeScalingPolicies
+      - application-autoscaling:PutScalingPolicy
+      - application-autoscaling:RegisterScalableTarget
+      - application-autoscaling:TagResource
+      - cloudwatch:DeleteAlarms
+      - cloudwatch:DescribeAlarms
+      - cloudwatch:PutMetricAlarm
+      - cloudwatch:TagResource
+      - ec2:AuthorizeSecurityGroupEgress
+      - ec2:AuthorizeSecurityGroupIngress
+      - ec2:CreateSecurityGroup
+      - ec2:CreateTags
+      - ec2:DeleteSecurityGroup
+      - ec2:DescribeRouteTables
+      - ec2:DescribeSecurityGroups
+      - ec2:DescribeSubnets
+      - ec2:DescribeVpcs
+      - ec2:RevokeSecurityGroupEgress
+      - ec2:RevokeSecurityGroupIngress
+      - elasticloadbalancing:AddListenerCertificates
+      - elasticloadbalancing:AddTags
+      - elasticloadbalancing:CreateListener
+      - elasticloadbalancing:CreateLoadBalancer
+      - elasticloadbalancing:CreateRule
+      - elasticloadbalancing:CreateTargetGroup
+      - elasticloadbalancing:DeleteListener
+      - elasticloadbalancing:DeleteLoadBalancer
+      - elasticloadbalancing:DeleteRule
+      - elasticloadbalancing:DeleteTargetGroup
+      - elasticloadbalancing:DeregisterTargets
+      - elasticloadbalancing:DescribeListeners
+      - elasticloadbalancing:DescribeLoadBalancers
+      - elasticloadbalancing:DescribeRules
+      - elasticloadbalancing:DescribeTargetGroups
+      - elasticloadbalancing:DescribeTargetHealth
+      - elasticloadbalancing:ModifyListener
+      - elasticloadbalancing:ModifyRule
+      - elasticloadbalancing:RegisterTargets
+      - elasticloadbalancing:RemoveListenerCertificates
+      - iam:CreateServiceLinkedRole
+      - logs:CreateLogGroup
+      - logs:DescribeLogGroups
+      - logs:TagResource
   - id: arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
     name: AmazonECSTaskExecutionRolePolicy
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonECSTaskExecutionRolePolicy&VersionId=v1

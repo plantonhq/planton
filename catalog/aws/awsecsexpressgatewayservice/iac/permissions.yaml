@@ -1,0 +1,66 @@
+# Least-privilege permissions the IaC runner's AWS principal needs to
+# provision, update, and destroy this component with the platform modules.
+# Every entry is `derived` (static analysis of the module sources, cited in
+# notes) until the live capture lane upgrades it to `proven`. Schema:
+# iac/catalogkindpermissions/v1.
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindPermissions
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  aws:
+    statements:
+      - sid: ManageExpressGatewayService
+        actions:
+          - ecs:CreateExpressGatewayService
+          - ecs:DescribeExpressGatewayService
+          - ecs:UpdateExpressGatewayService
+          - ecs:DeleteExpressGatewayService
+          - ecs:TagResource
+          - ecs:UntagResource
+          - ecs:ListTagsForResource
+        resources:
+          - arn:aws:ecs:*:*:service/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Covers aws_ecs_express_gateway_service -- create (which also creates the "default" cluster when the service names none), the reads during plan and refresh, an update rolling a canary deployment, and delete. Everything AWS provisions around the service (the load balancer, its certificate, security groups, autoscaling, the log group, the alarm) is created by ECS with the infrastructure role, never by this principal.
+      - sid: PassServiceRoles
+        actions:
+          - iam:PassRole
+        resources:
+          - arn:aws:iam::*:role/*
+        provenance: derived
+        reach: target
+        privilege: uses_identity
+        notes: CreateExpressGatewayService and UpdateExpressGatewayService pass the infrastructure role (to ecs.amazonaws.com) and the execution and task roles (to ecs-tasks.amazonaws.com). Scope to the actual role ARNs, with iam:PassedToService, in a hardened deployment.
+      - sid: CreateServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: The first ECS use in an account creates its service-linked role implicitly -- required once per account, then dormant. The load balancer's and Application Auto Scaling's service-linked roles are created by ECS with the infrastructure role.
+      - sid: ManageKeptSecrets
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:DescribeSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:TagResource
+          - secretsmanager:UntagResource
+          - secretsmanager:GetResourcePolicy
+          - secretsmanager:PutResourcePolicy
+          - secretsmanager:DeleteResourcePolicy
+          - secretsmanager:PutSecretValue
+          - secretsmanager:GetSecretValue
+          - secretsmanager:UpdateSecretVersionStage
+        resources:
+          - arn:aws:secretsmanager:*:*:secret:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: primary_container.environment.secret_value
+        notes: Covers the secret the modules keep per primary_container.environment[].secret_value (aws_secretsmanager_secret with its inline resource policy naming the execution role, and aws_secretsmanager_secret_version holding the value) -- create, reads during plan and refresh (GetSecretValue is the provider's read of the version; GetResourcePolicy of the policy), a new version when the value changes, and teardown with a zero recovery window. Narrow to arn:aws:secretsmanager:<region>:<account>:secret:<service>/* in a hardened deployment. The AWS-managed aws/secretsmanager key needs no caller-side KMS grant, and the execution role reads the secret through the resource policy, so no role edit is needed.

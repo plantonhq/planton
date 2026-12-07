@@ -36,6 +36,7 @@ go_library(
         "ecr_registry_settings.go",
         "ecr_repo.go",
         "ecs_cluster.go",
+        "ecs_express_gateway_service.go",
         "ecs_service.go",
         "ecs_task_definition.go",
         "efs.go",

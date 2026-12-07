@@ -2918,9 +2918,10 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\fsecret_value\x18\x04 \x01(\tB \xa0\xa6\x1d\x01\x82\xa7\x1d\x18\n" +
 	"\x14value_from_key_vault\x10\x02R\vsecretValue\x12\x84\x01\n" +
 	"\x14value_from_key_vault\x18\x05 \x01(\v2S.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSourceR\x11valueFromKeyVault:\xa7\x02\xbaH\xa3\x02\x1a\xa0\x02\n" +
-	"\x12env_var_one_source\x12van environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault\x1a\x91\x01(this.value != '' ? 1 : 0) + (this.secret_name != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\"\xb3\x02\n" +
-	"%AzureContainerAppKeyVaultSecretSource\x12\x8e\x01\n" +
-	"\x13key_vault_secret_id\x18\x01 \x01(\tB_\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dQKey Vault secret URI only -- the secret material itself never appears in the specR\x10keyVaultSecretId\x12y\n" +
+	"\x12env_var_one_source\x12van environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault\x1a\x91\x01(this.value != '' ? 1 : 0) + (this.secret_name != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\"\xdd\x01\n" +
+	"%AzureContainerAppKeyVaultSecretSource\x129\n" +
+	"\x13key_vault_secret_id\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x10keyVaultSecretId\x12y\n" +
 	"\bidentity\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB)\xbaH\x03\xc8\x01\x01\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\bidentity\"\xa3\x06\n" +
 	"\x16AzureContainerAppProbe\x12w\n" +
 	"\ttransport\x18\x01 \x01(\x0e2M.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeTransportB\n" +

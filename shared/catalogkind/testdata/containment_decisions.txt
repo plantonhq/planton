@@ -27,6 +27,7 @@ contained dev.planton.aws.awscognitouserpoolclient.v1alpha1.AwsCognitoUserPoolCl
 contained dev.planton.aws.awsdocumentdb.v1alpha1.AwsDocumentDbSpec.subnet_ids -> AwsSubnet
 contained dev.planton.aws.awsec2instance.v1alpha1.AwsEc2InstanceSecondaryNetworkInterface.subnet_id -> AwsSubnet
 contained dev.planton.aws.awsec2instance.v1alpha1.AwsEc2InstanceSpec.subnet_id -> AwsSubnet
+contained dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceSpec.cluster -> AwsEcsCluster
 contained dev.planton.aws.awsecsservice.v1alpha1.AwsEcsServiceSpec.cluster_arn -> AwsEcsCluster
 contained dev.planton.aws.awsefsaccesspoint.v1alpha1.AwsEfsAccessPointSpec.file_system_id -> AwsElasticFileSystem
 contained dev.planton.aws.awsegressonlyinternetgateway.v1alpha1.AwsEgressOnlyInternetGatewaySpec.vpc_id -> AwsVpc
@@ -786,6 +787,7 @@ exempt    dev.planton.aws.awsbedrockagentcoreruntime.v1alpha1.AwsBedrockAgentCor
 exempt    dev.planton.aws.awscertmanagercert.v1alpha1.AwsCertManagerCertSpec.route53_hosted_zone_id -> AwsRoute53Zone
 exempt    dev.planton.aws.awsclientvpn.v1alpha1.AwsClientVpnRoute.target_subnet_id -> AwsSubnet
 exempt    dev.planton.aws.awsecscluster.v1alpha1.AwsEcsClusterManagedInstancesNetworkConfiguration.subnets -> AwsSubnet
+exempt    dev.planton.aws.awsecsexpressgatewayservice.v1alpha1.AwsEcsExpressGatewayServiceNetwork.subnets -> AwsSubnet
 exempt    dev.planton.aws.awsecsservice.v1alpha1.AwsEcsServiceNetwork.subnets -> AwsSubnet
 exempt    dev.planton.aws.awsecstaskdefinition.v1alpha1.AwsEcsTaskDefinitionEfsVolume.file_system_id -> AwsElasticFileSystem
 exempt    dev.planton.aws.awseksfargateprofile.v1alpha1.AwsEksFargateProfileSpec.subnet_ids -> AwsSubnet

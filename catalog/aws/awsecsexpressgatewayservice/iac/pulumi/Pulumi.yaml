@@ -1,0 +1,5 @@
+name: awsecsexpressgatewayservice
+runtime:
+  name: go
+# options:
+#   binary: ./debug.sh

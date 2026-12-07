@@ -1,0 +1,47 @@
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsExpressGatewayService
+metadata:
+  name: <service-name>
+spec:
+  region: <aws-region>
+  infrastructureRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: <infrastructure-role-resource-name>
+      fieldPath: status.outputs.role_arn
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: <execution-role-resource-name>
+      fieldPath: status.outputs.role_arn
+  taskRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: <task-role-resource-name>
+      fieldPath: status.outputs.role_arn
+  primaryContainer:
+    image: <image-uri>
+    containerPort: 8080
+  cpu: 1024
+  memory: 2048
+  healthCheckPath: /health
+  network:
+    subnets:
+      - valueFrom:
+          kind: AwsSubnet
+          name: <private-subnet-a-resource-name>
+          fieldPath: status.outputs.subnet_id
+      - valueFrom:
+          kind: AwsSubnet
+          name: <private-subnet-b-resource-name>
+          fieldPath: status.outputs.subnet_id
+    securityGroups:
+      - valueFrom:
+          kind: AwsSecurityGroup
+          name: <security-group-resource-name>
+          fieldPath: status.outputs.security_group_id
+  scalingTarget:
+    autoScalingMetric: REQUEST_COUNT_PER_TARGET
+    autoScalingTargetValue: 1000
+    minTaskCount: 2
+    maxTaskCount: 10

@@ -1,0 +1,86 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Fargate task ephemeral storage is always encrypted with AWS-managed keys, and secrets this component keeps are encrypted by Secrets Manager with the aws/secretsmanager key.
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: Express exposes no key choice for task storage; a customer-managed key applies to the secrets a variable references, on those secrets' own components.
+    - control_id: enc-in-transit
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: The service answers only on HTTPS -- AWS provisions an ACM certificate and an HTTPS listener for its address; the load balancer reaches the tasks inside the VPC.
+    - control_id: no-public-access
+      status: configurable
+      field_path: network.subnets
+      evidence:
+        type: spec_default
+        reference: In public subnets (and the default VPC's, when network is unset) the address is public; in private subnets the shared load balancer is internal and the address answers only inside the VPC.
+      notes: The first Express service in a VPC fixes its shared load balancer's subnets, and so whether the address is public.
+    - control_id: restricted-ingress
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: AWS's managed security groups admit the load balancer on the container port only; tasks are never reachable directly. network.security_groups adds the team's own groups for egress to databases and caches.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: The load balancer is AWS-managed and offers no WAF attachment through Express; request filtering belongs in front of the address (CloudFront with WAF) on those components.
+    - control_id: rbac
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Service management is IAM-authorized, and the infrastructure role confines what ECS may create on the service's behalf to AWS's managed policy.
+    - control_id: workload-identity
+      status: configurable
+      field_path: task_role
+      evidence:
+        type: spec_default
+        reference: The container's AWS credentials come only from the declared task role, scoped to what the code calls; unset, the container holds no AWS identity.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: ECS has a single authentication path -- SigV4 IAM; no legacy protocol exists to disable.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: The component itself enforces no end-user sign-in -- it packages no human sign-in surface; any credentials it carries are workload or administrative access, whose posture rbac and workload-identity carry.
+    - control_id: audit-logging
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Every service management call and task state change is recorded in CloudTrail by default.
+    - control_id: monitoring-integration
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: AWS creates a CloudWatch log group for the container (or uses aws_logs_configuration) and a deployment alarm that rolls a failing canary back; service CPU and memory metrics publish to CloudWatch automatically.
+    - control_id: backup-recovery
+      status: not_applicable
+      notes: An Express service runs stateless task copies -- durable state belongs in referenced data components.
+    - control_id: backup-retention-policy
+      status: not_applicable
+      notes: No durable data means no retention surface.
+    - control_id: multi-zone-ha
+      status: configurable
+      field_path: network.subnets
+      evidence:
+        type: spec_default
+        reference: Tasks spread across the subnets' availability zones (the default VPC's spans every zone in the region); min_task_count of 2 or more keeps the service up through a zone or task loss.
+    - control_id: deletion-protection
+      status: not_applicable
+      notes: No deletion-protection flag exists on Express services; the service is recreated from the manifest, at a new address.
+    - control_id: managed-patching
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Fargate platform versions, the load balancer and its certificate are patched and renewed by AWS; the image is the team's own to rebuild.

@@ -1,0 +1,67 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Express Mode itself carries no charge: the
+# service pays for its Fargate tasks, its share of the load balancer AWS
+# runs for it, and its logs. This kind ships no estimate model: the task
+# count moves with load between the scaling floor and ceiling, and the load
+# balancer is shared by up to 25 services in a VPC, so a dollar figure here
+# would be a guess wearing a dollar sign. Schema:
+# finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS Fargate
+      sku_meter: task vCPU hours
+      pricing_unit: vCPU-hours
+      description: Every running task bills its cpu allocation per hour, around the clock, from start to stop -- at least min_task_count tasks (1 by default) run even when the service is idle.
+    - service_name: AWS Fargate
+      sku_meter: task memory hours
+      pricing_unit: GB-hours
+      description: The memory half of the same always-on bill -- each running task's memory allocation per hour.
+    - service_name: Elastic Load Balancing
+      sku_meter: Application Load Balancer hours
+      pricing_unit: LB-hours
+      description: The HTTPS load balancer AWS runs for Express services bills per hour; up to 25 Express services in one VPC share it, so its hourly charge spreads across them.
+    - service_name: Elastic Load Balancing
+      sku_meter: load balancer capacity units
+      pricing_unit: LCU-hours
+      description: The load balancer's capacity units follow this service's traffic -- new connections, active connections, bytes processed and rule evaluations.
+  cost_drivers:
+    - field_path: cpu
+      sku_meter: task vCPU hours
+      pricing_unit: vCPU-hours
+      impact: The per-task rate -- every running task bills this many vCPU units per hour.
+    - field_path: memory
+      sku_meter: task memory hours
+      pricing_unit: GB-hours
+      impact: The per-task memory rate, paired with cpu as Fargate allows.
+    - field_path: scaling_target.min_task_count
+      sku_meter: task vCPU hours
+      pricing_unit: vCPU-hours
+      impact: The always-on floor -- scaling never goes below it, so it is the committed part of the bill.
+    - field_path: scaling_target.max_task_count
+      sku_meter: task vCPU hours
+      pricing_unit: vCPU-hours
+      impact: The spend ceiling -- the most tasks a traffic spike may bill (20 by default).
+    - field_path: scaling_target.auto_scaling_target_value
+      sku_meter: task vCPU hours
+      pricing_unit: vCPU-hours
+      impact: A lower target scales out sooner and runs more tasks for the same load; a higher one runs hotter on fewer.
+    - field_path: network.subnets
+      sku_meter: NAT gateway hours
+      pricing_unit: NAT-gateway-hours
+      impact: Private subnets need a NAT gateway (or VPC endpoints) for the tasks to pull images and reach AWS APIs -- that gateway bills hourly and per GB on its own component.
+    - field_path: primary_container.aws_logs_configuration
+      sku_meter: log ingestion
+      pricing_unit: GB
+      impact: Container output ships to CloudWatch Logs at ingestion rates and is stored per GB-month under the log group's retention.
+  estimate_exclusions:
+    - the task count moves with load between min_task_count and max_task_count, so the monthly bill depends on traffic this manifest cannot see
+    - the load balancer's hourly charge is shared by every Express service in the VPC
+    - data transfer out to the internet and between zones follows traffic
+    - secrets this component keeps bill per secret per month and per 10,000 API calls in Secrets Manager
+  notes: "The honest estimate is floor x per-task rate x hours, plus the shared load balancer: min_task_count tasks of cpu and memory around the clock, with max_task_count bounding the spike."

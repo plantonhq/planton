@@ -1,0 +1,409 @@
+syntax = "proto3";
+
+package dev.planton.aws.awsecsexpressgatewayservice.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
+
+// AwsEcsExpressGatewayServiceSpec defines an ECS Express Mode service: one
+// container image that AWS runs on Fargate and puts behind its own HTTPS
+// address, from nothing more than the image and two IAM roles.
+//
+// AWS provisions and owns everything around the container: the cluster
+// ("default" unless one is named), an Application Load Balancer shared by up
+// to 25 Express services in the same VPC, its ACM certificate and HTTPS
+// listener, security groups, Application Auto Scaling (1 to 20 tasks on
+// average CPU by default), a CloudWatch log group, and a deployment alarm.
+// Every update rolls out as a canary deployment. The service answers at its
+// own address (outputs.endpoint, "https://<id>.ecs.<region>.on.aws"); no
+// load balancer, listener, target group or certificate is declared here, and
+// none can be: AWS manages them and offers no custom domain.
+//
+// Choose Express when one HTTP service per name is the whole job: a web app,
+// an API, a webhook receiver. Choose AwsEcsService (with an AwsEcsCluster,
+// an AwsEcsTaskDefinition and your own load balancer) when you need several
+// containers per task, a sidecar, EC2 or Spot capacity, Service Connect,
+// blue/green with lifecycle hooks, or a listener you control.
+//
+// There is no extra charge for Express itself: the service pays for its
+// Fargate tasks (cpu and memory, per second), its share of the load
+// balancer, and its logs.
+message AwsEcsExpressGatewayServiceSpec {
+  // The AWS region the service is created in. The roles, the cluster, the
+  // subnets and every secret the service reads must be in the same region.
+  // Example: "us-west-2", "eu-west-1".
+  string region = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The infrastructure role: the IAM role ECS assumes to create and manage
+  // the service's load balancer, certificate, security groups, scaling and
+  // alarms. It trusts "ecs.amazonaws.com" and carries the AWS managed policy
+  // AmazonECSInfrastructureRoleforExpressGatewayServices
+  // (arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices).
+  // ECS uses it only while it creates, updates or deletes the service.
+  // Set once: AWS cannot change it on a running service, so a different
+  // role replaces the service (and its address).
+  // Reference an AwsIamRole's role_arn output or pass a literal role ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef infrastructure_role = 2 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"
+  ];
+
+  // The task execution role: the IAM role the ECS agent uses to pull the
+  // image, write the container's logs, and read every secret the variables
+  // name. It trusts "ecs-tasks.amazonaws.com" and carries the AWS managed
+  // policy AmazonECSTaskExecutionRolePolicy (image pulls from ECR and log
+  // writes). That policy reads no secrets: a variable that names your own
+  // Secrets Manager secret or Parameter Store parameter needs this role
+  // allowed to read it (secretsmanager:GetSecretValue or ssm:GetParameters,
+  // on the role or in the secret's resource policy). Values this component
+  // keeps (secret_value) need nothing: their secrets let this role read them.
+  // Reference an AwsIamRole's role_arn output or pass a literal role ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef execution_role = 3 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"
+  ];
+
+  // The task role: the application's own AWS identity, the credentials the
+  // AWS SDKs inside the container pick up. It trusts
+  // "ecs-tasks.amazonaws.com" and holds exactly what the code calls (an S3
+  // bucket, a DynamoDB table, a queue). Leave unset for a service that calls
+  // no AWS API.
+  // Reference an AwsIamRole's role_arn output or pass a literal role ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef task_role = 4 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"
+  ];
+
+  // The ECS cluster the service runs in, by name or ARN. Unset uses the
+  // account's "default" cluster, which AWS creates on the first Express
+  // service if it does not exist. Name one to keep a team's services apart
+  // (cluster-level Container Insights, capacity, permissions).
+  // Reference an AwsEcsCluster's cluster_arn output or pass a literal.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef cluster = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsEcsCluster,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.cluster_arn"
+  ];
+
+  // The one container the service runs: its image, port, command and
+  // variables.
+  AwsEcsExpressGatewayServiceContainer primary_container = 6 [(buf.validate.field).required = true];
+
+  // CPU units per task: 256 (.25 vCPU), 512, 1024 (1 vCPU), 2048, 4096,
+  // 8192 or 16384. Express runs Fargate tasks, so cpu and memory must be one
+  // of Fargate's pairs (see memory). The single biggest cost lever: every
+  // running task bills its cpu and memory per second.
+  optional int32 cpu = 7 [
+    (buf.validate.field).int32 = {
+      in: [
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        8192,
+        16384
+      ]
+    },
+    (dev.planton.shared.options.default) = "1024"
+  ];
+
+  // Memory per task, in MiB, paired with cpu as Fargate allows:
+  // 256 cpu: 512, 1024 or 2048. 512 cpu: 1024 to 4096. 1024 cpu: 2048 to
+  // 8192. 2048 cpu: 4096 to 16384. 4096 cpu: 8192 to 30720 (each in 1024
+  // steps). 8192 cpu: 16384 to 61440 in 4096 steps. 16384 cpu: 32768 to
+  // 122880 in 8192 steps.
+  optional int32 memory = 8 [
+    (buf.validate.field).int32.gte = 512,
+    (dev.planton.shared.options.default) = "2048"
+  ];
+
+  // The path the load balancer's health check requests. It must start with
+  // "/" and may carry a query string ("/health", "/ping?format=json"). A
+  // task that does not answer it with a 2xx is replaced, and a deployment
+  // whose new tasks never pass rolls back.
+  optional string health_check_path = 9 [
+    (buf.validate.field).string = {
+      prefix: "/"
+      max_len: 1024
+    },
+    (dev.planton.shared.options.default) = "/"
+  ];
+
+  // Where the tasks run. Unset places them in the default VPC's subnets with
+  // the security group AWS creates. The first Express service in a VPC fixes
+  // which subnets the VPC's shared load balancer uses: public subnets give a
+  // public address, private subnets an internal one.
+  AwsEcsExpressGatewayServiceNetwork network = 10;
+
+  // How the service scales. Unset scales between 1 and 20 tasks on average
+  // CPU at 60 percent.
+  AwsEcsExpressGatewayServiceScalingTarget scaling_target = 11;
+
+  // Express runs Fargate tasks: cpu and memory must be one of Fargate's
+  // pairs. Unset values read as their defaults (1024 and 2048).
+  option (buf.validate.message).cel = {
+    id: "fargate_cpu_memory_pair"
+    message: "cpu and memory must be one of Fargate's pairs: 256 cpu takes 512, 1024 or 2048 MiB; 512 takes 1024-4096; 1024 takes 2048-8192; 2048 takes 4096-16384; 4096 takes 8192-30720 (each in 1024 steps); 8192 takes 16384-61440 in 4096 steps; 16384 takes 32768-122880 in 8192 steps"
+    expression:
+      "((has(this.cpu) ? this.cpu : 1024) == 256 && (has(this.memory) ? this.memory : 2048) in [512, 1024, 2048])"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 512 && (has(this.memory) ? this.memory : 2048) >= 1024 && (has(this.memory) ? this.memory : 2048) <= 4096 && (has(this.memory) ? this.memory : 2048) % 1024 == 0)"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 1024 && (has(this.memory) ? this.memory : 2048) >= 2048 && (has(this.memory) ? this.memory : 2048) <= 8192 && (has(this.memory) ? this.memory : 2048) % 1024 == 0)"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 2048 && (has(this.memory) ? this.memory : 2048) >= 4096 && (has(this.memory) ? this.memory : 2048) <= 16384 && (has(this.memory) ? this.memory : 2048) % 1024 == 0)"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 4096 && (has(this.memory) ? this.memory : 2048) >= 8192 && (has(this.memory) ? this.memory : 2048) <= 30720 && (has(this.memory) ? this.memory : 2048) % 1024 == 0)"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 8192 && (has(this.memory) ? this.memory : 2048) >= 16384 && (has(this.memory) ? this.memory : 2048) <= 61440 && (has(this.memory) ? this.memory : 2048) % 4096 == 0)"
+      " || ((has(this.cpu) ? this.cpu : 1024) == 16384 && (has(this.memory) ? this.memory : 2048) >= 32768 && (has(this.memory) ? this.memory : 2048) <= 122880 && (has(this.memory) ? this.memory : 2048) % 8192 == 0)"
+  };
+}
+
+// AwsEcsExpressGatewayServiceContainer is the service's one container.
+message AwsEcsExpressGatewayServiceContainer {
+  // The container image: an ECR URI ("<account>.dkr.ecr.<region>.amazonaws.com/api:1.4.2"),
+  // a public registry image ("public.ecr.aws/nginx/nginx:latest"), or a
+  // private registry image with repository_credentials. A new tag or digest
+  // rolls the service through a canary deployment. Pin a tag or digest for
+  // anything you deploy twice: "latest" changes under you.
+  string image = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // The port the container listens on; the load balancer sends traffic and
+  // health checks there.
+  optional int32 container_port = 2 [
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 65535
+    },
+    (dev.planton.shared.options.default) = "80"
+  ];
+
+  // Overrides the image's CMD, as the exec form: ["gunicorn", "app:app",
+  // "--bind", "0.0.0.0:8080"]. Unset runs the image's own command.
+  repeated string command = 3;
+
+  // The container's environment variables. Each takes its value one way: a
+  // literal, a secret this component keeps for you, your own Secrets
+  // Manager secret, or your own Parameter Store parameter.
+  repeated AwsEcsExpressGatewayServiceEnvVar environment = 4;
+
+  // The Secrets Manager secret holding the username and password for a
+  // private registry outside ECR (Docker Hub, GitHub Container Registry),
+  // as a JSON object {"username": "...", "password": "..."}. The execution
+  // role must be allowed to read it. Not needed for ECR or public images.
+  // Reference an AwsSecretsManagerSecret's secret_arn output or pass a
+  // literal secret ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef repository_credentials = 5 [
+    (dev.planton.shared.options.sensitive_exempt_reason) = "Secrets Manager secret ARN only -- the registry credentials themselves never appear in the spec",
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSecretsManagerSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_arn"
+  ];
+
+  // Where the container's stdout and stderr go. Unset, AWS creates a log
+  // group named "/aws/ecs/<cluster>/<service>-<suffix>" with the stream
+  // prefix "ecs".
+  AwsEcsExpressGatewayServiceLogs aws_logs_configuration = 6;
+
+  // Variable names are unique: the container sees one value per name.
+  option (buf.validate.message).cel = {
+    id: "environment_names_unique"
+    message: "each environment variable name may appear only once"
+    expression: "this.environment.all(e, this.environment.filter(f, f.name == e.name).size() == 1)"
+  };
+}
+
+// AwsEcsExpressGatewayServiceEnvVar is one environment variable, which takes
+// its value exactly one way.
+message AwsEcsExpressGatewayServiceEnvVar {
+  option (buf.validate.message).cel = {
+    id: "env_var_one_source"
+    message: "an environment variable takes exactly one of a literal value, a secret_value, a value_from_secrets_manager, or a value_from_parameter_store"
+    expression: "(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_secrets_manager) ? 1 : 0) + (has(this.value_from_parameter_store) ? 1 : 0) <= 1"
+  };
+
+  // Variable name, e.g. "DATABASE_URL". Must not start with a digit.
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      pattern: "^[A-Za-z_][A-Za-z0-9_.-]*$"
+      max_len: 255
+    }
+  ];
+
+  // Literal value, written into the service's configuration where anyone
+  // who can describe the service reads it. Fine for configuration; never a
+  // credential: a credential goes in secret_value (or a value_from_*).
+  string value = 2 [(dev.planton.shared.options.secret_home) = "secret_value"];
+
+  // A secret value this component keeps for you. It creates one Secrets
+  // Manager secret for this variable, named "<service>/<variable>", whose
+  // resource policy lets only the execution role read it, stores the value
+  // as a version, and points the variable at that exact version: the
+  // service's configuration carries the secret's ARN, never the value. A
+  // changed value stores a new version and rolls the service, so rotation
+  // is a deploy. Destroying the service deletes the secret at once (no
+  // recovery window: the value's owner still holds it).
+  string secret_value = 3 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_secrets_manager"
+      store: aws_secrets_manager
+    }
+  ];
+
+  // A Secrets Manager secret you already own, read by the execution role
+  // when each task starts. The value never passes through this component.
+  AwsEcsExpressGatewayServiceSecretsManagerSource value_from_secrets_manager = 4;
+
+  // A Systems Manager Parameter Store parameter you already own (a String
+  // or SecureString), read by the execution role when each task starts.
+  AwsEcsExpressGatewayServiceParameterStoreSource value_from_parameter_store = 5;
+}
+
+// AwsEcsExpressGatewayServiceSecretsManagerSource points a variable at a
+// Secrets Manager secret, the whole secret or one key of a JSON secret. The
+// execution role must be allowed to read it: secretsmanager:GetSecretValue
+// on the secret (and kms:Decrypt on its key when the key is customer
+// managed), granted on the role or in the secret's resource policy.
+message AwsEcsExpressGatewayServiceSecretsManagerSource {
+  // The secret's ARN. Reference an AwsSecretsManagerSecret's secret_arn
+  // output or pass a literal ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef secret = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "Secrets Manager secret ARN only -- the secret material itself never appears in the spec",
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSecretsManagerSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_arn"
+  ];
+
+  // One key of a JSON secret: with {"username": "app", "password": "..."},
+  // json_key "password" gives the variable just the password. Unset gives
+  // the variable the whole secret string.
+  string json_key = 2;
+
+  // The version stage to read, e.g. "AWSPREVIOUS". Unset reads
+  // "AWSCURRENT". Mutually exclusive with version_id.
+  string version_stage = 3;
+
+  // The exact version to read. Unset reads the current version, so a new
+  // version reaches tasks that start after it is stored. Mutually exclusive
+  // with version_stage.
+  string version_id = 4;
+
+  option (buf.validate.message).cel = {
+    id: "secrets_manager_one_version_selector"
+    message: "set version_stage or version_id, not both"
+    expression: "this.version_stage == '' || this.version_id == ''"
+  };
+}
+
+// AwsEcsExpressGatewayServiceParameterStoreSource points a variable at a
+// Parameter Store parameter. The execution role must be allowed to read it:
+// ssm:GetParameters on the parameter (and kms:Decrypt on its key for a
+// SecureString under a customer managed key).
+message AwsEcsExpressGatewayServiceParameterStoreSource {
+  // The parameter's ARN. Reference an AwsSsmParameter's parameter_arn
+  // output or pass a literal ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef parameter = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSsmParameter,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.parameter_arn"
+  ];
+}
+
+// AwsEcsExpressGatewayServiceLogs sends the container's output to a log
+// group you choose.
+message AwsEcsExpressGatewayServiceLogs {
+  // The CloudWatch Logs group, by name. Reference an
+  // AwsCloudwatchLogGroup's log_group_name output (to own its retention and
+  // encryption) or pass a literal name.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef log_group = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsCloudwatchLogGroup,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.log_group_name"
+  ];
+
+  // The prefix of each task's log stream name ("<prefix>/<container>/<task-id>").
+  optional string log_stream_prefix = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.default) = "ecs"
+  ];
+}
+
+// AwsEcsExpressGatewayServiceNetwork places the tasks, and with the first
+// service in a VPC, the VPC's shared load balancer.
+message AwsEcsExpressGatewayServiceNetwork {
+  // The subnets the tasks run in, in at least two Availability Zones. All
+  // must be in one VPC. Public subnets give the service a public address;
+  // private subnets an internal one, reachable only inside the VPC (private
+  // subnets need a NAT gateway or VPC endpoints to pull images). Reference
+  // AwsSubnet subnet_id outputs or pass literal subnet IDs.
+  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef subnets = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSubnet,
+    (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.subnet_id"
+  ];
+
+  // Security groups for the tasks. Unset, AWS creates one that admits the
+  // load balancer on the container port. Name your own to let the tasks
+  // reach a database or cache that admits only listed groups. Reference
+  // AwsSecurityGroup security_group_id outputs or pass literal group IDs.
+  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef security_groups = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSecurityGroup,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.security_group_id"
+  ];
+}
+
+// AwsEcsExpressGatewayServiceScalingTarget sets the task range and the one
+// metric AWS tracks to stay inside it.
+message AwsEcsExpressGatewayServiceScalingTarget {
+  // The metric to track: "AVERAGE_CPU" (percent), "AVERAGE_MEMORY"
+  // (percent), or "REQUEST_COUNT_PER_TARGET" (requests per task per minute
+  // through the load balancer, the steadiest signal for request-bound web
+  // services).
+  optional string auto_scaling_metric = 1 [
+    (buf.validate.field).string = {
+      in: [
+        "AVERAGE_CPU",
+        "AVERAGE_MEMORY",
+        "REQUEST_COUNT_PER_TARGET"
+      ]
+    },
+    (dev.planton.shared.options.default) = "AVERAGE_CPU"
+  ];
+
+  // The value AWS keeps the metric at, adding tasks above it and removing
+  // them below it: a percent for AVERAGE_CPU and AVERAGE_MEMORY, a request
+  // count for REQUEST_COUNT_PER_TARGET.
+  optional int32 auto_scaling_target_value = 2 [
+    (buf.validate.field).int32.gte = 1,
+    (dev.planton.shared.options.default) = "60"
+  ];
+
+  // The fewest tasks the service runs, even when idle. 2 or more keeps the
+  // service up through a task's replacement.
+  optional int32 min_task_count = 3 [
+    (buf.validate.field).int32.gte = 1,
+    (dev.planton.shared.options.default) = "1"
+  ];
+
+  // The most tasks the service scales to: the ceiling on what a traffic
+  // spike can cost.
+  optional int32 max_task_count = 4 [
+    (buf.validate.field).int32.gte = 1,
+    (dev.planton.shared.options.default) = "20"
+  ];
+
+  option (buf.validate.message).cel = {
+    id: "scaling_min_at_most_max"
+    message: "min_task_count must not exceed max_task_count"
+    expression: "(has(this.min_task_count) ? this.min_task_count : 1) <= (has(this.max_task_count) ? this.max_task_count : 20)"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "scaling_percent_target"
+    message: "a CPU or memory target is a percent: auto_scaling_target_value must be 100 or less"
+    expression: "(has(this.auto_scaling_metric) && this.auto_scaling_metric == 'REQUEST_COUNT_PER_TARGET') || !has(this.auto_scaling_target_value) || this.auto_scaling_target_value <= 100"
+  };
+}

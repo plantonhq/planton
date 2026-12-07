@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><desc>Planton-drawn glyph: an ECS Express service: a container speeding forward, trailed by motion lines and led by an arrowhead</desc>
+  <g fill="none" stroke="#ED7100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="17" y="13" width="19" height="22" rx="2"/>
+    <path d="M22.5 18v12M26.5 18v12M30.5 18v12"/>
+    <path d="M6 18h7M4 24h9M6 30h7"/>
+    <path d="M38 17l6 7-6 7"/>
+  </g>
+</svg>

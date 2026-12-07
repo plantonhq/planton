@@ -364,6 +364,9 @@ Fields on other kinds that can point at this resource:
 | AwsEcrRegistrySettings | `spec.repositoryCreationTemplates[].customRoleArn` | `status.outputs.role_arn` |
 | AwsEcrRegistrySettings | `spec.pullTimeUpdateExclusions` | `status.outputs.role_arn` |
 | AwsEcsCluster | `spec.managedInstancesCapacityProviders[].infrastructureRoleArn` | `status.outputs.role_arn` |
+| AwsEcsExpressGatewayService | `spec.infrastructureRole` | `status.outputs.role_arn` |
+| AwsEcsExpressGatewayService | `spec.executionRole` | `status.outputs.role_arn` |
+| AwsEcsExpressGatewayService | `spec.taskRole` | `status.outputs.role_arn` |
 | AwsEcsService | `spec.loadBalancers[].advancedConfiguration.roleArn` | `status.outputs.role_arn` |
 | AwsEcsService | `spec.deploymentConfiguration.lifecycleHooks[].roleArn` | `status.outputs.role_arn` |
 | AwsEcsService | `spec.serviceConnect.services[].tls.roleArn` | `status.outputs.role_arn` |

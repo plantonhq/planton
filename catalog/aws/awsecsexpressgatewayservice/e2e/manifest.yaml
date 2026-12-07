@@ -1,0 +1,48 @@
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsExpressGatewayService
+metadata:
+  name: awsecsexpressgatewayservice-demo
+spec:
+  region: us-west-2
+  infrastructureRole:
+    value: arn:aws:iam::123456789012:role/ecsExpressInfrastructureRole
+  executionRole:
+    value: arn:aws:iam::123456789012:role/ecsTaskExecutionRole
+  taskRole:
+    value: arn:aws:iam::123456789012:role/api-task
+  primaryContainer:
+    image: 123456789012.dkr.ecr.us-west-2.amazonaws.com/api:1.4.2
+    containerPort: 8080
+    command: ["gunicorn", "app:app", "--bind", "0.0.0.0:8080"]
+    environment:
+      - name: LOG_LEVEL
+        value: info
+      - name: API_TOKEN
+        secretValue: not-a-real-token
+      - name: DB_PASSWORD
+        valueFromSecretsManager:
+          secret:
+            value: arn:aws:secretsmanager:us-west-2:123456789012:secret:api/db-AbCdEf
+          jsonKey: password
+      - name: FEATURE_FLAGS
+        valueFromParameterStore:
+          parameter:
+            value: arn:aws:ssm:us-west-2:123456789012:parameter/api/flags
+    awsLogsConfiguration:
+      logGroup:
+        value: /api/service
+      logStreamPrefix: api
+  cpu: 1024
+  memory: 2048
+  healthCheckPath: /health
+  network:
+    subnets:
+      - value: subnet-0123456789abcdef0
+      - value: subnet-0fedcba9876543210
+    securityGroups:
+      - value: sg-0123456789abcdef0
+  scalingTarget:
+    autoScalingMetric: REQUEST_COUNT_PER_TARGET
+    autoScalingTargetValue: 1000
+    minTaskCount: 2
+    maxTaskCount: 10

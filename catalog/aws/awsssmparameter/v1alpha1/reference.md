@@ -208,6 +208,14 @@ Fields that can point at another resource's outputs:
 |---|---|---|
 | `spec.keyId` | AwsKmsKey | `status.outputs.key_arn` |
 
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| AwsEcsExpressGatewayService | `spec.primaryContainer.environment[].valueFromParameterStore.parameter` | `status.outputs.parameter_arn` |
+
 ## See Also
 
 - [Overview](../README.md)

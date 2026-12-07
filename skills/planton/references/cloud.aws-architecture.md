@@ -13,7 +13,8 @@ default to the heaviest thing the user mentioned:
 
 | Requirement smells like | Reach for | Not | Why |
 |---|---|---|---|
-| A containerized web service or API, no k8s requirement | ECS on Fargate | EKS | No control-plane fee, no nodes to manage; EKS bills an always-on control-plane charge before one pod runs (the figure is in its cost fact-sheet) |
+| One containerized web service or API, one container per task, HTTPS on the internet or inside the VPC | ECS Express Mode (`AwsEcsExpressGatewayService`) | ECS with your own ALB, listener, target group and certificate | One kind plus two `AwsIamRole`s: AWS runs the cluster, a load balancer shared by up to 25 Express services in the VPC, its certificate, scaling and logs, and gives the service its own `https://<id>.ecs.<region>.on.aws` address. No extra charge beyond Fargate, the load balancer and logs |
+| A containerized service needing more than that: sidecars or several containers per task, EC2 or Spot capacity, Service Connect, blue/green with hooks, a listener or custom domain certificate you control | ECS on Fargate (`AwsEcsService` + `AwsEcsTaskDefinition` + `AwsEcsCluster` + ALB) | EKS | No control-plane fee, no nodes to manage; EKS bills an always-on control-plane charge before one pod runs (the figure is in its cost fact-sheet) |
 | Team already lives in Kubernetes, or needs k8s-native tooling (Istio, operators, Helm ecosystems) | EKS | ECS | The ecosystem is the requirement |
 | Event-driven, bursty, or request-scale-to-zero | Lambda (+ API Gateway/ALB) | always-on containers | Pay per request; zero idle cost |
 | Static site / SPA | S3 + CloudFront | anything with servers | Cents per month |

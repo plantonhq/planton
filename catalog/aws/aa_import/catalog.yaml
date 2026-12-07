@@ -171,6 +171,15 @@ spec:
       pulumi_type: aws:ecr/repositoryPolicy:RepositoryPolicy
       id_format: "{repository_name}"
 
+    # --- ECS Express Mode --------------------------------------------------------
+    # The service imports by its ARN
+    # (arn:aws:ecs:<region>:<account>:service/<cluster>/<name>).
+    # wait_for_steady_state is apply behavior the API never reports back.
+    - terraform_type: aws_ecs_express_gateway_service
+      pulumi_type: aws:ecs/expressGatewayService:ExpressGatewayService
+      id_format: "{service_arn}"
+      config_only_attributes: [wait_for_steady_state]
+
     # --- Subnet (subnet + its owned route table + the association) -----------
     - terraform_type: aws_subnet
       pulumi_type: aws:ec2/subnet:Subnet

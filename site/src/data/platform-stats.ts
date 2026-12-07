@@ -5,10 +5,10 @@
  * next reconciliation repeats the method instead of guessing.
  *
  * Counted 2026-12-07 against plantonhq/planton:
- *   catalog kinds   = folders under catalog/<provider>/ carrying a spec.proto, internal aa_* folders excluded (848:
- *                     aws 201, gcp 186, azure 185, kubernetes 143, cloudflare 66, digitalocean 31, auth0 17, stripe 16, openfga 3)
+ *   catalog kinds   = folders under catalog/<provider>/ carrying a spec.proto, internal aa_* folders excluded (849:
+ *                     aws 202, gcp 186, azure 185, kubernetes 143, cloudflare 66, digitalocean 31, auth0 17, stripe 16, openfga 3)
  *   providers         = the provider folders under catalog/ (aws, azure, gcp, kubernetes, cloudflare, digitalocean, auth0, stripe, openfga)
- *   control profiles  = kinds carrying a controls.yaml (847)
+ *   control profiles  = kinds carrying a controls.yaml (848)
  *   controls          = the control catalog's entries (17, in 6 categories)
  *
  * Planton ships no Infra Charts of its own: every chart belongs to an organization, so no chart count is kept.
@@ -46,10 +46,10 @@ export const CLOUD_PROVIDERS = [
 
 /** Exact counts behind the printed figures, for the record and for llms.txt. */
 export const PLATFORM_COUNTS = {
-  catalogKinds: 852,
+  catalogKinds: 849,
   providers: 9,
-  controlProfiles: 851,
+  controlProfiles: 848,
   controls: 17,
   controlCategories: 6,
-  countedOn: '2026-11-24',
+  countedOn: '2026-12-07',
 } as const;

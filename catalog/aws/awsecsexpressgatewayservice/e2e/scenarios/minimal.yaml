@@ -1,0 +1,35 @@
+# Minimal AwsEcsExpressGatewayService scenario: an image and the two roles,
+# everything else left to AWS's defaults (1024 cpu, 2048 MiB, "/" health
+# checks, port 80, 1 to 20 tasks on CPU, the default cluster, the default
+# VPC). AWS provisions the shared HTTPS load balancer, certificate and
+# scaling around it; the run proves the service reaches ACTIVE with its
+# address and is gone after destroy.
+# Full metadata is supplied for tagging/orphan cleanup.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsExpressGatewayService
+metadata:
+  name: planton-oss-e2e-ecs-express
+  id: planton-oss-e2e-ecs-express
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecsexpressgatewayservice
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  infrastructureRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-ecs-express-infra-role
+      fieldPath: status.outputs.role_arn
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-ecs-express-execution-role
+      fieldPath: status.outputs.role_arn
+  primaryContainer:
+    image: public.ecr.aws/nginx/nginx:1.27

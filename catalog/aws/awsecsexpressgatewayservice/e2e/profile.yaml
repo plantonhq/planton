@@ -1,0 +1,17 @@
+apiVersion: qa.planton.dev/v1
+kind: CatalogKindE2EProfile
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  # An ECS Express service under live E2E: the harness deploys the two role
+  # prerequisites (and, for with-secrets, the team's own secret), then runs
+  # deploy -> DescribeExpressGatewayService verify (ACTIVE) -> destroy ->
+  # verify-gone on both provisioners. AWS provisions the shared load
+  # balancer, certificate and scaling itself, in the account's default VPC
+  # (the test account has one), and removes them with the last service.
+  # Each run bills one or two small Fargate tasks and the load balancer
+  # for the minutes it lives.
+  tier: 1
+  status: green
+  validated_provisioners: [pulumi, terraform]
+  timeout_minutes: 40

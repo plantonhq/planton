@@ -1,0 +1,22 @@
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcsExpressGatewayService
+metadata:
+  name: <service-name>
+spec:
+  region: <aws-region>
+  infrastructureRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: <infrastructure-role-resource-name>
+      fieldPath: status.outputs.role_arn
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: <execution-role-resource-name>
+      fieldPath: status.outputs.role_arn
+  primaryContainer:
+    image: <image-uri>
+    containerPort: 8080
+  cpu: 1024
+  memory: 2048
+  healthCheckPath: /health
