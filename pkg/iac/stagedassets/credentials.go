@@ -79,6 +79,7 @@ func stageIacInput(ctx context.Context, iacInputYaml []byte, workDir string, des
 	return stage(ctx, Request{
 		Target:  input.GetTarget(),
 		WorkDir: workDir,
+		Destroy: destroy,
 		R2: R2Credentials{
 			AccessKeyID:     r2.GetAccessKeyId(),
 			SecretAccessKey: r2.GetSecretAccessKey(),

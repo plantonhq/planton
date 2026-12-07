@@ -315,6 +315,38 @@ provider_config:
 	}
 }
 
+// A destroy through the IaC-input door gets the folder empty and never
+// reaches object storage, exactly as through Stage.
+func TestStageIacInput_DestroyCreatesTheFolderEmpty(t *testing.T) {
+	iacInput := []byte(`target:
+  apiVersion: cloudflare.planton.dev/v1alpha1
+  kind: CloudflareWorker
+  metadata:
+    name: web
+  spec:
+    accountId: ` + testAccountID + `
+    workerName: web
+    assets:
+      r2:
+        bucket:
+          value: site-builds
+        prefix: builds/web/3f2a9c1/
+`)
+	workDir := t.TempDir()
+	var calls []R2Credentials
+	var accounts []string
+	if err := stageIacInput(context.Background(), iacInput, workDir, true, opener(siteStore(), &calls, &accounts)); err != nil {
+		t.Fatalf("stageIacInput: %v", err)
+	}
+	if len(calls) != 0 {
+		t.Errorf("object storage was reached on a destroy")
+	}
+	entries, err := os.ReadDir(filepath.Join(workDir, DirName))
+	if err != nil || len(entries) != 0 {
+		t.Errorf("want an empty staging folder, got %v (err %v)", entries, err)
+	}
+}
+
 func TestStageIacInput_SkipsOtherKindsWithoutDecodingThem(t *testing.T) {
 	// A spec this package's Worker type could never decode: only the kind is read.
 	iacInput := []byte("target:\n  kind: CloudflareR2Bucket\n  spec:\n    notAWorkerField: [1, 2]\n")
