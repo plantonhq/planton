@@ -9,7 +9,7 @@
 #      never ship a silently empty (or silently shrunken) zip.
 #   2. The _test provider never reaches a user surface: it carries the full
 #      per-kind file shape as permanent test infrastructure, and packaging
-#      and skill auto-tagging both exclude it explicitly.
+#      excludes it explicitly.
 #      See hack/guards/ensure_test_provider_stays_internal.sh for the
 #      contract.
 #   3. A module is its directory: every published form of a module (the
@@ -38,7 +38,6 @@ on:
       - 'tools/modulebuild/**'
       - 'pkg/detzip/**'
       - 'pkg/downloads/**'
-      - '.github/workflows/auto-tag.yaml'
       - '.github/workflows/release.yaml'
       - '.github/workflows/release.pulumi-modules.yaml'
       - '.github/workflows/release.terraform-modules.yaml'
@@ -54,7 +53,6 @@ on:
       - 'tools/modulebuild/**'
       - 'pkg/detzip/**'
       - 'pkg/downloads/**'
-      - '.github/workflows/auto-tag.yaml'
       - '.github/workflows/release.yaml'
       - '.github/workflows/release.pulumi-modules.yaml'
       - '.github/workflows/release.terraform-modules.yaml'

@@ -9,7 +9,7 @@ Read this when the Planton the person works with runs on their own machine: Plan
 
 ## What runs, and who owns it
 
-The app owns the instance. When the person opens Planton Desktop, it starts a supervisor (`plantond`), and the supervisor runs the parts: `postgres` (or the person's own PostgreSQL server), `temporal`, `redis`, `stigmer-server`, `control-plane` and `runner`. Quitting the app stops all of it, and no data is lost. The commands below never run the supervisor themselves. They ask the app, so the app always knows the state, and the person's window shows what you did.
+The app owns the instance. When the person opens Planton Desktop, it starts a supervisor (`plantond`), and the supervisor runs the parts: `postgres` (or the person's own PostgreSQL server), `temporal`, `redis`, `control-plane` and `runner`. Quitting the app stops all of it, and no data is lost. The commands below never run the supervisor themselves. They ask the app, so the app always knows the state, and the person's window shows what you did.
 
 ## The five commands
 

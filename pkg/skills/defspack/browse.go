@@ -26,18 +26,12 @@ const ExplodedDirName = "exploded"
 
 // BrowseManifest describes one definitions release as a browsable file
 // tree: every skill file individually addressable under the exploded
-// layout, plus the agent and automation files that already ship
-// individually at the release root. One fetch of this document is enough
+// layout. One fetch of this document is enough
 // to render the whole release's tree; each file is then fetched only when
 // opened.
 type BrowseManifest struct {
 	Version string        `json:"version"`
 	Skills  []SkillBrowse `json:"skills"`
-	Agents  []BrowseFile  `json:"agents"`
-	// omitempty mirrors the integrity manifest's posture: a release
-	// carrying no automations omits the field rather than writing an
-	// empty array.
-	Automations []BrowseFile `json:"automations,omitempty"`
 }
 
 // SkillBrowse is one skill's file tree. Paths are archive-relative
@@ -49,8 +43,7 @@ type SkillBrowse struct {
 	Files []BrowseFile `json:"files"`
 }
 
-// BrowseFile is one fetchable file: its path (archive-relative for skill
-// files; the release-root filename for agents and automations), size, and
+// BrowseFile is one fetchable file: its archive-relative path, size, and
 // content checksum -- enough for a reader to verify what it fetched and
 // for the release workflow to verify the exploded tree before upload.
 type BrowseFile struct {
@@ -80,16 +73,6 @@ func BuildBrowseManifest(tree *Tree, version string) *BrowseManifest {
 			browse.Files = append(browse.Files, describeBrowseFile(path, entries[path]))
 		}
 		manifest.Skills = append(manifest.Skills, browse)
-	}
-
-	for _, agent := range tree.Agents {
-		fileName := "agent-" + agent.Slug + "-instructions.md"
-		manifest.Agents = append(manifest.Agents, describeBrowseFile(fileName, agent.Instructions))
-	}
-
-	for _, automation := range tree.Automations {
-		fileName := "automation-" + automation.Slug + ".yaml"
-		manifest.Automations = append(manifest.Automations, describeBrowseFile(fileName, automation.Content))
 	}
 
 	return manifest

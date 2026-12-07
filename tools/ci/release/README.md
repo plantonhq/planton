@@ -136,8 +136,8 @@ ones the workflows run:
 | `vX.Y.Z`, `vX.Y.Z-rc.N` | the GitHub Release (`create_github_release.sh`), the BSR labels (`push_buf_labels.sh`), the content artifacts (`publish_content.sh`), the stub SDKs (`publish_stub_sdks.sh`), the OpenTofu modules one provider at a time in parallel (`publish_terraform_modules.sh`) and their manifest (`publish_module_manifest.sh`) |
 
 Those are every lane a platform pin reads. The Pulumi modules and their
-manifest (about 4,200 Go builds), the definitions, the `plantonhq/skills`
-distribution and the Stigmer skills are left to the tag's own release run:
+manifest (about 4,200 Go builds), the definitions and the `plantonhq/skills`
+distribution are left to the tag's own release run:
 re-run it once Actions can run, and it keeps everything already published.
 Every per-tag artifact goes through `publish_once.sh`, every module artifact
 through `publish_blob.sh`, and the stub SDKs are sealed by their manifest, so

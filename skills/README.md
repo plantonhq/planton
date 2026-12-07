@@ -12,7 +12,7 @@ agent slug.
 
 ## The one-skill doctrine
 
-The Planton Assistant has ONE skill: `planton`. It carries both product
+Planton has ONE skill: `planton`. It carries both product
 domains — infrastructure (charts, manifest sets, deployed Infra Stacks) and
 service delivery (registration, deploys, CI/CD, the offline lane) — as
 domains of a single craft with a single doctrine: one "Know your
@@ -31,9 +31,9 @@ machine-assembled bulk plus consumed-by-reference — never by a domain
 feeling big enough to deserve its own directory.
 
 The same doctrine holds across HOSTS. One skill serves every host that
-loads it — the Planton Assistant on the desktop and web surfaces, and
-coding agents such as Cursor, Claude Code, or Codex working inside a
-developer's own repository. Where a host changes the choreography (the
+loads it — coding agents such as Cursor, Claude Code, or Codex working
+inside a developer's own repository, and any agent Planton hosts on its
+own surfaces. Where a host changes the choreography (the
 folder it hands the agent, where the shell starts, whether a canvas is
 watching), the skill resolves that inside its own instructions — the
 `planton` skill's workspace-posture check is the pattern — and never forks

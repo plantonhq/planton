@@ -67,11 +67,11 @@ Settings pages on the self-hosted console render the same facts as sentences: Li
 
 ## Features in early release
 
-A self-hosted Planton has no flag source, by design, so a feature Planton still ships in early release stays off there. Today that is the Planton Assistant, with every door to it. The control plane decides per organization which early-release features an organization sees, and fails closed: with no source, the answer is "none" for every organization. The console shows no trace of such a feature, and the server refuses every way it acts, in one sentence ("The Planton Assistant isn't available to this organization yet.").
+A self-hosted Planton has no flag source, by design, so a feature Planton still ships in early release stays off there. The control plane decides per organization which early-release features an organization sees, and fails closed: with no source, the answer is "none" for every organization. The console shows no trace of such a feature, and the server refuses every way it acts, in one sentence that names the feature.
 
 - **Nothing is misconfigured, and nothing is to be changed.** The instance health page's **Feature Flags** row (also `planton instance check`) reads "this deployment has no flag source (planton.feature-flags.endpoint is unset), so every unreleased feature stays off". That is the healthy reading for a self-hosted install, never a finding.
-- **Never point the control plane at a flag server** to "turn the Assistant on". The early-release state is Planton's to end. The feature reaches a self-hosted install with the release that makes it generally available, and an upgrade (`self-hosted.upgrading.md`) brings it.
-- **When an admin asks where the Assistant is,** say exactly that: it is in early release on Planton's hosted product, and it arrives on their install with the release that makes it generally available. Never promise a date.
+- **Never point the control plane at a flag server** to "turn a feature on". The early-release state is Planton's to end. The feature reaches a self-hosted install with the release that makes it generally available, and an upgrade (`self-hosted.upgrading.md`) brings it.
+- **When an admin asks where an early-release feature is,** say exactly that: it is in early release on Planton's hosted product, and it arrives on their install with the release that makes it generally available. Never promise a date.
 
 Flags for the person's OWN services are a different thing, built from the catalog: `cloud.kubernetes-feature-flags.md`.
 

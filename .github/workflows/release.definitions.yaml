@@ -1,10 +1,9 @@
 # =============================================================================
 # Definitions Release (Reusable Workflow)
 # =============================================================================
-# Packages the definition trees (skills/, agents/, automations/) into a
-# definitions release and uploads it to Cloudflare R2 (downloads.planton.ai):
-# one deterministic zip per skill, each agent's instructions file, each
-# automation's definition file, and a definitions-manifest.json carrying the
+# Packages the skills/ definition tree into a definitions release and uploads
+# it to Cloudflare R2 (downloads.planton.ai): one deterministic zip per skill
+# and a definitions-manifest.json carrying the
 # release version, per-artifact SHA-256 checksums, and the compatibility
 # floor from skills/compat.yaml.
 #
@@ -15,12 +14,8 @@
 # Job shape -- the Actions UI shows exactly what a release ships:
 #   package                  builds everything ONCE (the manifest's checksums
 #                            cover all artifacts, so packaging is atomic) and
-#                            discovers the skill/agent/automation slugs from
-#                            the output
+#                            discovers the skill slugs from the output
 #   skill (<slug>)           one job per skill, uploads skill-<slug>.zip
-#   agent (<slug>)           one job per agent, uploads agent-<slug>-instructions.md
-#   automation (<slug>)      one job per automation, uploads automation-<slug>.yaml
-#                            (skipped entirely when the release carries none)
 #   exploded                 unzips every skill archive into the browsable
 #                            exploded/<slug>/ layout, verifies every file's
 #                            checksum against definitions-browse.json (both
@@ -122,8 +117,6 @@ jobs:
     timeout-minutes: 10
     outputs:
       skills: ${{ steps.discover.outputs.skills }}
-      agents: ${{ steps.discover.outputs.agents }}
-      automations: ${{ steps.discover.outputs.automations }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,24 +127,22 @@ jobs:
 
       - name: Package definitions release
         # -embed-catalog-pack ships the catalog skill self-contained (its
-        # kinds/ reference pack inside the archive). Artifacts above
-        # the engines' 10MB inline lane ride the capability-URL transfer
-        # lane; pushing them needs Stigmer SDK >= v3.12.3 (go.mod pins it).
+        # kinds/ reference pack inside the archive).
         run: |
           TAG="${GITHUB_REF_NAME}"
           go run ./pkg/skills/defspack -version "$TAG" -out build/definitions -embed-catalog-pack
 
-      # The slug lists are derived from what defspack actually built, so a
-      # new skill, agent, or automation gets its own upload job with zero
-      # workflow edits. Any file outside the four contractual name patterns
-      # fails the release -- a straggler would upload nowhere.
-      - name: Discover skills, agents, and automations
+      # The slug list is derived from what defspack actually built, so a new
+      # skill gets its own upload job with zero workflow edits. Any file
+      # outside the contractual name patterns fails the release -- a
+      # straggler would upload nowhere.
+      - name: Discover skills
         id: discover
         run: |
           cd build/definitions
           for f in *; do
             case "$f" in
-              definitions-manifest.json|definitions-browse.json|skill-*.zip|agent-*-instructions.md|automation-*.yaml) ;;
+              definitions-manifest.json|definitions-browse.json|skill-*.zip) ;;
               *)
                 echo "ERROR: unexpected artifact '$f' matches no upload job"
                 exit 1
@@ -159,14 +150,8 @@ jobs:
             esac
           done
           skills=$(find . -maxdepth 1 -name 'skill-*.zip' | sed -E 's|^\./skill-(.+)\.zip$|\1|' | sort | jq -R . | jq -cs .)
-          agents=$(find . -maxdepth 1 -name 'agent-*-instructions.md' | sed -E 's|^\./agent-(.+)-instructions\.md$|\1|' | sort | jq -R . | jq -cs .)
-          automations=$(find . -maxdepth 1 -name 'automation-*.yaml' | sed -E 's|^\./automation-(.+)\.yaml$|\1|' | sort | jq -R . | jq -cs .)
           echo "skills=$skills" >> "$GITHUB_OUTPUT"
-          echo "agents=$agents" >> "$GITHUB_OUTPUT"
-          echo "automations=$automations" >> "$GITHUB_OUTPUT"
           echo "skills: $skills"
-          echo "agents: $agents"
-          echo "automations: $automations"
 
       - name: Share the packaged release with the upload jobs
         uses: actions/upload-artifact@v4
@@ -197,62 +182,6 @@ jobs:
         run: |
           R2_KEY="releases/${GITHUB_REF_NAME}/definitions/skill-${{ matrix.slug }}.zip"
           aws s3 cp "skill-${{ matrix.slug }}.zip" "s3://${R2_BUCKET}/${R2_KEY}" \
-            --endpoint-url "${AWS_ENDPOINT_URL}" \
-            --cache-control "public, max-age=31536000, immutable"
-          echo "uploaded: https://downloads.planton.ai/${R2_KEY}"
-
-  agent:
-    needs: package
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        slug: ${{ fromJSON(needs.package.outputs.agents) }}
-    steps:
-      - name: Download packaged release
-        uses: actions/download-artifact@v4
-        with:
-          name: definitions
-
-      - name: Upload agent-${{ matrix.slug }}-instructions.md to R2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
-          AWS_ENDPOINT_URL: ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
-        run: |
-          R2_KEY="releases/${GITHUB_REF_NAME}/definitions/agent-${{ matrix.slug }}-instructions.md"
-          aws s3 cp "agent-${{ matrix.slug }}-instructions.md" "s3://${R2_BUCKET}/${R2_KEY}" \
-            --endpoint-url "${AWS_ENDPOINT_URL}" \
-            --cache-control "public, max-age=31536000, immutable"
-          echo "uploaded: https://downloads.planton.ai/${R2_KEY}"
-
-  automation:
-    needs: package
-    # A matrix over an empty list fails the workflow outright, so a release
-    # carrying zero automations skips this job instead; publish-manifest's
-    # condition below accepts exactly this skip and nothing else.
-    if: needs.package.outputs.automations != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        slug: ${{ fromJSON(needs.package.outputs.automations) }}
-    steps:
-      - name: Download packaged release
-        uses: actions/download-artifact@v4
-        with:
-          name: definitions
-
-      - name: Upload automation-${{ matrix.slug }}.yaml to R2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
-          AWS_ENDPOINT_URL: ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
-        run: |
-          R2_KEY="releases/${GITHUB_REF_NAME}/definitions/automation-${{ matrix.slug }}.yaml"
-          aws s3 cp "automation-${{ matrix.slug }}.yaml" "s3://${R2_BUCKET}/${R2_KEY}" \
             --endpoint-url "${AWS_ENDPOINT_URL}" \
             --cache-control "public, max-age=31536000, immutable"
           echo "uploaded: https://downloads.planton.ai/${R2_KEY}"
@@ -327,17 +256,9 @@ jobs:
   # the artifacts, then the channel pointer that names the release, then the
   # releases index entry. A consumer can never resolve a tag whose content is
   # missing -- the ordering is enforced by the job DAG, not by step order
-  # inside one job. The automation job may legitimately SKIP (zero
-  # automations in the release); any other non-success still refuses the
-  # pointer move.
+  # inside one job.
   publish-manifest:
-    needs: [skill, agent, automation, exploded]
-    if: |
-      always()
-      && needs.skill.result == 'success'
-      && needs.agent.result == 'success'
-      && needs.exploded.result == 'success'
-      && (needs.automation.result == 'success' || needs.automation.result == 'skipped')
+    needs: [skill, exploded]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -821,9 +821,9 @@ func controlPlaneTracingEnv(endpoint string) []corev1.EnvVar {
 // Postgres projection; estate indexing without Neo4j) beside the policy engine
 // every platform carries. Not-yet-graduated integrations carry the same honest, marked
 // placeholders the daemon uses; the corresponding clients are lazy or gated, so
-// the context binds without a real credential. Stigmer and object storage are the
-// two that validate eagerly -- they are made genuinely optional in the control
-// plane so even their placeholders fall away.
+// the context binds without a real credential. Object storage validates
+// eagerly -- it is made genuinely optional in the control plane so even its
+// placeholder falls away.
 //
 // IMPORTANT: this and local.env are two providers of one contract. Until they are
 // unified behind a shared definition, a change to the control-plane's required
@@ -998,8 +998,6 @@ func controlPlaneEnvVars(cfg ControlPlaneConfig) []corev1.EnvVar {
 		// modules at its own catalog release, a pin it carries itself. The
 		// per-install override is appended after this block, by presence.
 		{Name: "PULUMI_ORG", Value: "local"},
-		{Name: "STIGMER_API_KEY", Value: "local"},
-		{Name: "STIGMER_ORG_ID", Value: "local"},
 	}...)
 
 	envs = append(envs, iacModulesVersionEnvVars(cfg.IacModulesVersion)...)

@@ -1,7 +1,6 @@
-// Command defspack validates the skills/, agents/, and automations/
-// definition trees and packages a definitions release: one deterministic zip
-// per skill, each agent's instructions file, each automation's definition
-// file, a definitions-manifest.json carrying the release version,
+// Command defspack validates the skills/ definition tree and packages a
+// definitions release: one deterministic zip per skill, a
+// definitions-manifest.json carrying the release version,
 // per-artifact SHA-256 checksums, and the compatibility floor from
 // skills/compat.yaml -- plus a definitions-browse.json describing the
 // release as a per-file tree (see browse.go), which the release workflow
@@ -31,13 +30,8 @@ func main() {
 	outDir := flag.String("out", "", "directory to write release artifacts into; omit to validate only")
 	root := flag.String("root", "", "repository root (defaults to the working directory)")
 	// The release lanes pass this flag: the catalog skill ships
-	// self-contained, its ~18MB assembled pack inside the archive. Skill
-	// artifacts above the engines' 10MB inline gRPC lane ride the
-	// capability-URL transfer lane (stigmer/stigmer#675, fixed upstream in
-	// v3.12.3), so pushing an embedded artifact needs Stigmer SDK >=
-	// v3.12.3 on the pushing side -- this repo's go.mod pins one, and any
-	// consumer engine older than v3.12.3 refuses the push loudly rather
-	// than mounting a truncated skill. The default stays false so a plain
+	// self-contained, its ~18MB assembled pack inside the archive. The
+	// default stays false so a plain
 	// packaging run needs no catalog tree; loading and VALIDATION always
 	// assemble the pack either way, so a pull request that breaks it fails
 	// the lint gate regardless of the flag.
@@ -63,7 +57,7 @@ func main() {
 		}
 		os.Exit(1)
 	}
-	fmt.Printf("validated %d skill(s), %d agent(s), and %d automation(s)\n", len(tree.Skills), len(tree.Agents), len(tree.Automations))
+	fmt.Printf("validated %d skill(s)\n", len(tree.Skills))
 
 	if *outDir == "" {
 		return
@@ -78,8 +72,8 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	fmt.Printf("packaged definitions release %s into %s (%d skill archive(s), %d agent file(s), %d automation file(s))\n",
-		manifest.Version, filepath.Clean(*outDir), len(manifest.Skills), len(manifest.Agents), len(manifest.Automations))
+	fmt.Printf("packaged definitions release %s into %s (%d skill archive(s))\n",
+		manifest.Version, filepath.Clean(*outDir), len(manifest.Skills))
 }
 
 func fatal(err error) {
