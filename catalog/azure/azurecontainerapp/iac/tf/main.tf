@@ -40,9 +40,13 @@ resource "azurerm_container_app" "main" {
         dynamic "env" {
           for_each = container.value.env
           content {
-            name        = env.value.name
-            value       = env.value.value
-            secret_name = env.value.secret_name
+            name  = env.value.name
+            value = env.value.value
+            # A secret_value or value_from_key_vault reads the app secret
+            # locals.env_var_secrets writes for it.
+            secret_name = env.value.secret_name != null ? env.value.secret_name : lookup(
+              local.env_var_secret_names, "${container.value.name}/${env.value.name}", null
+            )
           }
         }
 
@@ -143,9 +147,13 @@ resource "azurerm_container_app" "main" {
         dynamic "env" {
           for_each = init_container.value.env
           content {
-            name        = env.value.name
-            value       = env.value.value
-            secret_name = env.value.secret_name
+            name  = env.value.name
+            value = env.value.value
+            # A secret_value or value_from_key_vault reads the app secret
+            # locals.env_var_secrets writes for it.
+            secret_name = env.value.secret_name != null ? env.value.secret_name : lookup(
+              local.env_var_secret_names, "${init_container.value.name}/${env.value.name}", null
+            )
           }
         }
 
@@ -245,9 +253,10 @@ resource "azurerm_container_app" "main" {
   }
 
   # App secrets: plain values or Key Vault references read through a
-  # managed identity (the pairing is spec-enforced).
+  # managed identity (the pairing is spec-enforced), then the ones the
+  # variables' secret_value and value_from_key_vault need.
   dynamic "secret" {
-    for_each = var.spec.secrets
+    for_each = concat(var.spec.secrets, local.env_var_secrets)
     content {
       name                = secret.value.name
       value               = secret.value.value

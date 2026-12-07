@@ -92,6 +92,15 @@ const (
 	// roles/secretmanager.secretAccessor on that one secret). A text secret is
 	// read whole; Secret Manager cannot serve one key of a key-value secret.
 	SecretByNameStore_google_secret_manager SecretByNameStore = 1
+	// Azure Key Vault. The sibling is a message holding `key_vault_secret_id`
+	// (the secret's versionless URI, https://<vault>.vault.azure.net/secrets/<name>,
+	// so a version added in the vault reaches the next revision) and `identity`
+	// (the managed identity the workload reads the vault with). The workload's
+	// own identity reads the secret, so that identity must hold read access to
+	// it (the Key Vault Secrets User role on the vault, or on the secret); the
+	// module grants nothing for it. A text secret is read whole; Key Vault
+	// cannot serve one key of a key-value secret.
+	SecretByNameStore_azure_key_vault SecretByNameStore = 2
 )
 
 // Enum value maps for SecretByNameStore.
@@ -99,10 +108,12 @@ var (
 	SecretByNameStore_name = map[int32]string{
 		0: "secret_by_name_store_unspecified",
 		1: "google_secret_manager",
+		2: "azure_key_vault",
 	}
 	SecretByNameStore_value = map[string]int32{
 		"secret_by_name_store_unspecified": 0,
 		"google_secret_manager":            1,
+		"azure_key_vault":                  2,
 	}
 )
 
@@ -191,7 +202,7 @@ type SecretByName struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The proto field name of the sibling, in the same message as the marked
 	// field, that takes the store's name for the secret (e.g.
-	// "value_from_secret").
+	// "value_from_secret", "value_from_key_vault").
 	Sibling string `protobuf:"bytes,1,opt,name=sibling,proto3" json:"sibling,omitempty"`
 	// The store whose by-name contract the sibling follows.
 	Store         SecretByNameStore `protobuf:"varint,2,opt,name=store,proto3,enum=dev.planton.shared.options.SecretByNameStore" json:"store,omitempty"`
@@ -627,19 +638,21 @@ var (
 	// Marks a sensitive string field whose secret can also be delivered BY
 	// NAME: when the secret a platform's reference names already lives in a
 	// store the workload reads itself (a Google Secret Manager secret, for a
-	// Cloud Run revision), the platform may leave this field empty and fill
-	// the sibling field the mark names with the store's own name for the
-	// secret. The workload then reads the value from the store when it starts,
-	// and neither the platform nor the module ever holds it: no copy is kept,
-	// and a version added in the store reaches the next instance with no
-	// deploy.
+	// Cloud Run revision; an Azure Key Vault secret, for a Container App), the
+	// platform may leave this field empty and fill the sibling field the mark
+	// names with the store's own name for the secret. The workload then reads
+	// the value from the store when it starts, and neither the platform nor
+	// the module ever holds it: no copy is kept, and a version added in the
+	// store reaches the next instance with no deploy.
 	//
 	// A secret the workload cannot read by name (one kept in the platform's
 	// own vault, or one key inside a key-value secret, which the store serves
 	// only whole) stays in the marked field, and the module keeps it as it
 	// always does. So the mark never changes what a manifest author writes:
 	// they put the reference in the marked field, and where the secret lives
-	// decides the delivery.
+	// decides the delivery. A store the workload reads with an identity of its
+	// own (Azure Key Vault) is read by name only where the workload names
+	// exactly one such identity; elsewhere the module keeps the copy.
 	//
 	// The value names the sibling and the store whose by-name contract the
 	// sibling follows (SecretByName). A catalog test proves every mark names a
@@ -670,10 +683,11 @@ const file_shared_options_options_proto_rawDesc = "" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +
 	"\x12object_annotations\x10\x02\x12\x0f\n" +
-	"\vobject_name\x10\x03*T\n" +
+	"\vobject_name\x10\x03*i\n" +
 	"\x11SecretByNameStore\x12$\n" +
 	" secret_by_name_store_unspecified\x10\x00\x12\x19\n" +
-	"\x15google_secret_manager\x10\x01:9\n" +
+	"\x15google_secret_manager\x10\x01\x12\x13\n" +
+	"\x0fazure_key_vault\x10\x02:9\n" +
 	"\adefault\x12\x1d.google.protobuf.FieldOptions\x18\xe1\xd4\x03 \x01(\tR\adefault:P\n" +
 	"\x13recommended_default\x12\x1d.google.protobuf.FieldOptions\x18\xe2\xd4\x03 \x01(\tR\x12recommendedDefault:\x81\x01\n" +
 	"\x17recommended_default_map\x12\x1d.google.protobuf.FieldOptions\x18\xe3\xd4\x03 \x03(\v2(.dev.planton.shared.options.KeyValuePairR\x15recommendedDefaultMap:=\n" +

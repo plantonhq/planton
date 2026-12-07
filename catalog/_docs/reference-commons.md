@@ -91,6 +91,15 @@ which:
   anything deploys; the named sibling is the kind's secret home, which keeps
   the value in a secret store (a Kubernetes Secret, a Secret Manager
   secret, a Secrets Manager secret) that the workload reads by reference.
+- **`(by name: <field>)`** -- on a sensitive field: when the secret a
+  reference names already lives in a store the workload reads itself, a
+  platform may deliver it by name instead, through the named sibling, so
+  the value never passes through the platform or the module. On Cloud Run
+  the sibling takes the Google Secret Manager secret's name; on a Container
+  App whose variable's secret lives in the organization's own Azure Key
+  Vault, the sibling takes the secret's Key Vault URI and the app's one
+  user-assigned identity, which reads it. The author writes the reference
+  in the marked field either way.
 
 For example, on a Cloud Run container a credential goes in `secretValue`,
 not `value`:

@@ -13,7 +13,7 @@ This preset deploys a production-grade API with User Assigned managed identity, 
 ## Key Configuration Choices
 
 - **User Assigned Identity** -- Enables credential-free access to Key Vault and ACR; shared identity lifecycle independent of the app
-- **Key Vault secret** (`keyVaultSecretId`) -- DB connection string stored in Key Vault, not in the manifest
+- **Key Vault secret on the variable** (`valueFromKeyVault`) -- the DB connection string stays in Key Vault and is read by the app's identity when a replica starts; the module writes the app secret the variable reads, so nothing about it lives in the manifest but its URI
 - **ACR with identity** -- Registry authentication via managed identity instead of username/password
 - **2 min replicas** (`minReplicas: 2`) -- High availability; never scale below 2
 - **20 max replicas** (`maxReplicas: 20`) -- Production ceiling; adjust based on load testing
@@ -28,7 +28,7 @@ This preset deploys a production-grade API with User Assigned managed identity, 
 | --- | --- | --- |
 | `<container-app-environment-id>` | ARM ID of the Container App Environment | Azure portal or `AzureContainerAppEnvironment` status outputs |
 | `<your-resource-group-name>` | Name of the resource group | Azure portal or `AzureResourceGroup` status outputs |
-| `<your-user-assigned-identity-id>` | User Assigned Identity ARM resource ID (used for secrets, registries, and identity) | Azure portal or `AzureUserAssignedIdentity` status outputs |
+| `<your-user-assigned-identity-id>` | User Assigned Identity ARM resource ID (used for the variable's Key Vault read, the registry, and the identity block) | Azure portal or `AzureUserAssignedIdentity` status outputs |
 | `keyVaultSecretId: https://...` | Key Vault secret URI for your DB connection | Azure portal -> Key Vault -> Secrets |
 | `ipAddressRange: 203.0.113.0/24` | Your corporate office or VPN CIDR | Network administrator |
 

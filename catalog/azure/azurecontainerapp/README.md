@@ -14,7 +14,7 @@ For run-to-completion work (batch, scheduled tasks, queue draining), use `AzureC
 - **Four volume types**: ephemeral EmptyDir, SMB and NFS Azure Files shares (through `AzureContainerAppEnvironmentStorage` registrations), and Secret mounts
 - **KEDA scaling**: HTTP/TCP concurrency, Azure Queue depth, and the full KEDA scaler catalog via custom rules -- including scalers executing under a managed identity
 - **Ingress depth**: external/internal exposure, auto/HTTP/HTTP2/TCP transports, revision traffic weights, client certificate modes (mTLS), CORS, IP allow/deny lists
-- **Secrets**: plain values or Key Vault references read just-in-time through a managed identity
+- **Secrets**: plain values or Key Vault references read just-in-time through a managed identity, kept on the variable that uses them (`secret_value`, `value_from_key_vault`) or in the app's own list
 - **Registries**: username/password or managed-identity pulls (ACR keyless)
 - **Dapr**: sidecar injection wired to environment-registered components
 - **Managed identity** (system- and/or user-assigned) and user tags
@@ -34,7 +34,8 @@ For run-to-completion work (batch, scheduled tasks, queue draining), use `AzureC
 | `revision_mode` | SINGLE (default) or MULTIPLE (traffic splitting) |
 | `containers[]` | cpu/memory required; probes carry per-type threshold ceilings (30/48/240) |
 | `volumes[]` | EMPTY_DIR / AZURE_FILE / NFS_AZURE_FILE / SECRET; share-backed types pair with `storage_name` |
-| `secrets[]` | value XOR `key_vault_secret_id` + `identity` |
+| `containers[].env[]` | one of `value`, `secret_name`, `secret_value` (a secret the module keeps), `value_from_key_vault` (a Key Vault secret read by the app's identity); a secret goes in `secret_value`, never `value` |
+| `secrets[]` | value XOR `key_vault_secret_id` + `identity`; names starting `env-` are the module's, for variables' own secrets |
 | `registries[]` | identity XOR username + `password_secret_name` |
 | `ingress` | requires `traffic_weight`; `exposed_port` only with TCP transport |
 | `workload_profile_name` | Targets an environment workload profile; omit for Consumption |

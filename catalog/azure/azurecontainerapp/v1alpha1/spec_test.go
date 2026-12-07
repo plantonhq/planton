@@ -173,7 +173,7 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 				{
 					Name:             "db-password",
 					KeyVaultSecretId: "https://vault.vault.azure.net/secrets/db-password",
-					Identity:         "System",
+					Identity:         literal("System"),
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -183,8 +183,20 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			input := minimalSpec()
 			input.Spec.Secrets = []*AzureContainerAppSecret{{Name: "reg-password", Value: "s3cret"}}
 			input.Spec.Registries = []*AzureContainerAppRegistry{
-				{Server: literal("myregistry.azurecr.io"), Identity: "System"},
+				{Server: literal("myregistry.azurecr.io"), Identity: literal("System")},
 				{Server: literal("docker.io"), Username: "bot", PasswordSecretName: "reg-password"},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts a variable's own secret value and Key Vault secret", func() {
+			input := minimalSpec()
+			input.Spec.Containers[0].Env = []*AzureContainerAppEnvVar{
+				{Name: "API_KEY", SecretValue: "$secret/api-key"},
+				{Name: "DB_PASSWORD", ValueFromKeyVault: &AzureContainerAppKeyVaultSecretSource{
+					KeyVaultSecretId: "https://vault.vault.azure.net/secrets/db-password",
+					Identity:         literal("/subscriptions/sub/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app"),
+				}},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
@@ -396,13 +408,40 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 
+		ginkgo.It("rejects a variable with two sources", func() {
+			input := minimalSpec()
+			input.Spec.Containers[0].Env = []*AzureContainerAppEnvVar{{
+				Name:        "API_KEY",
+				Value:       "literal",
+				SecretValue: "$secret/api-key",
+			}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects a variable's Key Vault secret without an identity", func() {
+			input := minimalSpec()
+			input.Spec.Containers[0].Env = []*AzureContainerAppEnvVar{{
+				Name: "DB_PASSWORD",
+				ValueFromKeyVault: &AzureContainerAppKeyVaultSecretSource{
+					KeyVaultSecretId: "https://vault.vault.azure.net/secrets/db-password",
+				},
+			}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an authored secret taking a name reserved for variables' own secrets", func() {
+			input := minimalSpec()
+			input.Spec.Secrets = []*AzureContainerAppSecret{{Name: "env-web-api-key-12345678", Value: "s3cret"}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
 		ginkgo.It("rejects a secret carrying both a value and a Key Vault reference", func() {
 			input := minimalSpec()
 			input.Spec.Secrets = []*AzureContainerAppSecret{{
 				Name:             "db-password",
 				Value:            "literal",
 				KeyVaultSecretId: "https://vault.vault.azure.net/secrets/db-password",
-				Identity:         "System",
+				Identity:         literal("System"),
 			}}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
@@ -421,7 +460,7 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			input.Spec.Secrets = []*AzureContainerAppSecret{{
 				Name:     "db-password",
 				Value:    "literal",
-				Identity: "System",
+				Identity: literal("System"),
 			}}
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
@@ -430,7 +469,7 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			input := minimalSpec()
 			input.Spec.Registries = []*AzureContainerAppRegistry{{
 				Server:             literal("myregistry.azurecr.io"),
-				Identity:           "System",
+				Identity:           literal("System"),
 				Username:           "bot",
 				PasswordSecretName: "reg-password",
 			}}

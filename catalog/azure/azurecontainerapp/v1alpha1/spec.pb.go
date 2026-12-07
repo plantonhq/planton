@@ -585,6 +585,12 @@ type AzureContainerAppSpec struct {
 	//
 	// Omit to use the default Consumption (serverless) profile.
 	// Set to a named profile (e.g., "gpu-pool", "high-memory") for dedicated compute.
+	//
+	// In an environment that has workload profiles, Azure places an app that
+	// names none on the environment's Consumption profile and reports that
+	// name back, so every later plan proposes clearing it: name the profile
+	// ("Consumption") there and plans stay clean. A Consumption-only
+	// environment (no workload profiles) takes no name.
 	WorkloadProfileName string `protobuf:"bytes,5,opt,name=workload_profile_name,json=workloadProfileName,proto3" json:"workload_profile_name,omitempty"`
 	// Maximum number of inactive revisions to retain.
 	// Older inactive revisions beyond this limit are automatically purged.
@@ -593,6 +599,8 @@ type AzureContainerAppSpec struct {
 	MaxInactiveRevisions *int32 `protobuf:"varint,6,opt,name=max_inactive_revisions,json=maxInactiveRevisions,proto3,oneof" json:"max_inactive_revisions,omitempty"`
 	// Main containers for the app. At least one container is required.
 	// Each container runs continuously and can have health probes.
+	// Deployment pipelines inject the built image into containers whose image
+	// is left BLANK (the image-slot contract); authored images are untouched.
 	Containers []*AzureContainerAppContainer `protobuf:"bytes,7,rep,name=containers,proto3" json:"containers,omitempty"`
 	// Init containers run to completion before main containers start.
 	// Use for database migrations, configuration generation, or downloading
@@ -647,6 +655,10 @@ type AzureContainerAppSpec struct {
 	//
 	// Secrets can be plain-text values or Key Vault references. Key Vault
 	// references require a managed identity.
+	//
+	// A variable's own secret (its secret_value or value_from_key_vault) needs
+	// no entry here: the module writes one for it, named env-<container>-<variable>-<hash>,
+	// so names starting with "env-" are reserved for those.
 	Secrets []*AzureContainerAppSecret `protobuf:"bytes,20,rep,name=secrets,proto3" json:"secrets,omitempty"`
 	// Private container registry credentials. Required to pull images from
 	// private registries (ACR, Docker Hub, GitHub Container Registry, etc.).
@@ -1175,21 +1187,39 @@ func (x *AzureContainerAppInitContainer) GetVolumeMounts() []*AzureContainerAppV
 	return nil
 }
 
-// AzureContainerAppEnvVar defines an environment variable for a container.
+// AzureContainerAppEnvVar defines an environment variable for a container,
+// given its value one of four ways: a literal, one of the app's own secrets
+// by name, a secret value this component keeps for the variable, or a Key
+// Vault secret the app reads with its identity. Only one.
 //
-// An env var is either a literal value or a reference to a secret by name --
-// never both.
+// For secret_value and value_from_key_vault the module writes the app-level
+// secret itself -- named env-<container>-<variable>-<hash>, a short hash of
+// the exact container and variable names keeping two variables from ever
+// sharing one -- and points the variable at it, so a secret is written once,
+// on the variable that uses it.
 type AzureContainerAppEnvVar struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Environment variable name.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Literal value. Mutually exclusive with secret_name.
+	// Literal value, written into the revision where anyone who can view the
+	// app reads it. Fine for configuration; never a credential -- a credential
+	// goes in secret_value (or value_from_key_vault).
 	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
 	// Reference to a secret name defined in the app's `secrets` list.
 	// When set, the env var's value comes from the secret.
-	SecretName    string `protobuf:"bytes,3,opt,name=secret_name,json=secretName,proto3" json:"secret_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SecretName string `protobuf:"bytes,3,opt,name=secret_name,json=secretName,proto3" json:"secret_name,omitempty"`
+	// A secret value this component keeps for the variable, as one of the
+	// app's own secrets (stored by Container Apps, never in the revision). The
+	// revision carries a reference, never the value; a changed value starts a
+	// new revision.
+	SecretValue string `protobuf:"bytes,4,opt,name=secret_value,json=secretValue,proto3" json:"secret_value,omitempty"`
+	// A Key Vault secret the app reads with one of its managed identities,
+	// resolved into the variable when a replica starts. With a versionless
+	// URI, a version added in the vault reaches the next revision without a
+	// change here.
+	ValueFromKeyVault *AzureContainerAppKeyVaultSecretSource `protobuf:"bytes,5,opt,name=value_from_key_vault,json=valueFromKeyVault,proto3" json:"value_from_key_vault,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *AzureContainerAppEnvVar) Reset() {
@@ -1241,6 +1271,85 @@ func (x *AzureContainerAppEnvVar) GetSecretName() string {
 		return x.SecretName
 	}
 	return ""
+}
+
+func (x *AzureContainerAppEnvVar) GetSecretValue() string {
+	if x != nil {
+		return x.SecretValue
+	}
+	return ""
+}
+
+func (x *AzureContainerAppEnvVar) GetValueFromKeyVault() *AzureContainerAppKeyVaultSecretSource {
+	if x != nil {
+		return x.ValueFromKeyVault
+	}
+	return nil
+}
+
+// AzureContainerAppKeyVaultSecretSource points an environment variable at a
+// Key Vault secret. The identity needs read access to it: the Key Vault
+// Secrets User role on the vault, or on the secret, in a vault that uses
+// Azure RBAC.
+type AzureContainerAppKeyVaultSecretSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Key Vault secret URI:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}
+	// (versionless -- tracks the latest version) or with an explicit version:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+	KeyVaultSecretId string `protobuf:"bytes,1,opt,name=key_vault_secret_id,json=keyVaultSecretId,proto3" json:"key_vault_secret_id,omitempty"`
+	// The managed identity the app reads the vault with: "System" (the app's
+	// system-assigned identity, which exists only once the app does, so it
+	// cannot read a secret the app's first revision needs) or a user-assigned
+	// identity's ARM id. A user-assigned identity must also be listed in the
+	// app's identity block.
+	Identity      *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=identity,proto3" json:"identity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AzureContainerAppKeyVaultSecretSource) Reset() {
+	*x = AzureContainerAppKeyVaultSecretSource{}
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureContainerAppKeyVaultSecretSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureContainerAppKeyVaultSecretSource) ProtoMessage() {}
+
+func (x *AzureContainerAppKeyVaultSecretSource) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureContainerAppKeyVaultSecretSource.ProtoReflect.Descriptor instead.
+func (*AzureContainerAppKeyVaultSecretSource) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AzureContainerAppKeyVaultSecretSource) GetKeyVaultSecretId() string {
+	if x != nil {
+		return x.KeyVaultSecretId
+	}
+	return ""
+}
+
+func (x *AzureContainerAppKeyVaultSecretSource) GetIdentity() *v1.StringValueOrRef {
+	if x != nil {
+		return x.Identity
+	}
+	return nil
 }
 
 // AzureContainerAppProbe defines a health probe for a container.
@@ -1302,7 +1411,7 @@ type AzureContainerAppProbe struct {
 
 func (x *AzureContainerAppProbe) Reset() {
 	*x = AzureContainerAppProbe{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1314,7 +1423,7 @@ func (x *AzureContainerAppProbe) String() string {
 func (*AzureContainerAppProbe) ProtoMessage() {}
 
 func (x *AzureContainerAppProbe) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1327,7 +1436,7 @@ func (x *AzureContainerAppProbe) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppProbe.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppProbe) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AzureContainerAppProbe) GetTransport() AzureContainerAppProbeTransport {
@@ -1413,7 +1522,7 @@ type AzureContainerAppProbeHeader struct {
 
 func (x *AzureContainerAppProbeHeader) Reset() {
 	*x = AzureContainerAppProbeHeader{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1425,7 +1534,7 @@ func (x *AzureContainerAppProbeHeader) String() string {
 func (*AzureContainerAppProbeHeader) ProtoMessage() {}
 
 func (x *AzureContainerAppProbeHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1438,7 +1547,7 @@ func (x *AzureContainerAppProbeHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppProbeHeader.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppProbeHeader) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AzureContainerAppProbeHeader) GetName() string {
@@ -1471,7 +1580,7 @@ type AzureContainerAppVolumeMount struct {
 
 func (x *AzureContainerAppVolumeMount) Reset() {
 	*x = AzureContainerAppVolumeMount{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1483,7 +1592,7 @@ func (x *AzureContainerAppVolumeMount) String() string {
 func (*AzureContainerAppVolumeMount) ProtoMessage() {}
 
 func (x *AzureContainerAppVolumeMount) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1496,7 +1605,7 @@ func (x *AzureContainerAppVolumeMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppVolumeMount.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppVolumeMount) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AzureContainerAppVolumeMount) GetName() string {
@@ -1532,7 +1641,9 @@ func (x *AzureContainerAppVolumeMount) GetSubPath() string {
 //     through an environment storage resource (its NFS form); requires a
 //     VNet-injected environment.
 //   - SECRET: mounts the app's secrets as files inside the container --
-//     certificate and config delivery without environment variables.
+//     certificate and config delivery without environment variables. Every
+//     app secret is mounted, the ones the module writes for variables'
+//     secret_value and value_from_key_vault included.
 type AzureContainerAppVolume struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Volume name. Referenced by containers in their volume_mounts field.
@@ -1553,7 +1664,7 @@ type AzureContainerAppVolume struct {
 
 func (x *AzureContainerAppVolume) Reset() {
 	*x = AzureContainerAppVolume{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1565,7 +1676,7 @@ func (x *AzureContainerAppVolume) String() string {
 func (*AzureContainerAppVolume) ProtoMessage() {}
 
 func (x *AzureContainerAppVolume) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1578,7 +1689,7 @@ func (x *AzureContainerAppVolume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppVolume.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppVolume) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AzureContainerAppVolume) GetName() string {
@@ -1640,16 +1751,17 @@ type AzureContainerAppSecret struct {
 	// set (and only meaningful then).
 	//
 	// Value is either:
-	// - "System": use the app's system-assigned managed identity
-	// - A User Assigned Identity ARM resource ID
-	Identity      string `protobuf:"bytes,4,opt,name=identity,proto3" json:"identity,omitempty"`
+	//   - "System": use the app's system-assigned managed identity
+	//   - A user-assigned identity's ARM resource ID, or a reference to an
+	//     AzureUserAssignedIdentity's identity_id output
+	Identity      *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=identity,proto3" json:"identity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AzureContainerAppSecret) Reset() {
 	*x = AzureContainerAppSecret{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1661,7 +1773,7 @@ func (x *AzureContainerAppSecret) String() string {
 func (*AzureContainerAppSecret) ProtoMessage() {}
 
 func (x *AzureContainerAppSecret) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1674,7 +1786,7 @@ func (x *AzureContainerAppSecret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppSecret.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppSecret) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AzureContainerAppSecret) GetName() string {
@@ -1698,11 +1810,11 @@ func (x *AzureContainerAppSecret) GetKeyVaultSecretId() string {
 	return ""
 }
 
-func (x *AzureContainerAppSecret) GetIdentity() string {
+func (x *AzureContainerAppSecret) GetIdentity() *v1.StringValueOrRef {
 	if x != nil {
 		return x.Identity
 	}
-	return ""
+	return nil
 }
 
 // AzureContainerAppRegistry defines credentials for a private container registry.
@@ -1723,17 +1835,20 @@ type AzureContainerAppRegistry struct {
 	// Must reference a secret defined in the app's `secrets` list.
 	// Required with username.
 	PasswordSecretName string `protobuf:"bytes,3,opt,name=password_secret_name,json=passwordSecretName,proto3" json:"password_secret_name,omitempty"`
-	// Managed identity for registry authentication.
-	// Value is either "System" (system-assigned) or a User Assigned Identity
-	// ARM resource ID. Alternative to username/password.
-	Identity      string `protobuf:"bytes,4,opt,name=identity,proto3" json:"identity,omitempty"`
+	// Managed identity for registry authentication. Alternative to
+	// username/password. Value is either "System" (system-assigned) or a
+	// user-assigned identity's ARM resource ID, or a reference to an
+	// AzureUserAssignedIdentity's identity_id output. A user-assigned identity
+	// pulls the app's first revision (a system-assigned one exists only once
+	// the app does) and needs AcrPull on the registry.
+	Identity      *v1.StringValueOrRef `protobuf:"bytes,6,opt,name=identity,proto3" json:"identity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AzureContainerAppRegistry) Reset() {
 	*x = AzureContainerAppRegistry{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1745,7 +1860,7 @@ func (x *AzureContainerAppRegistry) String() string {
 func (*AzureContainerAppRegistry) ProtoMessage() {}
 
 func (x *AzureContainerAppRegistry) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1758,7 +1873,7 @@ func (x *AzureContainerAppRegistry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppRegistry.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppRegistry) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AzureContainerAppRegistry) GetServer() *v1.StringValueOrRef {
@@ -1782,11 +1897,11 @@ func (x *AzureContainerAppRegistry) GetPasswordSecretName() string {
 	return ""
 }
 
-func (x *AzureContainerAppRegistry) GetIdentity() string {
+func (x *AzureContainerAppRegistry) GetIdentity() *v1.StringValueOrRef {
 	if x != nil {
 		return x.Identity
 	}
-	return ""
+	return nil
 }
 
 // AzureContainerAppIngress defines HTTP/TCP ingress for the app.
@@ -1849,7 +1964,7 @@ type AzureContainerAppIngress struct {
 
 func (x *AzureContainerAppIngress) Reset() {
 	*x = AzureContainerAppIngress{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1861,7 +1976,7 @@ func (x *AzureContainerAppIngress) String() string {
 func (*AzureContainerAppIngress) ProtoMessage() {}
 
 func (x *AzureContainerAppIngress) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1874,7 +1989,7 @@ func (x *AzureContainerAppIngress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppIngress.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppIngress) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AzureContainerAppIngress) GetExternalEnabled() bool {
@@ -1965,7 +2080,7 @@ type AzureContainerAppTrafficWeight struct {
 
 func (x *AzureContainerAppTrafficWeight) Reset() {
 	*x = AzureContainerAppTrafficWeight{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1977,7 +2092,7 @@ func (x *AzureContainerAppTrafficWeight) String() string {
 func (*AzureContainerAppTrafficWeight) ProtoMessage() {}
 
 func (x *AzureContainerAppTrafficWeight) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1990,7 +2105,7 @@ func (x *AzureContainerAppTrafficWeight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppTrafficWeight.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppTrafficWeight) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AzureContainerAppTrafficWeight) GetLatestRevision() bool {
@@ -2040,7 +2155,7 @@ type AzureContainerAppIpSecurityRestriction struct {
 
 func (x *AzureContainerAppIpSecurityRestriction) Reset() {
 	*x = AzureContainerAppIpSecurityRestriction{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2052,7 +2167,7 @@ func (x *AzureContainerAppIpSecurityRestriction) String() string {
 func (*AzureContainerAppIpSecurityRestriction) ProtoMessage() {}
 
 func (x *AzureContainerAppIpSecurityRestriction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2065,7 +2180,7 @@ func (x *AzureContainerAppIpSecurityRestriction) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use AzureContainerAppIpSecurityRestriction.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppIpSecurityRestriction) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AzureContainerAppIpSecurityRestriction) GetName() string {
@@ -2124,7 +2239,7 @@ type AzureContainerAppCors struct {
 
 func (x *AzureContainerAppCors) Reset() {
 	*x = AzureContainerAppCors{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2136,7 +2251,7 @@ func (x *AzureContainerAppCors) String() string {
 func (*AzureContainerAppCors) ProtoMessage() {}
 
 func (x *AzureContainerAppCors) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2149,7 +2264,7 @@ func (x *AzureContainerAppCors) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppCors.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppCors) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AzureContainerAppCors) GetAllowedOrigins() []string {
@@ -2216,7 +2331,7 @@ type AzureContainerAppHttpScaleRule struct {
 
 func (x *AzureContainerAppHttpScaleRule) Reset() {
 	*x = AzureContainerAppHttpScaleRule{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2228,7 +2343,7 @@ func (x *AzureContainerAppHttpScaleRule) String() string {
 func (*AzureContainerAppHttpScaleRule) ProtoMessage() {}
 
 func (x *AzureContainerAppHttpScaleRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2241,7 +2356,7 @@ func (x *AzureContainerAppHttpScaleRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppHttpScaleRule.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppHttpScaleRule) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AzureContainerAppHttpScaleRule) GetName() string {
@@ -2281,7 +2396,7 @@ type AzureContainerAppTcpScaleRule struct {
 
 func (x *AzureContainerAppTcpScaleRule) Reset() {
 	*x = AzureContainerAppTcpScaleRule{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2293,7 +2408,7 @@ func (x *AzureContainerAppTcpScaleRule) String() string {
 func (*AzureContainerAppTcpScaleRule) ProtoMessage() {}
 
 func (x *AzureContainerAppTcpScaleRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2306,7 +2421,7 @@ func (x *AzureContainerAppTcpScaleRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppTcpScaleRule.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppTcpScaleRule) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AzureContainerAppTcpScaleRule) GetName() string {
@@ -2350,7 +2465,7 @@ type AzureContainerAppAzureQueueScaleRule struct {
 
 func (x *AzureContainerAppAzureQueueScaleRule) Reset() {
 	*x = AzureContainerAppAzureQueueScaleRule{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2362,7 +2477,7 @@ func (x *AzureContainerAppAzureQueueScaleRule) String() string {
 func (*AzureContainerAppAzureQueueScaleRule) ProtoMessage() {}
 
 func (x *AzureContainerAppAzureQueueScaleRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2375,7 +2490,7 @@ func (x *AzureContainerAppAzureQueueScaleRule) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use AzureContainerAppAzureQueueScaleRule.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppAzureQueueScaleRule) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AzureContainerAppAzureQueueScaleRule) GetName() string {
@@ -2447,7 +2562,7 @@ type AzureContainerAppCustomScaleRule struct {
 
 func (x *AzureContainerAppCustomScaleRule) Reset() {
 	*x = AzureContainerAppCustomScaleRule{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2459,7 +2574,7 @@ func (x *AzureContainerAppCustomScaleRule) String() string {
 func (*AzureContainerAppCustomScaleRule) ProtoMessage() {}
 
 func (x *AzureContainerAppCustomScaleRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2472,7 +2587,7 @@ func (x *AzureContainerAppCustomScaleRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppCustomScaleRule.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppCustomScaleRule) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AzureContainerAppCustomScaleRule) GetName() string {
@@ -2531,7 +2646,7 @@ type AzureContainerAppScaleRuleAuth struct {
 
 func (x *AzureContainerAppScaleRuleAuth) Reset() {
 	*x = AzureContainerAppScaleRuleAuth{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2543,7 +2658,7 @@ func (x *AzureContainerAppScaleRuleAuth) String() string {
 func (*AzureContainerAppScaleRuleAuth) ProtoMessage() {}
 
 func (x *AzureContainerAppScaleRuleAuth) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2556,7 +2671,7 @@ func (x *AzureContainerAppScaleRuleAuth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppScaleRuleAuth.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppScaleRuleAuth) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AzureContainerAppScaleRuleAuth) GetSecretName() string {
@@ -2604,7 +2719,7 @@ type AzureContainerAppDapr struct {
 
 func (x *AzureContainerAppDapr) Reset() {
 	*x = AzureContainerAppDapr{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2616,7 +2731,7 @@ func (x *AzureContainerAppDapr) String() string {
 func (*AzureContainerAppDapr) ProtoMessage() {}
 
 func (x *AzureContainerAppDapr) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2629,7 +2744,7 @@ func (x *AzureContainerAppDapr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppDapr.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppDapr) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AzureContainerAppDapr) GetAppId() string {
@@ -2674,7 +2789,7 @@ type AzureContainerAppIdentity struct {
 
 func (x *AzureContainerAppIdentity) Reset() {
 	*x = AzureContainerAppIdentity{}
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2686,7 +2801,7 @@ func (x *AzureContainerAppIdentity) String() string {
 func (*AzureContainerAppIdentity) ProtoMessage() {}
 
 func (x *AzureContainerAppIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2699,7 +2814,7 @@ func (x *AzureContainerAppIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureContainerAppIdentity.ProtoReflect.Descriptor instead.
 func (*AzureContainerAppIdentity) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+	return file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AzureContainerAppIdentity) GetType() AzureContainerAppIdentityType {
@@ -2720,7 +2835,7 @@ var File_catalog_azure_azurecontainerapp_v1alpha1_spec_proto protoreflect.FileDe
 
 const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"3catalog/azure/azurecontainerapp/v1alpha1/spec.proto\x12,dev.planton.azure.azurecontainerapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb4\x17\n" +
+	"3catalog/azure/azurecontainerapp/v1alpha1/spec.proto\x12,dev.planton.azure.azurecontainerapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbd\x17\n" +
 	"\x15AzureContainerAppSpec\x12\x8c\x01\n" +
 	"\x0eresource_group\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB1\xbaH\x03\xc8\x01\x01\x88\xd4a\xd0\x0f\x92\xd4a\"status.outputs.resource_group_nameR\rresourceGroup\x12\xe7\x02\n" +
 	"\x12container_app_name\x18\x02 \x01(\tB\xb8\x02\xbaH\xb4\x02\xba\x01\xa7\x02\n" +
@@ -2728,9 +2843,9 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1ccontainer_app_environment_id\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\xbaH\x03\xc8\x01\x01\x88\xd4a\xf8\x0f\x92\xd4a\x1dstatus.outputs.environment_idR\x19containerAppEnvironmentId\x12z\n" +
 	"\rrevision_mode\x18\x04 \x01(\x0e2K.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRevisionModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\frevisionMode\x122\n" +
 	"\x15workload_profile_name\x18\x05 \x01(\tR\x13workloadProfileName\x12D\n" +
-	"\x16max_inactive_revisions\x18\x06 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00H\x00R\x14maxInactiveRevisions\x88\x01\x01\x12r\n" +
+	"\x16max_inactive_revisions\x18\x06 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00H\x00R\x14maxInactiveRevisions\x88\x01\x01\x12{\n" +
 	"\n" +
-	"containers\x18\a \x03(\v2H.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainerB\b\xbaH\x05\x92\x01\x02\b\x01R\n" +
+	"containers\x18\a \x03(\v2H.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainerB\x11\xbaH\x05\x92\x01\x02\b\x01\xba\xa6\x1d\x05imageR\n" +
 	"containers\x12u\n" +
 	"\x0finit_containers\x18\b \x03(\v2L.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainerR\x0einitContainers\x12_\n" +
 	"\avolumes\x18\t \x03(\v2E.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeR\avolumes\x127\n" +
@@ -2793,14 +2908,20 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04args\x18\a \x03(\tR\x04args\x12o\n" +
 	"\rvolume_mounts\x18\b \x03(\v2J.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMountR\fvolumeMountsB\x06\n" +
 	"\x04_cpuB\t\n" +
-	"\a_memory\"\xd5\x02\n" +
+	"\a_memory\"\xf8\x04\n" +
 	"\x17AzureContainerAppEnvVar\x12\x1e\n" +
 	"\x04name\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1f\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12&\n" +
+	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12\x1f\n" +
 	"\vsecret_name\x18\x03 \x01(\tR\n" +
-	"secretName:\xe2\x01\xbaH\xde\x01\x1a\xdb\x01\n" +
-	"\x18env_var_value_xor_secret\x12\x8f\x01an environment variable takes either a literal value or a secret_name, not both -- move the literal into the app's secrets list to reference it\x1a-!(this.value != '' && this.secret_name != '')\"\xa3\x06\n" +
+	"secretName\x12C\n" +
+	"\fsecret_value\x18\x04 \x01(\tB \xa0\xa6\x1d\x01\x82\xa7\x1d\x18\n" +
+	"\x14value_from_key_vault\x10\x02R\vsecretValue\x12\x84\x01\n" +
+	"\x14value_from_key_vault\x18\x05 \x01(\v2S.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSourceR\x11valueFromKeyVault:\xa7\x02\xbaH\xa3\x02\x1a\xa0\x02\n" +
+	"\x12env_var_one_source\x12van environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault\x1a\x91\x01(this.value != '' ? 1 : 0) + (this.secret_name != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\"\xb3\x02\n" +
+	"%AzureContainerAppKeyVaultSecretSource\x12\x8e\x01\n" +
+	"\x13key_vault_secret_id\x18\x01 \x01(\tB_\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dQKey Vault secret URI only -- the secret material itself never appears in the specR\x10keyVaultSecretId\x12y\n" +
+	"\bidentity\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB)\xbaH\x03\xc8\x01\x01\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\bidentity\"\xa3\x06\n" +
 	"\x16AzureContainerAppProbe\x12w\n" +
 	"\ttransport\x18\x01 \x01(\x0e2M.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeTransportB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\ttransport\x12\x1f\n" +
@@ -2836,21 +2957,22 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\fstorage_type\x18\x02 \x01(\x0e2P.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeStorageTypeB\b\xbaH\x05\x82\x01\x02\x10\x01R\vstorageType\x12{\n" +
 	"\fstorage_name\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB$\x88\xd4a\xfe\x0f\x92\xd4a\x1bstatus.outputs.storage_nameR\vstorageName\x12#\n" +
 	"\rmount_options\x18\x04 \x01(\tR\fmountOptions:\x86\x02\xbaH\x82\x02\x1a\xff\x01\n" +
-	"'volume_file_share_requires_storage_name\x12\x9a\x01AZURE_FILE and NFS_AZURE_FILE volumes require storage_name (the environment storage resource backing the share); EMPTY_DIR and SECRET volumes must omit it\x1a7(this.storage_type in [2, 3]) == has(this.storage_name)\"\x81\x06\n" +
-	"\x17AzureContainerAppSecret\x12\xc4\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xaf\x01\xbaH\xab\x01\xba\x01\x9d\x01\n" +
-	"\x12secret_name_format\x12Vsecret name must be lowercase alphanumeric or hyphens, start and end with alphanumeric\x1a/this.matches('^[a-z0-9]([a-z0-9-]*[a-z0-9])?$')\xc8\x01\x01r\x05\x10\x01\x18\xfd\x01R\x04name\x12\x1a\n" +
+	"'volume_file_share_requires_storage_name\x12\x9a\x01AZURE_FILE and NFS_AZURE_FILE volumes require storage_name (the environment storage resource backing the share); EMPTY_DIR and SECRET volumes must omit it\x1a7(this.storage_type in [2, 3]) == has(this.storage_name)\"\xb2\b\n" +
+	"\x17AzureContainerAppSecret\x12\x99\x03\n" +
+	"\x04name\x18\x01 \x01(\tB\x84\x03\xbaH\x80\x03\xba\x01\x9d\x01\n" +
+	"\x12secret_name_format\x12Vsecret name must be lowercase alphanumeric or hyphens, start and end with alphanumeric\x1a/this.matches('^[a-z0-9]([a-z0-9-]*[a-z0-9])?$')\xba\x01\xd1\x01\n" +
+	"\x18secret_name_not_reserved\x12\x9a\x01secret names starting with \"env-\" are reserved for the secrets the module writes for variables' secret_value and value_from_key_vault -- pick another name\x1a\x18!this.startsWith('env-')\xc8\x01\x01r\x05\x10\x01\x18\xfd\x01R\x04name\x12\x1a\n" +
 	"\x05value\x18\x02 \x01(\tB\x04\xa0\xa6\x1d\x01R\x05value\x12-\n" +
-	"\x13key_vault_secret_id\x18\x03 \x01(\tR\x10keyVaultSecretId\x12\x1a\n" +
-	"\bidentity\x18\x04 \x01(\tR\bidentity:\xb7\x03\xbaH\xb3\x03\x1a\xa0\x01\n" +
-	"\x1asecret_value_xor_key_vault\x12Ka secret takes either a plain-text value or a key_vault_secret_id, not both\x1a5!(this.value != '' && this.key_vault_secret_id != '')\x1a\x8d\x02\n" +
-	"\"secret_key_vault_requires_identity\x12\xab\x01key_vault_secret_id requires identity (\"System\" or a user-assigned identity ARM ID) so the app can read the vault, and identity is only meaningful with key_vault_secret_id\x1a9(this.key_vault_secret_id != '') == (this.identity != '')\"\xfc\x04\n" +
+	"\x13key_vault_secret_id\x18\x03 \x01(\tR\x10keyVaultSecretId\x12s\n" +
+	"\bidentity\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\bidentity:\xb4\x03\xbaH\xb0\x03\x1a\xa0\x01\n" +
+	"\x1asecret_value_xor_key_vault\x12Ka secret takes either a plain-text value or a key_vault_secret_id, not both\x1a5!(this.value != '' && this.key_vault_secret_id != '')\x1a\x8a\x02\n" +
+	"\"secret_key_vault_requires_identity\x12\xab\x01key_vault_secret_id requires identity (\"System\" or a user-assigned identity ARM ID) so the app can read the vault, and identity is only meaningful with key_vault_secret_id\x1a6(this.key_vault_secret_id != '') == has(this.identity)J\x04\b\x04\x10\x05\"\xda\x05\n" +
 	"\x19AzureContainerAppRegistry\x12v\n" +
 	"\x06server\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\xbaH\x03\xc8\x01\x01\x88\xd4a\xd3\x0f\x92\xd4a\x1bstatus.outputs.login_serverR\x06server\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x120\n" +
-	"\x14password_secret_name\x18\x03 \x01(\tR\x12passwordSecretName\x12\x1a\n" +
-	"\bidentity\x18\x04 \x01(\tR\bidentity:\xf6\x02\xbaH\xf2\x02\x1a\xef\x02\n" +
-	"\x12registry_auth_mode\x12\xb3\x01a registry authenticates with either a managed identity or a username + password_secret_name pair -- exactly one mode, and username and password_secret_name always travel together\x1a\xa2\x01(this.identity != '' && this.username == '' && this.password_secret_name == '') || (this.identity == '' && this.username != '' && this.password_secret_name != '')J\x04\b\x01\x10\x02\"\x84\t\n" +
+	"\x14password_secret_name\x18\x03 \x01(\tR\x12passwordSecretName\x12s\n" +
+	"\bidentity\x18\x06 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\bidentity:\xf5\x02\xbaH\xf1\x02\x1a\xee\x02\n" +
+	"\x12registry_auth_mode\x12\xb3\x01a registry authenticates with either a managed identity or a username + password_secret_name pair -- exactly one mode, and username and password_secret_name always travel together\x1a\xa1\x01(has(this.identity) && this.username == '' && this.password_secret_name == '') || (!has(this.identity) && this.username != '' && this.password_secret_name != '')J\x04\b\x01\x10\x02J\x04\b\x04\x10\x05\"\x84\t\n" +
 	"\x18AzureContainerAppIngress\x129\n" +
 	"\x10external_enabled\x18\x01 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x00R\x0fexternalEnabled\x88\x01\x01\x12,\n" +
 	"\vtarget_port\x18\x02 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01R\n" +
@@ -3002,7 +3124,7 @@ func file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDescGZIP() []by
 }
 
 var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_goTypes = []any{
 	(AzureContainerAppRevisionMode)(0),                 // 0: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRevisionMode
 	(AzureContainerAppProbeTransport)(0),               // 1: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeTransport
@@ -3016,76 +3138,81 @@ var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_goTypes = []any{
 	(*AzureContainerAppContainer)(nil),                 // 9: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer
 	(*AzureContainerAppInitContainer)(nil),             // 10: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainer
 	(*AzureContainerAppEnvVar)(nil),                    // 11: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppEnvVar
-	(*AzureContainerAppProbe)(nil),                     // 12: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
-	(*AzureContainerAppProbeHeader)(nil),               // 13: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeHeader
-	(*AzureContainerAppVolumeMount)(nil),               // 14: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
-	(*AzureContainerAppVolume)(nil),                    // 15: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume
-	(*AzureContainerAppSecret)(nil),                    // 16: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSecret
-	(*AzureContainerAppRegistry)(nil),                  // 17: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry
-	(*AzureContainerAppIngress)(nil),                   // 18: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress
-	(*AzureContainerAppTrafficWeight)(nil),             // 19: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTrafficWeight
-	(*AzureContainerAppIpSecurityRestriction)(nil),     // 20: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction
-	(*AzureContainerAppCors)(nil),                      // 21: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCors
-	(*AzureContainerAppHttpScaleRule)(nil),             // 22: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule
-	(*AzureContainerAppTcpScaleRule)(nil),              // 23: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule
-	(*AzureContainerAppAzureQueueScaleRule)(nil),       // 24: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule
-	(*AzureContainerAppCustomScaleRule)(nil),           // 25: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule
-	(*AzureContainerAppScaleRuleAuth)(nil),             // 26: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
-	(*AzureContainerAppDapr)(nil),                      // 27: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr
-	(*AzureContainerAppIdentity)(nil),                  // 28: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity
-	nil,                                                // 29: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.TagsEntry
-	nil,                                                // 30: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.MetadataEntry
-	(*v1.StringValueOrRef)(nil),                        // 31: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AzureContainerAppKeyVaultSecretSource)(nil),      // 12: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSource
+	(*AzureContainerAppProbe)(nil),                     // 13: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
+	(*AzureContainerAppProbeHeader)(nil),               // 14: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeHeader
+	(*AzureContainerAppVolumeMount)(nil),               // 15: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
+	(*AzureContainerAppVolume)(nil),                    // 16: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume
+	(*AzureContainerAppSecret)(nil),                    // 17: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSecret
+	(*AzureContainerAppRegistry)(nil),                  // 18: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry
+	(*AzureContainerAppIngress)(nil),                   // 19: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress
+	(*AzureContainerAppTrafficWeight)(nil),             // 20: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTrafficWeight
+	(*AzureContainerAppIpSecurityRestriction)(nil),     // 21: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction
+	(*AzureContainerAppCors)(nil),                      // 22: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCors
+	(*AzureContainerAppHttpScaleRule)(nil),             // 23: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule
+	(*AzureContainerAppTcpScaleRule)(nil),              // 24: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule
+	(*AzureContainerAppAzureQueueScaleRule)(nil),       // 25: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule
+	(*AzureContainerAppCustomScaleRule)(nil),           // 26: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule
+	(*AzureContainerAppScaleRuleAuth)(nil),             // 27: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
+	(*AzureContainerAppDapr)(nil),                      // 28: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr
+	(*AzureContainerAppIdentity)(nil),                  // 29: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity
+	nil,                                                // 30: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.TagsEntry
+	nil,                                                // 31: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.MetadataEntry
+	(*v1.StringValueOrRef)(nil),                        // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_depIdxs = []int32{
-	31, // 0: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	31, // 1: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.container_app_environment_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 0: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 1: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.container_app_environment_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	0,  // 2: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.revision_mode:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRevisionMode
 	9,  // 3: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.containers:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer
 	10, // 4: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.init_containers:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainer
-	15, // 5: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.volumes:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume
-	22, // 6: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.http_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule
-	23, // 7: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.tcp_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule
-	24, // 8: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.azure_queue_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule
-	25, // 9: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.custom_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule
-	16, // 10: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.secrets:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSecret
-	17, // 11: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.registries:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry
-	18, // 12: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.ingress:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress
-	27, // 13: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.dapr:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr
-	28, // 14: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.identity:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity
-	29, // 15: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.tags:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.TagsEntry
+	16, // 5: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.volumes:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume
+	23, // 6: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.http_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule
+	24, // 7: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.tcp_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule
+	25, // 8: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.azure_queue_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule
+	26, // 9: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.custom_scale_rules:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule
+	17, // 10: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.secrets:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSecret
+	18, // 11: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.registries:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry
+	19, // 12: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.ingress:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress
+	28, // 13: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.dapr:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr
+	29, // 14: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.identity:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity
+	30, // 15: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.tags:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.TagsEntry
 	11, // 16: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.env:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppEnvVar
-	12, // 17: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.liveness_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
-	12, // 18: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.readiness_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
-	12, // 19: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.startup_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
-	14, // 20: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.volume_mounts:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
+	13, // 17: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.liveness_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
+	13, // 18: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.readiness_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
+	13, // 19: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.startup_probe:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe
+	15, // 20: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppContainer.volume_mounts:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
 	11, // 21: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainer.env:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppEnvVar
-	14, // 22: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainer.volume_mounts:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
-	1,  // 23: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe.transport:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeTransport
-	13, // 24: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe.headers:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeHeader
-	2,  // 25: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume.storage_type:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeStorageType
-	31, // 26: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume.storage_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	31, // 27: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry.server:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3,  // 28: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.transport:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngressTransport
-	4,  // 29: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.client_certificate_mode:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngressClientCertificateMode
-	19, // 30: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.traffic_weight:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTrafficWeight
-	20, // 31: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.ip_security_restrictions:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction
-	21, // 32: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.cors:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCors
-	5,  // 33: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction.action:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpRestrictionAction
-	26, // 34: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
-	26, // 35: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
-	26, // 36: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
-	30, // 37: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.metadata:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.MetadataEntry
-	26, // 38: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
-	31, // 39: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 40: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr.app_protocol:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDaprProtocol
-	7,  // 41: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity.type:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentityType
-	31, // 42: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity.user_assigned_identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	43, // [43:43] is the sub-list for method output_type
-	43, // [43:43] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	15, // 22: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppInitContainer.volume_mounts:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMount
+	12, // 23: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppEnvVar.value_from_key_vault:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSource
+	32, // 24: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSource.identity:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 25: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe.transport:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeTransport
+	14, // 26: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbe.headers:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppProbeHeader
+	2,  // 27: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume.storage_type:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeStorageType
+	32, // 28: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolume.storage_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 29: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSecret.identity:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 30: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry.server:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 31: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppRegistry.identity:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 32: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.transport:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngressTransport
+	4,  // 33: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.client_certificate_mode:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngressClientCertificateMode
+	20, // 34: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.traffic_weight:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTrafficWeight
+	21, // 35: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.ip_security_restrictions:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction
+	22, // 36: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIngress.cors:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCors
+	5,  // 37: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpSecurityRestriction.action:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIpRestrictionAction
+	27, // 38: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppHttpScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
+	27, // 39: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppTcpScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
+	27, // 40: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppAzureQueueScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
+	31, // 41: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.metadata:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.MetadataEntry
+	27, // 42: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.authentication:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppScaleRuleAuth
+	32, // 43: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppCustomScaleRule.identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	6,  // 44: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDapr.app_protocol:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppDaprProtocol
+	7,  // 45: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity.type:type_name -> dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentityType
+	32, // 46: dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppIdentity.user_assigned_identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_init() }
@@ -3095,18 +3222,18 @@ func file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_init() {
 	}
 	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
-	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
-	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
+	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
 	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
-	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
-	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[19].OneofWrappers = []any{}
+	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{}
+	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[14].OneofWrappers = []any{}
+	file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc), len(file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

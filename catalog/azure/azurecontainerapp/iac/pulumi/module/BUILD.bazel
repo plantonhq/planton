@@ -1,8 +1,9 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "env_secrets.go",
         "locals.go",
         "main.go",
         "outputs.go",
@@ -17,5 +18,15 @@ go_library(
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/containerapp",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["env_secrets_test.go"],
+    embed = [":module"],
+    deps = [
+        "//catalog/azure/azurecontainerapp/v1alpha1",
+        "//shared/foreignkey/v1:foreignkey",
     ],
 )

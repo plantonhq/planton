@@ -93,13 +93,15 @@ spec:
       value: plain-text-secret
     - name: db-url
       key_vault_secret_id: https://test-vault.vault.azure.net/secrets/db-url
-      identity: System
+      identity:
+        value: System
     - name: queue-conn
       value: DefaultEndpointsProtocol=https;AccountName=test
   registries:
     - server:
         value: testregistry.azurecr.io
-      identity: System
+      identity:
+        value: System
   ingress:
     external_enabled: true
     target_port: 8080

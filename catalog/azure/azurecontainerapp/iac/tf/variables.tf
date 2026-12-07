@@ -47,9 +47,14 @@ variable "spec" {
       command = optional(list(string), [])
       args    = optional(list(string), [])
       env = optional(list(object({
-        name        = string
-        value       = optional(string)
-        secret_name = optional(string)
+        name         = string
+        value        = optional(string)
+        secret_name  = optional(string)
+        secret_value = optional(string)
+        value_from_key_vault = optional(object({
+          key_vault_secret_id = string
+          identity            = string
+        }))
       })), [])
       liveness_probe = optional(object({
         transport                = string
@@ -113,9 +118,14 @@ variable "spec" {
       command = optional(list(string), [])
       args    = optional(list(string), [])
       env = optional(list(object({
-        name        = string
-        value       = optional(string)
-        secret_name = optional(string)
+        name         = string
+        value        = optional(string)
+        secret_name  = optional(string)
+        secret_value = optional(string)
+        value_from_key_vault = optional(object({
+          key_vault_secret_id = string
+          identity            = string
+        }))
       })), [])
       volume_mounts = optional(list(object({
         name     = string

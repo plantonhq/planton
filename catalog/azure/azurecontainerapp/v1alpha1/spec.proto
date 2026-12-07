@@ -131,6 +131,12 @@ message AzureContainerAppSpec {
   //
   // Omit to use the default Consumption (serverless) profile.
   // Set to a named profile (e.g., "gpu-pool", "high-memory") for dedicated compute.
+  //
+  // In an environment that has workload profiles, Azure places an app that
+  // names none on the environment's Consumption profile and reports that
+  // name back, so every later plan proposes clearing it: name the profile
+  // ("Consumption") there and plans stay clean. A Consumption-only
+  // environment (no workload profiles) takes no name.
   string workload_profile_name = 5;
 
   // Maximum number of inactive revisions to retain.
@@ -146,7 +152,12 @@ message AzureContainerAppSpec {
 
   // Main containers for the app. At least one container is required.
   // Each container runs continuously and can have health probes.
-  repeated AzureContainerAppContainer containers = 7 [(buf.validate.field).repeated.min_items = 1];
+  // Deployment pipelines inject the built image into containers whose image
+  // is left BLANK (the image-slot contract); authored images are untouched.
+  repeated AzureContainerAppContainer containers = 7 [
+    (buf.validate.field).repeated.min_items = 1,
+    (dev.planton.shared.options.artifact_image_slot) = "image"
+  ];
 
   // Init containers run to completion before main containers start.
   // Use for database migrations, configuration generation, or downloading
@@ -241,6 +252,10 @@ message AzureContainerAppSpec {
   //
   // Secrets can be plain-text values or Key Vault references. Key Vault
   // references require a managed identity.
+  //
+  // A variable's own secret (its secret_value or value_from_key_vault) needs
+  // no entry here: the module writes one for it, named env-<container>-<variable>-<hash>,
+  // so names starting with "env-" are reserved for those.
   repeated AzureContainerAppSecret secrets = 20;
 
   // Private container registry credentials. Required to pull images from
@@ -441,29 +456,82 @@ message AzureContainerAppInitContainer {
   repeated AzureContainerAppVolumeMount volume_mounts = 8;
 }
 
-// AzureContainerAppEnvVar defines an environment variable for a container.
+// AzureContainerAppEnvVar defines an environment variable for a container,
+// given its value one of four ways: a literal, one of the app's own secrets
+// by name, a secret value this component keeps for the variable, or a Key
+// Vault secret the app reads with its identity. Only one.
 //
-// An env var is either a literal value or a reference to a secret by name --
-// never both.
+// For secret_value and value_from_key_vault the module writes the app-level
+// secret itself -- named env-<container>-<variable>-<hash>, a short hash of
+// the exact container and variable names keeping two variables from ever
+// sharing one -- and points the variable at it, so a secret is written once,
+// on the variable that uses it.
 message AzureContainerAppEnvVar {
+  option (buf.validate.message).cel = {
+    id: "env_var_one_source"
+    message: "an environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault"
+    expression: "(this.value != '' ? 1 : 0) + (this.secret_name != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1"
+  };
+
   // Environment variable name.
   string name = 1 [
     (buf.validate.field).required = true,
     (buf.validate.field).string.min_len = 1
   ];
 
-  // Literal value. Mutually exclusive with secret_name.
-  string value = 2;
+  // Literal value, written into the revision where anyone who can view the
+  // app reads it. Fine for configuration; never a credential -- a credential
+  // goes in secret_value (or value_from_key_vault).
+  string value = 2 [(dev.planton.shared.options.secret_home) = "secret_value"];
 
   // Reference to a secret name defined in the app's `secrets` list.
   // When set, the env var's value comes from the secret.
   string secret_name = 3;
 
-  option (buf.validate.message).cel = {
-    id: "env_var_value_xor_secret"
-    message: "an environment variable takes either a literal value or a secret_name, not both -- move the literal into the app's secrets list to reference it"
-    expression: "!(this.value != '' && this.secret_name != '')"
-  };
+  // A secret value this component keeps for the variable, as one of the
+  // app's own secrets (stored by Container Apps, never in the revision). The
+  // revision carries a reference, never the value; a changed value starts a
+  // new revision.
+  string secret_value = 4 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_key_vault"
+      store: azure_key_vault
+    }
+  ];
+
+  // A Key Vault secret the app reads with one of its managed identities,
+  // resolved into the variable when a replica starts. With a versionless
+  // URI, a version added in the vault reaches the next revision without a
+  // change here.
+  AzureContainerAppKeyVaultSecretSource value_from_key_vault = 5;
+}
+
+// AzureContainerAppKeyVaultSecretSource points an environment variable at a
+// Key Vault secret. The identity needs read access to it: the Key Vault
+// Secrets User role on the vault, or on the secret, in a vault that uses
+// Azure RBAC.
+message AzureContainerAppKeyVaultSecretSource {
+  // Key Vault secret URI:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}
+  // (versionless -- tracks the latest version) or with an explicit version:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+  string key_vault_secret_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "Key Vault secret URI only -- the secret material itself never appears in the spec"
+  ];
+
+  // The managed identity the app reads the vault with: "System" (the app's
+  // system-assigned identity, which exists only once the app does, so it
+  // cannot read a secret the app's first revision needs) or a user-assigned
+  // identity's ARM id. A user-assigned identity must also be listed in the
+  // app's identity block.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef identity = 2 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.identity_id"
+  ];
 }
 
 // AzureContainerAppProbe defines a health probe for a container.
@@ -620,7 +688,9 @@ message AzureContainerAppVolumeMount {
 //   through an environment storage resource (its NFS form); requires a
 //   VNet-injected environment.
 // - SECRET: mounts the app's secrets as files inside the container --
-//   certificate and config delivery without environment variables.
+//   certificate and config delivery without environment variables. Every
+//   app secret is mounted, the ones the module writes for variables'
+//   secret_value and value_from_key_vault included.
 message AzureContainerAppVolume {
   // Volume name. Referenced by containers in their volume_mounts field.
   string name = 1 [
@@ -693,6 +763,11 @@ message AzureContainerAppSecret {
       id: "secret_name_format"
       message: "secret name must be lowercase alphanumeric or hyphens, start and end with alphanumeric"
       expression: "this.matches('^[a-z0-9]([a-z0-9-]*[a-z0-9])?$')"
+    },
+    (buf.validate.field).cel = {
+      id: "secret_name_not_reserved"
+      message: "secret names starting with \"env-\" are reserved for the secrets the module writes for variables' secret_value and value_from_key_vault -- pick another name"
+      expression: "!this.startsWith('env-')"
     }
   ];
 
@@ -708,13 +783,23 @@ message AzureContainerAppSecret {
   // Mutually exclusive with `value`.
   string key_vault_secret_id = 3;
 
+  // Retired field. identity was a plain string with no way to reference an
+  // AzureUserAssignedIdentity resource. Its number must never be reused with
+  // a different meaning; the field returns below as a typed reference that
+  // also accepts the literal "System".
+  reserved 4;
+
   // Identity for Key Vault access. Required when key_vault_secret_id is
   // set (and only meaningful then).
   //
   // Value is either:
   // - "System": use the app's system-assigned managed identity
-  // - A User Assigned Identity ARM resource ID
-  string identity = 4;
+  // - A user-assigned identity's ARM resource ID, or a reference to an
+  //   AzureUserAssignedIdentity's identity_id output
+  dev.planton.shared.foreignkey.v1.StringValueOrRef identity = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.identity_id"
+  ];
 
   option (buf.validate.message).cel = {
     id: "secret_value_xor_key_vault"
@@ -724,7 +809,7 @@ message AzureContainerAppSecret {
   option (buf.validate.message).cel = {
     id: "secret_key_vault_requires_identity"
     message: "key_vault_secret_id requires identity (\"System\" or a user-assigned identity ARM ID) so the app can read the vault, and identity is only meaningful with key_vault_secret_id"
-    expression: "(this.key_vault_secret_id != '') == (this.identity != '')"
+    expression: "(this.key_vault_secret_id != '') == has(this.identity)"
   };
 }
 
@@ -758,15 +843,27 @@ message AzureContainerAppRegistry {
   // Required with username.
   string password_secret_name = 3;
 
-  // Managed identity for registry authentication.
-  // Value is either "System" (system-assigned) or a User Assigned Identity
-  // ARM resource ID. Alternative to username/password.
-  string identity = 4;
+  // Retired field. identity was a plain string with no way to reference an
+  // AzureUserAssignedIdentity resource. Its number must never be reused with
+  // a different meaning; the field returns below as a typed reference that
+  // also accepts the literal "System".
+  reserved 4;
+
+  // Managed identity for registry authentication. Alternative to
+  // username/password. Value is either "System" (system-assigned) or a
+  // user-assigned identity's ARM resource ID, or a reference to an
+  // AzureUserAssignedIdentity's identity_id output. A user-assigned identity
+  // pulls the app's first revision (a system-assigned one exists only once
+  // the app does) and needs AcrPull on the registry.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef identity = 6 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.identity_id"
+  ];
 
   option (buf.validate.message).cel = {
     id: "registry_auth_mode"
     message: "a registry authenticates with either a managed identity or a username + password_secret_name pair -- exactly one mode, and username and password_secret_name always travel together"
-    expression: "(this.identity != '' && this.username == '' && this.password_secret_name == '') || (this.identity == '' && this.username != '' && this.password_secret_name != '')"
+    expression: "(has(this.identity) && this.username == '' && this.password_secret_name == '') || (!has(this.identity) && this.username != '' && this.password_secret_name != '')"
   };
 }
 

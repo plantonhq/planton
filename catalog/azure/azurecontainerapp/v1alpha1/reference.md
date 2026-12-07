@@ -177,13 +177,15 @@ spec:
       value: plain-text-secret
     - name: db-url
       key_vault_secret_id: https://test-vault.vault.azure.net/secrets/db-url
-      identity: System
+      identity:
+        value: System
     - name: queue-conn
       value: DefaultEndpointsProtocol=https;AccountName=test
   registries:
     - server:
         value: testregistry.azurecr.io
-      identity: System
+      identity:
+        value: System
   ingress:
     external_enabled: true
     target_port: 8080
@@ -243,8 +245,12 @@ spec:
 | `spec.containers[].memory` | `string` | yes |  |  |
 | `spec.containers[].env` | `[]AzureContainerAppEnvVar` |  |  |  |
 | `spec.containers[].env[].name` | `string` | yes |  |  |
-| `spec.containers[].env[].value` | `string` |  |  |  |
+| `spec.containers[].env[].value` | `string` (no secrets: use `secretValue`) |  |  |  |
 | `spec.containers[].env[].secretName` | `string` |  |  |  |
+| `spec.containers[].env[].secretValue` | `string` (sensitive) (by name: `valueFromKeyVault`) |  |  |  |
+| `spec.containers[].env[].valueFromKeyVault` | `AzureContainerAppKeyVaultSecretSource` |  |  |  |
+| `spec.containers[].env[].valueFromKeyVault.keyVaultSecretId` | `string` | yes |  |  |
+| `spec.containers[].env[].valueFromKeyVault.identity` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
 | `spec.containers[].command` | `[]string` |  |  |  |
 | `spec.containers[].args` | `[]string` |  |  |  |
 | `spec.containers[].livenessProbe` | `AzureContainerAppProbe` |  |  |  |
@@ -297,8 +303,12 @@ spec:
 | `spec.initContainers[].memory` | `string` |  |  |  |
 | `spec.initContainers[].env` | `[]AzureContainerAppEnvVar` |  |  |  |
 | `spec.initContainers[].env[].name` | `string` | yes |  |  |
-| `spec.initContainers[].env[].value` | `string` |  |  |  |
+| `spec.initContainers[].env[].value` | `string` (no secrets: use `secretValue`) |  |  |  |
 | `spec.initContainers[].env[].secretName` | `string` |  |  |  |
+| `spec.initContainers[].env[].secretValue` | `string` (sensitive) (by name: `valueFromKeyVault`) |  |  |  |
+| `spec.initContainers[].env[].valueFromKeyVault` | `AzureContainerAppKeyVaultSecretSource` |  |  |  |
+| `spec.initContainers[].env[].valueFromKeyVault.keyVaultSecretId` | `string` | yes |  |  |
+| `spec.initContainers[].env[].valueFromKeyVault.identity` | `string \| valueFrom` | yes |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
 | `spec.initContainers[].command` | `[]string` |  |  |  |
 | `spec.initContainers[].args` | `[]string` |  |  |  |
 | `spec.initContainers[].volumeMounts` | `[]AzureContainerAppVolumeMount` |  |  |  |
@@ -347,12 +357,12 @@ spec:
 | `spec.secrets[].name` | `string` | yes |  |  |
 | `spec.secrets[].value` | `string` (sensitive) |  |  |  |
 | `spec.secrets[].keyVaultSecretId` | `string` |  |  |  |
-| `spec.secrets[].identity` | `string` |  |  |  |
+| `spec.secrets[].identity` | `string \| valueFrom` |  |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
 | `spec.registries` | `[]AzureContainerAppRegistry` |  |  |  |
 | `spec.registries[].server` | `string \| valueFrom` | yes |  | AzureContainerRegistry (`status.outputs.login_server`) |
 | `spec.registries[].username` | `string` |  |  |  |
 | `spec.registries[].passwordSecretName` | `string` |  |  |  |
-| `spec.registries[].identity` | `string` |  |  |  |
+| `spec.registries[].identity` | `string \| valueFrom` |  |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
 | `spec.ingress` | `AzureContainerAppIngress` |  |  |  |
 | `spec.ingress.externalEnabled` | `bool` |  | `false` |  |
 | `spec.ingress.targetPort` | `int32` |  |  |  |
@@ -459,6 +469,12 @@ References a profile defined in the Container App Environment.
 Omit to use the default Consumption (serverless) profile.
 Set to a named profile (e.g., "gpu-pool", "high-memory") for dedicated compute.
 
+In an environment that has workload profiles, Azure places an app that
+names none on the environment's Consumption profile and reports that
+name back, so every later plan proposes clearing it: name the profile
+("Consumption") there and plans stay clean. A Consumption-only
+environment (no workload profiles) takes no name.
+
 ### spec.maxInactiveRevisions
 
 `int32` · optional (explicit presence)
@@ -476,6 +492,8 @@ Range: 0-100. Omit to use Azure's default (typically 100).
 
 Main containers for the app. At least one container is required.
 Each container runs continuously and can have health probes.
+Deployment pipelines inject the built image into containers whose image
+is left BLANK (the image-slot contract); authored images are untouched.
 
 - rule: {"repeated":{"minItems":"1"}}
 - rule: liveness probes do not support success_count_threshold, and failure_count_threshold must be between 1 and 30
@@ -534,7 +552,7 @@ memory must be "0.5Gi". See Azure docs for valid CPU/memory pairs.
 Environment variables for the container.
 Each variable is a literal value or a reference to a secret by name.
 
-- rule: an environment variable takes either a literal value or a secret_name, not both -- move the literal into the app's secrets list to reference it
+- rule: an environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault
 
 ### spec.containers[].env[].name
 
@@ -546,16 +564,63 @@ Environment variable name.
 
 ### spec.containers[].env[].value
 
-`string`
+`string` · no secrets
 
-Literal value. Mutually exclusive with secret_name.
+Literal value, written into the revision where anyone who can view the
+app reads it. Fine for configuration; never a credential -- a credential
+goes in secret_value (or value_from_key_vault).
 
+- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `secretValue`, which keeps it in a secret store the workload reads by reference
 ### spec.containers[].env[].secretName
 
 `string`
 
 Reference to a secret name defined in the app's `secrets` list.
 When set, the env var's value comes from the secret.
+
+### spec.containers[].env[].secretValue
+
+`string` · sensitive
+
+A secret value this component keeps for the variable, as one of the
+app's own secrets (stored by Container Apps, never in the revision). The
+revision carries a reference, never the value; a changed value starts a
+new revision.
+
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and the workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which the identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+### spec.containers[].env[].valueFromKeyVault
+
+`AzureContainerAppKeyVaultSecretSource`
+
+A Key Vault secret the app reads with one of its managed identities,
+resolved into the variable when a replica starts. With a versionless
+URI, a version added in the vault reaches the next revision without a
+change here.
+
+### spec.containers[].env[].valueFromKeyVault.keyVaultSecretId
+
+`string` · required
+
+Key Vault secret URI:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}
+(versionless -- tracks the latest version) or with an explicit version:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+
+- rule: {"required":true,"string":{"minLen":"1"}}
+
+### spec.containers[].env[].valueFromKeyVault.identity
+
+`string | valueFrom` · required
+
+The managed identity the app reads the vault with: "System" (the app's
+system-assigned identity, which exists only once the app does, so it
+cannot read a secret the app's first revision needs) or a user-assigned
+identity's ARM id. A user-assigned identity must also be listed in the
+app's identity block.
+
+- references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
 
 ### spec.containers[].command
 
@@ -1041,7 +1106,7 @@ When omitted, inherits from the app's overall resource allocation.
 
 Environment variables for the init container.
 
-- rule: an environment variable takes either a literal value or a secret_name, not both -- move the literal into the app's secrets list to reference it
+- rule: an environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault
 
 ### spec.initContainers[].env[].name
 
@@ -1053,16 +1118,63 @@ Environment variable name.
 
 ### spec.initContainers[].env[].value
 
-`string`
+`string` · no secrets
 
-Literal value. Mutually exclusive with secret_name.
+Literal value, written into the revision where anyone who can view the
+app reads it. Fine for configuration; never a credential -- a credential
+goes in secret_value (or value_from_key_vault).
 
+- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `secretValue`, which keeps it in a secret store the workload reads by reference
 ### spec.initContainers[].env[].secretName
 
 `string`
 
 Reference to a secret name defined in the app's `secrets` list.
 When set, the env var's value comes from the secret.
+
+### spec.initContainers[].env[].secretValue
+
+`string` · sensitive
+
+A secret value this component keeps for the variable, as one of the
+app's own secrets (stored by Container Apps, never in the revision). The
+revision carries a reference, never the value; a changed value starts a
+new revision.
+
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and the workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which the identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+### spec.initContainers[].env[].valueFromKeyVault
+
+`AzureContainerAppKeyVaultSecretSource`
+
+A Key Vault secret the app reads with one of its managed identities,
+resolved into the variable when a replica starts. With a versionless
+URI, a version added in the vault reaches the next revision without a
+change here.
+
+### spec.initContainers[].env[].valueFromKeyVault.keyVaultSecretId
+
+`string` · required
+
+Key Vault secret URI:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}
+(versionless -- tracks the latest version) or with an explicit version:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+
+- rule: {"required":true,"string":{"minLen":"1"}}
+
+### spec.initContainers[].env[].valueFromKeyVault.identity
+
+`string | valueFrom` · required
+
+The managed identity the app reads the vault with: "System" (the app's
+system-assigned identity, which exists only once the app does, so it
+cannot read a secret the app's first revision needs) or a user-assigned
+identity's ARM id. A user-assigned identity must also be listed in the
+app's identity block.
+
+- references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
 
 ### spec.initContainers[].command
 
@@ -1494,6 +1606,10 @@ SECRET-type volumes.
 Secrets can be plain-text values or Key Vault references. Key Vault
 references require a managed identity.
 
+A variable's own secret (its secret_value or value_from_key_vault) needs
+no entry here: the module writes one for it, named env-<container>-<variable>-<hash>,
+so names starting with "env-" are reserved for those.
+
 - rule: a secret takes either a plain-text value or a key_vault_secret_id, not both
 - rule: key_vault_secret_id requires identity ("System" or a user-assigned identity ARM ID) so the app can read the vault, and identity is only meaningful with key_vault_secret_id
 
@@ -1505,6 +1621,7 @@ Secret name. Lowercase alphanumeric or hyphens, max 253 characters.
 This name is used to reference the secret elsewhere in the spec.
 
 - rule: secret name must be lowercase alphanumeric or hyphens, start and end with alphanumeric
+- rule: secret names starting with "env-" are reserved for the secrets the module writes for variables' secret_value and value_from_key_vault -- pick another name
 - rule: {"required":true,"string":{"minLen":"1","maxLen":"253"}}
 
 ### spec.secrets[].value
@@ -1527,14 +1644,18 @@ Mutually exclusive with `value`.
 
 ### spec.secrets[].identity
 
-`string`
+`string | valueFrom`
 
 Identity for Key Vault access. Required when key_vault_secret_id is
 set (and only meaningful then).
 
 Value is either:
 - "System": use the app's system-assigned managed identity
-- A User Assigned Identity ARM resource ID
+- A user-assigned identity's ARM resource ID, or a reference to an
+  AzureUserAssignedIdentity's identity_id output
+
+- references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
 
 ### spec.registries
 
@@ -1577,11 +1698,17 @@ Required with username.
 
 ### spec.registries[].identity
 
-`string`
+`string | valueFrom`
 
-Managed identity for registry authentication.
-Value is either "System" (system-assigned) or a User Assigned Identity
-ARM resource ID. Alternative to username/password.
+Managed identity for registry authentication. Alternative to
+username/password. Value is either "System" (system-assigned) or a
+user-assigned identity's ARM resource ID, or a reference to an
+AzureUserAssignedIdentity's identity_id output. A user-assigned identity
+pulls the app's first revision (a system-assigned one exists only once
+the app does) and needs AcrPull on the registry.
+
+- references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}} -- a bare string does not parse
 
 ### spec.ingress
 
@@ -1929,9 +2056,13 @@ Fields that can point at another resource's outputs:
 |---|---|---|
 | `spec.resourceGroup` | AzureResourceGroup | `status.outputs.resource_group_name` |
 | `spec.containerAppEnvironmentId` | AzureContainerAppEnvironment | `status.outputs.environment_id` |
+| `spec.containers[].env[].valueFromKeyVault.identity` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
+| `spec.initContainers[].env[].valueFromKeyVault.identity` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
 | `spec.volumes[].storageName` | AzureContainerAppEnvironmentStorage | `status.outputs.storage_name` |
 | `spec.customScaleRules[].identityId` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
+| `spec.secrets[].identity` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
 | `spec.registries[].server` | AzureContainerRegistry | `status.outputs.login_server` |
+| `spec.registries[].identity` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
 | `spec.identity.userAssignedIdentityIds` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
 
 ## Referenced By

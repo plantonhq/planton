@@ -40,6 +40,7 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 	if proto.HasExtension(opts, options.E_SecretByName) {
 		if byName := proto.GetExtension(opts, options.E_SecretByName).(*options.SecretByName); byName.GetSibling() != "" {
 			f.SecretByName = byName.GetSibling()
+			f.SecretByNameStore = byName.GetStore().String()
 			if sibling := fd.ContainingMessage().Fields().ByName(protoreflect.Name(byName.GetSibling())); sibling != nil {
 				f.SecretByName = sibling.JSONName()
 			}

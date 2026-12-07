@@ -79,4 +79,43 @@ locals {
     "USER_ASSIGNED"            = "UserAssigned"
     "SYSTEM_AND_USER_ASSIGNED" = "SystemAssigned, UserAssigned"
   }
+
+  # A variable's own secret -- its secret_value, or the Key Vault secret its
+  # value_from_key_vault names -- is written as one of the app's secrets,
+  # named env-<container>-<variable>-<hash>, the same law the Pulumi
+  # module's env_secrets.go renders: each name lowercased with every run of
+  # other characters made one hyphen (the variable's part capped at 190),
+  # and the first 8 hex digits of the SHA-256 of "<container>/<variable>"
+  # over the exact names, so two variables never share a secret.
+  env_var_secret_sources = flatten([
+    for container in concat(var.spec.containers, var.spec.init_containers) : [
+      for env in container.env : {
+        key                  = "${container.name}/${env.name}"
+        container            = container.name
+        variable             = env.name
+        secret_value         = env.secret_value
+        value_from_key_vault = env.value_from_key_vault
+        } if(env.secret_name == null || env.secret_name == "") && (
+        env.value_from_key_vault != null || (env.secret_value != null && env.secret_value != "")
+      )
+    ]
+  ])
+
+  env_var_secret_names = {
+    for source in local.env_var_secret_sources : source.key => join("-", [
+      "env",
+      trim(replace(lower(source.container), "/[^a-z0-9]+/", "-"), "-"),
+      replace(substr(trim(replace(lower(source.variable), "/[^a-z0-9]+/", "-"), "-"), 0, 190), "/-+$/", ""),
+      substr(sha256(source.key), 0, 8),
+    ])
+  }
+
+  env_var_secrets = [
+    for source in local.env_var_secret_sources : {
+      name                = local.env_var_secret_names[source.key]
+      value               = source.value_from_key_vault == null ? source.secret_value : null
+      key_vault_secret_id = source.value_from_key_vault != null ? source.value_from_key_vault.key_vault_secret_id : null
+      identity            = source.value_from_key_vault != null ? source.value_from_key_vault.identity : null
+    }
+  ]
 }

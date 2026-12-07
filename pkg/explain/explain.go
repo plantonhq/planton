@@ -123,6 +123,11 @@ type Field struct {
 	// secret already lives in a store the workload reads itself, so the
 	// value never passes through the platform or the module.
 	SecretByName string `json:"secretByName,omitempty"`
+	// SecretByNameStore is the store whose by-name contract SecretByName
+	// follows (the SecretByNameStore value's name, e.g.
+	// "google_secret_manager", "azure_key_vault"): it decides what the
+	// platform puts in the sibling and what the workload needs to read it.
+	SecretByNameStore string `json:"secretByNameStore,omitempty"`
 	// RecommendedDefault is the value the platform recommends when the
 	// field is left unset.
 	RecommendedDefault string `json:"recommendedDefault,omitempty"`

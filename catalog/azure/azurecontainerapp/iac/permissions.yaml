@@ -18,6 +18,12 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: "Covers azurerm_container_app / containerapp.NewApp -- create with the full template, ingress, dapr, and identity payload, refresh, in-place updates (template revisions, secrets, registries, ingress, tags), and destroy. The Microsoft.App namespace is absent from the committed action inventory snapshot; these operation names are verified against Microsoft's provider-operations documentation (learn.microsoft.com/azure/role-based-access-control/permissions/compute, microsoft.app section, retrieved 2026-08-18)."
+      - purpose: ReadRevisions
+        actions:
+          - Microsoft.App/containerApps/revisions/read
+        provenance: derived
+        privilege: ordinary
+        notes: "The modules never read revisions; a deploying platform's online check does, with this kind's own reads: after an apply it reads the app's latest revision to tell a revision that came up healthy from one that failed to provision or to start (its health and running state, and Azure's reason when it failed)."
       - purpose: ReadAppSecrets
         actions:
           - Microsoft.App/containerApps/listsecrets/action
@@ -36,4 +42,4 @@ spec:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
         provenance: derived
         privilege: uses_identity
-        notes: "Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the app payload, service-side; the modules only pass the resolved identity IDs. Identity strings referenced by secrets, registries, and custom scale rules must already be attached in the identity block, so they add no separate grant."
+        notes: "Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the app payload, service-side; the modules only pass the resolved identity IDs. Identities referenced by secrets, variables' value_from_key_vault, registries, and custom scale rules must already be attached in the identity block, so they add no separate grant."

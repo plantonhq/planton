@@ -276,7 +276,7 @@ func writeFieldDetail(b *strings.Builder, row flatField) {
 		fmt.Fprintf(b, "- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `%s`, which keeps it in a secret store the workload reads by reference\n", f.SecretHome)
 	}
 	if f.SecretByName != "" {
-		fmt.Fprintf(b, "- by name: when the secret a reference names already lives in a store the workload reads itself, a platform may put the store's own name for it in `%s` instead, so the value never passes through the platform or the module\n", f.SecretByName)
+		fmt.Fprintf(b, "- by name: %s\n", secretByNameSentence(f, "`"))
 	}
 	if f.RecommendedDefault != "" {
 		fmt.Fprintf(b, "- default: `%s`\n", f.RecommendedDefault)

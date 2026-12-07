@@ -238,19 +238,21 @@ extend google.protobuf.FieldOptions {
   // Marks a sensitive string field whose secret can also be delivered BY
   // NAME: when the secret a platform's reference names already lives in a
   // store the workload reads itself (a Google Secret Manager secret, for a
-  // Cloud Run revision), the platform may leave this field empty and fill
-  // the sibling field the mark names with the store's own name for the
-  // secret. The workload then reads the value from the store when it starts,
-  // and neither the platform nor the module ever holds it: no copy is kept,
-  // and a version added in the store reaches the next instance with no
-  // deploy.
+  // Cloud Run revision; an Azure Key Vault secret, for a Container App), the
+  // platform may leave this field empty and fill the sibling field the mark
+  // names with the store's own name for the secret. The workload then reads
+  // the value from the store when it starts, and neither the platform nor
+  // the module ever holds it: no copy is kept, and a version added in the
+  // store reaches the next instance with no deploy.
   //
   // A secret the workload cannot read by name (one kept in the platform's
   // own vault, or one key inside a key-value secret, which the store serves
   // only whole) stays in the marked field, and the module keeps it as it
   // always does. So the mark never changes what a manifest author writes:
   // they put the reference in the marked field, and where the secret lives
-  // decides the delivery.
+  // decides the delivery. A store the workload reads with an identity of its
+  // own (Azure Key Vault) is read by name only where the workload names
+  // exactly one such identity; elsewhere the module keeps the copy.
   //
   // The value names the sibling and the store whose by-name contract the
   // sibling follows (SecretByName). A catalog test proves every mark names a
@@ -279,7 +281,7 @@ extend google.protobuf.EnumValueOptions {
 message SecretByName {
   // The proto field name of the sibling, in the same message as the marked
   // field, that takes the store's name for the secret (e.g.
-  // "value_from_secret").
+  // "value_from_secret", "value_from_key_vault").
   string sibling = 1;
   // The store whose by-name contract the sibling follows.
   SecretByNameStore store = 2;
@@ -296,4 +298,13 @@ enum SecretByNameStore {
   // roles/secretmanager.secretAccessor on that one secret). A text secret is
   // read whole; Secret Manager cannot serve one key of a key-value secret.
   google_secret_manager = 1;
+  // Azure Key Vault. The sibling is a message holding `key_vault_secret_id`
+  // (the secret's versionless URI, https://<vault>.vault.azure.net/secrets/<name>,
+  // so a version added in the vault reaches the next revision) and `identity`
+  // (the managed identity the workload reads the vault with). The workload's
+  // own identity reads the secret, so that identity must hold read access to
+  // it (the Key Vault Secrets User role on the vault, or on the secret); the
+  // module grants nothing for it. A text secret is read whole; Key Vault
+  // cannot serve one key of a key-value secret.
+  azure_key_vault = 2;
 }

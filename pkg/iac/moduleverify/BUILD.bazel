@@ -48,5 +48,6 @@ go_test(
         "//pkg/catalogkindreflect",
         "//pkg/iac/provisioner",
         "//pkg/iac/tofu/generators",
+        "//shared/options",
     ],
 )

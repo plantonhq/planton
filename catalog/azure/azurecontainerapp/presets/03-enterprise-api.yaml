@@ -17,7 +17,10 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: Production
         - name: DB_CONNECTION
-          secretName: db-conn
+          valueFromKeyVault:
+            keyVaultSecretId: https://my-keyvault.vault.azure.net/secrets/db-connection
+            identity:
+              value: "<your-user-assigned-identity-id>"
       livenessProbe:
         transport: HTTP_GET
         port: 8080
@@ -48,14 +51,11 @@ spec:
   httpScaleRules:
     - name: http-requests
       concurrentRequests: "75"
-  secrets:
-    - name: db-conn
-      keyVaultSecretId: https://my-keyvault.vault.azure.net/secrets/db-connection
-      identity: "<your-user-assigned-identity-id>"
   registries:
     - server:
         value: mycompany.azurecr.io
-      identity: "<your-user-assigned-identity-id>"
+      identity:
+        value: "<your-user-assigned-identity-id>"
   identity:
     type: USER_ASSIGNED
     userAssignedIdentityIds:

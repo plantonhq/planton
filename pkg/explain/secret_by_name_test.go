@@ -5,7 +5,10 @@
 // typo'd sibling or a drifted shape would send a store's name into a field
 // that is not there, or one the module reads differently.
 // What this pins: the walk reaches every kind's spec (a floor on the marked
-// fields found), and each mark's sibling has its store's shape.
+// fields found), and each mark's sibling has its store's shape: on Google
+// Secret Manager a message holding the secret's name, version and grant; on
+// Azure Key Vault a message holding the secret's URI and the identity that
+// reads it. A store with no contract here fails the law.
 package explain
 
 import (
@@ -18,17 +21,22 @@ import (
 )
 
 // byNameFieldsFloor is the number of secret_by_name fields the catalog
-// carried when the law was written (the secret_value of a Cloud Run service,
-// worker pool and job); the walk must find at least that many.
-const byNameFieldsFloor = 3
+// carries (the secret_value of a Cloud Run service, worker pool and job, and
+// of a Container App's variables); the walk must find at least that many.
+const byNameFieldsFloor = 4
 
 // byNameShapes is each store's sibling contract: the fields the sibling
-// message must carry, and their kinds.
+// message must carry, and their kinds. A message-kind field is a typed
+// reference (StringValueOrRef) the platform copies as the author wrote it.
 var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protoreflect.Kind{
 	options.SecretByNameStore_google_secret_manager: {
 		"secret":               protoreflect.StringKind,
 		"version":              protoreflect.StringKind,
 		"grant_runtime_access": protoreflect.BoolKind,
+	},
+	options.SecretByNameStore_azure_key_vault: {
+		"key_vault_secret_id": protoreflect.StringKind,
+		"identity":            protoreflect.MessageKind,
 	},
 }
 

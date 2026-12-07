@@ -3,11 +3,13 @@
 
 package moduleverify
 
-// A by-name delivery is part of a module's contract: a platform that hands a workload its
-// secret's store name sets grant_runtime_access so the workload's identity can read it, and a
-// module that ignores the grant deploys a workload that cannot start. This suite pins that every
-// platform module of every kind declaring one reads the grant in both engines, and that the check
-// fires on a module that does not.
+// A by-name delivery is part of a module's contract. On Google Secret Manager a platform that hands
+// a workload its secret's store name sets grant_runtime_access so the workload's identity can read
+// it, and a module that ignores the grant deploys a workload that cannot start. On Azure Key Vault
+// a platform puts the secret's URI in the sibling's key_vault_secret_id, and a module that ignores
+// it deploys a workload without the variable's value. This suite pins that every platform module of
+// every kind declaring one reads what its store needs in both engines, that every store has a
+// contract, and that the check fires on a module that does not.
 
 import (
 	"os"
@@ -17,12 +19,13 @@ import (
 
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/iac/provisioner"
+	"github.com/plantonhq/planton/shared/options"
 )
 
 func secretByNameWarnings(result *Result) []string {
 	var found []string
 	for _, v := range result.Violations {
-		if strings.Contains(v.Summary, "grant_runtime_access") {
+		if strings.Contains(v.Summary, " by name ") {
 			found = append(found, v.Summary)
 		}
 	}
@@ -32,9 +35,28 @@ func secretByNameWarnings(result *Result) []string {
 func TestDeclaredSecretByNames_ReadFromTheKindsSchema(t *testing.T) {
 	for _, kindName := range []string{"GcpCloudRun", "GcpCloudRunWorkerPool", "GcpCloudRunJob"} {
 		byNames := declaredSecretByNames(catalogkindreflect.KindFromString(kindName))
-		if len(byNames) != 1 || !strings.HasSuffix(byNames[0].GrantPath, "env.value_from_secret.grant_runtime_access") ||
+		if len(byNames) != 1 || !strings.HasSuffix(byNames[0].ReadPath, "env.value_from_secret.grant_runtime_access") ||
 			!strings.HasSuffix(byNames[0].Marked, "env.secret_value") {
 			t.Errorf("%s delivers env[].secret_value by name through env[].value_from_secret; found %+v", kindName, byNames)
+		}
+	}
+	byNames := declaredSecretByNames(catalogkindreflect.KindFromString("AzureContainerApp"))
+	if len(byNames) != 1 || byNames[0].Marked != "containers.env.secret_value" ||
+		byNames[0].ReadPath != "containers.env.value_from_key_vault.key_vault_secret_id" {
+		t.Errorf("AzureContainerApp delivers env[].secret_value by name through env[].value_from_key_vault; found %+v", byNames)
+	}
+}
+
+// Every store a mark can name has a contract with modules, so a new store is
+// a red test here, never a delivery the check silently skips.
+func TestByNameReads_CoverEveryStore(t *testing.T) {
+	for number, name := range options.SecretByNameStore_name {
+		store := options.SecretByNameStore(number)
+		if store == options.SecretByNameStore_secret_by_name_store_unspecified {
+			continue
+		}
+		if read, ok := byNameReads[store]; !ok || read.field == "" || read.why == "" {
+			t.Errorf("store %s has no module contract in byNameReads", name)
 		}
 	}
 }
@@ -69,8 +91,8 @@ func TestVerify_SecretByNames_EveryPlatformModuleReadsItsGrant(t *testing.T) {
 			})
 		}
 	}
-	if kinds < 3 {
-		t.Fatalf("found %d kinds declaring a by-name delivery; the catalog carries at least 3 -- the walk is not reaching the specs", kinds)
+	if kinds < 4 {
+		t.Fatalf("found %d kinds declaring a by-name delivery; the catalog carries at least 4 -- the walk is not reaching the specs", kinds)
 	}
 }
 

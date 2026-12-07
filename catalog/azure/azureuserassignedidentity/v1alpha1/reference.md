@@ -152,7 +152,11 @@ Fields on other kinds that can point at this resource:
 | AzureApplicationGateway | `spec.identity.identityIds` | `status.outputs.identity_id` |
 | AzureCognitiveAccount | `spec.identity.identityIds` | `status.outputs.identity_id` |
 | AzureCognitiveAccountProject | `spec.identity.identityIds` | `status.outputs.identity_id` |
+| AzureContainerApp | `spec.containers[].env[].valueFromKeyVault.identity` | `status.outputs.identity_id` |
+| AzureContainerApp | `spec.initContainers[].env[].valueFromKeyVault.identity` | `status.outputs.identity_id` |
 | AzureContainerApp | `spec.customScaleRules[].identityId` | `status.outputs.identity_id` |
+| AzureContainerApp | `spec.secrets[].identity` | `status.outputs.identity_id` |
+| AzureContainerApp | `spec.registries[].identity` | `status.outputs.identity_id` |
 | AzureContainerApp | `spec.identity.userAssignedIdentityIds` | `status.outputs.identity_id` |
 | AzureContainerAppEnvironment | `spec.identity.userAssignedIdentityIds` | `status.outputs.identity_id` |
 | AzureContainerAppEnvironmentCertificate | `spec.certificateKeyVault.identity` | `status.outputs.identity_id` |

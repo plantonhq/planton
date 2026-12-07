@@ -88,8 +88,10 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappv1alpha1.AzureCon
 		appArgs.MaxInactiveRevisions = pulumi.IntPtr(int(spec.GetMaxInactiveRevisions()))
 	}
 
-	if len(spec.Secrets) > 0 {
-		appArgs.Secrets = buildSecrets(spec.Secrets)
+	// The authored secrets, then the ones the variables' secret_value and
+	// value_from_key_vault need (env_secrets.go).
+	if secrets := append(buildSecrets(spec.Secrets), envVarSecrets(spec)...); len(secrets) > 0 {
+		appArgs.Secrets = secrets
 	}
 
 	if len(spec.Registries) > 0 {
@@ -170,7 +172,7 @@ func buildContainers(specs []*azurecontainerappv1alpha1.AzureContainerAppContain
 		}
 
 		if len(c.Env) > 0 {
-			container.Envs = buildEnvVars(c.Env)
+			container.Envs = buildEnvVars(c.Name, c.Env)
 		}
 
 		if len(c.Command) > 0 {
@@ -232,7 +234,7 @@ func buildInitContainers(specs []*azurecontainerappv1alpha1.AzureContainerAppIni
 		}
 
 		if len(ic.Env) > 0 {
-			initContainer.Envs = buildInitContainerEnvVars(ic.Env)
+			initContainer.Envs = buildInitContainerEnvVars(ic.Name, ic.Env)
 		}
 
 		if len(ic.Command) > 0 {
@@ -256,16 +258,18 @@ func buildInitContainers(specs []*azurecontainerappv1alpha1.AzureContainerAppIni
 // Environment Variables
 // ---------------------------------------------------------------------------
 
-func buildEnvVars(specs []*azurecontainerappv1alpha1.AzureContainerAppEnvVar) containerapp.AppTemplateContainerEnvArray {
+func buildEnvVars(container string, specs []*azurecontainerappv1alpha1.AzureContainerAppEnvVar) containerapp.AppTemplateContainerEnvArray {
 	envVars := make(containerapp.AppTemplateContainerEnvArray, 0, len(specs))
 	for _, e := range specs {
 		envVar := containerapp.AppTemplateContainerEnvArgs{
 			Name: pulumi.String(e.Name),
 		}
 
-		// The spec's CEL guarantees value and secret_name never coexist.
-		if e.SecretName != "" {
-			envVar.SecretName = pulumi.StringPtr(e.SecretName)
+		// The spec's CEL guarantees a variable has at most one source; a
+		// secret_value or value_from_key_vault reads the app secret
+		// envVarSecrets writes for it.
+		if secretName := envVarSecretName(container, e); secretName != "" {
+			envVar.SecretName = pulumi.StringPtr(secretName)
 		} else if e.Value != "" {
 			envVar.Value = pulumi.StringPtr(e.Value)
 		}
@@ -275,15 +279,15 @@ func buildEnvVars(specs []*azurecontainerappv1alpha1.AzureContainerAppEnvVar) co
 	return envVars
 }
 
-func buildInitContainerEnvVars(specs []*azurecontainerappv1alpha1.AzureContainerAppEnvVar) containerapp.AppTemplateInitContainerEnvArray {
+func buildInitContainerEnvVars(container string, specs []*azurecontainerappv1alpha1.AzureContainerAppEnvVar) containerapp.AppTemplateInitContainerEnvArray {
 	envVars := make(containerapp.AppTemplateInitContainerEnvArray, 0, len(specs))
 	for _, e := range specs {
 		envVar := containerapp.AppTemplateInitContainerEnvArgs{
 			Name: pulumi.String(e.Name),
 		}
 
-		if e.SecretName != "" {
-			envVar.SecretName = pulumi.StringPtr(e.SecretName)
+		if secretName := envVarSecretName(container, e); secretName != "" {
+			envVar.SecretName = pulumi.StringPtr(secretName)
 		} else if e.Value != "" {
 			envVar.Value = pulumi.StringPtr(e.Value)
 		}
@@ -611,7 +615,7 @@ func buildSecrets(specs []*azurecontainerappv1alpha1.AzureContainerAppSecret) co
 		// that identity travels with the Key Vault reference.
 		if s.KeyVaultSecretId != "" {
 			secret.KeyVaultSecretId = pulumi.StringPtr(s.KeyVaultSecretId)
-			secret.Identity = pulumi.StringPtr(s.Identity)
+			secret.Identity = pulumi.StringPtr(s.GetIdentity().GetValue())
 		} else if s.Value != "" {
 			secret.Value = pulumi.StringPtr(s.Value)
 		}
@@ -634,8 +638,8 @@ func buildRegistries(specs []*azurecontainerappv1alpha1.AzureContainerAppRegistr
 
 		// Exactly one auth mode (spec-enforced): managed identity, or
 		// username + password-secret together.
-		if r.Identity != "" {
-			registry.Identity = pulumi.StringPtr(r.Identity)
+		if r.GetIdentity().GetValue() != "" {
+			registry.Identity = pulumi.StringPtr(r.GetIdentity().GetValue())
 		} else {
 			registry.Username = pulumi.StringPtr(r.Username)
 			registry.PasswordSecretName = pulumi.StringPtr(r.PasswordSecretName)

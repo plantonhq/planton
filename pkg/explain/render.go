@@ -3,6 +3,8 @@ package explain
 import (
 	"fmt"
 	"strings"
+
+	"github.com/plantonhq/planton/shared/options"
 )
 
 // Render formats a report as human-readable reference text, in the visual
@@ -102,7 +104,7 @@ func renderFieldTree(b *strings.Builder, f Field, depth int, expandEnumDocs bool
 		writeIndented(b, "secrets: stored where anyone who can view the resource reads it, so a secret reference ($secret/...) here is refused -- put a secret in "+f.SecretHome, body)
 	}
 	if f.SecretByName != "" {
-		writeIndented(b, "by name: when the secret a reference names already lives in a store the workload reads itself, a platform may put the store's own name for it in "+f.SecretByName+" instead, so the value never passes through the platform or the module", body)
+		writeIndented(b, "by name: "+secretByNameSentence(f, ""), body)
 	}
 	if f.RecommendedDefault != "" {
 		writeIndented(b, "default: "+f.RecommendedDefault, body)
@@ -157,5 +159,22 @@ func writeIndented(b *strings.Builder, text string, depth int) {
 			continue
 		}
 		b.WriteString(prefix + line + "\n")
+	}
+}
+
+// secretByNameSentence says how a platform delivers a by-name secret field's
+// secret, per its store's contract, naming the sibling in the given quote (a
+// backtick for markdown, nothing for the terminal).
+func secretByNameSentence(f Field, quote string) string {
+	sibling := quote + f.SecretByName + quote
+	switch f.SecretByNameStore {
+	case options.SecretByNameStore_azure_key_vault.String():
+		return "when the secret a reference names already lives in the organization's own Azure Key Vault and the " +
+			"workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that " +
+			"identity in " + sibling + " instead, which the identity reads (so it must be allowed to read the secret), " +
+			"so the value never passes through the platform or the module"
+	default:
+		return "when the secret a reference names already lives in a store the workload reads itself, a platform may put " +
+			"the store's own name for it in " + sibling + " instead, so the value never passes through the platform or the module"
 	}
 }
