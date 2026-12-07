@@ -222,6 +222,11 @@ func runBuildAndPush(t *testing.T, script, buildArgs string) (args []string, out
 		"platforms": "", "cache": "false", "cacheImage": "", "registrySignInExpiresAt": "",
 		"releaseTag": "", "push": "true",
 	}
+	// The step keeps its scratch files under /tmp; each run here gets its own.
+	// Rewritten before the references are substituted: on Linux the test's
+	// own temp directory is under /tmp too, and must not be rewritten again.
+	script = strings.ReplaceAll(script, "/tmp/", filepath.Join(dir, "tmp")+"/")
+
 	var unknown []string
 	script = tektonReference.ReplaceAllStringFunc(script, func(ref string) string {
 		m := tektonReference.FindStringSubmatch(ref)
@@ -241,9 +246,6 @@ func runBuildAndPush(t *testing.T, script, buildArgs string) (args []string, out
 	if len(unknown) > 0 {
 		t.Fatalf("build-and-push reads %v, which this test does not supply -- add it to runBuildAndPush", unknown)
 	}
-	// The step keeps its scratch files under /tmp; each run here gets its own.
-	script = strings.ReplaceAll(script, "/tmp/", filepath.Join(dir, "tmp")+"/")
-
 	argsFile := filepath.Join(dir, "buildctl-args")
 	stub := "#!/bin/sh\n" +
 		"printf '%s\\0' \"$@\" > \"$BUILDCTL_ARGS_FILE\"\n" +
