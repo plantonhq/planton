@@ -65,7 +65,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**179 of 202 kinds are at total accounting; 181 proven live.**
+**179 of 202 kinds are at total accounting; 182 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -139,7 +139,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsEcrRegistrySettings | 36 | 7 | 25 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcrRepo | 17 | 5 | 7 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcsCluster | 81 | 7 | 64 | 9 | 1 | ❌ | ✅ pulumi, terraform |
-| AwsEcsExpressGatewayService | 22 | 10 | 9 | 3 | 0 | ✅ | — |
+| AwsEcsExpressGatewayService | 22 | 10 | 9 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcsService | 101 | 53 | 34 | 11 | 3 | ❌ | ✅ pulumi, terraform |
 | AwsEcsTaskDefinition | 56 | 13 | 22 | 21 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEfsAccessPoint | 11 | 9 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |

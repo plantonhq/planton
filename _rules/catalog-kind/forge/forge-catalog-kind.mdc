@@ -642,7 +642,10 @@ retrofitting it later means re-deriving every naming decision:
 4. The new kind changes the accounting, so regenerate the committed public
    parity page in the same change: `make generate-provider-parity-report`
    (its drift test fails CI whenever the accounting moved and the page did
-   not). Also record the kind's breadth effect: if the dispositions ledger
+   not). The page also prints which kinds are proven live, read from each
+   kind's `e2e/profile.yaml`, so regenerate it again in the change that
+   flips the profile green after the live lanes. Also record the kind's
+   breadth effect: if the dispositions ledger
    (`pkg/providerparity/dispositions/`) carried the consumed resources as
    planned or deferred, the accounting now flags those entries stale --
    remove them.

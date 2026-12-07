@@ -6,24 +6,24 @@ Runs one container image as an HTTPS service with nothing around it to build. EC
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **ECS Express Gateway Service** -- the service, its container, size, health check, network placement and scaling target; AWS creates the load balancer, certificate, listener, security groups, scalable target, log group and alarm with the infrastructure role
-- **Secrets Manager secrets** -- one per variable whose value this component keeps (`secretValue`), named `<service>/<variable>` and readable only by the execution role
-- **AWS Tags** -- resource metadata tags (organization, environment, resource kind, resource ID) on the service and its kept secrets
+- **ECS Express Gateway Service** — the service, its container, size, health check, network placement and scaling target; AWS creates the load balancer, certificate, listener, security groups, scalable target, log group and alarm with the infrastructure role
+- **Secrets Manager secrets** — one per variable whose value this component keeps (`secretValue`), named `<service>/<variable>` and readable only by the execution role
+- **AWS Tags** — resource metadata tags (organization, environment, resource kind, resource ID) on the service and its kept secrets
 
 ## Before You Deploy
 
 ### Planton Setup
 
-- **AWS Provider Connection** -- an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Infrastructure role** -- an AWS IAM Role trusting `ecs.amazonaws.com` with the AWS managed policy `AmazonECSInfrastructureRoleforExpressGatewayServices`, referenced by its `role_arn` output. Set once: a different role replaces the service.
-- **Execution role** -- an AWS IAM Role trusting `ecs-tasks.amazonaws.com` with `AmazonECSTaskExecutionRolePolicy`, plus read access to any secret or parameter your variables name.
-- **Networking** (optional) -- AWS Subnet and AWS Security Group resources when the service should run outside the default VPC.
+- **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
+- **Infrastructure role** — an AWS IAM Role trusting `ecs.amazonaws.com` with the AWS managed policy `AmazonECSInfrastructureRoleforExpressGatewayServices`, referenced by its `role_arn` output. Set once: a different role replaces the service.
+- **Execution role** — an AWS IAM Role trusting `ecs-tasks.amazonaws.com` with `AmazonECSTaskExecutionRolePolicy`, plus read access to any secret or parameter your variables name.
+- **Networking** (optional) — AWS Subnet and AWS Security Group resources when the service should run outside the default VPC.
 
 ### AWS Account
 
-- **Permissions** -- the credentials used by the Provider Connection need `ecs:CreateExpressGatewayService`, `ecs:DescribeExpressGatewayService`, `ecs:UpdateExpressGatewayService`, `ecs:DeleteExpressGatewayService` and ECS tagging, `iam:PassRole` on the three roles, and, for kept secrets, Secrets Manager create, read, write and delete on those secrets.
-- **A default VPC, or your own subnets** -- with no `network`, AWS places the service in the default VPC's subnets.
-- **Egress for private tasks** -- tasks in private subnets pull images and reach AWS APIs through a NAT gateway or VPC endpoints.
+- **Permissions** — the credentials used by the Provider Connection need `ecs:CreateExpressGatewayService`, `ecs:DescribeExpressGatewayService`, `ecs:UpdateExpressGatewayService`, `ecs:DeleteExpressGatewayService` and ECS tagging, `iam:PassRole` on the three roles, and, for kept secrets, Secrets Manager create, read, write and delete on those secrets.
+- **A default VPC, or your own subnets** — with no `network`, AWS places the service in the default VPC's subnets.
+- **Egress for private tasks** — tasks in private subnets pull images and reach AWS APIs through a NAT gateway or VPC endpoints.
 
 ## Deploy
 
@@ -127,17 +127,17 @@ spec:
 
 These are the most important decisions when configuring an Express service. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Express or full ECS** -- Express runs one container per task behind a load balancer AWS manages. Choose AWS ECS Service (with an AWS ECS Cluster, an AWS ECS Task Definition and your own load balancer) for several containers per task, sidecars, EC2 or Spot capacity, Service Connect, or a listener you control.
+**Express or full ECS** — Express runs one container per task behind a load balancer AWS manages. Choose AWS ECS Service (with an AWS ECS Cluster, an AWS ECS Task Definition and your own load balancer) for several containers per task, sidecars, EC2 or Spot capacity, Service Connect, or a listener you control.
 
-**The two roles** -- the infrastructure role lets ECS build and remove the load balancer, certificate, security groups, scaling and alarm; AWS cannot change it on a running service, so a different one replaces the service and its address. The execution role pulls the image, writes logs and reads the secrets your variables name. Add a task role when the code calls AWS APIs.
+**The two roles** — the infrastructure role lets ECS build and remove the load balancer, certificate, security groups, scaling and alarm; AWS cannot change it on a running service, so a different one replaces the service and its address. The execution role pulls the image, writes logs and reads the secrets your variables name. Add a task role when the code calls AWS APIs.
 
-**Each variable takes its value one way** -- `value` for plain configuration (anyone who can describe the service reads it); `secretValue` for a value this component keeps in its own Secrets Manager secret; `valueFromSecretsManager` for your own secret by ARN, or one key of a JSON secret with `jsonKey`; `valueFromParameterStore` for a parameter. The execution role must be allowed to read your own secrets and parameters -- `AmazonECSTaskExecutionRolePolicy` reads none.
+**Each variable takes its value one way** — `value` for plain configuration (anyone who can describe the service reads it); `secretValue` for a value this component keeps in its own Secrets Manager secret; `valueFromSecretsManager` for your own secret by ARN, or one key of a JSON secret with `jsonKey`; `valueFromParameterStore` for a parameter. The execution role must be allowed to read your own secrets and parameters — `AmazonECSTaskExecutionRolePolicy` reads none.
 
-**Size is the cost lever** -- `cpu` and `memory` must be one of Fargate's pairs (1024 and 2048 by default); every running task bills its size per second, and `scalingTarget.minTaskCount` tasks run even when idle.
+**Size is the cost lever** — `cpu` and `memory` must be one of Fargate's pairs (1024 and 2048 by default); every running task bills its size per second, and `scalingTarget.minTaskCount` tasks run even when idle.
 
-**Placement decides who can reach it** -- with no `network`, the default VPC's subnets give a public address. The first Express service in a VPC fixes which subnets the VPC's shared load balancer uses: private subnets make every Express service in that VPC internal.
+**Placement decides who can reach it** — with no `network`, the default VPC's subnets give a public address. The first Express service in a VPC fixes which subnets the VPC's shared load balancer uses: private subnets make every Express service in that VPC internal.
 
-**Scale on the signal that fits** -- `AVERAGE_CPU` (the default, at 60%), `AVERAGE_MEMORY`, or `REQUEST_COUNT_PER_TARGET` (requests per task per minute), between `minTaskCount` (1) and `maxTaskCount` (20).
+**Scale on the signal that fits** — `AVERAGE_CPU` (the default, at 60%), `AVERAGE_MEMORY`, or `REQUEST_COUNT_PER_TARGET` (requests per task per minute), between `minTaskCount` (1) and `maxTaskCount` (20).
 
 ## Outputs and Dependencies
 
@@ -170,18 +170,18 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
-**Public web service** -- an image, two roles, AWS's defaults, a health path: live on the internet in one deploy. Start from the **Public Web Service** preset.
+**Public web service** — an image, two roles, AWS's defaults, a health path: live on the internet in one deploy. Start from the **Public Web Service** preset.
 
-**Internal API** -- private subnets in two zones, your own security group, request-count scaling between 2 and 10 tasks. Start from the **Private Service, Scaled on Requests** preset.
+**Internal API** — private subnets in two zones, your own security group, request-count scaling between 2 and 10 tasks. Start from the **Private Service, Scaled on Requests** preset.
 
-**Service with secrets** -- a kept API key and one key of the team's own database secret, read by ARN. Start from the **Service with Secrets** preset.
+**Service with secrets** — a kept API key and one key of the team's own database secret, read by ARN. Start from the **Service with Secrets** preset.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) -- the infrastructure, execution and task roles.
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) -- secrets a variable reads by ARN, and private registry credentials.
-- [**AWS SSM Parameter**](/infra-catalog/aws-ssm-parameter) -- parameters a variable reads by ARN.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) and [**AWS Security Group**](/infra-catalog/aws-security-group) -- placement and egress outside the default VPC.
-- [**AWS ECR Repo**](/infra-catalog/aws-ecr-repo) -- where the image lives; the execution role pulls it.
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) -- a log group you own, with its retention and encryption.
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) -- the full ECS path, when one container behind a managed load balancer is not enough.
+- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the infrastructure, execution and task roles.
+- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — secrets a variable reads by ARN, and private registry credentials.
+- [**AWS SSM Parameter**](/infra-catalog/aws-ssm-parameter) — parameters a variable reads by ARN.
+- [**AWS Subnet**](/infra-catalog/aws-subnet) and [**AWS Security Group**](/infra-catalog/aws-security-group) — placement and egress outside the default VPC.
+- [**AWS ECR Repo**](/infra-catalog/aws-ecr-repo) — where the image lives; the execution role pulls it.
+- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — a log group you own, with its retention and encryption.
+- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — the full ECS path, when one container behind a managed load balancer is not enough.
