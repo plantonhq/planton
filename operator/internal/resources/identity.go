@@ -116,10 +116,11 @@ const (
 	IdentityConsoleCallbackPath = "/api/auth/callback/iam"
 
 	// IdentityDeviceCallbackPath is the console's device-auth broker
-	// callback: desktop and CLI sign-ins ride the console's confidential
-	// client through this second redirect URI (the broker exchanges the
-	// code server-side and hands the device a time-bound ticket). It moves
-	// with the console web app's /api/device/auth/callback route.
+	// callback: the broker signs desktop and CLI sign-ins in as the public
+	// CLI client (exchanging the code server-side with PKCE and handing the
+	// device a time-bound ticket), so it is one of that client's redirect
+	// URIs, never the console's. It moves with the console web app's
+	// /api/device/auth/callback route.
 	IdentityDeviceCallbackPath = "/api/device/auth/callback"
 
 	// IdentityConsolePostLogoutPath is where the signout flow returns,
@@ -331,29 +332,37 @@ func IdentityUsersServiceAccountRoles() []string {
 
 // IdentityConsoleRedirectURIs are the console client's exact redirect URIs,
 // derived from the CURRENT front door each reconcile pass: the sign-in
-// stack's own OAuth callback, and the device-auth broker's callback --
-// desktop and CLI sign-ins ride the same confidential client through the
-// broker, so its callback must be registered or Keycloak refuses the
-// device flow with invalid_redirect_uri before the login form ever renders.
-// Exact URIs, no wildcards: the paths are fixed by the console web app.
+// stack's own OAuth callback, and nothing else -- devices never sign in as
+// the console's client (IdentityCLIRedirectURIs says why). Exact URIs, no
+// wildcards: the path is fixed by the console web app.
 func IdentityConsoleRedirectURIs(publicURL string) []string {
-	return []string{
-		publicURL + IdentityConsoleCallbackPath,
-		publicURL + IdentityDeviceCallbackPath,
-	}
+	return []string{publicURL + IdentityConsoleCallbackPath}
 }
 
-// IdentityCLIRedirectURIs are the CLI client's exact loopback redirect URIs.
-// The CLI's direct-PKCE flow binds a FIXED port (its default callback URL is
-// localhost:8088/auth/callback);
-// Keycloak has no port wildcards, so exact URIs are both the only option and
-// the tightest one. Both host spellings are registered because loopback
-// resolvers differ. If the CLI's callback contract ever moves, this list and
-// that file move together.
-func IdentityCLIRedirectURIs() []string {
+// IdentityCLIRedirectURIs are the CLI client's exact redirect URIs: every
+// device sign-in belongs to this public client, whichever way it arrives.
+//   - The CLI's direct-PKCE flow binds a FIXED loopback port (its default
+//     callback URL is localhost:8088/auth/callback); Keycloak has no port
+//     wildcards, so exact URIs are both the only option and the tightest
+//     one, and both host spellings are registered because loopback
+//     resolvers differ. If the CLI's callback contract ever moves, this
+//     list and that file move together.
+//   - The console's device-auth broker, derived from the CURRENT front door
+//     each reconcile pass: desktop and CLI sign-ins through the console's
+//     account picker are signed in as this client, so its callback must be
+//     registered or Keycloak refuses the device flow with
+//     invalid_redirect_uri before the login form ever renders.
+//
+// Devices sign in as this client and never as the console's: a device keeps
+// its refresh token on a laptop, where a public client with PKCE is the right
+// shape, and the hosted product rotates device refresh tokens while the
+// console's own sessions do not (the planton-platform ADR "console sign-ins
+// never end early", 2026-12).
+func IdentityCLIRedirectURIs(publicURL string) []string {
 	return []string{
 		"http://localhost:8088/auth/callback",
 		"http://127.0.0.1:8088/auth/callback",
+		publicURL + IdentityDeviceCallbackPath,
 	}
 }
 
@@ -887,7 +896,7 @@ func IdentityRealmImport(cfg IdentityRealmImportConfig) ([]byte, error) {
 			ImplicitFlowEnabled:       false,
 			DirectAccessGrantsEnabled: false,
 			ServiceAccountsEnabled:    false,
-			RedirectURIs:              IdentityCLIRedirectURIs(),
+			RedirectURIs:              IdentityCLIRedirectURIs(cfg.PublicURL),
 			Attributes: map[string]string{
 				IdentityPKCEMethodAttribute: IdentityPKCEMethodS256,
 				IdentityManagedAttribute:    "true",

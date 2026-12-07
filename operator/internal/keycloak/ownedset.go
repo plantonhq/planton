@@ -207,7 +207,7 @@ func OwnedClients(in OwnedRealmInput) []OwnedClient {
 		ClientID:     resources.IdentityCLIClientID,
 		Name:         "Planton CLI",
 		Fields:       cliFields,
-		RedirectURIs: resources.IdentityCLIRedirectURIs(),
+		RedirectURIs: resources.IdentityCLIRedirectURIs(in.PublicURL),
 		Attributes: map[string]string{
 			resources.IdentityPKCEMethodAttribute: resources.IdentityPKCEMethodS256,
 			resources.IdentityManagedAttribute:    "true",

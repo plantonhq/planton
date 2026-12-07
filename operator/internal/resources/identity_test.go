@@ -281,13 +281,12 @@ func TestIdentityRealmImport(t *testing.T) {
 	if client["publicClient"] != false || client["secret"] != "client-secret-value" {
 		t.Error("expected a confidential client carrying the generated secret")
 	}
-	// Exact redirect URIs -- no wildcards on an auth surface. Two callbacks:
-	// the sign-in stack's own, and the device-auth broker's (desktop + CLI
-	// sign-ins ride this same confidential client through the broker).
+	// Exact redirect URIs -- no wildcards on an auth surface. One callback:
+	// the sign-in stack's own. The device-auth broker signs devices in as the
+	// CLI client, never this one (TestIdentityRealmImport_CLIClient).
 	redirects := client["redirectUris"].([]any)
 	wantRedirects := []string{
 		"https://planton.example.com/api/auth/callback/iam",
-		"https://planton.example.com/api/device/auth/callback",
 	}
 	if len(redirects) != len(wantRedirects) {
 		t.Fatalf("redirectUris = %v, want %v", redirects, wantRedirects)
@@ -400,8 +399,14 @@ func TestIdentityRealmImport_CLIClient(t *testing.T) {
 		t.Error("CLI client must ENFORCE PKCE S256 -- without the attribute Keycloak accepts plain non-PKCE requests on a public client")
 	}
 
+	// The loopback listener's two spellings, and the console's device-auth
+	// broker: every device sign-in belongs to this public client.
 	redirects := cli["redirectUris"].([]any)
-	want := IdentityCLIRedirectURIs()
+	want := []string{
+		"http://localhost:8088/auth/callback",
+		"http://127.0.0.1:8088/auth/callback",
+		"https://planton.example.com/api/device/auth/callback",
+	}
 	if len(redirects) != len(want) {
 		t.Fatalf("redirectUris = %v, want %v", redirects, want)
 	}
