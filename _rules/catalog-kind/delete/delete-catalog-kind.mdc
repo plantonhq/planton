@@ -216,24 +216,34 @@ If confirmed:
    - Maintain file formatting
    - Preserve surrounding entries
 
-3. **Regenerate proto stubs** (optional)
-   ```bash
-   make protos
-   ```
-   This removes stale .pb.go files for deleted kind
+3. **Remove what lives outside the kind folder.** A kind leaves traces the folder deletion misses; each is a gate that fails until it is gone:
+   - **Pricing:** the kind's derivation (`catalog/_pricing/derivations/<kind>.yaml`), its estimate (`catalog/_pricing/estimates/<kind>.yaml` -- the generator never deletes one, and the drift test fails on an orphan), and every price book entry only that derivation used (`catalog/_pricing/pricebook/<provider>.yaml` -- the dead-price sweep fails on an unreferenced entry).
+   - **Parity:** each provider resource the kind's modules consumed loses its computed `modeled` class. Record a judgment for each in `pkg/providerparity/dispositions/<provider>.yaml` (`excluded-deprecated` with the provider's own words when the service is superseded; otherwise the disposition that is true), and re-read every entry that named the kind as a planned home.
+   - **The e2e verifier:** the provider's verifier file and its map rows (`catalog/<provider>/aa_e2e/verify/`), and the kind's test functions in `e2e/<provider>/<provider>_test.go`.
+   - **Hand-written test tables** that list kinds by name: `pkg/outputs/conformance_test.go`, `pkg/iac/tofu/generators/variablestf_drift_test.go`, `pkg/finops/estimategen/replay_test.go`. When a removed case was the only one proving a behavior, name the case that still proves it.
+   - **Prose in other kinds** (catalog pages, GUIDEs, module comments) that links to or compares against the kind, the customer skill (`skills/planton/`), and the site (`site/public/docs/`).
+   - **The site's catalog counts:** `site/src/data/platform-stats.ts` records the exact counts and the printed, rounded figure; recount and change it first, then every page that prints the figure.
 
-4. **Refresh the provider locks**
+4. **Regenerate, one command at a time:**
    ```bash
-   make lock-providers
+   make protos                         # stubs; prunes the kind's .pb.go
+   make generate-catalog-kind-map      # pkg/catalogkindreflect/kind_map_gen.go
+   make gazelle                        # BUILD files
+   go test ./pkg/catalogkindreflect/ -run TestRegistryNumberSnapshot -update
+   go test ./shared/catalogkind/ -run TestContainmentDecisions -update
+   make generate-reference             # reference pages, provider index, reference graph
+   make generate-provider-parity-report
+   make generate-cost-estimates
+   make generate-action-inventory ARMS=<provider>   # drops a service prefix no manifest uses; read the diff for unrelated refreshes
+   go mod tidy && make bazel-mod-tidy  # drops an SDK only the kind's verifier imported
+   make lock-providers                 # bash hack/guards/ensure_tf_provider_locks.sh passes
    ```
-   The kind's own `.terraform.lock.hcl` went with its folder; this drops from
-   `catalog/_providers/.terraform.lock.hcl` any provider no remaining module
-   requires (offline). `bash hack/guards/ensure_tf_provider_locks.sh` passes.
+   The registry-number snapshot refuses a removal until it is regenerated; say why the number went in the change description, as its header asks. Numbers are deleted, never reserved and never reused (the enum's header).
 
 5. **Verify deletion**
-   - Kind folder gone
-   - Enum entry removed
-   - No stale references
+   - Kind folder gone, enum entry removed, no stale references (`rg` the kind name, its slug and its id prefix).
+   - `buf breaking` against the previous release tag (`tools/ci/proto/buf_breaking_channel_gate.sh`) prints the removed enum values as BLOCKING, because `catalog_kind.proto` is a shared package. That is the deliberate policy call the gate asks for: the approved plan names exactly those values, the changelog records them, and any other blocking finding stops the release.
+   - The scoped tests of every package the steps above touched.
 
 ### Step 7: Generate Deletion Report
 

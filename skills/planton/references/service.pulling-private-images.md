@@ -1,6 +1,6 @@
 # Pulling Private Images — How a Workload Signs In to Its Registry, and What the Deploy Fills for You
 
-Read this when a deploy's pod sits in `ImagePullBackOff` or `ErrImagePull`, when a person asks "how does my private image get pulled" or "do I need a pull secret", when a run's environment row carries a pull sentence, when a GHCR registry is connected through a GitHub sign-in and the service will deploy to Kubernetes, or when the deploy target is Cloud Run, App Runner, or Lambda and the image lives anywhere but that cloud's own registry.
+Read this when a deploy's pod sits in `ImagePullBackOff` or `ErrImagePull`, when a person asks "how does my private image get pulled" or "do I need a pull secret", when a run's environment row carries a pull sentence, when a GHCR registry is connected through a GitHub sign-in and the service will deploy to Kubernetes, or when the deploy target is Cloud Run or Lambda and the image lives anywhere but that cloud's own registry.
 
 ## The doctrine in one sentence
 
@@ -48,7 +48,6 @@ These are the providers' rules, not the catalog's, and no field on the target ch
 
 - **Cloud Run / Cloud Run Jobs**: private images only from Artifact Registry (public Docker Hub and GHCR images deploy directly). The service wizard warns at authoring time when the registry is anything else; the deploy says it again.
 - **Cloud Run pulling from another project's Artifact Registry** (one repository in staging's project, production in its own): production's Cloud Run service agent (`service-<project number>@serverless-robot-prod.iam.gserviceaccount.com`) and the identity production's connection deploys as each need `roles/artifactregistry.reader` on the repository. The run names both before the production gate, with the commands, as **Image Pull Needs a Grant**; it cannot tell whether they were already made, so a team that made them sees the reminder and can ignore it. Declare the agent's grant with the repository (`GcpArtifactRegistryRepo` `iam_members`) so it lives beside the repository it opens.
-- **App Runner**: ECR or ECR Public only (private ECR needs the access role on the spec).
 - **Lambda** container images: ECR in the same account and Region only.
 - **ECS**: ECR with the task execution role; any other registry with the Secrets Manager credential the task definition itself declares (`repositoryCredentialsSecretArn`).
 

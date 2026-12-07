@@ -8,7 +8,7 @@
 
 AwsEcrRepoSpec defines the configuration for an Amazon ECR (Elastic Container
 Registry) repository — the private Docker/OCI image registry that container
-workloads (ECS, EKS, Lambda container images, App Runner) pull from.
+workloads (ECS, EKS, Lambda container images) pull from.
 
 The spec covers the full repository surface: tag mutability (including the
 exclusion-filter modes that let a locked-down repository still float mutable

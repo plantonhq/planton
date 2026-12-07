@@ -4816,7 +4816,6 @@ Fields on other kinds that can point at this resource:
 | Kind | Field | Reads |
 |---|---|---|
 | AwsAlb | `spec.webAclArn` | `status.outputs.web_acl_arn` |
-| AwsAppRunnerService | `spec.webAclArn` | `status.outputs.web_acl_arn` |
 | AwsAppSyncApi | `spec.graphql.webAclArn` | `status.outputs.web_acl_arn` |
 | AwsCloudFront | `spec.webAclArn` | `status.outputs.web_acl_arn` |
 

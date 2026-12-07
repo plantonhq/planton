@@ -1018,46 +1018,6 @@ enum CatalogKind {
     service_group: aws_machine_learning
   }];
 
-  // Containers
-
-  // A service can run entirely on companion defaults, so the App Runner
-  // family's kinds are dependency-free leaves except the VPC connector
-  // (which cannot exist without subnets and security groups). A service's
-  // companion references (auto scaling / VPC connector / observability /
-  // WAF) are optional composition -- scenarios declare them via the
-  // e2e-prerequisites annotation.
-  AwsAppRunnerService = 1120 [(kind_meta) = {
-    provider: aws
-    version: "v1alpha1"
-    id_prefix: "awsar"
-    service_group: aws_compute
-  }];
-
-  AwsAppRunnerAutoScalingConfiguration = 1168 [(kind_meta) = {
-    provider: aws
-    version: "v1alpha1"
-    id_prefix: "awsarasc"
-    service_group: aws_compute
-  }];
-
-  AwsAppRunnerVpcConnector = 1169 [(kind_meta) = {
-    provider: aws
-    version: "v1alpha1"
-    id_prefix: "awsarvc"
-    prerequisites: [
-      AwsSubnet,
-      AwsSecurityGroup
-    ]
-    service_group: aws_compute
-  }];
-
-  AwsAppRunnerObservabilityConfiguration = 1170 [(kind_meta) = {
-    provider: aws
-    version: "v1alpha1"
-    id_prefix: "awsaroc"
-    service_group: aws_compute
-  }];
-
   // AwsTransitGateway is a prerequisite because an attachment cannot exist
   // without the gateway it attaches to; AwsSubnet because the attachment
   // provisions an ENI into at least one subnet (the VPC arrives transitively

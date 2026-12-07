@@ -394,7 +394,6 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
-| AwsAppRunnerService | `spec.kmsKeyArn` | `status.outputs.key_arn` |
 | AwsAthenaWorkgroup | `spec.resultConfiguration.kmsKeyArn` | `status.outputs.key_arn` |
 | AwsAthenaWorkgroup | `spec.managedQueryResults.kmsKey` | `status.outputs.key_arn` |
 | AwsAthenaWorkgroup | `spec.customerContentEncryptionKmsKey` | `status.outputs.key_arn` |

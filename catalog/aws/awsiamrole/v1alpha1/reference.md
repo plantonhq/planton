@@ -315,8 +315,6 @@ Fields on other kinds that can point at this resource:
 | Kind | Field | Reads |
 |---|---|---|
 | AwsApiGatewayAccountSettings | `spec.cloudwatchRoleArn` | `status.outputs.role_arn` |
-| AwsAppRunnerService | `spec.imageSource.accessRoleArn` | `status.outputs.role_arn` |
-| AwsAppRunnerService | `spec.instanceRoleArn` | `status.outputs.role_arn` |
 | AwsAppSyncApi | `spec.graphql.logConfig.cloudwatchLogsRoleArn` | `status.outputs.role_arn` |
 | AwsAppSyncApi | `spec.graphql.merged.executionRoleArn` | `status.outputs.role_arn` |
 | AwsAppSyncApi | `spec.events.logConfig.cloudwatchLogsRoleArn` | `status.outputs.role_arn` |

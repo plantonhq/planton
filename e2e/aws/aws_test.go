@@ -795,38 +795,6 @@ func TestAwsSesEmailIdentity_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "awssesemailidentity", "terraform")
 }
 
-func TestAwsAppRunnerService_Pulumi(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerservice", "pulumi")
-}
-
-func TestAwsAppRunnerService_Terraform(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerservice", "terraform")
-}
-
-func TestAwsAppRunnerAutoScalingConfiguration_Pulumi(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerautoscalingconfiguration", "pulumi")
-}
-
-func TestAwsAppRunnerAutoScalingConfiguration_Terraform(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerautoscalingconfiguration", "terraform")
-}
-
-func TestAwsAppRunnerVpcConnector_Pulumi(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnervpcconnector", "pulumi")
-}
-
-func TestAwsAppRunnerVpcConnector_Terraform(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnervpcconnector", "terraform")
-}
-
-func TestAwsAppRunnerObservabilityConfiguration_Pulumi(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerobservabilityconfiguration", "pulumi")
-}
-
-func TestAwsAppRunnerObservabilityConfiguration_Terraform(t *testing.T) {
-	runAllScenariosForKind(t, "awsapprunnerobservabilityconfiguration", "terraform")
-}
-
 // --- AWS Transit Gateway family (hub, VPC attachment, route table) ---
 
 func TestAwsTransitGateway_Pulumi(t *testing.T) {

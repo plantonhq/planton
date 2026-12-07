@@ -11,9 +11,8 @@ operating baselines in production.
   cannot outlive the baseline. Each spec entry is its own registration
   (the for_each key and half of the `{patch_group},{baseline_id}`
   import composite).
-- **The default designation folds as `setAsDefaultBaseline`** — and
-  unlike the App Runner account-default claim, this one REVERTS:
-  destroying it (or the whole component) restores AWS's own predefined
+- **The default designation folds as `setAsDefaultBaseline`**, and
+  it REVERTS: destroying it (or the whole component) restores AWS's own predefined
   default baseline for the OS, which the provider looks up and
   re-registers. The standalone provider resource can fail on an
   OS-mismatched baseline; the fold makes that unrepresentable (the

@@ -1,6 +1,6 @@
 # AWS ECR Repository
 
-Deploys an Elastic Container Registry repository — the private Docker/OCI image registry that container workloads (ECS, EKS, Lambda container images, App Runner) pull from. The spec covers the full repository surface: tag mutability including the exclusion-filter modes (freeze releases while `latest` floats), encryption at rest (AES-256, KMS, or dual-layer KMS_DSSE), push-time vulnerability scanning, structured lifecycle rules for storage cost control, and a folded repository policy for cross-account or cross-service pull access.
+Deploys an Elastic Container Registry repository — the private Docker/OCI image registry that container workloads (ECS, EKS, Lambda container images) pull from. The spec covers the full repository surface: tag mutability including the exclusion-filter modes (freeze releases while `latest` floats), encryption at rest (AES-256, KMS, or dual-layer KMS_DSSE), push-time vulnerability scanning, structured lifecycle rules for storage cost control, and a folded repository policy for cross-account or cross-service pull access.
 
 ## What Gets Created
 
@@ -130,4 +130,3 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 - [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for KMS encryption of stored images
 - [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — container images reference the repository URL textually (`<repository_url>:<tag>`)
 - [**AWS Lambda**](/infra-catalog/aws-lambda) — container-image functions pull from ECR (grant `lambda.amazonaws.com` in the repository policy)
-- [**AWS App Runner Service**](/infra-catalog/aws-app-runner-service) — ECR-sourced services deploy images pushed here

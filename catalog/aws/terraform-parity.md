@@ -28,10 +28,10 @@ how far that has progressed.
 | | |
 |---|---|
 | Provider schema (parity baseline) | `aws@6.69.1` |
-| Kinds in the catalog | 205 |
-| Distinct provider resources consumed | 524 |
-| Spec fields authored across all kinds | 7471 |
-| Module pins on `aws` | `~> 6.58` × 205 |
+| Kinds in the catalog | 201 |
+| Distinct provider resources consumed | 517 |
+| Spec fields authored across all kinds | 7424 |
+| Module pins on `aws` | `~> 6.58` × 201 |
 | Module pins on `time` | `~> 0.13` × 1 |
 
 The GA provider is the parity baseline. Capability that exists only in a
@@ -65,16 +65,12 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**182 of 205 kinds are at total accounting; 185 proven live.**
+**178 of 201 kinds are at total accounting; 181 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
 | AwsAlb | 71 | 17 | 12 | 42 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsApiGatewayAccountSettings | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAppRunnerAutoScalingConfiguration | 9 | 5 | 1 | 3 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAppRunnerObservabilityConfiguration | 5 | 2 | 0 | 3 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAppRunnerService | 55 | 6 | 38 | 11 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsAppRunnerVpcConnector | 6 | 1 | 2 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAppSyncApi | 168 | 13 | 131 | 24 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAthenaWorkgroup | 37 | 4 | 30 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsAuroraDsql | 11 | 5 | 3 | 3 | 0 | ✅ | ✅ pulumi, terraform |
@@ -281,13 +277,13 @@ All resources of `aws@6.69.1` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
-| Modeled | 523 | consumed by a kind's Terraform module today |
+| Modeled | 516 | consumed by a kind's Terraform module today |
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
 | Composed | 34 | capability covered through an existing kind's surface rather than a kind of its own |
-| Planned | 461 | judged to be covered by a planned kind or planned composition, not built yet |
-| Deferred | 544 | deliberately not offered, each with the recorded reason |
-| Excluded as deprecated | 129 | deprecated or superseded provider surface |
+| Planned | 460 | judged to be covered by a planned kind or planned composition, not built yet |
+| Deferred | 543 | deliberately not offered, each with the recorded reason |
+| Excluded as deprecated | 138 | deprecated or superseded provider surface |
 | UNDISPOSITIONED | 44 | awaiting recorded judgment -- carried loudly in the CI baseline |
 | **Total** | **1735** | |
 
@@ -296,7 +292,7 @@ All resources of `aws@6.69.1` land in exactly one class:
 The full per-resource record, so the accounting above is verifiable
 rather than trusted.
 
-### Modeled (523)
+### Modeled (516)
 
 | Resource | Consuming kinds |
 |---|---|
@@ -347,13 +343,6 @@ rather than trusted.
 | `aws_appautoscaling_policy` | consumed by AwsDynamodb, AwsEcsService |
 | `aws_appautoscaling_scheduled_action` | consumed by AwsDynamodb |
 | `aws_appautoscaling_target` | consumed by AwsDynamodb, AwsEcsService |
-| `aws_apprunner_auto_scaling_configuration_version` | consumed by AwsAppRunnerAutoScalingConfiguration |
-| `aws_apprunner_custom_domain_association` | consumed by AwsAppRunnerService |
-| `aws_apprunner_default_auto_scaling_configuration_version` | consumed by AwsAppRunnerAutoScalingConfiguration |
-| `aws_apprunner_observability_configuration` | consumed by AwsAppRunnerObservabilityConfiguration |
-| `aws_apprunner_service` | consumed by AwsAppRunnerService |
-| `aws_apprunner_vpc_connector` | consumed by AwsAppRunnerVpcConnector |
-| `aws_apprunner_vpc_ingress_connection` | consumed by AwsAppRunnerService |
 | `aws_appsync_api` | consumed by AwsAppSyncApi |
 | `aws_appsync_api_cache` | consumed by AwsAppSyncApi |
 | `aws_appsync_api_key` | consumed by AwsAppSyncApi |
@@ -821,7 +810,7 @@ rather than trusted.
 | `aws_wafv2_ip_set` | consumed by AwsWafIpSet |
 | `aws_wafv2_regex_pattern_set` | consumed by AwsWafRegexPatternSet |
 | `aws_wafv2_web_acl` | consumed by AwsWafWebAcl |
-| `aws_wafv2_web_acl_association` | consumed by AwsAlb, AwsAppRunnerService, AwsAppSyncApi |
+| `aws_wafv2_web_acl_association` | consumed by AwsAlb, AwsAppSyncApi |
 | `aws_wafv2_web_acl_logging_configuration` | consumed by AwsWafWebAcl |
 
 ### Composed (34)
@@ -863,7 +852,7 @@ rather than trusted.
 | `aws_wafv2_web_acl_rule` | covered by AwsWafWebAcl.spec.rules -- this satellite manages a single rule of an existing web ACL out-of-band, an alternative delivery mechanism for the same statement grammar the kind models inline in full; mixing out-of-band rules with an ACL whose rules are declared inline fights over one rule set |
 | `aws_wafv2_web_acl_rule_group_association` | covered by AwsWafWebAcl.spec.rules (the rule_group_reference and managed_rule_group arms with rule_action_overrides) -- this satellite injects a group-reference rule into an existing web ACL out-of-band; the kind models the same attachment inline, and mixing the two fights over one rule set |
 
-### Planned (461)
+### Planned (460)
 
 | Resource | Recorded reason |
 |---|---|
@@ -890,7 +879,6 @@ rather than trusted.
 | `aws_appconfig_extension` | judged as a planned AwsAppConfig kind (application, environments, profiles, versions, deployment strategies, extensions) |
 | `aws_appconfig_extension_association` | judged as a planned AwsAppConfig kind (application, environments, profiles, versions, deployment strategies, extensions) |
 | `aws_appconfig_hosted_configuration_version` | judged as a planned AwsAppConfig kind (application, environments, profiles, versions, deployment strategies, extensions) |
-| `aws_apprunner_connection` | future AwsAppRunnerConnection kind: account-scoped GitHub/Bitbucket authorization shared by many services and referenced by AwsAppRunnerService code sources (connection_arn); its one-time OAuth handshake belongs to that kind's own lifecycle story (the codebuild source-credential class) |
 | `aws_athena_data_catalog` | judged as a planned AwsAthenaDataCatalog kind -- a federated catalog is a standalone peer registration queried from any workgroup, not a workgroup satellite |
 | `aws_bcmdataexports_export` | billing data exports fold into the planned cost-reporting kinds (with aws_cur_report_definition) |
 | `aws_ce_cost_allocation_tag` | judged as a planned AwsCostAllocationTags account-settings kind: a per-tag-key account activation toggle (delete merely sets Inactive) with no schema edge to any cost category - folding it into the many-instance AwsCostCategory would make instances fight over one account object |
@@ -1329,7 +1317,7 @@ rather than trusted.
 | `aws_xray_sampling_rule` | judged as a planned AwsXraySettings kind (sampling rules, groups, indexing, encryption, trace destinations, resource policies) |
 | `aws_xray_trace_segment_destination` | judged as a planned AwsXraySettings kind (sampling rules, groups, indexing, encryption, trace destinations, resource policies) |
 
-### Deferred (544)
+### Deferred (543)
 
 | Resource | Recorded reason |
 |---|---|
@@ -1343,7 +1331,6 @@ rather than trusted.
 | `aws_appintegrations_data_integration` | Amazon Connect app-integration surface; deferred pending demand |
 | `aws_appintegrations_event_integration` | Amazon Connect app-integration surface; deferred pending demand |
 | `aws_applicationinsights_application` | CloudWatch Application Insights enrollment; deferred pending demand |
-| `aws_apprunner_deployment` | imperative deployment trigger, a poor declarative fit; deployments belong to the service lifecycle |
 | `aws_appstream_directory_config` | application-streaming vertical (AppStream); deferred pending demand |
 | `aws_appstream_fleet` | application-streaming vertical (AppStream); deferred pending demand |
 | `aws_appstream_fleet_stack_association` | application-streaming vertical (AppStream); deferred pending demand |
@@ -1878,7 +1865,7 @@ rather than trusted.
 | `aws_workspacesweb_user_settings` | secure-browser portal vertical (WorkSpaces Web); deferred pending demand |
 | `aws_workspacesweb_user_settings_association` | secure-browser portal vertical (WorkSpaces Web); deferred pending demand |
 
-### Excluded as deprecated (129)
+### Excluded as deprecated (138)
 
 | Resource | Recorded reason |
 |---|---|
@@ -1896,6 +1883,15 @@ rather than trusted.
 | `aws_appmesh_virtual_node` | App Mesh end-of-support announced by AWS (September 2026); superseded by ECS Service Connect and VPC Lattice |
 | `aws_appmesh_virtual_router` | App Mesh end-of-support announced by AWS (September 2026); superseded by ECS Service Connect and VPC Lattice |
 | `aws_appmesh_virtual_service` | App Mesh end-of-support announced by AWS (September 2026); superseded by ECS Service Connect and VPC Lattice |
+| `aws_apprunner_auto_scaling_configuration_version` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_connection` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_custom_domain_association` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_default_auto_scaling_configuration_version` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_deployment` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_observability_configuration` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_service` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_vpc_connector` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
+| `aws_apprunner_vpc_ingress_connection` | AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service |
 | `aws_athena_database` | superseded by the Glue catalog database, covered by AwsGlueCatalogDatabase |
 | `aws_autoscalingplans_scaling_plan` | AutoScaling Plans is the legacy predictive-scaling path, superseded by ASG predictive scaling policies |
 | `aws_bedrockagentcore_registry` | deprecated in the provider schema |

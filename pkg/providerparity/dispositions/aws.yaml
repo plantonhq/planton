@@ -164,12 +164,33 @@ resources:
   - resource: aws_appmesh_virtual_service
     disposition: excluded-deprecated
     reason: "App Mesh end-of-support announced by AWS (September 2026); superseded by ECS Service Connect and VPC Lattice"
+  - resource: aws_apprunner_auto_scaling_configuration_version
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
   - resource: aws_apprunner_connection
-    disposition: model-planned
-    reason: "future AwsAppRunnerConnection kind: account-scoped GitHub/Bitbucket authorization shared by many services and referenced by AwsAppRunnerService code sources (connection_arn); its one-time OAuth handshake belongs to that kind's own lifecycle story (the codebuild source-credential class)"
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_custom_domain_association
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_default_auto_scaling_configuration_version
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
   - resource: aws_apprunner_deployment
-    disposition: deferred
-    reason: "imperative deployment trigger, a poor declarative fit; deployments belong to the service lifecycle"
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_observability_configuration
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_service
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_vpc_connector
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
+  - resource: aws_apprunner_vpc_ingress_connection
+    disposition: excluded-deprecated
+    reason: "AWS App Runner is no longer open to new customers, and AWS recommends Amazon ECS Express Mode in its place (docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html); superseded by aws_ecs_express_gateway_service"
   - resource: aws_appstream_directory_config
     disposition: deferred
     reason: "application-streaming vertical (AppStream); deferred pending demand"

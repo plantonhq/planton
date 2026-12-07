@@ -12,7 +12,7 @@
 #   - the default designation is a REVERSIBLE pointer: destroying it
 #     RESTORES AWS's own predefined default baseline for the OS (the
 #     provider looks it up and re-registers it) - the TGW default-table
-#     class, not the App Runner one-way class;
+#     class;
 #   - if the baseline is deleted while holding the designation, the
 #     provider restores AWS's default and retries the delete.
 
@@ -49,8 +49,8 @@ resource "aws_ssm_patch_baseline" "this" {
     }
   }
 
-  approved_patches                  = length(var.spec.approved_patches) > 0 ? var.spec.approved_patches : null
-  approved_patches_compliance_level = var.spec.approved_patches_compliance_level != "" ? var.spec.approved_patches_compliance_level : null
+  approved_patches                     = length(var.spec.approved_patches) > 0 ? var.spec.approved_patches : null
+  approved_patches_compliance_level    = var.spec.approved_patches_compliance_level != "" ? var.spec.approved_patches_compliance_level : null
   approved_patches_enable_non_security = var.spec.approved_patches_enable_non_security
 
   rejected_patches        = length(var.spec.rejected_patches) > 0 ? var.spec.rejected_patches : null
@@ -81,8 +81,7 @@ resource "aws_ssm_patch_group" "this" {
 
 # The account/region default-baseline designation for this baseline's
 # OS. Destroying it restores AWS's own predefined default (the
-# provider records and reverts - a true revert, unlike the App Runner
-# one-way designation).
+# provider records and reverts - a true revert).
 resource "aws_ssm_default_patch_baseline" "this" {
   count = var.spec.set_as_default_baseline ? 1 : 0
 

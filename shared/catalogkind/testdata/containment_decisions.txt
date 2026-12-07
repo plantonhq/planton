@@ -8,7 +8,6 @@
 #
 contained dev.planton._test.testcatalogkindkubernetes.v1alpha1.TestCatalogKindKubernetesSpec.namespace -> KubernetesNamespace
 contained dev.planton.aws.awsalb.v1alpha1.AwsAlbSpec.subnets -> AwsSubnet
-contained dev.planton.aws.awsapprunnervpcconnector.v1alpha1.AwsAppRunnerVpcConnectorSpec.subnet_ids -> AwsSubnet
 contained dev.planton.aws.awsautoscalinggroup.v1alpha1.AwsAutoScalingGroupSpec.subnets -> AwsSubnet
 contained dev.planton.aws.awsbatchcomputeenvironment.v1alpha1.AwsBatchComputeResources.subnet_ids -> AwsSubnet
 contained dev.planton.aws.awsbatchcomputeenvironment.v1alpha1.AwsBatchEksConfiguration.eks_cluster_arn -> AwsEksCluster
@@ -774,7 +773,6 @@ contained dev.planton.openfga.openfgaauthorizationmodel.v1alpha1.OpenFgaAuthoriz
 contained dev.planton.openfga.openfgarelationshiptuple.v1alpha1.OpenFgaRelationshipTupleSpec.store_id -> OpenFgaStore
 exempt    dev.planton._test.testcatalogkindgeneric.v1alpha2.TestCatalogKindGenericSpec.kindless_access_ref -> *
 exempt    dev.planton.aws.awsalb.v1alpha1.AwsAlbDns.route53_zone_id -> AwsRoute53Zone
-exempt    dev.planton.aws.awsapprunnerservice.v1alpha1.AwsAppRunnerServiceVpcIngressConnection.vpc_id -> AwsVpc
 exempt    dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncCognitoUserPoolAuth.user_pool_id -> AwsCognitoUserPool
 exempt    dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncDatasourceEventbridge.event_bus_arn -> AwsEventBridgeBus
 exempt    dev.planton.aws.awsappsyncapi.v1alpha1.AwsAppSyncEventsCognitoAuth.user_pool_id -> AwsCognitoUserPool

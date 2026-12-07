@@ -21,7 +21,7 @@ import (
 //   - the default designation is a REVERSIBLE pointer: destroying it
 //     RESTORES AWS's own predefined default baseline for the OS (the
 //     provider looks it up and re-registers it) - the TGW default-table
-//     class, not the App Runner one-way class;
+//     class;
 //   - if the baseline is deleted while holding the designation, the
 //     provider restores AWS's default and retries the delete.
 func patchBaseline(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) error {
@@ -130,8 +130,7 @@ func patchBaseline(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) 
 
 	// The account/region default-baseline designation for this
 	// baseline's OS. Destroying it restores AWS's own predefined
-	// default (the provider records and reverts - a true revert, unlike
-	// the App Runner one-way designation).
+	// default (the provider records and reverts - a true revert).
 	if spec.SetAsDefaultBaseline {
 		_, err := ssm.NewDefaultPatchBaseline(ctx, "default-designation", &ssm.DefaultPatchBaselineArgs{
 			BaselineId: createdBaseline.ID(),

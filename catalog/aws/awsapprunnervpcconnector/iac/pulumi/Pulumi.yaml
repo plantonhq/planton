@@ -1,3 +1,0 @@
-name: aws-app-runner-vpc-connector
-runtime: go
-description: Deploy an AWS App Runner VPC connector using Planton

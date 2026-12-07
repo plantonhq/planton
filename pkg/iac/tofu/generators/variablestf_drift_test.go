@@ -177,13 +177,6 @@ var migratedKinds = []string{
 	// SES family, generator-owned from the day it was forged.
 	"AwsSesConfigurationSet",
 	"AwsSesEmailIdentity",
-	// App Runner family: the service migrated off its legacy hand-written
-	// contract; the three companion kinds generator-owned from the day they
-	// were forged.
-	"AwsAppRunnerService",
-	"AwsAppRunnerAutoScalingConfiguration",
-	"AwsAppRunnerVpcConnector",
-	"AwsAppRunnerObservabilityConfiguration",
 	// Transit Gateway family: the gateway migrated off its hand-written
 	// contract; the VPC attachment and route table generator-owned from the
 	// day they were forged.

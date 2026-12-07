@@ -1514,51 +1514,6 @@ spec:
         region_code: us-west-2
         usage_type: USW2-MLflow:TrackingServerCompute-Medium
         operation: RunTrackingServer
-    - name: apprunner-provisioned-memory-us-east-1
-      service_name: AWS App Runner
-      pricing_unit: GB-hours
-      region: us-east-1
-      currency: USD
-      list_unit_price: "0.007"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppRunner/20240126165719/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        meter: provisioned-memory
-      aws_selector:
-        offer_code: AWSAppRunner
-        region_code: us-east-1
-        usage_type: USE1-AppRunner-Provisioned-GB-hours
-        operation: RunService
-    - name: apprunner-provisioned-memory-us-west-2
-      service_name: AWS App Runner
-      pricing_unit: GB-hours
-      region: us-west-2
-      currency: USD
-      list_unit_price: "0.007"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppRunner/20240126165719/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        meter: provisioned-memory
-      aws_selector:
-        offer_code: AWSAppRunner
-        region_code: us-west-2
-        usage_type: USW2-AppRunner-Provisioned-GB-hours
-        operation: RunService
-    - name: apprunner-automatic-deployment-us-east-1
-      service_name: AWS App Runner
-      pricing_unit: months
-      region: us-east-1
-      currency: USD
-      list_unit_price: "1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppRunner/20240126165719/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        meter: automatic-deployment
-      aws_selector:
-        offer_code: AWSAppRunner
-        region_code: us-east-1
-        usage_type: USE1-AppRunner-AutomaticDeployment
-        operation: BuildService
     - name: fargate-vcpu-hours-us-east-1
       service_name: AWS Fargate
       pricing_unit: vCPU-hours

@@ -376,7 +376,6 @@ Fields on other kinds that can point at this resource:
 | Kind | Field | Reads |
 |---|---|---|
 | AwsAlb | `spec.subnets` | `status.outputs.subnet_id` |
-| AwsAppRunnerVpcConnector | `spec.subnetIds` | `status.outputs.subnet_id` |
 | AwsAutoScalingGroup | `spec.subnets` | `status.outputs.subnet_id` |
 | AwsBatchComputeEnvironment | `spec.computeResources.subnetIds` | `status.outputs.subnet_id` |
 | AwsBedrockAgentCoreEvaluation | `spec.harnesses[].runtimeEnvironment.network.vpcConfig.subnets` | `status.outputs.subnet_id` |

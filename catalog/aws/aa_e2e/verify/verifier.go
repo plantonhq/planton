@@ -173,11 +173,6 @@ var verifiers = map[string]Verifier{
 	"awsbatchschedulingpolicy":        &batchSchedulingPolicyVerifier{},
 	"awsbatchjobdefinition":           &batchJobDefinitionVerifier{},
 
-	"awsapprunnerservice":                    &appRunnerServiceVerifier{},
-	"awsapprunnerautoscalingconfiguration":   &appRunnerAutoScalingConfigurationVerifier{},
-	"awsapprunnervpcconnector":               &appRunnerVpcConnectorVerifier{},
-	"awsapprunnerobservabilityconfiguration": &appRunnerObservabilityConfigurationVerifier{},
-
 	"awsbedrockguardrail":             &bedrockGuardrailVerifier{},
 	"awsbedrockcustommodel":           &bedrockCustomModelVerifier{},
 	"awsbedrockinferenceprofile":      &bedrockInferenceProfileVerifier{},

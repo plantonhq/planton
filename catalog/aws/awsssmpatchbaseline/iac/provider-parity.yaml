@@ -61,8 +61,8 @@ resources:
       # Folded designation: the account/region default pointer, claimed
       # by set_as_default_baseline (the transit-gateway default-table
       # precedent: the flag's only payload is which baseline the
-      # pointer names -- and unlike the App Runner claim, delete
-      # RESTORES AWS's own predefined default).
+      # pointer names -- and delete RESTORES AWS's own predefined
+      # default).
       - arg: baseline_id
         spec: spec.set_as_default_baseline
       # Derived from the folded baseline's own resolved OS -- the fold

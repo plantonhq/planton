@@ -1,3 +1,0 @@
-name: aws-app-runner-service
-runtime: go
-description: Deploy an AWS App Runner service using Planton

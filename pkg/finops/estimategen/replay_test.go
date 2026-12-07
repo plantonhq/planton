@@ -112,24 +112,6 @@ func TestPresetReplayHonesty(t *testing.T) {
 		}
 	})
 
-	t.Run("awsapprunnerservice", func(t *testing.T) {
-		// The reference-presence fixture: a preset whose committed floor
-		// rides a REFERENCED auto-scaling configuration refuses by the
-		// reference's presence -- never priced at the account-default
-		// floor of 1, which would be knowably wrong.
-		presets := generatedPresets(t, summary, "awsapprunnerservice")
-		if _, exists := presets["02-production-vpc-encrypted"]; exists {
-			t.Error("the ASC-referencing preset is priced -- its floor lives on the referenced AwsAppRunnerAutoScalingConfiguration and must be refused")
-		}
-		public, ok := presets["01-basic-public-image"]
-		if !ok {
-			t.Fatal("the basic preset is missing -- no reference, so the account-default floor prices under a stated assumption")
-		}
-		if lines := linesForMeter(public, "provisioned instance memory"); len(lines) != 1 || lines[0].GetPricingQuantity() != "1460" {
-			t.Errorf("basic preset memory: want one line of 1460 GB-hours (2048 MB / 1024 x 730), got %+v", lines)
-		}
-	})
-
 	t.Run("azureeventhubnamespace", func(t *testing.T) {
 		// The reference-presence fixture on the refusal side: a namespace
 		// wired onto a dedicated cluster BY REFERENCE bills through the
@@ -380,7 +362,10 @@ func TestPresetReplayHonesty(t *testing.T) {
 		// The subtract-baseline acceptance oracle: only the excess over
 		// gp3's included allotments bills (6,000 - 3,000 IOPS; 250 - 125
 		// MiB/s), and the snapshot-restored preset stays honestly absent
-		// (its size is the referenced snapshot's, unknowable here).
+		// (its size is the referenced snapshot's, unknowable here). It is
+		// also the reference-presence fixture on the priced side: the
+		// refusal fires on a set snapshot reference, and the preset
+		// without one still prices.
 		presets := generatedPresets(t, summary, "awsebsvolume")
 		if _, exists := presets["02-snapshot-restore"]; exists {
 			t.Error("the snapshot-restore preset is priced -- its committed size is the referenced snapshot's and must be refused")

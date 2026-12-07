@@ -235,16 +235,6 @@ const (
 	// (default_user_settings.execution_role_arn is required), so both are hard
 	// deploy prerequisites.
 	CatalogKind_AwsSagemakerDomain CatalogKind = 1070
-	// A service can run entirely on companion defaults, so the App Runner
-	// family's kinds are dependency-free leaves except the VPC connector
-	// (which cannot exist without subnets and security groups). A service's
-	// companion references (auto scaling / VPC connector / observability /
-	// WAF) are optional composition -- scenarios declare them via the
-	// e2e-prerequisites annotation.
-	CatalogKind_AwsAppRunnerService                    CatalogKind = 1120
-	CatalogKind_AwsAppRunnerAutoScalingConfiguration   CatalogKind = 1168
-	CatalogKind_AwsAppRunnerVpcConnector               CatalogKind = 1169
-	CatalogKind_AwsAppRunnerObservabilityConfiguration CatalogKind = 1170
 	// AwsTransitGateway is a prerequisite because an attachment cannot exist
 	// without the gateway it attaches to; AwsSubnet because the attachment
 	// provisions an ENI into at least one subnet (the VPC arrives transitively
@@ -2972,10 +2962,6 @@ var (
 		1064:  "AwsGlueCatalogDatabase",
 		1065:  "AwsRedshiftCluster",
 		1070:  "AwsSagemakerDomain",
-		1120:  "AwsAppRunnerService",
-		1168:  "AwsAppRunnerAutoScalingConfiguration",
-		1169:  "AwsAppRunnerVpcConnector",
-		1170:  "AwsAppRunnerObservabilityConfiguration",
 		1171:  "AwsTransitGatewayVpcAttachment",
 		1172:  "AwsTransitGatewayRouteTable",
 		1121:  "AwsBatchComputeEnvironment",
@@ -3829,10 +3815,6 @@ var (
 		"AwsGlueCatalogDatabase":                         1064,
 		"AwsRedshiftCluster":                             1065,
 		"AwsSagemakerDomain":                             1070,
-		"AwsAppRunnerService":                            1120,
-		"AwsAppRunnerAutoScalingConfiguration":           1168,
-		"AwsAppRunnerVpcConnector":                       1169,
-		"AwsAppRunnerObservabilityConfiguration":         1170,
 		"AwsTransitGatewayVpcAttachment":                 1171,
 		"AwsTransitGatewayRouteTable":                    1172,
 		"AwsBatchComputeEnvironment":                     1121,
@@ -5044,7 +5026,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x1cKubernetesManifestProjection\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*ў\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*ǜ\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5139,11 +5121,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x12AwsAthenaWorkgroup\x10\xa7\b\x1a\x1a\xa2\xf7\x04\x16\b\f\x12\bv1alpha1\"\x06awsathPj\x128\n" +
 	"\x16AwsGlueCatalogDatabase\x10\xa8\b\x1a\x1b\xa2\xf7\x04\x17\b\f\x12\bv1alpha1\"\aawsgluePj\x126\n" +
 	"\x12AwsRedshiftCluster\x10\xa9\b\x1a\x1d\xa2\xf7\x04\x19\b\f\x12\bv1alpha1\"\x05awsrs:\x02\xbc\bPj\x12:\n" +
-	"\x12AwsSagemakerDomain\x10\xae\b\x1a!\xa2\xf7\x04\x1d\b\f\x12\bv1alpha1\"\aawssgmd:\x04\xbc\b\xf0\aPl\x123\n" +
-	"\x13AwsAppRunnerService\x10\xe0\b\x1a\x19\xa2\xf7\x04\x15\b\f\x12\bv1alpha1\"\x05awsarPd\x12G\n" +
-	"$AwsAppRunnerAutoScalingConfiguration\x10\x90\t\x1a\x1c\xa2\xf7\x04\x18\b\f\x12\bv1alpha1\"\bawsarascPd\x12@\n" +
-	"\x18AwsAppRunnerVpcConnector\x10\x91\t\x1a!\xa2\xf7\x04\x1d\b\f\x12\bv1alpha1\"\aawsarvc:\x04\xbc\b\xf7\aPd\x12H\n" +
-	"&AwsAppRunnerObservabilityConfiguration\x10\x92\t\x1a\x1b\xa2\xf7\x04\x17\b\f\x12\bv1alpha1\"\aawsarocPd\x12F\n" +
+	"\x12AwsSagemakerDomain\x10\xae\b\x1a!\xa2\xf7\x04\x1d\b\f\x12\bv1alpha1\"\aawssgmd:\x04\xbc\b\xf0\aPl\x12F\n" +
 	"\x1eAwsTransitGatewayVpcAttachment\x10\x93\t\x1a!\xa2\xf7\x04\x1d\b\f\x12\bv1alpha1\"\aawstgwa:\x04\xba\b\xbc\bPh\x12>\n" +
 	"\x1bAwsTransitGatewayRouteTable\x10\x94\t\x1a\x1c\xa2\xf7\x04\x18\b\f\x12\bv1alpha1\"\bawstgwrtPh\x12?\n" +
 	"\x1aAwsBatchComputeEnvironment\x10\xe1\b\x1a\x1e\xa2\xf7\x04\x1a\b\f\x12\bv1alpha1\"\x06awsbat:\x02\xbc\bPd\x127\n" +
