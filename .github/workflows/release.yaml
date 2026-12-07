@@ -47,8 +47,8 @@
 # compile every kind -- and moves no shared channel: the GitHub release is a
 # pre-release that is never "latest", the BSR `main` label, the versionless
 # logos, the definitions stable pointer and releases index, the
-# plantonhq/skills distribution repository and the Stigmer skills all stay
-# on the last stable release. The github-release job decides which a tag is,
+# plantonhq/skills distribution repository all stay on the last stable
+# release. The github-release job decides which a tag is,
 # once, and every job below reads its `prerelease` output.
 # =============================================================================
 
@@ -230,16 +230,3 @@ jobs:
       CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
       CLOUDFLARE_R2_ENDPOINT: ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
       SKILLS_DISTRIBUTION_GITHUB_TOKEN: ${{ secrets.SKILLS_DISTRIBUTION_GITHUB_TOKEN }}
-
-  # ============================================================================
-  # Stigmer Skills - push the same deterministic skill archives to the hosted
-  # Stigmer engine (one job per skill; unchanged content is a no-op). Agents
-  # resolve the engine's latest, so a release candidate never publishes here.
-  # ============================================================================
-  stigmer-skills:
-    needs: github-release
-    if: needs.github-release.outputs.prerelease != 'true'
-    uses: ./.github/workflows/release.stigmer-skills.yaml
-    secrets:
-      STIGMER_API_KEY_PLANTON_PROD: ${{ secrets.STIGMER_API_KEY_PLANTON_PROD }}
-      STIGMER_API_KEY_PLANTON_PREPROD: ${{ secrets.STIGMER_API_KEY_PLANTON_PREPROD }}

@@ -29,8 +29,8 @@
 # (re-run that run; the lanes above then keep what this published): the
 # Pulumi modules and their manifest (about 4,200 Go builds; no pin reads
 # them, and Pulumi jobs on the release are refused until they exist), the
-# definitions and their stable pointer, the plantonhq/skills distribution,
-# and the Stigmer skills.
+# definitions and their stable pointer, and the plantonhq/skills
+# distribution.
 #
 # Needs the R2 key pair in AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY and the
 # endpoint in AWS_ENDPOINT_URL, gh and buf signed in, Go, git, curl, jq, zip,
@@ -125,5 +125,5 @@ bash "${lanes}/publish_module_manifest.sh" "${tag}" terraform "${parts}"
 echo ""
 echo "${tag}: every lane a platform pin reads is published. Left to the tag's own"
 echo "release run once Actions can run it (re-run it; it keeps what this published):"
-echo "the Pulumi modules and their manifest, the definitions, the plantonhq/skills"
-echo "distribution and the Stigmer skills."
+echo "the Pulumi modules and their manifest, the definitions and the"
+echo "plantonhq/skills distribution."

@@ -25,15 +25,6 @@ go_deps.module(
     version = "v0.40.0",
 )
 
-# The Stigmer Go SDK ships a BUILD.bazel for its own repo's build, which makes
-# Gazelle treat the module as pre-Bazelified and skip generating BUILD files
-# for its packages (the vendored pb.go stub tree has none) -- every import
-# then fails with "BUILD file not found". "clean" discards the shipped BUILD
-# files and generates fresh ones from the Go sources.
-go_deps.gazelle_override(
-    build_file_generation = "clean",
-    path = "github.com/stigmer/stigmer/sdk/go/v3",
-)
 use_repo(
     go_deps,
     "ai_stigmer_go_sdk",
@@ -158,7 +149,6 @@ use_repo(
     "com_github_sirupsen_logrus",
     "com_github_spf13_cobra",
     "com_github_spf13_pflag",
-    "com_github_stigmer_stigmer_sdk_go_v3",
     "com_github_stretchr_testify",
     "com_github_zclconf_go_cty",
     "com_github_zyedidia_clipboard",

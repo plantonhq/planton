@@ -374,8 +374,8 @@ planton activity mark-unread <activity-id>     # MUTATION: mark its current fail
 ```
 
 `activity` is the answer to "what changed", "what broke" and "who touched
-it": one card per change a person, their CI, or the Assistant made, by hand
-or through a coding agent, with who, what, when, and how its run ended.
+it": one card per change a person or their CI made, by hand or through a
+coding agent, with who, what, when, and how its run ended.
 Platform housekeeping never appears,
 and every card is trimmed to what the signed-in person may open, so an empty
 page is "nothing you may see in this view", never a refusal. It covers the

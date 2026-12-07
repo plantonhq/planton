@@ -22,17 +22,10 @@ type Manifest struct {
 	Version string      `json:"version"`
 	Floor   CompatFloor `json:"compatibilityFloor"`
 	Skills  []Artifact  `json:"skills"`
-	Agents  []Artifact  `json:"agents"`
-	// omitempty keeps older-shaped manifests byte-identical for releases
-	// carrying no automations; consumers treat the absent field as zero
-	// automations rather than an error.
-	Automations []Artifact `json:"automations,omitempty"`
 }
 
-// Artifact is one downloadable file in a definitions release. Skills ship
-// as zip archives (SKILL.md at the archive root, references/ beside it);
-// agents ship their instructions as a bare markdown file; automations ship
-// their definition as a bare YAML file.
+// Artifact is one downloadable file in a definitions release: a skill's zip
+// archive (SKILL.md at the archive root, references/ beside it).
 type Artifact struct {
 	Slug      string `json:"slug"`
 	File      string `json:"file"`
@@ -61,9 +54,8 @@ func skillEntries(skill Skill) map[string][]byte {
 // BuildSkillArchive packs one skill into a deterministic zip (detzip): the
 // archive bytes are a pure function of the skill's files. Entries are stored
 // uncompressed, which keeps the bytes immune even to compressor changes across
-// Go releases -- that is what lets every consumer -- the release manifest, the
-// daemon's re-pack verifier, and the serving engine's content-addressed
-// storage -- agree on one checksum for one content state.
+// Go releases -- that is what lets every consumer of the release agree on one
+// checksum for one content state.
 func BuildSkillArchive(skill Skill) ([]byte, error) {
 	archive, err := detzip.Bytes(skillEntries(skill), detzip.Store)
 	if err != nil {
@@ -92,22 +84,6 @@ func PackageRelease(tree *Tree, version, outDir string) (*Manifest, error) {
 			return nil, fmt.Errorf("writing %s: %w", fileName, err)
 		}
 		manifest.Skills = append(manifest.Skills, describe(skill.Slug, fileName, archive))
-	}
-
-	for _, agent := range tree.Agents {
-		fileName := fmt.Sprintf("agent-%s-instructions.md", agent.Slug)
-		if err := os.WriteFile(filepath.Join(outDir, fileName), agent.Instructions, 0o644); err != nil {
-			return nil, fmt.Errorf("writing %s: %w", fileName, err)
-		}
-		manifest.Agents = append(manifest.Agents, describe(agent.Slug, fileName, agent.Instructions))
-	}
-
-	for _, automation := range tree.Automations {
-		fileName := fmt.Sprintf("automation-%s.yaml", automation.Slug)
-		if err := os.WriteFile(filepath.Join(outDir, fileName), automation.Content, 0o644); err != nil {
-			return nil, fmt.Errorf("writing %s: %w", fileName, err)
-		}
-		manifest.Automations = append(manifest.Automations, describe(automation.Slug, fileName, automation.Content))
 	}
 
 	manifestJSON, err := json.MarshalIndent(manifest, "", "  ")

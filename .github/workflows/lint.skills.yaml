@@ -1,7 +1,7 @@
 # =============================================================================
-# Skills / Agent Definitions Structure + Specification Guard
+# Skills Definitions Structure + Specification Guard
 # =============================================================================
-# Fails the PR when the skills/ or agents/ definition trees violate the
+# Fails the PR when the skills/ definition tree violates the
 # contract documented in skills/README.md. Two rule families:
 #
 # Agent Skills specification conformance (agentskills.io is the binding
@@ -24,8 +24,7 @@
 #     (<domain>.<topic>.md); a DIRECTORY under references/ is refused --
 #     packaging and the citation check both operate on the flat list, so a
 #     nested file would ship in no release while appearing to exist in git.
-#   - Every agents/<slug>/ carries a non-empty instructions.md, and
-#     skills/compat.yaml declares a valid compatibility floor.
+#   - skills/compat.yaml declares a valid compatibility floor.
 #
 # The gate runs the same validator the release lane uses to package a
 # definitions release (pkg/skills/defspack), so a tree that passes here is
@@ -38,7 +37,6 @@ on:
   pull_request:
     paths:
       - 'skills/**'
-      - 'agents/**'
       - 'pkg/skills/**'
       - '.github/workflows/lint.skills.yaml'
   push:
@@ -46,7 +44,6 @@ on:
       - main
     paths:
       - 'skills/**'
-      - 'agents/**'
       - 'pkg/skills/**'
       - '.github/workflows/lint.skills.yaml'
 
