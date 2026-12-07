@@ -1330,3 +1330,30 @@ questions:
       - skill: planton
         file: references/service.external-ci.md
         pattern: 'nothing can promote into a first stage, so the deploy is its way in'
+
+  - id: self-hoster-install-app-cannot-link
+    persona: platform engineer administering a self-hosted install
+    question: >
+      We declared one GitHub App for our whole self-hosted install, but the
+      console says this platform can't confirm GitHub sign-ins, so nobody
+      can link an installation. What do we set, and does anything else have
+      to change?
+    answer: >
+      The install's App has no client secret. Generate one on the App's
+      GitHub settings page, put it in a Secret, and name its key as
+      `clientSecretRef` on that host's App in the platform's `spec.github`;
+      it needs operator chart 0.30.0 or newer and platform release v0.0.165
+      or newer. The App's Callback URL must be the console's address plus
+      `/oauth/callbacks/github-install`, or GitHub refuses the sign-in. The
+      next sign-in reads the secret, with no restart, and connecting with
+      Your Own GitHub App works meanwhile.
+    checks:
+      - skill: planton
+        file: references/service.connecting-github-and-registries.md
+        pattern: 'its key is named as `clientSecretRef` on that host''s App in `spec\.github`'
+      - skill: planton
+        file: references/service.connecting-github-and-registries.md
+        pattern: 'operator chart 0\.30\.0 or newer, platform release v0\.0\.165 or newer'
+      - skill: planton
+        file: references/service.connecting-github-and-registries.md
+        pattern: 'Callback URL must be the console''s address plus `/oauth/callbacks/github-install`'

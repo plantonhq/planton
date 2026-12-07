@@ -104,6 +104,55 @@ spec:
 
 With `enabled: true` alone, the operator derives a magic-DNS hostname from your ingress controller's published address — a working URL with zero DNS setup, unique to the platform's name and namespace. The desktop app offers this whole journey as a guided experience: pick a cluster from your kubeconfig, preflight it, choose the front door, and watch the install converge — driving the exact same chart underneath.
 
+## One GitHub App for the whole install
+
+Out of the box, each team connects GitHub with an App of its own. To let every organization on the install connect in one click, register one GitHub App for the install and declare it on the `PlantonPlatform` resource. In the App's GitHub settings, set the Callback URL to `https://planton.example.com/oauth/callbacks/github-install` and the Webhook URL to `https://planton.example.com/webhooks/github`, then generate a private key and a client secret.
+
+Create the App's Secret in the platform's namespace before you declare it:
+
+```bash
+kubectl -n planton create secret generic planton-github-app \
+  --from-file=private-key.pem=./app.private-key.pem \
+  --from-literal=webhook-secret="$GITHUB_WEBHOOK_SECRET" \
+  --from-literal=client-secret="$GITHUB_CLIENT_SECRET"
+```
+
+```yaml
+spec:
+  github:
+    hosts:
+      - host: github.com
+        app:
+          clientId: Iv23liExampleClientId
+          privateKeySecretRef: {name: planton-github-app, key: private-key.pem}
+          webhookSecretRef:    {name: planton-github-app, key: webhook-secret}
+          clientSecretRef:     {name: planton-github-app, key: client-secret}
+```
+
+Each key has its own job:
+
+- The private key signs the App's tokens.
+- The webhook secret proves that a push came from your App.
+- The client secret lets a team link an installation. GitHub names the person linking only through the App's own sign-in, and that sign-in needs the client secret.
+
+```mermaid
+sequenceDiagram
+    actor Person as Team member
+    participant Console as Planton console
+    participant GitHub
+    Person->>Console: Link a GitHub installation
+    Console->>GitHub: Sign in with the install's App
+    GitHub->>Console: Return to the Callback URL
+    Console->>Person: The installations they may link
+    Person->>Console: Pick one, and it is linked
+```
+
+Without the client secret, connections that already exist keep working, but linking a new installation is refused, and the console's link step says why under "This Platform Can't Confirm GitHub Sign-Ins".
+
+The operator checks the Secret and mounts its values as files, so a rotated key is live on the next token, with no restart. Where GitHub can't reach the install's address, set the host's `webhooks: unreachable`. Planton then checks GitHub for pushes, and linking still works, because the sign-in runs in the person's browser.
+
+A GitHub Enterprise Server is one more host with its own App, and hosts are offered in the order you list them. Through the catalog kind, the keys are the same in snake_case (`client_secret_ref`).
+
 ## Runners outside the cluster
 
 Every install runs one runner inside its own cluster, and that runner is enough when everything you deploy to is reachable from there. Turn on remote runners when some work has to run somewhere else: a laptop that can reach a private network, or a runner inside another cloud account or site.
@@ -202,3 +251,4 @@ Config changes are edits to the `PlantonPlatform` resource; the operator reconci
 - A default StorageClass whose storage driver is actually installed (or pin one via `spec.storage.storageClassName`)
 - Memory: the platform's own workloads request about 4 GiB at their defaults (about 6 GiB with the optional graph database), and the control plane bursts toward its 6 GiB limit under parallel deploys, so 8 GiB allocatable is comfortable (10 GiB with the graph database). Smaller evaluation clusters work with smaller sizes set per component
 - Every component runs a size the operator measured. To change one, set that component's `resources` (e.g. `spec.controlPlane.resources.limits.memory: 8Gi`): each quantity you set replaces only its own default, and `status.components.<name>.sizing` shows what each workload runs with. A size no workload can run with (a request above its limit) is refused before anything changes, naming the field
+- Linking through the install's GitHub App needs operator chart 0.30.0 or newer, whose definition knows `clientSecretRef`, and platform release v0.0.165 or newer. With an older operator, the Helm install drops the field with a warning and linking stays refused, and the catalog kind refuses the declaration outright. Upgrade the operator first

@@ -70,6 +70,8 @@ The App path is a sign-in and a choice, never a credential you paste:
 
 **Installed from GitHub's side?** GitHub returns the owner to Planton, which takes them straight into linking it.
 
+On a self-hosted install, the administrator registers the install's own App, client secret included ([One GitHub App for the whole install](/docs/self-hosting#one-github-app-for-the-whole-install)).
+
 From a terminal or a coding agent: `planton connect github link`.
 
 Advantages of the App identity:

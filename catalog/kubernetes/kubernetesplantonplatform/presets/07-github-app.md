@@ -9,9 +9,9 @@ A platform at a real hostname with a GitHub App registered for the whole install
 
 ## Prerequisites
 
-- A GitHub App registered on github.com (or on your GitHub Enterprise Server, declared as its own host), its webhook pointed at `https://<hostname>/webhooks/github`, its webhook secret set, and a client secret generated
+- A GitHub App registered on github.com (or on your GitHub Enterprise Server, declared as its own host), its Callback URL set to `https://<hostname>/oauth/callbacks/github-install`, its webhook pointed at `https://<hostname>/webhooks/github`, its webhook secret set, and a client secret generated. Without the Callback URL, GitHub refuses the sign-in that links an installation
 - The Secret holding the App's PEM private key, webhook secret and client secret in the platform's namespace, created before the platform is applied. The operator preflights it, and a missing Secret shows in the platform's status while the host is offered without an App
-- Platform release `v0.0.140` or newer (the operator's floor; every release it runs signs with an App the install declares) and operator chart 0.26.0 or newer (the first that runs that release)
+- Platform release `v0.0.165` or newer (the first that links installations through the App's client secret) and operator chart 0.30.0 or newer (the first that mounts it; an older definition refuses `client_secret_ref`)
 
 ## Key Configuration Choices
 

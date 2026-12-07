@@ -199,6 +199,27 @@ spec:
         requests:
           cpu: 250m
           memory: 512Mi
+  # The company's enterprise server first, with one App for the whole
+  # install and all three of its Secret key references; github.com second,
+  # where teams bring their own App. host_login lets connections use a
+  # token in the control plane's own environment.
+  github:
+    hosts:
+      - host: github.example.com
+        app:
+          client_id: Iv1.8a61f9b3a7aba766
+          private_key_secret_ref:
+            name: planton-github-app
+            key: private-key.pem
+          webhook_secret_ref:
+            name: planton-github-app
+            key: webhook-secret
+          client_secret_ref:
+            name: planton-github-app
+            key: client-secret
+        webhooks: reachable
+      - host: github.com
+    host_login: true
   observability:
     otlp_http_endpoint:
       value: http://cluster-traces-collector.observability.svc.cluster.local:4318

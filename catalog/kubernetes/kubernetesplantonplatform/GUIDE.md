@@ -79,9 +79,12 @@ verified with its webhook secret, so a push is proven to come from your
 App before anything runs.
 
 Register the App on the host it will sign for: an App on github.com
-cannot sign for a GitHub Enterprise Server, and the reverse. Point its
-webhook at the install's front door (`https://<hostname>/webhooks/github`),
-generate a private key and a client secret, and keep the PEM exactly as
+cannot sign for a GitHub Enterprise Server, and the reverse. Set its
+Callback URL to the console's `https://<hostname>/oauth/callbacks/github-install`
+(GitHub returns a person there after the App's sign-in, and refuses any
+address the App does not list), point its webhook at the install's front
+door (`https://<hostname>/webhooks/github`), generate a private key and a
+client secret, and keep the PEM exactly as
 GitHub handed it in a Secret in the platform's namespace beside the
 webhook secret and the client secret:
 
@@ -106,6 +109,13 @@ front door alone cannot say: `reachable` for a server on the install's
 private network, `unreachable` for a public host that cannot reach a door
 public only inside a perimeter (Planton then checks GitHub for pushes and
 tells every team so).
+
+- Requires a planton-operator chart that knows `client_secret_ref` (0.30.0
+  or newer) and platform release v0.0.165 or newer, the first that links
+  installations through the App's sign-in; the modules apply the platform
+  server-side, so an older definition refuses the declaration (the field
+  is not declared in its schema) and nothing changes until the operator is
+  upgraded.
 
 ## Version is the upgrade lever, and it is never automated
 

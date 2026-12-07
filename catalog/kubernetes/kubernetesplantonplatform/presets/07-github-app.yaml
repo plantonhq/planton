@@ -6,10 +6,11 @@ spec:
   namespace:
     value: planton
   create_namespace: true
-  # The first platform release whose control plane signs with an App the
-  # install declares. An older release offers no install App, so this preset
-  # never names a lower version.
-  version: v0.0.140
+  # The first platform release that links installations of an App the
+  # install declares, through that App's client secret. An older release
+  # signs with the App but refuses every link, so this preset never names a
+  # lower version.
+  version: v0.0.165
   ingress:
     enabled: true
     hostname: planton.example.com
@@ -20,8 +21,10 @@ spec:
   github:
     hosts:
       - host: github.com
-        # The App registered for the whole install on github.com: its webhook
-        # points at https://planton.example.com/webhooks/github. Its private
+        # The App registered for the whole install on github.com: its
+        # Callback URL is https://planton.example.com/oauth/callbacks/github-install
+        # (where GitHub returns a person after the App's sign-in) and its
+        # webhook points at https://planton.example.com/webhooks/github. Its private
         # key, exactly as GitHub generated it, its webhook secret and one of
         # its client secrets live in one Secret in the platform's namespace;
         # create it before applying:
@@ -47,4 +50,5 @@ spec:
           client_secret_ref:
             name: planton-github-app
             key: client-secret
-    # Requires operator chart 0.14.1 or newer.
+    # Requires operator chart 0.30.0 or newer, the first whose definition
+    # knows client_secret_ref.
