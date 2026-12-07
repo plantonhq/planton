@@ -9,19 +9,26 @@
 # console offered the stale number and accepted a limit the operator refused.
 #
 # Jobs:
-#   kind-tests-changed (PR + push, BLOCKING) -- `go test` on every kind folder
-#                       the change touches (a folder holding a versioned
-#                       contract, v1*/), on a provider's own package when its
-#                       shared protos or Go files move, and on the platform
-#                       kind when the operator's sizing registry or definition
-#                       moves (its tests read both). Folders that are not kinds
+#   select             (PR + push) -- the selection's own test, then which
+#                       providers have kinds to test: every kind folder the
+#                       change touches (a folder holding a versioned contract,
+#                       v1*/), a provider's own package when its shared protos
+#                       or Go files move, and the platform kind when the
+#                       operator's sizing registry or definition moves (its
+#                       tests read both). Folders that are not kinds
 #                       (catalog/_*, catalog/<provider>/aa_*) never count. A
-#                       change that touches no kind tests nothing and says so;
-#                       a change list that cannot be computed tests every kind.
-#                       Started by hand with `all`, it tests every kind.
+#                       base that cannot be compared selects every kind.
+#   kind-tests         (PR + push, BLOCKING) -- one job per selected provider,
+#                       running `go test` on that provider's selected packages.
+#                       The catalog is tested a provider at a time because one
+#                       runner building every kind's test binaries at once
+#                       outlived its 60 minutes and kept no log; per provider,
+#                       each job fits and a failure names its provider.
+#                       A change that touches no kind runs none.
+#   Started by hand with `all`, it tests every kind.
 #
-# The selection is hack/guards/ensure_changed_kinds_pass_their_tests.sh, and
-# its own test runs first (hack/guards/ensure_changed_kinds_pass_their_tests_test.sh).
+# The selection is hack/guards/ensure_changed_kinds_pass_their_tests.sh
+# (its test: hack/guards/ensure_changed_kinds_pass_their_tests_test.sh).
 # =============================================================================
 
 name: lint.catalog-kind-tests
@@ -63,9 +70,51 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
-  kind-tests-changed:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      providers: ${{ steps.select.outputs.providers }}
+      selection: ${{ steps.select.outputs.selection }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The selection's own test
+        run: bash hack/guards/ensure_changed_kinds_pass_their_tests_test.sh
+
+      - name: Select the providers with kinds to test
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+          guard=hack/guards/ensure_changed_kinds_pass_their_tests.sh
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            selection="--all"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            selection="--base $(git merge-base "origin/${{ github.base_ref }}" HEAD)"
+          else
+            # An empty, zero or unknown before-commit (a new branch, a forced
+            # history, a dispatch) makes the guard select every kind.
+            selection="--base ${{ github.event.before }}"
+          fi
+          # shellcheck disable=SC2086 # the selection is two words on purpose
+          providers="$(bash "$guard" $selection --providers)"
+          echo "Selected providers: ${providers}"
+          echo "selection=${selection}" >> "$GITHUB_OUTPUT"
+          echo "providers=${providers}" >> "$GITHUB_OUTPUT"
+
+  kind-tests:
+    needs: select
+    if: needs.select.outputs.providers != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: ${{ fromJSON(needs.select.outputs.providers) }}
+    name: kind-tests (${{ matrix.provider }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,29 +124,9 @@ jobs:
         with:
           go-version-file: 'go.mod'
 
-      - name: The selection's own test
-        run: bash hack/guards/ensure_changed_kinds_pass_their_tests_test.sh
-
-      - name: Test the kinds this change touches
+      - name: Test the selected kinds of ${{ matrix.provider }}
         shell: bash
         run: |
           set -euo pipefail
-          guard=hack/guards/ensure_changed_kinds_pass_their_tests.sh
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
-            bash "$guard" --all
-            exit 0
-          fi
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base="$(git merge-base "origin/${{ github.base_ref }}" HEAD)"
-          else
-            base="${{ github.event.before }}"
-            # A new branch, a forced history or a dispatch has no usable
-            # before-commit: test every kind rather than guess.
-            if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-              echo "No comparable base commit; testing every kind."
-              bash "$guard" --all
-              exit 0
-            fi
-          fi
-          git diff --name-only "$base" HEAD > changed_files.txt
-          bash "$guard" < changed_files.txt
+          # shellcheck disable=SC2086 # the selection is two words on purpose
+          bash hack/guards/ensure_changed_kinds_pass_their_tests.sh ${{ needs.select.outputs.selection }} --provider "${{ matrix.provider }}"

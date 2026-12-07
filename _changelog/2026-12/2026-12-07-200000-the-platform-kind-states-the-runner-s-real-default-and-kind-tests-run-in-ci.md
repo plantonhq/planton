@@ -19,7 +19,8 @@
   - the platform kind when the operator's sizing registry or definition moves, because its tests read both.
 
   Folders that are not kinds (`catalog/_*`, `aa_*`) never count. A change list that can't be computed tests every kind, and a dispatch tests the whole catalog.
-- **The selection** is `hack/guards/ensure_changed_kinds_pass_their_tests.sh`, with its own test of nine change lists and of `--all`, which selects all 849 kinds and no other folder.
+- **The selection** is `hack/guards/ensure_changed_kinds_pass_their_tests.sh`, with its own test of the change lists, the base-commit rule, the provider filter and `--all` (all 849 kinds and no other folder).
+- **One test job per provider.** The first whole-catalog run built every kind's test binaries in one job, outlived its 60 minutes and kept no log. So a selection job names the providers with kinds to test, and each provider runs as its own job, with its own log and its own failure.
 
 ## Verification
 

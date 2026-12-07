@@ -74,6 +74,40 @@ expect "other paths select nothing" \
   site/public/docs/self-hosting/index.md \
   operator/internal/resources/sizing.go
 
+# expect_out <name> <expected output> <guard arguments...> (stdin: the change list)
+expect_out() {
+  local name="$1" want="$2"; shift 2
+  local got
+  got="$(bash "$guard" "$@" 2>/dev/null)"
+  if [ "$got" != "$want" ]; then
+    fail "${name}: want
+${want}
+got
+${got}"
+  fi
+}
+
+expect_out "--providers names each provider with selected packages once" \
+  '["kubernetes","stripe"]' --providers < <(printf '%s\n' \
+    catalog/stripe/stripebillingmeter/README.md \
+    catalog/kubernetes/kubernetesplantonplatform/GUIDE.md \
+    operator/api/v1/component_sizing.json)
+
+expect_out "--providers with nothing selected is an empty array" \
+  '[]' --providers < <(printf '%s\n' catalog/_pricing/estimates/kubernetesdeployment.yaml)
+
+expect_out "--provider keeps only that provider's packages" \
+  "./catalog/stripe/stripebillingmeter/..." --provider stripe --list < <(printf '%s\n' \
+    catalog/stripe/stripebillingmeter/README.md \
+    catalog/kubernetes/kubernetesplantonplatform/GUIDE.md)
+
+expect_out "a base that is not a commit here selects every provider" \
+  '["auth0","aws","azure","cloudflare","digitalocean","gcp","kubernetes","openfga","stripe"]' \
+  --base 0000000000000000000000000000000000000000 --providers < /dev/null
+
+expect_out "--base HEAD selects nothing" \
+  "$none" --base HEAD --list < /dev/null
+
 all_kinds="$(bash "$guard" --all --list | grep -c '/\.\.\.$')"
 kind_dirs="$(cd "$repo_root_dir" && for d in catalog/*/*/; do d="${d%/}"; case "$d" in catalog/_*|*/aa_*|*/_*) continue ;; esac; compgen -G "${d}/v1*/" >/dev/null && echo "$d"; done | wc -l | tr -d ' ')"
 if [ "$all_kinds" != "$kind_dirs" ] || [ "$all_kinds" -lt 800 ]; then
