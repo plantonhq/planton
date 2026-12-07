@@ -43,7 +43,7 @@ Resolution failures are per-key and partial results are usable: a developer with
 - **"does not exist or you are not permitted"** is ONE deliberate wording — the platform never reveals which. Don't speculate; the working paths are asking an admin for read access, or setting a local value in `.env.local`.
 - By default nothing is materialized while references stay unresolved (`--allow-missing` proceeds without them). A missing key at runtime is harder to debug than a refusal at generation, so the refusal is the kindness.
 
-ECS task definitions add one honest gap: their provider-managed secrets (AWS Secrets Manager / SSM ARNs in the containers' `secrets` map) are resolved by the ECS agent at task start — no platform seam can fetch them locally. They surface as "not locally resolvable" notes; the local answer is `.env.local`.
+Two kinds add one honest gap: values the cloud reads from the company's own secret store at start. An ECS task definition's provider-managed secrets (AWS Secrets Manager / SSM ARNs in the containers' `secrets` map) are resolved by the ECS agent. A Container App variable's `valueFromKeyVault` is read by the app's own identity. No platform seam can fetch either locally. They surface as "not locally resolvable" notes; the local answer is `.env.local`.
 
 ## The agent tool
 
