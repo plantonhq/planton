@@ -39,7 +39,7 @@ For each Planton environment, in order:
 
 1. the `[env.<name>]` section with the environment's own name;
 2. else the section `deploy.wrangler.environments` maps it to;
-3. else the top-level config, allowed for at most one environment.
+3. else the top-level config: the environment mapped to it (`production: ""`), or else the only environment left without a section. Environments still left without a section are skipped; two or more left over with no mapping are refused, naming them, because which one deploys the top level is the person's choice.
 
 A section deploys as the Worker Wrangler names for it, `<top-level name>-<section>`, unless the section sets its own `name`; the top level deploys under the top-level name. The common layout is top-level production beside `[env.staging]`. Never guess a mapping for a differently named section: ask which section an environment should deploy.
 

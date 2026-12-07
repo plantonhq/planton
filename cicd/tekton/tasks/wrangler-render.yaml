@@ -525,7 +525,8 @@ spec:
           console.log(`Resolving each environment with wrangler ${recorded.wrangler_version}'s unstable_readConfig.`);
 
           for (const env of environments) {
-            if (!Object.hasOwn(recorded.sections, env)) refuse(`Planton environment "${env}" was not bundled.`);
+            // An environment no section deploys to was skipped by the bundle.
+            if (!Object.hasOwn(recorded.sections, env)) continue;
             const section = recorded.sections[env];
             let config;
             try {
@@ -601,6 +602,7 @@ spec:
 
         args=( create configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" --dry-run=client -o yaml )
         for env in $WRANGLER_ENVIRONMENTS; do
+          [ -d "$out/$env" ] || continue  # skipped by the bundle: no section deploys to it
           worker="$out/$env/worker"
           if [[ -n "$KUSTOMIZE_BASE_DIRECTORY" && -d "$tree/overlays/$env" ]]; then
             if [[ -z "$composed" ]]; then

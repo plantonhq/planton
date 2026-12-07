@@ -157,6 +157,8 @@ spec:
           const environments = (process.env.WRANGLER_ENVIRONMENTS || "").split(/\s+/).filter(Boolean);
           for (const env of environments) {
             if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(env) || env.includes("..")) refuse(`"${env}" is not a Planton environment name this build can use.`);
+            // An environment no section deploys to was skipped by the bundle.
+            if (!fs.existsSync(path.join(out, env))) continue;
             planEnvironment(env, out, sourceReal, prefix);
           }
         }
@@ -234,6 +236,7 @@ spec:
         }
 
         for env in $WRANGLER_ENVIRONMENTS; do
+          [ -d "$out/$env" ] || continue  # skipped by the bundle: no section deploys to it
           uploaded=0
           kept=0
           while IFS=$'\t' read -r key file sha; do
@@ -289,6 +292,7 @@ spec:
 
         args=( create configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" --dry-run=client -o yaml )
         for env in $WRANGLER_ENVIRONMENTS; do
+          [ -d "$SOURCE_PATH/.wrangler-out/$env" ] || continue  # skipped by the bundle: no section deploys to it
           args+=( "--from-file=$env=$SOURCE_PATH/.wrangler-out/$env/bundle.json" )
         done
         kubectl "${args[@]}" | kubectl apply -f -

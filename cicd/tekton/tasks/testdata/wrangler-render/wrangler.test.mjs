@@ -200,10 +200,20 @@ test("Planton's prod renders the config's mapped [env.production], found as wran
   assert.deepEqual(prod.spec.workersDev, { enabled: false });
 });
 
-test("two environments falling to the top level are refused before anything bundles", () => {
+test("two environments left without a section are refused before anything bundles", () => {
   const r = bundleAndRender("two-top-level", { environments: "staging prod" });
-  refused(r.bundle, 'Planton environments "staging" and "prod" both fall to the top level', "deploy.wrangler.environments");
+  refused(r.bundle, 'Planton environments "staging", "prod" have no [env.<name>] section', "deploy.wrangler.environments");
   assert.equal(r.calls(), "");
+});
+
+test("a pair that claims the top level leaves the other sectionless environments out", () => {
+  const r = bundleAndRender("staging-and-top-level", { environments: "dev staging production", sections: "production=" });
+  succeeded(r.bundle);
+  succeeded(r.render);
+  assert.match(r.bundle.stdout, /dev: no section of wrangler\.toml deploys to it, so it is skipped\./);
+  assert.doesNotMatch(r.calls(), /\/dev\n/);
+  assert.match(r.calls(), /--env= --outdir \S+\/production\n/);
+  assert.equal(fs.existsSync(path.join(r.dir, ".wrangler-out", "dev")), false);
 });
 
 test("a mapped section the config does not define is refused", () => {

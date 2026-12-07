@@ -12,7 +12,13 @@
 #   1. an explicit env=section pair in environment-sections ('env=' is the
 #      top level);
 #   2. else the config's own [env.<planton-env>] section;
-#   3. else the top level, which at most one environment may fall to.
+#   3. else the top level, when it is the only environment left without a
+#      section of its own and no explicit pair claims the top level.
+# Environments still left without a section deploy nothing from this config
+# and are skipped, said in the log: once a pair claims the top level, or
+# when they have no section. Two or more left over with no pair claiming the
+# top level are refused, naming them: which one deploys the top level is the
+# person's choice, never guessed.
 # Two environments resolving to the same section would deploy one Worker
 # twice over, so that is refused, naming both. The resolution is written to
 # .wrangler-out/sections.json for the render, which reads the same sections.
@@ -288,6 +294,7 @@ spec:
 
         function resolveSections(environments, explicit, defined, config) {
           const sections = {};
+          const leftOver = [];
           for (const env of environments) {
             if (Object.hasOwn(explicit, env)) {
               const section = explicit[env];
@@ -295,9 +302,21 @@ spec:
                 refuse(`deploy.wrangler.environments maps "${env}" to [env.${section}], which ${path.basename(config)} does not define (it defines: ${defined.join(", ") || "none"}).`);
               }
               sections[env] = section;
+            } else if (defined.includes(env)) {
+              sections[env] = env;
             } else {
-              sections[env] = defined.includes(env) ? env : "";
+              leftOver.push(env);
             }
+          }
+          // The top level belongs to one environment: the one a pair names,
+          // else the only environment left without a section of its own.
+          const topClaimed = Object.values(sections).includes("");
+          if (!topClaimed && leftOver.length === 1) {
+            sections[leftOver[0]] = "";
+          } else if (!topClaimed && leftOver.length > 1) {
+            refuse(`Planton environments ${leftOver.map((e) => `"${e}"`).join(", ")} have no [env.<name>] section in ${path.basename(config)}, and only one environment can deploy its top level. Name the one that should in the deploy.wrangler.environments field (production: "" deploys the top level to production); the others are then left out, or give each its own section.`);
+          } else {
+            for (const env of leftOver) console.log(`${env}: no section of ${path.basename(config)} deploys to it, so it is skipped.`);
           }
           // Two environments on one section deploy one Worker twice over.
           const owner = new Map();
@@ -355,11 +374,11 @@ spec:
           const wrangler = projectWrangler(projectRoot);
           const sections = resolveSections(environments, explicit, definedEnvironments(wrangler, config), config);
           console.log(`wrangler ${wrangler.version}, ${path.relative(source, config)}`);
-          for (const env of environments) console.log(`  ${env} -> ${sectionLabel(sections[env])}`);
+          for (const env of Object.keys(sections)) console.log(`  ${env} -> ${sectionLabel(sections[env])}`);
 
           fs.rmSync(out, { recursive: true, force: true });
           fs.mkdirSync(out, { recursive: true });
-          for (const env of environments) bundle(wrangler, projectRoot, config, env, sections[env], path.join(out, env));
+          for (const env of Object.keys(sections)) bundle(wrangler, projectRoot, config, env, sections[env], path.join(out, env));
           fs.writeFileSync(path.join(out, "sections.json"), JSON.stringify({ config, wrangler_version: wrangler.version, sections }, null, 2) + "\n");
         }
 

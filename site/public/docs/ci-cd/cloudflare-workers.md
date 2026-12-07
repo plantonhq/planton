@@ -63,7 +63,7 @@ Registering from the console reads your Wrangler config and fills all of this in
 |---|---|
 | `[env.staging]`, and a Planton environment named `staging` | that section, as the Worker Wrangler names it (`site-staging`) |
 | A section named differently, like `[env.prod]` for `production` | that section, once you map it: `deploy.wrangler.environments: { production: prod }` |
-| No section for the environment | the top-level config, under the top-level name (for one environment at most) |
+| No section for the environment | the top-level config, under the top-level name, when it's the only environment left without a section, or when you map it: `production: ""`. Any other environment without a section is skipped |
 
 The common layout, top-level production beside `[env.staging]`, needs no mapping at all.
 
