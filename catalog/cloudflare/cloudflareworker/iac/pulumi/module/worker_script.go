@@ -3,9 +3,11 @@ package module
 import (
 	"encoding/base64"
 	"fmt"
+	"strings"
 
 	"github.com/pkg/errors"
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
 	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
@@ -72,10 +74,10 @@ func worker(
 		scriptArgs.ContentType = pulumi.String(spec.ContentType)
 	}
 
-	// Workers Static Assets: upload a built site directory served from the edge.
+	// Workers Static Assets: upload a built site folder served from the edge.
 	if a := spec.Assets; a != nil {
 		assetsArgs := &cloudfl.WorkersScriptAssetsArgs{
-			Directory: pulumi.String(a.Directory),
+			Directory: pulumi.String(assetsDirectory(a)),
 		}
 		if c := a.Config; c != nil {
 			cfgArgs := &cloudfl.WorkersScriptAssetsConfigArgs{}
@@ -246,16 +248,19 @@ func worker(
 		return errors.Wrap(err, "failed to create workers script")
 	}
 
-	// workers.dev subdomain.
+	// workers.dev subdomain, and the address it serves on ("" when off).
+	workersDevUrl := pulumi.String("").ToStringOutput()
 	if wd := spec.WorkersDev; wd != nil && wd.Enabled {
-		if _, err := cloudfl.NewWorkersScriptSubdomain(ctx, "workers-dev", &cloudfl.WorkersScriptSubdomainArgs{
+		subdomain, err := cloudfl.NewWorkersScriptSubdomain(ctx, "workers-dev", &cloudfl.WorkersScriptSubdomainArgs{
 			AccountId:       pulumi.String(spec.AccountId),
 			ScriptName:      createdScript.ScriptName,
 			Enabled:         pulumi.Bool(true),
 			PreviewsEnabled: pulumi.Bool(wd.PreviewsEnabled),
-		}, pulumi.Provider(cloudflareProvider)); err != nil {
+		}, pulumi.Provider(cloudflareProvider))
+		if err != nil {
 			return errors.Wrap(err, "failed to create workers.dev subdomain")
 		}
+		workersDevUrl = workersDevURL(ctx, spec.AccountId, createdScript.ScriptName, subdomain, cloudflareProvider)
 	}
 
 	// Managed custom domains. environment is deprecated on the provider and
@@ -323,8 +328,47 @@ func worker(
 	ctx.Export(OpCustomDomainIds, customDomainIds)
 	ctx.Export(OpRouteIds, routeIds)
 	ctx.Export(OpRouteZoneIds, routeZoneIds)
+	ctx.Export(OpWorkersDevUrl, workersDevUrl)
 
 	return nil
+}
+
+// assetsDirectory is the folder the provider uploads the site from: the spec's
+// directory as written, or, when the files come from an R2 folder, the folder
+// Planton fills from that prefix before the engine runs (pkg/iac/stagedassets).
+// That path is relative to the program's working directory, so it is the same
+// string on every preview and update: only a change in the files themselves
+// shows as an assets change. Mirrors the tofu module's assets_directory local.
+func assetsDirectory(a *cloudflareworkerv1alpha1.CloudflareWorkerAssets) string {
+	if a.GetR2() != nil {
+		return stagedassets.ModuleDirectory
+	}
+	return a.GetDirectory()
+}
+
+// workersDevURL reads the Worker's workers.dev address from its own record
+// (subdomain.url): https://<script_name>.<account subdomain>.workers.dev, as
+// Cloudflare reports it. The provider offers no lookup of the account's
+// workers.dev subdomain by itself, so the module never assembles the address.
+// The read depends on the subdomain resource, so on a first deploy it waits for
+// the Worker to exist instead of failing in preview. A bare host gains the
+// https:// scheme, and an account with no workers.dev subdomain yet reports no
+// url, which stays "". Mirrors the tofu module's workers_dev_url local.
+func workersDevURL(ctx *pulumi.Context, accountID string, scriptName pulumi.StringOutput,
+	subdomain *cloudfl.WorkersScriptSubdomain, cloudflareProvider *cloudfl.Provider) pulumi.StringOutput {
+	worker := cloudfl.LookupWorkerOutput(ctx, cloudfl.LookupWorkerOutputArgs{
+		AccountId: pulumi.String(accountID),
+		WorkerId:  scriptName,
+	}, pulumi.Provider(cloudflareProvider), pulumi.DependsOn([]pulumi.Resource{subdomain}))
+	return worker.Subdomain().Url().ApplyT(normalizeWorkersDevURL).(pulumi.StringOutput)
+}
+
+// normalizeWorkersDevURL returns url with an https:// scheme, or "" for "".
+func normalizeWorkersDevURL(url string) string {
+	if url == "" || strings.HasPrefix(url, "https://") || strings.HasPrefix(url, "http://") {
+		return url
+	}
+	return "https://" + url
 }
 
 // bundleContent reads the Worker's pre-built bundle from R2 and returns its text.

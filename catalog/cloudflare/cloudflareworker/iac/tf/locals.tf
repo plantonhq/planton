@@ -116,8 +116,17 @@ locals {
   # `rules : bool` ternary directly — instead we encode the chosen value to JSON
   # (always a string) and decode it, which defers the bool-or-list typing to
   # runtime and lets us feed the dynamic attribute. null means "not configured".
+  #
+  # The site's files come from spec.assets.directory as written, or, when the
+  # spec names an R2 folder (spec.assets.r2), from the folder Planton fills from
+  # that R2 prefix before the engine runs (pkg/iac/stagedassets, which owns the
+  # folder name). The engine runs in this module's directory, so the relative
+  # path resolves there, and the stored path is the same string on every plan
+  # and apply: only a change in the files themselves plans an assets change.
+  assets_directory = try(var.spec.assets.r2, null) != null ? "./.planton-assets" : try(var.spec.assets.directory, null)
+
   assets = try(var.spec.assets, null) != null ? {
-    directory = var.spec.assets.directory
+    directory = local.assets_directory
     config = try(var.spec.assets.config, null) != null ? {
       html_handling      = var.spec.assets.config.html_handling != "" ? var.spec.assets.config.html_handling : null
       not_found_handling = var.spec.assets.config.not_found_handling != "" ? var.spec.assets.config.not_found_handling : null
@@ -206,6 +215,17 @@ locals {
   } : null
 
   workers_dev_enabled = try(var.spec.workers_dev.enabled, false)
+
+  # The workers.dev address, "" when workers.dev is off or the account has not
+  # claimed its workers.dev subdomain (Cloudflare then reports no url). The
+  # scheme is added when Cloudflare reports a bare host, so the output is always
+  # a full https:// address. The Pulumi module normalizes the same way.
+  workers_dev_reported_url = local.workers_dev_enabled ? try(coalesce(data.cloudflare_worker.workers_dev[0].subdomain.url, ""), "") : ""
+  workers_dev_url = (
+    local.workers_dev_reported_url == "" ? "" :
+    startswith(local.workers_dev_reported_url, "https://") || startswith(local.workers_dev_reported_url, "http://") ? local.workers_dev_reported_url :
+    "https://${local.workers_dev_reported_url}"
+  )
 
   custom_domains_map = { for cd in var.spec.custom_domains : cd.hostname => cd }
   routes_map         = { for idx, r in var.spec.routes : tostring(idx) => r }

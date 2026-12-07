@@ -199,6 +199,13 @@ resources:
         arg: bindings
       - spec: spec.assets.directory
         arg: assets
+      # The R2 folder reaches the provider as assets.directory: Planton stages the
+      # folder's objects onto the deploy machine before the engine runs and the
+      # modules point directory at the staged folder (pkg/iac/stagedassets).
+      - spec: spec.assets.r2.bucket
+        arg: assets
+      - spec: spec.assets.r2.prefix
+        arg: assets
       - spec: spec.assets.config.html_handling
         arg: assets
       - spec: spec.assets.config.not_found_handling

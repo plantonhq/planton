@@ -10,6 +10,7 @@ import (
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -186,5 +187,160 @@ func TestResources_R2Bundle_EmptyBundleStopsTheProgramByName(t *testing.T) {
 	want := "r2://" + testBundleBucket + "/" + testBundleKey + " is empty"
 	if !strings.Contains(err.Error(), want) {
 		t.Errorf("error must name the empty object (%q), got: %v", want, err)
+	}
+}
+
+// siteMocks records the Worker script's registration and answers the Worker
+// record read with a workers.dev address.
+type siteMocks struct {
+	reportedURL string
+
+	mu                sync.Mutex
+	workerScriptInput resource.PropertyMap
+	getWorkerArgs     resource.PropertyMap
+}
+
+func (m *siteMocks) NewResource(args pulumi.MockResourceArgs) (string, resource.PropertyMap, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if args.TypeToken == "cloudflare:index/workersScript:WorkersScript" {
+		m.workerScriptInput = args.Inputs.Copy()
+	}
+	return args.Name + "-id", args.Inputs.Copy(), nil
+}
+
+func (m *siteMocks) Call(args pulumi.MockCallArgs) (resource.PropertyMap, error) {
+	if args.Token != "cloudflare:index/getWorker:getWorker" {
+		return args.Args, nil
+	}
+	m.mu.Lock()
+	m.getWorkerArgs = args.Args.Copy()
+	m.mu.Unlock()
+	result := args.Args.Copy()
+	result["subdomain"] = resource.NewObjectProperty(resource.PropertyMap{
+		"enabled": resource.NewBoolProperty(true),
+		"url":     resource.NewStringProperty(m.reportedURL),
+	})
+	return result, nil
+}
+
+func siteIacInput(assets *cloudflareworkerv1alpha1.CloudflareWorkerAssets, workersDev bool) *cloudflareworkerv1alpha1.CloudflareWorkerIacInput {
+	return &cloudflareworkerv1alpha1.CloudflareWorkerIacInput{
+		Target: &cloudflareworkerv1alpha1.CloudflareWorker{
+			Metadata: &shared.CatalogObjectMetadata{Name: "web"},
+			Spec: &cloudflareworkerv1alpha1.CloudflareWorkerSpec{
+				AccountId:  testAccountID,
+				WorkerName: "web",
+				Assets:     assets,
+				WorkersDev: &cloudflareworkerv1alpha1.CloudflareWorkerWorkersDev{Enabled: workersDev},
+			},
+		},
+		ProviderConfig: &cloudflareprovider.CloudflareProviderConfig{
+			AuthScheme: cloudflareprovider.CloudflareAuthScheme_api_token,
+			ApiToken:   "cf-test-token-0123456789abcdef",
+		},
+	}
+}
+
+func assetsDirectoryInput(t *testing.T, scriptInput resource.PropertyMap) string {
+	t.Helper()
+	assets, ok := scriptInput["assets"]
+	if !ok || !assets.IsObject() {
+		t.Fatalf("the Worker script carries no assets: %v", scriptInput)
+	}
+	return stringInput(t, assets.ObjectValue(), "directory")
+}
+
+// An R2 assets folder is uploaded from the folder Planton stages it into, named
+// by a path relative to the program's working directory: the same string on
+// every run, so only a change in the files plans an assets change.
+func TestResources_R2Assets_UploadFromTheStagedFolder(t *testing.T) {
+	mocks := &siteMocks{}
+	assets := &cloudflareworkerv1alpha1.CloudflareWorkerAssets{
+		Source: &cloudflareworkerv1alpha1.CloudflareWorkerAssets_R2{R2: &cloudflareworkerv1alpha1.CloudflareWorkerAssetsR2Source{
+			Bucket: &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "site-builds"}},
+			Prefix: "builds/web/3f2a9c1/",
+		}},
+	}
+
+	err := pulumi.RunErr(func(ctx *pulumi.Context) error {
+		return Resources(ctx, siteIacInput(assets, false))
+	}, pulumi.WithMocks("cloudflare-worker", "test", mocks))
+	if err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	if got := assetsDirectoryInput(t, mocks.workerScriptInput); got != "./.planton-assets" {
+		t.Errorf("assets directory = %q, want the staged folder ./.planton-assets", got)
+	}
+	if mocks.getWorkerArgs != nil {
+		t.Error("the Worker record was read with workers.dev off")
+	}
+}
+
+func TestResources_DirectoryAssets_UploadFromTheDirectoryAsWritten(t *testing.T) {
+	mocks := &siteMocks{}
+	assets := &cloudflareworkerv1alpha1.CloudflareWorkerAssets{
+		Source: &cloudflareworkerv1alpha1.CloudflareWorkerAssets_Directory{Directory: "dist"},
+	}
+
+	err := pulumi.RunErr(func(ctx *pulumi.Context) error {
+		return Resources(ctx, siteIacInput(assets, false))
+	}, pulumi.WithMocks("cloudflare-worker", "test", mocks))
+	if err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	if got := assetsDirectoryInput(t, mocks.workerScriptInput); got != "dist" {
+		t.Errorf("assets directory = %q, want dist", got)
+	}
+}
+
+// With workers.dev on, the address is read from the Worker's own record, for
+// the Worker's account and script name, and always carries its scheme.
+func TestWorkersDevURL_ReadsTheWorkersRecord(t *testing.T) {
+	for _, reported := range []string{"https://web.acme.workers.dev", "web.acme.workers.dev"} {
+		t.Run(reported, func(t *testing.T) {
+			mocks := &siteMocks{reportedURL: reported}
+			var got string
+			err := pulumi.RunErr(func(ctx *pulumi.Context) error {
+				provider, err := cloudfl.NewProvider(ctx, "cloudflare", &cloudfl.ProviderArgs{})
+				if err != nil {
+					return err
+				}
+				subdomain, err := cloudfl.NewWorkersScriptSubdomain(ctx, "workers-dev", &cloudfl.WorkersScriptSubdomainArgs{
+					AccountId:  pulumi.String(testAccountID),
+					ScriptName: pulumi.String("web"),
+					Enabled:    pulumi.Bool(true),
+				})
+				if err != nil {
+					return err
+				}
+				workersDevURL(ctx, testAccountID, pulumi.String("web").ToStringOutput(), subdomain, provider).
+					ApplyT(func(url string) string { got = url; return url })
+				return nil
+			}, pulumi.WithMocks("cloudflare-worker", "test", mocks))
+			if err != nil {
+				t.Fatalf("the program must run to completion: %v", err)
+			}
+			if got != "https://web.acme.workers.dev" {
+				t.Errorf("workers_dev_url = %q, want https://web.acme.workers.dev", got)
+			}
+			mocks.mu.Lock()
+			defer mocks.mu.Unlock()
+			if stringInput(t, mocks.getWorkerArgs, "accountId") != testAccountID || stringInput(t, mocks.getWorkerArgs, "workerId") != "web" {
+				t.Errorf("the Worker record was read with %v", mocks.getWorkerArgs)
+			}
+		})
+	}
+}
+
+func TestNormalizeWorkersDevURL_LeavesNoAddressEmpty(t *testing.T) {
+	if got := normalizeWorkersDevURL(""); got != "" {
+		t.Errorf("normalizeWorkersDevURL(\"\") = %q, want \"\"", got)
 	}
 }

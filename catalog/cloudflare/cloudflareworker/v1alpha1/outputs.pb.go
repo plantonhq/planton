@@ -43,7 +43,15 @@ type CloudflareWorkerOutputs struct {
 	RouteIds map[string]string `protobuf:"bytes,6,rep,name=route_ids,json=routeIds,proto3" json:"route_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Zone id of each route, keyed the same way as route_ids. Import needs
 	// both halves of {zone_id}/{route_id}.
-	RouteZoneIds  map[string]string `protobuf:"bytes,7,rep,name=route_zone_ids,json=routeZoneIds,proto3" json:"route_zone_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	RouteZoneIds map[string]string `protobuf:"bytes,7,rep,name=route_zone_ids,json=routeZoneIds,proto3" json:"route_zone_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The Worker's public address on Cloudflare's workers.dev domain,
+	// https://<script_name>.<account subdomain>.workers.dev (for example
+	// "https://api.acme.workers.dev"), as Cloudflare reports it for this Worker.
+	// Set only when spec.workers_dev.enabled is true, and empty otherwise; also
+	// empty when the account has not yet claimed its workers.dev subdomain (a
+	// one-time choice in the Cloudflare dashboard under Workers & Pages). Use it
+	// to reach or smoke-test a Worker that has no custom domain or route.
+	WorkersDevUrl string `protobuf:"bytes,8,opt,name=workers_dev_url,json=workersDevUrl,proto3" json:"workers_dev_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,11 +135,18 @@ func (x *CloudflareWorkerOutputs) GetRouteZoneIds() map[string]string {
 	return nil
 }
 
+func (x *CloudflareWorkerOutputs) GetWorkersDevUrl() string {
+	if x != nil {
+		return x.WorkersDevUrl
+	}
+	return ""
+}
+
 var File_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	":catalog/cloudflare/cloudflareworker/v1alpha1/outputs.proto\x120dev.planton.cloudflare.cloudflareworker.v1alpha1\"\xff\x05\n" +
+	":catalog/cloudflare/cloudflareworker/v1alpha1/outputs.proto\x120dev.planton.cloudflare.cloudflareworker.v1alpha1\"\xa7\x06\n" +
 	"\x17CloudflareWorkerOutputs\x12\x1b\n" +
 	"\tscript_id\x18\x01 \x01(\tR\bscriptId\x12\x1f\n" +
 	"\vscript_name\x18\x02 \x01(\tR\n" +
@@ -140,7 +155,8 @@ const file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc = 
 	"\x0eroute_patterns\x18\x04 \x03(\tR\rroutePatterns\x12\x8a\x01\n" +
 	"\x11custom_domain_ids\x18\x05 \x03(\v2^.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntryR\x0fcustomDomainIds\x12t\n" +
 	"\troute_ids\x18\x06 \x03(\v2W.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntryR\brouteIds\x12\x81\x01\n" +
-	"\x0eroute_zone_ids\x18\a \x03(\v2[.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntryR\frouteZoneIds\x1aB\n" +
+	"\x0eroute_zone_ids\x18\a \x03(\v2[.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntryR\frouteZoneIds\x12&\n" +
+	"\x0fworkers_dev_url\x18\b \x01(\tR\rworkersDevUrl\x1aB\n" +
 	"\x14CustomDomainIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +

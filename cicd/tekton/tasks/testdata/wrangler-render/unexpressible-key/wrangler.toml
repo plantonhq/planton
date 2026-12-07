@@ -1,0 +1,8 @@
+# A queue consumer lives on the queue, not in a CloudflareWorker.
+name = "worker"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[[queues.consumers]]
+queue = "jobs"
+max_batch_size = 10

@@ -80,7 +80,7 @@ The final image is pushed to the container registry configured on the Service. T
 
 ## Cloudflare Worker Builds
 
-There is no platform track for Cloudflare Worker scripts today. A Worker service builds through its own repository pipeline (`spec.build.tektonPipeline`) — bundle with Wrangler, upload the bundle where your deployment reads it — and deploys through the Cloudflare Worker deployment target like any other service. See [Self-Managed Pipelines](/docs/ci-cd/self-managed-pipelines).
+A Cloudflare Worker builds with the Wrangler build method (`spec.build.wrangler`): your project's own Wrangler bundles every environment from your Wrangler config, and each bundle is stored in your R2 bucket. See [Cloudflare Workers](/docs/ci-cd/cloudflare-workers).
 
 ## Configuring Build Methods
 

@@ -1,0 +1,5 @@
+# The config names an account other than the service's.
+name = "worker"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+account_id = "ffffffffffffffffffffffffffffffff"

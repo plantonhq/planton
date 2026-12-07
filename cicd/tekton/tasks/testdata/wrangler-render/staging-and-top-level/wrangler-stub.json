@@ -1,0 +1,189 @@
+{
+  "version": "4.171.1",
+  "definedEnvironments": [
+    "staging"
+  ],
+  "configs": {
+    "": {
+      "configPath": "<project>/wrangler.toml",
+      "userConfigPath": "<project>/wrangler.toml",
+      "topLevelName": "shop",
+      "definedEnvironments": [
+        "staging"
+      ],
+      "compatibility_date": "2025-06-01",
+      "compatibility_flags": [
+        "nodejs_compat"
+      ],
+      "jsx_factory": "React.createElement",
+      "jsx_fragment": "React.Fragment",
+      "rules": [],
+      "name": "shop",
+      "main": "<project>/src/index.ts",
+      "triggers": {},
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application"
+      },
+      "build": {
+        "watch_dir": "./src"
+      },
+      "vars": {
+        "LOG_LEVEL": "info",
+        "FEATURES": {
+          "checkout": true
+        }
+      },
+      "define": {},
+      "durable_objects": {
+        "bindings": []
+      },
+      "workflows": [],
+      "migrations": [],
+      "exports": {},
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "0f2ac74b498b48028cb68387c421e279"
+        }
+      ],
+      "cloudchamber": {},
+      "send_email": [],
+      "queues": {
+        "producers": [],
+        "consumers": []
+      },
+      "connect": [],
+      "r2_buckets": [],
+      "d1_databases": [],
+      "vectorize": [],
+      "ai_search_namespaces": [],
+      "ai_search": [],
+      "agent_memory": [],
+      "hyperdrive": [],
+      "services": [],
+      "analytics_engine_datasets": [],
+      "dispatch_namespaces": [],
+      "mtls_certificates": [],
+      "unsafe": {},
+      "pipelines": [],
+      "k2": [],
+      "secrets_store_secrets": [],
+      "artifacts": [],
+      "unsafe_hello_world": [],
+      "flagship": [],
+      "realtimekit": [],
+      "worker_loaders": [],
+      "ratelimits": [],
+      "vpc_services": [],
+      "vpc_networks": [],
+      "oidc_tokens": [],
+      "logfwdr": {
+        "bindings": []
+      },
+      "python_modules": {
+        "exclude": [
+          "**/*.pyc"
+        ]
+      },
+      "dev": {
+        "ip": "localhost",
+        "local_protocol": "http",
+        "upstream_protocol": "http",
+        "enable_containers": true,
+        "generate_types": false
+      }
+    },
+    "staging": {
+      "configPath": "<project>/wrangler.toml",
+      "userConfigPath": "<project>/wrangler.toml",
+      "topLevelName": "shop",
+      "definedEnvironments": [
+        "staging"
+      ],
+      "targetEnvironment": "staging",
+      "compatibility_date": "2025-06-01",
+      "compatibility_flags": [
+        "nodejs_compat"
+      ],
+      "jsx_factory": "React.createElement",
+      "jsx_fragment": "React.Fragment",
+      "rules": [],
+      "name": "shop-staging",
+      "main": "<project>/src/index.ts",
+      "triggers": {},
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application"
+      },
+      "build": {
+        "watch_dir": "./src"
+      },
+      "workers_dev": true,
+      "vars": {
+        "LOG_LEVEL": "debug"
+      },
+      "define": {},
+      "durable_objects": {
+        "bindings": []
+      },
+      "workflows": [],
+      "migrations": [],
+      "exports": {},
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "7c3b1f0e2d4a4b6c8e9f0a1b2c3d4e5f"
+        }
+      ],
+      "cloudchamber": {},
+      "send_email": [],
+      "queues": {
+        "producers": [],
+        "consumers": []
+      },
+      "connect": [],
+      "r2_buckets": [],
+      "d1_databases": [],
+      "vectorize": [],
+      "ai_search_namespaces": [],
+      "ai_search": [],
+      "agent_memory": [],
+      "hyperdrive": [],
+      "services": [],
+      "analytics_engine_datasets": [],
+      "dispatch_namespaces": [],
+      "mtls_certificates": [],
+      "unsafe": {},
+      "pipelines": [],
+      "k2": [],
+      "secrets_store_secrets": [],
+      "artifacts": [],
+      "unsafe_hello_world": [],
+      "flagship": [],
+      "realtimekit": [],
+      "worker_loaders": [],
+      "ratelimits": [],
+      "vpc_services": [],
+      "vpc_networks": [],
+      "oidc_tokens": [],
+      "logfwdr": {
+        "bindings": []
+      },
+      "python_modules": {
+        "exclude": [
+          "**/*.pyc"
+        ]
+      },
+      "dev": {
+        "ip": "localhost",
+        "local_protocol": "http",
+        "upstream_protocol": "http",
+        "enable_containers": true,
+        "generate_types": false
+      }
+    }
+  }
+}

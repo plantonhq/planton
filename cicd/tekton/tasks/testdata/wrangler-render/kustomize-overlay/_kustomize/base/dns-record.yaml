@@ -1,0 +1,7 @@
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareDnsRecord
+metadata:
+  name: site-www
+spec:
+  name: www
+  type: CNAME

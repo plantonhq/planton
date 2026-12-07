@@ -1,0 +1,643 @@
+# The wrangler track's render task: a Cloudflare Worker built from the
+# team's own Wrangler config, written as one CloudflareWorker manifest per
+# Planton environment. The render is Planton's second deploy writer beside
+# kustomize-build: it fills exactly kustomize-build's ConfigMap contract
+# (one key per environment, base64 of the environment's multi-document
+# YAML), so the deploy stage reads a Worker as it reads any other kind.
+#
+# It reads each environment's resolved config through the project's own
+# wrangler (unstable_readConfig, with the section the bundle task resolved
+# and recorded in .wrangler-out/sections.json), so Wrangler's inheritance
+# rules are Wrangler's, never a copy of them. A wrangler without that
+# export is refused, not approximated: there is no second implementation.
+# Like the bundle, this task runs the team's code (the wrangler it
+# installed) and holds no credential; the bundle and the static assets
+# reach R2 through the r2-upload task alone.
+#
+# What a manifest carries: every resolved key the CloudflareWorker spec can
+# express, mapped field for field. A key with a value the spec cannot
+# express stops the build, naming the key and the environment -- a Worker
+# is never deployed missing part of its config. A var that looks like a
+# Planton secret reference ($secret/...) is refused too: vars are plain
+# text. Keys wrangler consumes while bundling (main, rules, define, alias,
+# build, ...) and keys only local development reads (dev, preview_id,
+# remote, ...) are already in the bundle or mean nothing to a deploy.
+#
+# What a manifest leaves blank: the script bundle (r2_bundle) and the
+# assets source, which the platform fills per run from the upload's record;
+# assets carry only their settings. keep_bindings holds secret_text, so a
+# secret already on the Worker is kept unless Planton sets it.
+#
+# Composition with kustomize: when the project has the kustomize tree and
+# an overlays/<planton-env> for the environment, the environment's Worker
+# is placed into the tree's base and the overlay is built, so the team's
+# overlays patch the Worker like any other manifest. Otherwise the output
+# is the Worker alone.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: wrangler-render
+spec:
+  description: >-
+    Render each Planton environment's resolved Wrangler config as one
+    CloudflareWorker manifest, compose it with the project's kustomize
+    overlays, and store the result for the deploy stage.
+  params:
+    - name: project-root
+      type: string
+      description: Relative path to the project's root inside the cloned repo.
+      default: "."
+    - name: environments
+      type: string
+      description: The Planton environments to render, space-separated.
+    - name: account-id
+      type: string
+      description: >-
+        The Cloudflare account the Worker deploys to. A config naming another
+        account is refused: Planton reads the bundle from the Worker's own
+        account.
+    - name: kustomize-base-directory
+      type: string
+      description: Path to the kustomize base directory (relative to project root).
+      default: "_kustomize"
+    - name: config-map-name
+      type: string
+      description: The ConfigMap the rendered manifests are stored in.
+    - name: config-map-namespace
+      type: string
+      description: >-
+        The namespace of that ConfigMap. Callers pass the run's own
+        namespace -- there is deliberately no default.
+    - name: owner-identifier-label-key
+      type: string
+      description: Optional owner identifier label key to apply to the ConfigMap.
+      default: ""
+    - name: owner-identifier-label-value
+      type: string
+      description: Optional owner identifier label value to apply to the ConfigMap.
+      default: ""
+  workspaces:
+    - name: source
+      description: The cloned repository, with the bundle task's .wrangler-out.
+
+  steps:
+    # One manifest per environment, and the record the upload reads
+    # (.wrangler-out/<env>/resolved.json). The logic is a Node script so the
+    # compiled run record shows exactly what ran; its tests
+    # (testdata/wrangler-render/) run this very script, extracted from here.
+    - name: render
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: WRANGLER_ACCOUNT_ID
+          value: "$(params.account-id)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+        const words = (value) => (value || "").split(/\s+/).filter(Boolean);
+        const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+        // Unset, false, an empty list or an object of empties: nothing to say.
+        const isEmpty = (v) => v === undefined || v === null || v === false ||
+          (Array.isArray(v) && v.length === 0) || (isObject(v) && Object.values(v).every(isEmpty));
+        const valueOrRef = (value) => ({ value: String(value) });
+        const API_VERSION = "cloudflare.planton.dev/v1alpha1";
+
+        // Read by wrangler while bundling (already in the bundle), read only
+        // by local development, or wrangler's own bookkeeping.
+        const CONSUMED = new Set([
+          "configPath", "userConfigPath", "topLevelName", "definedEnvironments", "targetEnvironment",
+          "main", "rules", "find_additional_modules", "preserve_file_names", "base_dir", "no_bundle",
+          "minify", "keep_names", "alias", "define", "build", "tsconfig", "jsx_factory", "jsx_fragment",
+          "python_modules", "dev", "access", "send_metrics", "dependencies_instrumentation",
+        ]);
+
+        function renderEnvironment({ env, section, config, mainModule, accountParam, configDir }) {
+          const where = `Planton environment "${env}" (wrangler ${section ? `[env.${section}]` : "top level"})`;
+          const cannot = (key, why) => refuse(`${where}: ${key} ${why || "is set, and a CloudflareWorker has no field for it"}, so this build stops rather than deploy the Worker without it. Remove it from the wrangler config, or manage it outside this Worker.`);
+          // Every key of an object is mapped, ignored as local-development
+          // only, or empty -- or the build stops naming it.
+          const fields = (value, key, mapped, devOnly = []) => {
+            if (!isObject(value)) cannot(key, `is ${JSON.stringify(value)}, which is not the shape Planton maps`);
+            for (const [k, v] of Object.entries(value)) {
+              if (!mapped.includes(k) && !devOnly.includes(k) && !isEmpty(v)) cannot(`${key}.${k}`);
+            }
+            return value;
+          };
+          const required = (value, key, what) => {
+            if (value === undefined || value === null || value === "") cannot(key, `is missing; ${what}`);
+            return value;
+          };
+          const list = (value, key, each) => (Array.isArray(value) ? value : cannot(key, "is not a list")).map((item, i) => each(item, `${key}[${i}]`));
+
+          const spec = {};
+          const bindings = {};
+          const keep = new Set(["secret_text"]);
+          let assets;
+          let requiredSecrets = [];
+          let routeEntries = [];
+          let customDomains = [];
+
+          const handlers = {
+            name: (v) => { spec.workerName = v; },
+            account_id: (v) => { spec.accountId = v; },
+            compatibility_date: (v) => { spec.compatibilityDate = v; },
+            compatibility_flags: (v) => { if (v.length) spec.compatibilityFlags = v; },
+            workers_dev: () => {},
+            preview_urls: () => {},
+            vars: (v, key) => {
+              for (const [name, value] of Object.entries(fields(v, key, Object.keys(v)))) {
+                if (JSON.stringify(value).includes("$secret/")) {
+                  refuse(`${where}: vars.${name} looks like a Planton secret reference ($secret/...). Vars are plain text, shown in the dashboard and the deploy record; list ${name} under secrets.required in the wrangler config and give it a Planton secret instead.`);
+                }
+                if (typeof value === "string") (spec.vars ||= {})[name] = value;
+                // wrangler uploads a var that is not a string as a JSON binding.
+                else (bindings.jsonBindings ||= []).push({ name, json: JSON.stringify(value) });
+              }
+            },
+            secrets: (v, key) => { requiredSecrets = fields(v, key, ["required"]).required || []; },
+            keep_vars: (v) => { if (v === true) { keep.add("plain_text"); keep.add("json"); } },
+            kv_namespaces: (v, key) => { bindings.kvNamespaces = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "id"], ["preview_id", "remote"]);
+              return { name: b.binding, namespaceId: valueOrRef(required(b.id, `${k}.id`, "wrangler would create the namespace on deploy; Planton binds an existing one, so set its id")) };
+            }); },
+            r2_buckets: (v, key) => { bindings.r2Buckets = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "bucket_name", "jurisdiction"], ["preview_bucket_name", "remote", "local_dev"]);
+              if (b.jurisdiction && !["eu", "fedramp", "fedramp-high"].includes(b.jurisdiction)) cannot(`${k}.jurisdiction`, `is "${b.jurisdiction}", which a CloudflareWorker binding cannot name`);
+              const out = { name: b.binding, bucketName: valueOrRef(required(b.bucket_name, `${k}.bucket_name`, "wrangler would create the bucket on deploy; Planton binds an existing one, so name it")) };
+              if (b.jurisdiction) out.jurisdiction = b.jurisdiction;
+              return out;
+            }); },
+            d1_databases: (v, key) => { bindings.d1Databases = list(v, key, (b, k) => {
+              // database_name, jurisdiction and the migrations_* keys serve
+              // wrangler's d1 commands; a binding is the database id alone.
+              fields(b, k, ["binding", "database_id"], ["database_name", "jurisdiction", "preview_database_id", "migrations_table", "migrations_dir", "migrations_pattern", "remote"]);
+              return { name: b.binding, databaseId: valueOrRef(required(b.database_id, `${k}.database_id`, "wrangler would create the database on deploy; Planton binds an existing one, so set its id")) };
+            }); },
+            hyperdrive: (v, key) => { bindings.hyperdriveConfigs = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "id"], ["localConnectionString", "remote"]);
+              return { name: b.binding, configId: valueOrRef(required(b.id, `${k}.id`, "set the Hyperdrive config's id")) };
+            }); },
+            services: (v, key) => { bindings.services = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "service", "entrypoint"], ["remote"]);
+              const out = { name: b.binding, service: valueOrRef(b.service) };
+              if (b.entrypoint) out.entrypoint = b.entrypoint;
+              return out;
+            }); },
+            queues: (v, key) => {
+              fields(v, key, ["producers"]);
+              bindings.queues = list(v.producers || [], `${key}.producers`, (b, k) => {
+                fields(b, k, ["binding", "queue"], ["remote"]);
+                return { name: b.binding, queueName: valueOrRef(required(b.queue, `${k}.queue`, "name the queue")) };
+              });
+            },
+            durable_objects: (v, key) => {
+              fields(v, key, ["bindings"]);
+              bindings.durableObjects = list(v.bindings || [], `${key}.bindings`, (b, k) => {
+                fields(b, k, ["name", "class_name", "script_name", "environment"]);
+                const out = { name: b.name, className: b.class_name };
+                if (b.script_name) out.scriptName = valueOrRef(b.script_name);
+                if (b.environment) out.environment = b.environment;
+                return out;
+              });
+            },
+            migrations: (v, key) => {
+              const steps = list(v, key, (m, k) => {
+                fields(m, k, ["tag", "new_classes", "new_sqlite_classes", "renamed_classes", "transferred_classes", "deleted_classes"]);
+                const step = {};
+                if (m.new_classes?.length) step.newClasses = m.new_classes;
+                if (m.new_sqlite_classes?.length) step.newSqliteClasses = m.new_sqlite_classes;
+                if (m.renamed_classes?.length) step.renamedClasses = m.renamed_classes.map((r) => ({ from: r.from, to: r.to }));
+                if (m.transferred_classes?.length) step.transferredClasses = m.transferred_classes.map((t) => ({ from: t.from, fromScript: valueOrRef(t.from_script), to: t.to }));
+                if (m.deleted_classes?.length) step.deletedClasses = m.deleted_classes;
+                return step;
+              });
+              if (steps.length) spec.migrations = { newTag: v[v.length - 1].tag, steps };
+            },
+            analytics_engine_datasets: (v, key) => { bindings.analyticsEngineDatasets = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "dataset"], ["remote"]);
+              // wrangler writes to a dataset named for the binding when none is given.
+              return { name: b.binding, dataset: b.dataset || b.binding };
+            }); },
+            vectorize: (v, key) => { bindings.vectorizeIndexes = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "index_name"], ["remote"]);
+              return { name: b.binding, indexName: b.index_name };
+            }); },
+            ai: (v, key) => { fields(v, key, ["binding"], ["remote"]); bindings.ai = [{ name: v.binding }]; },
+            browser: (v, key) => { fields(v, key, ["binding"], ["remote"]); bindings.browsers = [{ name: v.binding }]; },
+            images: (v, key) => { fields(v, key, ["binding"], ["remote"]); bindings.images = [{ name: required(v.binding, `${key}.binding`, "name the binding") }]; },
+            media: (v, key) => { fields(v, key, ["binding"], ["remote"]); bindings.media = [{ name: v.binding }]; },
+            version_metadata: (v, key) => { fields(v, key, ["binding"]); bindings.versionMetadata = [{ name: v.binding }]; },
+            mtls_certificates: (v, key) => { bindings.mtlsCertificates = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "certificate_id"], ["remote"]);
+              return { name: b.binding, certificateId: b.certificate_id };
+            }); },
+            dispatch_namespaces: (v, key) => { bindings.dispatchNamespaces = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "namespace", "outbound"], ["remote"]);
+              const out = { name: b.binding, namespace: required(b.namespace, `${k}.namespace`, "name the dispatch namespace") };
+              if (b.outbound) {
+                fields(b.outbound, `${k}.outbound`, ["service", "environment", "parameters"]);
+                out.outbound = { worker: { service: valueOrRef(b.outbound.service) } };
+                if (b.outbound.environment) out.outbound.worker.environment = b.outbound.environment;
+                if (b.outbound.parameters?.length) out.outbound.params = b.outbound.parameters;
+              }
+              return out;
+            }); },
+            ratelimits: (v, key) => { bindings.rateLimits = list(v, key, (b, k) => {
+              fields(b, k, ["name", "namespace_id", "simple"]);
+              fields(b.simple, `${k}.simple`, ["limit", "period"]);
+              return { name: b.name, namespace: String(b.namespace_id), simple: { limit: b.simple.limit, period: b.simple.period } };
+            }); },
+            send_email: (v, key) => { bindings.sendEmail = list(v, key, (b, k) => {
+              fields(b, k, ["name", "destination_address", "allowed_destination_addresses", "allowed_sender_addresses"], ["remote"]);
+              const out = { name: b.name };
+              if (b.destination_address) out.destinationAddress = b.destination_address;
+              if (b.allowed_destination_addresses?.length) out.allowedDestinationAddresses = b.allowed_destination_addresses;
+              if (b.allowed_sender_addresses?.length) out.allowedSenderAddresses = b.allowed_sender_addresses;
+              return out;
+            }); },
+            secrets_store_secrets: (v, key) => { bindings.secretsStoreSecrets = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "store_id", "secret_name"]);
+              return { name: b.binding, storeId: b.store_id, secretName: b.secret_name };
+            }); },
+            workflows: (v, key) => { bindings.workflows = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "name", "class_name", "script_name"]);
+              // Without script_name the Worker defines the workflow, which
+              // wrangler registers on deploy; a CloudflareWorker binds one.
+              if (!b.script_name) cannot(k, `defines the workflow "${b.name}" in this Worker (no script_name); a CloudflareWorker binds a workflow another Worker defines`);
+              return { name: b.binding, workflowName: b.name };
+            }); },
+            pipelines: (v, key) => { bindings.pipelines = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "pipeline"], ["remote"]);
+              return { name: b.binding, pipeline: required(b.pipeline, `${k}.pipeline`, "name the pipeline") };
+            }); },
+            ai_search: (v, key) => { bindings.aiSearch = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "instance_name"], ["remote"]);
+              return { name: b.binding, instanceName: b.instance_name };
+            }); },
+            ai_search_namespaces: (v, key) => { bindings.aiSearchNamespaces = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "namespace"], ["remote"]);
+              return { name: b.binding, namespace: b.namespace };
+            }); },
+            vpc_services: (v, key) => { bindings.vpcServices = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "service_id"], ["remote"]);
+              return { name: b.binding, serviceId: b.service_id };
+            }); },
+            vpc_networks: (v, key) => { bindings.vpcNetworks = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "network_id", "tunnel_id"], ["remote"]);
+              return b.tunnel_id ? { name: b.binding, tunnelId: valueOrRef(b.tunnel_id) } : { name: b.binding, networkId: b.network_id };
+            }); },
+            tail_consumers: (v, key) => { spec.tailConsumers = list(v, key, (t, k) => {
+              fields(t, k, ["service", "environment"]);
+              const out = { service: valueOrRef(t.service) };
+              if (t.environment) out.environment = t.environment;
+              return out;
+            }); },
+            routes: (v, key) => { routeEntries = routeEntries.concat(list(v, key, (r, k) => [r, k])); },
+            route: (v, key) => { routeEntries.push([v, key]); },
+            triggers: (v, key) => { fields(v, key, ["crons"]); if (v.crons?.length) spec.schedules = v.crons; },
+            observability: (v, key) => {
+              fields(v, key, ["enabled", "head_sampling_rate", "logs", "traces"]);
+              const o = {};
+              if (v.enabled !== undefined) o.enabled = v.enabled;
+              if (v.head_sampling_rate !== undefined) o.headSamplingRate = v.head_sampling_rate;
+              if (v.logs) {
+                fields(v.logs, `${key}.logs`, ["enabled", "head_sampling_rate", "invocation_logs", "persist", "destinations"]);
+                o.logs = camel(v.logs);
+              }
+              if (v.traces) {
+                fields(v.traces, `${key}.traces`, ["enabled", "head_sampling_rate", "persist", "destinations"]);
+                o.traces = camel(v.traces);
+              }
+              spec.observability = o;
+            },
+            placement: (v, key) => {
+              fields(v, key, ["mode"]);
+              if (v.mode === "smart") spec.placement = { mode: "smart" };
+              else if (v.mode !== "off") cannot(`${key}.mode`, `is "${v.mode}", which a CloudflareWorker cannot set`);
+            },
+            limits: (v, key) => {
+              fields(v, key, ["cpu_ms", "subrequests"]);
+              spec.limits = {};
+              if (v.cpu_ms !== undefined) spec.limits.cpuMs = v.cpu_ms;
+              if (v.subrequests !== undefined) spec.limits.subrequests = v.subrequests;
+            },
+            logpush: (v) => { if (v === true) spec.logpush = true; },
+            cache: (v, key) => {
+              fields(v, key, ["enabled", "cross_version_cache"]);
+              spec.cacheOptions = { enabled: v.enabled };
+              if (v.cross_version_cache !== undefined) spec.cacheOptions.crossVersionCache = v.cross_version_cache;
+            },
+            exports: (v, key) => {
+              for (const [name, e] of Object.entries(v)) {
+                fields(e, `${key}.${name}`, ["type", "cache"]);
+                if (e.type !== "worker") cannot(`${key}.${name}`, `is a "${e.type}" export, which a CloudflareWorker cannot declare`);
+                const out = { type: "worker" };
+                if (e.cache) { fields(e.cache, `${key}.${name}.cache`, ["enabled"]); out.cache = { enabled: e.cache.enabled }; }
+                (spec.exports ||= {})[name] = out;
+              }
+            },
+            compliance_region: (v, key) => { if (v !== "public") cannot(key, `is "${v}", which a CloudflareWorker cannot set`); },
+            assets: (v, key) => {
+              fields(v, key, ["directory", "binding", "html_handling", "not_found_handling", "run_worker_first"]);
+              const directory = required(v.directory, `${key}.directory`, "name the folder of built assets");
+              const folder = path.resolve(configDir, directory);
+              if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) {
+                refuse(`${where}: assets.directory "${directory}" is not a folder after the build (looked for ${folder}). Build it with the build command, or point assets.directory at the build's output.`);
+              }
+              const settings = {};
+              if (v.html_handling) settings.htmlHandling = v.html_handling;
+              if (v.not_found_handling) settings.notFoundHandling = v.not_found_handling;
+              if (Array.isArray(v.run_worker_first)) { if (v.run_worker_first.length) settings.runWorkerFirstRules = v.run_worker_first; }
+              else if (v.run_worker_first === true) settings.runWorkerFirst = true;
+              // wrangler sends _headers and _redirects as settings, never as files.
+              for (const [file, field] of [["_headers", "headers"], ["_redirects", "redirects"]]) {
+                const at = path.join(folder, file);
+                if (fs.existsSync(at)) settings[field] = fs.readFileSync(at, "utf8");
+              }
+              const block = {};
+              if (v.binding) block.bindingName = v.binding;
+              if (Object.keys(settings).length) block.config = settings;
+              assets = { block, folder, from: directory, files: assetFiles(folder, where) };
+            },
+          };
+
+          for (const [key, value] of Object.entries(config)) {
+            if (CONSUMED.has(key)) continue;
+            if (Object.hasOwn(handlers, key)) {
+              if (value !== undefined) handlers[key](value, key);
+            } else if (!isEmpty(value)) {
+              cannot(key);
+            }
+          }
+
+          // Routes: custom_domain routes are custom domains; the rest need
+          // the zone ID wrangler would otherwise look up with a login.
+          for (const [r, k] of routeEntries) {
+            if (typeof r === "string") cannot(k, `is "${r}" with no zone_id; Planton needs the zone ID for a route (wrangler looks it up with your Cloudflare login). Write it as { pattern = "${r}", zone_id = "<zone id>" }, or set custom_domain = true for a whole hostname`);
+            fields(r, k, ["pattern", "zone_id", "custom_domain"]);
+            if (r.custom_domain) {
+              const domain = { hostname: r.pattern };
+              if (r.zone_id) domain.zoneId = valueOrRef(r.zone_id);
+              customDomains.push(domain);
+            } else {
+              required(r.zone_id, `${k}.zone_id`, `Planton needs the zone ID for the route "${r.pattern}" (wrangler looks it up with your Cloudflare login)`);
+              (spec.routes ||= []).push({ zoneId: valueOrRef(r.zone_id), pattern: r.pattern });
+            }
+          }
+          if (customDomains.length) spec.customDomains = customDomains;
+          // wrangler's own default: workers.dev is on when nothing routes to the Worker.
+          spec.workersDev = { enabled: config.workers_dev ?? routeEntries.length === 0 };
+          if (config.preview_urls !== undefined) spec.workersDev.previewsEnabled = config.preview_urls;
+
+          // The account the Worker deploys to is the account its bundle is
+          // read from: a config naming another account cannot be honoured.
+          if (spec.accountId && accountParam && spec.accountId.toLowerCase() !== accountParam.toLowerCase()) {
+            refuse(`${where}: the wrangler config names account ${spec.accountId}, but this service deploys to account ${accountParam}. Planton reads the bundle from the Worker's own account, so the two must agree: remove account_id from the config, or connect the service to that account.`);
+          }
+          spec.accountId ||= accountParam;
+          if (!spec.accountId) refuse(`${where}: no Cloudflare account: the config names none and the service has no Cloudflare connection.`);
+          if (!spec.workerName) refuse(`${where}: the wrangler config names no Worker (name).`);
+          if (spec.workerName.length > 63) refuse(`${where}: the Worker name "${spec.workerName}" is longer than Cloudflare's 63 characters.`);
+          if (config.main && !mainModule) refuse(`${where}: the config names a main module, but wrangler's bundle holds no script.`);
+          if (mainModule) spec.mainModule = mainModule;
+          if (!mainModule && !assets) refuse(`${where}: the Worker has neither a script (main) nor static assets (assets.directory).`);
+          if (assets) spec.assets = assets.block;
+          spec.keepBindings = [...keep];
+
+          const ordered = {
+            accountId: spec.accountId, workerName: spec.workerName, compatibilityDate: spec.compatibilityDate,
+            compatibilityFlags: spec.compatibilityFlags, mainModule: spec.mainModule, vars: spec.vars,
+            ...bindings, ...spec,
+          };
+          // wrangler resolves an unset binding kind to an empty list: say nothing for it.
+          for (const k of Object.keys(ordered)) if (k !== "workersDev" && isEmpty(ordered[k]) && ordered[k] !== false) delete ordered[k];
+          return {
+            manifest: { apiVersion: API_VERSION, kind: "CloudflareWorker", metadata: { name: spec.workerName, env }, spec: ordered },
+            resolved: {
+              worker_name: spec.workerName,
+              main_module: mainModule || null,
+              assets_dir: assets ? assets.folder : null,
+              assets_from: assets ? assets.from : "",
+              assets_files: assets ? assets.files : [],
+              required_secrets: requiredSecrets,
+            },
+          };
+        }
+
+        function camel(object) {
+          const out = {};
+          for (const [k, v] of Object.entries(object)) {
+            if (v === undefined) continue;
+            out[k.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = v;
+          }
+          return out;
+        }
+
+        // The asset files wrangler would upload: everything under the folder
+        // but .assetsignore, _headers, _redirects and what .assetsignore
+        // excludes (gitignore patterns: '#' comments, '!' re-includes, a
+        // leading or inner '/' anchors to the folder, a trailing '/' matches
+        // folders only, '*', '?' and '**').
+        function assetFiles(folder, where) {
+          const rules = [];
+          const ignoreFile = path.join(folder, ".assetsignore");
+          const lines = ["/.assetsignore", "/_headers", "/_redirects"];
+          if (fs.existsSync(ignoreFile)) lines.push(...fs.readFileSync(ignoreFile, "utf8").split(/\r?\n/));
+          for (let line of lines) {
+            line = line.replace(/(?<!\\)\s+$/, "");
+            if (!line || line.startsWith("#")) continue;
+            const negate = line.startsWith("!");
+            if (negate) line = line.slice(1);
+            if (line.startsWith("\\")) line = line.slice(1);
+            const dirOnly = line.endsWith("/");
+            if (dirOnly) line = line.slice(0, -1);
+            const anchored = line.includes("/");
+            if (line.startsWith("/")) line = line.slice(1);
+            rules.push({ negate, dirOnly, anchored, re: globToRegExp(line) });
+          }
+          const ignored = (rel, isDir) => {
+            let result = false;
+            for (const rule of rules) {
+              if (rule.dirOnly && !isDir) continue;
+              const subject = rule.anchored ? rel : rel.slice(rel.lastIndexOf("/") + 1);
+              if (rule.re.test(subject)) result = !rule.negate;
+            }
+            return result;
+          };
+          const files = [];
+          const walk = (dir, prefix) => {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+              const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+              if (entry.isDirectory()) { if (!ignored(rel, true)) walk(path.join(dir, entry.name), rel); continue; }
+              if (ignored(rel, false)) continue;
+              // Like wrangler, a link counts as what it points to: a file is
+              // uploaded, a folder or a dangling link is skipped.
+              const stat = fs.statSync(path.join(dir, entry.name), { throwIfNoEntry: false });
+              if (!stat || !stat.isFile()) continue;
+              if (stat.size > 26214400) refuse(`${where}: the asset ${rel} is larger than the 25 MiB Cloudflare serves as one asset.`);
+              if (/[\t\r\n]/.test(rel)) refuse(`${where}: the asset name ${JSON.stringify(rel)} holds a tab or a line break, which Planton cannot carry.`);
+              files.push(rel);
+            }
+          };
+          walk(folder, "");
+          return files;
+        }
+
+        function globToRegExp(glob) {
+          let re = "";
+          for (let i = 0; i < glob.length; i++) {
+            const c = glob[i];
+            if (c === "*" && glob[i + 1] === "*") {
+              if (glob[i + 2] === "/") { re += "(?:.*/)?"; i += 2; } else { re += ".*"; i += 1; }
+            } else if (c === "*") re += "[^/]*";
+            else if (c === "?") re += "[^/]";
+            else if (c === "[") { const end = glob.indexOf("]", i + 1); if (end > i) { re += glob.slice(i, end + 1); i = end; } else re += "\\["; }
+            else re += c.replace(/[.+^${}()|\\]/g, "\\$&");
+          }
+          return new RegExp(`^${re}$`);
+        }
+
+        // The one script wrangler wrote for the environment, if any.
+        function emittedMain(outdir) {
+          if (!fs.existsSync(outdir)) return "";
+          const scripts = fs.readdirSync(outdir).filter((f) => f.endsWith(".js"));
+          return scripts.length === 1 ? scripts[0] : "";
+        }
+
+        function main() {
+          const source = process.env.SOURCE_PATH;
+          const projectRoot = path.resolve(source, process.env.PROJECT_ROOT || ".");
+          const out = path.join(source, ".wrangler-out");
+          const recorded = JSON.parse(fs.readFileSync(path.join(out, "sections.json"), "utf8"));
+          const environments = words(process.env.WRANGLER_ENVIRONMENTS);
+          const api = require(require.resolve("wrangler", { paths: [projectRoot] }));
+          if (typeof api.unstable_readConfig !== "function") refuse("The project's wrangler does not export unstable_readConfig. Upgrade it to a 4.x release.");
+          console.log(`Resolving each environment with wrangler ${recorded.wrangler_version}'s unstable_readConfig.`);
+
+          for (const env of environments) {
+            if (!Object.hasOwn(recorded.sections, env)) refuse(`Planton environment "${env}" was not bundled.`);
+            const section = recorded.sections[env];
+            let config;
+            try {
+              config = api.unstable_readConfig({ config: recorded.config, env: section || undefined }, { hideWarnings: true });
+            } catch (error) {
+              refuse(`wrangler could not resolve Planton environment "${env}":\n${error.message}`);
+            }
+            const outdir = path.join(out, env);
+            const { manifest, resolved } = renderEnvironment({
+              env, section, config,
+              mainModule: emittedMain(outdir),
+              accountParam: process.env.WRANGLER_ACCOUNT_ID || "",
+              configDir: path.dirname(recorded.config),
+            });
+            const worker = path.join(outdir, "worker");
+            fs.mkdirSync(worker, { recursive: true });
+            // JSON is YAML; kustomize writes the stored copy as YAML.
+            fs.writeFileSync(path.join(worker, "cloudflare-worker.yaml"), JSON.stringify(manifest, null, 2) + "\n");
+            fs.writeFileSync(path.join(worker, "kustomization.yaml"), JSON.stringify({ apiVersion: "kustomize.config.k8s.io/v1beta1", kind: "Kustomization", resources: ["cloudflare-worker.yaml"] }, null, 2) + "\n");
+            fs.writeFileSync(path.join(outdir, "resolved.json"), JSON.stringify(resolved, null, 2) + "\n");
+            console.log(`${env}: CloudflareWorker ${resolved.worker_name}${resolved.main_module ? `, script ${resolved.main_module}` : ""}${resolved.assets_dir ? `, ${resolved.assets_files.length} asset files from ${resolved.assets_from}` : ""}`);
+          }
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+    # Compose and store. An environment with an overlays/<env> in the
+    # project's kustomize tree is built through it, with the environment's
+    # Worker placed into the base: the team's base moves aside to
+    # .planton-team-base (same depth, so every relative path in it still
+    # resolves) and base/ becomes the team's base plus the Worker. Every
+    # other environment stores the Worker alone. The ConfigMap is
+    # kustomize-build's contract exactly: one key per environment, base64 of
+    # the multi-document YAML.
+    - name: store
+      image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17
+      # The checkout belongs to the clone's user and the image runs as its
+      # own; composing moves the team's base aside, which needs the write
+      # the node steps already have as root.
+      securityContext:
+        runAsUser: 0
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: KUSTOMIZE_BASE_DIRECTORY
+          value: "$(params.kustomize-base-directory)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: CONFIG_MAP_NAME
+          value: "$(params.config-map-name)"
+        - name: CONFIG_MAP_NAMESPACE
+          value: "$(params.config-map-namespace)"
+        - name: OWNER_LABEL_KEY
+          value: "$(params.owner-identifier-label-key)"
+        - name: OWNER_LABEL_VALUE
+          value: "$(params.owner-identifier-label-value)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        set -f  # environment names are words, never globs
+
+        out="$SOURCE_PATH/.wrangler-out"
+        tree="$SOURCE_PATH/$PROJECT_ROOT/$KUSTOMIZE_BASE_DIRECTORY"
+        composed=""
+
+        args=( create configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" --dry-run=client -o yaml )
+        for env in $WRANGLER_ENVIRONMENTS; do
+          worker="$out/$env/worker"
+          if [[ -n "$KUSTOMIZE_BASE_DIRECTORY" && -d "$tree/overlays/$env" ]]; then
+            if [[ -z "$composed" ]]; then
+              if [[ -e "$tree/.planton-team-base" ]]; then
+                echo "$KUSTOMIZE_BASE_DIRECTORY/.planton-team-base already exists; Planton needs that name to compose the Worker into the base." >&2
+                exit 1
+              fi
+              if [[ -d "$tree/base" ]]; then
+                mv "$tree/base" "$tree/.planton-team-base"
+              fi
+              mkdir -p "$tree/base"
+              composed=yes
+            fi
+            team_base=""
+            if [[ -d "$tree/.planton-team-base" ]]; then
+              team_base='"../.planton-team-base", '
+            fi
+            cp "$worker/cloudflare-worker.yaml" "$tree/base/cloudflare-worker.yaml"
+            printf '{"apiVersion": "kustomize.config.k8s.io/v1beta1", "kind": "Kustomization", "resources": [%s"cloudflare-worker.yaml"]}\n' "$team_base" > "$tree/base/kustomization.yaml"
+            root="$tree/overlays/$env"
+            echo "$env: the Worker composed through $KUSTOMIZE_BASE_DIRECTORY/overlays/$env"
+          else
+            root="$worker"
+            echo "$env: the Worker alone"
+          fi
+
+          # --load-restrictor lets an overlay reference files above its own
+          # directory, as kustomize-build allows.
+          if ! encoded="$(kubectl kustomize --load-restrictor LoadRestrictionsNone "$root" | base64 -w 0)"; then
+            echo "Kustomize build failed for environment '$env'." >&2
+            exit 1
+          fi
+          args+=( "--from-literal=$env=$encoded" )
+        done
+
+        kubectl "${args[@]}" | kubectl apply -f -
+        if [[ -n "$OWNER_LABEL_KEY" && -n "$OWNER_LABEL_VALUE" ]]; then
+          kubectl label configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" \
+            "$OWNER_LABEL_KEY=$OWNER_LABEL_VALUE" --overwrite
+        fi

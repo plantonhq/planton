@@ -1,0 +1,298 @@
+# The wrangler track's upload task: a Cloudflare Worker built from the
+# team's own Wrangler config reaches the deploy stage through R2. This task
+# uploads each Planton environment's script bundle and static assets and
+# records where they are; the render (Planton's second deploy writer beside
+# kustomize-build) left the bundle location and the assets source blank in
+# the manifest, and the platform fills them per run from this record.
+#
+# Why the upload is separate: the bundle and render tasks run the team's
+# code, and the team's code must never see the R2 key. This is the only
+# task that binds the r2-credentials workspace, and it runs no customer
+# code: only the scripts below, over the files the earlier tasks left in
+# the workspace, which it treats as data. A main module must be a plain
+# file name, every asset must be a regular file inside the source
+# workspace (a link counts as its target, which must be inside it too), and
+# every hash is computed here, never taken from an earlier task.
+#
+# Objects are write-once. The bundle goes to
+# <bucket>/<prefix><env>/<main_module> and each asset to
+# <prefix><env>/assets/<relative path>, carrying its sha256 as object
+# metadata. A rerun finds the same object with the same sha256 and skips
+# it; an object with other content fails the build naming its key, so
+# nothing a run record already points at is ever overwritten.
+#
+# The record: the ConfigMap named by config-map-name, one key per
+# environment, each a JSON object with worker_name, main_module,
+# bundle_key, bundle_sha256, asset_count, assets_prefix (empty when the
+# Worker has no assets), assets_from (the config's assets.directory) and
+# required_secrets.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: r2-upload
+spec:
+  description: >-
+    Upload each environment's Worker bundle and static assets to R2,
+    write-once, and record where they are for the deploy stage.
+  params:
+    - name: environments
+      type: string
+      description: The Planton environments to upload, space-separated.
+    - name: account-id
+      type: string
+      description: The Cloudflare account the R2 bucket lives in.
+    - name: bucket
+      type: string
+      description: The R2 bucket the objects are written to.
+    - name: prefix
+      type: string
+      description: The key prefix this build's objects are written under, ending in '/'.
+    - name: config-map-name
+      type: string
+      description: The ConfigMap the bundle records are stored in.
+    - name: config-map-namespace
+      type: string
+      description: >-
+        The namespace of that ConfigMap. Callers pass the run's own
+        namespace -- there is deliberately no default.
+    - name: owner-identifier-label-key
+      type: string
+      description: Optional owner identifier label key to apply to the ConfigMap.
+      default: ""
+    - name: owner-identifier-label-value
+      type: string
+      description: Optional owner identifier label value to apply to the ConfigMap.
+      default: ""
+  workspaces:
+    - name: source
+      description: The cloned repository, with the earlier tasks' .wrangler-out.
+    - name: r2-credentials
+      description: >-
+        The R2 key: files access-key-id, secret-access-key and endpoint
+        (empty means https://<account-id>.r2.cloudflarestorage.com).
+
+  steps:
+    # Check every path the earlier tasks recorded and hash every file, into
+    # one upload plan per environment (key, file, sha256 per line) and the
+    # environment's record. Planton's own script, over data.
+    - name: plan
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: R2_PREFIX
+          value: "$(params.prefix)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const crypto = require("node:crypto");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+        const sha256 = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+        const isRegularFile = (file) => { const s = fs.lstatSync(file, { throwIfNoEntry: false }); return Boolean(s && s.isFile()); };
+        const realpathOrNull = (file) => { try { return fs.realpathSync(file); } catch { return null; } };
+
+        function planEnvironment(env, out, sourceReal, prefix) {
+          const resolved = JSON.parse(fs.readFileSync(path.join(out, env, "resolved.json"), "utf8"));
+          const lines = [];
+          const record = {
+            worker_name: String(resolved.worker_name || ""),
+            main_module: "",
+            bundle_key: "",
+            bundle_sha256: "",
+            asset_count: 0,
+            assets_prefix: "",
+            assets_from: String(resolved.assets_from || ""),
+            required_secrets: (Array.isArray(resolved.required_secrets) ? resolved.required_secrets : []).map(String),
+          };
+          if (!/^.{1,63}$/.test(record.worker_name)) refuse(`${env}: the render recorded no usable Worker name.`);
+
+          if (resolved.main_module) {
+            const main = String(resolved.main_module);
+            if (!/^[A-Za-z0-9_][A-Za-z0-9._-]*\.js$/.test(main)) refuse(`${env}: the main module "${main}" is not a plain .js file name.`);
+            const file = path.join(out, env, main);
+            if (!isRegularFile(file)) refuse(`${env}: the main module ${main} is not a regular file in the bundle.`);
+            record.main_module = main;
+            record.bundle_key = `${prefix}${env}/${main}`;
+            record.bundle_sha256 = sha256(file);
+            lines.push([record.bundle_key, file, record.bundle_sha256]);
+          }
+
+          if (resolved.assets_dir) {
+            const folder = fs.realpathSync(String(resolved.assets_dir));
+            if (!folder.startsWith(sourceReal + path.sep)) refuse(`${env}: the assets folder ${resolved.assets_dir} is outside the repository.`);
+            const files = Array.isArray(resolved.assets_files) ? resolved.assets_files : [];
+            for (const entry of files) {
+              const rel = String(entry);
+              const segments = rel.split("/");
+              if (/[\t\r\n\\]/.test(rel) || segments.some((s) => s === "" || s === "." || s === "..")) refuse(`${env}: the asset path ${JSON.stringify(rel)} is not a plain relative path.`);
+              // A link is uploaded as what it points to, as wrangler does, and
+              // only when that is a regular file inside the repository.
+              const file = realpathOrNull(path.join(folder, ...segments));
+              if (!file || !file.startsWith(sourceReal + path.sep) || !fs.statSync(file).isFile()) refuse(`${env}: the asset ${rel} is not a regular file inside the repository.`);
+              lines.push([`${prefix}${env}/assets/${rel}`, file, sha256(file)]);
+            }
+            record.asset_count = files.length;
+            record.assets_prefix = `${prefix}${env}/assets/`;
+          }
+
+          fs.writeFileSync(path.join(out, env, "upload.tsv"), lines.map((l) => l.join("\t") + "\n").join(""));
+          fs.writeFileSync(path.join(out, env, "bundle.json"), JSON.stringify(record) + "\n");
+          console.log(`${env}: ${record.main_module || "no script"}, ${record.asset_count} asset files`);
+        }
+
+        function main() {
+          const source = process.env.SOURCE_PATH;
+          const out = path.join(source, ".wrangler-out");
+          const prefix = process.env.R2_PREFIX || "";
+          if (!prefix.endsWith("/") || prefix.startsWith("/") || prefix.split("/").some((s, i, all) => (s === "" && i < all.length - 1) || s === "." || s === "..")) {
+            refuse(`The artifact prefix "${prefix}" must be a relative key prefix ending in '/'.`);
+          }
+          const sourceReal = fs.realpathSync(source);
+          const environments = (process.env.WRANGLER_ENVIRONMENTS || "").split(/\s+/).filter(Boolean);
+          for (const env of environments) {
+            if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(env) || env.includes("..")) refuse(`"${env}" is not a Planton environment name this build can use.`);
+            planEnvironment(env, out, sourceReal, prefix);
+          }
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+    # Upload what the plan lists, write-once. The key is read from the
+    # workspace files into the CLI's own environment variables here, and is
+    # never echoed. R2 speaks S3 in region "auto"; the two checksum settings
+    # are Cloudflare's guidance for AWS CLI 2.23 and later, whose default
+    # integrity headers R2 does not accept.
+    - name: upload
+      image: amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: R2_CREDENTIALS_PATH
+          value: "$(workspaces.r2-credentials.path)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: CLOUDFLARE_ACCOUNT_ID
+          value: "$(params.account-id)"
+        - name: R2_BUCKET
+          value: "$(params.bucket)"
+        - name: AWS_DEFAULT_REGION
+          value: auto
+        - name: AWS_EC2_METADATA_DISABLED
+          value: "true"
+        - name: AWS_REQUEST_CHECKSUM_CALCULATION
+          value: WHEN_REQUIRED
+        - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+          value: WHEN_REQUIRED
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        set -f  # environment names are words, never globs
+
+        AWS_ACCESS_KEY_ID="$(cat "$R2_CREDENTIALS_PATH/access-key-id")"
+        AWS_SECRET_ACCESS_KEY="$(cat "$R2_CREDENTIALS_PATH/secret-access-key")"
+        export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+        endpoint=""
+        if [[ -f "$R2_CREDENTIALS_PATH/endpoint" ]]; then
+          endpoint="$(tr -d '[:space:]' < "$R2_CREDENTIALS_PATH/endpoint")"
+        fi
+        [[ -n "$endpoint" ]] || endpoint="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+
+        out="$SOURCE_PATH/.wrangler-out"
+        err="$(mktemp)"
+
+        # Prints the sha256 the object at key carries ("None" when it carries
+        # none). Returns 1 when there is no object at key, 2 when R2 could
+        # not be read.
+        stored_sha() {
+          if aws s3api head-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$1" \
+              --query 'Metadata.sha256' --output text 2>"$err" </dev/null; then
+            return 0
+          fi
+          if grep -q '(404)' "$err"; then return 1; fi
+          cat "$err" >&2
+          echo "Could not read $R2_BUCKET/$1 from R2." >&2
+          return 2
+        }
+
+        # An object already at key must be this build's own bytes.
+        same_or_refuse() {
+          [[ "$2" == "$3" ]] && return 0
+          echo "R2 already holds $R2_BUCKET/$1 with other content (its sha256 is $2, this build's is $3). Objects are written once, so a run record never points at a changed bundle: build a new revision, or remove the object if it was never deployed." >&2
+          exit 1
+        }
+
+        for env in $WRANGLER_ENVIRONMENTS; do
+          uploaded=0
+          kept=0
+          while IFS=$'\t' read -r key file sha; do
+            [[ -n "$key" ]] || continue
+            status=0
+            existing="$(stored_sha "$key")" || status=$?
+            if [[ "$status" == 0 ]]; then
+              same_or_refuse "$key" "$existing" "$sha"
+              kept=$((kept + 1))
+              continue
+            fi
+            [[ "$status" == 1 ]] || exit 1
+            if ! aws s3api put-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" \
+                --body "$file" --metadata "sha256=$sha" --if-none-match '*' >/dev/null 2>"$err" </dev/null; then
+              # Another run wrote the key between the check and the write.
+              if grep -q -e '(412)' -e 'PreconditionFailed' "$err"; then
+                status=0
+                existing="$(stored_sha "$key")" || status=$?
+                [[ "$status" == 0 ]] || exit 1
+                same_or_refuse "$key" "$existing" "$sha"
+                kept=$((kept + 1))
+                continue
+              fi
+              cat "$err" >&2
+              echo "Could not write $R2_BUCKET/$key to R2." >&2
+              exit 1
+            fi
+            uploaded=$((uploaded + 1))
+          done < "$out/$env/upload.tsv"
+          echo "$env: $uploaded objects uploaded, $kept already in R2 with the same content"
+        done
+
+    # The record the deploy stage reads, one key per environment.
+    - name: record
+      image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: CONFIG_MAP_NAME
+          value: "$(params.config-map-name)"
+        - name: CONFIG_MAP_NAMESPACE
+          value: "$(params.config-map-namespace)"
+        - name: OWNER_LABEL_KEY
+          value: "$(params.owner-identifier-label-key)"
+        - name: OWNER_LABEL_VALUE
+          value: "$(params.owner-identifier-label-value)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        set -f  # environment names are words, never globs
+
+        args=( create configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" --dry-run=client -o yaml )
+        for env in $WRANGLER_ENVIRONMENTS; do
+          args+=( "--from-file=$env=$SOURCE_PATH/.wrangler-out/$env/bundle.json" )
+        done
+        kubectl "${args[@]}" | kubectl apply -f -
+        if [[ -n "$OWNER_LABEL_KEY" && -n "$OWNER_LABEL_VALUE" ]]; then
+          kubectl label configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" \
+            "$OWNER_LABEL_KEY=$OWNER_LABEL_VALUE" --overwrite
+        fi

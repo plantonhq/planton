@@ -1,6 +1,6 @@
 ---
 title: Planton-Managed Builds — The Platform Tracks, the Task Catalog, and the Pin
-description: What a service built by Planton-managed Tekton actually runs — the platform tracks a build selects (dockerfile, buildpacks), the catalog tasks a repository pipeline references by plain name (git-clone, buildkit-daemonless, buildpacks, kustomize-build), the param contract the platform supplies to every build and the compiler verifies in both directions, the workspaces the platform binds, what the `platform-content/<version>` pin on a run record means and where those bytes live in the open-source repository, and the digest-pinned image set an air-gapped build cluster must mirror. Read when someone asks what the platform's build does or which images it pulls, is authoring a repository pipeline that should reuse a platform task, hits an `undeclared_param`, `missing_required_param`, `unbindable_workspace`, `unresolved_task_ref`, or `resolver_ref_unsupported` compile error, or asks what a run's pin means.
+description: What a service built by Planton-managed Tekton actually runs — the platform tracks a build selects (dockerfile, buildpacks, wrangler), the catalog tasks a repository pipeline references by plain name (git-clone, buildkit-daemonless, buildpacks, kustomize-build), the param contract the platform supplies to every build and the compiler verifies in both directions, the workspaces the platform binds, what the `platform-content/<version>` pin on a run record means and where those bytes live in the open-source repository, and the digest-pinned image set an air-gapped build cluster must mirror. Read when someone asks what the platform's build does or which images it pulls, is authoring a repository pipeline that should reuse a platform task, hits an `undeclared_param`, `missing_required_param`, `unbindable_workspace`, `unresolved_task_ref`, or `resolver_ref_unsupported` compile error, or asks what a run's pin means.
 ---
 
 # Planton-Managed Builds — The Platform Tracks, the Task Catalog, and the Pin
@@ -21,6 +21,7 @@ A service's `spec.build` selects a track by its builder:
 
 - `build.dockerfile` → the **dockerfile** track: clone the repository at the built commit, build and push the image with BuildKit from the service's Dockerfile (respecting `dockerfilePath` and `context`), render the kustomize overlays for the deploy stage.
 - `build.buildpacks` → the **buildpacks** track: clone, build and push the image with a Cloud Native Buildpacks builder (language detected from the source), render the kustomize overlays.
+- `build.wrangler` → the **wrangler** track: clone, bundle each environment with the project's own Wrangler in dry-run mode (`wrangler-bundle`), write each environment's `CloudflareWorker` from the Wrangler config (`wrangler-render`), and store the bundles and static assets in the team's R2 bucket (`r2-upload`, the only task holding the R2 keys). No image is built (`references/service.cloudflare-workers.md`).
 - `build.tektonPipeline` → no platform track: the service's own pipeline (from its repository at the built commit, or an organization-published record — `references/service.org-publishing.md`) compiles through the same compiler with the same contract.
 
 There is no platform track for Cloudflare Worker scripts; a Worker service builds through its own repository pipeline (`references/service.pipeline-authoring.md`).
@@ -47,12 +48,13 @@ The platform supplies ONE param map to every build, and the compiler verifies it
 - `kustomize-manifests-config-map-name`, `kustomize-base-directory`
 - `image-name` — present when the build names a registry (`build.registry` + `build.imageRepositoryPath`): `<registryHost>/<imageRepositoryPath>:<commitSha>`
 - dockerfile builds only: `dockerfile-config-map-name`, `build-context`, and `dockerfile-path` when declared
+- the wrangler track only: `wrangler-environments`, `wrangler-environment-sections`, `wrangler-config-path`, `wrangler-build-command`, `wrangler-account-id`, `wrangler-artifact-bucket`, `wrangler-artifact-prefix`, `wrangler-bundles-config-map-name`
 
 Plus the service's own `build.tektonPipeline.params` (free-form, cannot shadow the platform's names). The dogfood example of a complete declaration is the control plane's own pipeline in the platform repository; the compile verdict names every mismatch in one pass, so read all of them, not the first.
 
 ## Workspaces the platform binds
 
-A pipeline may require exactly one pipeline-level workspace: `source` (the clone). Any other REQUIRED pipeline-level workspace is `unbindable_workspace` — mark it optional or drop it (task-level optional workspaces such as the catalog tasks' `dockerconfig` are fine). Secrets are always runtime references (secret names, workspace mounts); an env var whose value looks like a literal secret is `literal_secret_env`.
+A pipeline may require exactly one pipeline-level workspace: `source` (the clone). The platform's own wrangler track also binds `r2-credentials` (the build's R2 keys, mounted only to its upload task); no authored pipeline can declare it. Any other REQUIRED pipeline-level workspace is `unbindable_workspace` — mark it optional or drop it (task-level optional workspaces such as the catalog tasks' `dockerconfig` are fine). Secrets are always runtime references (secret names, workspace mounts); an env var whose value looks like a literal secret is `literal_secret_env`.
 
 ## Validate before you push
 

@@ -6,7 +6,15 @@ A Worker is a script that runs on Cloudflare's edge, plus everything that hangs 
 
 - **Inline `content`** for a small ES module. The minimal and observability E2E scenarios use this. It needs nothing but the Cloudflare API token.
 - **`r2Bundle`** for a CI-built artifact. `bucket` is a CloudflareR2Bucket reference (or a literal name); the module fetches the object and deploys it.
-- **`assets`** alone for a static site. Combine it with a script for a full-stack app.
+- **`assets`** alone for a static site. Combine it with a script for a full-stack app. Its files come from `directory` (a folder on the deploy machine) or `r2` (a folder in an R2 bucket); exactly one is set.
+
+## Assets from R2 are staged before the engine runs
+
+The provider uploads static assets from a local folder: it hashes the folder's files at plan and uploads them at apply. A site built in CI has no folder on the deploy machine, so `assets.r2` names the R2 prefix the build was uploaded to, and Planton downloads every object under it into `.planton-assets` in the engine's working directory before the engine starts. Both modules then hand the provider `./.planton-assets`, so the stored path never changes between runs and only a change in the files plans an assets change.
+
+The staging folder is cleared on every run, so a file the previous build had and this one does not is never uploaded again. A prefix with no objects (a typo, or a build a lifecycle rule expired) stops the deploy with an error naming the bucket and prefix, before the engine runs. A destroy stages nothing. The download uses the same R2 key pair as `r2Bundle`, with list and read access on the assets bucket.
+
+Keep one prefix per build and keep it as long as a redeploy of that build may happen: the folder is read again on every deploy of the Worker, not only the first.
 
 ## An R2 bundle needs the connection's R2 keys
 
@@ -29,6 +37,10 @@ When Planton has no kind yet (Vectorize, Analytics Engine, Workflows, Pipelines,
 ## Migrations are one-shot
 
 `migrations` creates, renames, transfers, or deletes Durable Object classes on this upload. Cloudflare rejects a second apply of the same `newTag`. Do not put a migration in an idempotent live scenario. Author it, plan it (`e2e/migrations-plan.yaml`), prove it later by hand if needed.
+
+## The workers.dev address
+
+With `workersDev.enabled`, the `workers_dev_url` output carries `https://<name>.<account-subdomain>.workers.dev`. Both modules read it from the Worker's own record after the Worker and its workers.dev exposure exist, so a first deploy reports it at apply, never at plan. It stays empty when workers.dev is off, and when the account has never claimed a workers.dev subdomain (a one-time choice in the Cloudflare dashboard).
 
 ## Observability
 

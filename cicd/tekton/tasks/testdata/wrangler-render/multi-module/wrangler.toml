@@ -1,0 +1,4 @@
+# A Worker whose bundle wrangler splits into more than one module.
+name = "worker"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"

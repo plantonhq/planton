@@ -30,4 +30,13 @@ message CloudflareWorkerOutputs {
   // Zone id of each route, keyed the same way as route_ids. Import needs
   // both halves of {zone_id}/{route_id}.
   map<string, string> route_zone_ids = 7;
+
+  // The Worker's public address on Cloudflare's workers.dev domain,
+  // https://<script_name>.<account subdomain>.workers.dev (for example
+  // "https://api.acme.workers.dev"), as Cloudflare reports it for this Worker.
+  // Set only when spec.workers_dev.enabled is true, and empty otherwise; also
+  // empty when the account has not yet claimed its workers.dev subdomain (a
+  // one-time choice in the Cloudflare dashboard under Workers & Pages). Use it
+  // to reach or smoke-test a Worker that has no custom domain or route.
+  string workers_dev_url = 8;
 }

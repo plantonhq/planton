@@ -1,0 +1,85 @@
+---
+title: Shipping a Cloudflare Worker from Its Own Wrangler Config
+description: A Cloudflare Worker as a Service Hub service, built and deployed from the repository's own wrangler.toml / wrangler.jsonc. Covers build.wrangler and deploy.wrangler, which Wrangler section each environment deploys, where bundles are stored, Worker secrets, taking over a Worker that already runs, what the deploy keeps on the Worker, and every refusal with its fix. Read when someone wants to ship a Worker through Planton, registers a repository with a Wrangler config, asks why a Worker run is Blocked or refused, or asks what happens to a Worker they already deploy with wrangler deploy.
+---
+
+# Shipping a Cloudflare Worker from Its Own Wrangler Config
+
+A team that already ships with `wrangler deploy` keeps its Wrangler config as the Worker's only description. Planton never asks for a second description of the Worker. The service record holds only what Planton adds: where builds are stored, which Planton environment deploys which part of the config, where each secret comes from, and which already-running Workers the person agreed to take over.
+
+## What the person gets
+
+One push builds once. Staging updates; a protected production waits for its approver in the same run and ships the bundle built for production in that same build. Each environment deploys as an ordinary infra job applying the catalog's `CloudflareWorker`, so the plan, the gate, drift checks, rollback, redeploy and removals work exactly as for every other target. The run shows each environment's bundle and the Worker's workers.dev address.
+
+## The record
+
+```yaml
+spec:
+  build:
+    wrangler:
+      command: npm run build          # optional, runs after install
+      artifacts:
+        connection: cloudflare-acme   # a Cloudflare connection with its r2 keys set
+        account: 0123456789abcdef0123456789abcdef
+        bucket: acme-builds
+  deploy:
+    wrangler:
+      environments: { production: prod }   # only where a section is named differently
+      secrets:
+        production:
+          refs: { MAILER_TOKEN: "$secret/@production/site/MAILER_TOKEN" }
+      takeOver: [acme-site]                # only to replace a Worker that already runs
+```
+
+`build.wrangler` and `deploy.wrangler` always come together. Detection proposes both when the repository has a Wrangler config at the project root (`references/service.detection-first-registration.md`); bundle storage is the person's choice, so ask for the Cloudflare connection, account and bucket.
+
+## Which part of the config each environment deploys
+
+For each Planton environment, in order:
+
+1. the `[env.<name>]` section with the environment's own name;
+2. else the section `deploy.wrangler.environments` maps it to;
+3. else the top-level config, allowed for at most one environment.
+
+A section deploys as the Worker Wrangler names for it, `<top-level name>-<section>`, unless the section sets its own `name`; the top level deploys under the top-level name. The common layout is top-level production beside `[env.staging]`. Never guess a mapping for a differently named section: ask which section an environment should deploy.
+
+When the repository also has a kustomize tree, each environment's Worker is placed in its base and `overlays/<env>` is applied on top, so an overlay can patch the Worker or add resources beside it.
+
+The Worker deploys to `artifacts.account` unless the config names `account_id`, which must then be the same account: the deploy reads the bundle from the Worker's own account.
+
+## Builds and where bundles live
+
+The build installs from the lockfile (npm, pnpm, yarn or bun), runs the optional command, then runs the project's own Wrangler in dry-run mode once per environment, so each bundle is exactly what `wrangler deploy --env <section>` would upload. Each environment's bundle and static assets are stored write-once in the bucket under `services/<service>/<commit>/<run>/<env>/`. Only the upload step holds the R2 keys, and it runs none of the repository's code. The bucket's own lifecycle rule decides how long builds are kept; a rollback needs the build it returns to.
+
+## Secrets
+
+`secrets.required` in the config names what each environment's Worker needs (it is per environment; the top level's list is not inherited). For each name, an environment's secret is one of:
+
+- **Set in Planton**: mapped under `deploy.wrangler.secrets`; resolved on the runner at deploy, never logged.
+- **Kept on the Worker**: a Worker that already runs holds it; the deploy keeps every secret Planton doesn't set.
+- **Set nowhere**: the environment is held back. At a protected gate the run reads **Blocked** and the approval is refused until it is set; without a gate the environment is refused before anything runs. The fix is setting it: create the Planton secret and map it, or `wrangler secret put` on the Worker.
+
+`vars` are plain text: a secret reference in `vars` is refused at build.
+
+## Taking over a Worker that already runs
+
+When a Worker already runs under a name an environment deploys, Planton's first deploy replaces its code and the settings the config declares. Secrets Planton doesn't set, and routes and custom domains the config doesn't declare, stay as they are. Say exactly that before the person agrees, and name what deploys it today when Planton reports it (Wrangler, the dashboard, or Cloudflare's Git integration, which must then be disconnected, or the two writers overwrite each other).
+
+The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy refuses that environment before anything runs, naming the Worker. At a protected gate the approval must acknowledge the take-over: the console asks in Approve's confirmation, and the CLI asks before approving (`--yes` acknowledges). Approve only on the person's own word, never on their behalf.
+
+## Refusals and their fixes
+
+| The person reads | Fix |
+|---|---|
+| build.wrangler and deploy.wrangler come together | add the missing half |
+| the connection has no R2 keys | set the Cloudflare connection's `r2` section (an R2 API token's key pair) |
+| two environments would deploy the top-level config | map one of them to a section in `deploy.wrangler.environments` |
+| a setting the Worker can't express, naming the key | remove the key or file a platform gap (`references/craft.filing-platform-gaps.md`) |
+| a bundle with more than one module | the Worker kind uploads one script file; bundle into one |
+| a live Worker the service doesn't take over | confirm the take-over with the person, then add it to `takeOver` |
+| Blocked: a secret is set nowhere | set the secret, then approve |
+| `planton service deploy --image` refused for a Worker | a Worker is built from its config on each push: push, or redeploy a build with `planton service redeploy <service> --env <env>` |
+
+## What it does not do
+
+Preview deployments per pull request (previews deploy from a kustomize tree), gradual deployments, a bundle built in the team's own CI, private npm packages at install, multi-module Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.

@@ -114,3 +114,6 @@ backend.tf
 
 # The website-shell workspace package compiles to dist/ on every build and dev start; never committed.
 site/packages/website-shell/dist/
+
+# Assets a deploy staged from R2 into a module folder (pkg/iac/stagedassets).
+.planton-assets/

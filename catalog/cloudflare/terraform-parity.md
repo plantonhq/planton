@@ -31,7 +31,7 @@ how far that has progressed.
 | Supporting schema (pinned by this catalog's modules) | `aws@6.69.1` |
 | Kinds in the catalog | 66 |
 | Distinct provider resources consumed | 113 |
-| Spec fields authored across all kinds | 2099 |
+| Spec fields authored across all kinds | 2101 |
 | Module pins on `aws` | `~> 6.58` × 1 |
 | Module pins on `cloudflare` | `~> 5.28` × 66 |
 | Module pins on `tls` | `~> 4.0` × 1 |

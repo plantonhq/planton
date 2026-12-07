@@ -12,6 +12,9 @@
 #     are reproducible and the derived air-gap mirror list is immutable.
 #   - The derived image set matches the recorded set, so an image can never
 #     enter or leave what build clusters pull without a reviewed diff.
+#   - The wrangler track's scripts (section resolution, the render's mapping
+#     and refusals, the write-once upload) pass their tests, run straight
+#     from the task YAML against fixture Worker projects.
 #
 # The platform compiles builds from this content through its pin of this
 # module, so a tree that passes here is a tree the platform can pin.
@@ -51,3 +54,10 @@ jobs:
 
       - name: Content version, digest, and image discipline
         run: go test ./cicd/...
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: The wrangler track's scripts
+        run: node --test cicd/tekton/tasks/testdata/wrangler-render/wrangler.test.mjs

@@ -50,8 +50,8 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			in := validWorker()
 			in.Spec.Source = nil
 			in.Spec.Assets = &CloudflareWorkerAssets{
-				Directory: "dist",
-				Config:    &CloudflareWorkerAssetsConfig{NotFoundHandling: "single-page-application"},
+				Source: &CloudflareWorkerAssets_Directory{Directory: "dist"},
+				Config: &CloudflareWorkerAssetsConfig{NotFoundHandling: "single-page-application"},
 			}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
@@ -59,7 +59,7 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 		ginkgo.It("accepts a full-stack worker (script + assets + binding)", func() {
 			in := validWorker()
 			in.Spec.Assets = &CloudflareWorkerAssets{
-				Directory:   "dist",
+				Source:      &CloudflareWorkerAssets_Directory{Directory: "dist"},
 				BindingName: "ASSETS",
 				Config: &CloudflareWorkerAssetsConfig{
 					HtmlHandling:        "auto-trailing-slash",
@@ -72,9 +72,29 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts a static site whose files come from an R2 folder", func() {
+			in := validWorker()
+			in.Spec.Source = nil
+			in.Spec.Assets = &CloudflareWorkerAssets{
+				Source: &CloudflareWorkerAssets_R2{R2: &CloudflareWorkerAssetsR2Source{Bucket: ref("site-builds"), Prefix: "builds/web/3f2a9c1"}},
+				Config: &CloudflareWorkerAssetsConfig{NotFoundHandling: "single-page-application"},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts a full-stack worker whose script and assets both come from R2", func() {
+			in := validWorker()
+			in.Spec.Source = &CloudflareWorkerSpec_R2Bundle{R2Bundle: &CloudflareWorkerScriptBundle{Bucket: ref("builds"), Path: "web/3f2a9c1/worker.js"}}
+			in.Spec.Assets = &CloudflareWorkerAssets{
+				Source:      &CloudflareWorkerAssets_R2{R2: &CloudflareWorkerAssetsR2Source{Bucket: ref("builds"), Prefix: "web/3f2a9c1/assets/"}},
+				BindingName: "ASSETS",
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts run_worker_first as a global switch", func() {
 			in := validWorker()
-			in.Spec.Assets = &CloudflareWorkerAssets{Directory: "dist", Config: &CloudflareWorkerAssetsConfig{RunWorkerFirst: true}}
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_Directory{Directory: "dist"}, Config: &CloudflareWorkerAssetsConfig{RunWorkerFirst: true}}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
@@ -176,27 +196,48 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 
 		ginkgo.It("rejects an invalid assets html_handling", func() {
 			in := validWorker()
-			in.Spec.Assets = &CloudflareWorkerAssets{Directory: "dist", Config: &CloudflareWorkerAssetsConfig{HtmlHandling: "sometimes"}}
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_Directory{Directory: "dist"}, Config: &CloudflareWorkerAssetsConfig{HtmlHandling: "sometimes"}}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects an invalid assets not_found_handling", func() {
 			in := validWorker()
-			in.Spec.Assets = &CloudflareWorkerAssets{Directory: "dist", Config: &CloudflareWorkerAssetsConfig{NotFoundHandling: "redirect"}}
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_Directory{Directory: "dist"}, Config: &CloudflareWorkerAssetsConfig{NotFoundHandling: "redirect"}}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects assets with no directory", func() {
+		ginkgo.It("rejects assets with no source, naming both choices", func() {
 			in := validWorker()
 			in.Spec.Assets = &CloudflareWorkerAssets{Config: &CloudflareWorkerAssetsConfig{RunWorkerFirst: true}}
+			err := protovalidate.Validate(in)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("assets.directory"))
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("assets.r2"))
+		})
+
+		ginkgo.It("rejects an empty assets directory", func() {
+			in := validWorker()
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_Directory{Directory: ""}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an assets r2 folder with no bucket", func() {
+			in := validWorker()
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_R2{R2: &CloudflareWorkerAssetsR2Source{Prefix: "builds/web/"}}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an assets r2 folder with no prefix", func() {
+			in := validWorker()
+			in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_R2{R2: &CloudflareWorkerAssetsR2Source{Bucket: ref("site-builds")}}}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects run_worker_first set together with run_worker_first_rules", func() {
 			in := validWorker()
 			in.Spec.Assets = &CloudflareWorkerAssets{
-				Directory: "dist",
-				Config:    &CloudflareWorkerAssetsConfig{RunWorkerFirst: true, RunWorkerFirstRules: []string{"/api/*"}},
+				Source: &CloudflareWorkerAssets_Directory{Directory: "dist"},
+				Config: &CloudflareWorkerAssetsConfig{RunWorkerFirst: true, RunWorkerFirstRules: []string{"/api/*"}},
 			}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})

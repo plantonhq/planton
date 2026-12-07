@@ -2,6 +2,7 @@ package pulumistack
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -19,6 +20,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/backendconfig"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule"
 	pulumimoduleiacinput "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/iacinput"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/plantonhq/planton/pkg/kubernetes/execcredential"
 	"github.com/plantonhq/planton/pkg/kubernetes/kubeconfig"
 	"github.com/plantonhq/planton/shared/iac/pulumi"
@@ -114,6 +116,18 @@ func Run(moduleDir, stackFqdn, targetManifestPath string, pulumiOperation pulumi
 		if err := os.WriteFile(finalIacInputFilePath, []byte(iacInputYamlContent), 0600); err != nil {
 			return errors.Wrap(err, "failed to write IaC input file")
 		}
+	}
+
+	// Files the spec keeps in object storage go into the program's working
+	// directory before the engine runs (see stagedassets), with the R2 pair the
+	// program itself reads from the IaC input.
+	iacInputYaml, err := os.ReadFile(finalIacInputFilePath)
+	if err != nil {
+		return errors.Wrap(err, "failed to read IaC input file")
+	}
+	if err := stagedassets.StageIacInput(context.Background(), iacInputYaml, pulumiModuleRepoPath,
+		pulumiOperation == pulumi.PulumiOperationType_destroy); err != nil {
+		return err
 	}
 
 	// Update project name in Pulumi.yaml

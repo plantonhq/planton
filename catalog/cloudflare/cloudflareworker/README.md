@@ -26,7 +26,7 @@ spec:
 
 ## Static assets (static sites & full-stack apps)
 
-Point `assets` at a built site directory to serve it directly from Cloudflare's
+Point `assets` at a built site folder to serve it directly from Cloudflare's
 edge (Cloudflare Workers Static Assets — the converged successor to Cloudflare
 Pages for the build-and-upload model). Use it three ways:
 
@@ -55,9 +55,41 @@ spec:
 ```
 
 `config` is optional. `runWorkerFirst` (all paths) and `runWorkerFirstRules`
-(per-path; `!`-prefixed rules take precedence) are mutually exclusive. A new
-deploy with a changed `directory` ships a new version of the site — the same
-desired-state flow as any other Worker change.
+(per-path; `!`-prefixed rules take precedence) are mutually exclusive. A deploy
+whose files changed ships a new version of the site, and a deploy whose files
+did not change plans no change — the same desired-state flow as any other
+Worker change.
+
+### Where the files come from
+
+Set exactly one source:
+
+- `directory` — a folder on the machine that runs the deploy. Use it when you
+  deploy from the checkout that built the site.
+- `r2` — `{bucket, prefix}` naming a folder in an R2 bucket. Use it when the
+  site is built somewhere else, such as a CI job: upload the build output under
+  a prefix per build, and point the Worker at it. Planton reads the folder with
+  the same R2 key pair as `r2Bundle` (Object Read on the bucket) and places its
+  files on the deploy machine before the IaC engine runs, so the engine uploads
+  them exactly as it would a local folder. Each object is served at its key
+  relative to the prefix (`builds/web/3f2a9c1/assets/app.js` becomes
+  `/assets/app.js`). A prefix that holds no objects stops the deploy with an
+  error naming the bucket and prefix. `bucket` is a CloudflareR2Bucket
+  reference or a literal name.
+
+```yaml
+spec:
+  accountId: 0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d
+  workerName: marketing-site
+  r2Bundle:                    # optional: a script built by the same CI job
+    bucket: { value: site-builds }
+    path: builds/web/3f2a9c1/worker.js
+  assets:
+    r2:
+      bucket: { value: site-builds }
+      prefix: builds/web/3f2a9c1/public/
+    bindingName: ASSETS
+```
 
 ## Bindings (grouped by type)
 
@@ -110,7 +142,8 @@ literal id or a `valueFrom` reference to the producing resource:
 
 ## Routing
 
-- `workersDev` — expose on `<name>.<account-subdomain>.workers.dev`.
+- `workersDev` — expose on `<name>.<account-subdomain>.workers.dev`. The address
+  is reported as the `workers_dev_url` output.
 - `customDomains` — managed hostnames with automatic TLS (Cloudflare infers the zone).
 - `routes` — pattern-based routes within a zone (`{zoneId, pattern}`).
 
@@ -139,6 +172,7 @@ literal id or a `valueFrom` reference to the producing resource:
 | `custom_domain_ids` | Hostname → Cloudflare domain id (import) |
 | `route_ids` | List-index → Cloudflare route id (import) |
 | `route_zone_ids` | List-index → zone id (import) |
+| `workers_dev_url` | `https://<name>.<account-subdomain>.workers.dev` when `workersDev.enabled`; empty otherwise, or when the account has not claimed its workers.dev subdomain |
 
 ## Secrets
 

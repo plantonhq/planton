@@ -123,7 +123,11 @@ variable "spec" {
       namespace = optional(string, "")
     })), [])
     assets = optional(object({
-      directory = string
+      directory = optional(string)
+      r2 = optional(object({
+        bucket = string
+        prefix = string
+      }))
       config = optional(object({
         html_handling = optional(string, "")
         not_found_handling = optional(string, "")

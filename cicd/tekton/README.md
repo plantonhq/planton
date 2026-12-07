@@ -23,10 +23,11 @@ Every container image referenced here is pinned as `tag@sha256:digest`: the tag 
 
 ## Tracks
 
-A track is one pipeline file; its stem is the track name a service's build selects. Every track declares exactly the workspaces the platform binds (`source`) and the platform's param contract; a track nobody can select does not live here.
+A track is one pipeline file; its stem is the track name a service's build selects. Every track declares the platform's param contract and only workspaces the platform binds (`source`, and for the wrangler track `r2-credentials`); a track nobody can select does not live here.
 
 - `dockerfile.yaml` — clone, build and push the image with BuildKit from the service's Dockerfile, render the kustomize overlays for the deploy stage.
 - `buildpacks.yaml` — clone, build and push the image with Cloud Native Buildpacks (language auto-detected), render the kustomize overlays.
+- `wrangler.yaml` — a Cloudflare Worker built from the team's own Wrangler config: clone, bundle each Planton environment with the project's own wrangler, render each environment as one `CloudflareWorker` manifest (composed through the kustomize overlays when the project has them), and upload the bundles and static assets to R2. The render is the second deploy writer beside `kustomize-build` and fills the same ConfigMap contract. An environment deploys its own `[env.<name>]` section, a section mapped to it, or the top level, which at most one environment may fall to.
 
 ## Tasks
 
@@ -36,6 +37,11 @@ Tasks are referenced by their Tekton `metadata.name`, which is what a pipeline's
 - `buildkit.yaml` — task `buildkit-daemonless`: build and push an OCI image with BuildKit in daemonless mode.
 - `buildpacks.yaml` — task `buildpacks`: build and push an image with a Cloud Native Buildpacks builder.
 - `kustomize-build.yaml` — task `kustomize-build`: render the service's kustomize overlays and store them for the deploy stage.
+- `wrangler-bundle.yaml` — task `wrangler-bundle`: install a Worker project from its lockfile, run its build command, and bundle each environment with the project's own wrangler (`deploy --dry-run`), refusing a bundle of more than one module.
+- `wrangler-render.yaml` — task `wrangler-render`: render each environment's resolved Wrangler config (read through the project's own wrangler) as a `CloudflareWorker` manifest, refusing any key the kind cannot express, and store it for the deploy stage.
+- `r2-upload.yaml` — task `r2-upload`: upload each environment's bundle and assets to R2, write-once, and record where they are.
+
+The wrangler tasks' scripts are tested by `node --test tasks/testdata/wrangler-render/wrangler.test.mjs`, which runs each script extracted from its task YAML against fixture Worker projects.
 
 ## Referencing a catalog task from your own pipeline
 
@@ -56,3 +62,5 @@ The compiler inlines the task's definition from this catalog when the pipeline i
 - Owner-identifier labels are stamped on created resources from parameters the platform passes.
 - The image-building step of each image task, and no other step, declares what a build uses (4 GiB of memory and one CPU, from measured builds), with no limit. The scheduler then places a build only where it fits and the cluster autoscaler adds a node when none does; a large build slows down on a busy node and is never killed for its size. Which nodes a build may use is the runner's to say, never the catalog's: see `build.scheduling` on the Planton runner and platform kinds.
 - Secrets are runtime references (secret names, workspace mounts), never values in a definition.
+- A task that runs the team's code (install scripts, a build command, a tool the team installed) holds no credential. A credential goes to a task that runs only this catalog's scripts, as `r2-upload` alone holds the wrangler track's R2 key.
+- A script step takes its inputs through `env`, never a `$(params.…)` pasted into the script, so a value reaches the script as typed.

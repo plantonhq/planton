@@ -10,10 +10,13 @@ Provisions a Cloudflare Worker script and the companions that hang off it: worke
 - `cloudflare.WorkersRoute` — one per pattern
 - `cloudflare.WorkersCronTrigger` — when `schedules` is set
 - R2 fetch via the AWS S3 provider — only when `r2Bundle` is set. The provider signs with the connection's R2 key pair (`provider_config.r2`, falling back to the ambient `AWS_*` chain when absent) and reads the object's raw bytes whatever its Content-Type; an empty bundle stops the program with an error naming it
+- `cloudflare.getWorker` read — only when `workersDev.enabled`; the Worker's own record carries its workers.dev address, read after the script and its subdomain exist
+
+When `assets.r2` is set, `assets.directory` on the script is `./.planton-assets`, relative to the program's working directory: Planton downloads the R2 folder there before the engine runs (`pkg/iac/stagedassets`).
 
 ## Outputs
 
-`script_id`, `script_name`, `custom_domain_hostnames`, `route_patterns`, plus keyed maps `custom_domain_ids` (by hostname), `route_ids` and `route_zone_ids` (by list index) so import can reassemble `{account_id}/{domain_id}` and `{zone_id}/{route_id}`.
+`script_id`, `script_name`, `custom_domain_hostnames`, `route_patterns`, `workers_dev_url` (empty when workers.dev is off), plus keyed maps `custom_domain_ids` (by hostname), `route_ids` and `route_zone_ids` (by list index) so import can reassemble `{account_id}/{domain_id}` and `{zone_id}/{route_id}`.
 
 ## Feature-gated fields
 

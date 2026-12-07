@@ -150,6 +150,9 @@ spec:
 | `spec.tailConsumers[].namespace` | `string` |  |  |  |
 | `spec.assets` | `CloudflareWorkerAssets` |  |  |  |
 | `spec.assets.directory` | `string` | yes |  |  |
+| `spec.assets.r2` | `CloudflareWorkerAssetsR2Source` |  |  |  |
+| `spec.assets.r2.bucket` | `string \| valueFrom` | yes |  | CloudflareR2Bucket (`status.outputs.bucket_name`) |
+| `spec.assets.r2.prefix` | `string` | yes |  |  |
 | `spec.assets.config` | `CloudflareWorkerAssetsConfig` |  |  |  |
 | `spec.assets.config.htmlHandling` | `string` |  |  |  |
 | `spec.assets.config.notFoundHandling` | `string` |  |  |  |
@@ -942,19 +945,64 @@ Optional dispatch namespace of the consuming Worker.
 `CloudflareWorkerAssets`
 
 Static assets served by this Worker (Cloudflare Workers Static Assets). Point
-it at a built site directory to host a static site or single-page app at the
-edge; combine it with a script source above to run a full-stack app whose
+it at a built site folder (on the deploy machine, or in R2) to host a static
+site or single-page app at the edge; combine it with a script source above to run a full-stack app whose
 Functions handle dynamic routes while everything else is served as a static
 asset. When assets are set without a script source, the Worker is a pure
 static site. This is Cloudflare's converged successor to Pages for the
 "build-and-upload" hosting model.
 
+- rule: set where the site's files come from: assets.directory (a folder on the deploy machine) or assets.r2 (a folder in an R2 bucket)
+
 ### spec.assets.directory
 
 `string` · required
 
-Filesystem path to the directory of built assets to upload. Interpreted on
-the deploy runner — point it at your build output (e.g. "dist" or "build").
+Filesystem path to the folder of built assets to upload, read on the
+machine that runs the deploy: point it at your build output (e.g. "dist"
+or "build") when you deploy from the checkout that built it. When the
+build ran somewhere else (a CI job), upload its output to R2 and use `r2`.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.assets.r2
+
+`CloudflareWorkerAssetsR2Source`
+
+A folder in an R2 bucket that holds the built site (the CI build-artifact
+flow, the static-asset twin of r2_bundle). Planton reads the folder with
+the same R2 credentials as r2_bundle (the Cloudflare connection's R2 key
+pair, which needs Object Read on the bucket) and places its files on the
+deploy machine before the IaC engine runs, so the engine uploads them
+exactly as it would a local directory and plans stay stable: unchanged
+files plan no change. A prefix that holds no objects stops the deploy
+with an error naming the bucket and prefix.
+
+### spec.assets.r2.bucket
+
+`string | valueFrom` · required
+
+The R2 bucket that holds the site's files, or a reference to a
+CloudflareR2Bucket.
+
+- references: CloudflareR2Bucket (`status.outputs.bucket_name`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+
+### spec.assets.r2.prefix
+
+`string` · required
+
+The key prefix of the folder (e.g. "builds/web/3f2a9c1"). It is read as a
+folder, with or without a trailing "/": every object under it is one of the
+site's files, served at its key relative to the folder, so
+"builds/web/3f2a9c1/index.html" becomes "/index.html" and
+"builds/web/3f2a9c1/assets/app.js" becomes "/assets/app.js", while a
+sibling such as "builds/web/3f2a9c1-old/" is never included. A prefix per
+build keeps every deploy reproducible; the folder must still hold the files
+whenever the Worker is deployed again (a lifecycle rule that expires old
+builds makes a later redeploy of that build fail with the empty-prefix
+error).
 
 - rule: {"required":true}
 
@@ -1736,7 +1784,7 @@ Worker that is the tail-consumer resource, or a reference to a CloudflareWorker.
 
 ## Validation Rules
 
-- `spec.code_or_assets_required`: provide a script source (content or r2_bundle) and/or a static-asset directory (assets)
+- `spec.code_or_assets_required`: provide a script source (content or r2_bundle) and/or static assets (assets)
 - `spec.body_part_xor_main_module`: set body_part (service-worker syntax) or main_module (ES-module syntax), not both
 
 ## Outputs
@@ -1752,6 +1800,7 @@ Reference an output from another manifest as `valueFrom: {kind: CloudflareWorker
 | `status.outputs.custom_domain_ids` | `map<string, string>` | Cloudflare-assigned custom-domain ids, keyed by hostname (the for_each key). Needed so import can address cloudflare_workers_custom_domain as {account_id}/{domain_id}. |
 | `status.outputs.route_ids` | `map<string, string>` | Cloudflare-assigned route ids, keyed by the same index key the module uses for for_each (the list index as a string). Needed so import can address cloudflare_workers_route as {zone_id}/{route_id}. |
 | `status.outputs.route_zone_ids` | `map<string, string>` | Zone id of each route, keyed the same way as route_ids. Import needs both halves of {zone_id}/{route_id}. |
+| `status.outputs.workers_dev_url` | `string` | The Worker's public address on Cloudflare's workers.dev domain, https://<script_name>.<account subdomain>.workers.dev (for example "https://api.acme.workers.dev"), as Cloudflare reports it for this Worker. Set only when spec.workers_dev.enabled is true, and empty otherwise; also empty when the account has not yet claimed its workers.dev subdomain (a one-time choice in the Cloudflare dashboard under Workers & Pages). Use it to reach or smoke-test a Worker that has no custom domain or route. |
 
 ## References
 
@@ -1770,6 +1819,7 @@ Fields that can point at another resource's outputs:
 | `spec.customDomains[].zoneId` | CloudflareDnsZone | `status.outputs.zone_id` |
 | `spec.routes[].zoneId` | CloudflareDnsZone | `status.outputs.zone_id` |
 | `spec.tailConsumers[].service` | CloudflareWorker | `status.outputs.script_name` |
+| `spec.assets.r2.bucket` | CloudflareR2Bucket | `status.outputs.bucket_name` |
 | `spec.migrations.transferredClasses[].fromScript` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.migrations.steps[].transferredClasses[].fromScript` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.dispatchNamespaces[].outbound.worker.service` | CloudflareWorker | `status.outputs.script_name` |

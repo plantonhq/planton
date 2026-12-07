@@ -1,0 +1,376 @@
+# The wrangler track's bundle task: a Cloudflare Worker built from the
+# team's own Wrangler config. It installs the project from its lockfile,
+# runs the team's optional build command, and bundles each Planton
+# environment with the project's own wrangler (deploy --dry-run), which
+# writes the environment's one ES module, its source map and a README into
+# <workspace>/.wrangler-out/<planton-env>/. Nothing here needs or holds a
+# credential: this task runs the team's code (install scripts, the build
+# command, the wrangler it installed), and the R2 key the bundles are
+# uploaded with is bound to the r2-upload task alone.
+#
+# Which section an environment bundles, in order:
+#   1. an explicit env=section pair in environment-sections ('env=' is the
+#      top level);
+#   2. else the config's own [env.<planton-env>] section;
+#   3. else the top level, which at most one environment may fall to.
+# Two environments resolving to the same section would deploy one Worker
+# twice over, so that is refused, naming both. The resolution is written to
+# .wrangler-out/sections.json for the render, which reads the same sections.
+#
+# A CloudflareWorker uploads one script file, so an environment whose
+# bundle is more than one module (a split chunk, a .wasm or text module) is
+# refused with the files wrangler wrote. Static assets are not bundled:
+# wrangler leaves them where the config's assets.directory points, and the
+# render records that folder for the upload.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: wrangler-bundle
+spec:
+  description: >-
+    Install a Worker project from its lockfile, run its build command, and
+    bundle each Planton environment with the project's own wrangler.
+  params:
+    - name: project-root
+      type: string
+      description: Relative path to the project's root inside the cloned repo.
+      default: "."
+    - name: environments
+      type: string
+      description: The Planton environments to bundle, space-separated.
+    - name: environment-sections
+      type: string
+      description: >-
+        Explicit env=section pairs, space-separated; 'env=' maps an
+        environment to the top level. Empty uses the convention.
+      default: ""
+    - name: config-path
+      type: string
+      description: >-
+        The Wrangler config file relative to the project root; empty looks
+        for wrangler.json, wrangler.jsonc, then wrangler.toml there, in
+        Wrangler's own order.
+      default: ""
+    - name: build-command
+      type: string
+      description: >-
+        A command run in the project root after install and before Wrangler
+        bundles; empty runs none.
+      default: ""
+  workspaces:
+    - name: source
+      description: The cloned repository.
+
+  steps:
+    # The bun binary for a project locked with bun, copied out of its own
+    # pinned image into a volume the node steps put on their PATH. Every
+    # other package manager comes with the node image (npm) or through its
+    # corepack (pnpm, yarn), at the version the project's packageManager
+    # field names.
+    - name: bun
+      image: oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa
+      volumeMounts:
+        - name: tools
+          mountPath: /planton-tools
+      script: |
+        #!/bin/sh
+        set -eu
+        cp /usr/local/bin/bun /planton-tools/bun
+        ln -sf bun /planton-tools/bunx
+
+    # Install from the lockfile found upward from the project root to the
+    # repository root, so a workspace monorepo installs from its root. A
+    # project with no lockfile is refused: a build installs exactly what the
+    # team locked, never what a registry serves today.
+    - name: install
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      volumeMounts:
+        - name: tools
+          mountPath: /planton-tools
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: CI
+          value: "true"
+        - name: COREPACK_ENABLE_DOWNLOAD_PROMPT
+          value: "0"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        export PATH="/planton-tools:$PATH"
+
+        repo="$(cd "$SOURCE_PATH" && pwd -P)"
+        project="$(cd "$SOURCE_PATH/$PROJECT_ROOT" && pwd -P)"
+        case "$project/" in
+          "$repo"/*) ;;
+          *) echo "The project root '$PROJECT_ROOT' resolves outside the repository." >&2; exit 1 ;;
+        esac
+
+        dir="$project"
+        lock=""
+        while [[ -z "$lock" ]]; do
+          for candidate in package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb; do
+            if [[ -f "$dir/$candidate" ]]; then lock="$candidate"; break; fi
+          done
+          [[ -n "$lock" || "$dir" == "$repo" ]] && break
+          dir="$(dirname "$dir")"
+        done
+        if [[ -z "$lock" ]]; then
+          echo "No lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock, bun.lock) between the project root '$PROJECT_ROOT' and the repository root. Planton installs exactly what the project locked, and runs the wrangler it locked: commit the lockfile your package manager writes." >&2
+          exit 1
+        fi
+
+        cd "$dir"
+        echo "Installing from ${dir#"$repo"}/$lock"
+        case "$lock" in
+          package-lock.json) npm ci --no-audit --no-fund ;;
+          pnpm-lock.yaml) corepack pnpm install --frozen-lockfile ;;
+          yarn.lock)
+            # Yarn 2 and later write a __metadata block; Yarn 1 does not, and
+            # the two spell "install exactly the lockfile" differently.
+            if grep -q '^__metadata:' yarn.lock; then
+              corepack yarn install --immutable
+            else
+              corepack yarn install --frozen-lockfile
+            fi
+            ;;
+          bun.lock|bun.lockb) bun install --frozen-lockfile ;;
+        esac
+
+    # The team's build command, as typed, from the project root. The command
+    # arrives through the environment, never pasted into this script.
+    - name: build
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      volumeMounts:
+        - name: tools
+          mountPath: /planton-tools
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: WRANGLER_BUILD_COMMAND
+          value: "$(params.build-command)"
+        - name: CI
+          value: "true"
+        - name: COREPACK_ENABLE_DOWNLOAD_PROMPT
+          value: "0"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        if [[ -z "$WRANGLER_BUILD_COMMAND" ]]; then
+          echo "No build command: wrangler's own bundling is the build."
+          exit 0
+        fi
+        cd "$SOURCE_PATH/$PROJECT_ROOT"
+        export PATH="/planton-tools:$PWD/node_modules/.bin:$PATH"
+        echo "Running the build command: $WRANGLER_BUILD_COMMAND"
+        bash -c "$WRANGLER_BUILD_COMMAND"
+
+    # Resolve each environment's section and bundle it. The logic is a Node
+    # script so the compiled run record shows exactly what ran; its tests
+    # (testdata/wrangler-render/) run this very script, extracted from here.
+    - name: bundle
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      volumeMounts:
+        - name: tools
+          mountPath: /planton-tools
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: WRANGLER_ENVIRONMENTS
+          value: "$(params.environments)"
+        - name: WRANGLER_ENVIRONMENT_SECTIONS
+          value: "$(params.environment-sections)"
+        - name: WRANGLER_CONFIG_PATH
+          value: "$(params.config-path)"
+        - name: CI
+          value: "true"
+        - name: WRANGLER_SEND_METRICS
+          value: "false"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const { spawnSync } = require("node:child_process");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+
+        // A Planton environment name becomes a directory, an R2 key segment
+        // and a ConfigMap key, so it is held to the alphabet all three accept.
+        const ENV_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+        const SECTION_NAME = /^[A-Za-z0-9_-]*$/;
+        const words = (value) => (value || "").split(/\s+/).filter(Boolean);
+
+        function plannedEnvironments(value) {
+          const environments = words(value);
+          if (environments.length === 0) refuse("No Planton environments to build: wrangler-environments is empty.");
+          const seen = new Set();
+          for (const env of environments) {
+            if (!ENV_NAME.test(env) || env.includes("..")) refuse(`"${env}" is not a Planton environment name this build can use (letters, digits, '.', '_' and '-').`);
+            if (seen.has(env)) refuse(`Planton environment "${env}" is listed twice in wrangler-environments.`);
+            seen.add(env);
+          }
+          return environments;
+        }
+
+        function explicitSections(value, environments) {
+          const pairs = {};
+          for (const pair of words(value)) {
+            const at = pair.indexOf("=");
+            if (at <= 0) refuse(`"${pair}" in deploy.wrangler.environments is not env=section.`);
+            const env = pair.slice(0, at);
+            const section = pair.slice(at + 1);
+            if (!environments.includes(env)) refuse(`deploy.wrangler.environments maps "${env}", which is not one of the environments this build deploys (${environments.join(", ")}).`);
+            if (Object.hasOwn(pairs, env)) refuse(`deploy.wrangler.environments maps "${env}" twice.`);
+            if (!SECTION_NAME.test(section)) refuse(`"${section}" is not a Wrangler environment name.`);
+            pairs[env] = section;
+          }
+          return pairs;
+        }
+
+        // Wrangler's own lookup order in one directory: wrangler.json,
+        // wrangler.jsonc, wrangler.toml.
+        function configFile(projectRoot, given) {
+          if (given) {
+            const file = path.resolve(projectRoot, given);
+            if (!fs.existsSync(file)) refuse(`The Wrangler config ${given} does not exist under the project root.`);
+            return file;
+          }
+          for (const name of ["wrangler.json", "wrangler.jsonc", "wrangler.toml"]) {
+            const file = path.join(projectRoot, name);
+            if (fs.existsSync(file)) return file;
+          }
+          refuse("No Wrangler config in the project root (wrangler.json, wrangler.jsonc or wrangler.toml). Add one, or name it in deploy.wrangler.config_path.");
+        }
+
+        // The project's own wrangler, as installed from its lockfile. A build
+        // never brings a wrangler of its own: the team's config is read and
+        // bundled by exactly the version the team runs.
+        function projectWrangler(projectRoot) {
+          let manifest;
+          try {
+            manifest = require.resolve("wrangler/package.json", { paths: [projectRoot] });
+          } catch {
+            refuse("The project does not install wrangler. Add wrangler to its devDependencies and lockfile: Planton bundles and reads the config with the project's own wrangler.");
+          }
+          const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
+          const bin = typeof pkg.bin === "string" ? pkg.bin : pkg.bin && pkg.bin.wrangler;
+          if (!bin) refuse(`wrangler ${pkg.version} names no wrangler executable.`);
+          const api = require(require.resolve("wrangler", { paths: [projectRoot] }));
+          if (typeof api.unstable_readConfig !== "function") {
+            refuse(`wrangler ${pkg.version} does not export unstable_readConfig, which Planton reads the resolved config through. Upgrade the project's wrangler to a 4.x release.`);
+          }
+          return { version: pkg.version, bin: path.join(path.dirname(manifest), bin), api };
+        }
+
+        function definedEnvironments(wrangler, config) {
+          let top;
+          try {
+            top = wrangler.api.unstable_readConfig({ config }, { hideWarnings: true });
+          } catch (error) {
+            refuse(`wrangler ${wrangler.version} could not read ${path.basename(config)}:\n${error.message}`);
+          }
+          if (Array.isArray(top.definedEnvironments)) return top.definedEnvironments;
+          if (typeof wrangler.api.experimental_readRawConfig === "function") {
+            return Object.keys(wrangler.api.experimental_readRawConfig({ config }).rawConfig.env || {});
+          }
+          refuse(`wrangler ${wrangler.version} does not say which environments the config defines. Upgrade the project's wrangler to a 4.x release.`);
+        }
+
+        const sectionLabel = (section) => (section ? `[env.${section}]` : "the top level");
+
+        function resolveSections(environments, explicit, defined, config) {
+          const sections = {};
+          for (const env of environments) {
+            if (Object.hasOwn(explicit, env)) {
+              const section = explicit[env];
+              if (section && !defined.includes(section)) {
+                refuse(`deploy.wrangler.environments maps "${env}" to [env.${section}], which ${path.basename(config)} does not define (it defines: ${defined.join(", ") || "none"}).`);
+              }
+              sections[env] = section;
+            } else {
+              sections[env] = defined.includes(env) ? env : "";
+            }
+          }
+          // Two environments on one section deploy one Worker twice over.
+          const owner = new Map();
+          for (const env of environments) {
+            const section = sections[env];
+            if (owner.has(section)) {
+              const other = owner.get(section);
+              if (section === "") {
+                refuse(`Planton environments "${other}" and "${env}" both fall to the top level of ${path.basename(config)}, so both would deploy the same Worker. Give one of them its own [env.<name>] section, or map it to a section in the deploy.wrangler.environments field.`);
+              }
+              refuse(`Planton environments "${other}" and "${env}" both resolve to [env.${section}], so both would deploy the same Worker. Map each to its own section in the deploy.wrangler.environments field.`);
+            }
+            owner.set(section, env);
+          }
+          return sections;
+        }
+
+        function filesUnder(dir, prefix = "") {
+          const out = [];
+          for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) out.push(...filesUnder(path.join(dir, entry.name), rel));
+            else out.push(rel);
+          }
+          return out.sort();
+        }
+
+        function bundle(wrangler, projectRoot, config, env, section, outdir) {
+          console.log(`\n== ${env}: wrangler deploy --dry-run --env=${section} (${sectionLabel(section)})`);
+          const run = spawnSync(process.execPath, [wrangler.bin, "deploy", "--dry-run", "--config", config, `--env=${section}`, "--outdir", outdir], {
+            cwd: projectRoot,
+            stdio: "inherit",
+          });
+          if (run.status !== 0) refuse(`wrangler deploy --dry-run failed for Planton environment "${env}" (${sectionLabel(section)}); its output is above.`);
+
+          // One script file: the main module, its map, wrangler's README.
+          const files = fs.existsSync(outdir) ? filesUnder(outdir) : [];
+          const modules = files.filter((f) => !f.includes("/") && f.endsWith(".js"));
+          const allowed = new Set(["README.md"]);
+          if (modules.length === 1) { allowed.add(modules[0]); allowed.add(`${modules[0]}.map`); }
+          const extra = files.filter((f) => !allowed.has(f));
+          if (extra.length > 0) {
+            refuse(`Planton environment "${env}" bundles to more than one module: ${files.join(", ")}. A CloudflareWorker uploads one script file, so the Worker must bundle to a single ES module: drop whatever makes wrangler emit the others (a dynamic import split into a chunk, find_additional_modules, a .wasm, text or data module rule).`);
+          }
+          console.log(`${env}: ${modules[0] || "no script (static assets only)"}`);
+        }
+
+        function main() {
+          const source = process.env.SOURCE_PATH;
+          const projectRoot = path.resolve(source, process.env.PROJECT_ROOT || ".");
+          const out = path.join(source, ".wrangler-out");
+          const environments = plannedEnvironments(process.env.WRANGLER_ENVIRONMENTS);
+          const explicit = explicitSections(process.env.WRANGLER_ENVIRONMENT_SECTIONS, environments);
+          const config = configFile(projectRoot, process.env.WRANGLER_CONFIG_PATH);
+          const wrangler = projectWrangler(projectRoot);
+          const sections = resolveSections(environments, explicit, definedEnvironments(wrangler, config), config);
+          console.log(`wrangler ${wrangler.version}, ${path.relative(source, config)}`);
+          for (const env of environments) console.log(`  ${env} -> ${sectionLabel(sections[env])}`);
+
+          fs.rmSync(out, { recursive: true, force: true });
+          fs.mkdirSync(out, { recursive: true });
+          for (const env of environments) bundle(wrangler, projectRoot, config, env, sections[env], path.join(out, env));
+          fs.writeFileSync(path.join(out, "sections.json"), JSON.stringify({ config, wrangler_version: wrangler.version, sections }, null, 2) + "\n");
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+  volumes:
+    - name: tools
+      emptyDir: {}

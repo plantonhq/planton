@@ -14,7 +14,10 @@
 # the account), NOT with the Cloudflare API token above. The pair is the
 # Cloudflare connection's r2 block (Pulumi: provider_config.r2; OpenTofu:
 # TF_VAR_r2_access_key_id / TF_VAR_r2_secret_access_key) and needs Object
-# Read on the bundle bucket. An inline-content Worker needs no R2 pair: its
+# Read on the bundle bucket. The same pair reads spec.assets.r2: Planton
+# lists and downloads that folder through the same S3-compatible API before
+# the engine runs (pkg/iac/stagedassets), so it needs Object Read (list and
+# get) on the assets bucket too. An inline-content Worker needs no R2 pair: its
 # tofu module configures the storage provider with an inert placeholder that
 # never signs a request.
 #
@@ -42,7 +45,7 @@ spec:
         name: Workers Scripts Read
         scope: com.cloudflare.api.account
         provenance: derived
-        notes: Refresh/import the script and its settings via GET on the same paths (derived from the modules' API surface).
+        notes: Refresh/import the script and its settings via GET on the same paths, and, when workers.dev is enabled, read the Worker's record via GET /accounts/{account_id}/workers/workers/{worker_id} for its workers.dev address (the Terraform module's cloudflare_worker data source, mirrored by the Pulumi module's getWorker read) (derived from the modules' API surface).
       - purpose: ManageRoutes
         name: Workers Routes Write
         scope: com.cloudflare.api.account.zone

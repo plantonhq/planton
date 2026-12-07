@@ -32,6 +32,7 @@ go_library(
         "//pkg/iac/iacinput/iacinputproviderconfig",
         "//pkg/iac/iacinput/providerenvvars",
         "//pkg/iac/provisioner",
+        "//pkg/iac/stagedassets",
         "//pkg/iac/tofu/backendconfig",
         "//pkg/iac/tofu/generators",
         "//pkg/iac/tofu/tfbackend",

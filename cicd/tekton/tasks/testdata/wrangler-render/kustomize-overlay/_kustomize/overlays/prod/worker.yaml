@@ -1,0 +1,6 @@
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: site
+spec:
+  usageModel: standard

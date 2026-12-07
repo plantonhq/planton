@@ -1,0 +1,28 @@
+# A staging section plus the top level, which production falls to.
+name = "shop"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+LOG_LEVEL = "info"
+FEATURES = { checkout = true }
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "0f2ac74b498b48028cb68387c421e279"
+
+[env.staging]
+workers_dev = true
+
+[env.staging.vars]
+LOG_LEVEL = "debug"
+
+[[env.staging.kv_namespaces]]
+binding = "CACHE"
+id = "7c3b1f0e2d4a4b6c8e9f0a1b2c3d4e5f"

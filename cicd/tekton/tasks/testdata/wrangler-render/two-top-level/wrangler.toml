@@ -1,0 +1,4 @@
+# No sections: staging and prod would both fall to the top level.
+name = "solo"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"

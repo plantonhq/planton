@@ -1,0 +1,218 @@
+{
+  "apiVersion": "cloudflare.planton.dev/v1alpha1",
+  "kind": "CloudflareWorker",
+  "metadata": {
+    "name": "edge",
+    "env": "prod"
+  },
+  "spec": {
+    "accountId": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d",
+    "workerName": "edge",
+    "compatibilityDate": "2025-06-01",
+    "mainModule": "index.js",
+    "vars": {
+      "GREETING": "hello"
+    },
+    "jsonBindings": [
+      {
+        "name": "LIMITS",
+        "json": "{\"max\":10}"
+      }
+    ],
+    "durableObjects": [
+      {
+        "name": "ROOMS",
+        "className": "Room"
+      }
+    ],
+    "workflows": [
+      {
+        "name": "FLOW",
+        "workflowName": "onboarding"
+      }
+    ],
+    "kvNamespaces": [
+      {
+        "name": "KV",
+        "namespaceId": {
+          "value": "0f2ac74b498b48028cb68387c421e279"
+        }
+      }
+    ],
+    "sendEmail": [
+      {
+        "name": "MAIL",
+        "destinationAddress": "ops@example.com"
+      }
+    ],
+    "queues": [
+      {
+        "name": "JOBS",
+        "queueName": {
+          "value": "edge-jobs"
+        }
+      }
+    ],
+    "r2Buckets": [
+      {
+        "name": "FILES",
+        "bucketName": {
+          "value": "edge-files"
+        },
+        "jurisdiction": "eu"
+      }
+    ],
+    "d1Databases": [
+      {
+        "name": "DB",
+        "databaseId": {
+          "value": "3a7c1e4f-2b8d-4c6a-9e1f-5d7b3a9c2e4f"
+        }
+      }
+    ],
+    "vectorizeIndexes": [
+      {
+        "name": "INDEX",
+        "indexName": "edge-index"
+      }
+    ],
+    "hyperdriveConfigs": [
+      {
+        "name": "PG",
+        "configId": {
+          "value": "6b8e2c4a1f3d4e5b9a7c0d2e4f6a8b1c"
+        }
+      }
+    ],
+    "services": [
+      {
+        "name": "AUTH",
+        "service": {
+          "value": "auth"
+        },
+        "entrypoint": "AuthApi"
+      }
+    ],
+    "analyticsEngineDatasets": [
+      {
+        "name": "EVENTS",
+        "dataset": "EVENTS"
+      }
+    ],
+    "dispatchNamespaces": [
+      {
+        "name": "TENANTS",
+        "namespace": "tenants"
+      }
+    ],
+    "mtlsCertificates": [
+      {
+        "name": "CERT",
+        "certificateId": "4e6a8c1f-3b5d-4f7a-9c2e-6b8d0f2a4c6e"
+      }
+    ],
+    "browsers": [
+      {
+        "name": "BROWSER"
+      }
+    ],
+    "ai": [
+      {
+        "name": "AI"
+      }
+    ],
+    "images": [
+      {
+        "name": "IMAGES"
+      }
+    ],
+    "pipelines": [
+      {
+        "name": "STREAM",
+        "pipeline": "edge-events"
+      }
+    ],
+    "secretsStoreSecrets": [
+      {
+        "name": "TOKEN",
+        "storeId": "8c1f3a5e7b9d4f2a6c8e0b2d4f6a8c1e",
+        "secretName": "api-token"
+      }
+    ],
+    "rateLimits": [
+      {
+        "name": "LIMITER",
+        "namespace": "1001",
+        "simple": {
+          "limit": 100,
+          "period": 60
+        }
+      }
+    ],
+    "versionMetadata": [
+      {
+        "name": "VERSION"
+      }
+    ],
+    "schedules": [
+      "*/5 * * * *"
+    ],
+    "limits": {
+      "cpuMs": 100
+    },
+    "placement": {
+      "mode": "smart"
+    },
+    "migrations": {
+      "newTag": "v2",
+      "steps": [
+        {
+          "newSqliteClasses": [
+            "Room"
+          ]
+        },
+        {
+          "renamedClasses": [
+            {
+              "from": "Room",
+              "to": "ChatRoom"
+            }
+          ]
+        }
+      ]
+    },
+    "tailConsumers": [
+      {
+        "service": {
+          "value": "edge-tail"
+        }
+      }
+    ],
+    "logpush": true,
+    "observability": {
+      "enabled": true,
+      "headSamplingRate": 0.5
+    },
+    "routes": [
+      {
+        "zoneId": {
+          "value": "9d2b6f4c1a7e4c3b8f5a6d7e8c9b0a1f"
+        },
+        "pattern": "edge.example.com/api/*"
+      }
+    ],
+    "customDomains": [
+      {
+        "hostname": "app.example.com"
+      }
+    ],
+    "workersDev": {
+      "enabled": false
+    },
+    "keepBindings": [
+      "secret_text",
+      "plain_text",
+      "json"
+    ]
+  }
+}

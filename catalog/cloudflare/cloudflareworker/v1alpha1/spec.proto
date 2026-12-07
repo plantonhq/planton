@@ -21,7 +21,7 @@ message CloudflareWorkerSpec {
   // assets on a script.
   option (buf.validate.message).cel = {
     id: "spec.code_or_assets_required"
-    message: "provide a script source (content or r2_bundle) and/or a static-asset directory (assets)"
+    message: "provide a script source (content or r2_bundle) and/or static assets (assets)"
     expression: "has(this.content) || has(this.r2_bundle) || has(this.assets)"
   };
   // body_part marks service-worker syntax; main_module marks ES-module syntax.
@@ -159,8 +159,8 @@ message CloudflareWorkerSpec {
   repeated CloudflareWorkerTailConsumer tail_consumers = 29;
 
   // Static assets served by this Worker (Cloudflare Workers Static Assets). Point
-  // it at a built site directory to host a static site or single-page app at the
-  // edge; combine it with a script source above to run a full-stack app whose
+  // it at a built site folder (on the deploy machine, or in R2) to host a static
+  // site or single-page app at the edge; combine it with a script source above to run a full-stack app whose
   // Functions handle dynamic routes while everything else is served as a static
   // asset. When assets are set without a script source, the Worker is a pure
   // static site. This is Cloudflare's converged successor to Pages for the
@@ -615,24 +615,71 @@ message CloudflareWorkerTailConsumer {
 }
 
 // CloudflareWorkerAssets configures Cloudflare Workers Static Assets: a built
-// directory of files (HTML/CSS/JS/images) uploaded with the Worker and served
-// directly from Cloudflare's edge. The module uploads the directory's contents
-// and Cloudflare computes the asset manifest; a new deploy with a changed
-// directory ships a new version of the site.
+// folder of files (HTML/CSS/JS/images) uploaded with the Worker and served
+// directly from Cloudflare's edge. The module uploads the folder's contents and
+// Cloudflare computes the asset manifest from them, so a deploy whose files are
+// unchanged plans no change and a deploy with changed files ships a new version
+// of the site.
 message CloudflareWorkerAssets {
-  // Filesystem path to the directory of built assets to upload. Interpreted on
-  // the deploy runner — point it at your build output (e.g. "dist" or "build").
-  string directory = 1 [(buf.validate.field).required = true];
+  // Exactly one source of the site's files must be set.
+  option (buf.validate.message).cel = {
+    id: "assets.source_required"
+    message: "set where the site's files come from: assets.directory (a folder on the deploy machine) or assets.r2 (a folder in an R2 bucket)"
+    expression: "has(this.directory) || has(this.r2)"
+  };
+
+  // Where the site's files come from: exactly one of the two cases below.
+  oneof source {
+    // Filesystem path to the folder of built assets to upload, read on the
+    // machine that runs the deploy: point it at your build output (e.g. "dist"
+    // or "build") when you deploy from the checkout that built it. When the
+    // build ran somewhere else (a CI job), upload its output to R2 and use `r2`.
+    string directory = 1 [(buf.validate.field).string.min_len = 1];
+
+    // A folder in an R2 bucket that holds the built site (the CI build-artifact
+    // flow, the static-asset twin of r2_bundle). Planton reads the folder with
+    // the same R2 credentials as r2_bundle (the Cloudflare connection's R2 key
+    // pair, which needs Object Read on the bucket) and places its files on the
+    // deploy machine before the IaC engine runs, so the engine uploads them
+    // exactly as it would a local directory and plans stay stable: unchanged
+    // files plan no change. A prefix that holds no objects stops the deploy
+    // with an error naming the bucket and prefix.
+    CloudflareWorkerAssetsR2Source r2 = 2;
+  }
 
   // Behavior for serving the assets (header injection, redirects, HTML routing,
   // SPA handling). Optional; sensible Cloudflare defaults apply when omitted.
-  CloudflareWorkerAssetsConfig config = 2;
+  CloudflareWorkerAssetsConfig config = 3;
 
   // When set, exposes the asset namespace to the Worker script as a binding of
   // this JS variable name (so code can call e.g. env.ASSETS.fetch(request)).
   // Leave empty for a pure static site that has no script. Only meaningful when
   // a script source is also provided.
-  string binding_name = 3;
+  string binding_name = 4;
+}
+
+// CloudflareWorkerAssetsR2Source names the R2 folder that holds a Worker's built
+// static assets.
+message CloudflareWorkerAssetsR2Source {
+  // The R2 bucket that holds the site's files, or a reference to a
+  // CloudflareR2Bucket.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef bucket = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareR2Bucket,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.bucket_name"
+  ];
+
+  // The key prefix of the folder (e.g. "builds/web/3f2a9c1"). It is read as a
+  // folder, with or without a trailing "/": every object under it is one of the
+  // site's files, served at its key relative to the folder, so
+  // "builds/web/3f2a9c1/index.html" becomes "/index.html" and
+  // "builds/web/3f2a9c1/assets/app.js" becomes "/assets/app.js", while a
+  // sibling such as "builds/web/3f2a9c1-old/" is never included. A prefix per
+  // build keeps every deploy reproducible; the folder must still hold the files
+  // whenever the Worker is deployed again (a lifecycle rule that expires old
+  // builds makes a later redeploy of that build fail with the empty-prefix
+  // error).
+  string prefix = 2 [(buf.validate.field).required = true];
 }
 
 // CloudflareWorkerAssetsConfig controls how static assets are served.

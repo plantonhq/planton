@@ -1,0 +1,206 @@
+# The platform's wrangler build track: a Cloudflare Worker built from the
+# team's own Wrangler config. Clone, bundle each Planton environment with the
+# project's own wrangler (deploy --dry-run), render each environment's
+# resolved config as one CloudflareWorker manifest, and upload the bundles
+# and static assets to R2 for the deploy stage. The render is Planton's
+# second deploy writer beside kustomize-build: it fills the same ConfigMap
+# contract (one key per environment, base64 of the environment's
+# manifests), so the deploy stage reads a Worker exactly as it reads any
+# other kind.
+#
+# Why the upload is its own task: the bundle and render tasks run the
+# team's code (its install scripts, its build command, the wrangler it
+# installed), and the team's code must never see the R2 key. r2-upload is
+# the only task that binds the r2-credentials workspace, and it runs only
+# Planton's own scripts over the files the earlier tasks left.
+#
+# How an environment finds its Wrangler section, in order: an explicit
+# env=section pair in wrangler-environment-sections; else the config's own
+# [env.<planton-env>] section; else the top level, which at most one
+# environment may fall to (two would deploy the same Worker). The
+# wrangler-bundle task applies the rules and refuses what they refuse.
+#
+# Task references are plain Tekton name refs resolved from the embedded
+# task catalog at compile. ConfigMap-writing tasks receive
+# $(context.pipelineRun.namespace) so the compiled pipeline is
+# target-neutral.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: wrangler
+spec:
+  description: >
+    Build a Cloudflare Worker from the team's own Wrangler config: bundle it
+    per environment, render each environment as a CloudflareWorker manifest,
+    and upload the bundles and static assets to R2.
+  params:
+    - name: git-url
+      type: string
+      description: "The Git URL to clone"
+    - name: git-revision
+      type: string
+      description: "Git revision to checkout"
+      default: "main"
+    - name: git-branch
+      type: string
+      description: "Git branch name"
+      default: ""
+    # Supplied only when the service's build names a container registry.
+    # This track builds no image; it declares the name so such a service is
+    # never refused, and never reads it.
+    - name: image-name
+      type: string
+      description: "Unused by this track: it builds no image"
+      default: ""
+    - name: kustomize-manifests-config-map-name
+      type: string
+      description: "Name of the config-map to store each environment's rendered manifests"
+    - name: project-root
+      type: string
+      description: "Relative path to the project's root inside the cloned repo"
+      default: "."
+    - name: sparse-checkout-directories
+      type: string
+      description: "list of comma separated directory patterns to git-clone Task's sparseCheckoutDirectories param"
+      default: ""
+    - name: kustomize-base-directory
+      type: string
+      description: "Relative path to the kustomize base directory inside project root"
+      default: "_kustomize"
+    - name: owner-identifier-label-key
+      type: string
+      description: Optional owner identifier label key to add to the ConfigMap
+      default: ""
+    - name: owner-identifier-label-value
+      type: string
+      description: Optional owner identifier label value
+      default: ""
+
+    # The track's own params, supplied by the platform from the service's
+    # deploy.wrangler settings and its Cloudflare connection.
+    - name: wrangler-environments
+      type: string
+      description: "The Planton environments to build, space-separated"
+    - name: wrangler-environment-sections
+      type: string
+      description: "Explicit env=section pairs, space-separated, mapping a Planton environment to a Wrangler [env.<section>]; 'env=' maps it to the top level. Empty uses the convention"
+      default: ""
+    - name: wrangler-config-path
+      type: string
+      description: "The Wrangler config file, relative to the project root; empty looks for wrangler.json, wrangler.jsonc, then wrangler.toml in the project root"
+      default: ""
+    - name: wrangler-build-command
+      type: string
+      description: "A command run in the project root after install and before Wrangler bundles, e.g. npm run build; empty runs none"
+      default: ""
+    - name: wrangler-account-id
+      type: string
+      description: "The Cloudflare account the Worker deploys to; the R2 bucket the bundles go to lives in it"
+    - name: wrangler-artifact-bucket
+      type: string
+      description: "The R2 bucket the bundles and static assets are uploaded to"
+    - name: wrangler-artifact-prefix
+      type: string
+      description: "The key prefix this build's objects are written under, ending in '/'"
+    - name: wrangler-bundles-config-map-name
+      type: string
+      description: "Name of the config-map to store each environment's bundle record"
+
+  workspaces:
+    - name: source
+      description: "Workspace where source code is cloned"
+    - name: r2-credentials
+      description: "The R2 key the upload writes with: files access-key-id, secret-access-key and endpoint (empty for the account's default). Bound to r2-upload alone"
+
+  tasks:
+    - name: git-checkout
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: "$(params.git-url)"
+        - name: revision
+          value: "$(params.git-revision)"
+        - name: deleteExisting
+          value: "true"
+        - name: sparseCheckoutDirectories
+          value: "$(params.sparse-checkout-directories)"
+        - name: gitInitImage
+          value: "ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214"
+      workspaces:
+        - name: output
+          workspace: source
+
+    - name: wrangler-bundle
+      runAfter:
+        - git-checkout
+      taskRef:
+        name: wrangler-bundle
+      params:
+        - name: project-root
+          value: "$(params.project-root)"
+        - name: environments
+          value: "$(params.wrangler-environments)"
+        - name: environment-sections
+          value: "$(params.wrangler-environment-sections)"
+        - name: config-path
+          value: "$(params.wrangler-config-path)"
+        - name: build-command
+          value: "$(params.wrangler-build-command)"
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: wrangler-render
+      runAfter:
+        - wrangler-bundle
+      taskRef:
+        name: wrangler-render
+      params:
+        - name: project-root
+          value: "$(params.project-root)"
+        - name: environments
+          value: "$(params.wrangler-environments)"
+        - name: account-id
+          value: "$(params.wrangler-account-id)"
+        - name: kustomize-base-directory
+          value: "$(params.kustomize-base-directory)"
+        - name: config-map-name
+          value: "$(params.kustomize-manifests-config-map-name)"
+        - name: config-map-namespace
+          value: "$(context.pipelineRun.namespace)"
+        - name: owner-identifier-label-key
+          value: "$(params.owner-identifier-label-key)"
+        - name: owner-identifier-label-value
+          value: "$(params.owner-identifier-label-value)"
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: r2-upload
+      runAfter:
+        - wrangler-render
+      taskRef:
+        name: r2-upload
+      params:
+        - name: environments
+          value: "$(params.wrangler-environments)"
+        - name: account-id
+          value: "$(params.wrangler-account-id)"
+        - name: bucket
+          value: "$(params.wrangler-artifact-bucket)"
+        - name: prefix
+          value: "$(params.wrangler-artifact-prefix)"
+        - name: config-map-name
+          value: "$(params.wrangler-bundles-config-map-name)"
+        - name: config-map-namespace
+          value: "$(context.pipelineRun.namespace)"
+        - name: owner-identifier-label-key
+          value: "$(params.owner-identifier-label-key)"
+        - name: owner-identifier-label-value
+          value: "$(params.owner-identifier-label-value)"
+      workspaces:
+        - name: source
+          workspace: source
+        - name: r2-credentials
+          workspace: r2-credentials

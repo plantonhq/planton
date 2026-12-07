@@ -330,8 +330,15 @@ func TestContent_onlyTheImageBuildStepsDeclareTheirSize(t *testing.T) {
 	}
 }
 
+// imageTracks are the tracks that build a container image. The wrangler
+// track builds a Cloudflare Worker bundle instead, so the image facts
+// (target platform, build cache, registry sign-in, release tag) are theirs
+// alone: the platform supplies an optional fact only to a pipeline that
+// declares it, and a track declares only what it uses.
+var imageTracks = []string{"buildpacks", "dockerfile"}
+
 func TestContent_tracksAndTasksArePresent(t *testing.T) {
-	wantTracks := []string{"buildpacks", "dockerfile"}
+	wantTracks := []string{"buildpacks", "dockerfile", "wrangler"}
 	if got := Tracks(); !reflect.DeepEqual(got, wantTracks) {
 		t.Fatalf("expected exactly the service build tracks %v, got %v", wantTracks, got)
 	}
@@ -339,7 +346,7 @@ func TestContent_tracksAndTasksArePresent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks"} {
+	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks", "wrangler-bundle", "wrangler-render", "r2-upload"} {
 		if _, ok := tasks[stem]; !ok {
 			t.Fatalf("embedded task %s.yaml is missing", stem)
 		}
@@ -349,14 +356,14 @@ func TestContent_tracksAndTasksArePresent(t *testing.T) {
 	}
 }
 
-// Every track builds for the deploy target's platform, not the build
+// Every image track builds for the deploy target's platform, not the build
 // machine's: each declares the optional target-platform fact (the platform
 // supplies it only to pipelines that declare it), and each build task
 // reports the machine it ran on as the build-node-architecture result -- the
 // two facts a run needs to say "built for linux/amd64 on an arm64 machine,
 // emulated" as a fact rather than a guess.
-func TestContent_everyTrackBuildsForTheTargetPlatformAndReportsItsMachine(t *testing.T) {
-	for _, track := range Tracks() {
+func TestContent_everyImageTrackBuildsForTheTargetPlatformAndReportsItsMachine(t *testing.T) {
+	for _, track := range imageTracks {
 		yaml, _ := Track(track)
 		if !strings.Contains(string(yaml), "- name: target-platform") {
 			t.Errorf("track %s does not declare the target-platform fact", track)
@@ -382,8 +389,8 @@ func TestContent_everyTrackBuildsForTheTargetPlatformAndReportsItsMachine(t *tes
 
 // Every build task names what it pushed by its digest -- the image-digest
 // result a deployment pins, so re-pushing the tag never changes what runs --
-// and fails its own step when it pushed and cannot name it. Every track
-// declares the optional cache-image fact and hands it to its build task, so a
+// and fails its own step when it pushed and cannot name it. Every image
+// track declares the optional cache-image fact and hands it to its build task, so a
 // build tagged per commit still reads the last build's layers.
 func TestContent_everyBuildNamesItsImageByDigestAndReusesOneCache(t *testing.T) {
 	tasks, err := TaskFiles()
@@ -409,16 +416,16 @@ func TestContent_everyBuildNamesItsImageByDigestAndReusesOneCache(t *testing.T) 
 			t.Errorf("the BuildKit task lacks %q", want)
 		}
 	}
-	for _, track := range Tracks() {
+	for _, track := range imageTracks {
 		yaml, _ := Track(track)
 		if !strings.Contains(string(yaml), "- name: cache-image") || !strings.Contains(string(yaml), "$(params.cache-image)") {
 			t.Errorf("track %s does not declare the cache-image fact and hand it to its build task", track)
 		}
 	}
-	// Every track hands its build the sign-in's expiry, the fact the runner
-	// supplies to a pipeline that declares it, and every build task says it
-	// when a push was refused after that moment.
-	for _, track := range Tracks() {
+	// Every image track hands its build the sign-in's expiry, the fact the
+	// runner supplies to a pipeline that declares it, and every build task
+	// says it when a push was refused after that moment.
+	for _, track := range imageTracks {
 		yaml, _ := Track(track)
 		if !strings.Contains(string(yaml), "$(params.registry-sign-in-expires-at)") {
 			t.Errorf("track %s does not hand the registry sign-in's expiry to its build task", track)
@@ -433,12 +440,12 @@ func TestContent_everyBuildNamesItsImageByDigestAndReusesOneCache(t *testing.T) 
 
 // A tag release names its image by the release too, on the same digest, so
 // the registry answers "which image is v1.4.0" without the run history: every
-// track declares the optional git-tag fact and hands it to its build task,
+// image track declares the optional git-tag fact and hands it to its build task,
 // and every build task pushes the second name only for a tag an image can
 // carry, says so when it cannot, and reports the tag it pushed as the
 // release-tag result the run records exactly or not at all.
 func TestContent_aTagReleaseAlsoNamesItsImageByItsTag(t *testing.T) {
-	for _, track := range Tracks() {
+	for _, track := range imageTracks {
 		yaml, _ := Track(track)
 		if !strings.Contains(string(yaml), "- name: git-tag") || !strings.Contains(string(yaml), "$(params.git-tag)") {
 			t.Errorf("track %s does not declare the git-tag fact and hand it to its build task", track)
@@ -462,6 +469,95 @@ func TestContent_aTagReleaseAlsoNamesItsImageByItsTag(t *testing.T) {
 	}
 	if !strings.Contains(string(tasks["buildpacks"]), `"-tag=$repository:$(params.RELEASE_TAG)"`) {
 		t.Error("the Buildpacks task does not hand the lifecycle the release's name")
+	}
+}
+
+// Every track declares the params the platform supplies to every service
+// build, whatever the builder: Tekton refuses a run carrying a param its
+// pipeline does not declare, so the platform's compiler refuses a track
+// missing one. The list is the platform's service contract.
+func TestContent_everyTrackDeclaresTheServiceContract(t *testing.T) {
+	contract := []string{"git-branch", "git-revision", "git-url", "kustomize-base-directory",
+		"kustomize-manifests-config-map-name", "owner-identifier-label-key", "owner-identifier-label-value",
+		"project-root", "sparse-checkout-directories"}
+	for _, track := range Tracks() {
+		raw, _ := Track(track)
+		var pipeline struct {
+			Spec struct {
+				Params []struct {
+					Name string `json:"name"`
+				} `json:"params"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+			t.Fatalf("parsing track %s: %v", track, err)
+		}
+		declared := map[string]bool{}
+		for _, p := range pipeline.Spec.Params {
+			declared[p.Name] = true
+		}
+		for _, name := range contract {
+			if !declared[name] {
+				t.Errorf("track %s does not declare %s, a param the platform supplies to every service build", track, name)
+			}
+		}
+	}
+}
+
+// The wrangler track runs the team's code in its bundle and render tasks
+// (install scripts, the build command, the wrangler the team installed),
+// and the team's code must never see the R2 key. So r2-upload is the only
+// task the track hands the r2-credentials workspace, and the two tasks that
+// run the team's code declare no workspace but the source.
+func TestContent_onlyTheUploadHoldsTheR2Key(t *testing.T) {
+	raw, ok := Track("wrangler")
+	if !ok {
+		t.Fatal("there is no wrangler track")
+	}
+	var pipeline struct {
+		Spec struct {
+			Tasks []struct {
+				Name    string `json:"name"`
+				TaskRef struct {
+					Name string `json:"name"`
+				} `json:"taskRef"`
+				Workspaces []struct {
+					Name      string `json:"name"`
+					Workspace string `json:"workspace"`
+				} `json:"workspaces"`
+			} `json:"tasks"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+		t.Fatalf("parsing the wrangler track: %v", err)
+	}
+	for _, task := range pipeline.Spec.Tasks {
+		for _, ws := range task.Workspaces {
+			if ws.Workspace == "r2-credentials" && task.TaskRef.Name != "r2-upload" {
+				t.Errorf("the wrangler track hands the R2 key to task %s; only r2-upload may hold it", task.Name)
+			}
+		}
+	}
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stem := range []string{"wrangler-bundle", "wrangler-render"} {
+		var task struct {
+			Spec struct {
+				Workspaces []struct {
+					Name string `json:"name"`
+				} `json:"workspaces"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(tasks[stem], &task); err != nil {
+			t.Fatalf("parsing task %s: %v", stem, err)
+		}
+		for _, ws := range task.Spec.Workspaces {
+			if ws.Name != "source" {
+				t.Errorf("task %s, which runs the team's code, declares workspace %s; it may declare the source alone", stem, ws.Name)
+			}
+		}
 	}
 }
 
@@ -496,11 +592,14 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
+		"amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d",
 		"bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17",
 		"docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9",
 		"ghcr.io/tektoncd-catalog/git-clone:v1.1.0@sha256:b7fe6c370322586feb555c807f3fae7ca5d62c20ebbcca987114e69366151957",
 		"ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214",
 		"moby/buildkit:v0.23.2-rootless@sha256:cab936745de5d673465948f1e93ff4d6e372bbe33f218afd3314eba45a6f85a9",
+		"node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+		"oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa",
 		"paketobuildpacks/builder-jammy-base:latest@sha256:f93da4e8abc73ab3555793d3a992b724ba7d0baafffeddb1219cf5c433fcf3b2",
 	}
 	if !reflect.DeepEqual(images, want) {
@@ -525,6 +624,7 @@ var reviewedLedger = []string{
 	"v10 e20b7f0efcfbf30a810cda14631b9d943734b91e6767249d4b4414e253514be3",
 	"v11 91c06969eba215aee707960adee2527469881192c6d087ff7641cb363f8fa4e7",
 	"v12 0569682c693da6c5e2e8fbef41db287d876f7fb46a022088abfa9cb76a16e647",
+	"v13 134696494c8c51c7a0a21d648646a7637ec904a2809d47de24449d222e673205",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

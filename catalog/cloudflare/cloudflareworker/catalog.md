@@ -6,7 +6,7 @@ Deploys a Cloudflare Worker — a script that runs on Cloudflare's edge — with
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Workers Script** — the serverless function, from inline `content` or an R2 `r2Bundle`, with optional static `assets`
+- **Workers Script** — the serverless function, from inline `content` or an R2 `r2Bundle`, with optional static `assets` (from a folder on the deploy machine or a folder in R2)
 - **Bindings** — typed lists (vars, secrets, KV, R2, D1, Hyperdrive, services, queues, Durable Objects, and the rest of the provider's binding types) flattened into the script's bindings array
 - **workers.dev subdomain** — created only when `workersDev.enabled` is true
 - **Custom domains** — one managed hostname (automatic TLS) per `customDomains` entry
@@ -18,11 +18,11 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### Planton Setup
 
-- **Cloudflare Provider Connection** — an active connection with a Cloudflare API token that has Workers Scripts Write (and Routes / DNS Edit if you attach custom domains or routes). A Worker built from an `r2Bundle` also needs the connection's R2 key pair, with Object Read on the bundle bucket.
+- **Cloudflare Provider Connection** — an active connection with a Cloudflare API token that has Workers Scripts Write (and Routes / DNS Edit if you attach custom domains or routes). A Worker built from an `r2Bundle`, or whose `assets` come from an R2 folder (`assets.r2`), also needs the connection's R2 key pair, with Object Read on those buckets.
 
 ### Cloudflare Account
 
-- **A script source or assets** — inline `content`, an R2 `r2Bundle`, a static `assets` directory, or a combination. A Worker with none of these is rejected.
+- **A script source or assets** — inline `content`, an R2 `r2Bundle`, static `assets` (a `directory` on the deploy machine or an R2 folder in `r2`), or a combination. A Worker with none of these is rejected.
 - **Upstream resources** (optional) — KV, D1, R2, Hyperdrive, another Worker, a Queue, or a Zero Trust tunnel, referenced via `valueFrom`.
 
 ## Deploy
@@ -80,6 +80,8 @@ These are the most important decisions when configuring a Worker. Explore the fu
 
 **Script source** — `content` for inline ES modules, `r2Bundle` for a CI-built artifact (`bucket` is a Cloudflare R2 Bucket reference or a literal name; read with the connection's R2 keys, whatever the object's Content-Type), `assets` for a static site or full-stack app.
 
+**Static assets source** — `assets.directory` for a folder on the machine that runs the deploy, `assets.r2` (`bucket` + `prefix`) for a site a CI job built and uploaded to R2. Planton places the R2 folder's files on the deploy machine before the engine runs, so an unchanged build plans no change. A prefix with no objects stops the deploy with an error naming it.
+
 **Bindings** — grouped by type. Cross-resource fields take a literal or `valueFrom`. Secrets and secret-key material are sensitive.
 
 **Routing** — `workersDev` for `*.workers.dev`, `customDomains` for managed hostnames, `routes` for zone patterns.
@@ -94,7 +96,7 @@ These are the most important decisions when configuring a Worker. Explore the fu
 |------------|-------|-------------------|
 | **Cloudflare KV Namespace** (optional) | `kvNamespaces[].namespaceId` | `status.outputs.namespace_id` |
 | **Cloudflare D1 Database** (optional) | `d1Databases[].databaseId` | `status.outputs.database_id` |
-| **Cloudflare R2 Bucket** (optional) | `r2Buckets[].bucketName`, `r2Bundle.bucket` | `status.outputs.bucket_name` |
+| **Cloudflare R2 Bucket** (optional) | `r2Buckets[].bucketName`, `r2Bundle.bucket`, `assets.r2.bucket` | `status.outputs.bucket_name` |
 | **Cloudflare Hyperdrive Config** (optional) | `hyperdriveConfigs[].configId` | `status.outputs.hyperdrive_id` |
 | **Cloudflare Queue** (optional) | `queues[].queueName` | `status.outputs.queue_name` |
 | **Cloudflare Worker** (optional) | `services[].service`, `durableObjects[].scriptName`, `tailConsumers[].service` | `status.outputs.script_name` |
@@ -108,6 +110,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | Output | Description | Common Downstream Use |
 |--------|-------------|----------------------|
 | `script_name` | The script name | Service bindings, tail consumers, and Durable Object bindings on other Workers; a Cloudflare Queue's worker consumer; a Pages project's service binding |
+| `workers_dev_url` | `https://<name>.<account-subdomain>.workers.dev` when `workersDev.enabled`, empty otherwise | Smoke-testing or linking to a Worker that has no custom domain |
 
 `status.outputs` also carries `script_id`, the attached `custom_domain_hostnames` and `route_patterns`, and the ID maps (`custom_domain_ids`, `route_ids`, `route_zone_ids`) that make the routes and domains importable.
 
@@ -123,7 +126,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 - [**Cloudflare KV Namespace**](/infra-catalog/cloudflare-kv-namespace) — bound for edge key-value reads and writes
 - [**Cloudflare D1 Database**](/infra-catalog/cloudflare-d1-database) — bound for serverless SQL access
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — bound for object storage, or holds the CI-built script bundle (`r2Bundle`)
+- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — bound for object storage, or holds the CI-built script bundle (`r2Bundle`) and static assets (`assets.r2`)
 - [**Cloudflare Queue**](/infra-catalog/cloudflare-queue) — the Worker produces to it via a `queues` binding, or consumes it as the queue's worker consumer
 - [**Cloudflare Hyperdrive Config**](/infra-catalog/cloudflare-hyperdrive-config) — bound for pooled access to a regional SQL database
 - [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — hosts the Worker's custom domains and route patterns

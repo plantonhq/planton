@@ -1,0 +1,36 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "stagedassets",
+    srcs = [
+        "credentials.go",
+        "r2store.go",
+        "stagedassets.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/iac/stagedassets",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//catalog/cloudflare/cloudflareworker/v1alpha1",
+        "//pkg/cloudflare/r2",
+        "//pkg/protobufyaml",
+        "@com_github_aws_aws_sdk_go_v2//aws",
+        "@com_github_aws_aws_sdk_go_v2_config//:config",
+        "@com_github_aws_aws_sdk_go_v2_credentials//:credentials",
+        "@com_github_aws_aws_sdk_go_v2_service_s3//:s3",
+        "@com_github_pkg_errors//:errors",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+        "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_test(
+    name = "stagedassets_test",
+    srcs = ["stagedassets_test.go"],
+    embed = [":stagedassets"],
+    deps = [
+        "//catalog/cloudflare/cloudflarer2bucket/v1alpha1",
+        "//catalog/cloudflare/cloudflareworker/v1alpha1",
+        "//shared/foreignkey/v1:foreignkey",
+    ],
+)

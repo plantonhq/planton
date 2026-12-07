@@ -66,6 +66,22 @@ resource "cloudflare_workers_script_subdomain" "main" {
   previews_enabled = try(var.spec.workers_dev.previews_enabled, false)
 }
 
+# The Worker's own record, read only for its workers.dev address
+# (subdomain.url): https://<script_name>.<account subdomain>.workers.dev, as
+# Cloudflare reports it. The provider offers no lookup of the account's
+# workers.dev subdomain by itself, and the Worker's record carries the composed
+# address, so the module never assembles it. depends_on holds the read until the
+# script and its workers.dev exposure exist: on a first deploy the read waits for
+# apply instead of failing at plan on a Worker that does not exist yet.
+data "cloudflare_worker" "workers_dev" {
+  count = local.workers_dev_enabled ? 1 : 0
+
+  account_id = var.spec.account_id
+  worker_id  = cloudflare_workers_script.main.script_name
+
+  depends_on = [cloudflare_workers_script_subdomain.main]
+}
+
 # Managed custom domains routed directly to the Worker.
 # environment is deprecated on workers_custom_domain and is omitted — Cloudflare
 # defaults the hostname to the production environment.

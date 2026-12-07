@@ -10,6 +10,7 @@ import (
 
 	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/pkg/failure"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 	"google.golang.org/protobuf/proto"
@@ -34,6 +35,18 @@ func RunOperation(
 	isJsonOutput bool,
 	jsonLogEventsChan chan string,
 ) (err error) {
+	// Files the spec keeps in object storage go into the module directory before
+	// the engine reads them (see stagedassets). The engine's own environment
+	// carries the R2 pair, so the pair is read from it.
+	if err := stagedassets.Stage(ctx, stagedassets.Request{
+		Target:  manifestObject,
+		WorkDir: modulePath,
+		Destroy: terraformOperation == terraform.TerraformOperationType_destroy || isDestroyPlan,
+		R2:      stagedassets.R2FromEnv(append(os.Environ(), providerConfigEnvVars...)),
+	}); err != nil {
+		return err
+	}
+
 	// Write or update terraform.tfvars
 	tfVarsFile := filepath.Join(modulePath, ".terraform", "terraform.tfvars")
 	if err := generators.WriteVarFile(manifestObject, tfVarsFile); err != nil {

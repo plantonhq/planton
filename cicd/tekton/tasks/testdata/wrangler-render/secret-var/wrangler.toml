@@ -1,0 +1,7 @@
+# A Planton secret reference written as a plain var.
+name = "worker"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+STRIPE_KEY = "$secret/stripe-key"

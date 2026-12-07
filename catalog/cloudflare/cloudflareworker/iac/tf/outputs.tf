@@ -36,3 +36,10 @@ output "route_zone_ids" {
   description = "Zone id of each route, keyed the same way as route_ids"
   value       = { for k, r in cloudflare_workers_route.main : k => r.zone_id }
 }
+
+# "" when workers.dev is off (spec.workers_dev.enabled false) or the account has
+# no workers.dev subdomain yet.
+output "workers_dev_url" {
+  description = "The Worker's https://<script_name>.<account subdomain>.workers.dev address; empty when workers.dev is off"
+  value       = local.workers_dev_url
+}

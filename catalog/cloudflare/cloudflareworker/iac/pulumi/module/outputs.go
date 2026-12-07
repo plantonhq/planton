@@ -15,4 +15,7 @@ const (
 	OpRouteIds = "route_ids"
 	// OpRouteZoneIds is list-index → zone id (the other import half).
 	OpRouteZoneIds = "route_zone_ids"
+	// OpWorkersDevUrl is the Worker's https://<script>.<subdomain>.workers.dev
+	// address, "" when workers.dev is off.
+	OpWorkersDevUrl = "workers_dev_url"
 )

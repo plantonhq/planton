@@ -1,0 +1,3 @@
+# source maps and drafts stay out of the upload
+*.map
+drafts/

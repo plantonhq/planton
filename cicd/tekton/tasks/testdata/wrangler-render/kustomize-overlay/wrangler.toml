@@ -1,0 +1,8 @@
+# The team's kustomize overlay for prod patches the rendered Worker; dev has
+# no overlay and stores the Worker alone.
+name = "site"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[env.dev]
+workers_dev = true

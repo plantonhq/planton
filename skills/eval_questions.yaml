@@ -1357,3 +1357,36 @@ questions:
       - skill: planton
         file: references/service.connecting-github-and-registries.md
         pattern: 'Callback URL must be the console''s address plus `/oauth/callbacks/github-install`'
+
+  - id: workers-developer-takeover-and-secrets
+    persona: Workers developer
+    question: >
+      We deploy our site with `wrangler deploy --env production` today and
+      keep our wrangler.toml with an [env.staging] section. If we move it to
+      Planton, do we describe the Worker again, what happens to the Worker
+      that's already live, and what if a secret our config requires isn't
+      set anywhere?
+    answer: >
+      No second description: wrangler.toml stays the only description, and
+      the service holds only build.wrangler (where bundles are stored) and
+      deploy.wrangler (section mappings, secret references, take-overs).
+      Staging deploys [env.staging] as <name>-staging; the top level
+      deploys production under the top-level name. The live Worker is taken
+      over only when the person agrees, recorded as takeOver; its code and
+      declared settings are replaced, while secrets Planton doesn't set and
+      routes and custom domains the config doesn't declare stay. A required
+      secret set nowhere holds the environment back: at a protected gate
+      the run reads Blocked and the approval is refused until it is set.
+    checks:
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'Planton never asks for a second description of the Worker'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: '`<top-level name>-<section>`'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'recorded as `deploy\.wrangler\.takeOver`'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'the run reads \*\*Blocked\*\*'

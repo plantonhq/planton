@@ -23,6 +23,7 @@ go_library(
         "//pkg/iac/pulumi/backendconfig",
         "//pkg/iac/pulumi/pulumimodule",
         "//pkg/iac/pulumi/pulumimodule/iacinput",
+        "//pkg/iac/stagedassets",
         "//pkg/kubernetes/execcredential",
         "//pkg/kubernetes/kubeconfig",
         "//pkg/outputs",

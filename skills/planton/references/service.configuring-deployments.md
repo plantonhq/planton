@@ -1,6 +1,6 @@
 ---
 title: Reading and Changing a Service's Deployment Configuration
-description: What a service is DECLARED to deploy per environment and who writes that declaration — reading deploy.environments honestly, the two writers (a git kustomize tree vs platform-authored), editing through get-then-apply without destroying authored content, which resources belong on the service and which on an Infra Stack (and how to move one across), adding and removing target environments, removing a resource (the next deployment destroys it unless kept), and the deployments on/off switch. Read when someone asks what an environment is configured to run, wants more memory or a new variable on a running service, wants a new target environment or a resource gone, asks why the service shows no URL while a route fronts it elsewhere, or asks why deployments stopped happening.
+description: What a service is DECLARED to deploy per environment and who writes that declaration — reading deploy.environments honestly, the writers (a git kustomize tree, a Worker's Wrangler config, or platform-authored), editing through get-then-apply without destroying authored content, which resources belong on the service and which on an Infra Stack (and how to move one across), adding and removing target environments, removing a resource (the next deployment destroys it unless kept), and the deployments on/off switch. Read when someone asks what an environment is configured to run, wants more memory or a new variable on a running service, wants a new target environment or a resource gone, asks why the service shows no URL while a route fronts it elsewhere, or asks why deployments stopped happening.
 ---
 
 # Reading and Changing a Service's Deployment Configuration
@@ -11,8 +11,9 @@ Every service's per-environment deployment configuration lives in ONE place on t
 
 Read the service (`get_service`) and look at `spec.deploy`:
 
+- **`wrangler` present** — the repository's Wrangler config writes each environment's Cloudflare Worker at every push, git-maintained exactly like the kustomize tree below; secrets and take-overs are the only Worker facts on the record (`references/service.cloudflare-workers.md`).
 - **`kustomize` present** — the repository's kustomize tree maintains the environments section, and the platform's sync is its ONLY writer. Each entry carries `sync` provenance: which branch, which commit, when. **A direct write to this section does not error — it is silently preserved-over**: apply succeeds and the stored entries stand exactly as they were. Never edit a git-maintained service's environments through apply; the honest answer is "this service's configuration lives in its repository — edit the kustomize tree" (see `references/service.kustomize-authoring.md`, including taking authorship back with eject).
-- **`kustomize` absent** — the section is platform-authored: the console, an agent, or a direct apply writes it. This is the posture the rest of this file is about.
+- **No writer** (`kustomize` and `wrangler` both absent) — the section is platform-authored: the console, an agent, or a direct apply writes it. This is the posture the rest of this file is about.
 
 Everything else on the deploy block stays caller-authored on EVERY service, git-maintained included: `disable_deployments` (the pause switch), `hostname` (the serving label), and `branch_deployments` (branch-to-environment mappings).
 

@@ -1,0 +1,13 @@
+{
+  // Planton's "prod" maps to this config's "production" section.
+  "name": "api",
+  "main": "src/index.js",
+  "compatibility_date": "2025-06-01",
+  "account_id": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d",
+  "env": {
+    "production": {
+      "routes": [{ "pattern": "api.example.com/*", "zone_id": "9d2b6f4c1a7e4c3b8f5a6d7e8c9b0a1f" }],
+      "vars": { "MODE": "production" }
+    }
+  }
+}
