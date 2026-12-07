@@ -311,7 +311,18 @@ the store inside it.
 `string`
 
 Entra (Azure AD) tenant the identity lives in. Required for
-service-principal and workload-identity auth.
+service-principal auth.
+
+With workload identity, name the tenant exactly once. external-secrets
+reads it from this field, or from the referenced ServiceAccount's
+`azure.workload.identity/tenant-id` annotation, and refuses a store that
+has both, even when they agree (the store reads InvalidProviderConfig,
+"unable to create client"). The annotation is written by any kind whose
+AKS workload-identity arm sets a tenant (KubernetesServiceAccount,
+KubernetesExternalSecretsOperator), so leave this empty when that
+ServiceAccount carries one. When neither names it and no
+service_account_name is set, the tenant is the one the
+azure-workload-identity webhook gives external-secrets' own pod.
 
 ### spec.config.azureKeyVault.authType
 

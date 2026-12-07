@@ -105,6 +105,25 @@ var _ = ginkgo.Describe("KubernetesClusterSecretStore Validation Tests", func() 
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 		})
 
+		ginkgo.It("accepts a workload-identity Azure Key Vault store that names no tenant", func() {
+			// The tenant comes from the ServiceAccount's annotation or the webhook; naming it
+			// here too is what external-secrets refuses.
+			input.Spec.Config = &kubernetesprovider.ExternalSecretsStoreConfig{
+				Backend: &kubernetesprovider.ExternalSecretsStoreConfig_AzureKeyVault{
+					AzureKeyVault: &kubernetesprovider.ExternalSecretsStoreAzure{
+						VaultUrl: &foreignkeyv1.StringValueOrRef{
+							LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "https://my-vault.vault.azure.net"},
+						},
+						ServiceAccountName: &foreignkeyv1.StringValueOrRef{
+							LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "external-secrets"},
+						},
+						ServiceAccountNamespace: "external-secrets",
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+		})
+
 		ginkgo.It("accepts a fake backend with entries", func() {
 			input.Spec.Config = &kubernetesprovider.ExternalSecretsStoreConfig{
 				Backend: &kubernetesprovider.ExternalSecretsStoreConfig_Fake{

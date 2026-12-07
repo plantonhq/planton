@@ -268,7 +268,9 @@ type KubernetesWorkloadIdentityAks struct {
 	ClientId *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
 	// omitted the azure-workload-identity webhook uses its default tenant. Applied as
-	// the `azure.workload.identity/tenant-id` annotation when set.
+	// the `azure.workload.identity/tenant-id` annotation when set. A secret store that
+	// signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
+	// refuses a tenant named on both the store and the ServiceAccount.
 	TenantId      *string `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3,oneof" json:"tenant_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

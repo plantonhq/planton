@@ -195,7 +195,9 @@ GUID or a reference to an AzureUserAssignedIdentity resource's output.
 
 Entra tenant ID (GUID). Optional: only needed for cross-tenant scenarios; when
 omitted the azure-workload-identity webhook uses its default tenant. Applied as
-the `azure.workload.identity/tenant-id` annotation when set.
+the `azure.workload.identity/tenant-id` annotation when set. A secret store that
+signs in as this ServiceAccount then leaves its own tenant empty: external-secrets
+refuses a tenant named on both the store and the ServiceAccount.
 
 - rule: {"string":{"uuid":true}}
 

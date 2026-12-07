@@ -77,6 +77,20 @@ var _ = ginkgo.Describe("KubernetesSecretStore Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 		})
 
+		ginkgo.It("accepts a workload-identity Azure Key Vault store that names no tenant", func() {
+			// The tenant comes from the ServiceAccount's annotation or the webhook; naming it
+			// here too is what external-secrets refuses.
+			input.Spec.Config = &kubernetesprovider.ExternalSecretsStoreConfig{
+				Backend: &kubernetesprovider.ExternalSecretsStoreConfig_AzureKeyVault{
+					AzureKeyVault: &kubernetesprovider.ExternalSecretsStoreAzure{
+						VaultUrl:           literal("https://my-vault.vault.azure.net"),
+						ServiceAccountName: literal("eso-reader"),
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+		})
+
 		ginkgo.It("accepts a Vault AppRole store with retry tuning", func() {
 			maxRetries := int32(3)
 			input.Spec.Config = &kubernetesprovider.ExternalSecretsStoreConfig{

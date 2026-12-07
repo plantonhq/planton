@@ -163,6 +163,17 @@ destroy: choosing Keep applies the plan around it. A Blocked
 row on a resource the templates declare (another stack owns it, a secret
 it reads is missing) stops the whole plan until it is resolved.
 
+A resource whose connection's identity doesn't hold, in the cloud, what
+the resource's own settings need reads "Can't deploy: <connection>'s
+identity in <cloud> doesn't hold <permissions>, which this resource needs
+to <purpose> (<field>)". The plan asked the cloud through the
+connection's verify, so this is what the cloud would refuse after an
+approval. The way through is the connection's Update the Grant and its
+setup script, run again by whoever administers the cloud; then plan again.
+Never suggest granting the permission by hand. When Planton couldn't read
+what a connection holds, the plan says so in a warning and blocks
+nothing.
+
 Beside the rows, a plan says:
 
 - **Where the declaration came from**, above it: "Promoted from staging
@@ -183,7 +194,8 @@ Beside the rows, a plan says:
   resources over the environment's deployment budget.
 - **Template changes** and the **chart change** ("app-infra v4 → v5").
 - **Warnings**: a template that names another environment literally, a
-  direct edit in an environment that changes only by promotion. Nothing is
+  direct edit in an environment that changes only by promotion, a
+  connection whose cloud permissions couldn't be checked. Nothing is
   blocked by a warning; relay it.
 
 ### The plan's impact

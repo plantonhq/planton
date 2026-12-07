@@ -13,7 +13,7 @@ This preset creates a cluster-wide store connected to Azure Key Vault, authentic
 - **Workload Identity auth** (`authType: WorkloadIdentity`) -- the default and the keyless posture; `ManagedIdentity` covers AKS without Workload Identity, `ServicePrincipal` is the static-credential fallback for clusters outside Azure
 - **Keyless ServiceAccount auth** (`serviceAccountName`) -- references a ServiceAccount with an AKS Workload Identity binding; create it with `KubernetesServiceAccount` (its workload-identity arm carries the Entra client-id annotation) and reference its `service_account_name` output
 - **Explicit ServiceAccount namespace** -- required on a ClusterSecretStore; cluster scope has no home namespace to default to
-- **Tenant ID** (`tenantId`) -- the Entra (Azure AD) tenant the federated identity lives in
+- **Tenant ID** (`tenantId`) -- the Entra (Azure AD) tenant the federated identity lives in, named exactly once: leave it empty when the ServiceAccount carries its own `azure.workload.identity/tenant-id` annotation (its workload-identity arm set a tenant), because external-secrets refuses a tenant named on both
 
 ## Placeholders to Replace
 
