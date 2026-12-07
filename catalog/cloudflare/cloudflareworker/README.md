@@ -150,6 +150,10 @@ resolved just-in-time at deploy. Plain configuration belongs in `vars`.
 - `CloudflareKvNamespace` / `CloudflareWorkersKvPair`, `CloudflareD1Database`,
   `CloudflareR2Bucket`, `CloudflareHyperdriveConfig`, `CloudflareDnsZone`.
 
+## Why this kind wears a drawn bolt
+
+The console shows a Worker with an orange bolt, not the Cloudflare Workers logo, on purpose. Cloudflare's trademark guidelines allow its marks in word form only and reserve its logos for written permission. So under the catalog's logo law ("One Kind, One Glyph" in `architecture/catalog-kind.md`), every Cloudflare kind wears a Planton-drawn glyph, and the `pkg/cataloglogo` gate refuses an `Official` Cloudflare file. The bolt is this kind's glyph in that set. If Cloudflare publishes its icons for third-party use, or grants Planton permission, the official mark replaces it.
+
 ---
 
 © Planton. Licensed under [Apache-2.0](https://github.com/plantonhq/planton/blob/main/LICENSE).
