@@ -1907,10 +1907,15 @@ Image tag. Empty = spec.version.
 `ContainerResources`
 
 The in-cluster runner's CPU and memory. Unset, it runs the operator's measured
-default: 100m CPU and 512Mi memory requested, a 2Gi memory limit, no
+default: 100m CPU and 2Gi memory requested, a 2Gi memory limit, no
 CPU limit (a limit throttles cold starts, so the operator never sets one;
 set one if your cluster's policy requires it).
-The OpenTofu and Pulumi engines it runs count against its memory.
+The OpenTofu and Pulumi engines it runs count against its memory, and the
+runner starts an IaC operation only when its memory limit still holds it,
+so the memory request equals the limit: the node then reserves everything
+the runner admits work against. Resize it by setting requests.memory and
+limits.memory together; a limit lowered alone below the 2Gi request, or a
+request raised alone above the 2Gi limit, is refused.
 Every quantity is merged on its own with the operator's default: a
 quantity set here wins, one left unset keeps the default, so raising one
 limit never means restating the numbers beside it. A request above its

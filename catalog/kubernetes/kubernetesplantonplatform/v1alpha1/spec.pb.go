@@ -3362,10 +3362,15 @@ type KubernetesPlantonPlatformRunner struct {
 	Image *KubernetesPlantonPlatformImage `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
 	// *
 	// The in-cluster runner's CPU and memory. Unset, it runs the operator's measured
-	// default: 100m CPU and 512Mi memory requested, a 2Gi memory limit, no
+	// default: 100m CPU and 2Gi memory requested, a 2Gi memory limit, no
 	// CPU limit (a limit throttles cold starts, so the operator never sets one;
 	// set one if your cluster's policy requires it).
-	// The OpenTofu and Pulumi engines it runs count against its memory.
+	// The OpenTofu and Pulumi engines it runs count against its memory, and the
+	// runner starts an IaC operation only when its memory limit still holds it,
+	// so the memory request equals the limit: the node then reserves everything
+	// the runner admits work against. Resize it by setting requests.memory and
+	// limits.memory together; a limit lowered alone below the 2Gi request, or a
+	// request raised alone above the 2Gi limit, is refused.
 	// Every quantity is merged on its own with the operator's default: a
 	// quantity set here wins, one left unset keeps the default, so raising one
 	// limit never means restating the numbers beside it. A request above its
@@ -5190,7 +5195,7 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x13aws_secrets_manager\x18\x02 \x01(\v2e.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformAwsSecretsManagerR\x11awsSecretsManager:\x81\x02\xbaH\xfd\x01\x1a\xfa\x01\n" +
 	"1spec.bootstrap.secret_backend.aws_requires_config\x12WawsSecretsManager needs its configuration block: aws_secrets_manager.region is required\x1althis.type != 'awsSecretsManager' || (has(this.aws_secrets_manager) && this.aws_secrets_manager.region != '')\"M\n" +
 	"*KubernetesPlantonPlatformAwsSecretsManager\x12\x1f\n" +
-	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\"\xf6\x06\n" +
+	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\"\xf4\x06\n" +
 	"\x1fKubernetesPlantonPlatformRunner\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xca\x01\n" +
 	"\fstorage_size\x18\x02 \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9b\x01\n" +
@@ -5198,10 +5203,10 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x12storage_class_name\x18\x03 \x01(\tR\x10storageClassName\x12\xb9\x01\n" +
 	"\x1bservice_account_annotations\x18\x04 \x03(\v2y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformRunner.ServiceAccountAnnotationsEntryR\x19serviceAccountAnnotations\x12A\n" +
 	"\x1dcloud_credentials_secret_name\x18\x05 \x01(\tR\x1acloudCredentialsSecretName\x12o\n" +
-	"\x05image\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12e\n" +
-	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x1b\xba\xfb\xa4\x02\x16\n" +
-	"\x05\x12\x032Gi\x12\r\n" +
-	"\x04100m\x12\x05512MiR\tresources\x1aL\n" +
+	"\x05image\x18\x06 \x01(\v2Y.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformImageR\x05image\x12c\n" +
+	"\tresources\x18\a \x01(\v2*.dev.planton.kubernetes.ContainerResourcesB\x19\xba\xfb\xa4\x02\x14\n" +
+	"\x05\x12\x032Gi\x12\v\n" +
+	"\x04100m\x12\x032GiR\tresources\x1aL\n" +
 	"\x1eServiceAccountAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +

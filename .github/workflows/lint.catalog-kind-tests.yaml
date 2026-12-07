@@ -1,0 +1,103 @@
+# =============================================================================
+# Catalog Kind Tests
+# =============================================================================
+# Runs the Go tests of every catalog kind a change touches. A kind's tests hold
+# it to what it describes: its validation rules, its modules, and the defaults
+# it states for something else to honour. Until this lane, no CI job ran them,
+# and one failed on main for two months: the platform kind's sizing test held
+# its runner default (512Mi) against the operator's raised 2Gi, while the
+# console offered the stale number and accepted a limit the operator refused.
+#
+# Jobs:
+#   kind-tests-changed (PR + push, BLOCKING) -- `go test` on every kind folder
+#                       the change touches (a folder holding a versioned
+#                       contract, v1*/), on a provider's own package when its
+#                       shared protos or Go files move, and on the platform
+#                       kind when the operator's sizing registry or definition
+#                       moves (its tests read both). Folders that are not kinds
+#                       (catalog/_*, catalog/<provider>/aa_*) never count. A
+#                       change that touches no kind tests nothing and says so;
+#                       a change list that cannot be computed tests every kind.
+#                       Started by hand with `all`, it tests every kind.
+#
+# The selection is hack/guards/ensure_changed_kinds_pass_their_tests.sh, and
+# its own test runs first (hack/guards/ensure_changed_kinds_pass_their_tests_test.sh).
+# =============================================================================
+
+name: lint.catalog-kind-tests
+
+on:
+  pull_request:
+    paths:
+      - 'catalog/**'
+      - 'operator/api/v1/component_sizing.json'
+      - 'operator/config/crd/bases/**'
+      - 'hack/guards/ensure_changed_kinds_pass_their_tests.sh'
+      - 'hack/guards/ensure_changed_kinds_pass_their_tests_test.sh'
+      - '.github/workflows/lint.catalog-kind-tests.yaml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'catalog/**'
+      - 'operator/api/v1/component_sizing.json'
+      - 'operator/config/crd/bases/**'
+      - 'hack/guards/ensure_changed_kinds_pass_their_tests.sh'
+      - 'hack/guards/ensure_changed_kinds_pass_their_tests_test.sh'
+      - '.github/workflows/lint.catalog-kind-tests.yaml'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Test every kind in the catalog, not only the ones the commit touched'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kind-tests-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'latest' }}
+  # A push tests only its own diff, so a later push must never cancel it: the
+  # cancelled push's kinds would go untested. Pull requests supersede their
+  # earlier runs.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  kind-tests-changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+
+      - name: The selection's own test
+        run: bash hack/guards/ensure_changed_kinds_pass_their_tests_test.sh
+
+      - name: Test the kinds this change touches
+        shell: bash
+        run: |
+          set -euo pipefail
+          guard=hack/guards/ensure_changed_kinds_pass_their_tests.sh
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            bash "$guard" --all
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="$(git merge-base "origin/${{ github.base_ref }}" HEAD)"
+          else
+            base="${{ github.event.before }}"
+            # A new branch, a forced history or a dispatch has no usable
+            # before-commit: test every kind rather than guess.
+            if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              echo "No comparable base commit; testing every kind."
+              bash "$guard" --all
+              exit 0
+            fi
+          fi
+          git diff --name-only "$base" HEAD > changed_files.txt
+          bash "$guard" < changed_files.txt
