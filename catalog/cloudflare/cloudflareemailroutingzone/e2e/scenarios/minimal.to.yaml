@@ -1,0 +1,30 @@
+# The second act of minimal.yaml: the same zone gains its catch-all at
+# Cloudflare's defaults (drop, disabled). This is the update an adopted zone
+# could never make while the module planned support_subaddress: a refresh
+# records Cloudflare's value, the plan proposed reverting it, and the
+# provider's no-op update failed the whole apply, catch-all included. Writing
+# the default leaves the shared zone as it started (the catch-all's provider
+# Delete is a no-op, so whatever is written here stays). Not a scenario of its
+# own (the second-act annotation keeps discovery from running it as a lane).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareEmailRoutingZone
+metadata:
+  name: planton-oss-e2e-erz-${E2E_RUN_ID}
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareemailroutingzone
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-required-env: PLANTON_E2E_CLOUDFLARE_ZONE_ID
+    planton.dev/e2e-second-act: minimal.yaml
+  tags:
+    - planton-e2e
+spec:
+  zoneId:
+    value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}
+  catchAll:
+    enabled: false
+    actions:
+      - type: drop

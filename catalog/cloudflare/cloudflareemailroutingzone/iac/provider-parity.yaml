@@ -7,13 +7,17 @@
 # omission is a decision, never an accident.
 #
 # The kind folds the zone's three email-routing singletons: settings (the
-# enable/disable toggle -- its only argument is zone_id, which matches),
-# the catch-all rule, and the managed DNS records. The catch-all's generic
+# enable/disable toggle -- zone_id matches; support_subaddress is excluded
+# below), the catch-all rule, and the managed DNS records. The catch-all's generic
 # {type, value[]} action list is restructured into typed actions with real
 # foreign keys (forward_to -> CloudflareEmailRoutingAddress, worker ->
 # CloudflareWorker); the module maps each typed action back.
 
 resources:
+  cloudflare_email_routing_settings:
+    exclusions:
+      - arg: support_subaddress
+        reason: the provider cannot write it -- its Create enables Email Routing with the zone id alone, its Update is a no-op that returns the prior state, and its Read records Cloudflare's value -- so a spec field would be a knob that is silently not applied on create and fails every apply that changes it; both modules ignore the attribute (adoption plans zero change) and the GUIDE points to the Cloudflare dashboard. Unblock is a provider release whose Create and Update send it
   cloudflare_email_routing_catch_all:
     mappings:
       # The catch-all's fields live under spec.catch_all (the fold), so none
@@ -43,6 +47,9 @@ resources:
       # zone_id would read as the rule name.
       - spec: spec.dns_name
         arg: name
+    exclusions:
+      - arg: subdomain
+        reason: deprecated by the provider itself ("Deprecated. When supplied, the response shape differs from the documented default and is not modeled in generated SDKs. Do not rely on this parameter."); dns_name (the name argument) is the supported way to target a subdomain
 
 specExclusions:
   - field: spec.lock_dns_records

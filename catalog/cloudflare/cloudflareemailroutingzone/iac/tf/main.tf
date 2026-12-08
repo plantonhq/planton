@@ -1,16 +1,22 @@
 # Enabling Email Routing on the zone. Creating this resource turns Email Routing
-# on and provisions the zone's required MX/SPF/DKIM records automatically.
-#
-# UPSTREAM DEFECT (open at provider v5.23.0 AND v5.24.0, measured live
-# 2026-08-26): every create/refresh of this resource fails with "Value
-# Conversion Error ... Struct defines fields not found in object:
-# support_subaddress" -- the provider's model gained support_subaddress in
-# v5.23.0 but its schema never did (terraform-provider-cloudflare issue
-# #7301, fix PR #7302). No configuration works around a schema/model
-# mismatch; `plan` stays green because plan never runs the conversion. When
-# a release carries the fix, this module works unchanged.
+# on and provisions the zone's required MX/SPF/DKIM records automatically;
+# destroying it turns Email Routing off.
 resource "cloudflare_email_routing_settings" "main" {
   zone_id = var.spec.zone_id
+
+  lifecycle {
+    # Subaddressing (user+tag@ delivered to user@) is left to Cloudflare. The
+    # provider cannot write it: Create enables routing with the zone id alone,
+    # Update is a no-op that hands back the prior state, and Read records
+    # whatever Cloudflare holds (false on a zone nobody changed). Planning it
+    # would propose an update on every zone whose value differs from the
+    # configuration -- every adopted zone included -- and that update always
+    # fails "Provider produced inconsistent result after apply". Ignoring it
+    # keeps adoption at zero change and every later apply clean; the zone's
+    # value is set in the Cloudflare dashboard (provider-parity.yaml records
+    # the exclusion and its unblock).
+    ignore_changes = [support_subaddress]
+  }
 }
 
 # The single per-zone catch-all rule (folded), created only when configured.

@@ -288,7 +288,8 @@ password, not a secret, so it carries `sensitive_exempt_reason`.
 
 The Email Routing family (`CloudflareEmailRoutingZone`, `CloudflareEmailRoutingRule`,
 `CloudflareEmailRoutingAddress`) pins the Cloudflare provider to v5 on both engines. The zone kind folds
-three zone singletons: `cloudflare_email_routing_settings` (create IS enable, destroy IS disable),
+three zone singletons: `cloudflare_email_routing_settings` (create IS enable, destroy IS disable;
+`support_subaddress` is ignored on both engines because the provider cannot write it),
 `cloudflare_email_routing_catch_all` (whose provider Delete is a genuine no-op — both modules carry the
 note), and `cloudflare_email_routing_dns` (instantiated by `lock_dns_records`; `dns_name` targets a
 subdomain). Rules and the catch-all model the provider's generic `{type, value[]}` action LIST as typed

@@ -1,13 +1,26 @@
-# Minimal CloudflareEmailRoutingZone scenario: enable Email Routing on the
-# prerequisite zone with nothing else -- the enable/disable lifecycle is the
-# resource (its create IS the enable, its destroy IS the disable). The
-# zone_id resolves from the CloudflareDnsZone prerequisite's outputs; the
-# fixture zone's name is already run-scoped.
+# Minimal CloudflareEmailRoutingZone scenario, env-gated on the sanctioned
+# ACTIVE test zone: enable Email Routing with nothing else -- the resource's
+# create IS the enable and its destroy IS the disable. It runs on the active
+# zone because a run-scoped fixture zone is always pending, and on a pending
+# zone the enable answers success while routing stays enabled=false (measured
+# 2026-08-26), which proves nothing. The verifier reads result.enabled, so the
+# lane fails on an enable that never took.
+#
+# What the first act proves beyond the lifecycle: the idempotency re-plan
+# refreshes the zone (Cloudflare now answers support_subaddress=false, which
+# the provider records but cannot write) and must plan zero change, and on the
+# Terraform lane the blind import round-trip is the adoption of a zone that
+# already routes mail.
+#
+# The zone is shared and long-lived: the scenario writes nothing beyond the
+# enable, the destroy turns routing back off, and the second act ends on
+# Cloudflare's default catch-all, so the zone ends exactly as it started.
+# Never run the two engines' lanes side by side: both drive this one zone
+# singleton.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareEmailRoutingZone
 metadata:
-  name: planton-oss-e2e-cloudflareemailroutingzone-minimal
-  id: planton-oss-e2e-cloudflareemailroutingzone-minimal
+  name: planton-oss-e2e-erz-${E2E_RUN_ID}
   org: planton-oss
   env: e2e
   labels:
@@ -15,11 +28,11 @@ metadata:
     e2e-catalog-kind: cloudflareemailroutingzone
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-required-env: PLANTON_E2E_CLOUDFLARE_ZONE_ID
+    planton.dev/e2e-resident-prerequisites: CloudflareDnsZone # the zone is the real active one named by id, never a fixture
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the update after a refresh: the catch-all at Cloudflare's defaults
   tags:
     - planton-e2e
 spec:
   zoneId:
-    valueFrom:
-      kind: CloudflareDnsZone
-      name: planton-oss-e2e-cloudflarednszone-prereq
-      fieldPath: status.outputs.zone_id
+    value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}

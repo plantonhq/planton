@@ -67,7 +67,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**47 of 66 kinds are at total accounting; 58 proven live.**
+**48 of 66 kinds are at total accounting; 59 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareDnsZone | 38 | 21 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingAddress | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingRule | 8 | 4 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareEmailRoutingZone | 12 | 3 | 4 | 3 | 2 | ❌ | — |
+| CloudflareEmailRoutingZone | 12 | 3 | 4 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareHealthcheck | 14 | 11 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareHyperdriveConfig | 7 | 3 | 3 | 0 | 1 | ❌ | — |
 | CloudflareIpAccessRule | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |

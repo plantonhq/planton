@@ -43,6 +43,8 @@ spec:
 | `lockDnsRecords` | no | Lock the Email Routing DNS records (default false) |
 | `dnsName` | no | The domain the managed DNS records route mail for — empty for the zone apex, a subdomain for subdomain routing. Requires `lockDnsRecords` |
 
+Subaddressing (`user+tag@` delivered to `user@`) is not a field: the provider can't change it, so the zone keeps whatever the Cloudflare dashboard sets, and adopting a zone that already routes mail plans no change.
+
 **catchAll**: `{ enabled, name, actions[] }` — a LIST of actions (matching the Cloudflare API), so one catch-all can forward AND invoke a Worker. Each action is `{ type (drop|forward|worker), forwardTo[] (→ CloudflareEmailRoutingAddress), worker (→ CloudflareWorker) }`; `forward` requires `forwardTo`, `worker` requires `worker`.
 
 ## Outputs

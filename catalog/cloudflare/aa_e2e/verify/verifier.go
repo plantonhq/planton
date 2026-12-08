@@ -48,6 +48,14 @@ type EnvelopePresence struct {
 	// full body plus revoked_at (measured live 2026-08-28) -- neither the
 	// plain 404 probe nor SoftDeleted (deleted_at) sees the revocation.
 	RevokedAt bool
+	// EnabledFlag: present only when a 200's result.enabled is true. For a
+	// toggled zone singleton whose GET answers 200 whether or not the
+	// feature is on (Email Routing's settings: after a disable the GET still
+	// answers enabled=false, measured 2026-08-26; on a pending zone an
+	// enable answers success while enabled stays false). Present-checks and
+	// absent-checks both read the flag, so a lane can neither pass on an
+	// enable that never took nor fail on a clean disable.
+	EnabledFlag bool
 }
 
 // API is the surface verifiers need from the harness client: an
@@ -134,6 +142,9 @@ type apiPathVerifier struct {
 	// REVOKE rather than delete, and a revoked certificate keeps answering
 	// GET 200 with revoked_at set (measured live 2026-08-28).
 	revokedAt bool
+	// enabledFlag opts into the enabled-flag probe (EnvelopePresence's
+	// EnabledFlag): present only while result.enabled is true.
+	enabledFlag bool
 	// zonePathFormat opts a DUAL-SCOPE resource into scope-aware probing:
 	// when the deploy's outputs carry a non-empty zone_id, the probe uses
 	// this zone-rooted template (zone_id fills its first placeholder, then
@@ -201,13 +212,14 @@ func (v *apiPathVerifier) VerifyAbsent(ctx context.Context, api API, outputs map
 // probe selects the existence check: the plain status-code probe, or the
 // envelope-aware one for soft-deleting / status-enum families.
 func (v *apiPathVerifier) probe(ctx context.Context, api API, path string) (bool, error) {
-	if v.softDeleted || len(v.absentStatuses) > 0 || v.emptyResultArray || v.isDeletedFlag || v.revokedAt {
+	if v.softDeleted || len(v.absentStatuses) > 0 || v.emptyResultArray || v.isDeletedFlag || v.revokedAt || v.enabledFlag {
 		return api.ResourcePresent(ctx, path, EnvelopePresence{
 			SoftDeleted:      v.softDeleted,
 			AbsentStatuses:   v.absentStatuses,
 			EmptyResultArray: v.emptyResultArray,
 			IsDeletedFlag:    v.isDeletedFlag,
 			RevokedAt:        v.revokedAt,
+			EnabledFlag:      v.enabledFlag,
 		})
 	}
 	return api.ResourceExists(ctx, path)
@@ -284,17 +296,15 @@ var verifiers = map[string]Verifier{
 		accountScoped: true,
 	},
 	// Email Routing is a zone singleton: the GET returns the zone's routing
-	// settings object rather than 404ing for a zone that never enabled it.
-	// MEASURED 2026-08-26 via the REST API: after a disable the GET still
-	// answers 200 with enabled=false, so when this kind's lanes unblock (its
-	// profile records the upstream provider defect deferring them), the
-	// absent-check MUST become a value-aware probe reading `enabled` -- the
-	// plain existence probe below would fail verify-absent against a
-	// perfectly clean teardown.
+	// settings object whether or not Email Routing is on, so presence reads
+	// result.enabled (enabledFlag) -- after a disable the GET still answers
+	// 200 with enabled=false, and on a pending zone an enable answers success
+	// while enabled stays false.
 	"cloudflareemailroutingzone": &apiPathVerifier{
-		kind:       "cloudflareemailroutingzone",
-		pathFormat: "zones/%s/email/routing",
-		outputKeys: []string{"zone_id"},
+		kind:        "cloudflareemailroutingzone",
+		pathFormat:  "zones/%s/email/routing",
+		outputKeys:  []string{"zone_id"},
+		enabledFlag: true,
 	},
 	"cloudflareemailroutingrule": &apiPathVerifier{
 		kind:       "cloudflareemailroutingrule",

@@ -132,8 +132,8 @@ func (c *Client) ResourceExists(ctx context.Context, path string) (bool, error) 
 // the origin_tls_client_auth family answers every verb with 202 Accepted,
 // measured live 2026-08-28) is present unless SoftDeleted sees a non-null
 // result.deleted_at, IsDeletedFlag sees a non-zero result.is_deleted,
-// RevokedAt sees a non-empty result.revoked_at, or result.status matches
-// AbsentStatuses. Parses the v4 envelope, so it must never replace
+// RevokedAt sees a non-empty result.revoked_at, EnabledFlag sees a
+// result.enabled that is not true, or result.status matches AbsentStatuses. Parses the v4 envelope, so it must never replace
 // ResourceExists on raw-body endpoints (e.g. the KV value endpoint).
 func (c *Client) ResourcePresent(ctx context.Context, path string, opts verify.EnvelopePresence) (bool, error) {
 	resp, body, err := c.get(ctx, path)
@@ -143,58 +143,7 @@ func (c *Client) ResourcePresent(ctx context.Context, path string, opts verify.E
 
 	switch resp.StatusCode {
 	case http.StatusOK, http.StatusAccepted:
-		// Fast path: no absence shape requested, any 2xx is present. EVERY
-		// EnvelopePresence field must appear in this guard -- a new probe
-		// shape missing here is silently bypassed and its family reports a
-		// false "still exists" on every destroy (shipped once with
-		// RevokedAt: the lane polled for minutes while the body it never
-		// parsed carried revoked_at the whole time).
-		if !opts.SoftDeleted && len(opts.AbsentStatuses) == 0 && !opts.EmptyResultArray && !opts.IsDeletedFlag && !opts.RevokedAt {
-			return true, nil
-		}
-		var envelope struct {
-			Result json.RawMessage `json:"result"`
-		}
-		if err := json.Unmarshal(body, &envelope); err != nil {
-			return false, errors.Errorf("GET %s returned 200 with an unparseable body: %s", path, body)
-		}
-		if opts.EmptyResultArray {
-			var items []json.RawMessage
-			if err := json.Unmarshal(envelope.Result, &items); err == nil && len(items) == 0 {
-				return false, nil
-			}
-		}
-		if opts.SoftDeleted || len(opts.AbsentStatuses) > 0 || opts.IsDeletedFlag || opts.RevokedAt {
-			var object struct {
-				DeletedAt *string  `json:"deleted_at"`
-				Status    string   `json:"status"`
-				IsDeleted *float64 `json:"is_deleted"`
-				RevokedAt *string  `json:"revoked_at"`
-			}
-			if err := json.Unmarshal(envelope.Result, &object); err != nil {
-				return false, errors.Errorf("GET %s returned 200 with an unparseable result object: %s", path, body)
-			}
-			if opts.SoftDeleted && object.DeletedAt != nil && *object.DeletedAt != "" {
-				return false, nil
-			}
-			// Origin CA's revoke-is-not-delete: the revoked certificate keeps
-			// answering GET 200 with revoked_at set (measured live 2026-08-28).
-			if opts.RevokedAt && object.RevokedAt != nil && *object.RevokedAt != "" {
-				return false, nil
-			}
-			// The Workflows API's soft-delete variant: is_deleted is a
-			// required NUMERIC field in the GET response (not a timestamp),
-			// non-zero once the workflow is deleted.
-			if opts.IsDeletedFlag && object.IsDeleted != nil && *object.IsDeleted != 0 {
-				return false, nil
-			}
-			for _, status := range opts.AbsentStatuses {
-				if object.Status == status {
-					return false, nil
-				}
-			}
-		}
-		return true, nil
+		return envelopeSaysPresent(path, body, opts)
 	case http.StatusNotFound:
 		return false, nil
 	case http.StatusBadRequest:
@@ -205,6 +154,72 @@ func (c *Client) ResourcePresent(ctx context.Context, path string, opts verify.E
 	default:
 		return false, errors.Errorf("GET %s returned %d: %s", path, resp.StatusCode, body)
 	}
+}
+
+// envelopeSaysPresent judges a 2xx v4 envelope against the requested absence
+// shapes (see ResourcePresent). Pure, so each shape is pinned in
+// client_test.go on Cloudflare's real response bodies.
+func envelopeSaysPresent(path string, body []byte, opts verify.EnvelopePresence) (bool, error) {
+	// Fast path: no absence shape requested, any 2xx is present. EVERY
+	// EnvelopePresence field must appear in this guard -- a new probe
+	// shape missing here is silently bypassed and its family reports a
+	// false "still exists" on every destroy (shipped once with
+	// RevokedAt: the lane polled for minutes while the body it never
+	// parsed carried revoked_at the whole time).
+	if !opts.SoftDeleted && len(opts.AbsentStatuses) == 0 && !opts.EmptyResultArray && !opts.IsDeletedFlag && !opts.RevokedAt && !opts.EnabledFlag {
+		return true, nil
+	}
+	var envelope struct {
+		Result json.RawMessage `json:"result"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return false, errors.Errorf("GET %s returned 200 with an unparseable body: %s", path, body)
+	}
+	if opts.EmptyResultArray {
+		var items []json.RawMessage
+		if err := json.Unmarshal(envelope.Result, &items); err == nil && len(items) == 0 {
+			return false, nil
+		}
+	}
+	if opts.SoftDeleted || len(opts.AbsentStatuses) > 0 || opts.IsDeletedFlag || opts.RevokedAt || opts.EnabledFlag {
+		var object struct {
+			DeletedAt *string  `json:"deleted_at"`
+			Status    string   `json:"status"`
+			IsDeleted *float64 `json:"is_deleted"`
+			RevokedAt *string  `json:"revoked_at"`
+			Enabled   *bool    `json:"enabled"`
+		}
+		if err := json.Unmarshal(envelope.Result, &object); err != nil {
+			return false, errors.Errorf("GET %s returned 200 with an unparseable result object: %s", path, body)
+		}
+		if opts.SoftDeleted && object.DeletedAt != nil && *object.DeletedAt != "" {
+			return false, nil
+		}
+		// Origin CA's revoke-is-not-delete: the revoked certificate keeps
+		// answering GET 200 with revoked_at set (measured live 2026-08-28).
+		if opts.RevokedAt && object.RevokedAt != nil && *object.RevokedAt != "" {
+			return false, nil
+		}
+		// The Workflows API's soft-delete variant: is_deleted is a
+		// required NUMERIC field in the GET response (not a timestamp),
+		// non-zero once the workflow is deleted.
+		if opts.IsDeletedFlag && object.IsDeleted != nil && *object.IsDeleted != 0 {
+			return false, nil
+		}
+		// A toggled singleton (Email Routing's settings): the GET answers 200
+		// whether or not the feature is on, so only result.enabled == true is
+		// present -- a missing or false flag is absent, which also catches an
+		// enable that answered success but never took.
+		if opts.EnabledFlag && (object.Enabled == nil || !*object.Enabled) {
+			return false, nil
+		}
+		for _, status := range opts.AbsentStatuses {
+			if object.Status == status {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
 }
 
 // ResourceActive is the deleted_at-aware probe: a 200 whose envelope carries

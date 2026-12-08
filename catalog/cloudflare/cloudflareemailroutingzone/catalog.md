@@ -98,6 +98,8 @@ These are the most important decisions when enabling Email Routing. Explore the 
 
 **Subdomain routing (`dnsName`)** — targets the managed records at a subdomain (`mail.example.com`) instead of the apex, making Cloudflare route mail addressed to `*@mail.example.com`. It requires `lockDnsRecords: true` — the subdomain choice lives on the managed-DNS resource, and the spec rejects `dnsName` without it.
 
+**Subaddressing stays in the dashboard** — Cloudflare's provider can't change subaddressing (`user+tag@` delivered to `user@`), so this kind leaves it to the zone: a fresh zone starts with it off, the dashboard turns it on, and Planton never plans a change to it. Adopting a zone that already routes mail plans 0 to change.
+
 ## Outputs and Dependencies
 
 ### What This Kind Consumes

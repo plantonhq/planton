@@ -3,43 +3,46 @@ kind: CatalogKindE2EProfile
 metadata:
   name: cloudflareemailroutingzone
 spec:
-  # Email Routing under live E2E: the harness deploys the CloudflareDnsZone
-  # prerequisite (a run-scoped pending zone), resolves zone_id from its
-  # outputs, then runs deploy -> GET zones/{zone_id}/email/routing verify ->
-  # destroy -> verify-destroyed on both provisioners. The minimal scenario
-  # proves the enable/disable lifecycle; the catch-all scenario proves the
-  # folded catch-all rule (drop action, named). Deliberately not in the live
-  # scenarios: forward/worker catch-all actions (they require a VERIFIED
-  # destination address / deployed Email Worker -- verification is an emailed
-  # link no lane can click; both send paths are offline-plan-proven), the
-  # dns_name subdomain arm and lock_dns_records (offline-plan-proven; the
-  # managed-DNS resource on a pending zone is an unverified interaction), and
-  # the address status override. Two live measurements from 2026-08-26 for
-  # the session that unblocks this kind: (1) on a PENDING (undelegated) zone
-  # the plain enable endpoint answers success but the zone stays
-  # enabled=false with status "unconfigured" -- expect the enable lifecycle
-  # to be only fully provable on an ACTIVE zone (the env-gated
-  # PLANTON_E2E_CLOUDFLARE_ZONE_ID arm is the designed escape hatch); (2)
-  # the settings GET answers 200 with enabled=false after disable (the
-  # settings-singleton revert class), so verify-absent needs the
-  # value-aware probe the verifier comment describes. Objects create in
-  # seconds at zero cost.
+  # Email Routing under live E2E on the sanctioned ACTIVE test zone
+  # (${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}; the scenarios skip honestly
+  # when it is unset). Not on a run-scoped fixture zone: those are always
+  # pending, and on a pending zone the enable answers success while routing
+  # stays enabled=false with status "unconfigured" (measured 2026-08-26), so
+  # a lane there proves nothing. The minimal scenario enables routing, then
+  # its second act adds the catch-all at Cloudflare's defaults (drop,
+  # disabled) -- the update an adopted zone could not make while the module
+  # planned support_subaddress (the provider cannot write it: Create enables
+  # with the zone id alone and Update is a no-op, so the modules ignore it).
+  # The verifier reads result.enabled (the settings GET answers 200 whether
+  # or not routing is on). The Terraform lane's blind import round-trip is
+  # the adoption of a zone that already routes mail.
+  #
+  # Run the two engines one after the other, never side by side: both drive
+  # the zone's one Email Routing singleton, and a destroy turns routing off.
+  # The zone is shared: the lanes write nothing but the enable and the
+  # default catch-all, so it ends as it started. The harness token needs
+  # the groups iac/permissions.yaml names: Zone Settings Read and Write for
+  # the enable (Email Routing Rules alone is refused at enable with 10000
+  # Authentication error, measured 2026-12-08) and Email Routing Rules Read
+  # and Write for the catch-all.
+  #
+  # Deliberately not in the live scenarios: forward/worker catch-all actions
+  # (they need a VERIFIED destination address / a deployed Email Worker --
+  # verification is an emailed link no lane can click; both send paths are
+  # offline-plan-proven) and lock_dns_records with the dns_name subdomain
+  # arm (offline-plan-proven; locking the routing DNS records is a change to
+  # the shared zone beyond the enable). Objects create in seconds at zero
+  # cost.
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    Blocked by an upstream provider defect, measured live on BOTH engines
-    2026-08-26: cloudflare_email_routing_settings fails EVERY create/refresh
-    with "Value Conversion Error ... Struct defines fields not found in
-    object: support_subaddress" -- the v5.23.0 model gained
-    support_subaddress but ResourceSchema() never did
-    (terraform-provider-cloudflare issue #7301, open fix PR #7302; v5.24.0
-    verified still broken at source, and pulumi-cloudflare v6.19.0 -- the
-    newest -- bridges the broken code). No module or config change can work
-    around a schema/model mismatch. Offline plans stay green because plan
-    never invokes the conversion. Unblock: a provider release carrying the
-    schema fix, plus the pulumi-cloudflare release that bridges it; then run
-    both lanes unchanged. Note for that session: the settings GET answers
-    200 with enabled=false after disable (measured via the REST API
-    2026-08-26), so verify-absent needs the value-aware probe the verifier
-    comment describes.
+  # Proven live 2026-12-08 on planton-e2e.com: both engines ran minimal
+  # through deploy -> idempotency -> REST verify (enabled=true) -> the
+  # second act (the default catch-all) -> destroy -> verify-absent
+  # (enabled=false), plus the blind import round-trip on the Terraform lane
+  # (zero change). The same Terraform lane without the module's
+  # ignore_changes failed its idempotency re-plan with
+  # support_subaddress = false -> null, the adoption defect itself. After
+  # both lanes the zone's settings, catch-all and DNS records matched what
+  # they were before the runs.
+  status: green
+  validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

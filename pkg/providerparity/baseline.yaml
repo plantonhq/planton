@@ -42,7 +42,6 @@ entries:
   - kind:CloudflareAiGateway
   - kind:CloudflareBotManagement
   - kind:CloudflareD1Database
-  - kind:CloudflareEmailRoutingZone
   - kind:CloudflareHyperdriveConfig
   - kind:CloudflareKvNamespace
   - kind:CloudflareLoadBalancerPool

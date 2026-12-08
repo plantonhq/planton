@@ -22,14 +22,17 @@ func emailRoutingZone(
 		zoneId = spec.ZoneId.GetValue()
 	}
 
-	// UPSTREAM DEFECT (open at pulumi-cloudflare v6.19.0, which bridges the
-	// broken terraform provider v5.23.x; measured live 2026-08-26): every
-	// create of this resource fails with "Value Conversion Error ... Struct
-	// defines fields not found in object: support_subaddress" -- the
-	// provider's model gained support_subaddress but its schema never did
-	// (terraform-provider-cloudflare issue #7301, fix PR #7302). No program
-	// change works around a schema/model mismatch inside the plugin. When an
-	// SDK release bridges the fixed provider, this module works unchanged.
+	// Creating the settings enables Email Routing (Cloudflare provisions the
+	// zone's MX/SPF/DKIM records); destroying them disables it.
+	// Subaddressing (user+tag@ delivered to user@) is left to Cloudflare. The
+	// provider cannot write it: Create enables routing with the zone id
+	// alone, Update is a no-op that hands back the prior state, and Read
+	// records whatever Cloudflare holds (false on a zone nobody changed).
+	// Diffing it would propose an update on every zone whose value differs
+	// -- every adopted zone included -- and that update always fails
+	// "inconsistent result after apply". Ignoring it keeps adoption at zero
+	// change and every later update clean; the zone's value is set in the
+	// Cloudflare dashboard (provider-parity.yaml records the exclusion).
 	settings, err := cloudflare.NewEmailRoutingSettings(
 		ctx,
 		"email-routing-settings",
@@ -37,6 +40,7 @@ func emailRoutingZone(
 			ZoneId: pulumi.String(zoneId),
 		},
 		pulumi.Provider(cloudflareProvider),
+		pulumi.IgnoreChanges([]string{"supportSubaddress"}),
 	)
 	if err != nil {
 		return errors.Wrap(err, "failed to enable email routing settings")
