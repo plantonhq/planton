@@ -33,11 +33,11 @@ spec:
         actions:
           - ecs:ListTasks
         resources:
-          - "*"
+          - arn:aws:ecs:*:*:container-instance/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: "Not the module's: a deploy's online check reads the service's stopped tasks when the rollout fails or stalls, because why a task stopped (a secret its execution role could not read, an image it could not pull, a health check it failed) is on the task and never on the service. ListTasks filtered by the service and desired status STOPPED finds them. The wildcard is forced: AWS authorizes ListTasks against container instances, which a Fargate service has none of; the ecs:cluster condition key can pin the cluster in a hardened deployment."
+        notes: "Not the module's: a deploy's online check reads the service's stopped tasks when the rollout fails or stalls, because why a task stopped (a secret its execution role could not read, an image it could not pull, a health check it failed) is on the task and never on the service. ListTasks filtered by the service and desired status STOPPED finds them. IAM authorizes ListTasks against the cluster's container instances, arn:aws:ecs:<region>:<account>:container-instance/<cluster>/*, even for a Fargate service that has none: AWS's refusal names that resource, and a grant on it lets a Fargate service's ListTasks through (measured in the AWS test account)."
       - sid: DescribeStoppedTasks
         actions:
           - ecs:DescribeTasks
