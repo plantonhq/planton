@@ -62,6 +62,33 @@ A secret is stored in the backend it names when it is created, or in the organiz
 
 A connection's own secrets — a stored key, or a client secret — must live in a backend that does **not** itself sign in through a connection. It is checked when a backend is created or updated, when a connection is edited, and again at every read. If an organization's default backend signs in through a connection, the connection's secrets must be created in another backend, named explicitly (a secret with no backend lands in the default).
 
+## How an app gets to read its secrets, and why Azure grants the vault
+
+When a workload reads a secret straight from your store -- a Container App by Key Vault reference, an ECS Express service by ARN, Cloud Run by name -- Planton never reads the value. The workload's own identity reads it. Planton only lets that identity in, and only when an approved run deploys it, never for a preview or a plan waiting for a person.
+
+**What "Key Vault Secrets User" is.** It's not a user or a seat. It's one of Azure's built-in roles ("may read secret values"). Planton adds one **role assignment**: this app's identity, that role, on that vault. Nobody signs in with it, and nothing is billed for it.
+
+**Why Azure grants the whole vault, while AWS and Google grant one secret.** Each cloud follows its own guidance:
+
+- **Google (Cloud Run):** Secret Accessor on each secret. Google recommends the lowest level in the hierarchy.
+- **AWS (ECS):** the execution role is named in each secret's own policy.
+- **Azure (Key Vault):** Microsoft recommends a vault per application per environment, with roles assigned at the vault, and calls role assignments on single secrets "not recommended", except for one secret shared between applications ([Microsoft's Key Vault RBAC guide](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide)). Azure also caps role assignments at 5,000 per subscription, a limit that can't be raised. So Planton gives the identity Key Vault Secrets User on the vault, once, however many of its secrets the app reads.
+
+**What a shared vault means.** If one vault holds several environments' secrets (dev, sit and uat in one non-production vault), each environment's apps can read the others' secrets there. Planton says so on the run, on the service page's variable row and in `planton secret get`, naming the other environments. To keep them apart, give each environment a Key Vault backend of its own (`planton secret backend create ...`), and create each environment's secrets in its own backend (`planton secret set <slug> --backend <backend>`).
+
+**When Planton takes it back.** A grant goes once no deployed app needs it: the app stopped reading that vault's secrets, or was destroyed. Removal happens only after a run succeeds, so a running app never loses its read in the middle of a change. Apps that share one identity keep the grant while any of them still reads there. Planton never removes a role assignment it didn't make. If your platform team already gave an identity the vault, Planton records that grant as yours and leaves it alone.
+
+**What it needs from you.** The Key Vault backend signs in through a connection whose grant picks **Secret Readers**, with Key Vault Secrets User in its Access Granting, on a vault that uses Azure role-based access control. Otherwise the app gets a copy of the secret as one of its own Container App secrets, and the run says which of these to change.
+
+The sentences:
+
+- *`<backend>` signs in without a connection, so Planton can't let a Container App read its vault, and the module keeps a copy as one of the app's own secrets.* -- sign the backend in through a connection.
+- *connection '`<slug>`', which `<backend>` signs in through, doesn't pick the Secret Readers use ...* -- pick Secret Readers on the connection's grant, then run its update script.
+- *connection '`<slug>`', which `<backend>` signs in through, doesn't list Key Vault Secrets User in its Access Granting ...* -- add the role, then run the update script.
+- *vault '`<name>`' uses access policies, not Azure role-based access ...* -- switch the vault to Azure RBAC.
+- *the backend's connection can't see vault '`<name>`' ...* -- the connection's grant must reach the vault's subscription.
+- *`<vault>` also holds `<environments>`'s secrets, so this app can read them too.* -- not an error. Give each environment its own Key Vault backend to keep them apart.
+
 ## Commands
 
 ```bash
