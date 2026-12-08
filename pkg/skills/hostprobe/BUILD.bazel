@@ -7,7 +7,16 @@ go_library(
         "activity_hosts.go",
         "hostprobe.go",
     ],
-    embedsrcs = glob(["testdata/activity/*.json"]),
+    embedsrcs = [
+        "testdata/activity/brief.json",
+        "testdata/activity/cli-brief.json",
+        "testdata/activity/cli-snapshot.json",
+        "testdata/activity/legacy-response.json",
+        "testdata/activity/mark-conflict.json",
+        "testdata/activity/mark-retry.json",
+        "testdata/activity/review.json",
+        "testdata/activity/unsupported.json",
+    ],
     importpath = "github.com/plantonhq/planton/pkg/skills/hostprobe",
     visibility = ["//visibility:public"],
 )
