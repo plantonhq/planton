@@ -4,7 +4,9 @@ import (
 	"fmt"
 
 	"github.com/pkg/errors"
-	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/pagesdomain"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/pagesproject"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,18 +16,18 @@ import (
 func pagesProject(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudfl.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflarePagesProject.Spec
 
-	projectArgs := &cloudfl.PagesProjectArgs{
+	projectArgs := &pagesproject.PagesProjectArgs{
 		AccountId:        pulumi.String(spec.AccountId),
 		Name:             pulumi.String(spec.Name),
 		ProductionBranch: pulumi.String(spec.ProductionBranch),
 	}
 
 	if bc := spec.BuildConfig; bc != nil {
-		bcArgs := &cloudfl.PagesProjectBuildConfigArgs{}
+		bcArgs := &pagesproject.PagesProjectBuildConfigArgs{}
 		if bc.BuildCommand != "" {
 			bcArgs.BuildCommand = pulumi.String(bc.BuildCommand)
 		}
@@ -48,7 +50,7 @@ func pagesProject(
 	}
 
 	if s := spec.Source; s != nil {
-		cfgArgs := cloudfl.PagesProjectSourceConfigArgs{}
+		cfgArgs := pagesproject.PagesProjectSourceConfigArgs{}
 		if cfg := s.Config; cfg != nil {
 			if cfg.Owner != "" {
 				cfgArgs.Owner = pulumi.String(cfg.Owner)
@@ -84,7 +86,7 @@ func pagesProject(
 				cfgArgs.PathExcludes = pulumi.ToStringArray(cfg.PathExcludes)
 			}
 		}
-		projectArgs.Source = &cloudfl.PagesProjectSourceArgs{
+		projectArgs.Source = &pagesproject.PagesProjectSourceArgs{
 			Type:   pulumi.String(s.Type),
 			Config: cfgArgs,
 		}
@@ -92,7 +94,7 @@ func pagesProject(
 
 	projectArgs.DeploymentConfigs = deploymentConfigs(spec.DeploymentConfigs)
 
-	createdProject, err := cloudfl.NewPagesProject(
+	createdProject, err := pagesproject.NewPagesProject(
 		ctx,
 		"pages-project",
 		projectArgs,
@@ -109,10 +111,10 @@ func pagesProject(
 	// -- positional names would rename (and delete/recreate) every later one.
 	// The import map's domain_name also derives from this address key.
 	for _, domain := range spec.Domains {
-		if _, err := cloudfl.NewPagesDomain(
+		if _, err := pagesdomain.NewPagesDomain(
 			ctx,
 			fmt.Sprintf("pages-domain-%s", domain),
-			&cloudfl.PagesDomainArgs{
+			&pagesdomain.PagesDomainArgs{
 				AccountId:   pulumi.String(spec.AccountId),
 				ProjectName: createdProject.Name,
 				Name:        pulumi.String(domain),

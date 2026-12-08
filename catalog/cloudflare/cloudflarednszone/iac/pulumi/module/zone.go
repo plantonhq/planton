@@ -6,7 +6,9 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflarednszonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednszone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfzone "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zone"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonednssec"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,8 +17,8 @@ import (
 func zone(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.Zone, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*cfzone.Zone, error) {
 	spec := locals.CloudflareDnsZone.Spec
 	resourceName := strings.ToLower(locals.CloudflareDnsZone.Metadata.Name)
 
@@ -26,8 +28,8 @@ func zone(
 		zoneType = spec.Type.String()
 	}
 
-	zoneArgs := &cloudflare.ZoneArgs{
-		Account: cloudflare.ZoneAccountArgs{
+	zoneArgs := &cfzone.ZoneArgs{
+		Account: cfzone.ZoneAccountArgs{
 			Id: pulumi.String(spec.AccountId),
 		},
 		Name:   pulumi.String(spec.ZoneName),
@@ -42,7 +44,7 @@ func zone(
 		zoneArgs.VanityNameServers = vns
 	}
 
-	createdZone, err := cloudflare.NewZone(
+	createdZone, err := cfzone.NewZone(
 		ctx,
 		resourceName,
 		zoneArgs,
@@ -60,7 +62,7 @@ func zone(
 	}
 
 	// DNSSEC (folded onto the zone), created only when enabled.
-	var createdDnssec *cloudflare.ZoneDnssec
+	var createdDnssec *zonednssec.ZoneDnssec
 	if spec.Dnssec != nil && spec.Dnssec.Enabled {
 		createdDnssec, err = dnssec(ctx, resourceName, createdZone, spec.Dnssec, cloudflareProvider)
 		if err != nil {
@@ -104,7 +106,7 @@ func zone(
 
 // exportDnssecOutputs publishes the DS material when DNSSEC is enabled, or empty
 // strings otherwise, so the output contract is always satisfied.
-func exportDnssecOutputs(ctx *pulumi.Context, d *cloudflare.ZoneDnssec) {
+func exportDnssecOutputs(ctx *pulumi.Context, d *zonednssec.ZoneDnssec) {
 	if d == nil {
 		empty := pulumi.String("")
 		ctx.Export(OpDnssecStatus, empty)

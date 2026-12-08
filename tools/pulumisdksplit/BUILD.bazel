@@ -1,0 +1,25 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+go_library(
+    name = "pulumisdksplit_lib",
+    srcs = [
+        "generate.go",
+        "main.go",
+        "split.go",
+        "verify.go",
+    ],
+    importpath = "github.com/plantonhq/planton/tools/pulumisdksplit",
+    visibility = ["//visibility:private"],
+)
+
+go_binary(
+    name = "pulumisdksplit",
+    embed = [":pulumisdksplit_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "pulumisdksplit_test",
+    srcs = ["split_test.go"],
+    embed = [":pulumisdksplit_lib"],
+)

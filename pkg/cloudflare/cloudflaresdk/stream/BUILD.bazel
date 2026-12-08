@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "stream",
+    srcs = [
+        "getStream.go",
+        "getStreams.go",
+        "init.go",
+        "pulumiTypes.go",
+        "stream.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/stream",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "//pkg/cloudflare/cloudflaresdk/streamwatermark",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

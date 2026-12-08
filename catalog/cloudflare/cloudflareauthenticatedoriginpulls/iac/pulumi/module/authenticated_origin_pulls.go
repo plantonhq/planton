@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/authenticatedoriginpulls"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/authenticatedoriginpullssettings"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,17 +16,17 @@ import (
 func authenticatedOriginPulls(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareAuthenticatedOriginPulls.Spec
 
 	// The zone-wide toggle. Managed only when the spec sets zone_enabled --
 	// unset means "leave the zone's toggle alone".
 	if spec.ZoneEnabled != nil {
-		_, err := cloudflare.NewAuthenticatedOriginPullsSettings(
+		_, err := authenticatedoriginpullssettings.NewAuthenticatedOriginPullsSettings(
 			ctx,
 			"zone_toggle",
-			&cloudflare.AuthenticatedOriginPullsSettingsArgs{
+			&authenticatedoriginpullssettings.AuthenticatedOriginPullsSettingsArgs{
 				ZoneId:  pulumi.String(spec.ZoneId.GetValue()),
 				Enabled: pulumi.Bool(spec.GetZoneEnabled()),
 			},
@@ -41,7 +43,7 @@ func authenticatedOriginPulls(
 	// enabled is sent as true: Cloudflare treats null as "void the
 	// association", and a declared row is meant to exist.
 	for _, association := range spec.HostnameAssociations {
-		configArgs := cloudflare.AuthenticatedOriginPullsConfigArgs{
+		configArgs := authenticatedoriginpulls.AuthenticatedOriginPullsConfigArgs{
 			Hostname: pulumi.StringPtr(association.Hostname),
 			Enabled:  pulumi.BoolPtr(association.Enabled == nil || association.GetEnabled()),
 		}
@@ -49,12 +51,12 @@ func authenticatedOriginPulls(
 			configArgs.CertId = pulumi.StringPtr(association.CertificateId.GetValue())
 		}
 
-		_, err := cloudflare.NewAuthenticatedOriginPulls(
+		_, err := authenticatedoriginpulls.NewAuthenticatedOriginPulls(
 			ctx,
 			"association_"+association.Hostname,
-			&cloudflare.AuthenticatedOriginPullsArgs{
+			&authenticatedoriginpulls.AuthenticatedOriginPullsArgs{
 				ZoneId:  pulumi.String(spec.ZoneId.GetValue()),
-				Configs: cloudflare.AuthenticatedOriginPullsConfigArray{configArgs},
+				Configs: authenticatedoriginpulls.AuthenticatedOriginPullsConfigArray{configArgs},
 			},
 			pulumi.Provider(cloudflareProvider),
 		)

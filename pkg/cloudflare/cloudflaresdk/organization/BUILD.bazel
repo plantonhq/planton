@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "organization",
+    srcs = [
+        "getOrganization.go",
+        "getOrganizations.go",
+        "init.go",
+        "organization.go",
+        "pulumiTypes.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/organization",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "//pkg/cloudflare/cloudflaresdk/organizationprofile",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezonesettingsv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezonesettings/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonesetting"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -165,16 +166,16 @@ func collectSettings(spec *cloudflarezonesettingsv1alpha1.CloudflareZoneSettings
 func zoneSettings(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZoneSettings.Spec
 	zoneId := spec.ZoneId.GetValue()
 
 	for _, entry := range collectSettings(spec) {
-		if _, err := cloudflare.NewZoneSetting(
+		if _, err := zonesetting.NewZoneSetting(
 			ctx,
 			"zone_setting_"+entry.id,
-			&cloudflare.ZoneSettingArgs{
+			&zonesetting.ZoneSettingArgs{
 				ZoneId:    pulumi.String(zoneId),
 				SettingId: pulumi.String(entry.id),
 				Value:     pulumi.Any(entry.value),

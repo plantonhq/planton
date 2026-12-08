@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareaigatewayv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareaigateway/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/aigateway"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/aigatewaydynamicrouting"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -16,8 +18,8 @@ import (
 func dynamicRoutes(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-	createdGateway *cloudflare.AiGateway,
+	cloudflareProvider *cloudflaresdk.Provider,
+	createdGateway *aigateway.AiGateway,
 ) error {
 	spec := locals.CloudflareAiGateway.Spec
 
@@ -30,10 +32,10 @@ func dynamicRoutes(
 
 	routeIds := pulumi.StringMap{}
 	for _, route := range spec.DynamicRoutes {
-		createdRoute, err := cloudflare.NewAiGatewayDynamicRouting(
+		createdRoute, err := aigatewaydynamicrouting.NewAiGatewayDynamicRouting(
 			ctx,
 			"dynamic_route_"+route.Name,
-			&cloudflare.AiGatewayDynamicRoutingArgs{
+			&aigatewaydynamicrouting.AiGatewayDynamicRoutingArgs{
 				AccountId: pulumi.String(spec.AccountId),
 				// Attaching via the created gateway's id (not the raw spec
 				// value) makes the dependency explicit: routes create after
@@ -55,10 +57,10 @@ func dynamicRoutes(
 	return nil
 }
 
-func buildRouteElements(elements []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElement) cloudflare.AiGatewayDynamicRoutingElementArray {
-	built := cloudflare.AiGatewayDynamicRoutingElementArray{}
+func buildRouteElements(elements []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElement) aigatewaydynamicrouting.AiGatewayDynamicRoutingElementArray {
+	built := aigatewaydynamicrouting.AiGatewayDynamicRoutingElementArray{}
 	for _, element := range elements {
-		elementArgs := cloudflare.AiGatewayDynamicRoutingElementArgs{
+		elementArgs := aigatewaydynamicrouting.AiGatewayDynamicRoutingElementArgs{
 			Id:      pulumi.String(element.Id),
 			Type:    pulumi.String(element.Type),
 			Outputs: buildRouteOutputs(element.Outputs),
@@ -74,30 +76,30 @@ func buildRouteElements(elements []*cloudflareaigatewayv1alpha1.CloudflareAiGate
 // buildRouteOutputs maps the spec's edge names to the provider's: on_true
 // and on_false are the wire's `true` and `false` (renamed in the spec
 // because proto cannot use boolean literals as field names).
-func buildRouteOutputs(outputs *cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElementOutputs) cloudflare.AiGatewayDynamicRoutingElementOutputsArgs {
-	args := cloudflare.AiGatewayDynamicRoutingElementOutputsArgs{}
+func buildRouteOutputs(outputs *cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElementOutputs) aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsArgs {
+	args := aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsArgs{}
 	if outputs.Next != nil {
-		args.Next = cloudflare.AiGatewayDynamicRoutingElementOutputsNextArgs{
+		args.Next = aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsNextArgs{
 			ElementId: pulumi.String(outputs.Next.ElementId),
 		}
 	}
 	if outputs.OnTrue != nil {
-		args.True = cloudflare.AiGatewayDynamicRoutingElementOutputsTrueArgs{
+		args.True = aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsTrueArgs{
 			ElementId: pulumi.String(outputs.OnTrue.ElementId),
 		}
 	}
 	if outputs.OnFalse != nil {
-		args.False = cloudflare.AiGatewayDynamicRoutingElementOutputsFalseArgs{
+		args.False = aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsFalseArgs{
 			ElementId: pulumi.String(outputs.OnFalse.ElementId),
 		}
 	}
 	if outputs.Success != nil {
-		args.Success = cloudflare.AiGatewayDynamicRoutingElementOutputsSuccessArgs{
+		args.Success = aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsSuccessArgs{
 			ElementId: pulumi.String(outputs.Success.ElementId),
 		}
 	}
 	if outputs.Fallback != nil {
-		args.Fallback = cloudflare.AiGatewayDynamicRoutingElementOutputsFallbackArgs{
+		args.Fallback = aigatewaydynamicrouting.AiGatewayDynamicRoutingElementOutputsFallbackArgs{
 			ElementId: pulumi.String(outputs.Fallback.ElementId),
 		}
 	}
@@ -107,8 +109,8 @@ func buildRouteOutputs(outputs *cloudflareaigatewayv1alpha1.CloudflareAiGatewayR
 	return args
 }
 
-func buildRouteProperties(properties *cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElementProperties) cloudflare.AiGatewayDynamicRoutingElementPropertiesPtrInput {
-	args := cloudflare.AiGatewayDynamicRoutingElementPropertiesArgs{}
+func buildRouteProperties(properties *cloudflareaigatewayv1alpha1.CloudflareAiGatewayRouteElementProperties) aigatewaydynamicrouting.AiGatewayDynamicRoutingElementPropertiesPtrInput {
+	args := aigatewaydynamicrouting.AiGatewayDynamicRoutingElementPropertiesArgs{}
 	if properties.Conditions != "" {
 		args.Conditions = pulumi.StringPtr(properties.Conditions)
 	}

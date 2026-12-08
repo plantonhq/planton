@@ -4,7 +4,13 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/certificateauthoritieshostnameassociations"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/hostnametlssetting"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/origintlscompliancemodes"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/totaltls"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/universalsslsetting"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zoneautoorigintlskex"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -26,7 +32,7 @@ func sanitizeHostname(hostname string) string {
 func tlsSettings(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZoneTlsSettings.Spec
 	zoneId := pulumi.String(spec.ZoneId.GetValue())
@@ -35,10 +41,10 @@ func tlsSettings(
 	// last-applied value. Disabling can make proxied hostnames unreachable over
 	// HTTPS -- the spec carries the warning.
 	if spec.UniversalSslEnabled != nil {
-		if _, err := cloudflare.NewUniversalSslSetting(
+		if _, err := universalsslsetting.NewUniversalSslSetting(
 			ctx,
 			"universal_ssl_setting",
-			&cloudflare.UniversalSslSettingArgs{
+			&universalsslsetting.UniversalSslSettingArgs{
 				ZoneId:  zoneId,
 				Enabled: pulumi.Bool(*spec.UniversalSslEnabled),
 			},
@@ -51,14 +57,14 @@ func tlsSettings(
 	// Total TLS. NO delete at Cloudflare. The certificates' validity period is
 	// fixed by Cloudflare (90 days) and deliberately not modeled.
 	if spec.TotalTls != nil {
-		totalTlsArgs := &cloudflare.TotalTlsArgs{
+		totalTlsArgs := &totaltls.TotalTlsArgs{
 			ZoneId:  zoneId,
 			Enabled: pulumi.Bool(spec.TotalTls.GetEnabled()),
 		}
 		if spec.TotalTls.CertificateAuthority != nil {
 			totalTlsArgs.CertificateAuthority = pulumi.StringPtr(*spec.TotalTls.CertificateAuthority)
 		}
-		if _, err := cloudflare.NewTotalTls(
+		if _, err := totaltls.NewTotalTls(
 			ctx,
 			"total_tls",
 			totalTlsArgs,
@@ -70,10 +76,10 @@ func tlsSettings(
 
 	// Automatic origin TLS key exchange. NO delete at Cloudflare.
 	if spec.AutoOriginTlsKex != nil {
-		if _, err := cloudflare.NewZoneAutoOriginTlsKex(
+		if _, err := zoneautoorigintlskex.NewZoneAutoOriginTlsKex(
 			ctx,
 			"auto_origin_tls_kex",
-			&cloudflare.ZoneAutoOriginTlsKexArgs{
+			&zoneautoorigintlskex.ZoneAutoOriginTlsKexArgs{
 				ZoneId:  zoneId,
 				Enabled: pulumi.Bool(*spec.AutoOriginTlsKex),
 			},
@@ -88,10 +94,10 @@ func tlsSettings(
 	// spec's at-least-one contract keeps this arm unmanaged when the list is
 	// empty.
 	if len(spec.OriginTlsComplianceModes) > 0 {
-		if _, err := cloudflare.NewOriginTlsComplianceModes(
+		if _, err := origintlscompliancemodes.NewOriginTlsComplianceModes(
 			ctx,
 			"origin_tls_compliance_modes",
-			&cloudflare.OriginTlsComplianceModesArgs{
+			&origintlscompliancemodes.OriginTlsComplianceModesArgs{
 				ZoneId: zoneId,
 				Values: pulumi.ToStringArray(spec.OriginTlsComplianceModes),
 			},
@@ -108,10 +114,10 @@ func tlsSettings(
 	for _, row := range spec.HostnameSettings {
 		hostKey := sanitizeHostname(row.Hostname)
 		if row.MinTlsVersion != nil {
-			if _, err := cloudflare.NewHostnameTlsSetting(
+			if _, err := hostnametlssetting.NewHostnameTlsSetting(
 				ctx,
 				"hostname_tls_min_tls_version_"+hostKey,
-				&cloudflare.HostnameTlsSettingArgs{
+				&hostnametlssetting.HostnameTlsSettingArgs{
 					ZoneId:    zoneId,
 					SettingId: pulumi.String("min_tls_version"),
 					Hostname:  pulumi.String(row.Hostname),
@@ -123,10 +129,10 @@ func tlsSettings(
 			}
 		}
 		if row.Http2 != nil {
-			if _, err := cloudflare.NewHostnameTlsSetting(
+			if _, err := hostnametlssetting.NewHostnameTlsSetting(
 				ctx,
 				"hostname_tls_http2_"+hostKey,
-				&cloudflare.HostnameTlsSettingArgs{
+				&hostnametlssetting.HostnameTlsSettingArgs{
 					ZoneId:    zoneId,
 					SettingId: pulumi.String("http2"),
 					Hostname:  pulumi.String(row.Hostname),
@@ -138,10 +144,10 @@ func tlsSettings(
 			}
 		}
 		if len(row.Ciphers) > 0 {
-			if _, err := cloudflare.NewHostnameTlsSetting(
+			if _, err := hostnametlssetting.NewHostnameTlsSetting(
 				ctx,
 				"hostname_tls_ciphers_"+hostKey,
-				&cloudflare.HostnameTlsSettingArgs{
+				&hostnametlssetting.HostnameTlsSettingArgs{
 					ZoneId:    zoneId,
 					SettingId: pulumi.String("ciphers"),
 					Hostname:  pulumi.String(row.Hostname),
@@ -160,7 +166,7 @@ func tlsSettings(
 	// manages that certificate's list (the resource name embeds the id).
 	for _, association := range spec.CaHostnameAssociations {
 		resourceName := "ca_hostname_association_managed"
-		associationArgs := &cloudflare.CertificateAuthoritiesHostnameAssociationsArgs{
+		associationArgs := &certificateauthoritieshostnameassociations.CertificateAuthoritiesHostnameAssociationsArgs{
 			ZoneId:    zoneId,
 			Hostnames: pulumi.ToStringArray(association.Hostnames),
 		}
@@ -169,7 +175,7 @@ func tlsSettings(
 			resourceName = "ca_hostname_association_" + mtlsCertificateId
 			associationArgs.MtlsCertificateId = pulumi.StringPtr(mtlsCertificateId)
 		}
-		if _, err := cloudflare.NewCertificateAuthoritiesHostnameAssociations(
+		if _, err := certificateauthoritieshostnameassociations.NewCertificateAuthoritiesHostnameAssociations(
 			ctx,
 			resourceName,
 			associationArgs,

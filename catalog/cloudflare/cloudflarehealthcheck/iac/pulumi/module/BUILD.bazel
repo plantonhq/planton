@@ -13,9 +13,10 @@ go_library(
     deps = [
         "//catalog/cloudflare",
         "//catalog/cloudflare/cloudflarehealthcheck/v1alpha1",
+        "//pkg/cloudflare/cloudflaresdk",
+        "//pkg/cloudflare/cloudflaresdk/healthcheck",
         "//pkg/iac/pulumi/pulumimodule/provider/cloudflare/pulumicloudflareprovider",
         "@com_github_pkg_errors//:errors",
-        "@com_github_pulumi_pulumi_cloudflare_sdk_v6//go/cloudflare",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
 )

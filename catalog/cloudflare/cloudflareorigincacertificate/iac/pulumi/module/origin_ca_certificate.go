@@ -4,7 +4,8 @@ import (
 	"sort"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/origincacertificate"
 	"github.com/pulumi/pulumi-tls/sdk/v4/go/tls"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -18,7 +19,7 @@ import (
 func originCaCertificate(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareOriginCaCertificate.Spec
 
@@ -80,10 +81,10 @@ func originCaCertificate(
 		csrPem = csr.CertRequestPem
 	}
 
-	created, err := cloudflare.NewOriginCaCertificate(
+	created, err := origincacertificate.NewOriginCaCertificate(
 		ctx,
 		"origin-ca-certificate",
-		&cloudflare.OriginCaCertificateArgs{
+		&origincacertificate.OriginCaCertificateArgs{
 			Csr:               csrPem,
 			Hostnames:         hostnames,
 			RequestType:       pulumi.String(requestType),

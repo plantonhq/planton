@@ -7,7 +7,10 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflarezerotrustgatewaysettingsv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustgatewaysettings/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustgatewaylogging"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustgatewaypacfile"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustgatewaysettings"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -38,16 +41,16 @@ func slugFromName(name string) string {
 func gatewaySettings(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustGatewaySettings.Spec
 
 	if spec.Settings != nil {
-		args := &cloudflare.ZeroTrustGatewaySettingsArgs{
+		args := &zerotrustgatewaysettings.ZeroTrustGatewaySettingsArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			Settings:  buildSettings(spec.Settings),
 		}
-		if _, err := cloudflare.NewZeroTrustGatewaySettings(
+		if _, err := zerotrustgatewaysettings.NewZeroTrustGatewaySettings(
 			ctx,
 			"gateway_settings",
 			args,
@@ -58,7 +61,7 @@ func gatewaySettings(
 	}
 
 	if spec.Logging != nil {
-		if _, err := cloudflare.NewZeroTrustGatewayLogging(
+		if _, err := zerotrustgatewaylogging.NewZeroTrustGatewayLogging(
 			ctx,
 			"gateway_logging",
 			buildLogging(spec.AccountId, spec.Logging),
@@ -81,7 +84,7 @@ func gatewaySettings(
 	// state equal forever.
 	pacfileIds := pulumi.StringMap{}
 	for _, pacFile := range spec.PacFiles {
-		pacArgs := &cloudflare.ZeroTrustGatewayPacfileArgs{
+		pacArgs := &zerotrustgatewaypacfile.ZeroTrustGatewayPacfileArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			Name:      pulumi.String(pacFile.Name),
 			Contents:  pulumi.String(pacFile.Contents),
@@ -93,7 +96,7 @@ func gatewaySettings(
 		if pacFile.Description != "" {
 			pacArgs.Description = pulumi.String(pacFile.Description)
 		}
-		createdPacFile, err := cloudflare.NewZeroTrustGatewayPacfile(
+		createdPacFile, err := zerotrustgatewaypacfile.NewZeroTrustGatewayPacfile(
 			ctx,
 			fmt.Sprintf("pac_file_%s", pacFile.Name),
 			pacArgs,
@@ -113,17 +116,17 @@ func gatewaySettings(
 
 // buildSettings maps only the sub-objects the spec declares -- an unset
 // sub-object is NOT MANAGED and never sent.
-func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.CloudflareZeroTrustGatewayConfig) cloudflare.ZeroTrustGatewaySettingsSettingsPtrInput {
-	args := cloudflare.ZeroTrustGatewaySettingsSettingsArgs{}
+func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.CloudflareZeroTrustGatewayConfig) zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsPtrInput {
+	args := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsArgs{}
 
 	if settings.ActivityLog != nil && settings.ActivityLog.Enabled != nil {
-		args.ActivityLog = cloudflare.ZeroTrustGatewaySettingsSettingsActivityLogArgs{
+		args.ActivityLog = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsActivityLogArgs{
 			Enabled: pulumi.BoolPtr(settings.ActivityLog.GetEnabled()),
 		}
 	}
 
 	if settings.Antivirus != nil {
-		antivirus := cloudflare.ZeroTrustGatewaySettingsSettingsAntivirusArgs{}
+		antivirus := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsAntivirusArgs{}
 		if settings.Antivirus.EnabledDownloadPhase != nil {
 			antivirus.EnabledDownloadPhase = pulumi.BoolPtr(settings.Antivirus.GetEnabledDownloadPhase())
 		}
@@ -134,7 +137,7 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 			antivirus.FailClosed = pulumi.BoolPtr(settings.Antivirus.GetFailClosed())
 		}
 		if settings.Antivirus.NotificationSettings != nil {
-			notification := cloudflare.ZeroTrustGatewaySettingsSettingsAntivirusNotificationSettingsArgs{}
+			notification := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsAntivirusNotificationSettingsArgs{}
 			if settings.Antivirus.NotificationSettings.Enabled != nil {
 				notification.Enabled = pulumi.BoolPtr(settings.Antivirus.NotificationSettings.GetEnabled())
 			}
@@ -153,7 +156,7 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 	}
 
 	if settings.BlockPage != nil {
-		blockPage := cloudflare.ZeroTrustGatewaySettingsSettingsBlockPageArgs{}
+		blockPage := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsBlockPageArgs{}
 		if settings.BlockPage.Enabled != nil {
 			blockPage.Enabled = pulumi.BoolPtr(settings.BlockPage.GetEnabled())
 		}
@@ -194,13 +197,13 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 	}
 
 	if settings.BodyScanning != nil && settings.BodyScanning.InspectionMode != "" {
-		args.BodyScanning = cloudflare.ZeroTrustGatewaySettingsSettingsBodyScanningArgs{
+		args.BodyScanning = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsBodyScanningArgs{
 			InspectionMode: pulumi.String(settings.BodyScanning.InspectionMode),
 		}
 	}
 
 	if settings.BrowserIsolation != nil {
-		isolation := cloudflare.ZeroTrustGatewaySettingsSettingsBrowserIsolationArgs{}
+		isolation := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsBrowserIsolationArgs{}
 		if settings.BrowserIsolation.NonIdentityEnabled != nil {
 			isolation.NonIdentityEnabled = pulumi.BoolPtr(settings.BrowserIsolation.GetNonIdentityEnabled())
 		}
@@ -211,31 +214,31 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 	}
 
 	if settings.Certificate != nil {
-		args.Certificate = cloudflare.ZeroTrustGatewaySettingsSettingsCertificateArgs{
+		args.Certificate = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsCertificateArgs{
 			Id: pulumi.String(settings.Certificate.Id.GetValue()),
 		}
 	}
 
 	if settings.ExtendedEmailMatching != nil && settings.ExtendedEmailMatching.Enabled != nil {
-		args.ExtendedEmailMatching = cloudflare.ZeroTrustGatewaySettingsSettingsExtendedEmailMatchingArgs{
+		args.ExtendedEmailMatching = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsExtendedEmailMatchingArgs{
 			Enabled: pulumi.BoolPtr(settings.ExtendedEmailMatching.GetEnabled()),
 		}
 	}
 
 	if settings.Fips != nil && settings.Fips.Tls != nil {
-		args.Fips = cloudflare.ZeroTrustGatewaySettingsSettingsFipsArgs{
+		args.Fips = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsFipsArgs{
 			Tls: pulumi.BoolPtr(settings.Fips.GetTls()),
 		}
 	}
 
 	if settings.HostSelector != nil && settings.HostSelector.Enabled != nil {
-		args.HostSelector = cloudflare.ZeroTrustGatewaySettingsSettingsHostSelectorArgs{
+		args.HostSelector = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsHostSelectorArgs{
 			Enabled: pulumi.BoolPtr(settings.HostSelector.GetEnabled()),
 		}
 	}
 
 	if settings.Inspection != nil && settings.Inspection.Mode != "" {
-		args.Inspection = cloudflare.ZeroTrustGatewaySettingsSettingsInspectionArgs{
+		args.Inspection = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsInspectionArgs{
 			Mode: pulumi.String(settings.Inspection.Mode),
 		}
 	}
@@ -245,13 +248,13 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 	}
 
 	if settings.ProtocolDetection != nil && settings.ProtocolDetection.Enabled != nil {
-		args.ProtocolDetection = cloudflare.ZeroTrustGatewaySettingsSettingsProtocolDetectionArgs{
+		args.ProtocolDetection = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsProtocolDetectionArgs{
 			Enabled: pulumi.BoolPtr(settings.ProtocolDetection.GetEnabled()),
 		}
 	}
 
 	if settings.Sandbox != nil {
-		sandbox := cloudflare.ZeroTrustGatewaySettingsSettingsSandboxArgs{}
+		sandbox := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsSandboxArgs{}
 		if settings.Sandbox.Enabled != nil {
 			sandbox.Enabled = pulumi.BoolPtr(settings.Sandbox.GetEnabled())
 		}
@@ -262,7 +265,7 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 	}
 
 	if settings.TlsDecrypt != nil && settings.TlsDecrypt.Enabled != nil {
-		args.TlsDecrypt = cloudflare.ZeroTrustGatewaySettingsSettingsTlsDecryptArgs{
+		args.TlsDecrypt = zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsTlsDecryptArgs{
 			Enabled: pulumi.BoolPtr(settings.TlsDecrypt.GetEnabled()),
 		}
 	}
@@ -273,7 +276,7 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 // buildLogging emits the COMPLETE logging tree: every switch is sent
 // explicitly (unset spec fields become false -- Cloudflare's own default),
 // because partial sends drift forever on this surface.
-func buildLogging(accountId string, logging *cloudflarezerotrustgatewaysettingsv1alpha1.CloudflareZeroTrustGatewayLogging) *cloudflare.ZeroTrustGatewayLoggingArgs {
+func buildLogging(accountId string, logging *cloudflarezerotrustgatewaysettingsv1alpha1.CloudflareZeroTrustGatewayLogging) *zerotrustgatewaylogging.ZeroTrustGatewayLoggingArgs {
 	// switches reads one rule type's pair, treating an absent row as
 	// all-false (Cloudflare's default).
 	switches := func(rule *cloudflarezerotrustgatewaysettingsv1alpha1.CloudflareZeroTrustGatewayLoggingRule) (pulumi.BoolPtrInput, pulumi.BoolPtrInput) {
@@ -294,13 +297,13 @@ func buildLogging(accountId string, logging *cloudflarezerotrustgatewaysettingsv
 	httpAll, httpBlocks := switches(byRuleType.Http)
 	l4All, l4Blocks := switches(byRuleType.L4)
 
-	return &cloudflare.ZeroTrustGatewayLoggingArgs{
+	return &zerotrustgatewaylogging.ZeroTrustGatewayLoggingArgs{
 		AccountId: pulumi.String(accountId),
 		RedactPii: pulumi.BoolPtr(logging.GetRedactPii()),
-		SettingsByRuleType: cloudflare.ZeroTrustGatewayLoggingSettingsByRuleTypeArgs{
-			Dns:  cloudflare.ZeroTrustGatewayLoggingSettingsByRuleTypeDnsArgs{LogAll: dnsAll, LogBlocks: dnsBlocks},
-			Http: cloudflare.ZeroTrustGatewayLoggingSettingsByRuleTypeHttpArgs{LogAll: httpAll, LogBlocks: httpBlocks},
-			L4:   cloudflare.ZeroTrustGatewayLoggingSettingsByRuleTypeL4Args{LogAll: l4All, LogBlocks: l4Blocks},
+		SettingsByRuleType: zerotrustgatewaylogging.ZeroTrustGatewayLoggingSettingsByRuleTypeArgs{
+			Dns:  zerotrustgatewaylogging.ZeroTrustGatewayLoggingSettingsByRuleTypeDnsArgs{LogAll: dnsAll, LogBlocks: dnsBlocks},
+			Http: zerotrustgatewaylogging.ZeroTrustGatewayLoggingSettingsByRuleTypeHttpArgs{LogAll: httpAll, LogBlocks: httpBlocks},
+			L4:   zerotrustgatewaylogging.ZeroTrustGatewayLoggingSettingsByRuleTypeL4Args{LogAll: l4All, LogBlocks: l4Blocks},
 		},
 	}
 }

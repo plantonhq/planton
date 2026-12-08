@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/turnstilewidget"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,8 +13,8 @@ import (
 func turnstileWidget(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.TurnstileWidget, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*turnstilewidget.TurnstileWidget, error) {
 	spec := locals.CloudflareTurnstileWidget.Spec
 
 	domains := make(pulumi.StringArray, 0, len(spec.Domains))
@@ -21,7 +22,7 @@ func turnstileWidget(
 		domains = append(domains, pulumi.String(d))
 	}
 
-	args := &cloudflare.TurnstileWidgetArgs{
+	args := &turnstilewidget.TurnstileWidgetArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Domains:   domains,
@@ -43,7 +44,7 @@ func turnstileWidget(
 		args.Region = pulumi.StringPtr(spec.Region)
 	}
 
-	created, err := cloudflare.NewTurnstileWidget(
+	created, err := turnstilewidget.NewTurnstileWidget(
 		ctx,
 		"turnstile-widget",
 		args,

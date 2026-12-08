@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "apitoken",
+    srcs = [
+        "apiToken.go",
+        "getApiToken.go",
+        "getApiTokenPermissionGroupsList.go",
+        "getApiTokens.go",
+        "init.go",
+        "pulumiTypes.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/apitoken",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareemailroutingrulev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareemailroutingrule/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/emailroutingrule"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,8 +13,8 @@ import (
 func emailRoutingRule(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.EmailRoutingRule, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*emailroutingrule.EmailRoutingRule, error) {
 	spec := locals.CloudflareEmailRoutingRule.Spec
 
 	zoneId := ""
@@ -21,9 +22,9 @@ func emailRoutingRule(
 		zoneId = spec.ZoneId.GetValue()
 	}
 
-	matchers := cloudflare.EmailRoutingRuleMatcherArray{}
+	matchers := emailroutingrule.EmailRoutingRuleMatcherArray{}
 	for _, m := range spec.Matchers {
-		margs := cloudflare.EmailRoutingRuleMatcherArgs{Type: pulumi.String(m.Type.String())}
+		margs := emailroutingrule.EmailRoutingRuleMatcherArgs{Type: pulumi.String(m.Type.String())}
 		if m.Field != "" {
 			margs.Field = pulumi.StringPtr(m.Field)
 		}
@@ -36,7 +37,7 @@ func emailRoutingRule(
 	// Map each typed action onto the provider's generic {type, value[]}:
 	// forward -> destination addresses; worker -> the single script name;
 	// drop -> no values.
-	actions := cloudflare.EmailRoutingRuleActionArray{}
+	actions := emailroutingrule.EmailRoutingRuleActionArray{}
 	for _, action := range spec.Actions {
 		values := pulumi.StringArray{}
 		switch action.Type {
@@ -49,13 +50,13 @@ func emailRoutingRule(
 				values = append(values, pulumi.String(action.Worker.GetValue()))
 			}
 		}
-		actions = append(actions, cloudflare.EmailRoutingRuleActionArgs{
+		actions = append(actions, emailroutingrule.EmailRoutingRuleActionArgs{
 			Type:   pulumi.String(action.Type.String()),
 			Values: values,
 		})
 	}
 
-	args := &cloudflare.EmailRoutingRuleArgs{
+	args := &emailroutingrule.EmailRoutingRuleArgs{
 		ZoneId:   pulumi.String(zoneId),
 		Enabled:  pulumi.Bool(spec.GetEnabled()),
 		Priority: pulumi.Float64(float64(spec.Priority)),
@@ -66,7 +67,7 @@ func emailRoutingRule(
 		args.Name = pulumi.StringPtr(spec.Name)
 	}
 
-	created, err := cloudflare.NewEmailRoutingRule(
+	created, err := emailroutingrule.NewEmailRoutingRule(
 		ctx,
 		"email-routing-rule",
 		args,

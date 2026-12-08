@@ -7,10 +7,16 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfworker "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/worker"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workerscrontrigger"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workerscustomdomain"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersroute"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersscript"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersscriptsubdomain"
 	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
-	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -22,7 +28,7 @@ const defaultCompatibilityDate = "2025-01-15"
 func worker(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudfl.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 	r2Provider *aws.Provider,
 ) error {
 	spec := locals.CloudflareWorker.Spec
@@ -36,7 +42,7 @@ func worker(
 		compatibilityDate = defaultCompatibilityDate
 	}
 
-	scriptArgs := &cloudfl.WorkersScriptArgs{
+	scriptArgs := &workersscript.WorkersScriptArgs{
 		AccountId:         pulumi.String(spec.AccountId),
 		ScriptName:        pulumi.String(spec.WorkerName),
 		CompatibilityDate: pulumi.String(compatibilityDate),
@@ -76,11 +82,11 @@ func worker(
 
 	// Workers Static Assets: upload a built site folder served from the edge.
 	if a := spec.Assets; a != nil {
-		assetsArgs := &cloudfl.WorkersScriptAssetsArgs{
+		assetsArgs := &workersscript.WorkersScriptAssetsArgs{
 			Directory: pulumi.String(assetsDirectory(a)),
 		}
 		if c := a.Config; c != nil {
-			cfgArgs := &cloudfl.WorkersScriptAssetsConfigArgs{}
+			cfgArgs := &workersscript.WorkersScriptAssetsConfigArgs{}
 			if c.HtmlHandling != "" {
 				cfgArgs.HtmlHandling = pulumi.String(c.HtmlHandling)
 			}
@@ -128,12 +134,12 @@ func worker(
 	}
 
 	if o := spec.Observability; o != nil {
-		obsArgs := &cloudfl.WorkersScriptObservabilityArgs{Enabled: pulumi.Bool(o.Enabled)}
+		obsArgs := &workersscript.WorkersScriptObservabilityArgs{Enabled: pulumi.Bool(o.Enabled)}
 		if o.HeadSamplingRate > 0 {
 			obsArgs.HeadSamplingRate = pulumi.Float64(o.HeadSamplingRate)
 		}
 		if l := o.Logs; l != nil {
-			logsArgs := &cloudfl.WorkersScriptObservabilityLogsArgs{
+			logsArgs := &workersscript.WorkersScriptObservabilityLogsArgs{
 				Enabled:        pulumi.Bool(l.Enabled),
 				InvocationLogs: pulumi.Bool(l.InvocationLogs),
 			}
@@ -149,7 +155,7 @@ func worker(
 			obsArgs.Logs = logsArgs
 		}
 		if t := o.Traces; t != nil {
-			tracesArgs := &cloudfl.WorkersScriptObservabilityTracesArgs{
+			tracesArgs := &workersscript.WorkersScriptObservabilityTracesArgs{
 				Enabled: pulumi.Bool(t.Enabled),
 			}
 			if len(t.Destinations) > 0 {
@@ -170,11 +176,11 @@ func worker(
 	}
 
 	if p := spec.Placement; p != nil && p.Mode != "" {
-		scriptArgs.Placement = &cloudfl.WorkersScriptPlacementArgs{Mode: pulumi.String(p.Mode)}
+		scriptArgs.Placement = &workersscript.WorkersScriptPlacementArgs{Mode: pulumi.String(p.Mode)}
 	}
 
 	if l := spec.Limits; l != nil && (l.CpuMs > 0 || l.Subrequests > 0) {
-		limitsArgs := &cloudfl.WorkersScriptLimitsArgs{}
+		limitsArgs := &workersscript.WorkersScriptLimitsArgs{}
 		if l.CpuMs > 0 {
 			limitsArgs.CpuMs = pulumi.Int(int(l.CpuMs))
 		}
@@ -189,9 +195,9 @@ func worker(
 	}
 
 	if len(spec.TailConsumers) > 0 {
-		var tc cloudfl.WorkersScriptTailConsumerArray
+		var tc workersscript.WorkersScriptTailConsumerArray
 		for _, t := range spec.TailConsumers {
-			a := cloudfl.WorkersScriptTailConsumerArgs{Service: pulumi.String(fkValue(t.Service))}
+			a := workersscript.WorkersScriptTailConsumerArgs{Service: pulumi.String(fkValue(t.Service))}
 			if t.Environment != "" {
 				a.Environment = pulumi.String(t.Environment)
 			}
@@ -204,7 +210,7 @@ func worker(
 	}
 
 	if a := spec.Annotations; a != nil && (a.WorkersMessage != "" || a.WorkersTag != "") {
-		ann := &cloudfl.WorkersScriptAnnotationsArgs{}
+		ann := &workersscript.WorkersScriptAnnotationsArgs{}
 		if a.WorkersMessage != "" {
 			ann.WorkersMessage = pulumi.String(a.WorkersMessage)
 		}
@@ -215,26 +221,26 @@ func worker(
 	}
 
 	if c := spec.CacheOptions; c != nil {
-		scriptArgs.CacheOptions = &cloudfl.WorkersScriptCacheOptionsArgs{
+		scriptArgs.CacheOptions = &workersscript.WorkersScriptCacheOptionsArgs{
 			Enabled:           pulumi.Bool(c.Enabled),
 			CrossVersionCache: pulumi.Bool(c.CrossVersionCache),
 		}
 	}
 	if len(spec.Exports) > 0 {
-		exports := cloudfl.WorkersScriptExportsMap{}
+		exports := workersscript.WorkersScriptExportsMap{}
 		for name, e := range spec.Exports {
-			export := cloudfl.WorkersScriptExportsArgs{Type: pulumi.String(e.Type)}
+			export := workersscript.WorkersScriptExportsArgs{Type: pulumi.String(e.Type)}
 			if e.Cache != nil {
-				export.Cache = &cloudfl.WorkersScriptExportsCacheArgs{Enabled: pulumi.Bool(e.Cache.Enabled)}
+				export.Cache = &workersscript.WorkersScriptExportsCacheArgs{Enabled: pulumi.Bool(e.Cache.Enabled)}
 			}
 			exports[name] = export
 		}
 		scriptArgs.Exports = exports
 	}
 	if len(spec.PackageDependencies) > 0 {
-		var deps cloudfl.WorkersScriptPackageDependencyArray
+		var deps workersscript.WorkersScriptPackageDependencyArray
 		for _, d := range spec.PackageDependencies {
-			deps = append(deps, cloudfl.WorkersScriptPackageDependencyArgs{
+			deps = append(deps, workersscript.WorkersScriptPackageDependencyArgs{
 				Name:               pulumi.String(d.Name),
 				InstalledVersion:   pulumi.String(d.InstalledVersion),
 				PackageJsonVersion: pulumi.String(d.PackageJsonVersion),
@@ -243,7 +249,7 @@ func worker(
 		scriptArgs.PackageDependencies = deps
 	}
 
-	createdScript, err := cloudfl.NewWorkersScript(ctx, "workers-script", scriptArgs, pulumi.Provider(cloudflareProvider))
+	createdScript, err := workersscript.NewWorkersScript(ctx, "workers-script", scriptArgs, pulumi.Provider(cloudflareProvider))
 	if err != nil {
 		return errors.Wrap(err, "failed to create workers script")
 	}
@@ -251,7 +257,7 @@ func worker(
 	// workers.dev subdomain, and the address it serves on ("" when off).
 	workersDevUrl := pulumi.String("").ToStringOutput()
 	if wd := spec.WorkersDev; wd != nil && wd.Enabled {
-		subdomain, err := cloudfl.NewWorkersScriptSubdomain(ctx, "workers-dev", &cloudfl.WorkersScriptSubdomainArgs{
+		subdomain, err := workersscriptsubdomain.NewWorkersScriptSubdomain(ctx, "workers-dev", &workersscriptsubdomain.WorkersScriptSubdomainArgs{
 			AccountId:       pulumi.String(spec.AccountId),
 			ScriptName:      createdScript.ScriptName,
 			Enabled:         pulumi.Bool(true),
@@ -268,7 +274,7 @@ func worker(
 	customDomainHostnames := make(pulumi.StringArray, 0, len(spec.CustomDomains))
 	customDomainIds := pulumi.StringMap{}
 	for i, cd := range spec.CustomDomains {
-		cdArgs := &cloudfl.WorkersCustomDomainArgs{
+		cdArgs := &workerscustomdomain.WorkersCustomDomainArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			Hostname:  pulumi.String(cd.Hostname),
 			Service:   createdScript.ScriptName,
@@ -277,7 +283,7 @@ func worker(
 		if v := fkValue(cd.ZoneId); v != "" {
 			cdArgs.ZoneId = pulumi.String(v)
 		}
-		created, err := cloudfl.NewWorkersCustomDomain(ctx, fmt.Sprintf("custom-domain-%d", i), cdArgs, pulumi.Provider(cloudflareProvider))
+		created, err := workerscustomdomain.NewWorkersCustomDomain(ctx, fmt.Sprintf("custom-domain-%d", i), cdArgs, pulumi.Provider(cloudflareProvider))
 		if err != nil {
 			return errors.Wrap(err, "failed to create workers custom domain")
 		}
@@ -292,7 +298,7 @@ func worker(
 	routeZoneIds := pulumi.StringMap{}
 	for i, r := range spec.Routes {
 		zoneId := fkValue(r.ZoneId)
-		created, err := cloudfl.NewWorkersRoute(ctx, fmt.Sprintf("workers-route-%d", i), &cloudfl.WorkersRouteArgs{
+		created, err := workersroute.NewWorkersRoute(ctx, fmt.Sprintf("workers-route-%d", i), &workersroute.WorkersRouteArgs{
 			ZoneId:  pulumi.String(zoneId),
 			Pattern: pulumi.String(r.Pattern),
 			Script:  createdScript.ScriptName,
@@ -308,11 +314,11 @@ func worker(
 
 	// Cron-triggered invocations.
 	if len(spec.Schedules) > 0 {
-		var schedules cloudfl.WorkersCronTriggerScheduleArray
+		var schedules workerscrontrigger.WorkersCronTriggerScheduleArray
 		for _, s := range spec.Schedules {
-			schedules = append(schedules, cloudfl.WorkersCronTriggerScheduleArgs{Cron: pulumi.String(s)})
+			schedules = append(schedules, workerscrontrigger.WorkersCronTriggerScheduleArgs{Cron: pulumi.String(s)})
 		}
-		if _, err := cloudfl.NewWorkersCronTrigger(ctx, "cron-trigger", &cloudfl.WorkersCronTriggerArgs{
+		if _, err := workerscrontrigger.NewWorkersCronTrigger(ctx, "cron-trigger", &workerscrontrigger.WorkersCronTriggerArgs{
 			AccountId:  pulumi.String(spec.AccountId),
 			ScriptName: createdScript.ScriptName,
 			Schedules:  schedules,
@@ -355,8 +361,8 @@ func assetsDirectory(a *cloudflareworkerv1alpha1.CloudflareWorkerAssets) string 
 // https:// scheme, and an account with no workers.dev subdomain yet reports no
 // url, which stays "". Mirrors the tofu module's workers_dev_url local.
 func workersDevURL(ctx *pulumi.Context, accountID string, scriptName pulumi.StringOutput,
-	subdomain *cloudfl.WorkersScriptSubdomain, cloudflareProvider *cloudfl.Provider) pulumi.StringOutput {
-	worker := cloudfl.LookupWorkerOutput(ctx, cloudfl.LookupWorkerOutputArgs{
+	subdomain *workersscriptsubdomain.WorkersScriptSubdomain, cloudflareProvider *cloudflaresdk.Provider) pulumi.StringOutput {
+	worker := cfworker.LookupWorkerOutput(ctx, cfworker.LookupWorkerOutputArgs{
 		AccountId: pulumi.String(accountID),
 		WorkerId:  scriptName,
 	}, pulumi.Provider(cloudflareProvider), pulumi.DependsOn([]pulumi.Resource{subdomain}))
@@ -400,8 +406,8 @@ func bundleContent(ctx *pulumi.Context, r2Provider *aws.Provider, bucket, key st
 	}).(pulumi.StringPtrOutput)
 }
 
-func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cloudfl.WorkersScriptMigrationsArgs {
-	args := &cloudfl.WorkersScriptMigrationsArgs{}
+func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *workersscript.WorkersScriptMigrationsArgs {
+	args := &workersscript.WorkersScriptMigrationsArgs{}
 	if len(m.DeletedClasses) > 0 {
 		args.DeletedClasses = pulumi.ToStringArray(m.DeletedClasses)
 	}
@@ -418,9 +424,9 @@ func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cl
 		args.OldTag = pulumi.String(m.OldTag)
 	}
 	if len(m.RenamedClasses) > 0 {
-		var renamed cloudfl.WorkersScriptMigrationsRenamedClassArray
+		var renamed workersscript.WorkersScriptMigrationsRenamedClassArray
 		for _, r := range m.RenamedClasses {
-			renamed = append(renamed, cloudfl.WorkersScriptMigrationsRenamedClassArgs{
+			renamed = append(renamed, workersscript.WorkersScriptMigrationsRenamedClassArgs{
 				From: pulumi.String(r.From),
 				To:   pulumi.String(r.To),
 			})
@@ -431,9 +437,9 @@ func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cl
 		args.TransferredClasses = buildTransferred(m.TransferredClasses)
 	}
 	if len(m.Steps) > 0 {
-		var steps cloudfl.WorkersScriptMigrationsStepArray
+		var steps workersscript.WorkersScriptMigrationsStepArray
 		for _, s := range m.Steps {
-			step := cloudfl.WorkersScriptMigrationsStepArgs{}
+			step := workersscript.WorkersScriptMigrationsStepArgs{}
 			if len(s.DeletedClasses) > 0 {
 				step.DeletedClasses = pulumi.ToStringArray(s.DeletedClasses)
 			}
@@ -444,9 +450,9 @@ func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cl
 				step.NewSqliteClasses = pulumi.ToStringArray(s.NewSqliteClasses)
 			}
 			if len(s.RenamedClasses) > 0 {
-				var renamed cloudfl.WorkersScriptMigrationsStepRenamedClassArray
+				var renamed workersscript.WorkersScriptMigrationsStepRenamedClassArray
 				for _, r := range s.RenamedClasses {
-					renamed = append(renamed, cloudfl.WorkersScriptMigrationsStepRenamedClassArgs{
+					renamed = append(renamed, workersscript.WorkersScriptMigrationsStepRenamedClassArgs{
 						From: pulumi.String(r.From),
 						To:   pulumi.String(r.To),
 					})
@@ -454,9 +460,9 @@ func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cl
 				step.RenamedClasses = renamed
 			}
 			if len(s.TransferredClasses) > 0 {
-				var transferred cloudfl.WorkersScriptMigrationsStepTransferredClassArray
+				var transferred workersscript.WorkersScriptMigrationsStepTransferredClassArray
 				for _, t := range s.TransferredClasses {
-					ta := cloudfl.WorkersScriptMigrationsStepTransferredClassArgs{
+					ta := workersscript.WorkersScriptMigrationsStepTransferredClassArgs{
 						From: pulumi.String(t.From),
 						To:   pulumi.String(t.To),
 					}
@@ -474,10 +480,10 @@ func buildMigrations(m *cloudflareworkerv1alpha1.CloudflareWorkerMigrations) *cl
 	return args
 }
 
-func buildTransferred(in []*cloudflareworkerv1alpha1.CloudflareWorkerTransferredClass) cloudfl.WorkersScriptMigrationsTransferredClassArray {
-	var out cloudfl.WorkersScriptMigrationsTransferredClassArray
+func buildTransferred(in []*cloudflareworkerv1alpha1.CloudflareWorkerTransferredClass) workersscript.WorkersScriptMigrationsTransferredClassArray {
+	var out workersscript.WorkersScriptMigrationsTransferredClassArray
 	for _, t := range in {
-		ta := cloudfl.WorkersScriptMigrationsTransferredClassArgs{
+		ta := workersscript.WorkersScriptMigrationsTransferredClassArgs{
 			From: pulumi.String(t.From),
 			To:   pulumi.String(t.To),
 		}

@@ -4,7 +4,9 @@ import (
 	"fmt"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/webanalyticsrule"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/webanalyticssite"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -20,11 +22,11 @@ import (
 func webAnalyticsSite(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareWebAnalyticsSite.Spec
 
-	args := &cloudflare.WebAnalyticsSiteArgs{
+	args := &webanalyticssite.WebAnalyticsSiteArgs{
 		AccountId: pulumi.String(spec.AccountId),
 	}
 
@@ -47,7 +49,7 @@ func webAnalyticsSite(
 		args.Lite = pulumi.BoolPtr(spec.GetLite())
 	}
 
-	createdSite, err := cloudflare.NewWebAnalyticsSite(
+	createdSite, err := webanalyticssite.NewWebAnalyticsSite(
 		ctx,
 		"web_analytics_site",
 		args,
@@ -67,9 +69,9 @@ func webAnalyticsSite(
 	// ruleset_id export is ""). NOTE: reading site_info requires the
 	// Account Settings READ permission -- Account Settings Write alone
 	// creates sites but cannot read them back (measured 403/10000).
-	lookedUpSite := cloudflare.LookupWebAnalyticsSiteOutput(
+	lookedUpSite := webanalyticssite.LookupWebAnalyticsSiteOutput(
 		ctx,
-		cloudflare.LookupWebAnalyticsSiteOutputArgs{
+		webanalyticssite.LookupWebAnalyticsSiteOutputArgs{
 			AccountId: pulumi.StringPtr(spec.AccountId),
 			SiteId:    createdSite.ID().ToStringPtrOutput(),
 		},
@@ -89,7 +91,7 @@ func webAnalyticsSite(
 		if ruleHost == "" {
 			ruleHost = "*"
 		}
-		ruleArgs := &cloudflare.WebAnalyticsRuleArgs{
+		ruleArgs := &webanalyticsrule.WebAnalyticsRuleArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			RulesetId: rulesetId,
 			Host:      pulumi.StringPtr(ruleHost),
@@ -100,7 +102,7 @@ func webAnalyticsSite(
 			ruleArgs.Paths = pulumi.ToStringArray(row.Paths)
 		}
 
-		if _, err := cloudflare.NewWebAnalyticsRule(
+		if _, err := webanalyticsrule.NewWebAnalyticsRule(
 			ctx,
 			fmt.Sprintf("web_analytics_rule_%d", index),
 			ruleArgs,

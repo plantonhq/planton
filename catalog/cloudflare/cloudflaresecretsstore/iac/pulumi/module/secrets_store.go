@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/secretsstore"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,14 +16,14 @@ import (
 func secretsStore(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareSecretsStore.Spec
 
-	createdStore, err := cloudflare.NewSecretsStore(
+	createdStore, err := secretsstore.NewSecretsStore(
 		ctx,
 		"secrets_store",
-		&cloudflare.SecretsStoreArgs{
+		&secretsstore.SecretsStoreArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			Name:      pulumi.String(spec.Name),
 		},

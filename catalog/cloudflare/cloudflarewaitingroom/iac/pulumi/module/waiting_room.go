@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/waitingroom"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/waitingroomrules"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,11 +19,11 @@ import (
 func waitingRoom(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareWaitingRoom.Spec
 
-	args := &cloudflare.WaitingRoomArgs{
+	args := &waitingroom.WaitingRoomArgs{
 		ZoneId:            pulumi.String(spec.ZoneId.GetValue()),
 		Name:              pulumi.String(spec.Name),
 		Host:              pulumi.String(spec.Host),
@@ -48,7 +50,7 @@ func waitingRoom(
 		args.QueueingStatusCode = pulumi.IntPtr(int(spec.GetQueueingStatusCode()))
 	}
 	if spec.CookieAttributes != nil {
-		cookieArgs := &cloudflare.WaitingRoomCookieAttributesArgs{}
+		cookieArgs := &waitingroom.WaitingRoomCookieAttributesArgs{}
 		if spec.CookieAttributes.Samesite != nil {
 			cookieArgs.Samesite = pulumi.StringPtr(spec.CookieAttributes.GetSamesite())
 		}
@@ -76,9 +78,9 @@ func waitingRoom(
 		args.JsonResponseEnabled = pulumi.BoolPtr(spec.GetJsonResponseEnabled())
 	}
 	if len(spec.AdditionalRoutes) > 0 {
-		routes := make(cloudflare.WaitingRoomAdditionalRouteArray, 0, len(spec.AdditionalRoutes))
+		routes := make(waitingroom.WaitingRoomAdditionalRouteArray, 0, len(spec.AdditionalRoutes))
 		for _, route := range spec.AdditionalRoutes {
-			routeArgs := &cloudflare.WaitingRoomAdditionalRouteArgs{
+			routeArgs := &waitingroom.WaitingRoomAdditionalRouteArgs{
 				Host: pulumi.StringPtr(route.Host),
 			}
 			if route.Path != nil {
@@ -98,7 +100,7 @@ func waitingRoom(
 		args.TurnstileMode = pulumi.StringPtr(spec.GetTurnstileMode())
 	}
 
-	createdRoom, err := cloudflare.NewWaitingRoom(
+	createdRoom, err := waitingroom.NewWaitingRoom(
 		ctx,
 		"waiting_room",
 		args,
@@ -113,9 +115,9 @@ func waitingRoom(
 	// manifests never repeat a constant. enabled defaults to TRUE upstream and
 	// here.
 	if len(spec.BypassRules) > 0 {
-		rules := make(cloudflare.WaitingRoomRulesRuleArray, 0, len(spec.BypassRules))
+		rules := make(waitingroomrules.WaitingRoomRulesRuleArray, 0, len(spec.BypassRules))
 		for _, rule := range spec.BypassRules {
-			ruleArgs := &cloudflare.WaitingRoomRulesRuleArgs{
+			ruleArgs := &waitingroomrules.WaitingRoomRulesRuleArgs{
 				Action:     pulumi.String("bypass_waiting_room"),
 				Expression: pulumi.String(rule.Expression),
 			}
@@ -130,10 +132,10 @@ func waitingRoom(
 			rules = append(rules, ruleArgs)
 		}
 
-		_, err := cloudflare.NewWaitingRoomRules(
+		_, err := waitingroomrules.NewWaitingRoomRules(
 			ctx,
 			"waiting_room_rules",
-			&cloudflare.WaitingRoomRulesArgs{
+			&waitingroomrules.WaitingRoomRulesArgs{
 				ZoneId:        pulumi.String(spec.ZoneId.GetValue()),
 				WaitingRoomId: createdRoom.ID(),
 				Rules:         rules,

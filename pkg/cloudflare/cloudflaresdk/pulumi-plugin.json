@@ -1,0 +1,5 @@
+{
+  "resource": true,
+  "name": "cloudflare",
+  "version": "6.23.1"
+}

@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustgatewaypolicyv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustgatewaypolicy/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustgatewaypolicy"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -29,11 +30,11 @@ import (
 func gatewayPolicy(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustGatewayPolicy.Spec
 
-	args := &cloudflare.ZeroTrustGatewayPolicyArgs{
+	args := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyArgs{
 		AccountId:    pulumi.String(spec.AccountId),
 		Name:         pulumi.String(spec.Name),
 		Action:       pulumi.String(spec.Action),
@@ -73,7 +74,7 @@ func gatewayPolicy(
 	}
 
 	if spec.Expiration != nil {
-		expirationArgs := &cloudflare.ZeroTrustGatewayPolicyExpirationArgs{
+		expirationArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyExpirationArgs{
 			ExpiresAt: pulumi.String(spec.Expiration.ExpiresAt),
 		}
 		if spec.Expiration.Duration != nil {
@@ -83,7 +84,7 @@ func gatewayPolicy(
 	}
 
 	if spec.Schedule != nil {
-		scheduleArgs := &cloudflare.ZeroTrustGatewayPolicyScheduleArgs{}
+		scheduleArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyScheduleArgs{}
 		setIfNonEmpty := func(target *pulumi.StringPtrInput, value string) {
 			if value != "" {
 				*target = pulumi.StringPtr(value)
@@ -100,7 +101,7 @@ func gatewayPolicy(
 		args.Schedule = scheduleArgs
 	}
 
-	createdPolicy, err := cloudflare.NewZeroTrustGatewayPolicy(
+	createdPolicy, err := zerotrustgatewaypolicy.NewZeroTrustGatewayPolicy(
 		ctx,
 		"gateway_policy",
 		args,
@@ -121,8 +122,8 @@ func gatewayPolicy(
 // the empty settings object is the provider's own drift workaround.
 func buildRuleSettingsArgs(
 	ruleSettings *cloudflarezerotrustgatewaypolicyv1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings,
-) *cloudflare.ZeroTrustGatewayPolicyRuleSettingsArgs {
-	settingsArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsArgs{}
+) *zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsArgs {
+	settingsArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsArgs{}
 	if ruleSettings == nil {
 		return settingsArgs
 	}
@@ -140,7 +141,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.AllowChildBypass = pulumi.BoolPtr(*ruleSettings.AllowChildBypass)
 	}
 	if ruleSettings.AuditSsh != nil {
-		settingsArgs.AuditSsh = &cloudflare.ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{
+		settingsArgs.AuditSsh = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{
 			CommandLogging: pulumi.BoolPtr(ruleSettings.AuditSsh.GetCommandLogging()),
 		}
 	}
@@ -148,7 +149,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.BisoAdminControls = buildBisoAdminControlsArgs(ruleSettings.BisoAdminControls)
 	}
 	if ruleSettings.BlockPage != nil {
-		blockPageArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsBlockPageArgs{
+		blockPageArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsBlockPageArgs{
 			TargetUri:      pulumi.String(ruleSettings.BlockPage.TargetUri),
 			IncludeContext: pulumi.BoolPtr(ruleSettings.BlockPage.IncludeContext),
 		}
@@ -164,7 +165,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.BypassParentRule = pulumi.BoolPtr(*ruleSettings.BypassParentRule)
 	}
 	if ruleSettings.CheckSession != nil {
-		checkSessionArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsCheckSessionArgs{
+		checkSessionArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsCheckSessionArgs{
 			Enforce: pulumi.BoolPtr(ruleSettings.CheckSession.Enforce),
 		}
 		if ruleSettings.CheckSession.Duration != "" {
@@ -179,7 +180,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.DnsResolvers = buildDnsResolversArgs(ruleSettings.DnsResolvers)
 	}
 	if ruleSettings.Egress != nil {
-		egressArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsEgressArgs{}
+		egressArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsEgressArgs{}
 		if ruleSettings.Egress.Ipv4 != "" {
 			egressArgs.Ipv4 = pulumi.StringPtr(ruleSettings.Egress.Ipv4)
 		}
@@ -192,7 +193,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.Egress = egressArgs
 	}
 	if ruleSettings.ForensicCopy != nil {
-		settingsArgs.ForensicCopy = &cloudflare.ZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{
+		settingsArgs.ForensicCopy = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{
 			Enabled: pulumi.BoolPtr(ruleSettings.ForensicCopy.GetEnabled()),
 		}
 	}
@@ -209,7 +210,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.IpIndicatorFeeds = pulumi.BoolPtr(*ruleSettings.IpIndicatorFeeds)
 	}
 	if ruleSettings.L4Override != nil {
-		l4overrideArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsL4overrideArgs{}
+		l4overrideArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsL4overrideArgs{}
 		if ruleSettings.L4Override.Ip != "" {
 			l4overrideArgs.Ip = pulumi.StringPtr(ruleSettings.L4Override.Ip)
 		}
@@ -219,7 +220,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.L4override = l4overrideArgs
 	}
 	if ruleSettings.NotificationSettings != nil {
-		notificationArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsArgs{
+		notificationArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsArgs{
 			Enabled:        pulumi.BoolPtr(ruleSettings.NotificationSettings.Enabled),
 			IncludeContext: pulumi.BoolPtr(ruleSettings.NotificationSettings.IncludeContext),
 		}
@@ -238,26 +239,26 @@ func buildRuleSettingsArgs(
 		settingsArgs.OverrideIps = pulumi.ToStringArray(ruleSettings.OverrideIps)
 	}
 	if ruleSettings.PayloadLog != nil {
-		settingsArgs.PayloadLog = &cloudflare.ZeroTrustGatewayPolicyRuleSettingsPayloadLogArgs{
+		settingsArgs.PayloadLog = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsPayloadLogArgs{
 			Enabled: pulumi.BoolPtr(ruleSettings.PayloadLog.GetEnabled()),
 		}
 	}
 	if ruleSettings.Quarantine != nil {
-		quarantineArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsQuarantineArgs{}
+		quarantineArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsQuarantineArgs{}
 		if len(ruleSettings.Quarantine.FileTypes) > 0 {
 			quarantineArgs.FileTypes = pulumi.ToStringArray(ruleSettings.Quarantine.FileTypes)
 		}
 		settingsArgs.Quarantine = quarantineArgs
 	}
 	if ruleSettings.Redirect != nil {
-		settingsArgs.Redirect = &cloudflare.ZeroTrustGatewayPolicyRuleSettingsRedirectArgs{
+		settingsArgs.Redirect = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsRedirectArgs{
 			TargetUri:            pulumi.String(ruleSettings.Redirect.TargetUri),
 			IncludeContext:       pulumi.BoolPtr(ruleSettings.Redirect.IncludeContext),
 			PreservePathAndQuery: pulumi.BoolPtr(ruleSettings.Redirect.PreservePathAndQuery),
 		}
 	}
 	if ruleSettings.ResolveDnsInternally != nil {
-		resolveInternallyArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsResolveDnsInternallyArgs{}
+		resolveInternallyArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsResolveDnsInternallyArgs{}
 		if ruleSettings.ResolveDnsInternally.Fallback != "" {
 			resolveInternallyArgs.Fallback = pulumi.StringPtr(ruleSettings.ResolveDnsInternally.Fallback)
 		}
@@ -277,7 +278,7 @@ func buildRuleSettingsArgs(
 		settingsArgs.SetHeaders = setHeaders
 	}
 	if ruleSettings.UntrustedCert != nil {
-		untrustedCertArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsUntrustedCertArgs{}
+		untrustedCertArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsUntrustedCertArgs{}
 		if ruleSettings.UntrustedCert.Action != "" {
 			untrustedCertArgs.Action = pulumi.StringPtr(ruleSettings.UntrustedCert.Action)
 		}
@@ -291,8 +292,8 @@ func buildRuleSettingsArgs(
 // string controls and v1 booleans coexist; only set fields travel.
 func buildBisoAdminControlsArgs(
 	bisoControls *cloudflarezerotrustgatewaypolicyv1alpha1.CloudflareZeroTrustGatewayPolicyBisoAdminControls,
-) *cloudflare.ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs {
-	bisoArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{}
+) *zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs {
+	bisoArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{}
 
 	if bisoControls.Version != "" {
 		bisoArgs.Version = pulumi.StringPtr(bisoControls.Version)
@@ -341,13 +342,13 @@ func buildBisoAdminControlsArgs(
 // a resolved string (the spec's reference is resolved before the module runs).
 func buildDnsResolversArgs(
 	dnsResolvers *cloudflarezerotrustgatewaypolicyv1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers,
-) *cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversArgs {
-	resolversArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversArgs{}
+) *zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversArgs {
+	resolversArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversArgs{}
 
 	if len(dnsResolvers.Ipv4) > 0 {
-		ipv4Resolvers := make(cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv4Array, 0, len(dnsResolvers.Ipv4))
+		ipv4Resolvers := make(zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv4Array, 0, len(dnsResolvers.Ipv4))
 		for _, resolver := range dnsResolvers.Ipv4 {
-			resolverArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv4Args{
+			resolverArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv4Args{
 				Ip: pulumi.String(resolver.Ip),
 			}
 			if resolver.Port != nil {
@@ -365,9 +366,9 @@ func buildDnsResolversArgs(
 	}
 
 	if len(dnsResolvers.Ipv6) > 0 {
-		ipv6Resolvers := make(cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6Array, 0, len(dnsResolvers.Ipv6))
+		ipv6Resolvers := make(zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6Array, 0, len(dnsResolvers.Ipv6))
 		for _, resolver := range dnsResolvers.Ipv6 {
-			resolverArgs := &cloudflare.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6Args{
+			resolverArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6Args{
 				Ip: pulumi.String(resolver.Ip),
 			}
 			if resolver.Port != nil {

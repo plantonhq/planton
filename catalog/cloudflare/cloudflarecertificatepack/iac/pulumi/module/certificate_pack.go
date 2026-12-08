@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/certificatepack"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,7 +13,7 @@ import (
 func certificatePack(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareCertificatePack.Spec
 
@@ -26,7 +27,7 @@ func certificatePack(
 		hosts = append(hosts, pulumi.String(h))
 	}
 
-	args := &cloudflare.CertificatePackArgs{
+	args := &certificatepack.CertificatePackArgs{
 		ZoneId:               pulumi.String(spec.ZoneId.GetValue()),
 		CertificateAuthority: pulumi.String(spec.CertificateAuthority),
 		Type:                 pulumi.String(certType),
@@ -38,7 +39,7 @@ func certificatePack(
 		args.CloudflareBranding = pulumi.BoolPtr(true)
 	}
 
-	created, err := cloudflare.NewCertificatePack(
+	created, err := certificatepack.NewCertificatePack(
 		ctx,
 		"certificate-pack",
 		args,

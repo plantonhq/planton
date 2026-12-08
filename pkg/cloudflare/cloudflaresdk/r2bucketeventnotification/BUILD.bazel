@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "r2bucketeventnotification",
+    srcs = [
+        "getR2BucketEventNotification.go",
+        "init.go",
+        "pulumiTypes.go",
+        "r2bucketEventNotification.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucketeventnotification",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

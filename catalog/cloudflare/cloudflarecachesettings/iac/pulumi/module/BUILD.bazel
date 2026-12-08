@@ -13,9 +13,15 @@ go_library(
     deps = [
         "//catalog/cloudflare",
         "//catalog/cloudflare/cloudflarecachesettings/v1alpha1",
+        "//pkg/cloudflare/cloudflaresdk",
+        "//pkg/cloudflare/cloudflaresdk/argosmartrouting",
+        "//pkg/cloudflare/cloudflaresdk/argotieredcaching",
+        "//pkg/cloudflare/cloudflaresdk/regionaltieredcache",
+        "//pkg/cloudflare/cloudflaresdk/tieredcache",
+        "//pkg/cloudflare/cloudflaresdk/zonecachereserve",
+        "//pkg/cloudflare/cloudflaresdk/zonecachevariants",
         "//pkg/iac/pulumi/pulumimodule/provider/cloudflare/pulumicloudflareprovider",
         "@com_github_pkg_errors//:errors",
-        "@com_github_pulumi_pulumi_cloudflare_sdk_v6//go/cloudflare",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
 )

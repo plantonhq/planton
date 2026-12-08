@@ -3,7 +3,10 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustdevicedefaultprofilev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustdevicedefaultprofile/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdevicedefaultprofile"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdevicedefaultprofilecertificates"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdevicedefaultprofilelocaldomainfallback"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,11 +20,11 @@ import (
 func defaultProfile(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustDeviceDefaultProfile.Spec
 
-	args := &cloudflare.ZeroTrustDeviceDefaultProfileArgs{
+	args := &zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileArgs{
 		AccountId: pulumi.String(spec.AccountId),
 	}
 
@@ -72,9 +75,9 @@ func defaultProfile(
 	// validation enforces it). Each entry carries exactly one of address or
 	// host; the unset one is never sent.
 	if len(spec.Exclude) > 0 {
-		excludes := cloudflare.ZeroTrustDeviceDefaultProfileExcludeArray{}
+		excludes := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileExcludeArray{}
 		for _, entry := range spec.Exclude {
-			row := cloudflare.ZeroTrustDeviceDefaultProfileExcludeArgs{}
+			row := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileExcludeArgs{}
 			if entry.Address != "" {
 				row.Address = pulumi.String(entry.Address)
 			}
@@ -90,9 +93,9 @@ func defaultProfile(
 	}
 
 	if len(spec.Include) > 0 {
-		includes := cloudflare.ZeroTrustDeviceDefaultProfileIncludeArray{}
+		includes := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileIncludeArray{}
 		for _, entry := range spec.Include {
-			row := cloudflare.ZeroTrustDeviceDefaultProfileIncludeArgs{}
+			row := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileIncludeArgs{}
 			if entry.Address != "" {
 				row.Address = pulumi.String(entry.Address)
 			}
@@ -108,7 +111,7 @@ func defaultProfile(
 	}
 
 	if spec.ServiceModeV2 != nil {
-		serviceMode := cloudflare.ZeroTrustDeviceDefaultProfileServiceModeV2Args{
+		serviceMode := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileServiceModeV2Args{
 			Mode: pulumi.StringPtr(spec.ServiceModeV2.Mode),
 		}
 		if spec.ServiceModeV2.Port != nil {
@@ -122,7 +125,7 @@ func defaultProfile(
 		for _, vnet := range spec.VirtualNetworks.Allowed {
 			allowed = append(allowed, vnet.GetValue())
 		}
-		args.VirtualNetworks = cloudflare.ZeroTrustDeviceDefaultProfileVirtualNetworksArgs{
+		args.VirtualNetworks = zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileVirtualNetworksArgs{
 			Alloweds: pulumi.ToStringArray(allowed),
 			Default:  pulumi.String(spec.VirtualNetworks.DefaultVirtualNetworkId.GetValue()),
 		}
@@ -136,9 +139,9 @@ func defaultProfile(
 	// here). Sending [] matches the spec's documented contract (an empty
 	// list clears the account's list; proto3 cannot distinguish unset from
 	// empty), and converges.
-	suffixes := cloudflare.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArray{}
+	suffixes := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArray{}
 	for _, row := range spec.DnsSearchSuffixes {
-		suffix := cloudflare.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArgs{
+		suffix := zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArgs{
 			Suffix: pulumi.String(row.Suffix),
 		}
 		if row.Description != "" {
@@ -154,7 +157,7 @@ func defaultProfile(
 	// stored state (measured live 2026-08-27; the value never actually
 	// changes). Ignoring it is safe -- the attribute is never sent, and the
 	// output still reads the real value after apply.
-	createdProfile, err := cloudflare.NewZeroTrustDeviceDefaultProfile(
+	createdProfile, err := zerotrustdevicedefaultprofile.NewZeroTrustDeviceDefaultProfile(
 		ctx,
 		"default_profile",
 		args,
@@ -182,10 +185,10 @@ func defaultProfile(
 	// it (removing this resource leaves the toggle as last applied) and no
 	// import. Deployed only when the spec declares the fold.
 	if spec.ZoneCertificates != nil {
-		_, err := cloudflare.NewZeroTrustDeviceDefaultProfileCertificates(
+		_, err := zerotrustdevicedefaultprofilecertificates.NewZeroTrustDeviceDefaultProfileCertificates(
 			ctx,
 			"zone_certificates",
-			&cloudflare.ZeroTrustDeviceDefaultProfileCertificatesArgs{
+			&zerotrustdevicedefaultprofilecertificates.ZeroTrustDeviceDefaultProfileCertificatesArgs{
 				ZoneId:  pulumi.String(spec.ZoneCertificates.ZoneId.GetValue()),
 				Enabled: pulumi.Bool(spec.ZoneCertificates.GetEnabled()),
 			},
@@ -208,12 +211,12 @@ func defaultProfile(
 func fallbackDomains(
 	ctx *pulumi.Context,
 	spec *cloudflarezerotrustdevicedefaultprofilev1alpha1.CloudflareZeroTrustDeviceDefaultProfileSpec,
-	createdProfile *cloudflare.ZeroTrustDeviceDefaultProfile,
-	cloudflareProvider *cloudflare.Provider,
+	createdProfile *zerotrustdevicedefaultprofile.ZeroTrustDeviceDefaultProfile,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
-	domains := cloudflare.ZeroTrustDeviceDefaultProfileLocalDomainFallbackDomainArray{}
+	domains := zerotrustdevicedefaultprofilelocaldomainfallback.ZeroTrustDeviceDefaultProfileLocalDomainFallbackDomainArray{}
 	for _, row := range spec.FallbackDomains {
-		domain := cloudflare.ZeroTrustDeviceDefaultProfileLocalDomainFallbackDomainArgs{
+		domain := zerotrustdevicedefaultprofilelocaldomainfallback.ZeroTrustDeviceDefaultProfileLocalDomainFallbackDomainArgs{
 			Suffix: pulumi.String(row.Suffix),
 		}
 		if row.Description != "" {
@@ -225,10 +228,10 @@ func fallbackDomains(
 		domains = append(domains, domain)
 	}
 
-	_, err := cloudflare.NewZeroTrustDeviceDefaultProfileLocalDomainFallback(
+	_, err := zerotrustdevicedefaultprofilelocaldomainfallback.NewZeroTrustDeviceDefaultProfileLocalDomainFallback(
 		ctx,
 		"fallback_domains",
-		&cloudflare.ZeroTrustDeviceDefaultProfileLocalDomainFallbackArgs{
+		&zerotrustdevicedefaultprofilelocaldomainfallback.ZeroTrustDeviceDefaultProfileLocalDomainFallbackArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			Domains:   domains,
 		},

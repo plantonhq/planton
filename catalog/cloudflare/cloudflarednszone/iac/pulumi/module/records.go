@@ -5,7 +5,9 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflarednszonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednszone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/dnsrecord"
+	cfzone "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zone"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,9 +17,9 @@ import (
 // recipes derive per-record import IDs from.
 func records(
 	ctx *pulumi.Context,
-	zone *cloudflare.Zone,
+	zone *cfzone.Zone,
 	recordsList []*cloudflarednszonev1alpha1.CloudflareDnsZoneRecord,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) (pulumi.StringMap, error) {
 	recordIds := pulumi.StringMap{}
 	for idx, record := range recordsList {
@@ -31,7 +33,7 @@ func records(
 			ttl = float64(record.Ttl)
 		}
 
-		recordArgs := &cloudflare.DnsRecordArgs{
+		recordArgs := &dnsrecord.DnsRecordArgs{
 			ZoneId: zone.ID(),
 			Name:   pulumi.String(record.Name),
 			Type:   pulumi.String(record.Type.String()),
@@ -83,7 +85,7 @@ func records(
 		}
 
 		if s := record.Settings; s != nil {
-			recordArgs.Settings = cloudflare.DnsRecordSettingsArgs{
+			recordArgs.Settings = dnsrecord.DnsRecordSettingsArgs{
 				Ipv4Only:     pulumi.Bool(s.Ipv4Only),
 				Ipv6Only:     pulumi.Bool(s.Ipv6Only),
 				FlattenCname: pulumi.Bool(s.FlattenCname),
@@ -98,7 +100,7 @@ func records(
 			recordArgs.IncludeShadowMetadata = pulumi.BoolPtr(record.GetIncludeShadowMetadata())
 		}
 
-		createdRecord, err := cloudflare.NewDnsRecord(
+		createdRecord, err := dnsrecord.NewDnsRecord(
 			ctx,
 			resourceName,
 			recordArgs,
@@ -115,20 +117,20 @@ func records(
 
 // buildRecordData translates the typed `data` oneof into the provider's flat
 // data object, returning nil when the record is a simple (content) record.
-func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) cloudflare.DnsRecordDataPtrInput {
+func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) dnsrecord.DnsRecordDataPtrInput {
 	f64 := func(v uint32) pulumi.Float64PtrInput { return pulumi.Float64Ptr(float64(v)) }
 
 	switch {
 	case record.GetCaa() != nil:
 		d := record.GetCaa()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags: pulumi.Float64(float64(d.Flags)),
 			Tag:   pulumi.String(d.Tag),
 			Value: pulumi.String(d.Value),
 		}
 	case record.GetCert() != nil:
 		d := record.GetCert()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Type:        f64(d.Type),
 			KeyTag:      f64(d.KeyTag),
 			Algorithm:   f64(d.Algorithm),
@@ -136,7 +138,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetDnskey() != nil:
 		d := record.GetDnskey()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags:     pulumi.Float64(float64(d.Flags)),
 			Protocol:  f64(d.Protocol),
 			Algorithm: f64(d.Algorithm),
@@ -144,7 +146,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetDs() != nil:
 		d := record.GetDs()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			KeyTag:     f64(d.KeyTag),
 			Algorithm:  f64(d.Algorithm),
 			DigestType: f64(d.DigestType),
@@ -152,14 +154,14 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetHttps() != nil:
 		d := record.GetHttps()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Target:   pulumi.String(d.Target.GetValue()),
 			Value:    pulumi.String(d.Value),
 		}
 	case record.GetLoc() != nil:
 		d := record.GetLoc()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			LatDirection:  pulumi.String(d.LatDirection),
 			LatDegrees:    f64(d.LatDegrees),
 			LatMinutes:    f64(d.LatMinutes),
@@ -175,7 +177,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetNaptr() != nil:
 		d := record.GetNaptr()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags:       pulumi.String(d.Flags),
 			Order:       f64(d.Order),
 			Preference:  f64(d.Preference),
@@ -185,7 +187,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetSmimea() != nil:
 		d := record.GetSmimea()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Usage:        f64(d.Usage),
 			Selector:     f64(d.Selector),
 			MatchingType: f64(d.MatchingType),
@@ -193,7 +195,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetSrv() != nil:
 		d := record.GetSrv()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Weight:   f64(d.Weight),
 			Port:     f64(d.Port),
@@ -201,21 +203,21 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetSshfp() != nil:
 		d := record.GetSshfp()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Algorithm:   f64(d.Algorithm),
 			Type:        f64(d.Type),
 			Fingerprint: pulumi.String(d.Fingerprint),
 		}
 	case record.GetSvcb() != nil:
 		d := record.GetSvcb()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Target:   pulumi.String(d.Target.GetValue()),
 			Value:    pulumi.String(d.Value),
 		}
 	case record.GetTlsa() != nil:
 		d := record.GetTlsa()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Usage:        f64(d.Usage),
 			Selector:     f64(d.Selector),
 			MatchingType: f64(d.MatchingType),
@@ -223,7 +225,7 @@ func buildRecordData(record *cloudflarednszonev1alpha1.CloudflareDnsZoneRecord) 
 		}
 	case record.GetUri() != nil:
 		d := record.GetUri()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Weight:   f64(d.Weight),
 			Target:   pulumi.String(d.Target.GetValue()),

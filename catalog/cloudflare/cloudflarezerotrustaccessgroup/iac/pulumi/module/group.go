@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustaccessgroupv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustaccessgroup/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessgroup"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,11 +12,11 @@ import (
 func group(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.ZeroTrustAccessGroup, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*zerotrustaccessgroup.ZeroTrustAccessGroup, error) {
 	spec := locals.CloudflareZeroTrustAccessGroup.Spec
 
-	args := &cloudflare.ZeroTrustAccessGroupArgs{
+	args := &zerotrustaccessgroup.ZeroTrustAccessGroupArgs{
 		Name:      pulumi.String(spec.Name),
 		Includes:  groupIncludes(spec.Include),
 		IsDefault: pulumi.BoolPtr(spec.IsDefault),
@@ -33,7 +34,7 @@ func group(
 		args.Requires = groupRequires(spec.Require)
 	}
 
-	created, err := cloudflare.NewZeroTrustAccessGroup(
+	created, err := zerotrustaccessgroup.NewZeroTrustAccessGroup(
 		ctx,
 		"group",
 		args,
@@ -58,67 +59,67 @@ func riskLevels(levels []cloudflarezerotrustaccessgroupv1alpha1.AccessRuleUserRi
 }
 
 // groupIncludes maps the access rules onto the provider's include array.
-func groupIncludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) cloudflare.ZeroTrustAccessGroupIncludeArray {
-	out := cloudflare.ZeroTrustAccessGroupIncludeArray{}
+func groupIncludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) zerotrustaccessgroup.ZeroTrustAccessGroupIncludeArray {
+	out := zerotrustaccessgroup.ZeroTrustAccessGroupIncludeArray{}
 	for _, r := range rules {
-		e := &cloudflare.ZeroTrustAccessGroupIncludeArgs{}
+		e := &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeArgs{}
 		switch v := r.Rule.(type) {
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Email:
-			e.Email = &cloudflare.ZeroTrustAccessGroupIncludeEmailArgs{Email: pulumi.String(v.Email.Email)}
+			e.Email = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeEmailArgs{Email: pulumi.String(v.Email.Email)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailDomain:
-			e.EmailDomain = &cloudflare.ZeroTrustAccessGroupIncludeEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
+			e.EmailDomain = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailList:
-			e.EmailList = &cloudflare.ZeroTrustAccessGroupIncludeEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
+			e.EmailList = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Everyone:
-			e.Everyone = &cloudflare.ZeroTrustAccessGroupIncludeEveryoneArgs{}
+			e.Everyone = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeEveryoneArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Ip:
-			e.Ip = &cloudflare.ZeroTrustAccessGroupIncludeIpArgs{Ip: pulumi.String(v.Ip.Ip)}
+			e.Ip = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeIpArgs{Ip: pulumi.String(v.Ip.Ip)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_IpList:
-			e.IpList = &cloudflare.ZeroTrustAccessGroupIncludeIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
+			e.IpList = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Certificate:
-			e.Certificate = &cloudflare.ZeroTrustAccessGroupIncludeCertificateArgs{}
+			e.Certificate = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeCertificateArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Group:
-			e.Group = &cloudflare.ZeroTrustAccessGroupIncludeGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
+			e.Group = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AzureAd:
-			e.AzureAd = &cloudflare.ZeroTrustAccessGroupIncludeAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
+			e.AzureAd = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_GithubOrganization:
-			ga := &cloudflare.ZeroTrustAccessGroupIncludeGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
+			ga := &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
 			if v.GithubOrganization.Team != "" {
 				ga.Team = pulumi.StringPtr(v.GithubOrganization.Team)
 			}
 			e.GithubOrganization = ga
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Gsuite:
-			e.Gsuite = &cloudflare.ZeroTrustAccessGroupIncludeGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
+			e.Gsuite = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Okta:
-			e.Okta = &cloudflare.ZeroTrustAccessGroupIncludeOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
+			e.Okta = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Saml:
-			e.Saml = &cloudflare.ZeroTrustAccessGroupIncludeSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
+			e.Saml = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Oidc:
-			e.Oidc = &cloudflare.ZeroTrustAccessGroupIncludeOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
+			e.Oidc = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthContext:
-			e.AuthContext = &cloudflare.ZeroTrustAccessGroupIncludeAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
+			e.AuthContext = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthMethod:
-			e.AuthMethod = &cloudflare.ZeroTrustAccessGroupIncludeAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
+			e.AuthMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CommonName:
-			e.CommonName = &cloudflare.ZeroTrustAccessGroupIncludeCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
+			e.CommonName = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Geo:
-			e.Geo = &cloudflare.ZeroTrustAccessGroupIncludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
+			e.Geo = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &cloudflare.ZeroTrustAccessGroupIncludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			e.DevicePosture = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ExternalEvaluation:
-			e.ExternalEvaluation = &cloudflare.ZeroTrustAccessGroupIncludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
+			e.ExternalEvaluation = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LoginMethod:
-			e.LoginMethod = &cloudflare.ZeroTrustAccessGroupIncludeLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
+			e.LoginMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceToken:
-			e.ServiceToken = &cloudflare.ZeroTrustAccessGroupIncludeServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
+			e.ServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AnyValidServiceToken:
-			e.AnyValidServiceToken = &cloudflare.ZeroTrustAccessGroupIncludeAnyValidServiceTokenArgs{}
+			e.AnyValidServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeAnyValidServiceTokenArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LinkedAppToken:
-			e.LinkedAppToken = &cloudflare.ZeroTrustAccessGroupIncludeLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
+			e.LinkedAppToken = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_UserRiskScore:
-			e.UserRiskScore = &cloudflare.ZeroTrustAccessGroupIncludeUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
+			e.UserRiskScore = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CloudflareAccountMember:
-			member := &cloudflare.ZeroTrustAccessGroupIncludeCloudflareAccountMemberArgs{}
+			member := &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeCloudflareAccountMemberArgs{}
 			if v.CloudflareAccountMember.AccountId != "" {
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}
@@ -132,67 +133,67 @@ func groupIncludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAcc
 }
 
 // groupExcludes maps the access rules onto the provider's exclude array.
-func groupExcludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) cloudflare.ZeroTrustAccessGroupExcludeArray {
-	out := cloudflare.ZeroTrustAccessGroupExcludeArray{}
+func groupExcludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) zerotrustaccessgroup.ZeroTrustAccessGroupExcludeArray {
+	out := zerotrustaccessgroup.ZeroTrustAccessGroupExcludeArray{}
 	for _, r := range rules {
-		e := &cloudflare.ZeroTrustAccessGroupExcludeArgs{}
+		e := &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeArgs{}
 		switch v := r.Rule.(type) {
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Email:
-			e.Email = &cloudflare.ZeroTrustAccessGroupExcludeEmailArgs{Email: pulumi.String(v.Email.Email)}
+			e.Email = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeEmailArgs{Email: pulumi.String(v.Email.Email)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailDomain:
-			e.EmailDomain = &cloudflare.ZeroTrustAccessGroupExcludeEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
+			e.EmailDomain = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailList:
-			e.EmailList = &cloudflare.ZeroTrustAccessGroupExcludeEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
+			e.EmailList = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Everyone:
-			e.Everyone = &cloudflare.ZeroTrustAccessGroupExcludeEveryoneArgs{}
+			e.Everyone = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeEveryoneArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Ip:
-			e.Ip = &cloudflare.ZeroTrustAccessGroupExcludeIpArgs{Ip: pulumi.String(v.Ip.Ip)}
+			e.Ip = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeIpArgs{Ip: pulumi.String(v.Ip.Ip)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_IpList:
-			e.IpList = &cloudflare.ZeroTrustAccessGroupExcludeIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
+			e.IpList = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Certificate:
-			e.Certificate = &cloudflare.ZeroTrustAccessGroupExcludeCertificateArgs{}
+			e.Certificate = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeCertificateArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Group:
-			e.Group = &cloudflare.ZeroTrustAccessGroupExcludeGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
+			e.Group = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AzureAd:
-			e.AzureAd = &cloudflare.ZeroTrustAccessGroupExcludeAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
+			e.AzureAd = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_GithubOrganization:
-			ga := &cloudflare.ZeroTrustAccessGroupExcludeGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
+			ga := &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
 			if v.GithubOrganization.Team != "" {
 				ga.Team = pulumi.StringPtr(v.GithubOrganization.Team)
 			}
 			e.GithubOrganization = ga
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Gsuite:
-			e.Gsuite = &cloudflare.ZeroTrustAccessGroupExcludeGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
+			e.Gsuite = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Okta:
-			e.Okta = &cloudflare.ZeroTrustAccessGroupExcludeOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
+			e.Okta = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Saml:
-			e.Saml = &cloudflare.ZeroTrustAccessGroupExcludeSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
+			e.Saml = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Oidc:
-			e.Oidc = &cloudflare.ZeroTrustAccessGroupExcludeOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
+			e.Oidc = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthContext:
-			e.AuthContext = &cloudflare.ZeroTrustAccessGroupExcludeAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
+			e.AuthContext = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthMethod:
-			e.AuthMethod = &cloudflare.ZeroTrustAccessGroupExcludeAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
+			e.AuthMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CommonName:
-			e.CommonName = &cloudflare.ZeroTrustAccessGroupExcludeCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
+			e.CommonName = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Geo:
-			e.Geo = &cloudflare.ZeroTrustAccessGroupExcludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
+			e.Geo = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &cloudflare.ZeroTrustAccessGroupExcludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			e.DevicePosture = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ExternalEvaluation:
-			e.ExternalEvaluation = &cloudflare.ZeroTrustAccessGroupExcludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
+			e.ExternalEvaluation = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LoginMethod:
-			e.LoginMethod = &cloudflare.ZeroTrustAccessGroupExcludeLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
+			e.LoginMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceToken:
-			e.ServiceToken = &cloudflare.ZeroTrustAccessGroupExcludeServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
+			e.ServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AnyValidServiceToken:
-			e.AnyValidServiceToken = &cloudflare.ZeroTrustAccessGroupExcludeAnyValidServiceTokenArgs{}
+			e.AnyValidServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeAnyValidServiceTokenArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LinkedAppToken:
-			e.LinkedAppToken = &cloudflare.ZeroTrustAccessGroupExcludeLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
+			e.LinkedAppToken = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_UserRiskScore:
-			e.UserRiskScore = &cloudflare.ZeroTrustAccessGroupExcludeUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
+			e.UserRiskScore = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CloudflareAccountMember:
-			member := &cloudflare.ZeroTrustAccessGroupExcludeCloudflareAccountMemberArgs{}
+			member := &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeCloudflareAccountMemberArgs{}
 			if v.CloudflareAccountMember.AccountId != "" {
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}
@@ -206,67 +207,67 @@ func groupExcludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAcc
 }
 
 // groupRequires maps the access rules onto the provider's require array.
-func groupRequires(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) cloudflare.ZeroTrustAccessGroupRequireArray {
-	out := cloudflare.ZeroTrustAccessGroupRequireArray{}
+func groupRequires(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule) zerotrustaccessgroup.ZeroTrustAccessGroupRequireArray {
+	out := zerotrustaccessgroup.ZeroTrustAccessGroupRequireArray{}
 	for _, r := range rules {
-		e := &cloudflare.ZeroTrustAccessGroupRequireArgs{}
+		e := &zerotrustaccessgroup.ZeroTrustAccessGroupRequireArgs{}
 		switch v := r.Rule.(type) {
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Email:
-			e.Email = &cloudflare.ZeroTrustAccessGroupRequireEmailArgs{Email: pulumi.String(v.Email.Email)}
+			e.Email = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireEmailArgs{Email: pulumi.String(v.Email.Email)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailDomain:
-			e.EmailDomain = &cloudflare.ZeroTrustAccessGroupRequireEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
+			e.EmailDomain = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireEmailDomainArgs{Domain: pulumi.String(v.EmailDomain.Domain)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_EmailList:
-			e.EmailList = &cloudflare.ZeroTrustAccessGroupRequireEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
+			e.EmailList = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireEmailListArgs{Id: pulumi.String(v.EmailList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Everyone:
-			e.Everyone = &cloudflare.ZeroTrustAccessGroupRequireEveryoneArgs{}
+			e.Everyone = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireEveryoneArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Ip:
-			e.Ip = &cloudflare.ZeroTrustAccessGroupRequireIpArgs{Ip: pulumi.String(v.Ip.Ip)}
+			e.Ip = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireIpArgs{Ip: pulumi.String(v.Ip.Ip)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_IpList:
-			e.IpList = &cloudflare.ZeroTrustAccessGroupRequireIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
+			e.IpList = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireIpListArgs{Id: pulumi.String(v.IpList.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Certificate:
-			e.Certificate = &cloudflare.ZeroTrustAccessGroupRequireCertificateArgs{}
+			e.Certificate = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireCertificateArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Group:
-			e.Group = &cloudflare.ZeroTrustAccessGroupRequireGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
+			e.Group = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireGroupArgs{Id: pulumi.String(v.Group.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AzureAd:
-			e.AzureAd = &cloudflare.ZeroTrustAccessGroupRequireAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
+			e.AzureAd = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireAzureAdArgs{Id: pulumi.String(v.AzureAd.Id), IdentityProviderId: pulumi.String(v.AzureAd.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_GithubOrganization:
-			ga := &cloudflare.ZeroTrustAccessGroupRequireGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
+			ga := &zerotrustaccessgroup.ZeroTrustAccessGroupRequireGithubOrganizationArgs{IdentityProviderId: pulumi.String(v.GithubOrganization.IdentityProviderId.GetValue()), Name: pulumi.String(v.GithubOrganization.Name)}
 			if v.GithubOrganization.Team != "" {
 				ga.Team = pulumi.StringPtr(v.GithubOrganization.Team)
 			}
 			e.GithubOrganization = ga
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Gsuite:
-			e.Gsuite = &cloudflare.ZeroTrustAccessGroupRequireGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
+			e.Gsuite = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireGsuiteArgs{Email: pulumi.String(v.Gsuite.Email), IdentityProviderId: pulumi.String(v.Gsuite.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Okta:
-			e.Okta = &cloudflare.ZeroTrustAccessGroupRequireOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
+			e.Okta = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireOktaArgs{Name: pulumi.String(v.Okta.Name), IdentityProviderId: pulumi.String(v.Okta.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Saml:
-			e.Saml = &cloudflare.ZeroTrustAccessGroupRequireSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
+			e.Saml = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireSamlArgs{AttributeName: pulumi.String(v.Saml.AttributeName), AttributeValue: pulumi.String(v.Saml.AttributeValue), IdentityProviderId: pulumi.String(v.Saml.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Oidc:
-			e.Oidc = &cloudflare.ZeroTrustAccessGroupRequireOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
+			e.Oidc = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireOidcArgs{ClaimName: pulumi.String(v.Oidc.ClaimName), ClaimValue: pulumi.String(v.Oidc.ClaimValue), IdentityProviderId: pulumi.String(v.Oidc.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthContext:
-			e.AuthContext = &cloudflare.ZeroTrustAccessGroupRequireAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
+			e.AuthContext = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireAuthContextArgs{Id: pulumi.String(v.AuthContext.Id), AcId: pulumi.String(v.AuthContext.AcId), IdentityProviderId: pulumi.String(v.AuthContext.IdentityProviderId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AuthMethod:
-			e.AuthMethod = &cloudflare.ZeroTrustAccessGroupRequireAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
+			e.AuthMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireAuthMethodArgs{AuthMethod: pulumi.String(v.AuthMethod.AuthMethod)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CommonName:
-			e.CommonName = &cloudflare.ZeroTrustAccessGroupRequireCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
+			e.CommonName = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireCommonNameArgs{CommonName: pulumi.String(v.CommonName.CommonName)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_Geo:
-			e.Geo = &cloudflare.ZeroTrustAccessGroupRequireGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
+			e.Geo = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &cloudflare.ZeroTrustAccessGroupRequireDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			e.DevicePosture = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ExternalEvaluation:
-			e.ExternalEvaluation = &cloudflare.ZeroTrustAccessGroupRequireExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
+			e.ExternalEvaluation = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LoginMethod:
-			e.LoginMethod = &cloudflare.ZeroTrustAccessGroupRequireLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
+			e.LoginMethod = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireLoginMethodArgs{Id: pulumi.String(v.LoginMethod.Id.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceToken:
-			e.ServiceToken = &cloudflare.ZeroTrustAccessGroupRequireServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
+			e.ServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireServiceTokenArgs{TokenId: pulumi.String(v.ServiceToken.TokenId.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_AnyValidServiceToken:
-			e.AnyValidServiceToken = &cloudflare.ZeroTrustAccessGroupRequireAnyValidServiceTokenArgs{}
+			e.AnyValidServiceToken = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireAnyValidServiceTokenArgs{}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_LinkedAppToken:
-			e.LinkedAppToken = &cloudflare.ZeroTrustAccessGroupRequireLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
+			e.LinkedAppToken = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireLinkedAppTokenArgs{AppUid: pulumi.String(v.LinkedAppToken.AppUid.GetValue())}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_UserRiskScore:
-			e.UserRiskScore = &cloudflare.ZeroTrustAccessGroupRequireUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
+			e.UserRiskScore = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireUserRiskScoreArgs{UserRiskScores: riskLevels(v.UserRiskScore.UserRiskScore)}
 		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_CloudflareAccountMember:
-			member := &cloudflare.ZeroTrustAccessGroupRequireCloudflareAccountMemberArgs{}
+			member := &zerotrustaccessgroup.ZeroTrustAccessGroupRequireCloudflareAccountMemberArgs{}
 			if v.CloudflareAccountMember.AccountId != "" {
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}

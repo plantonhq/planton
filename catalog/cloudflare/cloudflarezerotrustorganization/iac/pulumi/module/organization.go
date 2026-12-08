@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccesskeyconfiguration"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustorganization"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -20,11 +22,11 @@ import (
 func organization(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustOrganization.Spec
 
-	args := &cloudflare.ZeroTrustOrganizationArgs{}
+	args := &zerotrustorganization.ZeroTrustOrganizationArgs{}
 
 	// Exactly one scope is set (CEL-enforced). The provider prefers
 	// account_id when both are present -- our spec never produces that.
@@ -74,7 +76,7 @@ func organization(
 	}
 
 	if spec.CustomPages != nil {
-		customPages := cloudflare.ZeroTrustOrganizationCustomPagesArgs{}
+		customPages := zerotrustorganization.ZeroTrustOrganizationCustomPagesArgs{}
 		if spec.CustomPages.Forbidden != "" {
 			customPages.Forbidden = pulumi.String(spec.CustomPages.Forbidden)
 		}
@@ -85,7 +87,7 @@ func organization(
 	}
 
 	if spec.LoginDesign != nil {
-		loginDesign := cloudflare.ZeroTrustOrganizationLoginDesignArgs{}
+		loginDesign := zerotrustorganization.ZeroTrustOrganizationLoginDesignArgs{}
 		if spec.LoginDesign.BackgroundColor != "" {
 			loginDesign.BackgroundColor = pulumi.String(spec.LoginDesign.BackgroundColor)
 		}
@@ -105,7 +107,7 @@ func organization(
 	}
 
 	if spec.MfaConfig != nil {
-		mfaConfig := cloudflare.ZeroTrustOrganizationMfaConfigArgs{}
+		mfaConfig := zerotrustorganization.ZeroTrustOrganizationMfaConfigArgs{}
 		if len(spec.MfaConfig.AllowedAuthenticators) > 0 {
 			mfaConfig.AllowedAuthenticators = pulumi.ToStringArray(spec.MfaConfig.AllowedAuthenticators)
 		}
@@ -122,7 +124,7 @@ func organization(
 	}
 
 	if spec.MfaPivKeyRequirements != nil {
-		pivReqs := cloudflare.ZeroTrustOrganizationMfaPivKeyRequirementsArgs{}
+		pivReqs := zerotrustorganization.ZeroTrustOrganizationMfaPivKeyRequirementsArgs{}
 		if spec.MfaPivKeyRequirements.PinPolicy != "" {
 			pivReqs.PinPolicy = pulumi.String(spec.MfaPivKeyRequirements.PinPolicy)
 		}
@@ -154,14 +156,14 @@ func organization(
 	// All three inactivity fields are required by the provider whenever the
 	// block is sent; the spec's rules hold action and the threshold range.
 	if spec.ServiceTokenInactivity != nil {
-		args.ServiceTokenInactivity = cloudflare.ZeroTrustOrganizationServiceTokenInactivityArgs{
+		args.ServiceTokenInactivity = zerotrustorganization.ZeroTrustOrganizationServiceTokenInactivityArgs{
 			Action:                  pulumi.String(spec.ServiceTokenInactivity.Action),
 			Enabled:                 pulumi.Bool(spec.ServiceTokenInactivity.Enabled),
 			InactivityThresholdDays: pulumi.Int(int(spec.ServiceTokenInactivity.InactivityThresholdDays)),
 		}
 	}
 
-	createdOrganization, err := cloudflare.NewZeroTrustOrganization(
+	createdOrganization, err := zerotrustorganization.NewZeroTrustOrganization(
 		ctx,
 		"organization",
 		args,
@@ -175,10 +177,10 @@ func organization(
 	// the same account, deployed only when declared. Ordered after the
 	// organization so a fresh Zero Trust account applies the org first.
 	if spec.KeyRotationIntervalDays != nil {
-		_, err := cloudflare.NewZeroTrustAccessKeyConfiguration(
+		_, err := zerotrustaccesskeyconfiguration.NewZeroTrustAccessKeyConfiguration(
 			ctx,
 			"key_configuration",
-			&cloudflare.ZeroTrustAccessKeyConfigurationArgs{
+			&zerotrustaccesskeyconfiguration.ZeroTrustAccessKeyConfigurationArgs{
 				AccountId: pulumi.String(spec.AccountId),
 				// The provider models the day count as a float (a Stainless
 				// artifact of the OpenAPI number type); the spec keeps the

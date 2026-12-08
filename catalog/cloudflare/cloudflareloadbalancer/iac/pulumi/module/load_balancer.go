@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareloadbalancerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareloadbalancer/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/loadbalancer"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,8 +14,8 @@ import (
 func load_balancer(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.LoadBalancer, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*loadbalancer.LoadBalancer, error) {
 	spec := locals.CloudflareLoadBalancer.Spec
 
 	var defaultPools pulumi.StringArray
@@ -22,7 +23,7 @@ func load_balancer(
 		defaultPools = append(defaultPools, pulumi.String(p.GetValue()))
 	}
 
-	args := &cloudflare.LoadBalancerArgs{
+	args := &loadbalancer.LoadBalancerArgs{
 		ZoneId:       pulumi.String(spec.ZoneId.GetValue()),
 		Name:         pulumi.String(spec.Hostname),
 		DefaultPools: defaultPools,
@@ -68,7 +69,7 @@ func load_balancer(
 		// require_all_headers is sent ONLY when true: the API never echoes a
 		// false back (GET returns null), so an always-sent false re-plans on
 		// every refresh-inclusive plan forever (measured live 2026-08-28).
-		saaArgs := &cloudflare.LoadBalancerSessionAffinityAttributesArgs{}
+		saaArgs := &loadbalancer.LoadBalancerSessionAffinityAttributesArgs{}
 		if saa.RequireAllHeaders {
 			saaArgs.RequireAllHeaders = pulumi.BoolPtr(true)
 		}
@@ -101,12 +102,12 @@ func load_balancer(
 	}
 
 	if ar := spec.AdaptiveRouting; ar != nil {
-		args.AdaptiveRouting = &cloudflare.LoadBalancerAdaptiveRoutingArgs{
+		args.AdaptiveRouting = &loadbalancer.LoadBalancerAdaptiveRoutingArgs{
 			FailoverAcrossPools: pulumi.BoolPtr(ar.FailoverAcrossPools),
 		}
 	}
 	if ls := spec.LocationStrategy; ls != nil && (ls.Mode != "" || ls.PreferEcs != "") {
-		lsArgs := &cloudflare.LoadBalancerLocationStrategyArgs{}
+		lsArgs := &loadbalancer.LoadBalancerLocationStrategyArgs{}
 		if ls.Mode != "" {
 			lsArgs.Mode = pulumi.StringPtr(ls.Mode)
 		}
@@ -116,7 +117,7 @@ func load_balancer(
 		args.LocationStrategy = lsArgs
 	}
 	if rs := spec.RandomSteering; rs != nil {
-		rsArgs := &cloudflare.LoadBalancerRandomSteeringArgs{}
+		rsArgs := &loadbalancer.LoadBalancerRandomSteeringArgs{}
 		if rs.DefaultWeight > 0 {
 			rsArgs.DefaultWeight = pulumi.Float64Ptr(rs.DefaultWeight)
 		}
@@ -137,7 +138,7 @@ func load_balancer(
 		args.Networks = pulumi.ToStringArray(spec.Networks)
 	}
 
-	created, err := cloudflare.NewLoadBalancer(
+	created, err := loadbalancer.NewLoadBalancer(
 		ctx,
 		"load_balancer",
 		args,
@@ -168,10 +169,10 @@ func load_balancer(
 // every read, so a null send re-plans the rules list after a blind import
 // (measured live 2026-08-28); an explicit false is never sent -- it would
 // fight the same echo.
-func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRule) cloudflare.LoadBalancerRuleArray {
-	out := cloudflare.LoadBalancerRuleArray{}
+func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRule) loadbalancer.LoadBalancerRuleArray {
+	out := loadbalancer.LoadBalancerRuleArray{}
 	for _, r := range rules {
-		ruleArgs := &cloudflare.LoadBalancerRuleArgs{}
+		ruleArgs := &loadbalancer.LoadBalancerRuleArgs{}
 		if r.Name != "" {
 			ruleArgs.Name = pulumi.StringPtr(r.Name)
 		}
@@ -188,7 +189,7 @@ func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRul
 			ruleArgs.Terminates = pulumi.BoolPtr(true)
 		}
 		if fr := r.FixedResponse; fr != nil {
-			frArgs := &cloudflare.LoadBalancerRuleFixedResponseArgs{}
+			frArgs := &loadbalancer.LoadBalancerRuleFixedResponseArgs{}
 			if fr.ContentType != "" {
 				frArgs.ContentType = pulumi.StringPtr(fr.ContentType)
 			}
@@ -213,10 +214,10 @@ func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRul
 
 // ruleOverridesArgs converts one rule's steering overrides, mirroring the
 // top-level send conventions field by field.
-func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRuleOverrides) *cloudflare.LoadBalancerRuleOverridesArgs {
-	args := &cloudflare.LoadBalancerRuleOverridesArgs{}
+func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRuleOverrides) *loadbalancer.LoadBalancerRuleOverridesArgs {
+	args := &loadbalancer.LoadBalancerRuleOverridesArgs{}
 	if ar := o.AdaptiveRouting; ar != nil {
-		args.AdaptiveRouting = &cloudflare.LoadBalancerRuleOverridesAdaptiveRoutingArgs{
+		args.AdaptiveRouting = &loadbalancer.LoadBalancerRuleOverridesAdaptiveRoutingArgs{
 			FailoverAcrossPools: pulumi.BoolPtr(ar.FailoverAcrossPools),
 		}
 	}
@@ -234,7 +235,7 @@ func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerR
 		args.FallbackPool = pulumi.StringPtr(o.FallbackPool.GetValue())
 	}
 	if ls := o.LocationStrategy; ls != nil && (ls.Mode != "" || ls.PreferEcs != "") {
-		lsArgs := &cloudflare.LoadBalancerRuleOverridesLocationStrategyArgs{}
+		lsArgs := &loadbalancer.LoadBalancerRuleOverridesLocationStrategyArgs{}
 		if ls.Mode != "" {
 			lsArgs.Mode = pulumi.StringPtr(ls.Mode)
 		}
@@ -247,7 +248,7 @@ func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerR
 		args.PopPools = m
 	}
 	if rs := o.RandomSteering; rs != nil {
-		rsArgs := &cloudflare.LoadBalancerRuleOverridesRandomSteeringArgs{}
+		rsArgs := &loadbalancer.LoadBalancerRuleOverridesRandomSteeringArgs{}
 		if rs.DefaultWeight > 0 {
 			rsArgs.DefaultWeight = pulumi.Float64Ptr(rs.DefaultWeight)
 		}
@@ -269,7 +270,7 @@ func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerR
 	if saa := o.SessionAffinityAttributes; saa != nil {
 		// Same only-when-true send as the top-level attributes: the API never
 		// echoes a false require_all_headers back (measured live).
-		saaArgs := &cloudflare.LoadBalancerRuleOverridesSessionAffinityAttributesArgs{}
+		saaArgs := &loadbalancer.LoadBalancerRuleOverridesSessionAffinityAttributesArgs{}
 		if saa.RequireAllHeaders {
 			saaArgs.RequireAllHeaders = pulumi.BoolPtr(true)
 		}

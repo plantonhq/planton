@@ -4,7 +4,8 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/mtlscertificate"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,11 +16,11 @@ import (
 func mtlsCertificate(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareMtlsCertificate.Spec
 
-	args := &cloudflare.MtlsCertificateArgs{
+	args := &mtlscertificate.MtlsCertificateArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Ca:        pulumi.Bool(spec.GetCa()),
 		// Canonicalized to end with exactly one trailing newline: Cloudflare
@@ -40,7 +41,7 @@ func mtlsCertificate(
 		args.PrivateKey = pulumi.StringPtr(spec.PrivateKey.GetValue())
 	}
 
-	createdCertificate, err := cloudflare.NewMtlsCertificate(
+	createdCertificate, err := mtlscertificate.NewMtlsCertificate(
 		ctx,
 		"mtls_certificate",
 		args,

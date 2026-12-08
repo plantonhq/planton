@@ -25,6 +25,7 @@ on:
   pull_request:
     paths:
       - 'catalog/cloudflare/**'
+      - 'pkg/cloudflare/**'
       - 'e2e/cloudflare/**'
       - 'e2e/framework/**'
       - 'pkg/iac/**'

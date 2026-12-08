@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/snippetrules"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,13 +18,13 @@ import (
 func snippetRules(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareSnippetRules.Spec
 
-	rules := make(cloudflare.SnippetRulesRuleArray, 0, len(spec.Rules))
+	rules := make(snippetrules.SnippetRulesRuleArray, 0, len(spec.Rules))
 	for _, rule := range spec.Rules {
-		ruleArgs := &cloudflare.SnippetRulesRuleArgs{
+		ruleArgs := &snippetrules.SnippetRulesRuleArgs{
 			Expression:  pulumi.String(rule.Expression),
 			SnippetName: pulumi.String(rule.SnippetName.GetValue()),
 		}
@@ -38,12 +39,12 @@ func snippetRules(
 		rules = append(rules, ruleArgs)
 	}
 
-	args := &cloudflare.SnippetRulesArgs{
+	args := &snippetrules.SnippetRulesArgs{
 		ZoneId: pulumi.String(spec.ZoneId.GetValue()),
 		Rules:  rules,
 	}
 
-	_, err := cloudflare.NewSnippetRules(
+	_, err := snippetrules.NewSnippetRules(
 		ctx,
 		"snippet_rules",
 		args,

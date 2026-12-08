@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrusttunnelcloudflaredroute"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,11 +12,11 @@ import (
 func route(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustTunnelRoute.Spec
 
-	routeArgs := &cloudflare.ZeroTrustTunnelCloudflaredRouteArgs{
+	routeArgs := &zerotrusttunnelcloudflaredroute.ZeroTrustTunnelCloudflaredRouteArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Network:   pulumi.String(spec.Network),
 		TunnelId:  pulumi.String(spec.TunnelId.GetValue()),
@@ -27,7 +28,7 @@ func route(
 		routeArgs.Comment = pulumi.String(spec.Comment)
 	}
 
-	createdRoute, err := cloudflare.NewZeroTrustTunnelCloudflaredRoute(
+	createdRoute, err := zerotrusttunnelcloudflaredroute.NewZeroTrustTunnelCloudflaredRoute(
 		ctx,
 		"route",
 		routeArgs,

@@ -2,14 +2,14 @@ package module
 
 import (
 	cloudflarepagesprojectv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarepagesproject/v1alpha1"
-	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/pagesproject"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
 // deploymentConfigs builds the preview + production deployment configs. Preview
 // and production share the same proto shape but are distinct Pulumi types, so we
 // build each side explicitly.
-func deploymentConfigs(dc *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfigs) cloudfl.PagesProjectDeploymentConfigsPtrInput {
+func deploymentConfigs(dc *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfigs) pagesproject.PagesProjectDeploymentConfigsPtrInput {
 	if dc == nil {
 		return nil
 	}
@@ -26,14 +26,14 @@ func deploymentConfigs(dc *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploym
 	if previewSrc == nil && productionSrc == nil {
 		return nil
 	}
-	return &cloudfl.PagesProjectDeploymentConfigsArgs{
+	return &pagesproject.PagesProjectDeploymentConfigsArgs{
 		Preview:    previewConfig(previewSrc),
 		Production: productionConfig(productionSrc),
 	}
 }
 
-func productionConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) cloudfl.PagesProjectDeploymentConfigsProductionPtrInput {
-	args := &cloudfl.PagesProjectDeploymentConfigsProductionArgs{}
+func productionConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) pagesproject.PagesProjectDeploymentConfigsProductionPtrInput {
+	args := &pagesproject.PagesProjectDeploymentConfigsProductionArgs{}
 	if c.CompatibilityDate != "" {
 		args.CompatibilityDate = pulumi.String(c.CompatibilityDate)
 	}
@@ -53,32 +53,32 @@ func productionConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymen
 		args.UsageModel = pulumi.String(c.UsageModel)
 	}
 	if c.Limits != nil && c.Limits.CpuMs > 0 {
-		args.Limits = &cloudfl.PagesProjectDeploymentConfigsProductionLimitsArgs{CpuMs: pulumi.Int(int(c.Limits.CpuMs))}
+		args.Limits = &pagesproject.PagesProjectDeploymentConfigsProductionLimitsArgs{CpuMs: pulumi.Int(int(c.Limits.CpuMs))}
 	}
 	if c.Placement != nil && c.Placement.Mode != "" {
-		args.Placement = &cloudfl.PagesProjectDeploymentConfigsProductionPlacementArgs{Mode: pulumi.String(c.Placement.Mode)}
+		args.Placement = &pagesproject.PagesProjectDeploymentConfigsProductionPlacementArgs{Mode: pulumi.String(c.Placement.Mode)}
 	}
 	if env := productionEnvVars(c); len(env) > 0 {
 		args.EnvVars = env
 	}
 	if len(c.KvNamespaces) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionKvNamespacesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionKvNamespacesMap{}
 		for _, b := range c.KvNamespaces {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionKvNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionKvNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId.GetValue())}
 		}
 		args.KvNamespaces = m
 	}
 	if len(c.D1Databases) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionD1DatabasesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionD1DatabasesMap{}
 		for _, b := range c.D1Databases {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionD1DatabasesArgs{Id: pulumi.String(b.DatabaseId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionD1DatabasesArgs{Id: pulumi.String(b.DatabaseId.GetValue())}
 		}
 		args.D1Databases = m
 	}
 	if len(c.R2Buckets) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionR2BucketsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionR2BucketsMap{}
 		for _, b := range c.R2Buckets {
-			r2 := cloudfl.PagesProjectDeploymentConfigsProductionR2BucketsArgs{Name: pulumi.String(b.BucketName.GetValue())}
+			r2 := pagesproject.PagesProjectDeploymentConfigsProductionR2BucketsArgs{Name: pulumi.String(b.BucketName.GetValue())}
 			if b.Jurisdiction != "" {
 				r2.Jurisdiction = pulumi.String(b.Jurisdiction)
 			}
@@ -87,23 +87,23 @@ func productionConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymen
 		args.R2Buckets = m
 	}
 	if len(c.QueueProducers) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionQueueProducersMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionQueueProducersMap{}
 		for _, b := range c.QueueProducers {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionQueueProducersArgs{Name: pulumi.String(b.QueueName.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionQueueProducersArgs{Name: pulumi.String(b.QueueName.GetValue())}
 		}
 		args.QueueProducers = m
 	}
 	if len(c.HyperdriveBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionHyperdriveBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionHyperdriveBindingsMap{}
 		for _, b := range c.HyperdriveBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionHyperdriveBindingsArgs{Id: pulumi.String(b.ConfigId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionHyperdriveBindingsArgs{Id: pulumi.String(b.ConfigId.GetValue())}
 		}
 		args.HyperdriveBindings = m
 	}
 	if len(c.Services) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionServicesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionServicesMap{}
 		for _, b := range c.Services {
-			svc := cloudfl.PagesProjectDeploymentConfigsProductionServicesArgs{Service: pulumi.String(b.Service.GetValue())}
+			svc := pagesproject.PagesProjectDeploymentConfigsProductionServicesArgs{Service: pulumi.String(b.Service.GetValue())}
 			if b.Entrypoint != "" {
 				svc.Entrypoint = pulumi.String(b.Entrypoint)
 			}
@@ -115,63 +115,63 @@ func productionConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymen
 		args.Services = m
 	}
 	if len(c.DurableObjectNamespaces) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionDurableObjectNamespacesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionDurableObjectNamespacesMap{}
 		for _, b := range c.DurableObjectNamespaces {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionDurableObjectNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionDurableObjectNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId)}
 		}
 		args.DurableObjectNamespaces = m
 	}
 	if len(c.AnalyticsEngineDatasets) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionAnalyticsEngineDatasetsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionAnalyticsEngineDatasetsMap{}
 		for _, b := range c.AnalyticsEngineDatasets {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionAnalyticsEngineDatasetsArgs{Dataset: pulumi.String(b.Dataset)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionAnalyticsEngineDatasetsArgs{Dataset: pulumi.String(b.Dataset)}
 		}
 		args.AnalyticsEngineDatasets = m
 	}
 	if len(c.VectorizeBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionVectorizeBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionVectorizeBindingsMap{}
 		for _, b := range c.VectorizeBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionVectorizeBindingsArgs{IndexName: pulumi.String(b.IndexName)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionVectorizeBindingsArgs{IndexName: pulumi.String(b.IndexName)}
 		}
 		args.VectorizeBindings = m
 	}
 	if len(c.AiBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionAiBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionAiBindingsMap{}
 		for _, b := range c.AiBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionAiBindingsArgs{ProjectId: pulumi.String(b.ProjectId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionAiBindingsArgs{ProjectId: pulumi.String(b.ProjectId)}
 		}
 		args.AiBindings = m
 	}
 	if len(c.MtlsCertificates) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionMtlsCertificatesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionMtlsCertificatesMap{}
 		for _, b := range c.MtlsCertificates {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionMtlsCertificatesArgs{CertificateId: pulumi.String(b.CertificateId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionMtlsCertificatesArgs{CertificateId: pulumi.String(b.CertificateId)}
 		}
 		args.MtlsCertificates = m
 	}
 	if len(c.Browsers) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsProductionBrowsersMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsProductionBrowsersMap{}
 		for _, b := range c.Browsers {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsProductionBrowsersArgs{}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsProductionBrowsersArgs{}
 		}
 		args.Browsers = m
 	}
 	return args
 }
 
-func productionEnvVars(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) cloudfl.PagesProjectDeploymentConfigsProductionEnvVarsMap {
-	m := cloudfl.PagesProjectDeploymentConfigsProductionEnvVarsMap{}
+func productionEnvVars(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) pagesproject.PagesProjectDeploymentConfigsProductionEnvVarsMap {
+	m := pagesproject.PagesProjectDeploymentConfigsProductionEnvVarsMap{}
 	for k, v := range c.Vars {
-		m[k] = cloudfl.PagesProjectDeploymentConfigsProductionEnvVarsArgs{Type: pulumi.String("plain_text"), Value: pulumi.String(v)}
+		m[k] = pagesproject.PagesProjectDeploymentConfigsProductionEnvVarsArgs{Type: pulumi.String("plain_text"), Value: pulumi.String(v)}
 	}
 	for _, s := range c.Secrets {
-		m[s.Name] = cloudfl.PagesProjectDeploymentConfigsProductionEnvVarsArgs{Type: pulumi.String("secret_text"), Value: pulumi.String(s.Value.GetValue())}
+		m[s.Name] = pagesproject.PagesProjectDeploymentConfigsProductionEnvVarsArgs{Type: pulumi.String("secret_text"), Value: pulumi.String(s.Value.GetValue())}
 	}
 	return m
 }
 
-func previewConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) cloudfl.PagesProjectDeploymentConfigsPreviewPtrInput {
-	args := &cloudfl.PagesProjectDeploymentConfigsPreviewArgs{}
+func previewConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) pagesproject.PagesProjectDeploymentConfigsPreviewPtrInput {
+	args := &pagesproject.PagesProjectDeploymentConfigsPreviewArgs{}
 	if c.CompatibilityDate != "" {
 		args.CompatibilityDate = pulumi.String(c.CompatibilityDate)
 	}
@@ -191,32 +191,32 @@ func previewConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentCo
 		args.UsageModel = pulumi.String(c.UsageModel)
 	}
 	if c.Limits != nil && c.Limits.CpuMs > 0 {
-		args.Limits = &cloudfl.PagesProjectDeploymentConfigsPreviewLimitsArgs{CpuMs: pulumi.Int(int(c.Limits.CpuMs))}
+		args.Limits = &pagesproject.PagesProjectDeploymentConfigsPreviewLimitsArgs{CpuMs: pulumi.Int(int(c.Limits.CpuMs))}
 	}
 	if c.Placement != nil && c.Placement.Mode != "" {
-		args.Placement = &cloudfl.PagesProjectDeploymentConfigsPreviewPlacementArgs{Mode: pulumi.String(c.Placement.Mode)}
+		args.Placement = &pagesproject.PagesProjectDeploymentConfigsPreviewPlacementArgs{Mode: pulumi.String(c.Placement.Mode)}
 	}
 	if env := previewEnvVars(c); len(env) > 0 {
 		args.EnvVars = env
 	}
 	if len(c.KvNamespaces) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewKvNamespacesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewKvNamespacesMap{}
 		for _, b := range c.KvNamespaces {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewKvNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewKvNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId.GetValue())}
 		}
 		args.KvNamespaces = m
 	}
 	if len(c.D1Databases) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewD1DatabasesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewD1DatabasesMap{}
 		for _, b := range c.D1Databases {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewD1DatabasesArgs{Id: pulumi.String(b.DatabaseId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewD1DatabasesArgs{Id: pulumi.String(b.DatabaseId.GetValue())}
 		}
 		args.D1Databases = m
 	}
 	if len(c.R2Buckets) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewR2BucketsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewR2BucketsMap{}
 		for _, b := range c.R2Buckets {
-			r2 := cloudfl.PagesProjectDeploymentConfigsPreviewR2BucketsArgs{Name: pulumi.String(b.BucketName.GetValue())}
+			r2 := pagesproject.PagesProjectDeploymentConfigsPreviewR2BucketsArgs{Name: pulumi.String(b.BucketName.GetValue())}
 			if b.Jurisdiction != "" {
 				r2.Jurisdiction = pulumi.String(b.Jurisdiction)
 			}
@@ -225,23 +225,23 @@ func previewConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentCo
 		args.R2Buckets = m
 	}
 	if len(c.QueueProducers) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewQueueProducersMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewQueueProducersMap{}
 		for _, b := range c.QueueProducers {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewQueueProducersArgs{Name: pulumi.String(b.QueueName.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewQueueProducersArgs{Name: pulumi.String(b.QueueName.GetValue())}
 		}
 		args.QueueProducers = m
 	}
 	if len(c.HyperdriveBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewHyperdriveBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewHyperdriveBindingsMap{}
 		for _, b := range c.HyperdriveBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewHyperdriveBindingsArgs{Id: pulumi.String(b.ConfigId.GetValue())}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewHyperdriveBindingsArgs{Id: pulumi.String(b.ConfigId.GetValue())}
 		}
 		args.HyperdriveBindings = m
 	}
 	if len(c.Services) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewServicesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewServicesMap{}
 		for _, b := range c.Services {
-			svc := cloudfl.PagesProjectDeploymentConfigsPreviewServicesArgs{Service: pulumi.String(b.Service.GetValue())}
+			svc := pagesproject.PagesProjectDeploymentConfigsPreviewServicesArgs{Service: pulumi.String(b.Service.GetValue())}
 			if b.Entrypoint != "" {
 				svc.Entrypoint = pulumi.String(b.Entrypoint)
 			}
@@ -253,57 +253,57 @@ func previewConfig(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentCo
 		args.Services = m
 	}
 	if len(c.DurableObjectNamespaces) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewDurableObjectNamespacesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewDurableObjectNamespacesMap{}
 		for _, b := range c.DurableObjectNamespaces {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewDurableObjectNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewDurableObjectNamespacesArgs{NamespaceId: pulumi.String(b.NamespaceId)}
 		}
 		args.DurableObjectNamespaces = m
 	}
 	if len(c.AnalyticsEngineDatasets) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewAnalyticsEngineDatasetsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewAnalyticsEngineDatasetsMap{}
 		for _, b := range c.AnalyticsEngineDatasets {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewAnalyticsEngineDatasetsArgs{Dataset: pulumi.String(b.Dataset)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewAnalyticsEngineDatasetsArgs{Dataset: pulumi.String(b.Dataset)}
 		}
 		args.AnalyticsEngineDatasets = m
 	}
 	if len(c.VectorizeBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewVectorizeBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewVectorizeBindingsMap{}
 		for _, b := range c.VectorizeBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewVectorizeBindingsArgs{IndexName: pulumi.String(b.IndexName)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewVectorizeBindingsArgs{IndexName: pulumi.String(b.IndexName)}
 		}
 		args.VectorizeBindings = m
 	}
 	if len(c.AiBindings) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewAiBindingsMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewAiBindingsMap{}
 		for _, b := range c.AiBindings {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewAiBindingsArgs{ProjectId: pulumi.String(b.ProjectId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewAiBindingsArgs{ProjectId: pulumi.String(b.ProjectId)}
 		}
 		args.AiBindings = m
 	}
 	if len(c.MtlsCertificates) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewMtlsCertificatesMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewMtlsCertificatesMap{}
 		for _, b := range c.MtlsCertificates {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewMtlsCertificatesArgs{CertificateId: pulumi.String(b.CertificateId)}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewMtlsCertificatesArgs{CertificateId: pulumi.String(b.CertificateId)}
 		}
 		args.MtlsCertificates = m
 	}
 	if len(c.Browsers) > 0 {
-		m := cloudfl.PagesProjectDeploymentConfigsPreviewBrowsersMap{}
+		m := pagesproject.PagesProjectDeploymentConfigsPreviewBrowsersMap{}
 		for _, b := range c.Browsers {
-			m[b.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewBrowsersArgs{}
+			m[b.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewBrowsersArgs{}
 		}
 		args.Browsers = m
 	}
 	return args
 }
 
-func previewEnvVars(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) cloudfl.PagesProjectDeploymentConfigsPreviewEnvVarsMap {
-	m := cloudfl.PagesProjectDeploymentConfigsPreviewEnvVarsMap{}
+func previewEnvVars(c *cloudflarepagesprojectv1alpha1.CloudflarePagesDeploymentConfig) pagesproject.PagesProjectDeploymentConfigsPreviewEnvVarsMap {
+	m := pagesproject.PagesProjectDeploymentConfigsPreviewEnvVarsMap{}
 	for k, v := range c.Vars {
-		m[k] = cloudfl.PagesProjectDeploymentConfigsPreviewEnvVarsArgs{Type: pulumi.String("plain_text"), Value: pulumi.String(v)}
+		m[k] = pagesproject.PagesProjectDeploymentConfigsPreviewEnvVarsArgs{Type: pulumi.String("plain_text"), Value: pulumi.String(v)}
 	}
 	for _, s := range c.Secrets {
-		m[s.Name] = cloudfl.PagesProjectDeploymentConfigsPreviewEnvVarsArgs{Type: pulumi.String("secret_text"), Value: pulumi.String(s.Value.GetValue())}
+		m[s.Name] = pagesproject.PagesProjectDeploymentConfigsPreviewEnvVarsArgs{Type: pulumi.String("secret_text"), Value: pulumi.String(s.Value.GetValue())}
 	}
 	return m
 }

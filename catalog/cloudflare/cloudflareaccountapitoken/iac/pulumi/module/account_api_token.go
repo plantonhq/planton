@@ -5,8 +5,9 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflareaccountapitokenv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareaccountapitoken/v1alpha1"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/accounttoken"
 	"github.com/plantonhq/planton/pkg/cloudflare/r2"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -21,15 +22,15 @@ import (
 func accountApiToken(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareAccountApiToken.Spec
 
-	policies := cloudflare.AccountTokenPolicyArray{}
+	policies := accounttoken.AccountTokenPolicyArray{}
 	for _, policy := range spec.Policies {
-		permissionGroups := cloudflare.AccountTokenPolicyPermissionGroupArray{}
+		permissionGroups := accounttoken.AccountTokenPolicyPermissionGroupArray{}
 		for _, id := range policy.PermissionGroupIds {
-			permissionGroups = append(permissionGroups, cloudflare.AccountTokenPolicyPermissionGroupArgs{
+			permissionGroups = append(permissionGroups, accounttoken.AccountTokenPolicyPermissionGroupArgs{
 				Id: pulumi.String(id),
 			})
 		}
@@ -39,14 +40,14 @@ func accountApiToken(
 			return errors.Wrap(err, "failed to serialize policy resources")
 		}
 
-		policies = append(policies, cloudflare.AccountTokenPolicyArgs{
+		policies = append(policies, accounttoken.AccountTokenPolicyArgs{
 			Effect:           pulumi.String(policy.Effect),
 			PermissionGroups: permissionGroups,
 			Resources:        pulumi.String(resourcesJson),
 		})
 	}
 
-	args := &cloudflare.AccountTokenArgs{
+	args := &accounttoken.AccountTokenArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Policies:  policies,
@@ -63,19 +64,19 @@ func accountApiToken(
 	}
 
 	if spec.Condition != nil && spec.Condition.RequestIp != nil {
-		requestIp := cloudflare.AccountTokenConditionRequestIpArgs{}
+		requestIp := accounttoken.AccountTokenConditionRequestIpArgs{}
 		if len(spec.Condition.RequestIp.InCidrs) > 0 {
 			requestIp.Ins = pulumi.ToStringArray(spec.Condition.RequestIp.InCidrs)
 		}
 		if len(spec.Condition.RequestIp.NotInCidrs) > 0 {
 			requestIp.NotIns = pulumi.ToStringArray(spec.Condition.RequestIp.NotInCidrs)
 		}
-		args.Condition = cloudflare.AccountTokenConditionArgs{
+		args.Condition = accounttoken.AccountTokenConditionArgs{
 			RequestIp: requestIp,
 		}
 	}
 
-	createdToken, err := cloudflare.NewAccountToken(
+	createdToken, err := accounttoken.NewAccountToken(
 		ctx,
 		"account_api_token",
 		args,

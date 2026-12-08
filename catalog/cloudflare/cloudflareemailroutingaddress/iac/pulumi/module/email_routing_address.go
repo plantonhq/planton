@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/emailroutingaddress"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,11 +12,11 @@ import (
 func emailRoutingAddress(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.EmailRoutingAddress, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*emailroutingaddress.EmailRoutingAddress, error) {
 	spec := locals.CloudflareEmailRoutingAddress.Spec
 
-	args := &cloudflare.EmailRoutingAddressArgs{
+	args := &emailroutingaddress.EmailRoutingAddressArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Email:     pulumi.String(spec.Email),
 	}
@@ -24,7 +25,7 @@ func emailRoutingAddress(
 	if spec.Status != "" {
 		args.Status = pulumi.String(spec.Status)
 	}
-	created, err := cloudflare.NewEmailRoutingAddress(
+	created, err := emailroutingaddress.NewEmailRoutingAddress(
 		ctx,
 		"email-routing-address",
 		args,

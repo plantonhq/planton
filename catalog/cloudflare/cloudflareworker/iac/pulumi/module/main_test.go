@@ -8,9 +8,10 @@ import (
 
 	cloudflareprovider "github.com/plantonhq/planton/catalog/cloudflare"
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersscriptsubdomain"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
-	cloudfl "github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -308,11 +309,11 @@ func TestWorkersDevURL_ReadsTheWorkersRecord(t *testing.T) {
 			mocks := &siteMocks{reportedURL: reported}
 			var got string
 			err := pulumi.RunErr(func(ctx *pulumi.Context) error {
-				provider, err := cloudfl.NewProvider(ctx, "cloudflare", &cloudfl.ProviderArgs{})
+				provider, err := cloudflaresdk.NewProvider(ctx, "cloudflare", &cloudflaresdk.ProviderArgs{})
 				if err != nil {
 					return err
 				}
-				subdomain, err := cloudfl.NewWorkersScriptSubdomain(ctx, "workers-dev", &cloudfl.WorkersScriptSubdomainArgs{
+				subdomain, err := workersscriptsubdomain.NewWorkersScriptSubdomain(ctx, "workers-dev", &workersscriptsubdomain.WorkersScriptSubdomainArgs{
 					AccountId:  pulumi.String(testAccountID),
 					ScriptName: pulumi.String("web"),
 					Enabled:    pulumi.Bool(true),

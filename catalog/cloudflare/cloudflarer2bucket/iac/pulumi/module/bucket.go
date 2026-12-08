@@ -5,8 +5,15 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucket"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucketcors"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucketeventnotification"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucketlifecycle"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2bucketlock"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2customdomain"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/r2manageddomain"
 	"github.com/plantonhq/planton/pkg/cloudflare/r2"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,8 +22,8 @@ import (
 func bucket(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.R2Bucket, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*r2bucket.R2Bucket, error) {
 	spec := locals.CloudflareR2Bucket.Spec
 
 	// Jurisdiction is part of the bucket identity and is applied to the bucket
@@ -29,7 +36,7 @@ func bucket(
 	// 1. Assemble the bucket arguments. The location hint and storage class are
 	// omitted when unset so the provider applies its defaults. The enum value
 	// names match the strings the provider expects, so .String() is used directly.
-	bucketArgs := &cloudflare.R2BucketArgs{
+	bucketArgs := &r2bucket.R2BucketArgs{
 		AccountId:    pulumi.String(spec.GetAccountId()),
 		Name:         pulumi.String(spec.GetBucketName()),
 		Jurisdiction: jurisdiction,
@@ -42,7 +49,7 @@ func bucket(
 	}
 
 	// 2. Create the bucket.
-	createdBucket, err := cloudflare.NewR2Bucket(
+	createdBucket, err := r2bucket.NewR2Bucket(
 		ctx,
 		"bucket",
 		bucketArgs,
@@ -55,9 +62,9 @@ func bucket(
 
 	// 3. Managed public access over the r2.dev domain (development-grade; custom
 	// domains are the production path).
-	var managedDomain *cloudflare.R2ManagedDomain
+	var managedDomain *r2manageddomain.R2ManagedDomain
 	if spec.GetPublicAccess() {
-		managedDomain, err = cloudflare.NewR2ManagedDomain(ctx, "managed-domain", &cloudflare.R2ManagedDomainArgs{
+		managedDomain, err = r2manageddomain.NewR2ManagedDomain(ctx, "managed-domain", &r2manageddomain.R2ManagedDomainArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			Enabled:      pulumi.Bool(true),
@@ -74,7 +81,7 @@ func bucket(
 		if !cd.GetEnabled() {
 			continue
 		}
-		args := &cloudflare.R2CustomDomainArgs{
+		args := &r2customdomain.R2CustomDomainArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			ZoneId:       pulumi.String(cd.GetZoneId().GetValue()),
@@ -89,7 +96,7 @@ func bucket(
 			args.Ciphers = toStringArray(cd.GetCiphers())
 		}
 		name := fmt.Sprintf("custom-domain-%s", strings.ReplaceAll(cd.GetDomain(), ".", "-"))
-		if _, err := cloudflare.NewR2CustomDomain(ctx, name, args, pulumi.Provider(cloudflareProvider), dependsOnBucket); err != nil {
+		if _, err := r2customdomain.NewR2CustomDomain(ctx, name, args, pulumi.Provider(cloudflareProvider), dependsOnBucket); err != nil {
 			return nil, errors.Wrapf(err, "failed to create Cloudflare R2 custom domain %q", cd.GetDomain())
 		}
 		customDomainUrls = append(customDomainUrls, pulumi.String("https://"+cd.GetDomain()))
@@ -97,20 +104,20 @@ func bucket(
 
 	// 5. CORS configuration.
 	if spec.GetCors() != nil && len(spec.GetCors().GetRules()) > 0 {
-		rules := cloudflare.R2BucketCorsRuleArray{}
+		rules := r2bucketcors.R2BucketCorsRuleArray{}
 		for _, r := range spec.GetCors().GetRules() {
 			methods := pulumi.StringArray{}
 			for _, m := range r.GetAllowed().GetMethods() {
 				methods = append(methods, pulumi.String(m.String()))
 			}
-			allowed := cloudflare.R2BucketCorsRuleAllowedArgs{
+			allowed := r2bucketcors.R2BucketCorsRuleAllowedArgs{
 				Methods: methods,
 				Origins: toStringArray(r.GetAllowed().GetOrigins()),
 			}
 			if len(r.GetAllowed().GetHeaders()) > 0 {
 				allowed.Headers = toStringArray(r.GetAllowed().GetHeaders())
 			}
-			ruleArgs := cloudflare.R2BucketCorsRuleArgs{Allowed: allowed}
+			ruleArgs := r2bucketcors.R2BucketCorsRuleArgs{Allowed: allowed}
 			if r.GetId() != "" {
 				ruleArgs.Id = pulumi.String(r.GetId())
 			}
@@ -122,7 +129,7 @@ func bucket(
 			}
 			rules = append(rules, ruleArgs)
 		}
-		if _, err := cloudflare.NewR2BucketCors(ctx, "cors", &cloudflare.R2BucketCorsArgs{
+		if _, err := r2bucketcors.NewR2BucketCors(ctx, "cors", &r2bucketcors.R2BucketCorsArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			Jurisdiction: jurisdiction,
@@ -134,16 +141,16 @@ func bucket(
 
 	// 6. Lifecycle configuration.
 	if spec.GetLifecycle() != nil && len(spec.GetLifecycle().GetRules()) > 0 {
-		rules := cloudflare.R2BucketLifecycleRuleArray{}
+		rules := r2bucketlifecycle.R2BucketLifecycleRuleArray{}
 		for _, r := range spec.GetLifecycle().GetRules() {
-			ruleArgs := cloudflare.R2BucketLifecycleRuleArgs{
+			ruleArgs := r2bucketlifecycle.R2BucketLifecycleRuleArgs{
 				Id:         pulumi.String(r.GetId()),
 				Enabled:    pulumi.Bool(r.GetEnabled()),
-				Conditions: cloudflare.R2BucketLifecycleRuleConditionsArgs{Prefix: pulumi.String(r.GetConditions().GetPrefix())},
+				Conditions: r2bucketlifecycle.R2BucketLifecycleRuleConditionsArgs{Prefix: pulumi.String(r.GetConditions().GetPrefix())},
 			}
 			if r.GetAbortMultipartUploadsTransition() != nil {
-				ruleArgs.AbortMultipartUploadsTransition = cloudflare.R2BucketLifecycleRuleAbortMultipartUploadsTransitionArgs{
-					Condition: cloudflare.R2BucketLifecycleRuleAbortMultipartUploadsTransitionConditionArgs{
+				ruleArgs.AbortMultipartUploadsTransition = r2bucketlifecycle.R2BucketLifecycleRuleAbortMultipartUploadsTransitionArgs{
+					Condition: r2bucketlifecycle.R2BucketLifecycleRuleAbortMultipartUploadsTransitionConditionArgs{
 						MaxAge: pulumi.Int(int(r.GetAbortMultipartUploadsTransition().GetMaxAgeSeconds())),
 						Type:   pulumi.String("Age"),
 					},
@@ -151,7 +158,7 @@ func bucket(
 			}
 			if r.GetDeleteObjectsTransition() != nil {
 				c := r.GetDeleteObjectsTransition().GetCondition()
-				condArgs := cloudflare.R2BucketLifecycleRuleDeleteObjectsTransitionConditionArgs{
+				condArgs := r2bucketlifecycle.R2BucketLifecycleRuleDeleteObjectsTransitionConditionArgs{
 					Type: pulumi.String(c.GetType().String()),
 				}
 				if c.GetMaxAgeSeconds() != 0 {
@@ -160,13 +167,13 @@ func bucket(
 				if c.GetDate() != "" {
 					condArgs.Date = pulumi.String(c.GetDate())
 				}
-				ruleArgs.DeleteObjectsTransition = cloudflare.R2BucketLifecycleRuleDeleteObjectsTransitionArgs{Condition: condArgs}
+				ruleArgs.DeleteObjectsTransition = r2bucketlifecycle.R2BucketLifecycleRuleDeleteObjectsTransitionArgs{Condition: condArgs}
 			}
 			if len(r.GetStorageClassTransitions()) > 0 {
-				transitions := cloudflare.R2BucketLifecycleRuleStorageClassTransitionArray{}
+				transitions := r2bucketlifecycle.R2BucketLifecycleRuleStorageClassTransitionArray{}
 				for _, t := range r.GetStorageClassTransitions() {
 					c := t.GetCondition()
-					condArgs := cloudflare.R2BucketLifecycleRuleStorageClassTransitionConditionArgs{
+					condArgs := r2bucketlifecycle.R2BucketLifecycleRuleStorageClassTransitionConditionArgs{
 						Type: pulumi.String(c.GetType().String()),
 					}
 					if c.GetMaxAgeSeconds() != 0 {
@@ -175,7 +182,7 @@ func bucket(
 					if c.GetDate() != "" {
 						condArgs.Date = pulumi.String(c.GetDate())
 					}
-					transitions = append(transitions, cloudflare.R2BucketLifecycleRuleStorageClassTransitionArgs{
+					transitions = append(transitions, r2bucketlifecycle.R2BucketLifecycleRuleStorageClassTransitionArgs{
 						Condition:    condArgs,
 						StorageClass: pulumi.String("InfrequentAccess"),
 					})
@@ -184,7 +191,7 @@ func bucket(
 			}
 			rules = append(rules, ruleArgs)
 		}
-		if _, err := cloudflare.NewR2BucketLifecycle(ctx, "lifecycle", &cloudflare.R2BucketLifecycleArgs{
+		if _, err := r2bucketlifecycle.NewR2BucketLifecycle(ctx, "lifecycle", &r2bucketlifecycle.R2BucketLifecycleArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			Jurisdiction: jurisdiction,
@@ -196,10 +203,10 @@ func bucket(
 
 	// 7. Lock (retention) configuration.
 	if spec.GetLock() != nil && len(spec.GetLock().GetRules()) > 0 {
-		rules := cloudflare.R2BucketLockRuleArray{}
+		rules := r2bucketlock.R2BucketLockRuleArray{}
 		for _, r := range spec.GetLock().GetRules() {
 			c := r.GetCondition()
-			condArgs := cloudflare.R2BucketLockRuleConditionArgs{
+			condArgs := r2bucketlock.R2BucketLockRuleConditionArgs{
 				Type: pulumi.String(c.GetType().String()),
 			}
 			if c.GetMaxAgeSeconds() != 0 {
@@ -208,7 +215,7 @@ func bucket(
 			if c.GetDate() != "" {
 				condArgs.Date = pulumi.String(c.GetDate())
 			}
-			ruleArgs := cloudflare.R2BucketLockRuleArgs{
+			ruleArgs := r2bucketlock.R2BucketLockRuleArgs{
 				Id:        pulumi.String(r.GetId()),
 				Enabled:   pulumi.Bool(r.GetEnabled()),
 				Condition: condArgs,
@@ -218,7 +225,7 @@ func bucket(
 			}
 			rules = append(rules, ruleArgs)
 		}
-		if _, err := cloudflare.NewR2BucketLock(ctx, "lock", &cloudflare.R2BucketLockArgs{
+		if _, err := r2bucketlock.NewR2BucketLock(ctx, "lock", &r2bucketlock.R2BucketLockArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			Jurisdiction: jurisdiction,
@@ -230,7 +237,7 @@ func bucket(
 
 	// 8. Event notifications: forward object events to Cloudflare Queues.
 	for i, en := range spec.GetEventNotifications() {
-		rules := cloudflare.R2BucketEventNotificationRuleArray{}
+		rules := r2bucketeventnotification.R2BucketEventNotificationRuleArray{}
 		for _, r := range en.GetRules() {
 			// Cloudflare serializes the FULL rule object on read -- an unset
 			// filter comes back as "" (measured live 2026-08-26 on the
@@ -239,7 +246,7 @@ func bucket(
 			// this engine carried the same latent class). Always send the
 			// strings: "" and absent mean the same thing to the API and the
 			// state then matches the echo.
-			ruleArgs := cloudflare.R2BucketEventNotificationRuleArgs{
+			ruleArgs := r2bucketeventnotification.R2BucketEventNotificationRuleArgs{
 				Actions:     toStringArray(r.GetActions()),
 				Description: pulumi.String(r.GetDescription()),
 				Prefix:      pulumi.String(r.GetPrefix()),
@@ -247,7 +254,7 @@ func bucket(
 			}
 			rules = append(rules, ruleArgs)
 		}
-		if _, err := cloudflare.NewR2BucketEventNotification(ctx, fmt.Sprintf("event-notification-%d", i), &cloudflare.R2BucketEventNotificationArgs{
+		if _, err := r2bucketeventnotification.NewR2BucketEventNotification(ctx, fmt.Sprintf("event-notification-%d", i), &r2bucketeventnotification.R2BucketEventNotificationArgs{
 			AccountId:    pulumi.String(spec.GetAccountId()),
 			BucketName:   createdBucket.Name,
 			QueueId:      pulumi.String(en.GetQueue().GetValue()),

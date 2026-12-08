@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareaigatewayv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareaigateway/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/aigateway"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -16,11 +17,11 @@ import (
 func aiGateway(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.AiGateway, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*aigateway.AiGateway, error) {
 	spec := locals.CloudflareAiGateway.Spec
 
-	args := &cloudflare.AiGatewayArgs{
+	args := &aigateway.AiGatewayArgs{
 		AccountId:   pulumi.String(spec.AccountId),
 		AiGatewayId: pulumi.String(spec.GatewayId),
 		// The five required scalars: Cloudflare demands an explicit choice
@@ -101,7 +102,7 @@ func aiGateway(
 		args.SpendLimits = buildSpendLimits(spec.SpendLimits)
 	}
 
-	createdGateway, err := cloudflare.NewAiGateway(
+	createdGateway, err := aigateway.NewAiGateway(
 		ctx,
 		"ai_gateway",
 		args,
@@ -116,8 +117,8 @@ func aiGateway(
 	return createdGateway, nil
 }
 
-func buildDlp(dlp *cloudflareaigatewayv1alpha1.CloudflareAiGatewayDlp) cloudflare.AiGatewayDlpPtrInput {
-	args := cloudflare.AiGatewayDlpArgs{
+func buildDlp(dlp *cloudflareaigatewayv1alpha1.CloudflareAiGatewayDlp) aigateway.AiGatewayDlpPtrInput {
+	args := aigateway.AiGatewayDlpArgs{
 		Enabled: pulumi.Bool(dlp.GetEnabled()),
 	}
 	if dlp.Action != "" {
@@ -127,9 +128,9 @@ func buildDlp(dlp *cloudflareaigatewayv1alpha1.CloudflareAiGatewayDlp) cloudflar
 		args.Profiles = pulumi.ToStringArray(dlp.Profiles)
 	}
 	if len(dlp.Policies) > 0 {
-		policies := cloudflare.AiGatewayDlpPolicyArray{}
+		policies := aigateway.AiGatewayDlpPolicyArray{}
 		for _, policy := range dlp.Policies {
-			policies = append(policies, cloudflare.AiGatewayDlpPolicyArgs{
+			policies = append(policies, aigateway.AiGatewayDlpPolicyArgs{
 				Id:       pulumi.String(policy.Id),
 				Enabled:  pulumi.Bool(policy.GetEnabled()),
 				Action:   pulumi.String(policy.Action),
@@ -146,11 +147,11 @@ func buildDlp(dlp *cloudflareaigatewayv1alpha1.CloudflareAiGatewayDlp) cloudflar
 // response sides carry identical fields but distinct SDK types, so each is
 // built explicitly. An unset code stays nil -- that category is simply not
 // evaluated.
-func buildGuardrails(guardrails *cloudflareaigatewayv1alpha1.CloudflareAiGatewayGuardrails) cloudflare.AiGatewayGuardrailsPtrInput {
+func buildGuardrails(guardrails *cloudflareaigatewayv1alpha1.CloudflareAiGatewayGuardrails) aigateway.AiGatewayGuardrailsPtrInput {
 	prompt := guardrails.Prompt
 	response := guardrails.Response
-	return cloudflare.AiGatewayGuardrailsArgs{
-		Prompt: cloudflare.AiGatewayGuardrailsPromptArgs{
+	return aigateway.AiGatewayGuardrailsArgs{
+		Prompt: aigateway.AiGatewayGuardrailsPromptArgs{
 			P1:  optionalControl(prompt.P1),
 			S1:  optionalControl(prompt.S1),
 			S2:  optionalControl(prompt.S2),
@@ -166,7 +167,7 @@ func buildGuardrails(guardrails *cloudflareaigatewayv1alpha1.CloudflareAiGateway
 			S12: optionalControl(prompt.S12),
 			S13: optionalControl(prompt.S13),
 		},
-		Response: cloudflare.AiGatewayGuardrailsResponseArgs{
+		Response: aigateway.AiGatewayGuardrailsResponseArgs{
 			P1:  optionalControl(response.P1),
 			S1:  optionalControl(response.S1),
 			S2:  optionalControl(response.S2),
@@ -194,8 +195,8 @@ func optionalControl(value string) pulumi.StringPtrInput {
 	return pulumi.StringPtr(value)
 }
 
-func buildOtels(otels []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayOtel) cloudflare.AiGatewayOtelArrayInput {
-	built := cloudflare.AiGatewayOtelArray{}
+func buildOtels(otels []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayOtel) aigateway.AiGatewayOtelArrayInput {
+	built := aigateway.AiGatewayOtelArray{}
 	for _, otel := range otels {
 		// headers is Required at the API -- send an empty map when the
 		// manifest declares none.
@@ -203,7 +204,7 @@ func buildOtels(otels []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayOtel) cl
 		for key, value := range otel.Headers {
 			headers[key] = pulumi.String(value)
 		}
-		otelArgs := cloudflare.AiGatewayOtelArgs{
+		otelArgs := aigateway.AiGatewayOtelArgs{
 			Url:     pulumi.String(otel.Url),
 			Headers: headers,
 		}
@@ -220,14 +221,14 @@ func buildOtels(otels []*cloudflareaigatewayv1alpha1.CloudflareAiGatewayOtel) cl
 	return built
 }
 
-func buildStripe(stripe *cloudflareaigatewayv1alpha1.CloudflareAiGatewayStripe) cloudflare.AiGatewayStripePtrInput {
-	usageEvents := cloudflare.AiGatewayStripeUsageEventArray{}
+func buildStripe(stripe *cloudflareaigatewayv1alpha1.CloudflareAiGatewayStripe) aigateway.AiGatewayStripePtrInput {
+	usageEvents := aigateway.AiGatewayStripeUsageEventArray{}
 	for _, event := range stripe.UsageEvents {
-		usageEvents = append(usageEvents, cloudflare.AiGatewayStripeUsageEventArgs{
+		usageEvents = append(usageEvents, aigateway.AiGatewayStripeUsageEventArgs{
 			Payload: pulumi.String(event.Payload),
 		})
 	}
-	return cloudflare.AiGatewayStripeArgs{
+	return aigateway.AiGatewayStripeArgs{
 		// The Stripe credential: kept secret in Pulumi state even though the
 		// provider leaves it unmarked.
 		Authorization: pulumi.ToSecret(pulumi.String(stripe.Authorization.GetValue())).(pulumi.StringOutput),
@@ -235,19 +236,19 @@ func buildStripe(stripe *cloudflareaigatewayv1alpha1.CloudflareAiGatewayStripe) 
 	}
 }
 
-func buildSpendLimits(spendLimits *cloudflareaigatewayv1alpha1.CloudflareAiGatewaySpendLimits) cloudflare.AiGatewaySpendLimitsPtrInput {
-	args := cloudflare.AiGatewaySpendLimitsArgs{}
+func buildSpendLimits(spendLimits *cloudflareaigatewayv1alpha1.CloudflareAiGatewaySpendLimits) aigateway.AiGatewaySpendLimitsPtrInput {
+	args := aigateway.AiGatewaySpendLimitsArgs{}
 	if spendLimits.Enabled != nil {
 		args.Enabled = pulumi.BoolPtr(spendLimits.GetEnabled())
 	}
 	if len(spendLimits.Rules) > 0 {
-		rules := cloudflare.AiGatewaySpendLimitsRuleArray{}
+		rules := aigateway.AiGatewaySpendLimitsRuleArray{}
 		for _, rule := range spendLimits.Rules {
 			// The rule id is always sent explicitly: the provider schema's
 			// default is a leaked example value shared by every omitted id,
 			// which would collapse multiple rules into one -- the spec
 			// requires an explicit unique id per rule.
-			ruleArgs := cloudflare.AiGatewaySpendLimitsRuleArgs{
+			ruleArgs := aigateway.AiGatewaySpendLimitsRuleArgs{
 				Id:        pulumi.StringPtr(rule.Id),
 				Limit:     pulumi.Float64(rule.GetLimit()),
 				LimitType: pulumi.String(rule.LimitType),
@@ -260,9 +261,9 @@ func buildSpendLimits(spendLimits *cloudflareaigatewayv1alpha1.CloudflareAiGatew
 				ruleArgs.Technique = pulumi.StringPtr(rule.Technique)
 			}
 			if len(rule.Metadata) > 0 {
-				metadata := cloudflare.AiGatewaySpendLimitsRuleMetadataMap{}
+				metadata := aigateway.AiGatewaySpendLimitsRuleMetadataMap{}
 				for key, filter := range rule.Metadata {
-					metadata[key] = cloudflare.AiGatewaySpendLimitsRuleMetadataArgs{
+					metadata[key] = aigateway.AiGatewaySpendLimitsRuleMetadataArgs{
 						Mode:   pulumi.String(filter.Mode),
 						Values: pulumi.ToStringArray(filter.Values),
 					}
@@ -270,7 +271,7 @@ func buildSpendLimits(spendLimits *cloudflareaigatewayv1alpha1.CloudflareAiGatew
 				ruleArgs.Metadata = metadata
 			}
 			if rule.Model != nil {
-				ruleArgs.Model = cloudflare.AiGatewaySpendLimitsRuleModelArgs{
+				ruleArgs.Model = aigateway.AiGatewaySpendLimitsRuleModelArgs{
 					Mode:   pulumi.String(rule.Model.Mode),
 					Values: pulumi.ToStringArray(rule.Model.Values),
 				}
@@ -279,7 +280,7 @@ func buildSpendLimits(spendLimits *cloudflareaigatewayv1alpha1.CloudflareAiGatew
 			// Terraform provider renamed it ai_gateway_provider to dodge the
 			// reserved word.
 			if rule.Provider != nil {
-				ruleArgs.AiGatewayProvider = cloudflare.AiGatewaySpendLimitsRuleAiGatewayProviderArgs{
+				ruleArgs.AiGatewayProvider = aigateway.AiGatewaySpendLimitsRuleAiGatewayProviderArgs{
 					Mode:   pulumi.String(rule.Provider.Mode),
 					Values: pulumi.ToStringArray(rule.Provider.Values),
 				}

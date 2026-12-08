@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/hyperdriveconfig"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -10,13 +11,13 @@ import (
 func hyperdriveConfig(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.HyperdriveConfig, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*hyperdriveconfig.HyperdriveConfig, error) {
 	spec := locals.CloudflareHyperdriveConfig.Spec
 	origin := spec.Origin
 
 	// Sensitive values arrive resolved (literal) via StringValueOrRef.GetValue().
-	originArgs := &cloudflare.HyperdriveConfigOriginArgs{
+	originArgs := &hyperdriveconfig.HyperdriveConfigOriginArgs{
 		Database: pulumi.String(origin.Database),
 		Scheme:   pulumi.String(origin.Scheme.String()),
 		User:     pulumi.String(origin.User),
@@ -43,14 +44,14 @@ func hyperdriveConfig(
 		originArgs.ServiceId = pulumi.StringPtr(origin.ServiceId)
 	}
 
-	args := &cloudflare.HyperdriveConfigArgs{
+	args := &hyperdriveconfig.HyperdriveConfigArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Origin:    originArgs,
 	}
 
 	if c := spec.Caching; c != nil {
-		cachingArgs := &cloudflare.HyperdriveConfigCachingArgs{
+		cachingArgs := &hyperdriveconfig.HyperdriveConfigCachingArgs{
 			Disabled: pulumi.BoolPtr(c.Disabled),
 		}
 		if c.MaxAge > 0 {
@@ -63,7 +64,7 @@ func hyperdriveConfig(
 	}
 
 	if m := spec.Mtls; m != nil && (m.CaCertificateId != "" || m.MtlsCertificateId != "" || m.Sslmode != "") {
-		mtlsArgs := &cloudflare.HyperdriveConfigMtlsArgs{}
+		mtlsArgs := &hyperdriveconfig.HyperdriveConfigMtlsArgs{}
 		if m.CaCertificateId != "" {
 			mtlsArgs.CaCertificateId = pulumi.StringPtr(m.CaCertificateId)
 		}
@@ -80,7 +81,7 @@ func hyperdriveConfig(
 		args.OriginConnectionLimit = pulumi.IntPtr(int(spec.OriginConnectionLimit))
 	}
 
-	created, err := cloudflare.NewHyperdriveConfig(
+	created, err := hyperdriveconfig.NewHyperdriveConfig(
 		ctx,
 		"hyperdrive-config",
 		args,

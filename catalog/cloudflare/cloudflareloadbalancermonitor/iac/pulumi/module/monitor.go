@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareloadbalancermonitorv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareloadbalancermonitor/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/loadbalancermonitor"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,8 +13,8 @@ import (
 func monitor(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.LoadBalancerMonitor, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*loadbalancermonitor.LoadBalancerMonitor, error) {
 	spec := locals.CloudflareLoadBalancerMonitor.Spec
 
 	// The enum's unspecified zero value maps to the Cloudflare default protocol.
@@ -22,7 +23,7 @@ func monitor(
 		monitorType = spec.Type.String()
 	}
 
-	args := &cloudflare.LoadBalancerMonitorArgs{
+	args := &loadbalancermonitor.LoadBalancerMonitorArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Type:      pulumi.String(monitorType),
 	}
@@ -75,7 +76,7 @@ func monitor(
 		args.Header = headers
 	}
 
-	created, err := cloudflare.NewLoadBalancerMonitor(
+	created, err := loadbalancermonitor.NewLoadBalancerMonitor(
 		ctx,
 		"monitor",
 		args,

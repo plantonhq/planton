@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflared1databasev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflared1database/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/d1database"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,11 +12,11 @@ import (
 func database(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.D1Database, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*d1database.D1Database, error) {
 
 	// 1.  Build arguments directly from proto fields—no extra structs.
-	d1Args := &cloudflare.D1DatabaseArgs{
+	d1Args := &d1database.D1DatabaseArgs{
 		AccountId: pulumi.String(locals.CloudflareD1Database.Spec.AccountId),
 		Name:      pulumi.String(locals.CloudflareD1Database.Spec.DatabaseName),
 	}
@@ -43,7 +44,7 @@ func database(
 	if locals.CloudflareD1Database.Spec.ReadReplication != nil {
 		readReplicationMode = locals.CloudflareD1Database.Spec.ReadReplication.Mode.String()
 	}
-	d1Args.ReadReplication = &cloudflare.D1DatabaseReadReplicationArgs{
+	d1Args.ReadReplication = &d1database.D1DatabaseReadReplicationArgs{
 		Mode: pulumi.String(readReplicationMode),
 	}
 
@@ -53,7 +54,7 @@ func database(
 	// restores the hint as null and a post-create region edit plans a
 	// REPLACE -- destroying the database to move a hint. Placement is decided
 	// at birth; post-create edits are deliberately inert.
-	createdD1Database, err := cloudflare.NewD1Database(
+	createdD1Database, err := d1database.NewD1Database(
 		ctx,
 		"database",
 		d1Args,

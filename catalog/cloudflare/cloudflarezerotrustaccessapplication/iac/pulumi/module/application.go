@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustaccessapplicationv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustaccessapplication/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessapplication"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,8 +13,8 @@ import (
 func application(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.ZeroTrustAccessApplication, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*zerotrustaccessapplication.ZeroTrustAccessApplication, error) {
 	spec := locals.CloudflareZeroTrustAccessApplication.Spec
 
 	appType := "self_hosted"
@@ -21,7 +22,7 @@ func application(
 		appType = spec.Type.String()
 	}
 
-	args := &cloudflare.ZeroTrustAccessApplicationArgs{
+	args := &zerotrustaccessapplication.ZeroTrustAccessApplicationArgs{
 		Name: pulumi.String(spec.Name),
 		Type: pulumi.String(appType),
 	}
@@ -37,9 +38,9 @@ func application(
 
 	// Policies, referenced by ID with an evaluation precedence.
 	if len(spec.Policies) > 0 {
-		var policies cloudflare.ZeroTrustAccessApplicationPolicyArray
+		var policies zerotrustaccessapplication.ZeroTrustAccessApplicationPolicyArray
 		for _, p := range spec.Policies {
-			pa := &cloudflare.ZeroTrustAccessApplicationPolicyArgs{Id: pulumi.String(p.Policy.GetValue())}
+			pa := &zerotrustaccessapplication.ZeroTrustAccessApplicationPolicyArgs{Id: pulumi.String(p.Policy.GetValue())}
 			if p.Precedence > 0 {
 				pa.Precedence = pulumi.IntPtr(int(p.Precedence))
 			}
@@ -63,9 +64,9 @@ func application(
 
 	// Destinations.
 	if len(spec.Destinations) > 0 {
-		var dests cloudflare.ZeroTrustAccessApplicationDestinationArray
+		var dests zerotrustaccessapplication.ZeroTrustAccessApplicationDestinationArray
 		for _, d := range spec.Destinations {
-			da := &cloudflare.ZeroTrustAccessApplicationDestinationArgs{}
+			da := &zerotrustaccessapplication.ZeroTrustAccessApplicationDestinationArgs{}
 			if d.Type != "" {
 				da.Type = pulumi.StringPtr(d.Type)
 			}
@@ -173,7 +174,7 @@ func application(
 
 	// Landing page design.
 	if lp := spec.LandingPageDesign; lp != nil {
-		args.LandingPageDesign = &cloudflare.ZeroTrustAccessApplicationLandingPageDesignArgs{
+		args.LandingPageDesign = &zerotrustaccessapplication.ZeroTrustAccessApplicationLandingPageDesignArgs{
 			Title:           strPtrOrNil(lp.Title),
 			Message:         strPtrOrNil(lp.Message),
 			ImageUrl:        strPtrOrNil(lp.ImageUrl),
@@ -184,9 +185,9 @@ func application(
 
 	// Footer links.
 	if len(spec.FooterLinks) > 0 {
-		var links cloudflare.ZeroTrustAccessApplicationFooterLinkArray
+		var links zerotrustaccessapplication.ZeroTrustAccessApplicationFooterLinkArray
 		for _, l := range spec.FooterLinks {
-			links = append(links, &cloudflare.ZeroTrustAccessApplicationFooterLinkArgs{
+			links = append(links, &zerotrustaccessapplication.ZeroTrustAccessApplicationFooterLinkArgs{
 				Name: pulumi.String(l.Name),
 				Url:  pulumi.String(l.Url),
 			})
@@ -196,7 +197,7 @@ func application(
 
 	// CORS headers.
 	if c := spec.CorsHeaders; c != nil {
-		ch := &cloudflare.ZeroTrustAccessApplicationCorsHeadersArgs{
+		ch := &zerotrustaccessapplication.ZeroTrustAccessApplicationCorsHeadersArgs{
 			AllowAllHeaders:  pulumi.BoolPtr(c.AllowAllHeaders),
 			AllowAllMethods:  pulumi.BoolPtr(c.AllowAllMethods),
 			AllowAllOrigins:  pulumi.BoolPtr(c.AllowAllOrigins),
@@ -223,7 +224,7 @@ func application(
 
 	// Application-level MFA.
 	if m := spec.MfaConfig; m != nil {
-		mfa := &cloudflare.ZeroTrustAccessApplicationMfaConfigArgs{MfaDisabled: pulumi.BoolPtr(m.MfaDisabled)}
+		mfa := &zerotrustaccessapplication.ZeroTrustAccessApplicationMfaConfigArgs{MfaDisabled: pulumi.BoolPtr(m.MfaDisabled)}
 		if len(m.AllowedAuthenticators) > 0 {
 			auths := make([]string, 0, len(m.AllowedAuthenticators))
 			for _, a := range m.AllowedAuthenticators {
@@ -239,9 +240,9 @@ func application(
 
 	// OAuth configuration (MCP authorization server).
 	if o := spec.OauthConfiguration; o != nil {
-		oc := &cloudflare.ZeroTrustAccessApplicationOauthConfigurationArgs{Enabled: pulumi.BoolPtr(o.Enabled)}
+		oc := &zerotrustaccessapplication.ZeroTrustAccessApplicationOauthConfigurationArgs{Enabled: pulumi.BoolPtr(o.Enabled)}
 		if d := o.DynamicClientRegistration; d != nil {
-			dcr := &cloudflare.ZeroTrustAccessApplicationOauthConfigurationDynamicClientRegistrationArgs{
+			dcr := &zerotrustaccessapplication.ZeroTrustAccessApplicationOauthConfigurationDynamicClientRegistrationArgs{
 				Enabled:             pulumi.BoolPtr(d.Enabled),
 				AllowAnyOnLocalhost: pulumi.BoolPtr(d.AllowAnyOnLocalhost),
 				AllowAnyOnLoopback:  pulumi.BoolPtr(d.AllowAnyOnLoopback),
@@ -252,7 +253,7 @@ func application(
 			oc.DynamicClientRegistration = dcr
 		}
 		if g := o.Grant; g != nil {
-			oc.Grant = &cloudflare.ZeroTrustAccessApplicationOauthConfigurationGrantArgs{
+			oc.Grant = &zerotrustaccessapplication.ZeroTrustAccessApplicationOauthConfigurationGrantArgs{
 				AccessTokenLifetime: strPtrOrNil(g.AccessTokenLifetime),
 				SessionDuration:     strPtrOrNil(g.SessionDuration),
 			}
@@ -262,13 +263,13 @@ func application(
 
 	// Target criteria for rdp/infrastructure apps.
 	if len(spec.TargetCriteria) > 0 {
-		var criteria cloudflare.ZeroTrustAccessApplicationTargetCriteriaArray
+		var criteria zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaArray
 		for _, tc := range spec.TargetCriteria {
 			attrs := pulumi.StringArrayMap{}
 			for _, a := range tc.TargetAttributes {
 				attrs[a.Name] = pulumi.ToStringArray(a.Values)
 			}
-			criteria = append(criteria, &cloudflare.ZeroTrustAccessApplicationTargetCriteriaArgs{
+			criteria = append(criteria, &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaArgs{
 				Port:             pulumi.Int(int(tc.Port)),
 				Protocol:         pulumi.String(tc.Protocol.String()),
 				TargetAttributes: attrs,
@@ -287,7 +288,7 @@ func application(
 		args.ScimConfig = buildScimConfig(sc)
 	}
 
-	created, err := cloudflare.NewZeroTrustAccessApplication(
+	created, err := zerotrustaccessapplication.NewZeroTrustAccessApplication(
 		ctx,
 		"access_application",
 		args,
@@ -316,8 +317,8 @@ func strPtrOrNil(s string) pulumi.StringPtrInput {
 	return pulumi.StringPtr(s)
 }
 
-func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessSaasApp) *cloudflare.ZeroTrustAccessApplicationSaasAppArgs {
-	sa := &cloudflare.ZeroTrustAccessApplicationSaasAppArgs{}
+func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessSaasApp) *zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppArgs {
+	sa := &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppArgs{}
 	if s.AuthType != cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessSaasApp_auth_type_unspecified {
 		sa.AuthType = pulumi.StringPtr(s.AuthType.String())
 	}
@@ -331,20 +332,20 @@ func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZero
 		sa.NameIdFormat = pulumi.StringPtr(s.NameIdFormat.String())
 	}
 	if len(s.CustomAttributes) > 0 {
-		var attrs cloudflare.ZeroTrustAccessApplicationSaasAppCustomAttributeArray
+		var attrs zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomAttributeArray
 		for _, a := range s.CustomAttributes {
-			ca := &cloudflare.ZeroTrustAccessApplicationSaasAppCustomAttributeArgs{
+			ca := &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomAttributeArgs{
 				Name:         strPtrOrNil(a.Name),
 				FriendlyName: strPtrOrNil(a.FriendlyName),
 				NameFormat:   strPtrOrNil(a.NameFormat),
 				Required:     pulumi.BoolPtr(a.Required),
 			}
 			if a.Source != nil {
-				src := &cloudflare.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceArgs{Name: strPtrOrNil(a.Source.Name)}
+				src := &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceArgs{Name: strPtrOrNil(a.Source.Name)}
 				if len(a.Source.NameByIdp) > 0 {
-					var nbi cloudflare.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceNameByIdpArray
+					var nbi zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceNameByIdpArray
 					for _, n := range a.Source.NameByIdp {
-						nbi = append(nbi, &cloudflare.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceNameByIdpArgs{
+						nbi = append(nbi, &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomAttributeSourceNameByIdpArgs{
 							IdpId:      strPtrOrNil(n.IdpId.GetValue()),
 							SourceName: strPtrOrNil(n.SourceName),
 						})
@@ -380,9 +381,9 @@ func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZero
 	sa.AccessTokenLifetime = strPtrOrNil(s.AccessTokenLifetime)
 	sa.AllowPkceWithoutClientSecret = pulumi.BoolPtr(s.AllowPkceWithoutClientSecret)
 	if len(s.CustomClaims) > 0 {
-		var claims cloudflare.ZeroTrustAccessApplicationSaasAppCustomClaimArray
+		var claims zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomClaimArray
 		for _, c := range s.CustomClaims {
-			cc := &cloudflare.ZeroTrustAccessApplicationSaasAppCustomClaimArgs{
+			cc := &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomClaimArgs{
 				Name:     strPtrOrNil(c.Name),
 				Required: pulumi.BoolPtr(c.Required),
 			}
@@ -390,7 +391,7 @@ func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZero
 				cc.Scope = pulumi.StringPtr(c.Scope.String())
 			}
 			if c.Source != nil {
-				csrc := &cloudflare.ZeroTrustAccessApplicationSaasAppCustomClaimSourceArgs{Name: strPtrOrNil(c.Source.Name)}
+				csrc := &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppCustomClaimSourceArgs{Name: strPtrOrNil(c.Source.Name)}
 				if len(c.Source.NameByIdp) > 0 {
 					m := pulumi.StringMap{}
 					for k, val := range c.Source.NameByIdp {
@@ -405,26 +406,26 @@ func buildSaasApp(s *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZero
 		sa.CustomClaims = claims
 	}
 	if h := s.HybridAndImplicitOptions; h != nil {
-		sa.HybridAndImplicitOptions = &cloudflare.ZeroTrustAccessApplicationSaasAppHybridAndImplicitOptionsArgs{
+		sa.HybridAndImplicitOptions = &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppHybridAndImplicitOptionsArgs{
 			ReturnAccessTokenFromAuthorizationEndpoint: pulumi.BoolPtr(h.ReturnAccessTokenFromAuthorizationEndpoint),
 			ReturnIdTokenFromAuthorizationEndpoint:     pulumi.BoolPtr(h.ReturnIdTokenFromAuthorizationEndpoint),
 		}
 	}
 	if rt := s.RefreshTokenOptions; rt != nil {
-		sa.RefreshTokenOptions = &cloudflare.ZeroTrustAccessApplicationSaasAppRefreshTokenOptionsArgs{Lifetime: strPtrOrNil(rt.Lifetime)}
+		sa.RefreshTokenOptions = &zerotrustaccessapplication.ZeroTrustAccessApplicationSaasAppRefreshTokenOptionsArgs{Lifetime: strPtrOrNil(rt.Lifetime)}
 	}
 	return sa
 }
 
-func buildScimConfig(sc *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessScimConfig) *cloudflare.ZeroTrustAccessApplicationScimConfigArgs {
-	cfg := &cloudflare.ZeroTrustAccessApplicationScimConfigArgs{
+func buildScimConfig(sc *cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessScimConfig) *zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigArgs {
+	cfg := &zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigArgs{
 		IdpUid:             pulumi.String(sc.IdpUid.GetValue()),
 		RemoteUri:          pulumi.String(sc.RemoteUri),
 		Enabled:            pulumi.BoolPtr(sc.Enabled),
 		DeactivateOnDelete: pulumi.BoolPtr(sc.DeactivateOnDelete),
 	}
 	if a := sc.Authentication; a != nil {
-		auth := &cloudflare.ZeroTrustAccessApplicationScimConfigAuthenticationArgs{
+		auth := &zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigAuthenticationArgs{
 			Scheme:           pulumi.String(a.Scheme.String()),
 			User:             strPtrOrNil(a.User),
 			Password:         strPtrOrNil(a.Password),
@@ -440,9 +441,9 @@ func buildScimConfig(sc *cloudflarezerotrustaccessapplicationv1alpha1.Cloudflare
 		cfg.Authentication = auth
 	}
 	if len(sc.Mappings) > 0 {
-		var mappings cloudflare.ZeroTrustAccessApplicationScimConfigMappingArray
+		var mappings zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigMappingArray
 		for _, m := range sc.Mappings {
-			ma := &cloudflare.ZeroTrustAccessApplicationScimConfigMappingArgs{
+			ma := &zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigMappingArgs{
 				Schema:           pulumi.String(m.Schema),
 				Enabled:          pulumi.BoolPtr(m.Enabled),
 				Filter:           strPtrOrNil(m.Filter),
@@ -452,7 +453,7 @@ func buildScimConfig(sc *cloudflarezerotrustaccessapplicationv1alpha1.Cloudflare
 				ma.Strictness = pulumi.StringPtr(m.Strictness.String())
 			}
 			if o := m.Operations; o != nil {
-				ma.Operations = &cloudflare.ZeroTrustAccessApplicationScimConfigMappingOperationsArgs{
+				ma.Operations = &zerotrustaccessapplication.ZeroTrustAccessApplicationScimConfigMappingOperationsArgs{
 					Create: pulumi.BoolPtr(o.Create),
 					Update: pulumi.BoolPtr(o.Update),
 					Delete: pulumi.BoolPtr(o.Delete),

@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarelistitemv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarelistitem/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/listitem"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/shared"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,8 +14,8 @@ import (
 func listItem(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.ListItem, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*listitem.ListItem, error) {
 	spec := locals.CloudflareListItem.Spec
 
 	listId := ""
@@ -30,7 +32,7 @@ func listItem(
 		return nil, errors.New("spec.list_id resolved to an empty value -- the CloudflareList reference did not resolve")
 	}
 
-	args := &cloudflare.ListItemArgs{
+	args := &listitem.ListItemArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		ListId:    pulumi.String(listId),
 	}
@@ -45,7 +47,7 @@ func listItem(
 		args.Asn = pulumi.IntPtr(int(v.Asn))
 	case *cloudflarelistitemv1alpha1.CloudflareListItemSpec_Hostname:
 		h := v.Hostname
-		hostnameArgs := &cloudflare.ListItemHostnameArgs{
+		hostnameArgs := &shared.ListItemHostnameArgs{
 			UrlHostname: pulumi.String(h.UrlHostname),
 		}
 		if h.ExcludeExactHostname != nil {
@@ -54,7 +56,7 @@ func listItem(
 		args.Hostname = hostnameArgs
 	case *cloudflarelistitemv1alpha1.CloudflareListItemSpec_Redirect:
 		r := v.Redirect
-		redirectArgs := &cloudflare.ListItemRedirectArgs{
+		redirectArgs := &shared.ListItemRedirectArgs{
 			SourceUrl: pulumi.String(r.SourceUrl),
 			TargetUrl: pulumi.String(r.TargetUrl),
 		}
@@ -78,7 +80,7 @@ func listItem(
 		args.Redirect = redirectArgs
 	}
 
-	created, err := cloudflare.NewListItem(
+	created, err := listitem.NewListItem(
 		ctx,
 		"list-item",
 		args,

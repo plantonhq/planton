@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessservicetoken"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,11 +13,11 @@ import (
 func serviceToken(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustAccessServiceToken.Spec
 
-	args := &cloudflare.ZeroTrustAccessServiceTokenArgs{
+	args := &zerotrustaccessservicetoken.ZeroTrustAccessServiceTokenArgs{
 		Name: pulumi.String(spec.Name),
 	}
 
@@ -40,7 +41,7 @@ func serviceToken(
 		args.PreviousClientSecretExpiresAt = pulumi.StringPtr(spec.PreviousClientSecretExpiresAt)
 	}
 
-	createdToken, err := cloudflare.NewZeroTrustAccessServiceToken(
+	createdToken, err := zerotrustaccessservicetoken.NewZeroTrustAccessServiceToken(
 		ctx,
 		"service_token",
 		args,

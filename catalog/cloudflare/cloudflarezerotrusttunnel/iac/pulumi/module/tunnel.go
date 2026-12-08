@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrusttunnelv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrusttunnel/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrusttunnelcloudflared"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrusttunnelcloudflaredconfig"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,7 +15,7 @@ import (
 func tunnel(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustTunnel.Spec
 
@@ -23,7 +25,7 @@ func tunnel(
 		configSrc = "local"
 	}
 
-	tunnelArgs := &cloudflare.ZeroTrustTunnelCloudflaredArgs{
+	tunnelArgs := &zerotrusttunnelcloudflared.ZeroTrustTunnelCloudflaredArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		ConfigSrc: pulumi.String(configSrc),
@@ -32,7 +34,7 @@ func tunnel(
 		tunnelArgs.TunnelSecret = pulumi.String(spec.TunnelSecret)
 	}
 
-	createdTunnel, err := cloudflare.NewZeroTrustTunnelCloudflared(
+	createdTunnel, err := zerotrusttunnelcloudflared.NewZeroTrustTunnelCloudflared(
 		ctx,
 		"tunnel",
 		tunnelArgs,
@@ -45,17 +47,17 @@ func tunnel(
 	// Remote ingress configuration is provisioned as its own resource, so editing it
 	// never recreates the tunnel. Only applies to a cloudflare-managed tunnel with rules.
 	if configSrc == "cloudflare" && len(spec.Ingress) > 0 {
-		configArgs := &cloudflare.ZeroTrustTunnelCloudflaredConfigArgs{
+		configArgs := &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			TunnelId:  createdTunnel.ID().ToStringOutput(),
 			Source:    pulumi.String("cloudflare"),
-			Config: &cloudflare.ZeroTrustTunnelCloudflaredConfigConfigArgs{
+			Config: &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigArgs{
 				Ingresses:     buildIngresses(spec.Ingress),
 				OriginRequest: buildConfigOriginRequest(spec.OriginRequest),
 			},
 		}
 
-		if _, err := cloudflare.NewZeroTrustTunnelCloudflaredConfig(
+		if _, err := zerotrusttunnelcloudflaredconfig.NewZeroTrustTunnelCloudflaredConfig(
 			ctx,
 			"tunnel-config",
 			configArgs,
@@ -67,9 +69,9 @@ func tunnel(
 	}
 
 	// The connector run token is exposed by a data source, not the resource itself.
-	tokenResult := cloudflare.GetZeroTrustTunnelCloudflaredTokenOutput(
+	tokenResult := zerotrusttunnelcloudflared.GetZeroTrustTunnelCloudflaredTokenOutput(
 		ctx,
-		cloudflare.GetZeroTrustTunnelCloudflaredTokenOutputArgs{
+		zerotrusttunnelcloudflared.GetZeroTrustTunnelCloudflaredTokenOutputArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			TunnelId:  createdTunnel.ID().ToStringOutput(),
 		},
@@ -92,10 +94,10 @@ func tunnel(
 
 // buildIngresses maps the spec ingress rules to provider ingress args, preserving order
 // (the final rule is the catch-all).
-func buildIngresses(rules []*cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelIngressRule) cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressArray {
-	out := make(cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressArray, 0, len(rules))
+func buildIngresses(rules []*cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelIngressRule) zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressArray {
+	out := make(zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressArray, 0, len(rules))
 	for _, r := range rules {
-		ingress := cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressArgs{
+		ingress := zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressArgs{
 			Service: pulumi.String(r.Service),
 		}
 		if r.Hostname != "" {
@@ -113,8 +115,8 @@ func buildIngresses(rules []*cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTru
 }
 
 // buildIngressOriginRequest maps origin settings for a single ingress rule.
-func buildIngressOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelOriginRequest) cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestPtrInput {
-	args := &cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestArgs{}
+func buildIngressOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelOriginRequest) zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestPtrInput {
+	args := &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestArgs{}
 	if or.CaPool != "" {
 		args.CaPool = pulumi.String(or.CaPool)
 	}
@@ -158,7 +160,7 @@ func buildIngressOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZ
 		args.TlsTimeout = pulumi.Int(int(or.TlsTimeout))
 	}
 	if or.Access != nil {
-		args.Access = &cloudflare.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestAccessArgs{
+		args.Access = &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestAccessArgs{
 			AudTags:  audTags(or.Access),
 			TeamName: pulumi.String(or.Access.TeamName),
 			Required: pulumi.Bool(or.Access.Required),
@@ -168,11 +170,11 @@ func buildIngressOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZ
 }
 
 // buildConfigOriginRequest maps the tunnel-level origin defaults.
-func buildConfigOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelOriginRequest) cloudflare.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestPtrInput {
+func buildConfigOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZeroTrustTunnelOriginRequest) zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestPtrInput {
 	if or == nil {
 		return nil
 	}
-	args := &cloudflare.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestArgs{}
+	args := &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestArgs{}
 	if or.CaPool != "" {
 		args.CaPool = pulumi.String(or.CaPool)
 	}
@@ -216,7 +218,7 @@ func buildConfigOriginRequest(or *cloudflarezerotrusttunnelv1alpha1.CloudflareZe
 		args.TlsTimeout = pulumi.Int(int(or.TlsTimeout))
 	}
 	if or.Access != nil {
-		args.Access = &cloudflare.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestAccessArgs{
+		args.Access = &zerotrusttunnelcloudflaredconfig.ZeroTrustTunnelCloudflaredConfigConfigOriginRequestAccessArgs{
 			AudTags:  audTags(or.Access),
 			TeamName: pulumi.String(or.Access.TeamName),
 			Required: pulumi.Bool(or.Access.Required),

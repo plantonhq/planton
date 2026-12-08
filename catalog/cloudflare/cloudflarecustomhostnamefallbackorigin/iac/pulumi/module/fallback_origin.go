@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/customhostnamefallbackorigin"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,14 +12,14 @@ import (
 func fallbackOrigin(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareCustomHostnameFallbackOrigin.Spec
 
-	created, err := cloudflare.NewCustomHostnameFallbackOrigin(
+	created, err := customhostnamefallbackorigin.NewCustomHostnameFallbackOrigin(
 		ctx,
 		"custom-hostname-fallback-origin",
-		&cloudflare.CustomHostnameFallbackOriginArgs{
+		&customhostnamefallbackorigin.CustomHostnameFallbackOriginArgs{
 			ZoneId: pulumi.String(spec.ZoneId.GetValue()),
 			Origin: pulumi.String(spec.Origin.GetValue()),
 		},

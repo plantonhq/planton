@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/authenticatedoriginpullscertificate"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/authenticatedoriginpullshostnamecertificate"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,7 +19,7 @@ import (
 func certificate(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareAuthenticatedOriginPullsCertificate.Spec
 
@@ -27,10 +29,10 @@ func certificate(
 	var expiresOn pulumi.StringOutput
 
 	if isZoneScope {
-		createdCertificate, err := cloudflare.NewAuthenticatedOriginPullsCertificate(
+		createdCertificate, err := authenticatedoriginpullscertificate.NewAuthenticatedOriginPullsCertificate(
 			ctx,
 			"certificate",
-			&cloudflare.AuthenticatedOriginPullsCertificateArgs{
+			&authenticatedoriginpullscertificate.AuthenticatedOriginPullsCertificateArgs{
 				ZoneId:      pulumi.String(spec.ZoneId.GetValue()),
 				Certificate: pulumi.String(spec.Certificate),
 				PrivateKey:  pulumi.String(spec.PrivateKey.GetValue()),
@@ -43,10 +45,10 @@ func certificate(
 		certificateId = createdCertificate.ID().ToStringOutput()
 		expiresOn = createdCertificate.ExpiresOn
 	} else {
-		createdCertificate, err := cloudflare.NewAuthenticatedOriginPullsHostnameCertificate(
+		createdCertificate, err := authenticatedoriginpullshostnamecertificate.NewAuthenticatedOriginPullsHostnameCertificate(
 			ctx,
 			"certificate",
-			&cloudflare.AuthenticatedOriginPullsHostnameCertificateArgs{
+			&authenticatedoriginpullshostnamecertificate.AuthenticatedOriginPullsHostnameCertificateArgs{
 				ZoneId:      pulumi.String(spec.ZoneId.GetValue()),
 				Certificate: pulumi.String(spec.Certificate),
 				PrivateKey:  pulumi.String(spec.PrivateKey.GetValue()),

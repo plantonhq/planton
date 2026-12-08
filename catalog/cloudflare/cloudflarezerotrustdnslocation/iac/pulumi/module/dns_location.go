@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustdnslocationv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustdnslocation/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdnslocation"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -28,11 +29,11 @@ import (
 func dnsLocation(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustDnsLocation.Spec
 
-	args := &cloudflare.ZeroTrustDnsLocationArgs{
+	args := &zerotrustdnslocation.ZeroTrustDnsLocationArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 	}
@@ -51,15 +52,15 @@ func dnsLocation(
 		args.Endpoints = buildEndpoints(spec.Endpoints)
 	}
 
-	networks := cloudflare.ZeroTrustDnsLocationNetworkArray{}
+	networks := zerotrustdnslocation.ZeroTrustDnsLocationNetworkArray{}
 	for _, network := range spec.Networks {
-		networks = append(networks, cloudflare.ZeroTrustDnsLocationNetworkArgs{
+		networks = append(networks, zerotrustdnslocation.ZeroTrustDnsLocationNetworkArgs{
 			Network: pulumi.String(network.Network),
 		})
 	}
 	args.Networks = networks
 
-	maxTtl := cloudflare.ZeroTrustDnsLocationMaxTtlArgs{
+	maxTtl := zerotrustdnslocation.ZeroTrustDnsLocationMaxTtlArgs{
 		Mode: pulumi.String("inherit"),
 	}
 	if spec.MaxTtl != nil {
@@ -70,7 +71,7 @@ func dnsLocation(
 	}
 	args.MaxTtl = maxTtl
 
-	createdLocation, err := cloudflare.NewZeroTrustDnsLocation(
+	createdLocation, err := zerotrustdnslocation.NewZeroTrustDnsLocation(
 		ctx,
 		"dns_location",
 		args,
@@ -89,7 +90,7 @@ func dnsLocation(
 
 // buildEndpoints maps the all-four-types endpoint tree (the spec requires
 // every type declared when the tree is set, mirroring the provider schema).
-func buildEndpoints(endpoints *cloudflarezerotrustdnslocationv1alpha1.CloudflareZeroTrustDnsLocationEndpoints) cloudflare.ZeroTrustDnsLocationEndpointsPtrInput {
+func buildEndpoints(endpoints *cloudflarezerotrustdnslocationv1alpha1.CloudflareZeroTrustDnsLocationEndpoints) zerotrustdnslocation.ZeroTrustDnsLocationEndpointsPtrInput {
 	networkRows := func(rows []*cloudflarezerotrustdnslocationv1alpha1.CloudflareZeroTrustDnsLocationNetwork) []string {
 		networks := make([]string, 0, len(rows))
 		for _, row := range rows {
@@ -98,51 +99,51 @@ func buildEndpoints(endpoints *cloudflarezerotrustdnslocationv1alpha1.Cloudflare
 		return networks
 	}
 
-	doh := cloudflare.ZeroTrustDnsLocationEndpointsDohArgs{}
+	doh := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDohArgs{}
 	if endpoints.Doh.Enabled != nil {
 		doh.Enabled = pulumi.BoolPtr(endpoints.Doh.GetEnabled())
 	}
 	if endpoints.Doh.RequireToken != nil {
 		doh.RequireToken = pulumi.BoolPtr(endpoints.Doh.GetRequireToken())
 	}
-	dohNetworks := cloudflare.ZeroTrustDnsLocationEndpointsDohNetworkArray{}
+	dohNetworks := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDohNetworkArray{}
 	for _, network := range networkRows(endpoints.Doh.Networks) {
-		dohNetworks = append(dohNetworks, cloudflare.ZeroTrustDnsLocationEndpointsDohNetworkArgs{
+		dohNetworks = append(dohNetworks, zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDohNetworkArgs{
 			Network: pulumi.String(network),
 		})
 	}
 	doh.Networks = dohNetworks
 
-	dot := cloudflare.ZeroTrustDnsLocationEndpointsDotArgs{}
+	dot := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDotArgs{}
 	if endpoints.Dot.Enabled != nil {
 		dot.Enabled = pulumi.BoolPtr(endpoints.Dot.GetEnabled())
 	}
-	dotNetworks := cloudflare.ZeroTrustDnsLocationEndpointsDotNetworkArray{}
+	dotNetworks := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDotNetworkArray{}
 	for _, network := range networkRows(endpoints.Dot.Networks) {
-		dotNetworks = append(dotNetworks, cloudflare.ZeroTrustDnsLocationEndpointsDotNetworkArgs{
+		dotNetworks = append(dotNetworks, zerotrustdnslocation.ZeroTrustDnsLocationEndpointsDotNetworkArgs{
 			Network: pulumi.String(network),
 		})
 	}
 	dot.Networks = dotNetworks
 
-	ipv4 := cloudflare.ZeroTrustDnsLocationEndpointsIpv4Args{}
+	ipv4 := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsIpv4Args{}
 	if endpoints.Ipv4.Enabled != nil {
 		ipv4.Enabled = pulumi.BoolPtr(endpoints.Ipv4.GetEnabled())
 	}
 
-	ipv6 := cloudflare.ZeroTrustDnsLocationEndpointsIpv6Args{}
+	ipv6 := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsIpv6Args{}
 	if endpoints.Ipv6.Enabled != nil {
 		ipv6.Enabled = pulumi.BoolPtr(endpoints.Ipv6.GetEnabled())
 	}
-	ipv6Networks := cloudflare.ZeroTrustDnsLocationEndpointsIpv6NetworkArray{}
+	ipv6Networks := zerotrustdnslocation.ZeroTrustDnsLocationEndpointsIpv6NetworkArray{}
 	for _, network := range networkRows(endpoints.Ipv6.Networks) {
-		ipv6Networks = append(ipv6Networks, cloudflare.ZeroTrustDnsLocationEndpointsIpv6NetworkArgs{
+		ipv6Networks = append(ipv6Networks, zerotrustdnslocation.ZeroTrustDnsLocationEndpointsIpv6NetworkArgs{
 			Network: pulumi.String(network),
 		})
 	}
 	ipv6.Networks = ipv6Networks
 
-	return cloudflare.ZeroTrustDnsLocationEndpointsArgs{
+	return zerotrustdnslocation.ZeroTrustDnsLocationEndpointsArgs{
 		Doh:  doh,
 		Dot:  dot,
 		Ipv4: ipv4,

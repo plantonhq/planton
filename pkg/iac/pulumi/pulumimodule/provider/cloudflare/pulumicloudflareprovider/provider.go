@@ -8,7 +8,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/pulumi/pulumioutput"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -20,9 +20,9 @@ func Get(
 	ctx *pulumi.Context,
 	cloudflareProviderConfig *cloudflareprovider.CloudflareProviderConfig,
 	nameSuffixes ...string,
-) (*cloudflare.Provider, error) {
+) (*cloudflaresdk.Provider, error) {
 
-	providerArgs := &cloudflare.ProviderArgs{}
+	providerArgs := &cloudflaresdk.ProviderArgs{}
 
 	// Map credential fields when present; leave them nil to defer to env-vars.
 	if cloudflareProviderConfig != nil {
@@ -42,7 +42,7 @@ func Get(
 		}
 	}
 
-	provider, err := cloudflare.NewProvider(
+	provider, err := cloudflaresdk.NewProvider(
 		ctx,
 		ProviderResourceName(nameSuffixes),
 		providerArgs,

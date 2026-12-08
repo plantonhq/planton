@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustaccessidentityproviderv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustaccessidentityprovider/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessidentityprovider"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,11 +15,11 @@ import (
 func identityProvider(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustAccessIdentityProvider.Spec
 
-	args := &cloudflare.ZeroTrustAccessIdentityProviderArgs{
+	args := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderArgs{
 		Name: pulumi.String(spec.Name),
 		Type: pulumi.String(spec.Type),
 		// The provider REQUIRES config even for types that need no parameters
@@ -39,7 +40,7 @@ func identityProvider(
 	}
 
 	if spec.ScimConfig != nil {
-		scimArgs := &cloudflare.ZeroTrustAccessIdentityProviderScimConfigArgs{
+		scimArgs := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderScimConfigArgs{
 			Enabled:         pulumi.BoolPtr(spec.ScimConfig.Enabled),
 			SeatDeprovision: pulumi.BoolPtr(spec.ScimConfig.SeatDeprovision),
 			UserDeprovision: pulumi.BoolPtr(spec.ScimConfig.UserDeprovision),
@@ -55,7 +56,7 @@ func identityProvider(
 		args.ReadOnly = pulumi.BoolPtr(true)
 	}
 
-	createdIdp, err := cloudflare.NewZeroTrustAccessIdentityProvider(
+	createdIdp, err := zerotrustaccessidentityprovider.NewZeroTrustAccessIdentityProvider(
 		ctx,
 		"identity_provider",
 		args,
@@ -77,8 +78,8 @@ func identityProvider(
 // non-null value, so an unset field must never travel.
 func buildConfigArgs(
 	config *cloudflarezerotrustaccessidentityproviderv1alpha1.CloudflareZeroTrustAccessIdentityProviderConfig,
-) *cloudflare.ZeroTrustAccessIdentityProviderConfigArgs {
-	configArgs := &cloudflare.ZeroTrustAccessIdentityProviderConfigArgs{}
+) *zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigArgs {
+	configArgs := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigArgs{}
 	if config == nil {
 		return configArgs
 	}
@@ -165,9 +166,9 @@ func buildConfigArgs(
 		configArgs.EnableEncryption = pulumi.BoolPtr(*config.EnableEncryption)
 	}
 	if len(config.HeaderAttributes) > 0 {
-		headerAttributes := make(cloudflare.ZeroTrustAccessIdentityProviderConfigHeaderAttributeArray, 0, len(config.HeaderAttributes))
+		headerAttributes := make(zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigHeaderAttributeArray, 0, len(config.HeaderAttributes))
 		for _, headerAttribute := range config.HeaderAttributes {
-			attributeArgs := &cloudflare.ZeroTrustAccessIdentityProviderConfigHeaderAttributeArgs{}
+			attributeArgs := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigHeaderAttributeArgs{}
 			if headerAttribute.AttributeName != "" {
 				attributeArgs.AttributeName = pulumi.StringPtr(headerAttribute.AttributeName)
 			}

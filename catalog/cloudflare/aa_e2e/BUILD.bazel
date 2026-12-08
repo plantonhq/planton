@@ -20,4 +20,5 @@ go_test(
     name = "aa_e2e_test",
     srcs = ["client_test.go"],
     embed = [":aa_e2e"],
+    deps = ["//catalog/cloudflare/aa_e2e/verify"],
 )

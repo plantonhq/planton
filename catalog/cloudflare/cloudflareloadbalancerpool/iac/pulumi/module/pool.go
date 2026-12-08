@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareloadbalancerpoolv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareloadbalancerpool/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/loadbalancerpool"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -12,13 +13,13 @@ import (
 func pool(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.LoadBalancerPool, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*loadbalancerpool.LoadBalancerPool, error) {
 	spec := locals.CloudflareLoadBalancerPool.Spec
 
-	var origins cloudflare.LoadBalancerPoolOriginArray
+	var origins loadbalancerpool.LoadBalancerPoolOriginArray
 	for _, o := range spec.Origins {
-		originArgs := cloudflare.LoadBalancerPoolOriginArgs{
+		originArgs := loadbalancerpool.LoadBalancerPoolOriginArgs{
 			Name:    pulumi.String(o.Name),
 			Address: pulumi.String(o.Address.GetValue()),
 		}
@@ -38,14 +39,14 @@ func pool(
 			originArgs.VirtualNetworkId = pulumi.StringPtr(o.VirtualNetworkId)
 		}
 		if o.HostHeader != "" {
-			originArgs.Header = cloudflare.LoadBalancerPoolOriginHeaderArgs{
+			originArgs.Header = loadbalancerpool.LoadBalancerPoolOriginHeaderArgs{
 				Hosts: pulumi.StringArray{pulumi.String(o.HostHeader)},
 			}
 		}
 		origins = append(origins, originArgs)
 	}
 
-	args := &cloudflare.LoadBalancerPoolArgs{
+	args := &loadbalancerpool.LoadBalancerPoolArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Origins:   origins,
@@ -83,7 +84,7 @@ func pool(
 	}
 
 	if ls := spec.LoadShedding; ls != nil {
-		lsArgs := &cloudflare.LoadBalancerPoolLoadSheddingArgs{
+		lsArgs := &loadbalancerpool.LoadBalancerPoolLoadSheddingArgs{
 			DefaultPercent: pulumi.Float64Ptr(ls.DefaultPercent),
 			SessionPercent: pulumi.Float64Ptr(ls.SessionPercent),
 		}
@@ -97,15 +98,15 @@ func pool(
 	}
 
 	if os := spec.OriginSteering; os != nil && os.Policy != "" {
-		args.OriginSteering = &cloudflare.LoadBalancerPoolOriginSteeringArgs{
+		args.OriginSteering = &loadbalancerpool.LoadBalancerPoolOriginSteeringArgs{
 			Policy: pulumi.StringPtr(os.Policy),
 		}
 	}
 
 	if nf := spec.NotificationFilter; nf != nil {
-		nfArgs := &cloudflare.LoadBalancerPoolNotificationFilterArgs{}
+		nfArgs := &loadbalancerpool.LoadBalancerPoolNotificationFilterArgs{}
 		if nf.Origin != nil {
-			originFilter := &cloudflare.LoadBalancerPoolNotificationFilterOriginArgs{
+			originFilter := &loadbalancerpool.LoadBalancerPoolNotificationFilterOriginArgs{
 				Disable: pulumi.BoolPtr(nf.Origin.Disable),
 			}
 			if nf.Origin.Healthy != nil {
@@ -114,7 +115,7 @@ func pool(
 			nfArgs.Origin = originFilter
 		}
 		if nf.Pool != nil {
-			poolFilter := &cloudflare.LoadBalancerPoolNotificationFilterPoolArgs{
+			poolFilter := &loadbalancerpool.LoadBalancerPoolNotificationFilterPoolArgs{
 				Disable: pulumi.BoolPtr(nf.Pool.Disable),
 			}
 			if nf.Pool.Healthy != nil {
@@ -125,7 +126,7 @@ func pool(
 		args.NotificationFilter = nfArgs
 	}
 
-	created, err := cloudflare.NewLoadBalancerPool(
+	created, err := loadbalancerpool.NewLoadBalancerPool(
 		ctx,
 		"pool",
 		args,

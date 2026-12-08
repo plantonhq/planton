@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustmcpserverv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustmcpserver/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessaicontrolsmcpserver"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,11 +18,11 @@ import (
 func mcpServer(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustMcpServer.Spec
 
-	args := &cloudflare.ZeroTrustAccessAiControlsMcpServerArgs{
+	args := &zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerArgs{
 		AccountId:                            pulumi.String(spec.AccountId),
 		ZeroTrustAccessAiControlsMcpServerId: pulumi.String(spec.ServerId),
 		Name:                                 pulumi.String(spec.Name),
@@ -46,7 +47,7 @@ func mcpServer(
 	}
 
 	if len(spec.UpdatedPrompts) > 0 {
-		prompts := cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArray{}
+		prompts := zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArray{}
 		for _, override := range spec.UpdatedPrompts {
 			prompts = append(prompts, buildPromptOverride(override))
 		}
@@ -54,14 +55,14 @@ func mcpServer(
 	}
 
 	if len(spec.UpdatedTools) > 0 {
-		tools := cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedToolArray{}
+		tools := zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedToolArray{}
 		for _, override := range spec.UpdatedTools {
 			tools = append(tools, buildToolOverride(override))
 		}
 		args.UpdatedTools = tools
 	}
 
-	createdServer, err := cloudflare.NewZeroTrustAccessAiControlsMcpServer(
+	createdServer, err := zerotrustaccessaicontrolsmcpserver.NewZeroTrustAccessAiControlsMcpServer(
 		ctx,
 		"mcp_server",
 		args,
@@ -78,8 +79,8 @@ func mcpServer(
 
 // buildPromptOverride maps one prompt override row. An omitted enabled is
 // not sent -- Cloudflare's default keeps the prompt available.
-func buildPromptOverride(override *cloudflarezerotrustmcpserverv1alpha1.CloudflareZeroTrustMcpServerItemOverride) cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArgs {
-	row := cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArgs{
+func buildPromptOverride(override *cloudflarezerotrustmcpserverv1alpha1.CloudflareZeroTrustMcpServerItemOverride) zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArgs {
+	row := zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedPromptArgs{
 		Name: pulumi.String(override.Name),
 	}
 	if override.Alias != "" {
@@ -96,8 +97,8 @@ func buildPromptOverride(override *cloudflarezerotrustmcpserverv1alpha1.Cloudfla
 
 // buildToolOverride maps one tool override row (same shape as prompts; the
 // SDK types differ).
-func buildToolOverride(override *cloudflarezerotrustmcpserverv1alpha1.CloudflareZeroTrustMcpServerItemOverride) cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedToolArgs {
-	row := cloudflare.ZeroTrustAccessAiControlsMcpServerUpdatedToolArgs{
+func buildToolOverride(override *cloudflarezerotrustmcpserverv1alpha1.CloudflareZeroTrustMcpServerItemOverride) zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedToolArgs {
+	row := zerotrustaccessaicontrolsmcpserver.ZeroTrustAccessAiControlsMcpServerUpdatedToolArgs{
 		Name: pulumi.String(override.Name),
 	}
 	if override.Alias != "" {

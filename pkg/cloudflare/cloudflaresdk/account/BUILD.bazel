@@ -1,0 +1,25 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "account",
+    srcs = [
+        "account.go",
+        "getAccount.go",
+        "getAccountApiTokenPermissionGroups.go",
+        "getAccountApiTokenPermissionGroupsList.go",
+        "getAccountPermissionGroup.go",
+        "getAccountPermissionGroups.go",
+        "getAccountRole.go",
+        "getAccountRoles.go",
+        "getAccounts.go",
+        "init.go",
+        "pulumiTypes.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/account",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

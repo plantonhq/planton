@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/notificationpolicywebhooks"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,11 +18,11 @@ import (
 func notificationWebhook(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareNotificationWebhook.Spec
 
-	args := &cloudflare.NotificationPolicyWebhooksArgs{
+	args := &notificationpolicywebhooks.NotificationPolicyWebhooksArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Url:       pulumi.String(spec.Url),
@@ -31,7 +32,7 @@ func notificationWebhook(
 		args.Secret = pulumi.StringPtr(spec.Secret.GetValue())
 	}
 
-	createdWebhook, err := cloudflare.NewNotificationPolicyWebhooks(
+	createdWebhook, err := notificationpolicywebhooks.NewNotificationPolicyWebhooks(
 		ctx,
 		"notification_webhook",
 		args,
@@ -46,9 +47,9 @@ func notificationWebhook(
 	// body), so the resource's computed `type` is empty after create. This
 	// read-after-create performs the GET the create response omitted; the
 	// type output rides it instead of the resource attribute.
-	lookedUp := cloudflare.LookupNotificationPolicyWebhooksOutput(
+	lookedUp := notificationpolicywebhooks.LookupNotificationPolicyWebhooksOutput(
 		ctx,
-		cloudflare.LookupNotificationPolicyWebhooksOutputArgs{
+		notificationpolicywebhooks.LookupNotificationPolicyWebhooksOutputArgs{
 			AccountId: pulumi.StringPtr(spec.AccountId),
 			WebhookId: createdWebhook.ID(),
 		},

@@ -3,7 +3,10 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarequeuev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarequeue/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfqueue "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/queue"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/queueconsumer"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/shared"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,17 +14,17 @@ import (
 func queue(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareQueue.Spec
 
-	queueArgs := &cloudflare.QueueArgs{
+	queueArgs := &cfqueue.QueueArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		QueueName: pulumi.String(spec.QueueName),
 	}
 
 	if s := spec.Settings; s != nil {
-		settingsArgs := &cloudflare.QueueSettingsArgs{
+		settingsArgs := &cfqueue.QueueSettingsArgs{
 			DeliveryPaused: pulumi.Bool(s.DeliveryPaused),
 		}
 		if s.DeliveryDelay > 0 {
@@ -33,7 +36,7 @@ func queue(
 		queueArgs.Settings = settingsArgs
 	}
 
-	createdQueue, err := cloudflare.NewQueue(
+	createdQueue, err := cfqueue.NewQueue(
 		ctx,
 		"queue",
 		queueArgs,
@@ -45,7 +48,7 @@ func queue(
 
 	if c := spec.Consumer; c != nil {
 		consumerType := c.Type.String()
-		consumerArgs := &cloudflare.QueueConsumerArgs{
+		consumerArgs := &queueconsumer.QueueConsumerArgs{
 			AccountId: pulumi.String(spec.AccountId),
 			QueueId:   createdQueue.QueueId,
 			Type:      pulumi.String(consumerType),
@@ -60,7 +63,7 @@ func queue(
 			consumerArgs.Settings = buildConsumerSettings(cs, consumerType)
 		}
 
-		if _, err := cloudflare.NewQueueConsumer(
+		if _, err := queueconsumer.NewQueueConsumer(
 			ctx,
 			"queue-consumer",
 			consumerArgs,
@@ -85,8 +88,8 @@ func queue(
 func buildConsumerSettings(
 	cs *cloudflarequeuev1alpha1.CloudflareQueueConsumerSettings,
 	consumerType string,
-) *cloudflare.QueueConsumerSettingsArgs {
-	args := &cloudflare.QueueConsumerSettingsArgs{}
+) *shared.QueueConsumerSettingsArgs {
+	args := &shared.QueueConsumerSettingsArgs{}
 	if cs.BatchSize > 0 {
 		args.BatchSize = pulumi.Float64(float64(cs.BatchSize))
 	}

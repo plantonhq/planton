@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustlist"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,11 +14,11 @@ import (
 func zeroTrustList(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustList.Spec
 
-	args := &cloudflare.ZeroTrustListArgs{
+	args := &zerotrustlist.ZeroTrustListArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
 		Type:      pulumi.String(spec.Type),
@@ -30,9 +31,9 @@ func zeroTrustList(
 	// Cloudflare treats items as a SET: order-insignificant. Empty descriptions
 	// are dropped rather than sent as "".
 	if len(spec.Items) > 0 {
-		items := make(cloudflare.ZeroTrustListItemArray, 0, len(spec.Items))
+		items := make(zerotrustlist.ZeroTrustListItemArray, 0, len(spec.Items))
 		for _, item := range spec.Items {
-			itemArgs := &cloudflare.ZeroTrustListItemArgs{
+			itemArgs := &zerotrustlist.ZeroTrustListItemArgs{
 				Value: pulumi.StringPtr(item.Value),
 			}
 			if item.Description != "" {
@@ -43,7 +44,7 @@ func zeroTrustList(
 		args.Items = items
 	}
 
-	createdList, err := cloudflare.NewZeroTrustList(
+	createdList, err := zerotrustlist.NewZeroTrustList(
 		ctx,
 		"zero_trust_list",
 		args,

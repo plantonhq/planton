@@ -5,7 +5,8 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflarednsrecordv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednsrecord/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/dnsrecord"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,8 +14,8 @@ import (
 func dnsRecord(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.DnsRecord, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*dnsrecord.DnsRecord, error) {
 	spec := locals.CloudflareDnsRecord.Spec
 
 	// Determine TTL (1 = automatic, or specified value).
@@ -32,7 +33,7 @@ func dnsRecord(
 	recordType := strings.ToUpper(spec.Type.String())
 
 	// Build the record arguments.
-	recordArgs := &cloudflare.DnsRecordArgs{
+	recordArgs := &dnsrecord.DnsRecordArgs{
 		ZoneId:  pulumi.String(zoneId),
 		Name:    pulumi.String(spec.Name),
 		Type:    pulumi.String(recordType),
@@ -76,7 +77,7 @@ func dnsRecord(
 	}
 
 	if s := spec.Settings; s != nil {
-		recordArgs.Settings = cloudflare.DnsRecordSettingsArgs{
+		recordArgs.Settings = dnsrecord.DnsRecordSettingsArgs{
 			Ipv4Only:     pulumi.Bool(s.Ipv4Only),
 			Ipv6Only:     pulumi.Bool(s.Ipv6Only),
 			FlattenCname: pulumi.Bool(s.FlattenCname),
@@ -92,7 +93,7 @@ func dnsRecord(
 	}
 
 	// Create the DNS record using DnsRecord (Record is deprecated in v6).
-	createdRecord, err := cloudflare.NewDnsRecord(
+	createdRecord, err := dnsrecord.NewDnsRecord(
 		ctx,
 		strings.ToLower(locals.CloudflareDnsRecord.Metadata.Name),
 		recordArgs,
@@ -118,20 +119,20 @@ func dnsRecord(
 
 // buildDnsRecordData translates the typed `data` oneof into the provider's flat
 // data object, returning nil when the record is a simple (content) record.
-func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpec) cloudflare.DnsRecordDataPtrInput {
+func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpec) dnsrecord.DnsRecordDataPtrInput {
 	f64 := func(v uint32) pulumi.Float64PtrInput { return pulumi.Float64Ptr(float64(v)) }
 
 	switch {
 	case spec.GetCaa() != nil:
 		d := spec.GetCaa()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags: pulumi.Float64(float64(d.Flags)),
 			Tag:   pulumi.String(d.Tag),
 			Value: pulumi.String(d.Value),
 		}
 	case spec.GetCert() != nil:
 		d := spec.GetCert()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Type:        f64(d.Type),
 			KeyTag:      f64(d.KeyTag),
 			Algorithm:   f64(d.Algorithm),
@@ -139,7 +140,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetDnskey() != nil:
 		d := spec.GetDnskey()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags:     pulumi.Float64(float64(d.Flags)),
 			Protocol:  f64(d.Protocol),
 			Algorithm: f64(d.Algorithm),
@@ -147,7 +148,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetDs() != nil:
 		d := spec.GetDs()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			KeyTag:     f64(d.KeyTag),
 			Algorithm:  f64(d.Algorithm),
 			DigestType: f64(d.DigestType),
@@ -155,14 +156,14 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetHttps() != nil:
 		d := spec.GetHttps()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Target:   pulumi.String(d.Target.GetValue()),
 			Value:    pulumi.String(d.Value),
 		}
 	case spec.GetLoc() != nil:
 		d := spec.GetLoc()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			LatDirection:  pulumi.String(d.LatDirection),
 			LatDegrees:    f64(d.LatDegrees),
 			LatMinutes:    f64(d.LatMinutes),
@@ -178,7 +179,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetNaptr() != nil:
 		d := spec.GetNaptr()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Flags:       pulumi.String(d.Flags),
 			Order:       f64(d.Order),
 			Preference:  f64(d.Preference),
@@ -188,7 +189,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetSmimea() != nil:
 		d := spec.GetSmimea()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Usage:        f64(d.Usage),
 			Selector:     f64(d.Selector),
 			MatchingType: f64(d.MatchingType),
@@ -196,7 +197,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetSrv() != nil:
 		d := spec.GetSrv()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Weight:   f64(d.Weight),
 			Port:     f64(d.Port),
@@ -204,21 +205,21 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetSshfp() != nil:
 		d := spec.GetSshfp()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Algorithm:   f64(d.Algorithm),
 			Type:        f64(d.Type),
 			Fingerprint: pulumi.String(d.Fingerprint),
 		}
 	case spec.GetSvcb() != nil:
 		d := spec.GetSvcb()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Target:   pulumi.String(d.Target.GetValue()),
 			Value:    pulumi.String(d.Value),
 		}
 	case spec.GetTlsa() != nil:
 		d := spec.GetTlsa()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Usage:        f64(d.Usage),
 			Selector:     f64(d.Selector),
 			MatchingType: f64(d.MatchingType),
@@ -226,7 +227,7 @@ func buildDnsRecordData(spec *cloudflarednsrecordv1alpha1.CloudflareDnsRecordSpe
 		}
 	case spec.GetUri() != nil:
 		d := spec.GetUri()
-		return cloudflare.DnsRecordDataArgs{
+		return dnsrecord.DnsRecordDataArgs{
 			Priority: f64(d.Priority),
 			Weight:   f64(d.Weight),
 			Target:   pulumi.String(d.Target.GetValue()),

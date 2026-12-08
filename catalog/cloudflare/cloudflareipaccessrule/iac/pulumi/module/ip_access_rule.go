@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/accessrule"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -16,13 +17,13 @@ import (
 func ipAccessRule(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareIpAccessRule.Spec
 
-	args := &cloudflare.AccessRuleArgs{
+	args := &accessrule.AccessRuleArgs{
 		Mode: pulumi.String(spec.Mode),
-		Configuration: &cloudflare.AccessRuleConfigurationArgs{
+		Configuration: &accessrule.AccessRuleConfigurationArgs{
 			Target: pulumi.StringPtr(spec.Configuration.Target),
 			Value:  pulumi.StringPtr(spec.Configuration.Value),
 		},
@@ -38,7 +39,7 @@ func ipAccessRule(
 		args.Notes = pulumi.String(spec.Notes)
 	}
 
-	createdRule, err := cloudflare.NewAccessRule(
+	createdRule, err := accessrule.NewAccessRule(
 		ctx,
 		"ip_access_rule",
 		args,

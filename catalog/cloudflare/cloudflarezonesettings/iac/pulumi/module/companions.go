@@ -4,7 +4,11 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/managedtransforms"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/origincloudregion"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/urlnormalizationsettings"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/waitingroomsettings"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,7 +19,7 @@ import (
 func companions(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZoneSettings.Spec
 	zoneId := pulumi.String(spec.ZoneId.GetValue())
@@ -24,24 +28,24 @@ func companions(
 	// API treats a transform missing from the list as disabled, so the module
 	// always sends both lists together when either is managed.
 	if len(spec.ManagedRequestHeaders) > 0 || len(spec.ManagedResponseHeaders) > 0 {
-		requestHeaders := cloudflare.ManagedTransformsManagedRequestHeaderArray{}
+		requestHeaders := managedtransforms.ManagedTransformsManagedRequestHeaderArray{}
 		for _, header := range spec.ManagedRequestHeaders {
-			requestHeaders = append(requestHeaders, cloudflare.ManagedTransformsManagedRequestHeaderArgs{
+			requestHeaders = append(requestHeaders, managedtransforms.ManagedTransformsManagedRequestHeaderArgs{
 				Id:      pulumi.String(header.Id),
 				Enabled: pulumi.Bool(header.Enabled),
 			})
 		}
-		responseHeaders := cloudflare.ManagedTransformsManagedResponseHeaderArray{}
+		responseHeaders := managedtransforms.ManagedTransformsManagedResponseHeaderArray{}
 		for _, header := range spec.ManagedResponseHeaders {
-			responseHeaders = append(responseHeaders, cloudflare.ManagedTransformsManagedResponseHeaderArgs{
+			responseHeaders = append(responseHeaders, managedtransforms.ManagedTransformsManagedResponseHeaderArgs{
 				Id:      pulumi.String(header.Id),
 				Enabled: pulumi.Bool(header.Enabled),
 			})
 		}
-		if _, err := cloudflare.NewManagedTransforms(
+		if _, err := managedtransforms.NewManagedTransforms(
 			ctx,
 			"managed_transforms",
-			&cloudflare.ManagedTransformsArgs{
+			&managedtransforms.ManagedTransformsArgs{
 				ZoneId:                 zoneId,
 				ManagedRequestHeaders:  requestHeaders,
 				ManagedResponseHeaders: responseHeaders,
@@ -55,10 +59,10 @@ func companions(
 	// URL normalization: a zone singleton with a real delete (destroy resets
 	// normalization to Cloudflare defaults).
 	if spec.UrlNormalization != nil {
-		if _, err := cloudflare.NewUrlNormalizationSettings(
+		if _, err := urlnormalizationsettings.NewUrlNormalizationSettings(
 			ctx,
 			"url_normalization",
-			&cloudflare.UrlNormalizationSettingsArgs{
+			&urlnormalizationsettings.UrlNormalizationSettingsArgs{
 				ZoneId: zoneId,
 				Scope:  pulumi.String(spec.UrlNormalization.Scope),
 				Type:   pulumi.String(spec.UrlNormalization.Type),
@@ -74,10 +78,10 @@ func companions(
 	// unrelated resources).
 	for _, region := range spec.OriginCloudRegions {
 		resourceName := "origin_cloud_region_" + strings.NewReplacer(".", "-", ":", "-").Replace(region.OriginIp)
-		if _, err := cloudflare.NewOriginCloudRegion(
+		if _, err := origincloudregion.NewOriginCloudRegion(
 			ctx,
 			resourceName,
-			&cloudflare.OriginCloudRegionArgs{
+			&origincloudregion.OriginCloudRegionArgs{
 				ZoneId:   zoneId,
 				OriginIp: pulumi.String(region.OriginIp),
 				Region:   pulumi.String(region.Region),
@@ -92,10 +96,10 @@ func companions(
 	// Waiting-room crawler bypass: a zone singleton with NO delete at
 	// Cloudflare -- destroy abandons the last-applied value.
 	if spec.WaitingRoomCrawlerBypass != nil {
-		if _, err := cloudflare.NewWaitingRoomSettings(
+		if _, err := waitingroomsettings.NewWaitingRoomSettings(
 			ctx,
 			"waiting_room_settings",
-			&cloudflare.WaitingRoomSettingsArgs{
+			&waitingroomsettings.WaitingRoomSettingsArgs{
 				ZoneId:                    zoneId,
 				SearchEngineCrawlerBypass: pulumi.Bool(*spec.WaitingRoomCrawlerBypass),
 			},

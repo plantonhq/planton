@@ -5,18 +5,19 @@ import (
 
 	"github.com/pkg/errors"
 	cloudflarerulesetv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareruleset/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfruleset "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/ruleset"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
 func ruleset(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.Ruleset, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*cfruleset.Ruleset, error) {
 	spec := locals.CloudflareRuleset.Spec
 
-	rulesetArgs := &cloudflare.RulesetArgs{
+	rulesetArgs := &cfruleset.RulesetArgs{
 		Kind:        pulumi.String(rulesetKindString(spec.GetRulesetKind())),
 		Name:        pulumi.String(spec.Name),
 		Phase:       pulumi.String(phaseString(spec.Phase)),
@@ -31,7 +32,7 @@ func ruleset(
 		rulesetArgs.AccountId = pulumi.String(spec.AccountId)
 	}
 
-	created, err := cloudflare.NewRuleset(
+	created, err := cfruleset.NewRuleset(
 		ctx,
 		strings.ToLower(locals.CloudflareRuleset.Metadata.Name),
 		rulesetArgs,
@@ -55,10 +56,10 @@ func ruleset(
 	return created, nil
 }
 
-func buildRules(protoRules []*cloudflarerulesetv1alpha1.CloudflareRulesetRule) cloudflare.RulesetRuleArray {
-	rules := make(cloudflare.RulesetRuleArray, 0, len(protoRules))
+func buildRules(protoRules []*cloudflarerulesetv1alpha1.CloudflareRulesetRule) cfruleset.RulesetRuleArray {
+	rules := make(cfruleset.RulesetRuleArray, 0, len(protoRules))
 	for _, pr := range protoRules {
-		rule := &cloudflare.RulesetRuleArgs{
+		rule := &cfruleset.RulesetRuleArgs{
 			Expression:  pulumi.String(pr.Expression),
 			Action:      pulumi.String(actionString(pr.Action)),
 			Description: pulumi.String(pr.Description),
@@ -74,12 +75,12 @@ func buildRules(protoRules []*cloudflarerulesetv1alpha1.CloudflareRulesetRule) c
 			rule.Ratelimit = buildRatelimit(pr.Ratelimit)
 		}
 		if pr.Logging != nil {
-			rule.Logging = &cloudflare.RulesetRuleLoggingArgs{
+			rule.Logging = &cfruleset.RulesetRuleLoggingArgs{
 				Enabled: pulumi.Bool(pr.Logging.GetEnabled()),
 			}
 		}
 		if pr.ExposedCredentialCheck != nil {
-			rule.ExposedCredentialCheck = &cloudflare.RulesetRuleExposedCredentialCheckArgs{
+			rule.ExposedCredentialCheck = &cfruleset.RulesetRuleExposedCredentialCheckArgs{
 				UsernameExpression: pulumi.String(pr.ExposedCredentialCheck.UsernameExpression),
 				PasswordExpression: pulumi.String(pr.ExposedCredentialCheck.PasswordExpression),
 			}
@@ -89,8 +90,8 @@ func buildRules(protoRules []*cloudflarerulesetv1alpha1.CloudflareRulesetRule) c
 	return rules
 }
 
-func buildRatelimit(rl *cloudflarerulesetv1alpha1.CloudflareRulesetRatelimit) *cloudflare.RulesetRuleRatelimitArgs {
-	args := &cloudflare.RulesetRuleRatelimitArgs{
+func buildRatelimit(rl *cloudflarerulesetv1alpha1.CloudflareRulesetRatelimit) *cfruleset.RulesetRuleRatelimitArgs {
+	args := &cfruleset.RulesetRuleRatelimitArgs{
 		Characteristics:  pulumi.ToStringArray(rl.Characteristics),
 		Period:           pulumi.Int(int(rl.Period)),
 		RequestsToOrigin: pulumi.Bool(rl.RequestsToOrigin),
@@ -113,28 +114,28 @@ func buildRatelimit(rl *cloudflarerulesetv1alpha1.CloudflareRulesetRatelimit) *c
 	return args
 }
 
-func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetActionParameters) *cloudflare.RulesetRuleActionParametersArgs {
-	args := &cloudflare.RulesetRuleActionParametersArgs{}
+func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetActionParameters) *cfruleset.RulesetRuleActionParametersArgs {
+	args := &cfruleset.RulesetRuleActionParametersArgs{}
 
 	// Origin Rules (route)
 	if ap.HostHeader != "" {
 		args.HostHeader = pulumi.String(ap.HostHeader)
 	}
 	if ap.Origin != nil {
-		args.Origin = &cloudflare.RulesetRuleActionParametersOriginArgs{
+		args.Origin = &cfruleset.RulesetRuleActionParametersOriginArgs{
 			Host: pulumi.String(ap.Origin.Host),
 			Port: pulumi.Int(int(ap.Origin.Port)),
 		}
 	}
 	if ap.Sni != nil {
-		args.Sni = &cloudflare.RulesetRuleActionParametersSniArgs{
+		args.Sni = &cfruleset.RulesetRuleActionParametersSniArgs{
 			Value: pulumi.String(ap.Sni.Value),
 		}
 	}
 
 	// Block / serve_error inline response
 	if ap.Response != nil {
-		args.Response = &cloudflare.RulesetRuleActionParametersResponseArgs{
+		args.Response = &cfruleset.RulesetRuleActionParametersResponseArgs{
 			StatusCode:  pulumi.Int(int(ap.Response.StatusCode)),
 			Content:     pulumi.String(ap.Response.Content),
 			ContentType: pulumi.String(ap.Response.ContentType),
@@ -143,15 +144,15 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 
 	// Rewrite
 	if ap.Uri != nil {
-		uriArgs := &cloudflare.RulesetRuleActionParametersUriArgs{}
+		uriArgs := &cfruleset.RulesetRuleActionParametersUriArgs{}
 		if ap.Uri.Path != nil {
-			uriArgs.Path = &cloudflare.RulesetRuleActionParametersUriPathArgs{
+			uriArgs.Path = &cfruleset.RulesetRuleActionParametersUriPathArgs{
 				Value:      pulumi.String(ap.Uri.Path.Value),
 				Expression: pulumi.String(ap.Uri.Path.Expression),
 			}
 		}
 		if ap.Uri.Query != nil {
-			uriArgs.Query = &cloudflare.RulesetRuleActionParametersUriQueryArgs{
+			uriArgs.Query = &cfruleset.RulesetRuleActionParametersUriQueryArgs{
 				Value:      pulumi.String(ap.Uri.Query.Value),
 				Expression: pulumi.String(ap.Uri.Query.Expression),
 			}
@@ -159,9 +160,9 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.Uri = uriArgs
 	}
 	if len(ap.Headers) > 0 {
-		headerMap := cloudflare.RulesetRuleActionParametersHeadersMap{}
+		headerMap := cfruleset.RulesetRuleActionParametersHeadersMap{}
 		for name, header := range ap.Headers {
-			headerMap[name] = &cloudflare.RulesetRuleActionParametersHeadersArgs{
+			headerMap[name] = &cfruleset.RulesetRuleActionParametersHeadersArgs{
 				Operation:  pulumi.String(header.Operation),
 				Value:      pulumi.String(header.Value),
 				Expression: pulumi.String(header.Expression),
@@ -172,7 +173,7 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 
 	// Redirect
 	if ap.FromValue != nil {
-		fv := &cloudflare.RulesetRuleActionParametersFromValueArgs{
+		fv := &cfruleset.RulesetRuleActionParametersFromValueArgs{
 			StatusCode:          pulumi.Int(int(ap.FromValue.StatusCode)),
 			PreserveQueryString: pulumi.Bool(ap.FromValue.PreserveQueryString),
 		}
@@ -180,7 +181,7 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 			// The provider requires exactly one of value/expression; sending the
 			// unused one as an empty string fails validation, so set only the
 			// populated field.
-			targetUrl := &cloudflare.RulesetRuleActionParametersFromValueTargetUrlArgs{}
+			targetUrl := &cfruleset.RulesetRuleActionParametersFromValueTargetUrlArgs{}
 			if ap.FromValue.TargetUrl.Value != "" {
 				targetUrl.Value = pulumi.String(ap.FromValue.TargetUrl.Value)
 			}
@@ -196,7 +197,7 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		if ap.FromList.Name != nil {
 			fromListName = ap.FromList.Name.GetValue()
 		}
-		args.FromList = &cloudflare.RulesetRuleActionParametersFromListArgs{
+		args.FromList = &cfruleset.RulesetRuleActionParametersFromListArgs{
 			Name: pulumi.String(fromListName),
 			Key:  pulumi.String(ap.FromList.Key),
 		}
@@ -232,16 +233,16 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.Overrides = buildOverrides(ap.Overrides)
 	}
 	if ap.MatchedData != nil {
-		args.MatchedData = &cloudflare.RulesetRuleActionParametersMatchedDataArgs{
+		args.MatchedData = &cfruleset.RulesetRuleActionParametersMatchedDataArgs{
 			PublicKey: pulumi.String(ap.MatchedData.PublicKey),
 		}
 	}
 
 	// Compress response
 	if len(ap.Algorithms) > 0 {
-		algos := cloudflare.RulesetRuleActionParametersAlgorithmArray{}
+		algos := cfruleset.RulesetRuleActionParametersAlgorithmArray{}
 		for _, a := range ap.Algorithms {
-			algos = append(algos, &cloudflare.RulesetRuleActionParametersAlgorithmArgs{
+			algos = append(algos, &cfruleset.RulesetRuleActionParametersAlgorithmArgs{
 				Name: pulumi.String(a.Name),
 			})
 		}
@@ -270,7 +271,7 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 	// Configuration settings (set_config)
 	args.AutomaticHttpsRewrites = optBool(ap.AutomaticHttpsRewrites)
 	if ap.Autominify != nil {
-		args.Autominify = &cloudflare.RulesetRuleActionParametersAutominifyArgs{
+		args.Autominify = &cfruleset.RulesetRuleActionParametersAutominifyArgs{
 			Css:  optBool(ap.Autominify.Css),
 			Html: optBool(ap.Autominify.Html),
 			Js:   optBool(ap.Autominify.Js),
@@ -318,21 +319,21 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.AdditionalCacheablePorts = ports
 	}
 	if ap.EdgeTtl != nil {
-		edgeTtl := &cloudflare.RulesetRuleActionParametersEdgeTtlArgs{
+		edgeTtl := &cfruleset.RulesetRuleActionParametersEdgeTtlArgs{
 			Mode:    pulumi.String(ap.EdgeTtl.Mode),
 			Default: pulumi.Int(int(ap.EdgeTtl.DefaultTtl)),
 		}
 		if len(ap.EdgeTtl.StatusCodeTtls) > 0 {
-			scTtls := cloudflare.RulesetRuleActionParametersEdgeTtlStatusCodeTtlArray{}
+			scTtls := cfruleset.RulesetRuleActionParametersEdgeTtlStatusCodeTtlArray{}
 			for _, sct := range ap.EdgeTtl.StatusCodeTtls {
-				entry := &cloudflare.RulesetRuleActionParametersEdgeTtlStatusCodeTtlArgs{
+				entry := &cfruleset.RulesetRuleActionParametersEdgeTtlStatusCodeTtlArgs{
 					Value: pulumi.Int(int(sct.Value)),
 				}
 				if sct.StatusCode > 0 {
 					entry.StatusCode = pulumi.Int(int(sct.StatusCode))
 				}
 				if sct.StatusCodeRange != nil {
-					entry.StatusCodeRange = &cloudflare.RulesetRuleActionParametersEdgeTtlStatusCodeTtlStatusCodeRangeArgs{
+					entry.StatusCodeRange = &cfruleset.RulesetRuleActionParametersEdgeTtlStatusCodeTtlStatusCodeRangeArgs{
 						From: pulumi.Int(int(sct.StatusCodeRange.From)),
 						To:   pulumi.Int(int(sct.StatusCodeRange.To)),
 					}
@@ -344,13 +345,13 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.EdgeTtl = edgeTtl
 	}
 	if ap.BrowserTtl != nil {
-		args.BrowserTtl = &cloudflare.RulesetRuleActionParametersBrowserTtlArgs{
+		args.BrowserTtl = &cfruleset.RulesetRuleActionParametersBrowserTtlArgs{
 			Mode:    pulumi.String(ap.BrowserTtl.Mode),
 			Default: pulumi.Int(int(ap.BrowserTtl.DefaultTtl)),
 		}
 	}
 	if ap.ServeStale != nil {
-		args.ServeStale = &cloudflare.RulesetRuleActionParametersServeStaleArgs{
+		args.ServeStale = &cfruleset.RulesetRuleActionParametersServeStaleArgs{
 			DisableStaleWhileUpdating: pulumi.Bool(ap.ServeStale.DisableStaleWhileUpdating),
 		}
 	}
@@ -358,7 +359,7 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.CacheKey = buildCacheKey(ap.CacheKey)
 	}
 	if ap.CacheReserve != nil {
-		cr := &cloudflare.RulesetRuleActionParametersCacheReserveArgs{
+		cr := &cfruleset.RulesetRuleActionParametersCacheReserveArgs{
 			Eligible: pulumi.Bool(ap.CacheReserve.Eligible),
 		}
 		if ap.CacheReserve.MinimumFileSize > 0 {
@@ -376,14 +377,14 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 	args.StripLastModified = optBool(ap.StripLastModified)
 	args.StripSetCookie = optBool(ap.StripSetCookie)
 	if v := ap.Vary; v != nil {
-		vary := &cloudflare.RulesetRuleActionParametersVaryArgs{}
+		vary := &cfruleset.RulesetRuleActionParametersVaryArgs{}
 		if v.Default != nil {
-			vary.Default = &cloudflare.RulesetRuleActionParametersVaryDefaultArgs{Action: pulumi.String(v.Default.Action)}
+			vary.Default = &cfruleset.RulesetRuleActionParametersVaryDefaultArgs{Action: pulumi.String(v.Default.Action)}
 		}
 		if len(v.Headers) > 0 {
-			headers := cloudflare.RulesetRuleActionParametersVaryHeadersMap{}
+			headers := cfruleset.RulesetRuleActionParametersVaryHeadersMap{}
 			for name, h := range v.Headers {
-				header := cloudflare.RulesetRuleActionParametersVaryHeadersArgs{Action: pulumi.String(h.Action)}
+				header := cfruleset.RulesetRuleActionParametersVaryHeadersArgs{Action: pulumi.String(h.Action)}
 				if len(h.MediaTypes) > 0 {
 					header.MediaTypes = pulumi.ToStringArray(h.MediaTypes)
 				}
@@ -402,23 +403,23 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.CookieFields = logFieldArray(ap.CookieFields)
 	}
 	if len(ap.RequestFields) > 0 {
-		fields := cloudflare.RulesetRuleActionParametersRequestFieldArray{}
+		fields := cfruleset.RulesetRuleActionParametersRequestFieldArray{}
 		for _, f := range ap.RequestFields {
-			fields = append(fields, &cloudflare.RulesetRuleActionParametersRequestFieldArgs{Name: pulumi.String(f.Name)})
+			fields = append(fields, &cfruleset.RulesetRuleActionParametersRequestFieldArgs{Name: pulumi.String(f.Name)})
 		}
 		args.RequestFields = fields
 	}
 	if len(ap.TransformedRequestFields) > 0 {
-		fields := cloudflare.RulesetRuleActionParametersTransformedRequestFieldArray{}
+		fields := cfruleset.RulesetRuleActionParametersTransformedRequestFieldArray{}
 		for _, f := range ap.TransformedRequestFields {
-			fields = append(fields, &cloudflare.RulesetRuleActionParametersTransformedRequestFieldArgs{Name: pulumi.String(f.Name)})
+			fields = append(fields, &cfruleset.RulesetRuleActionParametersTransformedRequestFieldArgs{Name: pulumi.String(f.Name)})
 		}
 		args.TransformedRequestFields = fields
 	}
 	if len(ap.ResponseFields) > 0 {
-		fields := cloudflare.RulesetRuleActionParametersResponseFieldArray{}
+		fields := cfruleset.RulesetRuleActionParametersResponseFieldArray{}
 		for _, f := range ap.ResponseFields {
-			fields = append(fields, &cloudflare.RulesetRuleActionParametersResponseFieldArgs{
+			fields = append(fields, &cfruleset.RulesetRuleActionParametersResponseFieldArgs{
 				Name:               pulumi.String(f.Name),
 				PreserveDuplicates: pulumi.Bool(f.PreserveDuplicates),
 			})
@@ -426,9 +427,9 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.ResponseFields = fields
 	}
 	if len(ap.RawResponseFields) > 0 {
-		fields := cloudflare.RulesetRuleActionParametersRawResponseFieldArray{}
+		fields := cfruleset.RulesetRuleActionParametersRawResponseFieldArray{}
 		for _, f := range ap.RawResponseFields {
-			fields = append(fields, &cloudflare.RulesetRuleActionParametersRawResponseFieldArgs{
+			fields = append(fields, &cfruleset.RulesetRuleActionParametersRawResponseFieldArgs{
 				Name:               pulumi.String(f.Name),
 				PreserveDuplicates: pulumi.Bool(f.PreserveDuplicates),
 			})
@@ -438,55 +439,55 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 
 	// Set Cache-Control directives
 	if ap.MaxAge != nil {
-		args.MaxAge = &cloudflare.RulesetRuleActionParametersMaxAgeArgs{
+		args.MaxAge = &cfruleset.RulesetRuleActionParametersMaxAgeArgs{
 			Operation: pulumi.String(ap.MaxAge.Operation), Value: optInt(ap.MaxAge.Value), CloudflareOnly: pulumi.Bool(ap.MaxAge.CloudflareOnly),
 		}
 	}
 	if ap.SMaxage != nil {
-		args.SMaxage = &cloudflare.RulesetRuleActionParametersSMaxageArgs{
+		args.SMaxage = &cfruleset.RulesetRuleActionParametersSMaxageArgs{
 			Operation: pulumi.String(ap.SMaxage.Operation), Value: optInt(ap.SMaxage.Value), CloudflareOnly: pulumi.Bool(ap.SMaxage.CloudflareOnly),
 		}
 	}
 	if ap.StaleWhileRevalidate != nil {
-		args.StaleWhileRevalidate = &cloudflare.RulesetRuleActionParametersStaleWhileRevalidateArgs{
+		args.StaleWhileRevalidate = &cfruleset.RulesetRuleActionParametersStaleWhileRevalidateArgs{
 			Operation: pulumi.String(ap.StaleWhileRevalidate.Operation), Value: optInt(ap.StaleWhileRevalidate.Value), CloudflareOnly: pulumi.Bool(ap.StaleWhileRevalidate.CloudflareOnly),
 		}
 	}
 	if ap.StaleIfError != nil {
-		args.StaleIfError = &cloudflare.RulesetRuleActionParametersStaleIfErrorArgs{
+		args.StaleIfError = &cfruleset.RulesetRuleActionParametersStaleIfErrorArgs{
 			Operation: pulumi.String(ap.StaleIfError.Operation), Value: optInt(ap.StaleIfError.Value), CloudflareOnly: pulumi.Bool(ap.StaleIfError.CloudflareOnly),
 		}
 	}
 	if ap.Private != nil {
-		args.Private = &cloudflare.RulesetRuleActionParametersPrivateArgs{
+		args.Private = &cfruleset.RulesetRuleActionParametersPrivateArgs{
 			Operation: pulumi.String(ap.Private.Operation), Qualifiers: pulumi.ToStringArray(ap.Private.Qualifiers), CloudflareOnly: pulumi.Bool(ap.Private.CloudflareOnly),
 		}
 	}
 	if ap.NoCache != nil {
-		args.NoCache = &cloudflare.RulesetRuleActionParametersNoCacheArgs{
+		args.NoCache = &cfruleset.RulesetRuleActionParametersNoCacheArgs{
 			Operation: pulumi.String(ap.NoCache.Operation), Qualifiers: pulumi.ToStringArray(ap.NoCache.Qualifiers), CloudflareOnly: pulumi.Bool(ap.NoCache.CloudflareOnly),
 		}
 	}
 	if ap.MustRevalidate != nil {
-		args.MustRevalidate = &cloudflare.RulesetRuleActionParametersMustRevalidateArgs{Operation: pulumi.String(ap.MustRevalidate.Operation), CloudflareOnly: pulumi.Bool(ap.MustRevalidate.CloudflareOnly)}
+		args.MustRevalidate = &cfruleset.RulesetRuleActionParametersMustRevalidateArgs{Operation: pulumi.String(ap.MustRevalidate.Operation), CloudflareOnly: pulumi.Bool(ap.MustRevalidate.CloudflareOnly)}
 	}
 	if ap.ProxyRevalidate != nil {
-		args.ProxyRevalidate = &cloudflare.RulesetRuleActionParametersProxyRevalidateArgs{Operation: pulumi.String(ap.ProxyRevalidate.Operation), CloudflareOnly: pulumi.Bool(ap.ProxyRevalidate.CloudflareOnly)}
+		args.ProxyRevalidate = &cfruleset.RulesetRuleActionParametersProxyRevalidateArgs{Operation: pulumi.String(ap.ProxyRevalidate.Operation), CloudflareOnly: pulumi.Bool(ap.ProxyRevalidate.CloudflareOnly)}
 	}
 	if ap.MustUnderstand != nil {
-		args.MustUnderstand = &cloudflare.RulesetRuleActionParametersMustUnderstandArgs{Operation: pulumi.String(ap.MustUnderstand.Operation), CloudflareOnly: pulumi.Bool(ap.MustUnderstand.CloudflareOnly)}
+		args.MustUnderstand = &cfruleset.RulesetRuleActionParametersMustUnderstandArgs{Operation: pulumi.String(ap.MustUnderstand.Operation), CloudflareOnly: pulumi.Bool(ap.MustUnderstand.CloudflareOnly)}
 	}
 	if ap.NoTransform != nil {
-		args.NoTransform = &cloudflare.RulesetRuleActionParametersNoTransformArgs{Operation: pulumi.String(ap.NoTransform.Operation), CloudflareOnly: pulumi.Bool(ap.NoTransform.CloudflareOnly)}
+		args.NoTransform = &cfruleset.RulesetRuleActionParametersNoTransformArgs{Operation: pulumi.String(ap.NoTransform.Operation), CloudflareOnly: pulumi.Bool(ap.NoTransform.CloudflareOnly)}
 	}
 	if ap.Immutable != nil {
-		args.Immutable = &cloudflare.RulesetRuleActionParametersImmutableArgs{Operation: pulumi.String(ap.Immutable.Operation), CloudflareOnly: pulumi.Bool(ap.Immutable.CloudflareOnly)}
+		args.Immutable = &cfruleset.RulesetRuleActionParametersImmutableArgs{Operation: pulumi.String(ap.Immutable.Operation), CloudflareOnly: pulumi.Bool(ap.Immutable.CloudflareOnly)}
 	}
 	if ap.NoStore != nil {
-		args.NoStore = &cloudflare.RulesetRuleActionParametersNoStoreArgs{Operation: pulumi.String(ap.NoStore.Operation), CloudflareOnly: pulumi.Bool(ap.NoStore.CloudflareOnly)}
+		args.NoStore = &cfruleset.RulesetRuleActionParametersNoStoreArgs{Operation: pulumi.String(ap.NoStore.Operation), CloudflareOnly: pulumi.Bool(ap.NoStore.CloudflareOnly)}
 	}
 	if ap.Public != nil {
-		args.Public = &cloudflare.RulesetRuleActionParametersPublicArgs{Operation: pulumi.String(ap.Public.Operation), CloudflareOnly: pulumi.Bool(ap.Public.CloudflareOnly)}
+		args.Public = &cfruleset.RulesetRuleActionParametersPublicArgs{Operation: pulumi.String(ap.Public.Operation), CloudflareOnly: pulumi.Bool(ap.Public.CloudflareOnly)}
 	}
 
 	// Set cache tags
@@ -503,22 +504,22 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 	return args
 }
 
-func buildCacheKey(ck *cloudflarerulesetv1alpha1.CloudflareRulesetCacheKey) *cloudflare.RulesetRuleActionParametersCacheKeyArgs {
-	args := &cloudflare.RulesetRuleActionParametersCacheKeyArgs{
+func buildCacheKey(ck *cloudflarerulesetv1alpha1.CloudflareRulesetCacheKey) *cfruleset.RulesetRuleActionParametersCacheKeyArgs {
+	args := &cfruleset.RulesetRuleActionParametersCacheKeyArgs{
 		CacheByDeviceType:       optBool(ck.CacheByDeviceType),
 		CacheDeceptionArmor:     optBool(ck.CacheDeceptionArmor),
 		IgnoreQueryStringsOrder: optBool(ck.IgnoreQueryStringsOrder),
 	}
 	if ck.CustomKey != nil {
-		custom := &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyArgs{}
+		custom := &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyArgs{}
 		if ck.CustomKey.Cookie != nil {
-			custom.Cookie = &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyCookieArgs{
+			custom.Cookie = &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyCookieArgs{
 				CheckPresences: pulumi.ToStringArray(ck.CustomKey.Cookie.CheckPresence),
 				Includes:       pulumi.ToStringArray(ck.CustomKey.Cookie.Include),
 			}
 		}
 		if ck.CustomKey.Header != nil {
-			header := &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyHeaderArgs{
+			header := &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyHeaderArgs{
 				CheckPresences: pulumi.ToStringArray(ck.CustomKey.Header.CheckPresence),
 				ExcludeOrigin:  optBool(ck.CustomKey.Header.ExcludeOrigin),
 				Includes:       pulumi.ToStringArray(ck.CustomKey.Header.Include),
@@ -533,20 +534,20 @@ func buildCacheKey(ck *cloudflarerulesetv1alpha1.CloudflareRulesetCacheKey) *clo
 			custom.Header = header
 		}
 		if ck.CustomKey.Host != nil {
-			custom.Host = &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyHostArgs{
+			custom.Host = &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyHostArgs{
 				Resolved: optBool(ck.CustomKey.Host.Resolved),
 			}
 		}
 		if ck.CustomKey.QueryString != nil {
-			qs := &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringArgs{}
+			qs := &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringArgs{}
 			if ck.CustomKey.QueryString.Include != nil {
-				qs.Include = &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringIncludeArgs{
+				qs.Include = &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringIncludeArgs{
 					Lists: pulumi.ToStringArray(ck.CustomKey.QueryString.Include.List),
 					All:   optBool(ck.CustomKey.QueryString.Include.All),
 				}
 			}
 			if ck.CustomKey.QueryString.Exclude != nil {
-				qs.Exclude = &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringExcludeArgs{
+				qs.Exclude = &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyQueryStringExcludeArgs{
 					Lists: pulumi.ToStringArray(ck.CustomKey.QueryString.Exclude.List),
 					All:   optBool(ck.CustomKey.QueryString.Exclude.All),
 				}
@@ -554,7 +555,7 @@ func buildCacheKey(ck *cloudflarerulesetv1alpha1.CloudflareRulesetCacheKey) *clo
 			custom.QueryString = qs
 		}
 		if ck.CustomKey.User != nil {
-			custom.User = &cloudflare.RulesetRuleActionParametersCacheKeyCustomKeyUserArgs{
+			custom.User = &cfruleset.RulesetRuleActionParametersCacheKeyCustomKeyUserArgs{
 				DeviceType: optBool(ck.CustomKey.User.DeviceType),
 				Geo:        optBool(ck.CustomKey.User.Geo),
 				Lang:       optBool(ck.CustomKey.User.Lang),
@@ -565,16 +566,16 @@ func buildCacheKey(ck *cloudflarerulesetv1alpha1.CloudflareRulesetCacheKey) *clo
 	return args
 }
 
-func logFieldArray(fields []*cloudflarerulesetv1alpha1.CloudflareRulesetLogField) cloudflare.RulesetRuleActionParametersCookieFieldArray {
-	out := cloudflare.RulesetRuleActionParametersCookieFieldArray{}
+func logFieldArray(fields []*cloudflarerulesetv1alpha1.CloudflareRulesetLogField) cfruleset.RulesetRuleActionParametersCookieFieldArray {
+	out := cfruleset.RulesetRuleActionParametersCookieFieldArray{}
 	for _, f := range fields {
-		out = append(out, &cloudflare.RulesetRuleActionParametersCookieFieldArgs{Name: pulumi.String(f.Name)})
+		out = append(out, &cfruleset.RulesetRuleActionParametersCookieFieldArgs{Name: pulumi.String(f.Name)})
 	}
 	return out
 }
 
-func buildOverrides(o *cloudflarerulesetv1alpha1.CloudflareRulesetOverrides) *cloudflare.RulesetRuleActionParametersOverridesArgs {
-	ov := &cloudflare.RulesetRuleActionParametersOverridesArgs{}
+func buildOverrides(o *cloudflarerulesetv1alpha1.CloudflareRulesetOverrides) *cfruleset.RulesetRuleActionParametersOverridesArgs {
+	ov := &cfruleset.RulesetRuleActionParametersOverridesArgs{}
 	if o.Action != "" {
 		ov.Action = pulumi.String(o.Action)
 	}
@@ -585,9 +586,9 @@ func buildOverrides(o *cloudflarerulesetv1alpha1.CloudflareRulesetOverrides) *cl
 		ov.SensitivityLevel = pulumi.String(o.SensitivityLevel)
 	}
 	if len(o.Categories) > 0 {
-		cats := cloudflare.RulesetRuleActionParametersOverridesCategoryArray{}
+		cats := cfruleset.RulesetRuleActionParametersOverridesCategoryArray{}
 		for _, c := range o.Categories {
-			cats = append(cats, &cloudflare.RulesetRuleActionParametersOverridesCategoryArgs{
+			cats = append(cats, &cfruleset.RulesetRuleActionParametersOverridesCategoryArgs{
 				Category:         pulumi.String(c.Category),
 				Action:           pulumi.String(c.Action),
 				Enabled:          pulumi.Bool(c.Enabled),
@@ -597,9 +598,9 @@ func buildOverrides(o *cloudflarerulesetv1alpha1.CloudflareRulesetOverrides) *cl
 		ov.Categories = cats
 	}
 	if len(o.Rules) > 0 {
-		rules := cloudflare.RulesetRuleActionParametersOverridesRuleArray{}
+		rules := cfruleset.RulesetRuleActionParametersOverridesRuleArray{}
 		for _, r := range o.Rules {
-			rules = append(rules, &cloudflare.RulesetRuleActionParametersOverridesRuleArgs{
+			rules = append(rules, &cfruleset.RulesetRuleActionParametersOverridesRuleArgs{
 				Id:               pulumi.String(r.Id),
 				Action:           pulumi.String(r.Action),
 				Enabled:          pulumi.Bool(r.Enabled),

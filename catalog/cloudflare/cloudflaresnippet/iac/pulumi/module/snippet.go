@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfsnippet "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/snippet"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,28 +15,28 @@ import (
 func snippet(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareSnippet.Spec
 
-	files := make(cloudflare.SnippetFileArray, 0, len(spec.Files))
+	files := make(cfsnippet.SnippetFileArray, 0, len(spec.Files))
 	for _, file := range spec.Files {
-		files = append(files, &cloudflare.SnippetFileArgs{
+		files = append(files, &cfsnippet.SnippetFileArgs{
 			Name:    pulumi.String(file.Name),
 			Content: pulumi.String(file.Content),
 		})
 	}
 
-	args := &cloudflare.SnippetArgs{
+	args := &cfsnippet.SnippetArgs{
 		ZoneId:      pulumi.String(spec.ZoneId.GetValue()),
 		SnippetName: pulumi.String(spec.SnippetName),
 		Files:       files,
-		Metadata: &cloudflare.SnippetMetadataArgs{
+		Metadata: &cfsnippet.SnippetMetadataArgs{
 			MainModule: pulumi.String(spec.MainModule),
 		},
 	}
 
-	createdSnippet, err := cloudflare.NewSnippet(
+	createdSnippet, err := cfsnippet.NewSnippet(
 		ctx,
 		"snippet",
 		args,

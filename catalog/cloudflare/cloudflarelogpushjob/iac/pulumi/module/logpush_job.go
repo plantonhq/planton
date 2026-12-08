@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/logpushjob"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/logpushownershipchallenge"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -17,11 +19,11 @@ import (
 func logpushJob(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareLogpushJob.Spec
 
-	args := &cloudflare.LogpushJobArgs{
+	args := &logpushjob.LogpushJobArgs{
 		Dataset:         pulumi.String(spec.Dataset),
 		DestinationConf: pulumi.String(spec.DestinationConf.GetValue()),
 	}
@@ -66,7 +68,7 @@ func logpushJob(
 	}
 
 	if spec.OutputOptions != nil {
-		options := cloudflare.LogpushJobOutputOptionsArgs{}
+		options := logpushjob.LogpushJobOutputOptionsArgs{}
 		if spec.OutputOptions.OutputType != "" {
 			options.OutputType = pulumi.StringPtr(spec.OutputOptions.OutputType)
 		}
@@ -109,7 +111,7 @@ func logpushJob(
 		args.OutputOptions = options
 	}
 
-	createdJob, err := cloudflare.NewLogpushJob(
+	createdJob, err := logpushjob.NewLogpushJob(
 		ctx,
 		"logpush_job",
 		args,
@@ -137,7 +139,7 @@ func logpushJob(
 		return nil
 	}
 
-	challengeArgs := &cloudflare.LogpushOwnershipChallengeArgs{
+	challengeArgs := &logpushownershipchallenge.LogpushOwnershipChallengeArgs{
 		DestinationConf: pulumi.String(spec.DestinationConf.GetValue()),
 	}
 	if spec.AccountId != "" {
@@ -147,7 +149,7 @@ func logpushJob(
 		challengeArgs.ZoneId = pulumi.StringPtr(spec.ZoneId.GetValue())
 	}
 
-	createdChallenge, err := cloudflare.NewLogpushOwnershipChallenge(
+	createdChallenge, err := logpushownershipchallenge.NewLogpushOwnershipChallenge(
 		ctx,
 		"logpush_ownership_challenge",
 		challengeArgs,

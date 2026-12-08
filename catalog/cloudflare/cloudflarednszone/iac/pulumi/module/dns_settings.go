@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarednszonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednszone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfzone "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zone"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonednssettings"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -20,11 +22,11 @@ import (
 func dnsSettings(
 	ctx *pulumi.Context,
 	resourceName string,
-	zone *cloudflare.Zone,
+	zone *cfzone.Zone,
 	spec *cloudflarednszonev1alpha1.CloudflareDnsZoneDnsSettings,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
-	args := &cloudflare.ZoneDnsSettingsArgs{
+	args := &zonednssettings.ZoneDnsSettingsArgs{
 		ZoneId:             zone.ID(),
 		FlattenAllCnames:   pulumi.Bool(spec.FlattenAllCnames),
 		MultiProvider:      pulumi.Bool(spec.MultiProvider),
@@ -39,7 +41,7 @@ func dnsSettings(
 	}
 
 	if s := spec.Soa; s != nil {
-		soa := cloudflare.ZoneDnsSettingsSoaArgs{}
+		soa := zonednssettings.ZoneDnsSettingsSoaArgs{}
 		if s.Expire > 0 {
 			soa.Expire = pulumi.Float64(float64(s.Expire))
 		}
@@ -66,7 +68,7 @@ func dnsSettings(
 
 	// type is required whenever the block is sent (the spec's rule holds it).
 	if n := spec.Nameservers; n != nil {
-		ns := cloudflare.ZoneDnsSettingsNameserversArgs{
+		ns := zonednssettings.ZoneDnsSettingsNameserversArgs{
 			Type: pulumi.String(n.Type),
 		}
 		if n.NsSet > 0 {
@@ -79,7 +81,7 @@ func dnsSettings(
 	}
 
 	if id := spec.InternalDns; id != nil && id.ReferenceZoneId != nil && id.ReferenceZoneId.GetValue() != "" {
-		args.InternalDns = cloudflare.ZoneDnsSettingsInternalDnsArgs{
+		args.InternalDns = zonednssettings.ZoneDnsSettingsInternalDnsArgs{
 			ReferenceZoneId: pulumi.String(id.ReferenceZoneId.GetValue()),
 		}
 	}
@@ -88,7 +90,7 @@ func dnsSettings(
 	// Nameservers are nameservers.type). The API still reports it, and the
 	// provider marks it Optional and not Computed, so a refreshing update would
 	// otherwise plan to null the reported value.
-	if _, err := cloudflare.NewZoneDnsSettings(
+	if _, err := zonednssettings.NewZoneDnsSettings(
 		ctx,
 		resourceName+"-dns-settings",
 		args,

@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarednszonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednszone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfzone "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zone"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonehold"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,11 +17,11 @@ import (
 func hold(
 	ctx *pulumi.Context,
 	resourceName string,
-	zone *cloudflare.Zone,
+	zone *cfzone.Zone,
 	spec *cloudflarednszonev1alpha1.CloudflareDnsZoneHold,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
-	args := &cloudflare.ZoneHoldArgs{
+	args := &zonehold.ZoneHoldArgs{
 		ZoneId:            zone.ID(),
 		IncludeSubdomains: pulumi.Bool(spec.IncludeSubdomains),
 	}
@@ -27,7 +29,7 @@ func hold(
 		args.HoldAfter = pulumi.String(spec.HoldAfter)
 	}
 
-	if _, err := cloudflare.NewZoneHold(
+	if _, err := zonehold.NewZoneHold(
 		ctx,
 		resourceName+"-hold",
 		args,

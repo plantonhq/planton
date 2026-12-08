@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/botmanagement"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -20,11 +21,11 @@ import (
 func botManagement(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareBotManagement.Spec
 
-	args := &cloudflare.BotManagementArgs{
+	args := &botmanagement.BotManagementArgs{
 		ZoneId: pulumi.String(spec.ZoneId.GetValue()),
 	}
 
@@ -74,7 +75,7 @@ func botManagement(
 		args.IsRobotsTxtManaged = pulumi.BoolPtr(spec.GetIsRobotsTxtManaged())
 	}
 
-	_, err := cloudflare.NewBotManagement(
+	_, err := botmanagement.NewBotManagement(
 		ctx,
 		"bot_management",
 		args,

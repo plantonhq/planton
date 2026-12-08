@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "queueconsumer",
+    srcs = [
+        "getQueueConsumer.go",
+        "getQueueConsumers.go",
+        "init.go",
+        "pulumiTypes.go",
+        "queueConsumer.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/queueconsumer",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/cloudflare/cloudflaresdk/internal",
+        "//pkg/cloudflare/cloudflaresdk/shared",
+        "@com_github_blang_semver//:semver",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)

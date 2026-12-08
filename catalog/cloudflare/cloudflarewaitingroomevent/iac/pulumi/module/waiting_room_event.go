@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/waitingroomevent"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,11 +14,11 @@ import (
 func waitingRoomEvent(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareWaitingRoomEvent.Spec
 
-	args := &cloudflare.WaitingRoomEventArgs{
+	args := &waitingroomevent.WaitingRoomEventArgs{
 		ZoneId:         pulumi.String(spec.ZoneId.GetValue()),
 		WaitingRoomId:  pulumi.String(spec.WaitingRoomId.GetValue()),
 		Name:           pulumi.String(spec.Name),
@@ -62,7 +63,7 @@ func waitingRoomEvent(
 		args.TurnstileMode = pulumi.StringPtr(spec.GetTurnstileMode())
 	}
 
-	createdEvent, err := cloudflare.NewWaitingRoomEvent(
+	createdEvent, err := waitingroomevent.NewWaitingRoomEvent(
 		ctx,
 		"waiting_room_event",
 		args,

@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrusttunnelcloudflaredvirtualnetwork"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -11,11 +12,11 @@ import (
 func virtualNetwork(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustTunnelVirtualNetwork.Spec
 
-	vnArgs := &cloudflare.ZeroTrustTunnelCloudflaredVirtualNetworkArgs{
+	vnArgs := &zerotrusttunnelcloudflaredvirtualnetwork.ZeroTrustTunnelCloudflaredVirtualNetworkArgs{
 		AccountId:        pulumi.String(spec.AccountId),
 		Name:             pulumi.String(spec.Name),
 		IsDefaultNetwork: pulumi.Bool(spec.GetIsDefaultNetwork()),
@@ -24,7 +25,7 @@ func virtualNetwork(
 		vnArgs.Comment = pulumi.String(spec.Comment)
 	}
 
-	createdVirtualNetwork, err := cloudflare.NewZeroTrustTunnelCloudflaredVirtualNetwork(
+	createdVirtualNetwork, err := zerotrusttunnelcloudflaredvirtualnetwork.NewZeroTrustTunnelCloudflaredVirtualNetwork(
 		ctx,
 		"virtual-network",
 		vnArgs,

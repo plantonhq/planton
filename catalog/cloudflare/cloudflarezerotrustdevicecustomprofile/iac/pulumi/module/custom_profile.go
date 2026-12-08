@@ -2,7 +2,9 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdevicecustomprofile"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdevicecustomprofilelocaldomainfallback"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,11 +16,11 @@ import (
 func customProfile(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustDeviceCustomProfile.Spec
 
-	args := &cloudflare.ZeroTrustDeviceCustomProfileArgs{
+	args := &zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileArgs{
 		AccountId:  pulumi.String(spec.AccountId),
 		Name:       pulumi.String(spec.Name),
 		Match:      pulumi.String(spec.Match),
@@ -78,9 +80,9 @@ func customProfile(
 	// validation enforces it). Each entry carries exactly one of address or
 	// host; the unset one is never sent.
 	if len(spec.Exclude) > 0 {
-		excludes := cloudflare.ZeroTrustDeviceCustomProfileExcludeArray{}
+		excludes := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileExcludeArray{}
 		for _, entry := range spec.Exclude {
-			row := cloudflare.ZeroTrustDeviceCustomProfileExcludeArgs{}
+			row := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileExcludeArgs{}
 			if entry.Address != "" {
 				row.Address = pulumi.String(entry.Address)
 			}
@@ -96,9 +98,9 @@ func customProfile(
 	}
 
 	if len(spec.Include) > 0 {
-		includes := cloudflare.ZeroTrustDeviceCustomProfileIncludeArray{}
+		includes := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileIncludeArray{}
 		for _, entry := range spec.Include {
-			row := cloudflare.ZeroTrustDeviceCustomProfileIncludeArgs{}
+			row := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileIncludeArgs{}
 			if entry.Address != "" {
 				row.Address = pulumi.String(entry.Address)
 			}
@@ -114,7 +116,7 @@ func customProfile(
 	}
 
 	if spec.ServiceModeV2 != nil {
-		serviceMode := cloudflare.ZeroTrustDeviceCustomProfileServiceModeV2Args{
+		serviceMode := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileServiceModeV2Args{
 			Mode: pulumi.StringPtr(spec.ServiceModeV2.Mode),
 		}
 		if spec.ServiceModeV2.Port != nil {
@@ -128,16 +130,16 @@ func customProfile(
 		for _, vnet := range spec.VirtualNetworks.Allowed {
 			allowed = append(allowed, vnet.GetValue())
 		}
-		args.VirtualNetworks = cloudflare.ZeroTrustDeviceCustomProfileVirtualNetworksArgs{
+		args.VirtualNetworks = zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileVirtualNetworksArgs{
 			Alloweds: pulumi.ToStringArray(allowed),
 			Default:  pulumi.String(spec.VirtualNetworks.DefaultVirtualNetworkId.GetValue()),
 		}
 	}
 
 	if len(spec.DnsSearchSuffixes) > 0 {
-		suffixes := cloudflare.ZeroTrustDeviceCustomProfileDnsSearchSuffixArray{}
+		suffixes := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileDnsSearchSuffixArray{}
 		for _, row := range spec.DnsSearchSuffixes {
-			suffix := cloudflare.ZeroTrustDeviceCustomProfileDnsSearchSuffixArgs{
+			suffix := zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileDnsSearchSuffixArgs{
 				Suffix: pulumi.String(row.Suffix),
 			}
 			if row.Description != "" {
@@ -148,7 +150,7 @@ func customProfile(
 		args.DnsSearchSuffixes = suffixes
 	}
 
-	createdProfile, err := cloudflare.NewZeroTrustDeviceCustomProfile(
+	createdProfile, err := zerotrustdevicecustomprofile.NewZeroTrustDeviceCustomProfile(
 		ctx,
 		"custom_profile",
 		args,
@@ -165,9 +167,9 @@ func customProfile(
 	// ride the profile -- deleting the profile retires them with it.
 	// Deployed only when the spec declares rows.
 	if len(spec.FallbackDomains) > 0 {
-		domains := cloudflare.ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainArray{}
+		domains := zerotrustdevicecustomprofilelocaldomainfallback.ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainArray{}
 		for _, row := range spec.FallbackDomains {
-			domain := cloudflare.ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainArgs{
+			domain := zerotrustdevicecustomprofilelocaldomainfallback.ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainArgs{
 				Suffix: pulumi.String(row.Suffix),
 			}
 			if row.Description != "" {
@@ -179,10 +181,10 @@ func customProfile(
 			domains = append(domains, domain)
 		}
 
-		_, err := cloudflare.NewZeroTrustDeviceCustomProfileLocalDomainFallback(
+		_, err := zerotrustdevicecustomprofilelocaldomainfallback.NewZeroTrustDeviceCustomProfileLocalDomainFallback(
 			ctx,
 			"fallback_domains",
-			&cloudflare.ZeroTrustDeviceCustomProfileLocalDomainFallbackArgs{
+			&zerotrustdevicecustomprofilelocaldomainfallback.ZeroTrustDeviceCustomProfileLocalDomainFallbackArgs{
 				AccountId: pulumi.String(spec.AccountId),
 				PolicyId:  createdProfile.ID(),
 				Domains:   domains,

@@ -3,7 +3,9 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarednszonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarednszone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfzone "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zone"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonesubscription"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,18 +17,18 @@ import (
 func subscription(
 	ctx *pulumi.Context,
 	resourceName string,
-	zone *cloudflare.Zone,
+	zone *cfzone.Zone,
 	spec *cloudflarednszonev1alpha1.CloudflareDnsZoneSubscription,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
-	args := &cloudflare.ZoneSubscriptionArgs{
+	args := &zonesubscription.ZoneSubscriptionArgs{
 		ZoneId: zone.ID(),
 	}
 	if spec.Frequency != "" {
 		args.Frequency = pulumi.String(spec.Frequency)
 	}
 	if spec.RatePlan != "" {
-		ratePlan := cloudflare.ZoneSubscriptionRatePlanArgs{
+		ratePlan := zonesubscription.ZoneSubscriptionRatePlanArgs{
 			Id: pulumi.String(spec.RatePlan),
 		}
 		if spec.Scope != "" {
@@ -35,7 +37,7 @@ func subscription(
 		args.RatePlan = ratePlan
 	}
 
-	if _, err := cloudflare.NewZoneSubscription(
+	if _, err := zonesubscription.NewZoneSubscription(
 		ctx,
 		resourceName+"-subscription",
 		args,

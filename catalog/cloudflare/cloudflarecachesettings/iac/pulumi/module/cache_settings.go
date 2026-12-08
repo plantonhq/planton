@@ -2,7 +2,13 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/argosmartrouting"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/argotieredcaching"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/regionaltieredcache"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/tieredcache"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonecachereserve"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zonecachevariants"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -18,7 +24,7 @@ func onOff(b bool) string {
 func cacheSettings(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareCacheSettings.Spec
 	zoneId := pulumi.String(spec.ZoneId.GetValue())
@@ -26,10 +32,10 @@ func cacheSettings(
 	// Smart Tiered Cache (the dashboard's Tiered Cache toggle). The one cache
 	// setting with a real delete: destroy disables it.
 	if spec.SmartTieredCache != nil {
-		if _, err := cloudflare.NewTieredCache(
+		if _, err := tieredcache.NewTieredCache(
 			ctx,
 			"smart_tiered_cache",
-			&cloudflare.TieredCacheArgs{
+			&tieredcache.TieredCacheArgs{
 				ZoneId: zoneId,
 				Value:  pulumi.String(onOff(*spec.SmartTieredCache)),
 			},
@@ -42,10 +48,10 @@ func cacheSettings(
 	// Generic tiered caching. NO delete at Cloudflare: destroy abandons the
 	// last-applied value.
 	if spec.TieredCaching != nil {
-		if _, err := cloudflare.NewArgoTieredCaching(
+		if _, err := argotieredcaching.NewArgoTieredCaching(
 			ctx,
 			"tiered_caching",
-			&cloudflare.ArgoTieredCachingArgs{
+			&argotieredcaching.ArgoTieredCachingArgs{
 				ZoneId: zoneId,
 				Value:  pulumi.String(onOff(*spec.TieredCaching)),
 			},
@@ -58,10 +64,10 @@ func cacheSettings(
 	// Cache Reserve (paid; storage keeps billing while on). NO delete at
 	// Cloudflare: destroy abandons the last-applied value.
 	if spec.CacheReserve != nil {
-		if _, err := cloudflare.NewZoneCacheReserve(
+		if _, err := zonecachereserve.NewZoneCacheReserve(
 			ctx,
 			"cache_reserve",
-			&cloudflare.ZoneCacheReserveArgs{
+			&zonecachereserve.ZoneCacheReserveArgs{
 				ZoneId: zoneId,
 				Value:  pulumi.String(onOff(*spec.CacheReserve)),
 			},
@@ -73,10 +79,10 @@ func cacheSettings(
 
 	// Regional Tiered Cache. NO delete at Cloudflare.
 	if spec.RegionalTieredCache != nil {
-		if _, err := cloudflare.NewRegionalTieredCache(
+		if _, err := regionaltieredcache.NewRegionalTieredCache(
 			ctx,
 			"regional_tiered_cache",
-			&cloudflare.RegionalTieredCacheArgs{
+			&regionaltieredcache.RegionalTieredCacheArgs{
 				ZoneId: zoneId,
 				Value:  pulumi.String(onOff(*spec.RegionalTieredCache)),
 			},
@@ -90,10 +96,10 @@ func cacheSettings(
 	// resource with the value still on KEEPS BILLING. Apply false first when
 	// retiring the feature.
 	if spec.ArgoSmartRouting != nil {
-		if _, err := cloudflare.NewArgoSmartRouting(
+		if _, err := argosmartrouting.NewArgoSmartRouting(
 			ctx,
 			"argo_smart_routing",
-			&cloudflare.ArgoSmartRoutingArgs{
+			&argosmartrouting.ArgoSmartRoutingArgs{
 				ZoneId: zoneId,
 				Value:  pulumi.String(onOff(*spec.ArgoSmartRouting)),
 			},
@@ -110,7 +116,7 @@ func cacheSettings(
 	// module: an unmanaged extension is omitted, never an empty list).
 	if spec.CacheVariants != nil {
 		variants := spec.CacheVariants
-		variantsValue := cloudflare.ZoneCacheVariantsValueArgs{}
+		variantsValue := zonecachevariants.ZoneCacheVariantsValueArgs{}
 		setIfManaged := func(target *pulumi.StringArrayInput, mimeTypes []string) {
 			if len(mimeTypes) > 0 {
 				*target = pulumi.ToStringArray(mimeTypes)
@@ -127,10 +133,10 @@ func cacheSettings(
 		setIfManaged(&variantsValue.Tifs, variants.Tif)
 		setIfManaged(&variantsValue.Tiffs, variants.Tiff)
 		setIfManaged(&variantsValue.Webps, variants.Webp)
-		if _, err := cloudflare.NewZoneCacheVariants(
+		if _, err := zonecachevariants.NewZoneCacheVariants(
 			ctx,
 			"cache_variants",
-			&cloudflare.ZoneCacheVariantsArgs{
+			&zonecachevariants.ZoneCacheVariantsArgs{
 				ZoneId: zoneId,
 				Value:  variantsValue,
 			},

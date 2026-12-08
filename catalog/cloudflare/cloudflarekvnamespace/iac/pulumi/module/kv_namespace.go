@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workerskvnamespace"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -10,19 +11,19 @@ import (
 func kvNamespace(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.WorkersKvNamespace, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*workerskvnamespace.WorkersKvNamespace, error) {
 
 	// Build the namespace arguments directly from proto fields.
 	// A KV namespace carries only an account and a title; entries are seeded as
 	// CloudflareWorkersKvPair resources or written by the Worker at runtime.
-	kvArgs := &cloudflare.WorkersKvNamespaceArgs{
+	kvArgs := &workerskvnamespace.WorkersKvNamespaceArgs{
 		AccountId: pulumi.String(locals.CloudflareKvNamespace.Spec.AccountId),
 		Title:     pulumi.String(locals.CloudflareKvNamespace.Spec.NamespaceName),
 	}
 
 	// Create the namespace.
-	createdKvNamespace, err := cloudflare.NewWorkersKvNamespace(
+	createdKvNamespace, err := workerskvnamespace.NewWorkersKvNamespace(
 		ctx,
 		"kv_namespace",
 		kvArgs,

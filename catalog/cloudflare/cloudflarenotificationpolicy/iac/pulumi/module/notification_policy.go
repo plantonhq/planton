@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarenotificationpolicyv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarenotificationpolicy/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/notificationpolicy"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -18,40 +19,40 @@ import (
 func notificationPolicy(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareNotificationPolicy.Spec
 
-	mechanisms := cloudflare.NotificationPolicyMechanismsArgs{}
+	mechanisms := notificationpolicy.NotificationPolicyMechanismsArgs{}
 	if len(spec.Mechanisms.Emails) > 0 {
-		emails := cloudflare.NotificationPolicyMechanismsEmailArray{}
+		emails := notificationpolicy.NotificationPolicyMechanismsEmailArray{}
 		for _, address := range spec.Mechanisms.Emails {
-			emails = append(emails, cloudflare.NotificationPolicyMechanismsEmailArgs{
+			emails = append(emails, notificationpolicy.NotificationPolicyMechanismsEmailArgs{
 				Id: pulumi.StringPtr(address),
 			})
 		}
 		mechanisms.Emails = emails
 	}
 	if len(spec.Mechanisms.PagerdutyIds) > 0 {
-		pagerduties := cloudflare.NotificationPolicyMechanismsPagerdutyArray{}
+		pagerduties := notificationpolicy.NotificationPolicyMechanismsPagerdutyArray{}
 		for _, id := range spec.Mechanisms.PagerdutyIds {
-			pagerduties = append(pagerduties, cloudflare.NotificationPolicyMechanismsPagerdutyArgs{
+			pagerduties = append(pagerduties, notificationpolicy.NotificationPolicyMechanismsPagerdutyArgs{
 				Id: pulumi.StringPtr(id),
 			})
 		}
 		mechanisms.Pagerduties = pagerduties
 	}
 	if len(spec.Mechanisms.WebhookIds) > 0 {
-		webhooks := cloudflare.NotificationPolicyMechanismsWebhookArray{}
+		webhooks := notificationpolicy.NotificationPolicyMechanismsWebhookArray{}
 		for _, ref := range spec.Mechanisms.WebhookIds {
-			webhooks = append(webhooks, cloudflare.NotificationPolicyMechanismsWebhookArgs{
+			webhooks = append(webhooks, notificationpolicy.NotificationPolicyMechanismsWebhookArgs{
 				Id: pulumi.StringPtr(ref.GetValue()),
 			})
 		}
 		mechanisms.Webhooks = webhooks
 	}
 
-	args := &cloudflare.NotificationPolicyArgs{
+	args := &notificationpolicy.NotificationPolicyArgs{
 		AccountId:  pulumi.String(spec.AccountId),
 		Name:       pulumi.String(spec.Name),
 		AlertType:  pulumi.String(spec.AlertType),
@@ -71,7 +72,7 @@ func notificationPolicy(
 		args.Filters = buildFilters(spec.Filters)
 	}
 
-	createdPolicy, err := cloudflare.NewNotificationPolicy(
+	createdPolicy, err := notificationpolicy.NewNotificationPolicy(
 		ctx,
 		"notification_policy",
 		args,
@@ -88,8 +89,8 @@ func notificationPolicy(
 
 // buildFilters maps the declared filter lists; unset filters are never
 // sent, so the payload holds exactly the fields the alert type reads.
-func buildFilters(filters *cloudflarenotificationpolicyv1alpha1.CloudflareNotificationPolicyFilters) cloudflare.NotificationPolicyFiltersPtrInput {
-	filterArgs := cloudflare.NotificationPolicyFiltersArgs{}
+func buildFilters(filters *cloudflarenotificationpolicyv1alpha1.CloudflareNotificationPolicyFilters) notificationpolicy.NotificationPolicyFiltersPtrInput {
+	filterArgs := notificationpolicy.NotificationPolicyFiltersArgs{}
 
 	if len(filters.Actions) > 0 {
 		filterArgs.Actions = pulumi.ToStringArray(filters.Actions)

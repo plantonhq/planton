@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfhealthcheck "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/healthcheck"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,11 +14,11 @@ import (
 func healthcheck(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareHealthcheck.Spec
 
-	args := &cloudflare.HealthcheckArgs{
+	args := &cfhealthcheck.HealthcheckArgs{
 		ZoneId:  pulumi.String(spec.ZoneId.GetValue()),
 		Name:    pulumi.String(spec.Name),
 		Address: pulumi.String(spec.Address),
@@ -49,7 +50,7 @@ func healthcheck(
 	}
 
 	if spec.HttpConfig != nil {
-		httpArgs := &cloudflare.HealthcheckHttpConfigArgs{}
+		httpArgs := &cfhealthcheck.HealthcheckHttpConfigArgs{}
 		if spec.HttpConfig.Method != nil {
 			httpArgs.Method = pulumi.StringPtr(spec.HttpConfig.GetMethod())
 		}
@@ -84,7 +85,7 @@ func healthcheck(
 	}
 
 	if spec.TcpConfig != nil {
-		tcpArgs := &cloudflare.HealthcheckTcpConfigArgs{}
+		tcpArgs := &cfhealthcheck.HealthcheckTcpConfigArgs{}
 		if spec.TcpConfig.Method != nil {
 			tcpArgs.Method = pulumi.StringPtr(spec.TcpConfig.GetMethod())
 		}
@@ -94,7 +95,7 @@ func healthcheck(
 		args.TcpConfig = tcpArgs
 	}
 
-	createdHealthcheck, err := cloudflare.NewHealthcheck(
+	createdHealthcheck, err := cfhealthcheck.NewHealthcheck(
 		ctx,
 		"healthcheck",
 		args,

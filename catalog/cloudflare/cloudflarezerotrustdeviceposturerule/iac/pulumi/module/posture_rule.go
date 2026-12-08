@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustdeviceposturerulev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustdeviceposturerule/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustdeviceposturerule"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,11 +15,11 @@ import (
 func postureRule(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustDevicePostureRule.Spec
 
-	args := &cloudflare.ZeroTrustDevicePostureRuleArgs{
+	args := &zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.StringPtr(spec.Name),
 		Type:      pulumi.String(spec.Type),
@@ -35,9 +36,9 @@ func postureRule(
 	}
 
 	if len(spec.Match) > 0 {
-		matches := cloudflare.ZeroTrustDevicePostureRuleMatchArray{}
+		matches := zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleMatchArray{}
 		for _, row := range spec.Match {
-			matches = append(matches, cloudflare.ZeroTrustDevicePostureRuleMatchArgs{
+			matches = append(matches, zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleMatchArgs{
 				Platform: pulumi.StringPtr(row.Platform),
 			})
 		}
@@ -48,7 +49,7 @@ func postureRule(
 		args.Input = buildInput(spec.Input)
 	}
 
-	createdRule, err := cloudflare.NewZeroTrustDevicePostureRule(
+	createdRule, err := zerotrustdeviceposturerule.NewZeroTrustDevicePostureRule(
 		ctx,
 		"posture_rule",
 		args,
@@ -65,8 +66,8 @@ func postureRule(
 
 // buildInput maps the check parameters; unset fields are never sent, so each
 // rule's payload holds exactly the fields its type reads.
-func buildInput(input *cloudflarezerotrustdeviceposturerulev1alpha1.CloudflareZeroTrustDevicePostureRuleInput) cloudflare.ZeroTrustDevicePostureRuleInputTypePtrInput {
-	inputArgs := cloudflare.ZeroTrustDevicePostureRuleInputTypeArgs{}
+func buildInput(input *cloudflarezerotrustdeviceposturerulev1alpha1.CloudflareZeroTrustDevicePostureRuleInput) zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleInputTypePtrInput {
+	inputArgs := zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleInputTypeArgs{}
 
 	if input.OperatingSystem != "" {
 		inputArgs.OperatingSystem = pulumi.String(input.OperatingSystem)
@@ -126,7 +127,7 @@ func buildInput(input *cloudflarezerotrustdeviceposturerulev1alpha1.CloudflareZe
 		inputArgs.ExtendedKeyUsages = pulumi.ToStringArray(input.ExtendedKeyUsage)
 	}
 	if input.Locations != nil {
-		locations := cloudflare.ZeroTrustDevicePostureRuleInputLocationsArgs{}
+		locations := zerotrustdeviceposturerule.ZeroTrustDevicePostureRuleInputLocationsArgs{}
 		if len(input.Locations.Paths) > 0 {
 			locations.Paths = pulumi.ToStringArray(input.Locations.Paths)
 		}

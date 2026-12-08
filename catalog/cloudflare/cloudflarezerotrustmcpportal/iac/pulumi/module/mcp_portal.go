@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarezerotrustmcpportalv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustmcpportal/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/zerotrustaccessaicontrolsmcpportal"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,11 +16,11 @@ import (
 func mcpPortal(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareZeroTrustMcpPortal.Spec
 
-	args := &cloudflare.ZeroTrustAccessAiControlsMcpPortalArgs{
+	args := &zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalArgs{
 		AccountId:                            pulumi.String(spec.AccountId),
 		ZeroTrustAccessAiControlsMcpPortalId: pulumi.String(spec.PortalId),
 		Hostname:                             pulumi.String(spec.Hostname),
@@ -37,14 +38,14 @@ func mcpPortal(
 	}
 
 	if len(spec.Servers) > 0 {
-		servers := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerArray{}
+		servers := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerArray{}
 		for _, server := range spec.Servers {
 			servers = append(servers, buildServerRow(server))
 		}
 		args.Servers = servers
 	}
 
-	createdPortal, err := cloudflare.NewZeroTrustAccessAiControlsMcpPortal(
+	createdPortal, err := zerotrustaccessaicontrolsmcpportal.NewZeroTrustAccessAiControlsMcpPortal(
 		ctx,
 		"mcp_portal",
 		args,
@@ -63,8 +64,8 @@ func mcpPortal(
 // buildServerRow maps one published-server row. Omitted booleans are not
 // sent -- Cloudflare's defaults keep the server enabled with on-behalf
 // authentication.
-func buildServerRow(server *cloudflarezerotrustmcpportalv1alpha1.CloudflareZeroTrustMcpPortalServer) cloudflare.ZeroTrustAccessAiControlsMcpPortalServerArgs {
-	row := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerArgs{
+func buildServerRow(server *cloudflarezerotrustmcpportalv1alpha1.CloudflareZeroTrustMcpPortalServer) zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerArgs {
+	row := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerArgs{
 		ServerId: pulumi.String(server.ServerId.GetValue()),
 	}
 	if server.DefaultDisabled != nil {
@@ -75,9 +76,9 @@ func buildServerRow(server *cloudflarezerotrustmcpportalv1alpha1.CloudflareZeroT
 	}
 
 	if len(server.UpdatedPrompts) > 0 {
-		prompts := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArray{}
+		prompts := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArray{}
 		for _, override := range server.UpdatedPrompts {
-			prompt := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArgs{
+			prompt := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArgs{
 				Name: pulumi.String(override.Name),
 			}
 			if override.Alias != "" {
@@ -95,9 +96,9 @@ func buildServerRow(server *cloudflarezerotrustmcpportalv1alpha1.CloudflareZeroT
 	}
 
 	if len(server.UpdatedTools) > 0 {
-		tools := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArray{}
+		tools := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArray{}
 		for _, override := range server.UpdatedTools {
-			tool := cloudflare.ZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArgs{
+			tool := zerotrustaccessaicontrolsmcpportal.ZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArgs{
 				Name: pulumi.String(override.Name),
 			}
 			if override.Alias != "" {

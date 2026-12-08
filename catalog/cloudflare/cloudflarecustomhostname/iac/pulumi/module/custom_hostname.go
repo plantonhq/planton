@@ -3,7 +3,8 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflarecustomhostnamev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarecustomhostname/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/customhostname"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -14,11 +15,11 @@ import (
 func customHostname(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareCustomHostname.Spec
 
-	args := &cloudflare.CustomHostnameArgs{
+	args := &customhostname.CustomHostnameArgs{
 		ZoneId:   pulumi.String(spec.ZoneId.GetValue()),
 		Hostname: pulumi.String(spec.Hostname),
 	}
@@ -45,7 +46,7 @@ func customHostname(
 	// the one attribute, same as the Terraform module's lifecycle block).
 	// Trade-off, documented on the spec field: an in-place change of
 	// certificate_authority after create is NOT applied by this module.
-	created, err := cloudflare.NewCustomHostname(
+	created, err := customhostname.NewCustomHostname(
 		ctx,
 		"custom-hostname",
 		args,
@@ -72,8 +73,8 @@ func customHostname(
 // SDK names differ from the Terraform provider for two fields: the spec's
 // `custom_cert_bundle` maps to `CustomCertBundles` and `settings.tls_1_3` maps to
 // `Tls13`; both carry identical data — see ../../../GUIDE.md ("Field-name nuance").
-func buildSsl(s *cloudflarecustomhostnamev1alpha1.CloudflareCustomHostnameSsl) *cloudflare.CustomHostnameSslArgs {
-	args := &cloudflare.CustomHostnameSslArgs{}
+func buildSsl(s *cloudflarecustomhostnamev1alpha1.CloudflareCustomHostnameSsl) *customhostname.CustomHostnameSslArgs {
+	args := &customhostname.CustomHostnameSslArgs{}
 
 	bundleMethod := s.GetBundleMethod()
 	if bundleMethod == "" {
@@ -112,9 +113,9 @@ func buildSsl(s *cloudflarecustomhostnamev1alpha1.CloudflareCustomHostnameSsl) *
 	}
 
 	if len(s.CustomCertBundle) > 0 {
-		bundles := make(cloudflare.CustomHostnameSslCustomCertBundleArray, 0, len(s.CustomCertBundle))
+		bundles := make(customhostname.CustomHostnameSslCustomCertBundleArray, 0, len(s.CustomCertBundle))
 		for _, b := range s.CustomCertBundle {
-			bundles = append(bundles, &cloudflare.CustomHostnameSslCustomCertBundleArgs{
+			bundles = append(bundles, &customhostname.CustomHostnameSslCustomCertBundleArgs{
 				CustomCertificate: pulumi.String(b.CustomCertificate),
 				CustomKey:         pulumi.String(b.CustomKey),
 			})
@@ -123,7 +124,7 @@ func buildSsl(s *cloudflarecustomhostnamev1alpha1.CloudflareCustomHostnameSsl) *
 	}
 
 	if s.Settings != nil {
-		settings := &cloudflare.CustomHostnameSslSettingsArgs{}
+		settings := &customhostname.CustomHostnameSslSettingsArgs{}
 		if len(s.Settings.Ciphers) > 0 {
 			settings.Ciphers = pulumi.ToStringArray(s.Settings.Ciphers)
 		}

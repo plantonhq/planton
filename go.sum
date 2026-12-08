@@ -682,8 +682,6 @@ github.com/pulumi/pulumi-azure/sdk/v6 v6.38.0 h1:Dy27hUjOj545pkCX1+Hk4w69TackbAV
 github.com/pulumi/pulumi-azure/sdk/v6 v6.38.0/go.mod h1:U/+Cmdop0QSy2zy6Cmq9987Dnm+3WxKU6DIGHZpFU1o=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20260918.0 h1:uq7VYDSrWGfQZbyUKr9emUbqRy1RsSnaFQ67mlcLBWU=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20260918.0/go.mod h1:NPA79X6Wmyr5zNKd+N+RiVJN8duwIrRmIaed8HCL9EM=
-github.com/pulumi/pulumi-cloudflare/sdk/v6 v6.23.1 h1:RPF3DIxrwyEsoKgYNty38GZrj4FV2eiQTES/45o22ds=
-github.com/pulumi/pulumi-cloudflare/sdk/v6 v6.23.1/go.mod h1:nbhYGw+SAaftPha/I+3EW9ZctVxs2E1USlHKPon1l/A=
 github.com/pulumi/pulumi-digitalocean/sdk/v4 v4.79.1 h1:bXKgXwHta7hN4l4RJbKUWklKUnhHMPIsrFKGSldyIzQ=
 github.com/pulumi/pulumi-digitalocean/sdk/v4 v4.79.1/go.mod h1:Vmlf+kEyvDPgIJI2H5H7iLdYiuYgxJwYc3J8/ySbHCI=
 github.com/pulumi/pulumi-gcp/sdk/v9 v9.37.0 h1:52GsX1s6UymbSxCge2X/7uKvplAKlm4608FJK0+W9PM=

@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/customssl"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,11 +16,11 @@ import (
 func customSslCertificate(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareCustomSslCertificate.Spec
 
-	args := &cloudflare.CustomSslArgs{
+	args := &customssl.CustomSslArgs{
 		ZoneId:      pulumi.String(spec.ZoneId.GetValue()),
 		Certificate: pulumi.String(spec.Certificate),
 		PrivateKey:  pulumi.String(spec.PrivateKey.GetValue()),
@@ -41,12 +42,12 @@ func customSslCertificate(
 		args.CustomCsrId = pulumi.StringPtr(spec.CustomCsrId)
 	}
 	if spec.GeoRestrictions != nil && spec.GeoRestrictions.Label != nil {
-		args.GeoRestrictions = &cloudflare.CustomSslGeoRestrictionsArgs{
+		args.GeoRestrictions = &customssl.CustomSslGeoRestrictionsArgs{
 			Label: pulumi.StringPtr(spec.GeoRestrictions.GetLabel()),
 		}
 	}
 
-	createdCertificate, err := cloudflare.NewCustomSsl(
+	createdCertificate, err := customssl.NewCustomSsl(
 		ctx,
 		"custom_ssl_certificate",
 		args,

@@ -3,7 +3,10 @@ package module
 import (
 	"github.com/pkg/errors"
 	cloudflareemailroutingzonev1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareemailroutingzone/v1alpha1"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/emailroutingcatchall"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/emailroutingdns"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/emailroutingsettings"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -13,7 +16,7 @@ import (
 func emailRoutingZone(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareEmailRoutingZone.Spec
 
@@ -33,10 +36,10 @@ func emailRoutingZone(
 	// "inconsistent result after apply". Ignoring it keeps adoption at zero
 	// change and every later update clean; the zone's value is set in the
 	// Cloudflare dashboard (provider-parity.yaml records the exclusion).
-	settings, err := cloudflare.NewEmailRoutingSettings(
+	settings, err := emailroutingsettings.NewEmailRoutingSettings(
 		ctx,
 		"email-routing-settings",
-		&cloudflare.EmailRoutingSettingsArgs{
+		&emailroutingsettings.EmailRoutingSettingsArgs{
 			ZoneId: pulumi.String(zoneId),
 		},
 		pulumi.Provider(cloudflareProvider),
@@ -50,7 +53,7 @@ func emailRoutingZone(
 		// Map each typed catch-all action onto the provider's generic
 		// {type, value[]}: forward -> destination addresses; worker -> the
 		// single script name; drop -> no values.
-		actions := cloudflare.EmailRoutingCatchAllActionArray{}
+		actions := emailroutingcatchall.EmailRoutingCatchAllActionArray{}
 		for _, a := range ca.Actions {
 			values := pulumi.StringArray{}
 			switch a.Type {
@@ -63,19 +66,19 @@ func emailRoutingZone(
 					values = append(values, pulumi.String(a.Worker.GetValue()))
 				}
 			}
-			actions = append(actions, cloudflare.EmailRoutingCatchAllActionArgs{
+			actions = append(actions, emailroutingcatchall.EmailRoutingCatchAllActionArgs{
 				Type:   pulumi.String(a.Type.String()),
 				Values: values,
 			})
 		}
 
-		catchAllArgs := &cloudflare.EmailRoutingCatchAllArgs{
+		catchAllArgs := &emailroutingcatchall.EmailRoutingCatchAllArgs{
 			ZoneId:  pulumi.String(zoneId),
 			Enabled: pulumi.Bool(ca.Enabled),
 			// "all" is the only matcher type Cloudflare permits on the
 			// catch-all, so the module supplies it.
-			Matchers: cloudflare.EmailRoutingCatchAllMatcherArray{
-				cloudflare.EmailRoutingCatchAllMatcherArgs{Type: pulumi.String("all")},
+			Matchers: emailroutingcatchall.EmailRoutingCatchAllMatcherArray{
+				emailroutingcatchall.EmailRoutingCatchAllMatcherArgs{Type: pulumi.String("all")},
 			},
 			Actions: actions,
 		}
@@ -87,7 +90,7 @@ func emailRoutingZone(
 		// API call) -- destroying it drops it from state and the zone keeps its
 		// last catch-all configuration. The zone-level destroy (disabling Email
 		// Routing) is what actually retires the behavior.
-		_, err := cloudflare.NewEmailRoutingCatchAll(
+		_, err := emailroutingcatchall.NewEmailRoutingCatchAll(
 			ctx,
 			"email-routing-catch-all",
 			catchAllArgs,
@@ -101,13 +104,13 @@ func emailRoutingZone(
 
 	if spec.LockDnsRecords {
 		// dns_name targets a subdomain of the zone; empty routes the apex.
-		dnsArgs := &cloudflare.EmailRoutingDnsArgs{
+		dnsArgs := &emailroutingdns.EmailRoutingDnsArgs{
 			ZoneId: pulumi.String(zoneId),
 		}
 		if spec.DnsName != "" {
 			dnsArgs.Name = pulumi.String(spec.DnsName)
 		}
-		_, err := cloudflare.NewEmailRoutingDns(
+		_, err := emailroutingdns.NewEmailRoutingDns(
 			ctx,
 			"email-routing-dns",
 			dnsArgs,

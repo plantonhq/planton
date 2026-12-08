@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workerskv"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -10,8 +11,8 @@ import (
 func kvPair(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
-) (*cloudflare.WorkersKv, error) {
+	cloudflareProvider *cloudflaresdk.Provider,
+) (*workerskv.WorkersKv, error) {
 	spec := locals.CloudflareWorkersKvPair.Spec
 
 	namespaceId := ""
@@ -19,7 +20,7 @@ func kvPair(
 		namespaceId = spec.NamespaceId.GetValue()
 	}
 
-	args := &cloudflare.WorkersKvArgs{
+	args := &workerskv.WorkersKvArgs{
 		AccountId:   pulumi.String(spec.AccountId),
 		NamespaceId: pulumi.String(namespaceId),
 		KeyName:     pulumi.String(spec.KeyName),
@@ -29,7 +30,7 @@ func kvPair(
 		args.Metadata = pulumi.StringPtr(spec.Metadata)
 	}
 
-	created, err := cloudflare.NewWorkersKv(
+	created, err := workerskv.NewWorkersKv(
 		ctx,
 		"kv-pair",
 		args,

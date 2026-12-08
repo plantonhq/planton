@@ -2,7 +2,8 @@ package module
 
 import (
 	"github.com/pkg/errors"
-	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk"
+	cfworkflow "github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workflow"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -15,11 +16,11 @@ import (
 func workflow(
 	ctx *pulumi.Context,
 	locals *Locals,
-	cloudflareProvider *cloudflare.Provider,
+	cloudflareProvider *cloudflaresdk.Provider,
 ) error {
 	spec := locals.CloudflareWorkflow.Spec
 
-	args := &cloudflare.WorkflowArgs{
+	args := &cfworkflow.WorkflowArgs{
 		AccountId:    pulumi.String(spec.AccountId),
 		WorkflowName: pulumi.String(spec.WorkflowName),
 		ClassName:    pulumi.String(spec.ClassName),
@@ -31,7 +32,7 @@ func workflow(
 	// pass through verbatim. Only set what the manifest states -- an absent
 	// tree keeps Cloudflare's defaults.
 	if spec.DefaultRetention != nil {
-		retention := cloudflare.WorkflowDefaultRetentionArgs{}
+		retention := cfworkflow.WorkflowDefaultRetentionArgs{}
 		if spec.DefaultRetention.ErrorRetention != "" {
 			retention.ErrorRetention = pulumi.String(spec.DefaultRetention.ErrorRetention)
 		}
@@ -42,22 +43,22 @@ func workflow(
 	}
 
 	if spec.Limits != nil && spec.Limits.Steps != nil {
-		args.Limits = cloudflare.WorkflowLimitsArgs{
+		args.Limits = cfworkflow.WorkflowLimitsArgs{
 			Steps: pulumi.IntPtr(int(spec.Limits.GetSteps())),
 		}
 	}
 
 	if len(spec.Schedules) > 0 {
-		schedules := cloudflare.WorkflowScheduleArray{}
+		schedules := cfworkflow.WorkflowScheduleArray{}
 		for _, schedule := range spec.Schedules {
-			schedules = append(schedules, cloudflare.WorkflowScheduleArgs{
+			schedules = append(schedules, cfworkflow.WorkflowScheduleArgs{
 				Cron: pulumi.String(schedule.Cron),
 			})
 		}
 		args.Schedules = schedules
 	}
 
-	createdWorkflow, err := cloudflare.NewWorkflow(
+	createdWorkflow, err := cfworkflow.NewWorkflow(
 		ctx,
 		"workflow",
 		args,
