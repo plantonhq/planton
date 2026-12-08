@@ -24,6 +24,9 @@ spec:
   # apply-idempotency re-plan green, plus blind import round-trips on the
   # Terraform lanes -- including the two-resource single-identity import
   # (tunnel + config, remote-ingress) at a clean no-op plan.
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0) on the test account: every scenario ran the full lifecycle on
+  # both engines, the Terraform lane's import round-trip included.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15

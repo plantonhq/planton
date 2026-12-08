@@ -22,16 +22,15 @@ spec:
   # Wirefilter expressions are API-reformatted; the idempotency re-plan is the
   # drift canary.
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    Awaiting its first live run at cloudflare/cloudflare 5.30.0. The upstream
-    defect that held it (terraform-provider-cloudflare issue #7106, a
-    refresh-inclusive plan that never converged) is closed, and at 5.30 the
-    provider manages exactly the rule_settings, schedule and expiration the
-    configuration sets, which the modules now send as declared. The lanes
-    need a Zero Trust organization on the test account and a token holding
-    Zero Trust permissions; both Pulumi lanes passed every phase on
-    2026-08-26. Unblock: run both lanes unchanged -- scenarios, verifier and
-    import map are ready.
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0) on the test account's Zero Trust organization: both engines ran
+  # dns-block-minimal and http-session-check through deploy, idempotency,
+  # REST verify, destroy and verify-absent, and the Terraform lane's import
+  # round-trip re-imported each at zero change. The refresh-inclusive
+  # re-plan converges now that the provider (upstream #7106, closed)
+  # manages exactly the rule_settings, schedule and expiration the modules
+  # send as declared.
+  status: green
+  validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10
   cost_class: cheap_ephemeral

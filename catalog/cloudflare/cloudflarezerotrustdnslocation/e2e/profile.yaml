@@ -14,6 +14,11 @@ spec:
   # re-plan.
   tier: 1
   cost_class: cheap_ephemeral
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0) on the test account: minimal and endpoints-doh ran the full
+  # lifecycle on both engines with the always-sent dns64_enabled and the
+  # endpoint networks, the Terraform lane's import round-trip included (beside
+  # the account's standing default location).
   status: green
   # LIVE-PROVEN 2026-08-26: minimal + endpoints-doh on both engines, full
   # lifecycle, blind import round-trips at ZERO declared tolerances. Three

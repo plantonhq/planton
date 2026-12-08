@@ -17,6 +17,11 @@ spec:
   # CLOUDFLARE_API_TOKEN): a 403 on the PUT under our token credential is
   # the expected ambush, and a recorded deferral is the honest outcome.
   tier: 1
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0) on the test account: login-design ran on both engines against the
+  # test account's Zero Trust organization, the Terraform lane's import round-
+  # trip included (service_token_inactivity joins the write-normalized
+  # attributes in the import catalog).
   status: green
   # LIVE-PROVEN 2026-08-27: login-design on both engines, full lifecycle,
   # with the two-resource blind round-trip (organization + key

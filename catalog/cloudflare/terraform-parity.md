@@ -67,7 +67,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**49 of 66 kinds are at total accounting; 59 proven live.**
+**49 of 66 kinds are at total accounting; 60 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareZeroTrustDeviceDefaultProfile | 29 | 16 | 8 | 1 | 4 | ❌ | ✅ pulumi, terraform |
 | CloudflareZeroTrustDevicePostureRule | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustDnsLocation | 9 | 6 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustGatewayPolicy | 13 | 9 | 4 | 0 | 0 | ✅ | — |
+| CloudflareZeroTrustGatewayPolicy | 13 | 9 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustGatewaySettings | 10 | 3 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustList | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustMcpPortal | 7 | 5 | 1 | 0 | 2 | ❌ | ✅ pulumi, terraform |

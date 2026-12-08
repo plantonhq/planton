@@ -24,6 +24,11 @@ spec:
   # module's missing main_module="index.js" default (legacy-script upload
   # rejected ES-module syntax) and the traces propagation_policy account
   # feature gate (403 code 100342) -- that field is offline-only here now.
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0) on the test account: minimal and observability-json ran the full
+  # lifecycle on both engines, and the Terraform lane's import round-trip re-
+  # imported each (the observability values equal to Cloudflare's defaults are
+  # import-normalized in iac/import-map.yaml).
   status: green
   timeout_minutes: 15
   validated_provisioners:

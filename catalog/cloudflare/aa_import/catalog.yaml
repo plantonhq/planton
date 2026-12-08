@@ -350,14 +350,17 @@ spec:
     # state where config carried null (the boolean is in the provider's own
     # import-test ignore list -- zero_trust_organization resource_test.go,
     # ImportStateVerifyIgnore, v5.23.0; the list measured live 2026-08-27,
-    # same direction). The first post-adoption apply re-asserts both as
-    # no-ops.
+    # same direction). service_token_inactivity lands the same way: an
+    # import reads Cloudflare's disabled default where config carried null
+    # (measured live 2026-12-09 at v5.30.0). The first post-adoption apply
+    # re-asserts all three as no-ops.
     - terraform_type: cloudflare_zero_trust_organization
       pulumi_type: cloudflare:index/zeroTrustOrganization:ZeroTrustOrganization
       id_format: "{account_id}"
       write_normalized_attributes:
         - deny_unmatched_requests
         - deny_unmatched_requests_exempted_zone_names
+        - service_token_inactivity
     # The key-rotation cadence is an account singleton like the org itself.
     - terraform_type: cloudflare_zero_trust_access_key_configuration
       pulumi_type: cloudflare:index/zeroTrustAccessKeyConfiguration:ZeroTrustAccessKeyConfiguration

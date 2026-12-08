@@ -25,6 +25,10 @@ The catalog's Cloudflare kinds ran cloudflare/cloudflare 5.28.0 while 5.30.0 was
 
 ## Proof
 
-- Both engines: CloudflareEmailRoutingZone (subaddressing on, then off, with the Terraform lane's import round-trip) and CloudflareDnsZone (three scenarios, import round-trips included) ran live on the test account.
+- Both engines, live on the test account, every Terraform lane with its import round-trip:
+  - CloudflareEmailRoutingZone (subaddressing on, then off) and CloudflareDnsZone (three scenarios).
+  - On the test account's new Zero Trust organization: CloudflareZeroTrustGatewayPolicy (its first converging Terraform lanes, so the kind leaves its deferral), CloudflareZeroTrustMcpPortal, CloudflareZeroTrustTunnel, CloudflareZeroTrustAccessPolicy, CloudflareZeroTrustDnsLocation and CloudflareZeroTrustOrganization.
+  - CloudflareWorker and CloudflareSecretsStoreSecret.
+- Two import normalizations at 5.30 are now declared: a Worker's observability values equal to Cloudflare's defaults (the kind's import map) and the Zero Trust organization's `service_token_inactivity` (the provider's import catalog).
 - Offline: `tofu validate` on all 66 modules, OpenTofu plans of the load balancer's pool sets and the Worker's params and targeted placement, and Pulumi previews of every changed kind.
 - `buf breaking` against v0.6.66: 0 blocking; the advisories are the `audit_ssh` deletion and the `RuleSettings` renumbering.

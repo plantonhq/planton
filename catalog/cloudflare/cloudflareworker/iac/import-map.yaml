@@ -9,6 +9,25 @@ spec:
   # {zone_id}/{route_id} keyed by list index. account_id is spec-relative
   # (from_spec_field: account_id), never an output — the harness
   # already knows the account.
+  # The script's observability values that equal Cloudflare's defaults
+  # (head_sampling_rate 1, the logs block) are kept out of state on import
+  # by the provider, so a manifest declaring them plans one write of the
+  # same values after an adoption -- functionally a no-op (measured live on
+  # 2026-12-09 at cloudflare/cloudflare 5.30.0; the deploy's own re-plan
+  # holds them and stays clean).
+  import_normalized:
+    - tofu_resource_name: main
+      sub_paths:
+        - path: observability.head_sampling_rate
+          reason: >-
+            Equal to Cloudflare's default, so the provider leaves it out of
+            imported state; the first apply after adoption re-sends the
+            same value.
+        - path: observability.logs
+          reason: >-
+            The logs block at Cloudflare's defaults is left out of imported
+            state by the provider; the first apply after adoption re-sends
+            the same block.
   values:
     - name: account_id
       derivations:
