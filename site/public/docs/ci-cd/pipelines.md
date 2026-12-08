@@ -150,7 +150,27 @@ Both settings are available on the service's **Configuration** tab in the web co
 
 ## Manual Approval Gates
 
-A run pauses for approval before it deploys to a **protected environment**. Protection is a property of the environment, set once on it, so every service that deploys there inherits the gate; a service carries no approval switch of its own. Your Promotion Paths decide only the order a run walks, never who must approve. The person who started the run cannot approve it while another approver exists.
+A run pauses for approval before it deploys to a **protected environment**. Protection is a property of the environment, set once on it, so every service that deploys there inherits the gate; a service carries no approval switch of its own. Your Promotion Paths decide only the order a run walks, never who must approve.
+
+### Someone Else Approves
+
+In a protected environment, nobody behind a run approves it while another approver exists. The run names its people, and every surface shows them: the run page, its approval gate, the CLI, the activity feed and the approval notification.
+
+| Who | Where Planton learns it |
+|-----|--------------------------|
+| Started the run | The person who ran, promoted or deployed it in Planton. |
+| Pushed it | The GitHub account GitHub names as the push's sender (for a merged pull request, whoever merged it), or the account GitHub Actions names as the workflow's actor. A Run on a commit someone else pushed names that person. |
+| Saved its settings | Everyone who saved that environment's settings, or a setting every environment shares, since the environment last shipped. |
+
+The person who is refused reads why and who can approve instead: "You pushed this change, so someone else approves it into this protected environment. Owen Diaz or Ravi Kumar can approve it." When you are the environment's only approver, you approve your own change.
+
+A push names a GitHub account. Planton matches it to a person through the GitHub account that person linked, never through the email a commit carries. Link yours once, from your profile in the console or with:
+
+```bash
+planton profile github link
+```
+
+Linking opens GitHub's own sign-in, so GitHub confirms the account is yours; nothing is typed. A push from a GitHub account nobody has linked still deploys, and the gate says so: "Pushed by @ghost-dev on GitHub, not linked to anyone in Acme." To approve such a push you link your own GitHub account first, so Planton can tell the push isn't yours, unless you are the only approver.
 
 When a pipeline reaches a gated environment:
 

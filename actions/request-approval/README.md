@@ -9,7 +9,7 @@ Your workflow run is the pipeline and Planton is a step in it. A protected envir
 
 **When the decision comes later, Planton continues your run.** Planton re-runs the `<env> · approval` job in the same workflow run (GitHub's "re-run a job and its dependent jobs"). The job's new attempt hears the decision: approved, and `<env>` follows the deploy to online; rejected, superseded by a newer push, or cancelled, and the job goes red with the reason. If your run is still busy with other jobs when the decision comes, Planton waits for it to end. The job's message says up front whether Planton will continue the run. Planton can when the service's GitHub connection reaches this repository and may re-run jobs ("Actions: Read and write" for a GitHub App); when it can't, the message says why, and someone re-runs the job after the decision instead.
 
-The people who can approve, and the rule that the person who started a deploy cannot approve it, are Planton's, exactly as for any deploy.
+The people who can approve, and the rule that nobody behind a deploy approves it (the workflow's actor among them), are Planton's, exactly as for any deploy.
 
 Signing in needs no stored key: the CLI trades the job's own OIDC token for a short-lived Planton credential, scoped to the service this repository's token names. Set up the trust once in the console (**Organization Settings → Trusted Workflows**), which writes the whole workflow for you; the [deploy action's README](../deploy/README.md#one-time-setup-for-connected-mode-keyless-trust) explains the trust.
 

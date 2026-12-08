@@ -161,7 +161,7 @@ Worth knowing:
 - **The wait holds a runner.** It counts toward your Actions minutes and the job's `timeout-minutes`. Set `wait-for-approval: 0` if nobody watches your pushes: the job then ends as soon as it asks, and Planton's re-run does the rest.
 - **A busy run is continued when it ends.** GitHub re-runs a job only in a finished run, so a decision that lands while your other jobs still run is acted on when the run ends.
 - **A job is never re-run twice.** Planton re-runs the approval job only when GitHub shows it ended still waiting. If your tests skipped it, Planton says so instead of running past them.
-- **The credential never approves.** Approvals, and the rule that the person who started a deploy cannot approve it, are Planton's, exactly as for any deploy.
+- **The credential never approves.** Approvals, and the rule that nobody behind a deploy approves it (the workflow's actor among them, by their linked GitHub account), are Planton's, exactly as for any deploy.
 
 ## Pause and Remove
 
