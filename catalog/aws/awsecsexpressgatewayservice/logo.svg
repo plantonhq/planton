@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><desc>Planton-drawn glyph: an ECS Express service: a container speeding forward, trailed by motion lines and led by an arrowhead</desc>
-  <g fill="none" stroke="#ED7100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="17" y="13" width="19" height="22" rx="2"/>
-    <path d="M22.5 18v12M26.5 18v12M30.5 18v12"/>
-    <path d="M6 18h7M4 24h9M6 30h7"/>
-    <path d="M38 17l6 7-6 7"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><desc>Planton-drawn glyph: an ECS Express service: a container carrying a lightning bolt, trailed by motion lines, drawn solid on a 3-unit grid so its body and lines land on pixels at 16px</desc>
+  <rect x="15" y="9" width="27" height="30" rx="3" fill="#ED7100"/>
+  <path d="M31.5 12L21 27h7.5l-3 9L36 21h-7.5l3-9z" fill="#FFFFFF"/>
+  <path d="M3 15h9v3H3zM0 24h12v3H0zM3 33h9v3H3z" fill="#ED7100"/>
 </svg>
