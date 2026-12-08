@@ -29,6 +29,24 @@ spec:
           - secretsmanager:GetSecretValue
           - kms:Decrypt
         notes: Covers aws_ecs_express_gateway_service -- create (which also creates the "default" cluster when the service names none), the reads during plan and refresh, an update rolling a canary deployment, and delete. DescribeServices reads the ECS service AWS runs for it by its ARN -- its deployments, rollout state and events -- which is how a deploy learns the service came online (the Express status reads ACTIVE before any task runs). Everything AWS provisions around the service (the load balancer, its certificate, security groups, autoscaling, the log group, the alarm) is created by ECS with the infrastructure role, never by this principal. The service's execution role reads every secret its variables name by ARN when a task starts (the module's kept copies, a platform's secret delivered by name, the team's own), each through that secret's own policy, which AWS caps by the role's permissions boundary -- a role Planton creates under Access Granting needs secretsmanager:GetSecretValue in its boundary, and kms:Decrypt for a secret a customer-managed key encrypts (fixed_boundary_actions).
+      - sid: ListStoppedTasks
+        actions:
+          - ecs:ListTasks
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Not the module's: a deploy's online check reads the service's stopped tasks when the rollout fails or stalls, because why a task stopped (a secret its execution role could not read, an image it could not pull, a health check it failed) is on the task and never on the service. ListTasks filtered by the service and desired status STOPPED finds them. The wildcard is forced: AWS authorizes ListTasks against container instances, which a Fargate service has none of; the ecs:cluster condition key can pin the cluster in a hardened deployment."
+      - sid: DescribeStoppedTasks
+        actions:
+          - ecs:DescribeTasks
+        resources:
+          - arn:aws:ecs:*:*:task/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Not the module's -- the online check describes the stopped tasks ListTasks found and quotes the newest one's stoppedReason (and its first failed container's reason) in the run's verdict.
       - sid: PassServiceRoles
         actions:
           - iam:PassRole

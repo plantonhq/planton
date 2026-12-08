@@ -21,7 +21,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### AWS Account
 
-- **Permissions** — the credentials used by the Provider Connection need `ecs:CreateExpressGatewayService`, `ecs:DescribeExpressGatewayService`, `ecs:UpdateExpressGatewayService`, `ecs:DeleteExpressGatewayService` and ECS tagging, `iam:PassRole` on the three roles, and, for kept secrets, Secrets Manager create, read, write and delete on those secrets.
+- **Permissions** — the credentials used by the Provider Connection need `ecs:CreateExpressGatewayService`, `ecs:DescribeExpressGatewayService`, `ecs:UpdateExpressGatewayService`, `ecs:DeleteExpressGatewayService` and ECS tagging, `iam:PassRole` on the three roles, and, for kept secrets, Secrets Manager create, read, write and delete on those secrets. A deploy's online check reads the service (`ecs:DescribeServices`) and, when a rollout fails, its stopped tasks (`ecs:ListTasks`, `ecs:DescribeTasks`) to say why a task stopped.
 - **A default VPC, or your own subnets** — with no `network`, AWS places the service in the default VPC's subnets.
 - **Egress for private tasks** — tasks in private subnets pull images and reach AWS APIs through a NAT gateway or VPC endpoints.
 

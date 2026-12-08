@@ -25,6 +25,24 @@ spec:
         reach: target
         privilege: ordinary
         notes: "Covers aws_ecs_service -- creation, convergence of every declared block (deployment configuration, Service Connect, volume configuration), and the scale-to-zero-then-delete teardown. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - sid: ListStoppedTasks
+        actions:
+          - ecs:ListTasks
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Not the module's: a deploy's online check reads the service's stopped tasks when the rollout fails or stalls, because why a task stopped (a secret its execution role could not read, an image it could not pull, a health check it failed) is on the task and never on the service. ListTasks filtered by the service and desired status STOPPED finds them. The wildcard is forced: AWS authorizes ListTasks against container instances, which a Fargate service has none of; the ecs:cluster condition key can pin the cluster in a hardened deployment."
+      - sid: DescribeStoppedTasks
+        actions:
+          - ecs:DescribeTasks
+        resources:
+          - arn:aws:ecs:*:*:task/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Not the module's -- the online check describes the stopped tasks ListTasks found and quotes the newest one's stoppedReason (and its first failed container's reason) in the run's verdict.
       - sid: ManageAutoscaling
         actions:
           - application-autoscaling:RegisterScalableTarget

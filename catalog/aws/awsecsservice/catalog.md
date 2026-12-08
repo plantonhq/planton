@@ -22,7 +22,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### AWS Account
 
-- **ECS permissions** — the credentials used by the Provider Connection must have `ecs:CreateService`, `ecs:UpdateService`, `ecs:DeleteService`, and `ecs:DescribeServices`, plus `iam:PassRole` on the task definition's roles and, for autoscaling, `application-autoscaling:RegisterScalableTarget`, `DeregisterScalableTarget`, `DescribeScalableTargets`, `ListTagsForResource`, `TagResource`, `UntagResource`, `PutScalingPolicy`, `DeleteScalingPolicy` and `DescribeScalingPolicies`.
+- **ECS permissions** — the credentials used by the Provider Connection must have `ecs:CreateService`, `ecs:UpdateService`, `ecs:DeleteService`, and `ecs:DescribeServices`, plus `iam:PassRole` on the task definition's roles and, for autoscaling, `application-autoscaling:RegisterScalableTarget`, `DeregisterScalableTarget`, `DescribeScalableTargets`, `ListTagsForResource`, `TagResource`, `UntagResource`, `PutScalingPolicy`, `DeleteScalingPolicy` and `DescribeScalingPolicies`. A deploy's online check also reads the service's stopped tasks (`ecs:ListTasks`, `ecs:DescribeTasks`) to say why a task stopped when a rollout fails.
 - **Listener association** — AWS requires each referenced target group to already be associated with a load-balancer listener at service creation; deploy the listener (rules) first.
 - **Egress for private tasks** — tasks in private subnets reach ECR and AWS APIs through a NAT gateway or VPC endpoints.
 
