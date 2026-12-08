@@ -3,6 +3,7 @@ package runner
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -141,14 +142,19 @@ var envTokenPattern = regexp.MustCompile(`\$\{E2E_ENV:(` + EnvTokenPrefix + `[A-
 // fields should carry it: metadata names must stay stable because prerequisite
 // FK resolution and human debugging both key off them.
 func ExpandManifestTokens(manifestPath, runID, scenario string, clock time.Time) (string, error) {
-	raw, err := os.ReadFile(manifestPath)
+	source, err := os.ReadFile(manifestPath)
 	if err != nil {
 		return "", errors.Wrapf(err, "failed to read manifest %s for token expansion", manifestPath)
 	}
-	hasEnvTokens := strings.Contains(string(raw), "${E2E_ENV:")
-	hasScenarioToken := strings.Contains(string(raw), ScenarioToken)
-	hasTimeTokens := strings.Contains(string(raw), TimeTokenPrefix)
-	hasRunIDToken := strings.Contains(string(raw), RunIDToken) || strings.Contains(string(raw), UnderscoreRunIDToken) || strings.Contains(string(raw), AlnumRunIDToken)
+	// Only what a deploy reads is expanded: a whole-line comment that names a
+	// token ("injects ${E2E_ENV:...} where an active zone is needed") is
+	// prose, never a value, so it neither requires its variable nor counts as
+	// a token. Comments are set aside here and put back verbatim at the end.
+	raw, restoreComments := maskComments(string(source))
+	hasEnvTokens := strings.Contains(raw, "${E2E_ENV:")
+	hasScenarioToken := strings.Contains(raw, ScenarioToken)
+	hasTimeTokens := strings.Contains(raw, TimeTokenPrefix)
+	hasRunIDToken := strings.Contains(raw, RunIDToken) || strings.Contains(raw, UnderscoreRunIDToken) || strings.Contains(raw, AlnumRunIDToken)
 	if !hasRunIDToken && !hasEnvTokens && !hasScenarioToken && !hasTimeTokens {
 		return manifestPath, nil
 	}
@@ -162,7 +168,7 @@ func ExpandManifestTokens(manifestPath, runID, scenario string, clock time.Time)
 	// The variants substitute first: RunIDToken is not a textual prefix of
 	// them (the closing brace differs), but explicit ordering keeps the
 	// intent obvious.
-	expanded := strings.ReplaceAll(string(raw), UnderscoreRunIDToken, strings.ReplaceAll(runID, "-", "_"))
+	expanded := strings.ReplaceAll(raw, UnderscoreRunIDToken, strings.ReplaceAll(runID, "-", "_"))
 	expanded = strings.ReplaceAll(expanded, AlnumRunIDToken, strings.ReplaceAll(runID, "-", ""))
 	expanded = strings.ReplaceAll(expanded, RunIDToken, runID)
 	expanded = strings.ReplaceAll(expanded, ScenarioToken, scenario)
@@ -228,10 +234,40 @@ func ExpandManifestTokens(manifestPath, runID, scenario string, clock time.Time)
 		return "", errors.Wrap(err, "failed to create temp dir for expanded manifest")
 	}
 	tmpPath := filepath.Join(tmpDir, filepath.Base(manifestPath))
-	if err := os.WriteFile(tmpPath, []byte(expanded), 0o600); err != nil {
+	if err := os.WriteFile(tmpPath, []byte(restoreComments(expanded)), 0o600); err != nil {
 		return "", errors.Wrap(err, "failed to write expanded manifest")
 	}
 	return tmpPath, nil
+}
+
+// commentLine is a whole-line YAML comment: only whitespace before the '#'.
+// A comment after a value on the same line is left to the value's line: telling
+// it apart from a '#' inside a quoted scalar needs a YAML-aware scan.
+var commentLine = regexp.MustCompile(`^\s*#`)
+
+// maskComments replaces every whole-line comment with a placeholder that holds
+// no token, and returns the masked text with the function that puts the
+// comments back. The placeholder keeps the comment's own line, so line-based
+// passes (the multi-line value pass) see the document's real shape.
+func maskComments(text string) (string, func(string) string) {
+	lines := strings.Split(text, "\n")
+	comments := map[string]string{}
+	for i, line := range lines {
+		if commentLine.MatchString(line) {
+			placeholder := fmt.Sprintf("#\x00planton-e2e-comment-%d\x00", i)
+			comments[placeholder] = line
+			lines[i] = placeholder
+		}
+	}
+	return strings.Join(lines, "\n"), func(expanded string) string {
+		out := strings.Split(expanded, "\n")
+		for i, line := range out {
+			if original, ok := comments[line]; ok {
+				out[i] = original
+			}
+		}
+		return strings.Join(out, "\n")
+	}
 }
 
 // expandMultilineEnvToken substitutes one env token whose value spans multiple

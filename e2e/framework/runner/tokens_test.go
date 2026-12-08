@@ -305,3 +305,76 @@ func TestExpandManifestTokens_RunClock(t *testing.T) {
 		}
 	}
 }
+
+// A whole-line comment is prose: a token it names is neither required nor
+// expanded, and the comment reaches the expanded copy exactly as written.
+func TestExpandManifestTokens_CommentsAreNotExpanded(t *testing.T) {
+	const comment = "# arms that need an active zone inject ${E2E_ENV:PLANTON_E2E_UNSET_IN_THIS_TEST} instead"
+	src := writeTempManifest(t, strings.Join([]string{
+		comment,
+		"apiVersion: cloudflare.planton.dev/v1alpha1",
+		"kind: CloudflareDnsZone",
+		"metadata:",
+		"  name: fixed-name",
+		"spec:",
+		"  # carries ${E2E_RUN_ID} in its name",
+		"  zoneName: planton-e2e-${E2E_RUN_ID}.com",
+	}, "\n"))
+	os.Unsetenv("PLANTON_E2E_UNSET_IN_THIS_TEST")
+
+	out, err := ExpandManifestTokens(src, "ab12cd34", "minimal", LaneClock())
+	if err != nil {
+		t.Fatalf("a token in a comment must not be required: %v", err)
+	}
+	t.Cleanup(func() { os.Remove(out) })
+	expanded, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatalf("failed to read expanded manifest: %v", err)
+	}
+	got := string(expanded)
+	if !strings.Contains(got, "zoneName: planton-e2e-ab12cd34.com") {
+		t.Errorf("the value was not expanded:\n%s", got)
+	}
+	if !strings.Contains(got, comment) || !strings.Contains(got, "  # carries ${E2E_RUN_ID} in its name") {
+		t.Errorf("a comment changed:\n%s", got)
+	}
+}
+
+// The residual check reads only values: a comment that writes the token's
+// shape out ("${E2E_ENV:...}") never fails a manifest whose values are fine.
+func TestExpandManifestTokens_CommentedTokenShapePassesResidualCheck(t *testing.T) {
+	t.Setenv("PLANTON_E2E_TOKENS_TEST_VALUE", "value-a")
+	src := writeTempManifest(t, strings.Join([]string{
+		"# every arm reads ${E2E_ENV:...} from the batch bootstrap",
+		"spec:",
+		"  field: ${E2E_ENV:PLANTON_E2E_TOKENS_TEST_VALUE}",
+	}, "\n"))
+
+	out, err := ExpandManifestTokens(src, "", "", LaneClock())
+	if err != nil {
+		t.Fatalf("a commented token shape must not fail the residual check: %v", err)
+	}
+	t.Cleanup(func() { os.Remove(out) })
+	expanded, _ := os.ReadFile(out)
+	if !strings.Contains(string(expanded), "field: value-a") {
+		t.Errorf("the value was not expanded:\n%s", expanded)
+	}
+}
+
+// A manifest whose only tokens are in comments has nothing to expand: it
+// passes through untouched, even with no run id in scope.
+func TestExpandManifestTokens_CommentOnlyTokensPassThrough(t *testing.T) {
+	src := writeTempManifest(t, strings.Join([]string{
+		"# the scenario's name carries ${E2E_RUN_ID} when it has one",
+		"spec:",
+		"  field: fixed",
+	}, "\n"))
+
+	out, err := ExpandManifestTokens(src, "", "", LaneClock())
+	if err != nil {
+		t.Fatalf("a comment-only token must not require a run id: %v", err)
+	}
+	if out != src {
+		t.Errorf("expected the original path back, got %s", out)
+	}
+}
