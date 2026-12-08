@@ -28,7 +28,7 @@ The web console's creation wizard offers these targets, each picked from what yo
 | Provider | Target | What you get |
 |----------|--------|--------------|
 | Kubernetes | Deployment | Replicas on your cluster (EKS, GKE, AKS, self-managed), rolling updates and rollout verification |
-| AWS | ECS Express Mode | One Fargate service; AWS runs the cluster, the HTTPS load balancer, its certificate and autoscaling, and the service answers at its own HTTPS address |
+| AWS | Amazon ECS (Express Mode) | One Fargate service; AWS runs the cluster, the HTTPS load balancer, its certificate and autoscaling, and the service answers at its own HTTPS address |
 | AWS | Amazon ECS | Fargate tasks on the cluster and load balancer you already run |
 | Google Cloud | Cloud Run | Serverless containers that scale with traffic and serve a URL from the first deploy |
 | Azure | Container Apps | An app in a Container Apps environment you already run |
