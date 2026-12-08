@@ -400,8 +400,6 @@ type GetMagicTransitConnectorsResult struct {
 	LastUpdated                 string   `pulumi:"lastUpdated"`
 	LicenseKey                  string   `pulumi:"licenseKey"`
 	Notes                       string   `pulumi:"notes"`
-	Primary                     bool     `pulumi:"primary"`
-	SiteId                      string   `pulumi:"siteId"`
 	Timezone                    string   `pulumi:"timezone"`
 }
 
@@ -431,8 +429,6 @@ type GetMagicTransitConnectorsResultArgs struct {
 	LastUpdated                 pulumi.StringInput      `pulumi:"lastUpdated"`
 	LicenseKey                  pulumi.StringInput      `pulumi:"licenseKey"`
 	Notes                       pulumi.StringInput      `pulumi:"notes"`
-	Primary                     pulumi.BoolInput        `pulumi:"primary"`
-	SiteId                      pulumi.StringInput      `pulumi:"siteId"`
 	Timezone                    pulumi.StringInput      `pulumi:"timezone"`
 }
 
@@ -535,14 +531,6 @@ func (o GetMagicTransitConnectorsResultOutput) LicenseKey() pulumi.StringOutput 
 
 func (o GetMagicTransitConnectorsResultOutput) Notes() pulumi.StringOutput {
 	return o.ApplyT(func(v GetMagicTransitConnectorsResult) string { return v.Notes }).(pulumi.StringOutput)
-}
-
-func (o GetMagicTransitConnectorsResultOutput) Primary() pulumi.BoolOutput {
-	return o.ApplyT(func(v GetMagicTransitConnectorsResult) bool { return v.Primary }).(pulumi.BoolOutput)
-}
-
-func (o GetMagicTransitConnectorsResultOutput) SiteId() pulumi.StringOutput {
-	return o.ApplyT(func(v GetMagicTransitConnectorsResult) string { return v.SiteId }).(pulumi.StringOutput)
 }
 
 func (o GetMagicTransitConnectorsResultOutput) Timezone() pulumi.StringOutput {

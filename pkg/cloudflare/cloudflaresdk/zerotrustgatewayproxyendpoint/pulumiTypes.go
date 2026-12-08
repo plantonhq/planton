@@ -302,7 +302,7 @@ func (o GetZeroTrustGatewayProxyEndpointFilterPtrOutput) Search() pulumi.StringP
 type GetZeroTrustGatewayProxyEndpointsResult struct {
 	CreatedAt string `pulumi:"createdAt"`
 	Id        string `pulumi:"id"`
-	// Specify the list of CIDRs to restrict ingress connections.
+	// For `kind: ip`: Specify the list of CIDRs to restrict ingress connections.
 	Ips []string `pulumi:"ips"`
 	// The proxy endpoint kind
 	// Available values: "ip", "identity".
@@ -328,7 +328,7 @@ type GetZeroTrustGatewayProxyEndpointsResultInput interface {
 type GetZeroTrustGatewayProxyEndpointsResultArgs struct {
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
 	Id        pulumi.StringInput `pulumi:"id"`
-	// Specify the list of CIDRs to restrict ingress connections.
+	// For `kind: ip`: Specify the list of CIDRs to restrict ingress connections.
 	Ips pulumi.StringArrayInput `pulumi:"ips"`
 	// The proxy endpoint kind
 	// Available values: "ip", "identity".
@@ -399,7 +399,7 @@ func (o GetZeroTrustGatewayProxyEndpointsResultOutput) Id() pulumi.StringOutput 
 	return o.ApplyT(func(v GetZeroTrustGatewayProxyEndpointsResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Specify the list of CIDRs to restrict ingress connections.
+// For `kind: ip`: Specify the list of CIDRs to restrict ingress connections.
 func (o GetZeroTrustGatewayProxyEndpointsResultOutput) Ips() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayProxyEndpointsResult) []string { return v.Ips }).(pulumi.StringArrayOutput)
 }

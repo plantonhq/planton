@@ -17,18 +17,52 @@ type ZeroTrustDevicePostureIntegrationConfig struct {
 	// If present, this id will be passed in the `CF-Access-Client-ID` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 	AccessClientId *string `pulumi:"accessClientId"`
 	// If present, this secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
+	//
+	// This secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 	AccessClientSecret *string `pulumi:"accessClientSecret"`
 	// The Workspace One API URL provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike API URL.
+	//
+	// The Uptycs API URL.
+	//
+	// The Tanium API URL.
+	//
+	// The SentinelOne S2S API URL.
+	//
+	// The Custom Device Posture Integration  API URL.
 	ApiUrl *string `pulumi:"apiUrl"`
 	// The Workspace One Authorization URL depending on your region.
 	AuthUrl *string `pulumi:"authUrl"`
 	// The Workspace One client ID provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike client ID.
+	//
+	// The Intune client ID.
+	//
+	// The Kolide client ID.
 	ClientId *string `pulumi:"clientId"`
 	// The Uptycs client secret.
 	ClientKey *string `pulumi:"clientKey"`
 	// The Workspace One client secret provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike client secret.
+	//
+	// The Uptycs client secret.
+	//
+	// The Intune client secret.
+	//
+	// The Kolide client secret.
+	//
+	// The Tanium client secret.
+	//
+	// The SentinelOne S2S client secret.
 	ClientSecret *string `pulumi:"clientSecret"`
 	// The Crowdstrike customer ID.
+	//
+	// The Uptycs customer ID.
+	//
+	// The Intune customer ID.
 	CustomerId *string `pulumi:"customerId"`
 }
 
@@ -47,18 +81,52 @@ type ZeroTrustDevicePostureIntegrationConfigArgs struct {
 	// If present, this id will be passed in the `CF-Access-Client-ID` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 	AccessClientId pulumi.StringPtrInput `pulumi:"accessClientId"`
 	// If present, this secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
+	//
+	// This secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 	AccessClientSecret pulumi.StringPtrInput `pulumi:"accessClientSecret"`
 	// The Workspace One API URL provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike API URL.
+	//
+	// The Uptycs API URL.
+	//
+	// The Tanium API URL.
+	//
+	// The SentinelOne S2S API URL.
+	//
+	// The Custom Device Posture Integration  API URL.
 	ApiUrl pulumi.StringPtrInput `pulumi:"apiUrl"`
 	// The Workspace One Authorization URL depending on your region.
 	AuthUrl pulumi.StringPtrInput `pulumi:"authUrl"`
 	// The Workspace One client ID provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike client ID.
+	//
+	// The Intune client ID.
+	//
+	// The Kolide client ID.
 	ClientId pulumi.StringPtrInput `pulumi:"clientId"`
 	// The Uptycs client secret.
 	ClientKey pulumi.StringPtrInput `pulumi:"clientKey"`
 	// The Workspace One client secret provided in the Workspace One Admin Dashboard.
+	//
+	// The Crowdstrike client secret.
+	//
+	// The Uptycs client secret.
+	//
+	// The Intune client secret.
+	//
+	// The Kolide client secret.
+	//
+	// The Tanium client secret.
+	//
+	// The SentinelOne S2S client secret.
 	ClientSecret pulumi.StringPtrInput `pulumi:"clientSecret"`
 	// The Crowdstrike customer ID.
+	//
+	// The Uptycs customer ID.
+	//
+	// The Intune customer ID.
 	CustomerId pulumi.StringPtrInput `pulumi:"customerId"`
 }
 
@@ -145,11 +213,23 @@ func (o ZeroTrustDevicePostureIntegrationConfigOutput) AccessClientId() pulumi.S
 }
 
 // If present, this secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
+//
+// This secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 func (o ZeroTrustDevicePostureIntegrationConfigOutput) AccessClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureIntegrationConfig) *string { return v.AccessClientSecret }).(pulumi.StringPtrOutput)
 }
 
 // The Workspace One API URL provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike API URL.
+//
+// The Uptycs API URL.
+//
+// The Tanium API URL.
+//
+// The SentinelOne S2S API URL.
+//
+// The Custom Device Posture Integration  API URL.
 func (o ZeroTrustDevicePostureIntegrationConfigOutput) ApiUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureIntegrationConfig) *string { return v.ApiUrl }).(pulumi.StringPtrOutput)
 }
@@ -160,6 +240,12 @@ func (o ZeroTrustDevicePostureIntegrationConfigOutput) AuthUrl() pulumi.StringPt
 }
 
 // The Workspace One client ID provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike client ID.
+//
+// The Intune client ID.
+//
+// The Kolide client ID.
 func (o ZeroTrustDevicePostureIntegrationConfigOutput) ClientId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureIntegrationConfig) *string { return v.ClientId }).(pulumi.StringPtrOutput)
 }
@@ -170,11 +256,27 @@ func (o ZeroTrustDevicePostureIntegrationConfigOutput) ClientKey() pulumi.String
 }
 
 // The Workspace One client secret provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike client secret.
+//
+// The Uptycs client secret.
+//
+// The Intune client secret.
+//
+// The Kolide client secret.
+//
+// The Tanium client secret.
+//
+// The SentinelOne S2S client secret.
 func (o ZeroTrustDevicePostureIntegrationConfigOutput) ClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureIntegrationConfig) *string { return v.ClientSecret }).(pulumi.StringPtrOutput)
 }
 
 // The Crowdstrike customer ID.
+//
+// The Uptycs customer ID.
+//
+// The Intune customer ID.
 func (o ZeroTrustDevicePostureIntegrationConfigOutput) CustomerId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureIntegrationConfig) *string { return v.CustomerId }).(pulumi.StringPtrOutput)
 }
@@ -214,6 +316,8 @@ func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) AccessClientId() pulum
 }
 
 // If present, this secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
+//
+// This secret will be passed in the `CF-Access-Client-Secret` header when hitting the <span pulumi-lang-nodejs="`apiUrl`" pulumi-lang-dotnet="`ApiUrl`" pulumi-lang-go="`apiUrl`" pulumi-lang-python="`api_url`" pulumi-lang-yaml="`apiUrl`" pulumi-lang-java="`apiUrl`" pulumi-lang-hcl="`api_url`">`apiUrl`</span>.
 func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) AccessClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureIntegrationConfig) *string {
 		if v == nil {
@@ -224,6 +328,16 @@ func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) AccessClientSecret() p
 }
 
 // The Workspace One API URL provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike API URL.
+//
+// The Uptycs API URL.
+//
+// The Tanium API URL.
+//
+// The SentinelOne S2S API URL.
+//
+// The Custom Device Posture Integration  API URL.
 func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) ApiUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureIntegrationConfig) *string {
 		if v == nil {
@@ -244,6 +358,12 @@ func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) AuthUrl() pulumi.Strin
 }
 
 // The Workspace One client ID provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike client ID.
+//
+// The Intune client ID.
+//
+// The Kolide client ID.
 func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) ClientId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureIntegrationConfig) *string {
 		if v == nil {
@@ -264,6 +384,18 @@ func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) ClientKey() pulumi.Str
 }
 
 // The Workspace One client secret provided in the Workspace One Admin Dashboard.
+//
+// The Crowdstrike client secret.
+//
+// The Uptycs client secret.
+//
+// The Intune client secret.
+//
+// The Kolide client secret.
+//
+// The Tanium client secret.
+//
+// The SentinelOne S2S client secret.
 func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) ClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureIntegrationConfig) *string {
 		if v == nil {
@@ -274,6 +406,10 @@ func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) ClientSecret() pulumi.
 }
 
 // The Crowdstrike customer ID.
+//
+// The Uptycs customer ID.
+//
+// The Intune customer ID.
 func (o ZeroTrustDevicePostureIntegrationConfigPtrOutput) CustomerId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureIntegrationConfig) *string {
 		if v == nil {

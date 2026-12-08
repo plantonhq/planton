@@ -87,6 +87,8 @@ These are the most important decisions when configuring a policy. Explore the fu
 
 **Connection & MFA** — Optional RDP clipboard constraints (text-only or blocked) for infrastructure targets, and per-policy MFA (allowed authenticators, disable, re-prompt interval).
 
+**Cross-account resolution** — `policyResolutionAccountId` names another account whose policy resources and identities resolve this policy, for cross-account WARP authentication. That account must already trust the one that owns the policy; leave it empty to resolve in the owning account.
+
 ## Outputs and Dependencies
 
 ### What This Kind Consumes

@@ -10,6 +10,8 @@ Deploying this kind creates the tunnel's identity at Cloudflare's edge and expor
 
 With `config_src: cloudflare` (the default), ingress rules live in this spec and editing them never recreates the tunnel — the config is a separate resource underneath. `local` mode hands ingress to a YAML file on the origin machine: choose it only when the machine's operator owns routing and the control plane should manage identity only. Switching modes later moves ownership of the ingress config, so pick deliberately.
 
+The ingress configuration exists only while the spec holds ingress rules. Remove the last rule and the next apply clears the tunnel's remote configuration at Cloudflare: its ingress rules and origin settings are gone, and every hostname it served stops answering. Destroying the tunnel clears it the same way.
+
 ## The catch-all rule is mandatory, and DNS is on you
 
 Cloudflare requires the last ingress rule to answer for every unmatched hostname — `service: http_status:404` with no hostname is the canonical shape (validation enforces it). And each real hostname only resolves once a DNS record CNAMEs it to `tunnel_cname`; composing a CloudflareDnsRecord per hostname is the intended graph, not an extra.

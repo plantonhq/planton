@@ -15,6 +15,7 @@ import (
 //
 // - `Workers R2 Data Catalog Read`
 // - `Workers R2 Data Catalog Write`
+// - `Workers R2 SQL Read`
 //
 // ## Example Usage
 //
@@ -70,11 +71,15 @@ type LookupR2DataCatalogResult struct {
 	Bucket string `pulumi:"bucket"`
 	// Specifies the R2 bucket name.
 	BucketName string `pulumi:"bucketName"`
+	// Specifies the Iceberg REST catalog URI that clients use to connect to the catalog.
+	CatalogUri string `pulumi:"catalogUri"`
 	// Shows the credential configuration status.
 	// Available values: "present", "absent".
 	CredentialStatus string `pulumi:"credentialStatus"`
 	// Specifies the R2 bucket name.
 	Id string `pulumi:"id"`
+	// Specifies the data-locality jurisdiction of the catalog. The first enable sets it, and it cannot change. Currently always <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span>.
+	Jurisdiction string `pulumi:"jurisdiction"`
 	// Configures maintenance for the catalog.
 	MaintenanceConfig GetR2DataCatalogMaintenanceConfig `pulumi:"maintenanceConfig"`
 	// Specifies the catalog name (generated from account and bucket name).
@@ -131,6 +136,11 @@ func (o LookupR2DataCatalogResultOutput) BucketName() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupR2DataCatalogResult) string { return v.BucketName }).(pulumi.StringOutput)
 }
 
+// Specifies the Iceberg REST catalog URI that clients use to connect to the catalog.
+func (o LookupR2DataCatalogResultOutput) CatalogUri() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupR2DataCatalogResult) string { return v.CatalogUri }).(pulumi.StringOutput)
+}
+
 // Shows the credential configuration status.
 // Available values: "present", "absent".
 func (o LookupR2DataCatalogResultOutput) CredentialStatus() pulumi.StringOutput {
@@ -140,6 +150,11 @@ func (o LookupR2DataCatalogResultOutput) CredentialStatus() pulumi.StringOutput 
 // Specifies the R2 bucket name.
 func (o LookupR2DataCatalogResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupR2DataCatalogResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Specifies the data-locality jurisdiction of the catalog. The first enable sets it, and it cannot change. Currently always <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span>.
+func (o LookupR2DataCatalogResultOutput) Jurisdiction() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupR2DataCatalogResult) string { return v.Jurisdiction }).(pulumi.StringOutput)
 }
 
 // Configures maintenance for the catalog.

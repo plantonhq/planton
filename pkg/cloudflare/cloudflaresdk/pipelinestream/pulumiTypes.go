@@ -961,8 +961,14 @@ func (o PipelineStreamWorkerBindingPtrOutput) Enabled() pulumi.BoolPtrOutput {
 }
 
 type GetPipelineStreamFilter struct {
+	// Sort direction.
+	// Available values: "asc", "desc".
+	Direction string `pulumi:"direction"`
 	// Filters streams by name (case-insensitive substring).
 	Name *string `pulumi:"name"`
+	// Sorts streams by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+	// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+	OrderBy *string `pulumi:"orderBy"`
 	// Specifies the public ID of the pipeline.
 	PipelineId *string `pulumi:"pipelineId"`
 }
@@ -979,8 +985,14 @@ type GetPipelineStreamFilterInput interface {
 }
 
 type GetPipelineStreamFilterArgs struct {
+	// Sort direction.
+	// Available values: "asc", "desc".
+	Direction pulumi.StringInput `pulumi:"direction"`
 	// Filters streams by name (case-insensitive substring).
 	Name pulumi.StringPtrInput `pulumi:"name"`
+	// Sorts streams by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+	// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+	OrderBy pulumi.StringPtrInput `pulumi:"orderBy"`
 	// Specifies the public ID of the pipeline.
 	PipelineId pulumi.StringPtrInput `pulumi:"pipelineId"`
 }
@@ -1062,9 +1074,21 @@ func (o GetPipelineStreamFilterOutput) ToGetPipelineStreamFilterPtrOutputWithCon
 	}).(GetPipelineStreamFilterPtrOutput)
 }
 
+// Sort direction.
+// Available values: "asc", "desc".
+func (o GetPipelineStreamFilterOutput) Direction() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPipelineStreamFilter) string { return v.Direction }).(pulumi.StringOutput)
+}
+
 // Filters streams by name (case-insensitive substring).
 func (o GetPipelineStreamFilterOutput) Name() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetPipelineStreamFilter) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// Sorts streams by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+func (o GetPipelineStreamFilterOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetPipelineStreamFilter) *string { return v.OrderBy }).(pulumi.StringPtrOutput)
 }
 
 // Specifies the public ID of the pipeline.
@@ -1096,6 +1120,17 @@ func (o GetPipelineStreamFilterPtrOutput) Elem() GetPipelineStreamFilterOutput {
 	}).(GetPipelineStreamFilterOutput)
 }
 
+// Sort direction.
+// Available values: "asc", "desc".
+func (o GetPipelineStreamFilterPtrOutput) Direction() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetPipelineStreamFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Direction
+	}).(pulumi.StringPtrOutput)
+}
+
 // Filters streams by name (case-insensitive substring).
 func (o GetPipelineStreamFilterPtrOutput) Name() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetPipelineStreamFilter) *string {
@@ -1103,6 +1138,17 @@ func (o GetPipelineStreamFilterPtrOutput) Name() pulumi.StringPtrOutput {
 			return nil
 		}
 		return v.Name
+	}).(pulumi.StringPtrOutput)
+}
+
+// Sorts streams by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+func (o GetPipelineStreamFilterPtrOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetPipelineStreamFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.OrderBy
 	}).(pulumi.StringPtrOutput)
 }
 

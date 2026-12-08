@@ -39,6 +39,32 @@ var _ = ginkgo.Describe("CloudflareLoadBalancerSpec Custom Validation Tests", fu
 			gomega.Expect(protovalidate.Validate(validLoadBalancer())).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts pool sets that route by topology, match everything, or answer directly", func() {
+			weight := 0.5
+			in := validLoadBalancer()
+			in.Spec.PoolSets = []*CloudflareLoadBalancerPoolSet{
+				{
+					Name:  "europe",
+					Match: &CloudflareLoadBalancerPoolSetMatch{Topology: &CloudflareLoadBalancerPoolSetTopology{Regions: []string{"WEU"}}},
+					Overrides: &CloudflareLoadBalancerPoolSetOverrides{
+						Pools:             []*foreignkeyv1.StringValueOrRef{ref("pool-eu")},
+						PoolDefaultWeight: &weight,
+					},
+				},
+				{
+					Name:          "maintenance",
+					Match:         &CloudflareLoadBalancerPoolSetMatch{Topology: &CloudflareLoadBalancerPoolSetTopology{Countries: []string{"US"}}},
+					FixedResponse: &CloudflareLoadBalancerRuleFixedResponse{StatusCode: 503},
+				},
+				{
+					Name:      "everyone-else",
+					Match:     &CloudflareLoadBalancerPoolSetMatch{MatchAll: true},
+					Overrides: &CloudflareLoadBalancerPoolSetOverrides{Pools: []*foreignkeyv1.StringValueOrRef{ref("pool-primary")}},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts traffic rules with a fixed response and steering overrides", func() {
 			in := validLoadBalancer()
 			affinity := CloudflareLoadBalancerSessionAffinity_none
@@ -95,6 +121,23 @@ var _ = ginkgo.Describe("CloudflareLoadBalancerSpec Custom Validation Tests", fu
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+		ginkgo.It("rejects a pool set that both routes and answers, matches two ways, or has an empty topology", func() {
+			badWeight := 1.5
+			for _, ps := range []*CloudflareLoadBalancerPoolSet{
+				{
+					FixedResponse: &CloudflareLoadBalancerRuleFixedResponse{StatusCode: 503},
+					Overrides:     &CloudflareLoadBalancerPoolSetOverrides{Pools: []*foreignkeyv1.StringValueOrRef{ref("pool-eu")}},
+				},
+				{Match: &CloudflareLoadBalancerPoolSetMatch{MatchAll: true, Topology: &CloudflareLoadBalancerPoolSetTopology{Regions: []string{"WEU"}}}},
+				{Match: &CloudflareLoadBalancerPoolSetMatch{Topology: &CloudflareLoadBalancerPoolSetTopology{}}},
+				{Overrides: &CloudflareLoadBalancerPoolSetOverrides{PoolDefaultWeight: &badWeight}},
+			} {
+				in := validLoadBalancer()
+				in.Spec.PoolSets = []*CloudflareLoadBalancerPoolSet{ps}
+				gomega.Expect(protovalidate.Validate(in)).NotTo(gomega.BeNil())
+			}
+		})
+
 		ginkgo.It("rejects a missing hostname", func() {
 			in := validLoadBalancer()
 			in.Spec.Hostname = ""

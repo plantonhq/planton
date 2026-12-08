@@ -102,6 +102,13 @@ message CloudflareEmailRoutingZoneSpec {
   // instantiates the managed DNS records).
   string dns_name = 4;
 
+  // Subaddressing: deliver mail sent to user+tag@ to the rule for user@, so a
+  // person can hand out tagged addresses ("ops+billing@example.com") without
+  // a rule for each. Leave unset to keep whatever the zone holds at
+  // Cloudflare (off on a zone nobody changed), which is how an adopted zone
+  // imports with no change. Set true to turn it on, false to turn it off.
+  optional bool support_subaddress = 5;
+
   // dns_name only has effect through the managed DNS records.
   option (buf.validate.message).cel = {
     id: "spec.dns_name_requires_lock"

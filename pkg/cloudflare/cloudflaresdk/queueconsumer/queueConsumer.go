@@ -15,8 +15,13 @@ import (
 
 // Accepted Permissions
 //
+// - `Queues Metadata Read`
 // - `Queues Read`
 // - `Queues Write`
+// - `Workers Admin`
+// - `Workers Content Read-Only`
+// - `Workers Editor`
+// - `Workers Metadata Read-Only`
 // - `Workers Scripts Read`
 // - `Workers Scripts Write`
 //
@@ -61,7 +66,9 @@ import (
 //
 // ## Import
 //
-// > This resource does not currently support `pulumi import`.
+// ```sh
+// $ pulumi import cloudflare:index/queueConsumer:QueueConsumer example '<account_id>/<queue_id>/<consumer_id>'
+// ```
 type QueueConsumer struct {
 	pulumi.CustomResourceState
 
@@ -74,7 +81,7 @@ type QueueConsumer struct {
 	// A Resource identifier.
 	QueueId   pulumi.StringOutput `pulumi:"queueId"`
 	QueueName pulumi.StringOutput `pulumi:"queueName"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName pulumi.StringOutput                `pulumi:"scriptName"`
 	Settings   shared.QueueConsumerSettingsOutput `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>, "notification".
@@ -129,7 +136,7 @@ type queueConsumerState struct {
 	// A Resource identifier.
 	QueueId   *string `pulumi:"queueId"`
 	QueueName *string `pulumi:"queueName"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName *string                       `pulumi:"scriptName"`
 	Settings   *shared.QueueConsumerSettings `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>, "notification".
@@ -146,7 +153,7 @@ type QueueConsumerState struct {
 	// A Resource identifier.
 	QueueId   pulumi.StringPtrInput
 	QueueName pulumi.StringPtrInput
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName pulumi.StringPtrInput
 	Settings   shared.QueueConsumerSettingsPtrInput
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>, "notification".
@@ -163,7 +170,7 @@ type queueConsumerArgs struct {
 	DeadLetterQueue *string `pulumi:"deadLetterQueue"`
 	// A Resource identifier.
 	QueueId string `pulumi:"queueId"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName *string                       `pulumi:"scriptName"`
 	Settings   *shared.QueueConsumerSettings `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>, "notification".
@@ -177,7 +184,7 @@ type QueueConsumerArgs struct {
 	DeadLetterQueue pulumi.StringPtrInput
 	// A Resource identifier.
 	QueueId pulumi.StringInput
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName pulumi.StringPtrInput
 	Settings   shared.QueueConsumerSettingsPtrInput
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>, "notification".
@@ -298,7 +305,7 @@ func (o QueueConsumerOutput) QueueName() pulumi.StringOutput {
 	return o.ApplyT(func(v *QueueConsumer) pulumi.StringOutput { return v.QueueName }).(pulumi.StringOutput)
 }
 
-// Name of a Worker
+// For `type: worker`: Name of a Worker
 func (o QueueConsumerOutput) ScriptName() pulumi.StringOutput {
 	return o.ApplyT(func(v *QueueConsumer) pulumi.StringOutput { return v.ScriptName }).(pulumi.StringOutput)
 }

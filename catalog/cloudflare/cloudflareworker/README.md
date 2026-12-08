@@ -151,7 +151,7 @@ literal id or a `valueFrom` reference to the producing resource:
 
 - `schedules` — cron expressions invoking the Worker's scheduled handler.
 - `observability` — Workers Logs and traces (`enabled`, `headSamplingRate`, plus nested `logs` / `traces`).
-- `placement` — Smart Placement (`mode: smart` or `targeted`).
+- `placement` — where the Worker runs: `mode: smart` (Smart Placement), or `mode: targeted` with one `target` naming the backend it runs near (a cloud `region` such as `aws:us-east-1`, a `hostname`, or a `host:port`).
 - `limits` — `cpuMs` and `subrequests` per invocation.
 - `logpush`, `tailConsumers` (other Workers that consume this Worker's logs).
 - `migrations` — Durable Object class create/rename/transfer/delete. Cloudflare treats the tag as a one-shot: a second apply of the same `newTag` is rejected, so this does not belong in an idempotent live scenario.

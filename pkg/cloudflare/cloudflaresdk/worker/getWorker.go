@@ -13,6 +13,14 @@ import (
 
 // Accepted Permissions
 //
+// - `Individual Workers Admin`
+// - `Individual Workers Content Read-Only`
+// - `Individual Workers Editor`
+// - `Individual Workers Metadata Read-Only`
+// - `Workers Admin`
+// - `Workers Content Read-Only`
+// - `Workers Editor`
+// - `Workers Metadata Read-Only`
 // - `Workers Scripts Read`
 // - `Workers Scripts Write`
 // - `Workers Tail Read`
@@ -73,8 +81,10 @@ type LookupWorkerResult struct {
 	// When the Worker's most recent deployment was created. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> if the Worker has never been deployed.
 	DeployedOn string           `pulumi:"deployedOn"`
 	Filter     *GetWorkerFilter `pulumi:"filter"`
-	// Identifier for the Worker, which can be ID or name.
+	// Lookup identifier for the Worker, which can be ID or name. Use<span pulumi-lang-nodejs=" immutableId " pulumi-lang-dotnet=" ImmutableId " pulumi-lang-go=" immutableId " pulumi-lang-python=" immutable_id " pulumi-lang-yaml=" immutableId " pulumi-lang-java=" immutableId " pulumi-lang-hcl=" immutable_id "> immutableId </span>for the immutable Worker ID returned by the API.
 	Id string `pulumi:"id"`
+	// Immutable ID of the Worker returned by the API, independent of whether<span pulumi-lang-nodejs=" workerId " pulumi-lang-dotnet=" WorkerId " pulumi-lang-go=" workerId " pulumi-lang-python=" worker_id " pulumi-lang-yaml=" workerId " pulumi-lang-java=" workerId " pulumi-lang-hcl=" worker_id "> workerId </span>is an ID or name. Use this ID when scoping account API tokens to the Worker.
+	ImmutableId string `pulumi:"immutableId"`
 	// Whether logpush is enabled for the Worker.
 	Logpush bool `pulumi:"logpush"`
 	// Name of the Worker.
@@ -149,9 +159,14 @@ func (o LookupWorkerResultOutput) Filter() GetWorkerFilterPtrOutput {
 	return o.ApplyT(func(v LookupWorkerResult) *GetWorkerFilter { return v.Filter }).(GetWorkerFilterPtrOutput)
 }
 
-// Identifier for the Worker, which can be ID or name.
+// Lookup identifier for the Worker, which can be ID or name. Use<span pulumi-lang-nodejs=" immutableId " pulumi-lang-dotnet=" ImmutableId " pulumi-lang-go=" immutableId " pulumi-lang-python=" immutable_id " pulumi-lang-yaml=" immutableId " pulumi-lang-java=" immutableId " pulumi-lang-hcl=" immutable_id "> immutableId </span>for the immutable Worker ID returned by the API.
 func (o LookupWorkerResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupWorkerResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Immutable ID of the Worker returned by the API, independent of whether<span pulumi-lang-nodejs=" workerId " pulumi-lang-dotnet=" WorkerId " pulumi-lang-go=" workerId " pulumi-lang-python=" worker_id " pulumi-lang-yaml=" workerId " pulumi-lang-java=" workerId " pulumi-lang-hcl=" worker_id "> workerId </span>is an ID or name. Use this ID when scoping account API tokens to the Worker.
+func (o LookupWorkerResultOutput) ImmutableId() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupWorkerResult) string { return v.ImmutableId }).(pulumi.StringOutput)
 }
 
 // Whether logpush is enabled for the Worker.

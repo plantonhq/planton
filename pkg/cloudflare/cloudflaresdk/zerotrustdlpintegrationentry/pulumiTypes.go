@@ -430,7 +430,7 @@ func (o ZeroTrustDlpIntegrationEntryProfileArrayOutput) Index(i pulumi.IntInput)
 }
 
 type ZeroTrustDlpIntegrationEntryVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description *string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType *string `pulumi:"topicType"`
@@ -450,7 +450,7 @@ type ZeroTrustDlpIntegrationEntryVariantInput interface {
 }
 
 type ZeroTrustDlpIntegrationEntryVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringPtrInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringPtrInput `pulumi:"topicType"`
@@ -535,7 +535,7 @@ func (o ZeroTrustDlpIntegrationEntryVariantOutput) ToZeroTrustDlpIntegrationEntr
 	}).(ZeroTrustDlpIntegrationEntryVariantPtrOutput)
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o ZeroTrustDlpIntegrationEntryVariantOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDlpIntegrationEntryVariant) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
@@ -574,7 +574,7 @@ func (o ZeroTrustDlpIntegrationEntryVariantPtrOutput) Elem() ZeroTrustDlpIntegra
 	}).(ZeroTrustDlpIntegrationEntryVariantOutput)
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o ZeroTrustDlpIntegrationEntryVariantPtrOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDlpIntegrationEntryVariant) *string {
 		if v == nil {
@@ -830,7 +830,7 @@ func (o GetZeroTrustDlpIntegrationEntryProfileArrayOutput) Index(i pulumi.IntInp
 }
 
 type GetZeroTrustDlpIntegrationEntryVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -850,7 +850,7 @@ type GetZeroTrustDlpIntegrationEntryVariantInput interface {
 }
 
 type GetZeroTrustDlpIntegrationEntryVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -884,7 +884,7 @@ func (o GetZeroTrustDlpIntegrationEntryVariantOutput) ToGetZeroTrustDlpIntegrati
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpIntegrationEntryVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntryVariant) string { return v.Description }).(pulumi.StringOutput)
 }

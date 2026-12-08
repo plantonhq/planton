@@ -1445,7 +1445,7 @@ func (o PagesProjectCanonicalDeploymentDeploymentTriggerMetadataPtrOutput) Commi
 type PagesProjectCanonicalDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type *string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value *string `pulumi:"value"`
 }
 
@@ -1463,7 +1463,7 @@ type PagesProjectCanonicalDeploymentEnvVarsInput interface {
 type PagesProjectCanonicalDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringPtrInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringPtrInput `pulumi:"value"`
 }
 
@@ -1523,7 +1523,7 @@ func (o PagesProjectCanonicalDeploymentEnvVarsOutput) Type() pulumi.StringPtrOut
 	return o.ApplyT(func(v PagesProjectCanonicalDeploymentEnvVars) *string { return v.Type }).(pulumi.StringPtrOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o PagesProjectCanonicalDeploymentEnvVarsOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v PagesProjectCanonicalDeploymentEnvVars) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -3629,7 +3629,7 @@ func (o PagesProjectDeploymentConfigsPreviewDurableObjectNamespacesMapOutput) Ma
 type PagesProjectDeploymentConfigsPreviewEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -3647,7 +3647,7 @@ type PagesProjectDeploymentConfigsPreviewEnvVarsInput interface {
 type PagesProjectDeploymentConfigsPreviewEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -3707,7 +3707,7 @@ func (o PagesProjectDeploymentConfigsPreviewEnvVarsOutput) Type() pulumi.StringO
 	return o.ApplyT(func(v PagesProjectDeploymentConfigsPreviewEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o PagesProjectDeploymentConfigsPreviewEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v PagesProjectDeploymentConfigsPreviewEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -5757,7 +5757,7 @@ func (o PagesProjectDeploymentConfigsProductionDurableObjectNamespacesMapOutput)
 type PagesProjectDeploymentConfigsProductionEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -5775,7 +5775,7 @@ type PagesProjectDeploymentConfigsProductionEnvVarsInput interface {
 type PagesProjectDeploymentConfigsProductionEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -5835,7 +5835,7 @@ func (o PagesProjectDeploymentConfigsProductionEnvVarsOutput) Type() pulumi.Stri
 	return o.ApplyT(func(v PagesProjectDeploymentConfigsProductionEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o PagesProjectDeploymentConfigsProductionEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v PagesProjectDeploymentConfigsProductionEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -7869,7 +7869,7 @@ func (o PagesProjectLatestDeploymentDeploymentTriggerMetadataPtrOutput) CommitMe
 type PagesProjectLatestDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type *string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value *string `pulumi:"value"`
 }
 
@@ -7887,7 +7887,7 @@ type PagesProjectLatestDeploymentEnvVarsInput interface {
 type PagesProjectLatestDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringPtrInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringPtrInput `pulumi:"value"`
 }
 
@@ -7947,7 +7947,7 @@ func (o PagesProjectLatestDeploymentEnvVarsOutput) Type() pulumi.StringPtrOutput
 	return o.ApplyT(func(v PagesProjectLatestDeploymentEnvVars) *string { return v.Type }).(pulumi.StringPtrOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o PagesProjectLatestDeploymentEnvVarsOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v PagesProjectLatestDeploymentEnvVars) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -10000,7 +10000,7 @@ func (o GetPagesProjectCanonicalDeploymentDeploymentTriggerMetadataOutput) Commi
 type GetPagesProjectCanonicalDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -10018,7 +10018,7 @@ type GetPagesProjectCanonicalDeploymentEnvVarsInput interface {
 type GetPagesProjectCanonicalDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -10078,7 +10078,7 @@ func (o GetPagesProjectCanonicalDeploymentEnvVarsOutput) Type() pulumi.StringOut
 	return o.ApplyT(func(v GetPagesProjectCanonicalDeploymentEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectCanonicalDeploymentEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectCanonicalDeploymentEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -11372,7 +11372,7 @@ func (o GetPagesProjectDeploymentConfigsPreviewDurableObjectNamespacesMapOutput)
 type GetPagesProjectDeploymentConfigsPreviewEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -11390,7 +11390,7 @@ type GetPagesProjectDeploymentConfigsPreviewEnvVarsInput interface {
 type GetPagesProjectDeploymentConfigsPreviewEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -11450,7 +11450,7 @@ func (o GetPagesProjectDeploymentConfigsPreviewEnvVarsOutput) Type() pulumi.Stri
 	return o.ApplyT(func(v GetPagesProjectDeploymentConfigsPreviewEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectDeploymentConfigsPreviewEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectDeploymentConfigsPreviewEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -13032,7 +13032,7 @@ func (o GetPagesProjectDeploymentConfigsProductionDurableObjectNamespacesMapOutp
 type GetPagesProjectDeploymentConfigsProductionEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -13050,7 +13050,7 @@ type GetPagesProjectDeploymentConfigsProductionEnvVarsInput interface {
 type GetPagesProjectDeploymentConfigsProductionEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -13110,7 +13110,7 @@ func (o GetPagesProjectDeploymentConfigsProductionEnvVarsOutput) Type() pulumi.S
 	return o.ApplyT(func(v GetPagesProjectDeploymentConfigsProductionEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectDeploymentConfigsProductionEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectDeploymentConfigsProductionEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -14400,7 +14400,7 @@ func (o GetPagesProjectLatestDeploymentDeploymentTriggerMetadataOutput) CommitMe
 type GetPagesProjectLatestDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -14418,7 +14418,7 @@ type GetPagesProjectLatestDeploymentEnvVarsInput interface {
 type GetPagesProjectLatestDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -14478,7 +14478,7 @@ func (o GetPagesProjectLatestDeploymentEnvVarsOutput) Type() pulumi.StringOutput
 	return o.ApplyT(func(v GetPagesProjectLatestDeploymentEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectLatestDeploymentEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectLatestDeploymentEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -16057,7 +16057,7 @@ func (o GetPagesProjectsResultCanonicalDeploymentDeploymentTriggerMetadataOutput
 type GetPagesProjectsResultCanonicalDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -16075,7 +16075,7 @@ type GetPagesProjectsResultCanonicalDeploymentEnvVarsInput interface {
 type GetPagesProjectsResultCanonicalDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -16135,7 +16135,7 @@ func (o GetPagesProjectsResultCanonicalDeploymentEnvVarsOutput) Type() pulumi.St
 	return o.ApplyT(func(v GetPagesProjectsResultCanonicalDeploymentEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectsResultCanonicalDeploymentEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectsResultCanonicalDeploymentEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -17437,7 +17437,7 @@ func (o GetPagesProjectsResultDeploymentConfigsPreviewDurableObjectNamespacesMap
 type GetPagesProjectsResultDeploymentConfigsPreviewEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -17455,7 +17455,7 @@ type GetPagesProjectsResultDeploymentConfigsPreviewEnvVarsInput interface {
 type GetPagesProjectsResultDeploymentConfigsPreviewEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -17515,7 +17515,7 @@ func (o GetPagesProjectsResultDeploymentConfigsPreviewEnvVarsOutput) Type() pulu
 	return o.ApplyT(func(v GetPagesProjectsResultDeploymentConfigsPreviewEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectsResultDeploymentConfigsPreviewEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectsResultDeploymentConfigsPreviewEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -19103,7 +19103,7 @@ func (o GetPagesProjectsResultDeploymentConfigsProductionDurableObjectNamespaces
 type GetPagesProjectsResultDeploymentConfigsProductionEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -19121,7 +19121,7 @@ type GetPagesProjectsResultDeploymentConfigsProductionEnvVarsInput interface {
 type GetPagesProjectsResultDeploymentConfigsProductionEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -19181,7 +19181,7 @@ func (o GetPagesProjectsResultDeploymentConfigsProductionEnvVarsOutput) Type() p
 	return o.ApplyT(func(v GetPagesProjectsResultDeploymentConfigsProductionEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectsResultDeploymentConfigsProductionEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectsResultDeploymentConfigsProductionEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -20477,7 +20477,7 @@ func (o GetPagesProjectsResultLatestDeploymentDeploymentTriggerMetadataOutput) C
 type GetPagesProjectsResultLatestDeploymentEnvVars struct {
 	// Available values: "plain*text", "secret*text".
 	Type string `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value string `pulumi:"value"`
 }
 
@@ -20495,7 +20495,7 @@ type GetPagesProjectsResultLatestDeploymentEnvVarsInput interface {
 type GetPagesProjectsResultLatestDeploymentEnvVarsArgs struct {
 	// Available values: "plain*text", "secret*text".
 	Type pulumi.StringInput `pulumi:"type"`
-	// Environment variable value.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -20555,7 +20555,7 @@ func (o GetPagesProjectsResultLatestDeploymentEnvVarsOutput) Type() pulumi.Strin
 	return o.ApplyT(func(v GetPagesProjectsResultLatestDeploymentEnvVars) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Environment variable value.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: Environment variable value.
 func (o GetPagesProjectsResultLatestDeploymentEnvVarsOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPagesProjectsResultLatestDeploymentEnvVars) string { return v.Value }).(pulumi.StringOutput)
 }

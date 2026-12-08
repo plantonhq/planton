@@ -271,3 +271,6 @@ exclude:
   - 'pkg/kubernetes/kubernetestypes/**'
   - 'pkg/iac/actioninventory/*.yaml'
   - 'pkg/providerparity/schemas/**'
+  # The Cloudflare SDK is generated verbatim from pulumi-cloudflare's schema:
+  # its comments are Pulumi's and Cloudflare's words, rewritten on every bump.
+  - 'pkg/cloudflare/cloudflaresdk/**'

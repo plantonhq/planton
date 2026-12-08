@@ -10,9 +10,8 @@ import (
 
 // mcpPortal publishes the MCP portal. The portal's id is user-supplied and
 // forces replacement; hostname and name update in place. The servers rows
-// are a SET at the provider (the backend ignores declaration order and
-// returns its own canonical order), so reordering spec rows never plans a
-// change.
+// are an ordered list at the provider: they are sent in declaration order,
+// and reordering spec rows is an in-place update.
 func mcpPortal(
 	ctx *pulumi.Context,
 	locals *Locals,

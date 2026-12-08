@@ -118,9 +118,9 @@ func (o AiSearchInstanceCustomMetadataArrayOutput) Index(i pulumi.IntInput) AiSe
 
 type AiSearchInstanceIndexMethod struct {
 	// Enable keyword (BM25) storage backend.
-	Keyword bool `pulumi:"keyword"`
+	Keyword *bool `pulumi:"keyword"`
 	// Enable vector (embedding) storage backend.
-	Vector bool `pulumi:"vector"`
+	Vector *bool `pulumi:"vector"`
 }
 
 // AiSearchInstanceIndexMethodInput is an input type that accepts AiSearchInstanceIndexMethodArgs and AiSearchInstanceIndexMethodOutput values.
@@ -136,9 +136,9 @@ type AiSearchInstanceIndexMethodInput interface {
 
 type AiSearchInstanceIndexMethodArgs struct {
 	// Enable keyword (BM25) storage backend.
-	Keyword pulumi.BoolInput `pulumi:"keyword"`
+	Keyword pulumi.BoolPtrInput `pulumi:"keyword"`
 	// Enable vector (embedding) storage backend.
-	Vector pulumi.BoolInput `pulumi:"vector"`
+	Vector pulumi.BoolPtrInput `pulumi:"vector"`
 }
 
 func (AiSearchInstanceIndexMethodArgs) ElementType() reflect.Type {
@@ -219,13 +219,13 @@ func (o AiSearchInstanceIndexMethodOutput) ToAiSearchInstanceIndexMethodPtrOutpu
 }
 
 // Enable keyword (BM25) storage backend.
-func (o AiSearchInstanceIndexMethodOutput) Keyword() pulumi.BoolOutput {
-	return o.ApplyT(func(v AiSearchInstanceIndexMethod) bool { return v.Keyword }).(pulumi.BoolOutput)
+func (o AiSearchInstanceIndexMethodOutput) Keyword() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceIndexMethod) *bool { return v.Keyword }).(pulumi.BoolPtrOutput)
 }
 
 // Enable vector (embedding) storage backend.
-func (o AiSearchInstanceIndexMethodOutput) Vector() pulumi.BoolOutput {
-	return o.ApplyT(func(v AiSearchInstanceIndexMethod) bool { return v.Vector }).(pulumi.BoolOutput)
+func (o AiSearchInstanceIndexMethodOutput) Vector() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceIndexMethod) *bool { return v.Vector }).(pulumi.BoolPtrOutput)
 }
 
 type AiSearchInstanceIndexMethodPtrOutput struct{ *pulumi.OutputState }
@@ -258,7 +258,7 @@ func (o AiSearchInstanceIndexMethodPtrOutput) Keyword() pulumi.BoolPtrOutput {
 		if v == nil {
 			return nil
 		}
-		return &v.Keyword
+		return v.Keyword
 	}).(pulumi.BoolPtrOutput)
 }
 
@@ -268,12 +268,14 @@ func (o AiSearchInstanceIndexMethodPtrOutput) Vector() pulumi.BoolPtrOutput {
 		if v == nil {
 			return nil
 		}
-		return &v.Vector
+		return v.Vector
 	}).(pulumi.BoolPtrOutput)
 }
 
 type AiSearchInstanceIndexingOptions struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary *bool `pulumi:"fileSummary"`
+	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 	// Available values: "porter", "trigram".
 	KeywordTokenizer *string `pulumi:"keywordTokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full re-index. Defaults to false.
@@ -292,7 +294,9 @@ type AiSearchInstanceIndexingOptionsInput interface {
 }
 
 type AiSearchInstanceIndexingOptionsArgs struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary pulumi.BoolPtrInput `pulumi:"fileSummary"`
+	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 	// Available values: "porter", "trigram".
 	KeywordTokenizer pulumi.StringPtrInput `pulumi:"keywordTokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full re-index. Defaults to false.
@@ -376,7 +380,12 @@ func (o AiSearchInstanceIndexingOptionsOutput) ToAiSearchInstanceIndexingOptions
 	}).(AiSearchInstanceIndexingOptionsPtrOutput)
 }
 
-// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+func (o AiSearchInstanceIndexingOptionsOutput) FileSummary() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceIndexingOptions) *bool { return v.FileSummary }).(pulumi.BoolPtrOutput)
+}
+
+// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 // Available values: "porter", "trigram".
 func (o AiSearchInstanceIndexingOptionsOutput) KeywordTokenizer() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AiSearchInstanceIndexingOptions) *string { return v.KeywordTokenizer }).(pulumi.StringPtrOutput)
@@ -411,7 +420,17 @@ func (o AiSearchInstanceIndexingOptionsPtrOutput) Elem() AiSearchInstanceIndexin
 	}).(AiSearchInstanceIndexingOptionsOutput)
 }
 
-// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+func (o AiSearchInstanceIndexingOptionsPtrOutput) FileSummary() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *AiSearchInstanceIndexingOptions) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.FileSummary
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 // Available values: "porter", "trigram".
 func (o AiSearchInstanceIndexingOptionsPtrOutput) KeywordTokenizer() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstanceIndexingOptions) *string {
@@ -1002,7 +1021,7 @@ func (o AiSearchInstancePublicEndpointParamsPtrOutput) SearchEndpoint() AiSearch
 }
 
 type AiSearchInstancePublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -1018,7 +1037,7 @@ type AiSearchInstancePublicEndpointParamsChatCompletionsEndpointInput interface 
 }
 
 type AiSearchInstancePublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -1099,7 +1118,7 @@ func (o AiSearchInstancePublicEndpointParamsChatCompletionsEndpointOutput) ToAiS
 	}).(AiSearchInstancePublicEndpointParamsChatCompletionsEndpointPtrOutput)
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchInstancePublicEndpointParamsChatCompletionsEndpoint) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -1128,7 +1147,7 @@ func (o AiSearchInstancePublicEndpointParamsChatCompletionsEndpointPtrOutput) El
 	}).(AiSearchInstancePublicEndpointParamsChatCompletionsEndpointOutput)
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsChatCompletionsEndpointPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstancePublicEndpointParamsChatCompletionsEndpoint) *bool {
 		if v == nil {
@@ -1140,7 +1159,7 @@ func (o AiSearchInstancePublicEndpointParamsChatCompletionsEndpointPtrOutput) Di
 
 type AiSearchInstancePublicEndpointParamsMcp struct {
 	Description *string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -1157,7 +1176,7 @@ type AiSearchInstancePublicEndpointParamsMcpInput interface {
 
 type AiSearchInstancePublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringPtrInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -1242,7 +1261,7 @@ func (o AiSearchInstancePublicEndpointParamsMcpOutput) Description() pulumi.Stri
 	return o.ApplyT(func(v AiSearchInstancePublicEndpointParamsMcp) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsMcpOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchInstancePublicEndpointParamsMcp) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -1280,7 +1299,7 @@ func (o AiSearchInstancePublicEndpointParamsMcpPtrOutput) Description() pulumi.S
 	}).(pulumi.StringPtrOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsMcpPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstancePublicEndpointParamsMcp) *bool {
 		if v == nil {
@@ -1458,7 +1477,7 @@ func (o AiSearchInstancePublicEndpointParamsRateLimitPtrOutput) Technique() pulu
 }
 
 type AiSearchInstancePublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -1474,7 +1493,7 @@ type AiSearchInstancePublicEndpointParamsSearchEndpointInput interface {
 }
 
 type AiSearchInstancePublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -1555,7 +1574,7 @@ func (o AiSearchInstancePublicEndpointParamsSearchEndpointOutput) ToAiSearchInst
 	}).(AiSearchInstancePublicEndpointParamsSearchEndpointPtrOutput)
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchInstancePublicEndpointParamsSearchEndpoint) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -1584,7 +1603,7 @@ func (o AiSearchInstancePublicEndpointParamsSearchEndpointPtrOutput) Elem() AiSe
 	}).(AiSearchInstancePublicEndpointParamsSearchEndpointOutput)
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o AiSearchInstancePublicEndpointParamsSearchEndpointPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstancePublicEndpointParamsSearchEndpoint) *bool {
 		if v == nil {
@@ -1597,7 +1616,7 @@ func (o AiSearchInstancePublicEndpointParamsSearchEndpointPtrOutput) Disabled() 
 type AiSearchInstanceRetrievalOptions struct {
 	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies []AiSearchInstanceRetrievalOptionsBoostBy `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. When omitted on an update, the existing stored value is preserved; when never set, search falls back to 'and'.
+	// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode *string `pulumi:"keywordMatchMode"`
 }
@@ -1616,7 +1635,7 @@ type AiSearchInstanceRetrievalOptionsInput interface {
 type AiSearchInstanceRetrievalOptionsArgs struct {
 	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies AiSearchInstanceRetrievalOptionsBoostByArrayInput `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. When omitted on an update, the existing stored value is preserved; when never set, search falls back to 'and'.
+	// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode pulumi.StringPtrInput `pulumi:"keywordMatchMode"`
 }
@@ -1703,7 +1722,7 @@ func (o AiSearchInstanceRetrievalOptionsOutput) BoostBies() AiSearchInstanceRetr
 	return o.ApplyT(func(v AiSearchInstanceRetrievalOptions) []AiSearchInstanceRetrievalOptionsBoostBy { return v.BoostBies }).(AiSearchInstanceRetrievalOptionsBoostByArrayOutput)
 }
 
-// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. When omitted on an update, the existing stored value is preserved; when never set, search falls back to 'and'.
+// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 // Available values: "and", "or".
 func (o AiSearchInstanceRetrievalOptionsOutput) KeywordMatchMode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AiSearchInstanceRetrievalOptions) *string { return v.KeywordMatchMode }).(pulumi.StringPtrOutput)
@@ -1743,7 +1762,7 @@ func (o AiSearchInstanceRetrievalOptionsPtrOutput) BoostBies() AiSearchInstanceR
 	}).(AiSearchInstanceRetrievalOptionsBoostByArrayOutput)
 }
 
-// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. When omitted on an update, the existing stored value is preserved; when never set, search falls back to 'and'.
+// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 // Available values: "and", "or".
 func (o AiSearchInstanceRetrievalOptionsPtrOutput) KeywordMatchMode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstanceRetrievalOptions) *string {
@@ -1864,9 +1883,11 @@ func (o AiSearchInstanceRetrievalOptionsBoostByArrayOutput) Index(i pulumi.IntIn
 }
 
 type AiSearchInstanceSourceParams struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+	// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+	D1 *AiSearchInstanceSourceParamsD1 `pulumi:"d1"`
+	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 	ExcludeItems []string `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 	IncludeItems   []string                                `pulumi:"includeItems"`
 	Prefix         *string                                 `pulumi:"prefix"`
 	R2Jurisdiction *string                                 `pulumi:"r2Jurisdiction"`
@@ -1885,9 +1906,11 @@ type AiSearchInstanceSourceParamsInput interface {
 }
 
 type AiSearchInstanceSourceParamsArgs struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+	// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+	D1 AiSearchInstanceSourceParamsD1PtrInput `pulumi:"d1"`
+	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 	ExcludeItems pulumi.StringArrayInput `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 	IncludeItems   pulumi.StringArrayInput                        `pulumi:"includeItems"`
 	Prefix         pulumi.StringPtrInput                          `pulumi:"prefix"`
 	R2Jurisdiction pulumi.StringPtrInput                          `pulumi:"r2Jurisdiction"`
@@ -1971,12 +1994,17 @@ func (o AiSearchInstanceSourceParamsOutput) ToAiSearchInstanceSourceParamsPtrOut
 	}).(AiSearchInstanceSourceParamsPtrOutput)
 }
 
-// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+func (o AiSearchInstanceSourceParamsOutput) D1() AiSearchInstanceSourceParamsD1PtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceSourceParams) *AiSearchInstanceSourceParamsD1 { return v.D1 }).(AiSearchInstanceSourceParamsD1PtrOutput)
+}
+
+// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o AiSearchInstanceSourceParamsOutput) ExcludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParams) []string { return v.ExcludeItems }).(pulumi.StringArrayOutput)
 }
 
-// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o AiSearchInstanceSourceParamsOutput) IncludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParams) []string { return v.IncludeItems }).(pulumi.StringArrayOutput)
 }
@@ -2017,7 +2045,17 @@ func (o AiSearchInstanceSourceParamsPtrOutput) Elem() AiSearchInstanceSourcePara
 	}).(AiSearchInstanceSourceParamsOutput)
 }
 
-// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+func (o AiSearchInstanceSourceParamsPtrOutput) D1() AiSearchInstanceSourceParamsD1PtrOutput {
+	return o.ApplyT(func(v *AiSearchInstanceSourceParams) *AiSearchInstanceSourceParamsD1 {
+		if v == nil {
+			return nil
+		}
+		return v.D1
+	}).(AiSearchInstanceSourceParamsD1PtrOutput)
+}
+
+// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o AiSearchInstanceSourceParamsPtrOutput) ExcludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParams) []string {
 		if v == nil {
@@ -2027,7 +2065,7 @@ func (o AiSearchInstanceSourceParamsPtrOutput) ExcludeItems() pulumi.StringArray
 	}).(pulumi.StringArrayOutput)
 }
 
-// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o AiSearchInstanceSourceParamsPtrOutput) IncludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParams) []string {
 		if v == nil {
@@ -2064,14 +2102,173 @@ func (o AiSearchInstanceSourceParamsPtrOutput) WebCrawler() AiSearchInstanceSour
 	}).(AiSearchInstanceSourceParamsWebCrawlerPtrOutput)
 }
 
+type AiSearchInstanceSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query string `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	// Available values: "labelled", "content*only", "key*value", "json".
+	Template *string `pulumi:"template"`
+}
+
+// AiSearchInstanceSourceParamsD1Input is an input type that accepts AiSearchInstanceSourceParamsD1Args and AiSearchInstanceSourceParamsD1Output values.
+// You can construct a concrete instance of `AiSearchInstanceSourceParamsD1Input` via:
+//
+//	AiSearchInstanceSourceParamsD1Args{...}
+type AiSearchInstanceSourceParamsD1Input interface {
+	pulumi.Input
+
+	ToAiSearchInstanceSourceParamsD1Output() AiSearchInstanceSourceParamsD1Output
+	ToAiSearchInstanceSourceParamsD1OutputWithContext(context.Context) AiSearchInstanceSourceParamsD1Output
+}
+
+type AiSearchInstanceSourceParamsD1Args struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query pulumi.StringInput `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	// Available values: "labelled", "content*only", "key*value", "json".
+	Template pulumi.StringPtrInput `pulumi:"template"`
+}
+
+func (AiSearchInstanceSourceParamsD1Args) ElementType() reflect.Type {
+	return reflect.TypeOf((*AiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (i AiSearchInstanceSourceParamsD1Args) ToAiSearchInstanceSourceParamsD1Output() AiSearchInstanceSourceParamsD1Output {
+	return i.ToAiSearchInstanceSourceParamsD1OutputWithContext(context.Background())
+}
+
+func (i AiSearchInstanceSourceParamsD1Args) ToAiSearchInstanceSourceParamsD1OutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1Output {
+	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsD1Output)
+}
+
+func (i AiSearchInstanceSourceParamsD1Args) ToAiSearchInstanceSourceParamsD1PtrOutput() AiSearchInstanceSourceParamsD1PtrOutput {
+	return i.ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(context.Background())
+}
+
+func (i AiSearchInstanceSourceParamsD1Args) ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1PtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsD1Output).ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(ctx)
+}
+
+// AiSearchInstanceSourceParamsD1PtrInput is an input type that accepts AiSearchInstanceSourceParamsD1Args, AiSearchInstanceSourceParamsD1Ptr and AiSearchInstanceSourceParamsD1PtrOutput values.
+// You can construct a concrete instance of `AiSearchInstanceSourceParamsD1PtrInput` via:
+//
+//	        AiSearchInstanceSourceParamsD1Args{...}
+//
+//	or:
+//
+//	        nil
+type AiSearchInstanceSourceParamsD1PtrInput interface {
+	pulumi.Input
+
+	ToAiSearchInstanceSourceParamsD1PtrOutput() AiSearchInstanceSourceParamsD1PtrOutput
+	ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(context.Context) AiSearchInstanceSourceParamsD1PtrOutput
+}
+
+type aiSearchInstanceSourceParamsD1PtrType AiSearchInstanceSourceParamsD1Args
+
+func AiSearchInstanceSourceParamsD1Ptr(v *AiSearchInstanceSourceParamsD1Args) AiSearchInstanceSourceParamsD1PtrInput {
+	return (*aiSearchInstanceSourceParamsD1PtrType)(v)
+}
+
+func (*aiSearchInstanceSourceParamsD1PtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (i *aiSearchInstanceSourceParamsD1PtrType) ToAiSearchInstanceSourceParamsD1PtrOutput() AiSearchInstanceSourceParamsD1PtrOutput {
+	return i.ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(context.Background())
+}
+
+func (i *aiSearchInstanceSourceParamsD1PtrType) ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1PtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsD1PtrOutput)
+}
+
+type AiSearchInstanceSourceParamsD1Output struct{ *pulumi.OutputState }
+
+func (AiSearchInstanceSourceParamsD1Output) ElementType() reflect.Type {
+	return reflect.TypeOf((*AiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (o AiSearchInstanceSourceParamsD1Output) ToAiSearchInstanceSourceParamsD1Output() AiSearchInstanceSourceParamsD1Output {
+	return o
+}
+
+func (o AiSearchInstanceSourceParamsD1Output) ToAiSearchInstanceSourceParamsD1OutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1Output {
+	return o
+}
+
+func (o AiSearchInstanceSourceParamsD1Output) ToAiSearchInstanceSourceParamsD1PtrOutput() AiSearchInstanceSourceParamsD1PtrOutput {
+	return o.ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(context.Background())
+}
+
+func (o AiSearchInstanceSourceParamsD1Output) ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1PtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AiSearchInstanceSourceParamsD1) *AiSearchInstanceSourceParamsD1 {
+		return &v
+	}).(AiSearchInstanceSourceParamsD1PtrOutput)
+}
+
+// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+func (o AiSearchInstanceSourceParamsD1Output) Query() pulumi.StringOutput {
+	return o.ApplyT(func(v AiSearchInstanceSourceParamsD1) string { return v.Query }).(pulumi.StringOutput)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+// Available values: "labelled", "content*only", "key*value", "json".
+func (o AiSearchInstanceSourceParamsD1Output) Template() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceSourceParamsD1) *string { return v.Template }).(pulumi.StringPtrOutput)
+}
+
+type AiSearchInstanceSourceParamsD1PtrOutput struct{ *pulumi.OutputState }
+
+func (AiSearchInstanceSourceParamsD1PtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (o AiSearchInstanceSourceParamsD1PtrOutput) ToAiSearchInstanceSourceParamsD1PtrOutput() AiSearchInstanceSourceParamsD1PtrOutput {
+	return o
+}
+
+func (o AiSearchInstanceSourceParamsD1PtrOutput) ToAiSearchInstanceSourceParamsD1PtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsD1PtrOutput {
+	return o
+}
+
+func (o AiSearchInstanceSourceParamsD1PtrOutput) Elem() AiSearchInstanceSourceParamsD1Output {
+	return o.ApplyT(func(v *AiSearchInstanceSourceParamsD1) AiSearchInstanceSourceParamsD1 {
+		if v != nil {
+			return *v
+		}
+		var ret AiSearchInstanceSourceParamsD1
+		return ret
+	}).(AiSearchInstanceSourceParamsD1Output)
+}
+
+// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+func (o AiSearchInstanceSourceParamsD1PtrOutput) Query() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AiSearchInstanceSourceParamsD1) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Query
+	}).(pulumi.StringPtrOutput)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+// Available values: "labelled", "content*only", "key*value", "json".
+func (o AiSearchInstanceSourceParamsD1PtrOutput) Template() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AiSearchInstanceSourceParamsD1) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Template
+	}).(pulumi.StringPtrOutput)
+}
+
 type AiSearchInstanceSourceParamsWebCrawler struct {
-	// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+	// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 	DiscoverOptions *AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions `pulumi:"discoverOptions"`
 	ParseOptions    *AiSearchInstanceSourceParamsWebCrawlerParseOptions    `pulumi:"parseOptions"`
-	// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+	// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 	// Available values: "sitemap", "discover".
-	ParseType    *string                                            `pulumi:"parseType"`
-	StoreOptions AiSearchInstanceSourceParamsWebCrawlerStoreOptions `pulumi:"storeOptions"`
+	ParseType *string `pulumi:"parseType"`
 }
 
 // AiSearchInstanceSourceParamsWebCrawlerInput is an input type that accepts AiSearchInstanceSourceParamsWebCrawlerArgs and AiSearchInstanceSourceParamsWebCrawlerOutput values.
@@ -2086,13 +2283,12 @@ type AiSearchInstanceSourceParamsWebCrawlerInput interface {
 }
 
 type AiSearchInstanceSourceParamsWebCrawlerArgs struct {
-	// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+	// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 	DiscoverOptions AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrInput `pulumi:"discoverOptions"`
 	ParseOptions    AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrInput    `pulumi:"parseOptions"`
-	// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+	// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 	// Available values: "sitemap", "discover".
-	ParseType    pulumi.StringPtrInput                                   `pulumi:"parseType"`
-	StoreOptions AiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput `pulumi:"storeOptions"`
+	ParseType pulumi.StringPtrInput `pulumi:"parseType"`
 }
 
 func (AiSearchInstanceSourceParamsWebCrawlerArgs) ElementType() reflect.Type {
@@ -2172,7 +2368,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerOutput) ToAiSearchInstanceSourcePa
 	}).(AiSearchInstanceSourceParamsWebCrawlerPtrOutput)
 }
 
-// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 func (o AiSearchInstanceSourceParamsWebCrawlerOutput) DiscoverOptions() AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawler) *AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions {
 		return v.DiscoverOptions
@@ -2185,16 +2381,10 @@ func (o AiSearchInstanceSourceParamsWebCrawlerOutput) ParseOptions() AiSearchIns
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput)
 }
 
-// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 // Available values: "sitemap", "discover".
 func (o AiSearchInstanceSourceParamsWebCrawlerOutput) ParseType() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawler) *string { return v.ParseType }).(pulumi.StringPtrOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerOutput) StoreOptions() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawler) AiSearchInstanceSourceParamsWebCrawlerStoreOptions {
-		return v.StoreOptions
-	}).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput)
 }
 
 type AiSearchInstanceSourceParamsWebCrawlerPtrOutput struct{ *pulumi.OutputState }
@@ -2221,7 +2411,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) Elem() AiSearchInstance
 	}).(AiSearchInstanceSourceParamsWebCrawlerOutput)
 }
 
-// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) DiscoverOptions() AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawler) *AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions {
 		if v == nil {
@@ -2240,7 +2430,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) ParseOptions() AiSearch
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput)
 }
 
-// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 // Available values: "sitemap", "discover".
 func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) ParseType() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawler) *string {
@@ -2251,19 +2441,10 @@ func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) ParseType() pulumi.Stri
 	}).(pulumi.StringPtrOutput)
 }
 
-func (o AiSearchInstanceSourceParamsWebCrawlerPtrOutput) StoreOptions() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawler) *AiSearchInstanceSourceParamsWebCrawlerStoreOptions {
-		if v == nil {
-			return nil
-		}
-		return &v.StoreOptions
-	}).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput)
-}
-
 type AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions struct {
 	// Maximum link-follow depth from the seed URL.
 	Depth *float64 `pulumi:"depth"`
-	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 	IncludeExternalLinks *bool `pulumi:"includeExternalLinks"`
 	// Follow links to subdomains of the source host.
 	IncludeSubdomains *bool `pulumi:"includeSubdomains"`
@@ -2290,7 +2471,7 @@ type AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsInput interface {
 type AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsArgs struct {
 	// Maximum link-follow depth from the seed URL.
 	Depth pulumi.Float64PtrInput `pulumi:"depth"`
-	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 	IncludeExternalLinks pulumi.BoolPtrInput `pulumi:"includeExternalLinks"`
 	// Follow links to subdomains of the source host.
 	IncludeSubdomains pulumi.BoolPtrInput `pulumi:"includeSubdomains"`
@@ -2385,7 +2566,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput) Depth() pul
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions) *float64 { return v.Depth }).(pulumi.Float64PtrOutput)
 }
 
-// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 func (o AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput) IncludeExternalLinks() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions) *bool { return v.IncludeExternalLinks }).(pulumi.BoolPtrOutput)
 }
@@ -2445,7 +2626,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrOutput) Depth() 
 	}).(pulumi.Float64PtrOutput)
 }
 
-// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 func (o AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrOutput) IncludeExternalLinks() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerDiscoverOptions) *bool {
 		if v == nil {
@@ -2497,9 +2678,12 @@ func (o AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsPtrOutput) Source()
 }
 
 type AiSearchInstanceSourceParamsWebCrawlerParseOptions struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+	// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil *string `pulumi:"browserRenderingWaitUntil"`
+	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 	ContentSelectors []AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+	// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 	IncludeHeaders map[string]string `pulumi:"includeHeaders"`
 	IncludeImages  *bool             `pulumi:"includeImages"`
 	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
@@ -2519,9 +2703,12 @@ type AiSearchInstanceSourceParamsWebCrawlerParseOptionsInput interface {
 }
 
 type AiSearchInstanceSourceParamsWebCrawlerParseOptionsArgs struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+	// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil pulumi.StringPtrInput `pulumi:"browserRenderingWaitUntil"`
+	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 	ContentSelectors AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+	// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 	IncludeHeaders pulumi.StringMapInput `pulumi:"includeHeaders"`
 	IncludeImages  pulumi.BoolPtrInput   `pulumi:"includeImages"`
 	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
@@ -2606,14 +2793,20 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) ToAiSearchInst
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput)
 }
 
-// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) BrowserRenderingWaitUntil() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerParseOptions) *string { return v.BrowserRenderingWaitUntil }).(pulumi.StringPtrOutput)
+}
+
+// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) ContentSelectors() AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerParseOptions) []AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector {
 		return v.ContentSelectors
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput)
 }
 
-// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) IncludeHeaders() pulumi.StringMapOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerParseOptions) map[string]string { return v.IncludeHeaders }).(pulumi.StringMapOutput)
 }
@@ -2655,7 +2848,18 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) Elem() AiSe
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput)
 }
 
-// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) BrowserRenderingWaitUntil() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerParseOptions) *string {
+		if v == nil {
+			return nil
+		}
+		return v.BrowserRenderingWaitUntil
+	}).(pulumi.StringPtrOutput)
+}
+
+// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) ContentSelectors() AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerParseOptions) []AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector {
 		if v == nil {
@@ -2665,7 +2869,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) ContentSele
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput)
 }
 
-// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) IncludeHeaders() pulumi.StringMapOutput {
 	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerParseOptions) map[string]string {
 		if v == nil {
@@ -2706,7 +2910,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput) UseBrowserR
 type AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector struct {
 	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
 	Path string `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 	Selector string `pulumi:"selector"`
 }
 
@@ -2724,7 +2928,7 @@ type AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorInput inte
 type AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArgs struct {
 	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
 	Path pulumi.StringInput `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 	Selector pulumi.StringInput `pulumi:"selector"`
 }
 
@@ -2784,7 +2988,7 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput)
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector) string { return v.Path }).(pulumi.StringOutput)
 }
 
-// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput) Selector() pulumi.StringOutput {
 	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector) string { return v.Selector }).(pulumi.StringOutput)
 }
@@ -2807,169 +3011,6 @@ func (o AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOu
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector {
 		return vs[0].([]AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector)[vs[1].(int)]
 	}).(AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput)
-}
-
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptions struct {
-	R2Jurisdiction string `pulumi:"r2Jurisdiction"`
-	StorageId      string `pulumi:"storageId"`
-	StorageType    string `pulumi:"storageType"`
-}
-
-// AiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput is an input type that accepts AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs and AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput values.
-// You can construct a concrete instance of `AiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput` via:
-//
-//	AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{...}
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput interface {
-	pulumi.Input
-
-	ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput
-	ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput
-}
-
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs struct {
-	R2Jurisdiction pulumi.StringInput `pulumi:"r2Jurisdiction"`
-	StorageId      pulumi.StringInput `pulumi:"storageId"`
-	StorageType    pulumi.StringInput `pulumi:"storageType"`
-}
-
-func (AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (i AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return i.ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Background())
-}
-
-func (i AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput)
-}
-
-func (i AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return i.ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(context.Background())
-}
-
-func (i AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput).ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(ctx)
-}
-
-// AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrInput is an input type that accepts AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs, AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtr and AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput values.
-// You can construct a concrete instance of `AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrInput` via:
-//
-//	        AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{...}
-//
-//	or:
-//
-//	        nil
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrInput interface {
-	pulumi.Input
-
-	ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput
-	ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput
-}
-
-type aiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrType AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs
-
-func AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtr(v *AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrInput {
-	return (*aiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrType)(v)
-}
-
-func (*aiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**AiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (i *aiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrType) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return i.ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(context.Background())
-}
-
-func (i *aiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrType) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput)
-}
-
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput struct{ *pulumi.OutputState }
-
-func (AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return o.ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(context.Background())
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v AiSearchInstanceSourceParamsWebCrawlerStoreOptions) *AiSearchInstanceSourceParamsWebCrawlerStoreOptions {
-		return &v
-	}).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) R2Jurisdiction() pulumi.StringOutput {
-	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.R2Jurisdiction }).(pulumi.StringOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) StorageId() pulumi.StringOutput {
-	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.StorageId }).(pulumi.StringOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) StorageType() pulumi.StringOutput {
-	return o.ApplyT(func(v AiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.StorageType }).(pulumi.StringOutput)
-}
-
-type AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput struct{ *pulumi.OutputState }
-
-func (AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**AiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return o
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) ToAiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutputWithContext(ctx context.Context) AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput {
-	return o
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) Elem() AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerStoreOptions) AiSearchInstanceSourceParamsWebCrawlerStoreOptions {
-		if v != nil {
-			return *v
-		}
-		var ret AiSearchInstanceSourceParamsWebCrawlerStoreOptions
-		return ret
-	}).(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) R2Jurisdiction() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerStoreOptions) *string {
-		if v == nil {
-			return nil
-		}
-		return &v.R2Jurisdiction
-	}).(pulumi.StringPtrOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) StorageId() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerStoreOptions) *string {
-		if v == nil {
-			return nil
-		}
-		return &v.StorageId
-	}).(pulumi.StringPtrOutput)
-}
-
-func (o AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput) StorageType() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *AiSearchInstanceSourceParamsWebCrawlerStoreOptions) *string {
-		if v == nil {
-			return nil
-		}
-		return &v.StorageType
-	}).(pulumi.StringPtrOutput)
 }
 
 type GetAiSearchInstanceCustomMetadata struct {
@@ -3076,10 +3117,8 @@ func (o GetAiSearchInstanceCustomMetadataArrayOutput) Index(i pulumi.IntInput) G
 }
 
 type GetAiSearchInstanceFilter struct {
-	// Filter by exact Search for Agents hostname (case-insensitive).
+	// Return only instances with this exact Search for Agents hostname (case-insensitive).
 	Hostname *string `pulumi:"hostname"`
-	// Filter by namespace.
-	Namespace *string `pulumi:"namespace"`
 	// Field to order results by.
 	// Available values: <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 	OrderBy string `pulumi:"orderBy"`
@@ -3102,10 +3141,8 @@ type GetAiSearchInstanceFilterInput interface {
 }
 
 type GetAiSearchInstanceFilterArgs struct {
-	// Filter by exact Search for Agents hostname (case-insensitive).
+	// Return only instances with this exact Search for Agents hostname (case-insensitive).
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
-	// Filter by namespace.
-	Namespace pulumi.StringPtrInput `pulumi:"namespace"`
 	// Field to order results by.
 	// Available values: <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 	OrderBy pulumi.StringInput `pulumi:"orderBy"`
@@ -3193,14 +3230,9 @@ func (o GetAiSearchInstanceFilterOutput) ToGetAiSearchInstanceFilterPtrOutputWit
 	}).(GetAiSearchInstanceFilterPtrOutput)
 }
 
-// Filter by exact Search for Agents hostname (case-insensitive).
+// Return only instances with this exact Search for Agents hostname (case-insensitive).
 func (o GetAiSearchInstanceFilterOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceFilter) *string { return v.Hostname }).(pulumi.StringPtrOutput)
-}
-
-// Filter by namespace.
-func (o GetAiSearchInstanceFilterOutput) Namespace() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v GetAiSearchInstanceFilter) *string { return v.Namespace }).(pulumi.StringPtrOutput)
 }
 
 // Field to order results by.
@@ -3244,23 +3276,13 @@ func (o GetAiSearchInstanceFilterPtrOutput) Elem() GetAiSearchInstanceFilterOutp
 	}).(GetAiSearchInstanceFilterOutput)
 }
 
-// Filter by exact Search for Agents hostname (case-insensitive).
+// Return only instances with this exact Search for Agents hostname (case-insensitive).
 func (o GetAiSearchInstanceFilterPtrOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetAiSearchInstanceFilter) *string {
 		if v == nil {
 			return nil
 		}
 		return v.Hostname
-	}).(pulumi.StringPtrOutput)
-}
-
-// Filter by namespace.
-func (o GetAiSearchInstanceFilterPtrOutput) Namespace() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *GetAiSearchInstanceFilter) *string {
-		if v == nil {
-			return nil
-		}
-		return v.Namespace
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -3358,7 +3380,9 @@ func (o GetAiSearchInstanceIndexMethodOutput) Vector() pulumi.BoolOutput {
 }
 
 type GetAiSearchInstanceIndexingOptions struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary bool `pulumi:"fileSummary"`
+	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 	// Available values: "porter", "trigram".
 	KeywordTokenizer string `pulumi:"keywordTokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full re-index. Defaults to false.
@@ -3377,7 +3401,9 @@ type GetAiSearchInstanceIndexingOptionsInput interface {
 }
 
 type GetAiSearchInstanceIndexingOptionsArgs struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary pulumi.BoolInput `pulumi:"fileSummary"`
+	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 	// Available values: "porter", "trigram".
 	KeywordTokenizer pulumi.StringInput `pulumi:"keywordTokenizer"`
 	// Enables OCR ingestion for PDFs and images. Changing this triggers a full re-index. Defaults to false.
@@ -3410,7 +3436,12 @@ func (o GetAiSearchInstanceIndexingOptionsOutput) ToGetAiSearchInstanceIndexingO
 	return o
 }
 
-// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+func (o GetAiSearchInstanceIndexingOptionsOutput) FileSummary() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiSearchInstanceIndexingOptions) bool { return v.FileSummary }).(pulumi.BoolOutput)
+}
+
+// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 // Available values: "porter", "trigram".
 func (o GetAiSearchInstanceIndexingOptionsOutput) KeywordTokenizer() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceIndexingOptions) string { return v.KeywordTokenizer }).(pulumi.StringOutput)
@@ -3648,7 +3679,7 @@ func (o GetAiSearchInstancePublicEndpointParamsOutput) SearchEndpoint() GetAiSea
 }
 
 type GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -3664,7 +3695,7 @@ type GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpointInput interfa
 }
 
 type GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -3694,14 +3725,14 @@ func (o GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpointOutput) To
 	return o
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancePublicEndpointParamsChatCompletionsEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchInstancePublicEndpointParamsMcp struct {
 	Description string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -3718,7 +3749,7 @@ type GetAiSearchInstancePublicEndpointParamsMcpInput interface {
 
 type GetAiSearchInstancePublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -3752,7 +3783,7 @@ func (o GetAiSearchInstancePublicEndpointParamsMcpOutput) Description() pulumi.S
 	return o.ApplyT(func(v GetAiSearchInstancePublicEndpointParamsMcp) string { return v.Description }).(pulumi.StringOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o GetAiSearchInstancePublicEndpointParamsMcpOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancePublicEndpointParamsMcp) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -3822,7 +3853,7 @@ func (o GetAiSearchInstancePublicEndpointParamsRateLimitOutput) Technique() pulu
 }
 
 type GetAiSearchInstancePublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -3838,7 +3869,7 @@ type GetAiSearchInstancePublicEndpointParamsSearchEndpointInput interface {
 }
 
 type GetAiSearchInstancePublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -3868,7 +3899,7 @@ func (o GetAiSearchInstancePublicEndpointParamsSearchEndpointOutput) ToGetAiSear
 	return o
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o GetAiSearchInstancePublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancePublicEndpointParamsSearchEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -3876,7 +3907,7 @@ func (o GetAiSearchInstancePublicEndpointParamsSearchEndpointOutput) Disabled() 
 type GetAiSearchInstanceRetrievalOptions struct {
 	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies []GetAiSearchInstanceRetrievalOptionsBoostBy `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
+	// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode string `pulumi:"keywordMatchMode"`
 }
@@ -3895,7 +3926,7 @@ type GetAiSearchInstanceRetrievalOptionsInput interface {
 type GetAiSearchInstanceRetrievalOptionsArgs struct {
 	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies GetAiSearchInstanceRetrievalOptionsBoostByArrayInput `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
+	// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode pulumi.StringInput `pulumi:"keywordMatchMode"`
 }
@@ -3933,7 +3964,7 @@ func (o GetAiSearchInstanceRetrievalOptionsOutput) BoostBies() GetAiSearchInstan
 	}).(GetAiSearchInstanceRetrievalOptionsBoostByArrayOutput)
 }
 
-// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
+// Controls which documents become candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term and ranks results according to BM25 relevance. When omitted on an update, the existing stored value stays unchanged; when never set, search falls back to 'and'.
 // Available values: "and", "or".
 func (o GetAiSearchInstanceRetrievalOptionsOutput) KeywordMatchMode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceRetrievalOptions) string { return v.KeywordMatchMode }).(pulumi.StringOutput)
@@ -4049,9 +4080,11 @@ func (o GetAiSearchInstanceRetrievalOptionsBoostByArrayOutput) Index(i pulumi.In
 }
 
 type GetAiSearchInstanceSourceParams struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+	// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+	D1 GetAiSearchInstanceSourceParamsD1 `pulumi:"d1"`
+	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 	ExcludeItems []string `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 	IncludeItems   []string                                  `pulumi:"includeItems"`
 	Prefix         string                                    `pulumi:"prefix"`
 	R2Jurisdiction string                                    `pulumi:"r2Jurisdiction"`
@@ -4070,9 +4103,11 @@ type GetAiSearchInstanceSourceParamsInput interface {
 }
 
 type GetAiSearchInstanceSourceParamsArgs struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+	// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+	D1 GetAiSearchInstanceSourceParamsD1Input `pulumi:"d1"`
+	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 	ExcludeItems pulumi.StringArrayInput `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 	IncludeItems   pulumi.StringArrayInput                        `pulumi:"includeItems"`
 	Prefix         pulumi.StringInput                             `pulumi:"prefix"`
 	R2Jurisdiction pulumi.StringInput                             `pulumi:"r2Jurisdiction"`
@@ -4105,12 +4140,17 @@ func (o GetAiSearchInstanceSourceParamsOutput) ToGetAiSearchInstanceSourceParams
 	return o
 }
 
-// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts are limited to 10 rules; contact support to raise it.
+// D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include*items and exclude*items match each row's item key, `<id>.md`; a submitted source*params replaces both lists (an omitted list is cleared), so omit source*params to keep them.
+func (o GetAiSearchInstanceSourceParamsOutput) D1() GetAiSearchInstanceSourceParamsD1Output {
+	return o.ApplyT(func(v GetAiSearchInstanceSourceParams) GetAiSearchInstanceSourceParamsD1 { return v.D1 }).(GetAiSearchInstanceSourceParamsD1Output)
+}
+
+// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o GetAiSearchInstanceSourceParamsOutput) ExcludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParams) []string { return v.ExcludeItems }).(pulumi.StringArrayOutput)
 }
 
-// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts are limited to 10 rules; contact support to raise it.
+// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 func (o GetAiSearchInstanceSourceParamsOutput) IncludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParams) []string { return v.IncludeItems }).(pulumi.StringArrayOutput)
 }
@@ -4127,14 +4167,77 @@ func (o GetAiSearchInstanceSourceParamsOutput) WebCrawler() GetAiSearchInstanceS
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParams) GetAiSearchInstanceSourceParamsWebCrawler { return v.WebCrawler }).(GetAiSearchInstanceSourceParamsWebCrawlerOutput)
 }
 
+type GetAiSearchInstanceSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query string `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	// Available values: "labelled", "content*only", "key*value", "json".
+	Template string `pulumi:"template"`
+}
+
+// GetAiSearchInstanceSourceParamsD1Input is an input type that accepts GetAiSearchInstanceSourceParamsD1Args and GetAiSearchInstanceSourceParamsD1Output values.
+// You can construct a concrete instance of `GetAiSearchInstanceSourceParamsD1Input` via:
+//
+//	GetAiSearchInstanceSourceParamsD1Args{...}
+type GetAiSearchInstanceSourceParamsD1Input interface {
+	pulumi.Input
+
+	ToGetAiSearchInstanceSourceParamsD1Output() GetAiSearchInstanceSourceParamsD1Output
+	ToGetAiSearchInstanceSourceParamsD1OutputWithContext(context.Context) GetAiSearchInstanceSourceParamsD1Output
+}
+
+type GetAiSearchInstanceSourceParamsD1Args struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query pulumi.StringInput `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	// Available values: "labelled", "content*only", "key*value", "json".
+	Template pulumi.StringInput `pulumi:"template"`
+}
+
+func (GetAiSearchInstanceSourceParamsD1Args) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (i GetAiSearchInstanceSourceParamsD1Args) ToGetAiSearchInstanceSourceParamsD1Output() GetAiSearchInstanceSourceParamsD1Output {
+	return i.ToGetAiSearchInstanceSourceParamsD1OutputWithContext(context.Background())
+}
+
+func (i GetAiSearchInstanceSourceParamsD1Args) ToGetAiSearchInstanceSourceParamsD1OutputWithContext(ctx context.Context) GetAiSearchInstanceSourceParamsD1Output {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchInstanceSourceParamsD1Output)
+}
+
+type GetAiSearchInstanceSourceParamsD1Output struct{ *pulumi.OutputState }
+
+func (GetAiSearchInstanceSourceParamsD1Output) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchInstanceSourceParamsD1)(nil)).Elem()
+}
+
+func (o GetAiSearchInstanceSourceParamsD1Output) ToGetAiSearchInstanceSourceParamsD1Output() GetAiSearchInstanceSourceParamsD1Output {
+	return o
+}
+
+func (o GetAiSearchInstanceSourceParamsD1Output) ToGetAiSearchInstanceSourceParamsD1OutputWithContext(ctx context.Context) GetAiSearchInstanceSourceParamsD1Output {
+	return o
+}
+
+// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+func (o GetAiSearchInstanceSourceParamsD1Output) Query() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsD1) string { return v.Query }).(pulumi.StringOutput)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+// Available values: "labelled", "content*only", "key*value", "json".
+func (o GetAiSearchInstanceSourceParamsD1Output) Template() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsD1) string { return v.Template }).(pulumi.StringOutput)
+}
+
 type GetAiSearchInstanceSourceParamsWebCrawler struct {
-	// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+	// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 	DiscoverOptions GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptions `pulumi:"discoverOptions"`
 	ParseOptions    GetAiSearchInstanceSourceParamsWebCrawlerParseOptions    `pulumi:"parseOptions"`
-	// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+	// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 	// Available values: "sitemap", "discover".
-	ParseType    string                                                `pulumi:"parseType"`
-	StoreOptions GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions `pulumi:"storeOptions"`
+	ParseType string `pulumi:"parseType"`
 }
 
 // GetAiSearchInstanceSourceParamsWebCrawlerInput is an input type that accepts GetAiSearchInstanceSourceParamsWebCrawlerArgs and GetAiSearchInstanceSourceParamsWebCrawlerOutput values.
@@ -4149,13 +4252,12 @@ type GetAiSearchInstanceSourceParamsWebCrawlerInput interface {
 }
 
 type GetAiSearchInstanceSourceParamsWebCrawlerArgs struct {
-	// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+	// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 	DiscoverOptions GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsInput `pulumi:"discoverOptions"`
 	ParseOptions    GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsInput    `pulumi:"parseOptions"`
-	// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+	// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 	// Available values: "sitemap", "discover".
-	ParseType    pulumi.StringInput                                         `pulumi:"parseType"`
-	StoreOptions GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput `pulumi:"storeOptions"`
+	ParseType pulumi.StringInput `pulumi:"parseType"`
 }
 
 func (GetAiSearchInstanceSourceParamsWebCrawlerArgs) ElementType() reflect.Type {
@@ -4184,7 +4286,7 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerOutput) ToGetAiSearchInstanceSo
 	return o
 }
 
-// Options for parse*type 'discover', where Browser Run discovers URLs by link following and sitemaps. Ignored for 'sitemap'.
+// Options for parse*type 'discover', where Browser Run discovers URLs through link following and sitemaps. Ignored for 'sitemap'.
 func (o GetAiSearchInstanceSourceParamsWebCrawlerOutput) DiscoverOptions() GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawler) GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptions {
 		return v.DiscoverOptions
@@ -4197,22 +4299,16 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerOutput) ParseOptions() GetAiSea
 	}).(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput)
 }
 
-// How URLs are discovered. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to be a Verified zone on this account.
+// How the crawler finds URLs. 'sitemap' reads XML sitemaps; 'discover' follows links recursively and requires the source to belong to a Verified zone on this account.
 // Available values: "sitemap", "discover".
 func (o GetAiSearchInstanceSourceParamsWebCrawlerOutput) ParseType() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawler) string { return v.ParseType }).(pulumi.StringOutput)
 }
 
-func (o GetAiSearchInstanceSourceParamsWebCrawlerOutput) StoreOptions() GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawler) GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions {
-		return v.StoreOptions
-	}).(GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput)
-}
-
 type GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptions struct {
 	// Maximum link-follow depth from the seed URL.
 	Depth float64 `pulumi:"depth"`
-	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 	IncludeExternalLinks bool `pulumi:"includeExternalLinks"`
 	// Follow links to subdomains of the source host.
 	IncludeSubdomains bool `pulumi:"includeSubdomains"`
@@ -4239,7 +4335,7 @@ type GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsInput interface {
 type GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsArgs struct {
 	// Maximum link-follow depth from the seed URL.
 	Depth pulumi.Float64Input `pulumi:"depth"`
-	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+	// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 	IncludeExternalLinks pulumi.BoolInput `pulumi:"includeExternalLinks"`
 	// Follow links to subdomains of the source host.
 	IncludeSubdomains pulumi.BoolInput `pulumi:"includeSubdomains"`
@@ -4283,7 +4379,7 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput) Depth() 
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptions) float64 { return v.Depth }).(pulumi.Float64Output)
 }
 
-// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> — discover crawls are restricted to the zone you own.
+// Follow links that point outside the source domain. Must stay <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span> because discover crawls only cover the zone you own.
 func (o GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput) IncludeExternalLinks() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptions) bool { return v.IncludeExternalLinks }).(pulumi.BoolOutput)
 }
@@ -4310,9 +4406,12 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput) Source()
 }
 
 type GetAiSearchInstanceSourceParamsWebCrawlerParseOptions struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+	// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil string `pulumi:"browserRenderingWaitUntil"`
+	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 	ContentSelectors []GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+	// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 	IncludeHeaders map[string]string `pulumi:"includeHeaders"`
 	IncludeImages  bool              `pulumi:"includeImages"`
 	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
@@ -4332,9 +4431,12 @@ type GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsInput interface {
 }
 
 type GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsArgs struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+	// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil pulumi.StringInput `pulumi:"browserRenderingWaitUntil"`
+	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 	ContentSelectors GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+	// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 	IncludeHeaders pulumi.StringMapInput `pulumi:"includeHeaders"`
 	IncludeImages  pulumi.BoolInput      `pulumi:"includeImages"`
 	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
@@ -4368,14 +4470,22 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) ToGetAiSear
 	return o
 }
 
-// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+// Page load event Browser Rendering waits for before capturing content. Defaults to <span pulumi-lang-nodejs="`networkidle2`" pulumi-lang-dotnet="`Networkidle2`" pulumi-lang-go="`networkidle2`" pulumi-lang-python="`networkidle2`" pulumi-lang-yaml="`networkidle2`" pulumi-lang-java="`networkidle2`" pulumi-lang-hcl="`networkidle2`">`networkidle2`</span> when omitted. Use <span pulumi-lang-nodejs="`load`" pulumi-lang-dotnet="`Load`" pulumi-lang-go="`load`" pulumi-lang-python="`load`" pulumi-lang-yaml="`load`" pulumi-lang-java="`load`" pulumi-lang-hcl="`load`">`load`</span> or <span pulumi-lang-nodejs="`domcontentloaded`" pulumi-lang-dotnet="`Domcontentloaded`" pulumi-lang-go="`domcontentloaded`" pulumi-lang-python="`domcontentloaded`" pulumi-lang-yaml="`domcontentloaded`" pulumi-lang-java="`domcontentloaded`" pulumi-lang-hcl="`domcontentloaded`">`domcontentloaded`</span> for pages that keep network connections open and never reach network idle. Ignored when <span pulumi-lang-nodejs="`useBrowserRendering`" pulumi-lang-dotnet="`UseBrowserRendering`" pulumi-lang-go="`useBrowserRendering`" pulumi-lang-python="`use_browser_rendering`" pulumi-lang-yaml="`useBrowserRendering`" pulumi-lang-java="`useBrowserRendering`" pulumi-lang-hcl="`use_browser_rendering`">`useBrowserRendering`</span> is false.
+// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) BrowserRenderingWaitUntil() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerParseOptions) string {
+		return v.BrowserRenderingWaitUntil
+	}).(pulumi.StringOutput)
+}
+
+// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.
 func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) ContentSelectors() GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerParseOptions) []GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector {
 		return v.ContentSelectors
 	}).(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput)
 }
 
-// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
+// Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) IncludeHeaders() pulumi.StringMapOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerParseOptions) map[string]string {
 		return v.IncludeHeaders
@@ -4398,7 +4508,7 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput) UseBrowserR
 type GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector struct {
 	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
 	Path string `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 	Selector string `pulumi:"selector"`
 }
 
@@ -4416,7 +4526,7 @@ type GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorInput i
 type GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArgs struct {
 	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
 	Path pulumi.StringInput `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 	Selector pulumi.StringInput `pulumi:"selector"`
 }
 
@@ -4476,7 +4586,7 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutp
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector) string { return v.Path }).(pulumi.StringOutput)
 }
 
-// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+// CSS selector to extract content from pages matching the path pattern. Disallowed characters: ;, `, $, {, }, . Must target a single element; if multiple elements match, the crawler ignores the selector and uses the full page.
 func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput) Selector() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelector) string { return v.Selector }).(pulumi.StringOutput)
 }
@@ -4501,102 +4611,31 @@ func (o GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArra
 	}).(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput)
 }
 
-type GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions struct {
-	R2Jurisdiction string `pulumi:"r2Jurisdiction"`
-	StorageId      string `pulumi:"storageId"`
-	// Available values: "r2".
-	StorageType string `pulumi:"storageType"`
-}
-
-// GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput is an input type that accepts GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs and GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput values.
-// You can construct a concrete instance of `GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput` via:
-//
-//	GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{...}
-type GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput interface {
-	pulumi.Input
-
-	ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput
-	ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Context) GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput
-}
-
-type GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs struct {
-	R2Jurisdiction pulumi.StringInput `pulumi:"r2Jurisdiction"`
-	StorageId      pulumi.StringInput `pulumi:"storageId"`
-	// Available values: "r2".
-	StorageType pulumi.StringInput `pulumi:"storageType"`
-}
-
-func (GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (i GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return i.ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Background())
-}
-
-func (i GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs) ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput)
-}
-
-type GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput struct{ *pulumi.OutputState }
-
-func (GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (o GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) ToGetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) R2Jurisdiction() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.R2Jurisdiction }).(pulumi.StringOutput)
-}
-
-func (o GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) StorageId() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.StorageId }).(pulumi.StringOutput)
-}
-
-// Available values: "r2".
-func (o GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput) StorageType() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstanceSourceParamsWebCrawlerStoreOptions) string { return v.StorageType }).(pulumi.StringOutput)
-}
-
 type GetAiSearchInstancesResult struct {
-	AiGatewayId string `pulumi:"aiGatewayId"`
-	// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
+	AiGatewayId   string `pulumi:"aiGatewayId"`
 	AisearchModel string `pulumi:"aisearchModel"`
 	Cache         bool   `pulumi:"cache"`
 	// Available values: "super*strict*match", "close*enough", "flexible*friend", <span pulumi-lang-nodejs=""anythingGoes"" pulumi-lang-dotnet=""AnythingGoes"" pulumi-lang-go=""anythingGoes"" pulumi-lang-python=""anything_goes"" pulumi-lang-yaml=""anythingGoes"" pulumi-lang-java=""anythingGoes"" pulumi-lang-hcl=""anything_goes"">"anythingGoes"</span>.
 	CacheThreshold string `pulumi:"cacheThreshold"`
-	// Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
 	// Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
 	CacheTtl        float64                                    `pulumi:"cacheTtl"`
-	ChunkOverlap    int                                        `pulumi:"chunkOverlap"`
-	ChunkSize       int                                        `pulumi:"chunkSize"`
+	Chunk           bool                                       `pulumi:"chunk"`
+	ChunkOverlap    float64                                    `pulumi:"chunkOverlap"`
+	ChunkSize       float64                                    `pulumi:"chunkSize"`
 	CreatedAt       string                                     `pulumi:"createdAt"`
 	CreatedBy       string                                     `pulumi:"createdBy"`
 	CustomMetadatas []GetAiSearchInstancesResultCustomMetadata `pulumi:"customMetadatas"`
-	// Available values: "@cf/qwen/qwen3-embedding-0.6b", "@cf/baai/bge-m3", "@cf/baai/bge-large-en-v1.5", "@cf/google/embeddinggemma-300m", "google-ai-studio/gemini-embedding-001", "google-ai-studio/gemini-embedding-2-preview", "google-ai-studio/gemini-embedding-2", "openai/text-embedding-3-small", "openai/text-embedding-3-large", "".
-	EmbeddingModel string  `pulumi:"embeddingModel"`
-	Enable         bool    `pulumi:"enable"`
-	EngineVersion  float64 `pulumi:"engineVersion"`
+	EmbeddingModel  string                                     `pulumi:"embeddingModel"`
+	Enable          bool                                       `pulumi:"enable"`
+	EngineVersion   float64                                    `pulumi:"engineVersion"`
 	// Available values: "max", "rrf".
-	FusionMethod string `pulumi:"fusionMethod"`
-	// Deprecated — use<span pulumi-lang-nodejs=" indexMethod " pulumi-lang-dotnet=" IndexMethod " pulumi-lang-go=" indexMethod " pulumi-lang-python=" index_method " pulumi-lang-yaml=" indexMethod " pulumi-lang-java=" indexMethod " pulumi-lang-hcl=" index_method "> indexMethod </span>instead.
-	//
-	// Deprecated: This attribute is deprecated.
-	HybridSearchEnabled bool `pulumi:"hybridSearchEnabled"`
-	// AI Search instance ID. Lowercase alphanumeric, hyphens, and underscores.
-	Id string `pulumi:"id"`
-	// Controls which storage backends are used during indexing. Defaults to vector-only.
+	FusionMethod         string                                         `pulumi:"fusionMethod"`
+	HybridSearchEnabled  bool                                           `pulumi:"hybridSearchEnabled"`
+	Id                   string                                         `pulumi:"id"`
 	IndexMethod          GetAiSearchInstancesResultIndexMethod          `pulumi:"indexMethod"`
 	IndexingOptions      GetAiSearchInstancesResultIndexingOptions      `pulumi:"indexingOptions"`
 	LastActivity         string                                         `pulumi:"lastActivity"`
-	MaxNumResults        int                                            `pulumi:"maxNumResults"`
+	MaxNumResults        float64                                        `pulumi:"maxNumResults"`
 	Metadata             GetAiSearchInstancesResultMetadata             `pulumi:"metadata"`
 	ModifiedAt           string                                         `pulumi:"modifiedAt"`
 	ModifiedBy           string                                         `pulumi:"modifiedBy"`
@@ -4605,21 +4644,32 @@ type GetAiSearchInstancesResult struct {
 	PublicEndpointId     string                                         `pulumi:"publicEndpointId"`
 	PublicEndpointParams GetAiSearchInstancesResultPublicEndpointParams `pulumi:"publicEndpointParams"`
 	Reranking            bool                                           `pulumi:"reranking"`
-	// Available values: "@cf/baai/bge-reranker-base", "".
-	RerankingModel   string                                     `pulumi:"rerankingModel"`
-	RetrievalOptions GetAiSearchInstancesResultRetrievalOptions `pulumi:"retrievalOptions"`
-	// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
-	RewriteModel   string                                 `pulumi:"rewriteModel"`
-	RewriteQuery   bool                                   `pulumi:"rewriteQuery"`
-	ScoreThreshold float64                                `pulumi:"scoreThreshold"`
-	Source         string                                 `pulumi:"source"`
-	SourceParams   GetAiSearchInstancesResultSourceParams `pulumi:"sourceParams"`
-	Status         string                                 `pulumi:"status"`
-	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
+	RerankingModel       string                                         `pulumi:"rerankingModel"`
+	RetrievalOptions     GetAiSearchInstancesResultRetrievalOptions     `pulumi:"retrievalOptions"`
+	RewriteModel         string                                         `pulumi:"rewriteModel"`
+	RewriteQuery         bool                                           `pulumi:"rewriteQuery"`
+	ScoreThreshold       float64                                        `pulumi:"scoreThreshold"`
+	Source               string                                         `pulumi:"source"`
+	SourceParams         GetAiSearchInstancesResultSourceParams         `pulumi:"sourceParams"`
+	Status               string                                         `pulumi:"status"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	Summarization bool `pulumi:"summarization"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	SummarizationModel string `pulumi:"summarizationModel"`
 	// Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
-	SyncInterval float64 `pulumi:"syncInterval"`
-	TokenId      string  `pulumi:"tokenId"`
-	// Available values: "r2", "web-crawler".
+	SyncInterval         float64 `pulumi:"syncInterval"`
+	SystemPromptAisearch string  `pulumi:"systemPromptAisearch"`
+	// Deprecated and has no effect. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	SystemPromptIndexSummarization string `pulumi:"systemPromptIndexSummarization"`
+	SystemPromptRewriteQuery       string `pulumi:"systemPromptRewriteQuery"`
+	TokenId                        string `pulumi:"tokenId"`
+	// Available values: "r2", "web-crawler", "d1".
 	Type string `pulumi:"type"`
 }
 
@@ -4635,37 +4685,30 @@ type GetAiSearchInstancesResultInput interface {
 }
 
 type GetAiSearchInstancesResultArgs struct {
-	AiGatewayId pulumi.StringInput `pulumi:"aiGatewayId"`
-	// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
+	AiGatewayId   pulumi.StringInput `pulumi:"aiGatewayId"`
 	AisearchModel pulumi.StringInput `pulumi:"aisearchModel"`
 	Cache         pulumi.BoolInput   `pulumi:"cache"`
 	// Available values: "super*strict*match", "close*enough", "flexible*friend", <span pulumi-lang-nodejs=""anythingGoes"" pulumi-lang-dotnet=""AnythingGoes"" pulumi-lang-go=""anythingGoes"" pulumi-lang-python=""anything_goes"" pulumi-lang-yaml=""anythingGoes"" pulumi-lang-java=""anythingGoes"" pulumi-lang-hcl=""anything_goes"">"anythingGoes"</span>.
 	CacheThreshold pulumi.StringInput `pulumi:"cacheThreshold"`
-	// Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
 	// Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
 	CacheTtl        pulumi.Float64Input                                `pulumi:"cacheTtl"`
-	ChunkOverlap    pulumi.IntInput                                    `pulumi:"chunkOverlap"`
-	ChunkSize       pulumi.IntInput                                    `pulumi:"chunkSize"`
+	Chunk           pulumi.BoolInput                                   `pulumi:"chunk"`
+	ChunkOverlap    pulumi.Float64Input                                `pulumi:"chunkOverlap"`
+	ChunkSize       pulumi.Float64Input                                `pulumi:"chunkSize"`
 	CreatedAt       pulumi.StringInput                                 `pulumi:"createdAt"`
 	CreatedBy       pulumi.StringInput                                 `pulumi:"createdBy"`
 	CustomMetadatas GetAiSearchInstancesResultCustomMetadataArrayInput `pulumi:"customMetadatas"`
-	// Available values: "@cf/qwen/qwen3-embedding-0.6b", "@cf/baai/bge-m3", "@cf/baai/bge-large-en-v1.5", "@cf/google/embeddinggemma-300m", "google-ai-studio/gemini-embedding-001", "google-ai-studio/gemini-embedding-2-preview", "google-ai-studio/gemini-embedding-2", "openai/text-embedding-3-small", "openai/text-embedding-3-large", "".
-	EmbeddingModel pulumi.StringInput  `pulumi:"embeddingModel"`
-	Enable         pulumi.BoolInput    `pulumi:"enable"`
-	EngineVersion  pulumi.Float64Input `pulumi:"engineVersion"`
+	EmbeddingModel  pulumi.StringInput                                 `pulumi:"embeddingModel"`
+	Enable          pulumi.BoolInput                                   `pulumi:"enable"`
+	EngineVersion   pulumi.Float64Input                                `pulumi:"engineVersion"`
 	// Available values: "max", "rrf".
-	FusionMethod pulumi.StringInput `pulumi:"fusionMethod"`
-	// Deprecated — use<span pulumi-lang-nodejs=" indexMethod " pulumi-lang-dotnet=" IndexMethod " pulumi-lang-go=" indexMethod " pulumi-lang-python=" index_method " pulumi-lang-yaml=" indexMethod " pulumi-lang-java=" indexMethod " pulumi-lang-hcl=" index_method "> indexMethod </span>instead.
-	//
-	// Deprecated: This attribute is deprecated.
-	HybridSearchEnabled pulumi.BoolInput `pulumi:"hybridSearchEnabled"`
-	// AI Search instance ID. Lowercase alphanumeric, hyphens, and underscores.
-	Id pulumi.StringInput `pulumi:"id"`
-	// Controls which storage backends are used during indexing. Defaults to vector-only.
+	FusionMethod         pulumi.StringInput                                  `pulumi:"fusionMethod"`
+	HybridSearchEnabled  pulumi.BoolInput                                    `pulumi:"hybridSearchEnabled"`
+	Id                   pulumi.StringInput                                  `pulumi:"id"`
 	IndexMethod          GetAiSearchInstancesResultIndexMethodInput          `pulumi:"indexMethod"`
 	IndexingOptions      GetAiSearchInstancesResultIndexingOptionsInput      `pulumi:"indexingOptions"`
 	LastActivity         pulumi.StringInput                                  `pulumi:"lastActivity"`
-	MaxNumResults        pulumi.IntInput                                     `pulumi:"maxNumResults"`
+	MaxNumResults        pulumi.Float64Input                                 `pulumi:"maxNumResults"`
 	Metadata             GetAiSearchInstancesResultMetadataInput             `pulumi:"metadata"`
 	ModifiedAt           pulumi.StringInput                                  `pulumi:"modifiedAt"`
 	ModifiedBy           pulumi.StringInput                                  `pulumi:"modifiedBy"`
@@ -4674,21 +4717,32 @@ type GetAiSearchInstancesResultArgs struct {
 	PublicEndpointId     pulumi.StringInput                                  `pulumi:"publicEndpointId"`
 	PublicEndpointParams GetAiSearchInstancesResultPublicEndpointParamsInput `pulumi:"publicEndpointParams"`
 	Reranking            pulumi.BoolInput                                    `pulumi:"reranking"`
-	// Available values: "@cf/baai/bge-reranker-base", "".
-	RerankingModel   pulumi.StringInput                              `pulumi:"rerankingModel"`
-	RetrievalOptions GetAiSearchInstancesResultRetrievalOptionsInput `pulumi:"retrievalOptions"`
-	// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
-	RewriteModel   pulumi.StringInput                          `pulumi:"rewriteModel"`
-	RewriteQuery   pulumi.BoolInput                            `pulumi:"rewriteQuery"`
-	ScoreThreshold pulumi.Float64Input                         `pulumi:"scoreThreshold"`
-	Source         pulumi.StringInput                          `pulumi:"source"`
-	SourceParams   GetAiSearchInstancesResultSourceParamsInput `pulumi:"sourceParams"`
-	Status         pulumi.StringInput                          `pulumi:"status"`
-	// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
+	RerankingModel       pulumi.StringInput                                  `pulumi:"rerankingModel"`
+	RetrievalOptions     GetAiSearchInstancesResultRetrievalOptionsInput     `pulumi:"retrievalOptions"`
+	RewriteModel         pulumi.StringInput                                  `pulumi:"rewriteModel"`
+	RewriteQuery         pulumi.BoolInput                                    `pulumi:"rewriteQuery"`
+	ScoreThreshold       pulumi.Float64Input                                 `pulumi:"scoreThreshold"`
+	Source               pulumi.StringInput                                  `pulumi:"source"`
+	SourceParams         GetAiSearchInstancesResultSourceParamsInput         `pulumi:"sourceParams"`
+	Status               pulumi.StringInput                                  `pulumi:"status"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	Summarization pulumi.BoolInput `pulumi:"summarization"`
+	// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	SummarizationModel pulumi.StringInput `pulumi:"summarizationModel"`
 	// Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
-	SyncInterval pulumi.Float64Input `pulumi:"syncInterval"`
-	TokenId      pulumi.StringInput  `pulumi:"tokenId"`
-	// Available values: "r2", "web-crawler".
+	SyncInterval         pulumi.Float64Input `pulumi:"syncInterval"`
+	SystemPromptAisearch pulumi.StringInput  `pulumi:"systemPromptAisearch"`
+	// Deprecated and has no effect. Use indexing*options.file*summary instead.
+	//
+	// Deprecated: This attribute is deprecated.
+	SystemPromptIndexSummarization pulumi.StringInput `pulumi:"systemPromptIndexSummarization"`
+	SystemPromptRewriteQuery       pulumi.StringInput `pulumi:"systemPromptRewriteQuery"`
+	TokenId                        pulumi.StringInput `pulumi:"tokenId"`
+	// Available values: "r2", "web-crawler", "d1".
 	Type pulumi.StringInput `pulumi:"type"`
 }
 
@@ -4747,7 +4801,6 @@ func (o GetAiSearchInstancesResultOutput) AiGatewayId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.AiGatewayId }).(pulumi.StringOutput)
 }
 
-// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
 func (o GetAiSearchInstancesResultOutput) AisearchModel() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.AisearchModel }).(pulumi.StringOutput)
 }
@@ -4761,18 +4814,21 @@ func (o GetAiSearchInstancesResultOutput) CacheThreshold() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.CacheThreshold }).(pulumi.StringOutput)
 }
 
-// Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).
 // Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 518400.
 func (o GetAiSearchInstancesResultOutput) CacheTtl() pulumi.Float64Output {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) float64 { return v.CacheTtl }).(pulumi.Float64Output)
 }
 
-func (o GetAiSearchInstancesResultOutput) ChunkOverlap() pulumi.IntOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResult) int { return v.ChunkOverlap }).(pulumi.IntOutput)
+func (o GetAiSearchInstancesResultOutput) Chunk() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) bool { return v.Chunk }).(pulumi.BoolOutput)
 }
 
-func (o GetAiSearchInstancesResultOutput) ChunkSize() pulumi.IntOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResult) int { return v.ChunkSize }).(pulumi.IntOutput)
+func (o GetAiSearchInstancesResultOutput) ChunkOverlap() pulumi.Float64Output {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) float64 { return v.ChunkOverlap }).(pulumi.Float64Output)
+}
+
+func (o GetAiSearchInstancesResultOutput) ChunkSize() pulumi.Float64Output {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) float64 { return v.ChunkSize }).(pulumi.Float64Output)
 }
 
 func (o GetAiSearchInstancesResultOutput) CreatedAt() pulumi.StringOutput {
@@ -4789,7 +4845,6 @@ func (o GetAiSearchInstancesResultOutput) CustomMetadatas() GetAiSearchInstances
 	}).(GetAiSearchInstancesResultCustomMetadataArrayOutput)
 }
 
-// Available values: "@cf/qwen/qwen3-embedding-0.6b", "@cf/baai/bge-m3", "@cf/baai/bge-large-en-v1.5", "@cf/google/embeddinggemma-300m", "google-ai-studio/gemini-embedding-001", "google-ai-studio/gemini-embedding-2-preview", "google-ai-studio/gemini-embedding-2", "openai/text-embedding-3-small", "openai/text-embedding-3-large", "".
 func (o GetAiSearchInstancesResultOutput) EmbeddingModel() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.EmbeddingModel }).(pulumi.StringOutput)
 }
@@ -4807,19 +4862,14 @@ func (o GetAiSearchInstancesResultOutput) FusionMethod() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.FusionMethod }).(pulumi.StringOutput)
 }
 
-// Deprecated — use<span pulumi-lang-nodejs=" indexMethod " pulumi-lang-dotnet=" IndexMethod " pulumi-lang-go=" indexMethod " pulumi-lang-python=" index_method " pulumi-lang-yaml=" indexMethod " pulumi-lang-java=" indexMethod " pulumi-lang-hcl=" index_method "> indexMethod </span>instead.
-//
-// Deprecated: This attribute is deprecated.
 func (o GetAiSearchInstancesResultOutput) HybridSearchEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) bool { return v.HybridSearchEnabled }).(pulumi.BoolOutput)
 }
 
-// AI Search instance ID. Lowercase alphanumeric, hyphens, and underscores.
 func (o GetAiSearchInstancesResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Controls which storage backends are used during indexing. Defaults to vector-only.
 func (o GetAiSearchInstancesResultOutput) IndexMethod() GetAiSearchInstancesResultIndexMethodOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) GetAiSearchInstancesResultIndexMethod { return v.IndexMethod }).(GetAiSearchInstancesResultIndexMethodOutput)
 }
@@ -4832,8 +4882,8 @@ func (o GetAiSearchInstancesResultOutput) LastActivity() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.LastActivity }).(pulumi.StringOutput)
 }
 
-func (o GetAiSearchInstancesResultOutput) MaxNumResults() pulumi.IntOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResult) int { return v.MaxNumResults }).(pulumi.IntOutput)
+func (o GetAiSearchInstancesResultOutput) MaxNumResults() pulumi.Float64Output {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) float64 { return v.MaxNumResults }).(pulumi.Float64Output)
 }
 
 func (o GetAiSearchInstancesResultOutput) Metadata() GetAiSearchInstancesResultMetadataOutput {
@@ -4870,7 +4920,6 @@ func (o GetAiSearchInstancesResultOutput) Reranking() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) bool { return v.Reranking }).(pulumi.BoolOutput)
 }
 
-// Available values: "@cf/baai/bge-reranker-base", "".
 func (o GetAiSearchInstancesResultOutput) RerankingModel() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.RerankingModel }).(pulumi.StringOutput)
 }
@@ -4881,7 +4930,6 @@ func (o GetAiSearchInstancesResultOutput) RetrievalOptions() GetAiSearchInstance
 	}).(GetAiSearchInstancesResultRetrievalOptionsOutput)
 }
 
-// Available values: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/moonshotai/kimi-k2-instruct", "@cf/google/gemma-3-12b-it", "@cf/google/gemma-4-26b-a4b-it", "@cf/moonshotai/kimi-k2.5", "anthropic/claude-3-7-sonnet", "anthropic/claude-sonnet-4", "anthropic/claude-opus-4", "anthropic/claude-3-5-haiku", "cerebras/qwen-3-235b-a22b-instruct", "cerebras/qwen-3-235b-a22b-thinking", "cerebras/llama-3.3-70b", "cerebras/llama-4-maverick-17b-128e-instruct", "cerebras/llama-4-scout-17b-16e-instruct", "cerebras/gpt-oss-120b", "google-ai-studio/gemini-2.5-flash", "google-ai-studio/gemini-2.5-pro", "grok/grok-4", "groq/llama-3.3-70b-versatile", "groq/llama-3.1-8b-instant", "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "".
 func (o GetAiSearchInstancesResultOutput) RewriteModel() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.RewriteModel }).(pulumi.StringOutput)
 }
@@ -4906,17 +4954,45 @@ func (o GetAiSearchInstancesResultOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.Status }).(pulumi.StringOutput)
 }
 
-// Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h).
+// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+//
+// Deprecated: This attribute is deprecated.
+func (o GetAiSearchInstancesResultOutput) Summarization() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) bool { return v.Summarization }).(pulumi.BoolOutput)
+}
+
+// Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing*options.file*summary instead.
+//
+// Deprecated: This attribute is deprecated.
+func (o GetAiSearchInstancesResultOutput) SummarizationModel() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.SummarizationModel }).(pulumi.StringOutput)
+}
+
 // Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
 func (o GetAiSearchInstancesResultOutput) SyncInterval() pulumi.Float64Output {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) float64 { return v.SyncInterval }).(pulumi.Float64Output)
+}
+
+func (o GetAiSearchInstancesResultOutput) SystemPromptAisearch() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.SystemPromptAisearch }).(pulumi.StringOutput)
+}
+
+// Deprecated and has no effect. Use indexing*options.file*summary instead.
+//
+// Deprecated: This attribute is deprecated.
+func (o GetAiSearchInstancesResultOutput) SystemPromptIndexSummarization() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.SystemPromptIndexSummarization }).(pulumi.StringOutput)
+}
+
+func (o GetAiSearchInstancesResultOutput) SystemPromptRewriteQuery() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.SystemPromptRewriteQuery }).(pulumi.StringOutput)
 }
 
 func (o GetAiSearchInstancesResultOutput) TokenId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
-// Available values: "r2", "web-crawler".
+// Available values: "r2", "web-crawler", "d1".
 func (o GetAiSearchInstancesResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -5045,10 +5121,8 @@ func (o GetAiSearchInstancesResultCustomMetadataArrayOutput) Index(i pulumi.IntI
 }
 
 type GetAiSearchInstancesResultIndexMethod struct {
-	// Enable keyword (BM25) storage backend.
 	Keyword bool `pulumi:"keyword"`
-	// Enable vector (embedding) storage backend.
-	Vector bool `pulumi:"vector"`
+	Vector  bool `pulumi:"vector"`
 }
 
 // GetAiSearchInstancesResultIndexMethodInput is an input type that accepts GetAiSearchInstancesResultIndexMethodArgs and GetAiSearchInstancesResultIndexMethodOutput values.
@@ -5063,10 +5137,8 @@ type GetAiSearchInstancesResultIndexMethodInput interface {
 }
 
 type GetAiSearchInstancesResultIndexMethodArgs struct {
-	// Enable keyword (BM25) storage backend.
 	Keyword pulumi.BoolInput `pulumi:"keyword"`
-	// Enable vector (embedding) storage backend.
-	Vector pulumi.BoolInput `pulumi:"vector"`
+	Vector  pulumi.BoolInput `pulumi:"vector"`
 }
 
 func (GetAiSearchInstancesResultIndexMethodArgs) ElementType() reflect.Type {
@@ -5095,18 +5167,17 @@ func (o GetAiSearchInstancesResultIndexMethodOutput) ToGetAiSearchInstancesResul
 	return o
 }
 
-// Enable keyword (BM25) storage backend.
 func (o GetAiSearchInstancesResultIndexMethodOutput) Keyword() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultIndexMethod) bool { return v.Keyword }).(pulumi.BoolOutput)
 }
 
-// Enable vector (embedding) storage backend.
 func (o GetAiSearchInstancesResultIndexMethodOutput) Vector() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultIndexMethod) bool { return v.Vector }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchInstancesResultIndexingOptions struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary bool `pulumi:"fileSummary"`
 	// Available values: "porter", "trigram".
 	KeywordTokenizer string `pulumi:"keywordTokenizer"`
 	UseOcr           bool   `pulumi:"useOcr"`
@@ -5124,7 +5195,8 @@ type GetAiSearchInstancesResultIndexingOptionsInput interface {
 }
 
 type GetAiSearchInstancesResultIndexingOptionsArgs struct {
-	// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+	// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+	FileSummary pulumi.BoolInput `pulumi:"fileSummary"`
 	// Available values: "porter", "trigram".
 	KeywordTokenizer pulumi.StringInput `pulumi:"keywordTokenizer"`
 	UseOcr           pulumi.BoolInput   `pulumi:"useOcr"`
@@ -5156,7 +5228,11 @@ func (o GetAiSearchInstancesResultIndexingOptionsOutput) ToGetAiSearchInstancesR
 	return o
 }
 
-// Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+// Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+func (o GetAiSearchInstancesResultIndexingOptionsOutput) FileSummary() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResultIndexingOptions) bool { return v.FileSummary }).(pulumi.BoolOutput)
+}
+
 // Available values: "porter", "trigram".
 func (o GetAiSearchInstancesResultIndexingOptionsOutput) KeywordTokenizer() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultIndexingOptions) string { return v.KeywordTokenizer }).(pulumi.StringOutput)
@@ -5290,14 +5366,12 @@ func (o GetAiSearchInstancesResultMetadataCreatedFromEmdashPluginOutput) Version
 type GetAiSearchInstancesResultPublicEndpointParams struct {
 	AuthorizedHosts         []string                                                              `pulumi:"authorizedHosts"`
 	ChatCompletionsEndpoint GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpoint `pulumi:"chatCompletionsEndpoint"`
-	// Custom domain hostnames that alias this public endpoint. GET and create responses return the current set; on update (PUT) this field is only echoed back when supplied in the request body, otherwise it is null (omit it to leave domains unchanged).
-	CustomDomains []string `pulumi:"customDomains"`
-	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
-	DefaultDomainEnabled bool                                                         `pulumi:"defaultDomainEnabled"`
-	Enabled              bool                                                         `pulumi:"enabled"`
-	Mcp                  GetAiSearchInstancesResultPublicEndpointParamsMcp            `pulumi:"mcp"`
-	RateLimit            GetAiSearchInstancesResultPublicEndpointParamsRateLimit      `pulumi:"rateLimit"`
-	SearchEndpoint       GetAiSearchInstancesResultPublicEndpointParamsSearchEndpoint `pulumi:"searchEndpoint"`
+	CustomDomains           []string                                                              `pulumi:"customDomains"`
+	DefaultDomainEnabled    bool                                                                  `pulumi:"defaultDomainEnabled"`
+	Enabled                 bool                                                                  `pulumi:"enabled"`
+	Mcp                     GetAiSearchInstancesResultPublicEndpointParamsMcp                     `pulumi:"mcp"`
+	RateLimit               GetAiSearchInstancesResultPublicEndpointParamsRateLimit               `pulumi:"rateLimit"`
+	SearchEndpoint          GetAiSearchInstancesResultPublicEndpointParamsSearchEndpoint          `pulumi:"searchEndpoint"`
 }
 
 // GetAiSearchInstancesResultPublicEndpointParamsInput is an input type that accepts GetAiSearchInstancesResultPublicEndpointParamsArgs and GetAiSearchInstancesResultPublicEndpointParamsOutput values.
@@ -5314,14 +5388,12 @@ type GetAiSearchInstancesResultPublicEndpointParamsInput interface {
 type GetAiSearchInstancesResultPublicEndpointParamsArgs struct {
 	AuthorizedHosts         pulumi.StringArrayInput                                                    `pulumi:"authorizedHosts"`
 	ChatCompletionsEndpoint GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointInput `pulumi:"chatCompletionsEndpoint"`
-	// Custom domain hostnames that alias this public endpoint. GET and create responses return the current set; on update (PUT) this field is only echoed back when supplied in the request body, otherwise it is null (omit it to leave domains unchanged).
-	CustomDomains pulumi.StringArrayInput `pulumi:"customDomains"`
-	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
-	DefaultDomainEnabled pulumi.BoolInput                                                  `pulumi:"defaultDomainEnabled"`
-	Enabled              pulumi.BoolInput                                                  `pulumi:"enabled"`
-	Mcp                  GetAiSearchInstancesResultPublicEndpointParamsMcpInput            `pulumi:"mcp"`
-	RateLimit            GetAiSearchInstancesResultPublicEndpointParamsRateLimitInput      `pulumi:"rateLimit"`
-	SearchEndpoint       GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointInput `pulumi:"searchEndpoint"`
+	CustomDomains           pulumi.StringArrayInput                                                    `pulumi:"customDomains"`
+	DefaultDomainEnabled    pulumi.BoolInput                                                           `pulumi:"defaultDomainEnabled"`
+	Enabled                 pulumi.BoolInput                                                           `pulumi:"enabled"`
+	Mcp                     GetAiSearchInstancesResultPublicEndpointParamsMcpInput                     `pulumi:"mcp"`
+	RateLimit               GetAiSearchInstancesResultPublicEndpointParamsRateLimitInput               `pulumi:"rateLimit"`
+	SearchEndpoint          GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointInput          `pulumi:"searchEndpoint"`
 }
 
 func (GetAiSearchInstancesResultPublicEndpointParamsArgs) ElementType() reflect.Type {
@@ -5360,12 +5432,10 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsOutput) ChatCompletionsEnd
 	}).(GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointOutput)
 }
 
-// Custom domain hostnames that alias this public endpoint. GET and create responses return the current set; on update (PUT) this field is only echoed back when supplied in the request body, otherwise it is null (omit it to leave domains unchanged).
 func (o GetAiSearchInstancesResultPublicEndpointParamsOutput) CustomDomains() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParams) []string { return v.CustomDomains }).(pulumi.StringArrayOutput)
 }
 
-// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 func (o GetAiSearchInstancesResultPublicEndpointParamsOutput) DefaultDomainEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParams) bool { return v.DefaultDomainEnabled }).(pulumi.BoolOutput)
 }
@@ -5393,7 +5463,6 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsOutput) SearchEndpoint() G
 }
 
 type GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -5409,7 +5478,6 @@ type GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointInput 
 }
 
 type GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -5439,15 +5507,13 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointOut
 	return o
 }
 
-// Disable chat completions endpoint for this public endpoint
 func (o GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParamsChatCompletionsEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchInstancesResultPublicEndpointParamsMcp struct {
 	Description string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
-	Disabled bool `pulumi:"disabled"`
+	Disabled    bool   `pulumi:"disabled"`
 }
 
 // GetAiSearchInstancesResultPublicEndpointParamsMcpInput is an input type that accepts GetAiSearchInstancesResultPublicEndpointParamsMcpArgs and GetAiSearchInstancesResultPublicEndpointParamsMcpOutput values.
@@ -5463,8 +5529,7 @@ type GetAiSearchInstancesResultPublicEndpointParamsMcpInput interface {
 
 type GetAiSearchInstancesResultPublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
-	Disabled pulumi.BoolInput `pulumi:"disabled"`
+	Disabled    pulumi.BoolInput   `pulumi:"disabled"`
 }
 
 func (GetAiSearchInstancesResultPublicEndpointParamsMcpArgs) ElementType() reflect.Type {
@@ -5497,7 +5562,6 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsMcpOutput) Description() p
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParamsMcp) string { return v.Description }).(pulumi.StringOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
 func (o GetAiSearchInstancesResultPublicEndpointParamsMcpOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParamsMcp) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -5567,7 +5631,6 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsRateLimitOutput) Technique
 }
 
 type GetAiSearchInstancesResultPublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -5583,7 +5646,6 @@ type GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointInput interface
 }
 
 type GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -5613,15 +5675,12 @@ func (o GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointOutput) ToGe
 	return o
 }
 
-// Disable search endpoint for this public endpoint
 func (o GetAiSearchInstancesResultPublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultPublicEndpointParamsSearchEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchInstancesResultRetrievalOptions struct {
-	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies []GetAiSearchInstancesResultRetrievalOptionsBoostBy `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode string `pulumi:"keywordMatchMode"`
 }
@@ -5638,9 +5697,7 @@ type GetAiSearchInstancesResultRetrievalOptionsInput interface {
 }
 
 type GetAiSearchInstancesResultRetrievalOptionsArgs struct {
-	// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 	BoostBies GetAiSearchInstancesResultRetrievalOptionsBoostByArrayInput `pulumi:"boostBies"`
-	// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
 	// Available values: "and", "or".
 	KeywordMatchMode pulumi.StringInput `pulumi:"keywordMatchMode"`
 }
@@ -5671,25 +5728,23 @@ func (o GetAiSearchInstancesResultRetrievalOptionsOutput) ToGetAiSearchInstances
 	return o
 }
 
-// Metadata fields to boost search results by. Each entry specifies a metadata field and an optional direction. Direction defaults to 'asc' for numeric/datetime fields and 'exists' for text/boolean fields. Fields must match 'timestamp' or a defined custom*metadata field.
 func (o GetAiSearchInstancesResultRetrievalOptionsOutput) BoostBies() GetAiSearchInstancesResultRetrievalOptionsBoostByArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultRetrievalOptions) []GetAiSearchInstancesResultRetrievalOptionsBoostBy {
 		return v.BoostBies
 	}).(GetAiSearchInstancesResultRetrievalOptionsBoostByArrayOutput)
 }
 
-// Controls which documents are candidates for BM25 scoring. 'and' restricts candidates to documents containing all query terms; 'or' includes any document containing at least one term, ranked by BM25 relevance. Defaults to 'and'.
 // Available values: "and", "or".
 func (o GetAiSearchInstancesResultRetrievalOptionsOutput) KeywordMatchMode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultRetrievalOptions) string { return v.KeywordMatchMode }).(pulumi.StringOutput)
 }
 
 type GetAiSearchInstancesResultRetrievalOptionsBoostBy struct {
-	// Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not*exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
-	// Available values: "asc", "desc", "exists", "not*exists".
+	// Available values: "number", "datetime", "text", "boolean".
+	DataType string `pulumi:"dataType"`
+	// Available values: "asc", "desc", "exists", <span pulumi-lang-nodejs=""notExists"" pulumi-lang-dotnet=""NotExists"" pulumi-lang-go=""notExists"" pulumi-lang-python=""not_exists"" pulumi-lang-yaml=""notExists"" pulumi-lang-java=""notExists"" pulumi-lang-hcl=""not_exists"">"notExists"</span>.
 	Direction string `pulumi:"direction"`
-	// Metadata field name to boost by. Use 'timestamp' for document freshness, or any custom*metadata field. Numeric and datetime fields support all four directions (asc, desc, exists, not*exists); text/boolean fields only support exists/not_exists.
-	Field string `pulumi:"field"`
+	Field     string `pulumi:"field"`
 }
 
 // GetAiSearchInstancesResultRetrievalOptionsBoostByInput is an input type that accepts GetAiSearchInstancesResultRetrievalOptionsBoostByArgs and GetAiSearchInstancesResultRetrievalOptionsBoostByOutput values.
@@ -5704,11 +5759,11 @@ type GetAiSearchInstancesResultRetrievalOptionsBoostByInput interface {
 }
 
 type GetAiSearchInstancesResultRetrievalOptionsBoostByArgs struct {
-	// Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not*exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
-	// Available values: "asc", "desc", "exists", "not*exists".
+	// Available values: "number", "datetime", "text", "boolean".
+	DataType pulumi.StringInput `pulumi:"dataType"`
+	// Available values: "asc", "desc", "exists", <span pulumi-lang-nodejs=""notExists"" pulumi-lang-dotnet=""NotExists"" pulumi-lang-go=""notExists"" pulumi-lang-python=""not_exists"" pulumi-lang-yaml=""notExists"" pulumi-lang-java=""notExists"" pulumi-lang-hcl=""not_exists"">"notExists"</span>.
 	Direction pulumi.StringInput `pulumi:"direction"`
-	// Metadata field name to boost by. Use 'timestamp' for document freshness, or any custom*metadata field. Numeric and datetime fields support all four directions (asc, desc, exists, not*exists); text/boolean fields only support exists/not_exists.
-	Field pulumi.StringInput `pulumi:"field"`
+	Field     pulumi.StringInput `pulumi:"field"`
 }
 
 func (GetAiSearchInstancesResultRetrievalOptionsBoostByArgs) ElementType() reflect.Type {
@@ -5762,13 +5817,16 @@ func (o GetAiSearchInstancesResultRetrievalOptionsBoostByOutput) ToGetAiSearchIn
 	return o
 }
 
-// Boost direction. 'desc' = higher values rank higher (e.g. newer timestamps). 'asc' = lower values rank higher. 'exists' = boost chunks that have the field. 'not*exists' = boost chunks that lack the field. Optional — defaults to 'asc' for numeric/datetime fields, 'exists' for text/boolean fields.
-// Available values: "asc", "desc", "exists", "not*exists".
+// Available values: "number", "datetime", "text", "boolean".
+func (o GetAiSearchInstancesResultRetrievalOptionsBoostByOutput) DataType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResultRetrievalOptionsBoostBy) string { return v.DataType }).(pulumi.StringOutput)
+}
+
+// Available values: "asc", "desc", "exists", <span pulumi-lang-nodejs=""notExists"" pulumi-lang-dotnet=""NotExists"" pulumi-lang-go=""notExists"" pulumi-lang-python=""not_exists"" pulumi-lang-yaml=""notExists"" pulumi-lang-java=""notExists"" pulumi-lang-hcl=""not_exists"">"notExists"</span>.
 func (o GetAiSearchInstancesResultRetrievalOptionsBoostByOutput) Direction() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultRetrievalOptionsBoostBy) string { return v.Direction }).(pulumi.StringOutput)
 }
 
-// Metadata field name to boost by. Use 'timestamp' for document freshness, or any custom*metadata field. Numeric and datetime fields support all four directions (asc, desc, exists, not*exists); text/boolean fields only support exists/not_exists.
 func (o GetAiSearchInstancesResultRetrievalOptionsBoostByOutput) Field() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultRetrievalOptionsBoostBy) string { return v.Field }).(pulumi.StringOutput)
 }
@@ -5794,9 +5852,9 @@ func (o GetAiSearchInstancesResultRetrievalOptionsBoostByArrayOutput) Index(i pu
 }
 
 type GetAiSearchInstancesResultSourceParams struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced)
-	ExcludeItems []string `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post)
+	// D1 source configuration of a d1 instance.
+	D1             GetAiSearchInstancesResultSourceParamsD1         `pulumi:"d1"`
+	ExcludeItems   []string                                         `pulumi:"excludeItems"`
 	IncludeItems   []string                                         `pulumi:"includeItems"`
 	Prefix         string                                           `pulumi:"prefix"`
 	R2Jurisdiction string                                           `pulumi:"r2Jurisdiction"`
@@ -5815,9 +5873,9 @@ type GetAiSearchInstancesResultSourceParamsInput interface {
 }
 
 type GetAiSearchInstancesResultSourceParamsArgs struct {
-	// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced)
-	ExcludeItems pulumi.StringArrayInput `pulumi:"excludeItems"`
-	// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post)
+	// D1 source configuration of a d1 instance.
+	D1             GetAiSearchInstancesResultSourceParamsD1Input         `pulumi:"d1"`
+	ExcludeItems   pulumi.StringArrayInput                               `pulumi:"excludeItems"`
 	IncludeItems   pulumi.StringArrayInput                               `pulumi:"includeItems"`
 	Prefix         pulumi.StringInput                                    `pulumi:"prefix"`
 	R2Jurisdiction pulumi.StringInput                                    `pulumi:"r2Jurisdiction"`
@@ -5850,12 +5908,15 @@ func (o GetAiSearchInstancesResultSourceParamsOutput) ToGetAiSearchInstancesResu
 	return o
 }
 
-// List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced)
+// D1 source configuration of a d1 instance.
+func (o GetAiSearchInstancesResultSourceParamsOutput) D1() GetAiSearchInstancesResultSourceParamsD1Output {
+	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParams) GetAiSearchInstancesResultSourceParamsD1 { return v.D1 }).(GetAiSearchInstancesResultSourceParamsD1Output)
+}
+
 func (o GetAiSearchInstancesResultSourceParamsOutput) ExcludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParams) []string { return v.ExcludeItems }).(pulumi.StringArrayOutput)
 }
 
-// List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post)
 func (o GetAiSearchInstancesResultSourceParamsOutput) IncludeItems() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParams) []string { return v.IncludeItems }).(pulumi.StringArrayOutput)
 }
@@ -5874,12 +5935,72 @@ func (o GetAiSearchInstancesResultSourceParamsOutput) WebCrawler() GetAiSearchIn
 	}).(GetAiSearchInstancesResultSourceParamsWebCrawlerOutput)
 }
 
+type GetAiSearchInstancesResultSourceParamsD1 struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query string `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	Template string `pulumi:"template"`
+}
+
+// GetAiSearchInstancesResultSourceParamsD1Input is an input type that accepts GetAiSearchInstancesResultSourceParamsD1Args and GetAiSearchInstancesResultSourceParamsD1Output values.
+// You can construct a concrete instance of `GetAiSearchInstancesResultSourceParamsD1Input` via:
+//
+//	GetAiSearchInstancesResultSourceParamsD1Args{...}
+type GetAiSearchInstancesResultSourceParamsD1Input interface {
+	pulumi.Input
+
+	ToGetAiSearchInstancesResultSourceParamsD1Output() GetAiSearchInstancesResultSourceParamsD1Output
+	ToGetAiSearchInstancesResultSourceParamsD1OutputWithContext(context.Context) GetAiSearchInstancesResultSourceParamsD1Output
+}
+
+type GetAiSearchInstancesResultSourceParamsD1Args struct {
+	// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+	Query pulumi.StringInput `pulumi:"query"`
+	// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+	Template pulumi.StringInput `pulumi:"template"`
+}
+
+func (GetAiSearchInstancesResultSourceParamsD1Args) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsD1)(nil)).Elem()
+}
+
+func (i GetAiSearchInstancesResultSourceParamsD1Args) ToGetAiSearchInstancesResultSourceParamsD1Output() GetAiSearchInstancesResultSourceParamsD1Output {
+	return i.ToGetAiSearchInstancesResultSourceParamsD1OutputWithContext(context.Background())
+}
+
+func (i GetAiSearchInstancesResultSourceParamsD1Args) ToGetAiSearchInstancesResultSourceParamsD1OutputWithContext(ctx context.Context) GetAiSearchInstancesResultSourceParamsD1Output {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchInstancesResultSourceParamsD1Output)
+}
+
+type GetAiSearchInstancesResultSourceParamsD1Output struct{ *pulumi.OutputState }
+
+func (GetAiSearchInstancesResultSourceParamsD1Output) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsD1)(nil)).Elem()
+}
+
+func (o GetAiSearchInstancesResultSourceParamsD1Output) ToGetAiSearchInstancesResultSourceParamsD1Output() GetAiSearchInstancesResultSourceParamsD1Output {
+	return o
+}
+
+func (o GetAiSearchInstancesResultSourceParamsD1Output) ToGetAiSearchInstancesResultSourceParamsD1OutputWithContext(ctx context.Context) GetAiSearchInstancesResultSourceParamsD1Output {
+	return o
+}
+
+// Read-only SELECT query run against the D1 database. It must return an <span pulumi-lang-nodejs="`id`" pulumi-lang-dotnet="`Id`" pulumi-lang-go="`id`" pulumi-lang-python="`id`" pulumi-lang-yaml="`id`" pulumi-lang-java="`id`" pulumi-lang-hcl="`id`">`id`</span> column that uniquely identifies each row. Columns named <span pulumi-lang-nodejs="`title`" pulumi-lang-dotnet="`Title`" pulumi-lang-go="`title`" pulumi-lang-python="`title`" pulumi-lang-yaml="`title`" pulumi-lang-java="`title`" pulumi-lang-hcl="`title`">`title`</span> and <span pulumi-lang-nodejs="`content`" pulumi-lang-dotnet="`Content`" pulumi-lang-go="`content`" pulumi-lang-python="`content`" pulumi-lang-yaml="`content`" pulumi-lang-java="`content`" pulumi-lang-hcl="`content`">`content`</span> set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+func (o GetAiSearchInstancesResultSourceParamsD1Output) Query() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsD1) string { return v.Query }).(pulumi.StringOutput)
+}
+
+// How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content*only renders the title and content (labelled fields only when there is no content); key*value renders every column as name: value; json renders every column as a JSON object.
+func (o GetAiSearchInstancesResultSourceParamsD1Output) Template() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsD1) string { return v.Template }).(pulumi.StringOutput)
+}
+
 type GetAiSearchInstancesResultSourceParamsWebCrawler struct {
 	DiscoverOptions GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptions `pulumi:"discoverOptions"`
 	ParseOptions    GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions    `pulumi:"parseOptions"`
-	// Available values: "sitemap", "feed-rss", "crawl".
-	ParseType    string                                                       `pulumi:"parseType"`
-	StoreOptions GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions `pulumi:"storeOptions"`
+	// Available values: "sitemap", "discover".
+	ParseType string `pulumi:"parseType"`
 }
 
 // GetAiSearchInstancesResultSourceParamsWebCrawlerInput is an input type that accepts GetAiSearchInstancesResultSourceParamsWebCrawlerArgs and GetAiSearchInstancesResultSourceParamsWebCrawlerOutput values.
@@ -5896,9 +6017,8 @@ type GetAiSearchInstancesResultSourceParamsWebCrawlerInput interface {
 type GetAiSearchInstancesResultSourceParamsWebCrawlerArgs struct {
 	DiscoverOptions GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsInput `pulumi:"discoverOptions"`
 	ParseOptions    GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsInput    `pulumi:"parseOptions"`
-	// Available values: "sitemap", "feed-rss", "crawl".
-	ParseType    pulumi.StringInput                                                `pulumi:"parseType"`
-	StoreOptions GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsInput `pulumi:"storeOptions"`
+	// Available values: "sitemap", "discover".
+	ParseType pulumi.StringInput `pulumi:"parseType"`
 }
 
 func (GetAiSearchInstancesResultSourceParamsWebCrawlerArgs) ElementType() reflect.Type {
@@ -5939,22 +6059,16 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerOutput) ParseOptions() G
 	}).(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput)
 }
 
-// Available values: "sitemap", "feed-rss", "crawl".
+// Available values: "sitemap", "discover".
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerOutput) ParseType() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawler) string { return v.ParseType }).(pulumi.StringOutput)
-}
-
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerOutput) StoreOptions() GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawler) GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions {
-		return v.StoreOptions
-	}).(GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput)
 }
 
 type GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptions struct {
 	Depth                float64 `pulumi:"depth"`
 	IncludeExternalLinks bool    `pulumi:"includeExternalLinks"`
 	IncludeSubdomains    bool    `pulumi:"includeSubdomains"`
-	// Maximum number of pages to crawl. New values are capped at 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
+	// Maximum number of pages to crawl. New values have a maximum of 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
 	Limit  float64 `pulumi:"limit"`
 	MaxAge float64 `pulumi:"maxAge"`
 	// Available values: "all", "sitemaps", "links".
@@ -5976,7 +6090,7 @@ type GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsArgs struct 
 	Depth                pulumi.Float64Input `pulumi:"depth"`
 	IncludeExternalLinks pulumi.BoolInput    `pulumi:"includeExternalLinks"`
 	IncludeSubdomains    pulumi.BoolInput    `pulumi:"includeSubdomains"`
-	// Maximum number of pages to crawl. New values are capped at 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
+	// Maximum number of pages to crawl. New values have a maximum of 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
 	Limit  pulumi.Float64Input `pulumi:"limit"`
 	MaxAge pulumi.Float64Input `pulumi:"maxAge"`
 	// Available values: "all", "sitemaps", "links".
@@ -6025,7 +6139,7 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsOutput) I
 	}).(pulumi.BoolOutput)
 }
 
-// Maximum number of pages to crawl. New values are capped at 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
+// Maximum number of pages to crawl. New values have a maximum of 100000; instances configured before that cap may report a higher stored value, which the crawler clamps at run time.
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsOutput) Limit() pulumi.Float64Output {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptions) float64 { return v.Limit }).(pulumi.Float64Output)
 }
@@ -6040,14 +6154,13 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsOutput) S
 }
 
 type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
-	ContentSelectors []GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
-	IncludeHeaders map[string]string `pulumi:"includeHeaders"`
-	IncludeImages  bool              `pulumi:"includeImages"`
-	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
-	SpecificSitemaps    []string `pulumi:"specificSitemaps"`
-	UseBrowserRendering bool     `pulumi:"useBrowserRendering"`
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil string                                                                        `pulumi:"browserRenderingWaitUntil"`
+	ContentSelectors          []GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector `pulumi:"contentSelectors"`
+	IncludeHeaders            map[string]string                                                             `pulumi:"includeHeaders"`
+	IncludeImages             bool                                                                          `pulumi:"includeImages"`
+	SpecificSitemaps          []string                                                                      `pulumi:"specificSitemaps"`
+	UseBrowserRendering       bool                                                                          `pulumi:"useBrowserRendering"`
 }
 
 // GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsInput is an input type that accepts GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsArgs and GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput values.
@@ -6062,14 +6175,13 @@ type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsInput interface
 }
 
 type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsArgs struct {
-	// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
-	ContentSelectors GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput `pulumi:"contentSelectors"`
-	// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
-	IncludeHeaders pulumi.StringMapInput `pulumi:"includeHeaders"`
-	IncludeImages  pulumi.BoolInput      `pulumi:"includeImages"`
-	// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
-	SpecificSitemaps    pulumi.StringArrayInput `pulumi:"specificSitemaps"`
-	UseBrowserRendering pulumi.BoolInput        `pulumi:"useBrowserRendering"`
+	// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+	BrowserRenderingWaitUntil pulumi.StringInput                                                                    `pulumi:"browserRenderingWaitUntil"`
+	ContentSelectors          GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput `pulumi:"contentSelectors"`
+	IncludeHeaders            pulumi.StringMapInput                                                                 `pulumi:"includeHeaders"`
+	IncludeImages             pulumi.BoolInput                                                                      `pulumi:"includeImages"`
+	SpecificSitemaps          pulumi.StringArrayInput                                                               `pulumi:"specificSitemaps"`
+	UseBrowserRendering       pulumi.BoolInput                                                                      `pulumi:"useBrowserRendering"`
 }
 
 func (GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsArgs) ElementType() reflect.Type {
@@ -6098,14 +6210,19 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) ToGe
 	return o
 }
 
-// List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. Only the matched HTML fragment is stored and indexed. Omit the field to disable content selection — empty arrays are rejected.
+// Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
+func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) BrowserRenderingWaitUntil() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions) string {
+		return v.BrowserRenderingWaitUntil
+	}).(pulumi.StringOutput)
+}
+
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) ContentSelectors() GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions) []GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector {
 		return v.ContentSelectors
 	}).(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput)
 }
 
-// Up to 5 custom HTTP headers sent with each crawl request. Names must be RFC-7230 token characters (no spaces, colons, or control characters); values must be HTAB + printable ASCII (no CR/LF).
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) IncludeHeaders() pulumi.StringMapOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions) map[string]string {
 		return v.IncludeHeaders
@@ -6116,7 +6233,6 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) Incl
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions) bool { return v.IncludeImages }).(pulumi.BoolOutput)
 }
 
-// List of specific sitemap URLs to use for crawling. Only valid when<span pulumi-lang-nodejs=" parseType " pulumi-lang-dotnet=" ParseType " pulumi-lang-go=" parseType " pulumi-lang-python=" parse_type " pulumi-lang-yaml=" parseType " pulumi-lang-java=" parseType " pulumi-lang-hcl=" parse_type "> parseType </span>is 'sitemap'.
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) SpecificSitemaps() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptions) []string {
 		return v.SpecificSitemaps
@@ -6130,9 +6246,7 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput) UseB
 }
 
 type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector struct {
-	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
-	Path string `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	Path     string `pulumi:"path"`
 	Selector string `pulumi:"selector"`
 }
 
@@ -6148,9 +6262,7 @@ type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector
 }
 
 type GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArgs struct {
-	// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
-	Path pulumi.StringInput `pulumi:"path"`
-	// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
+	Path     pulumi.StringInput `pulumi:"path"`
 	Selector pulumi.StringInput `pulumi:"selector"`
 }
 
@@ -6205,14 +6317,12 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelec
 	return o
 }
 
-// Glob pattern to match against the page URL path. Uses standard glob syntax: * matches within a segment, ** crosses directories.
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector) string {
 		return v.Path
 	}).(pulumi.StringOutput)
 }
 
-// CSS selector to extract content from pages matching the path pattern. Must not contain disallowed characters (;, `, $, {, }, ). Must target a single element; if multiple elements match, the selector is ignored and the full page is used.
 func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorOutput) Selector() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector) string {
 		return v.Selector
@@ -6237,70 +6347,6 @@ func (o GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelec
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector {
 		return vs[0].([]GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelector)[vs[1].(int)]
 	}).(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorOutput)
-}
-
-type GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions struct {
-	R2Jurisdiction string `pulumi:"r2Jurisdiction"`
-	StorageId      string `pulumi:"storageId"`
-	// Available values: "r2".
-	StorageType string `pulumi:"storageType"`
-}
-
-// GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsInput is an input type that accepts GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs and GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput values.
-// You can construct a concrete instance of `GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsInput` via:
-//
-//	GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs{...}
-type GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsInput interface {
-	pulumi.Input
-
-	ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput
-	ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Context) GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput
-}
-
-type GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs struct {
-	R2Jurisdiction pulumi.StringInput `pulumi:"r2Jurisdiction"`
-	StorageId      pulumi.StringInput `pulumi:"storageId"`
-	// Available values: "r2".
-	StorageType pulumi.StringInput `pulumi:"storageType"`
-}
-
-func (GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (i GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs) ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput {
-	return i.ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutputWithContext(context.Background())
-}
-
-func (i GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs) ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput)
-}
-
-type GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput struct{ *pulumi.OutputState }
-
-func (GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions)(nil)).Elem()
-}
-
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput() GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) ToGetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutputWithContext(ctx context.Context) GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput {
-	return o
-}
-
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) R2Jurisdiction() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions) string { return v.R2Jurisdiction }).(pulumi.StringOutput)
-}
-
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) StorageId() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions) string { return v.StorageId }).(pulumi.StringOutput)
-}
-
-// Available values: "r2".
-func (o GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput) StorageType() pulumi.StringOutput {
-	return o.ApplyT(func(v GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptions) string { return v.StorageType }).(pulumi.StringOutput)
 }
 
 func init() {
@@ -6330,6 +6376,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceRetrievalOptionsBoostByArrayInput)(nil)).Elem(), AiSearchInstanceRetrievalOptionsBoostByArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsInput)(nil)).Elem(), AiSearchInstanceSourceParamsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsPtrInput)(nil)).Elem(), AiSearchInstanceSourceParamsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsD1Input)(nil)).Elem(), AiSearchInstanceSourceParamsD1Args{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsD1PtrInput)(nil)).Elem(), AiSearchInstanceSourceParamsD1Args{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerPtrInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsArgs{})
@@ -6338,8 +6386,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerParseOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArray{})
-	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrInput)(nil)).Elem(), AiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceCustomMetadataInput)(nil)).Elem(), GetAiSearchInstanceCustomMetadataArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceCustomMetadataArrayInput)(nil)).Elem(), GetAiSearchInstanceCustomMetadataArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceFilterInput)(nil)).Elem(), GetAiSearchInstanceFilterArgs{})
@@ -6357,12 +6403,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceRetrievalOptionsBoostByInput)(nil)).Elem(), GetAiSearchInstanceRetrievalOptionsBoostByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceRetrievalOptionsBoostByArrayInput)(nil)).Elem(), GetAiSearchInstanceRetrievalOptionsBoostByArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsD1Input)(nil)).Elem(), GetAiSearchInstanceSourceParamsD1Args{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArray{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsInput)(nil)).Elem(), GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultInput)(nil)).Elem(), GetAiSearchInstancesResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultArrayInput)(nil)).Elem(), GetAiSearchInstancesResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultCustomMetadataInput)(nil)).Elem(), GetAiSearchInstancesResultCustomMetadataArgs{})
@@ -6380,12 +6426,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultRetrievalOptionsBoostByInput)(nil)).Elem(), GetAiSearchInstancesResultRetrievalOptionsBoostByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultRetrievalOptionsBoostByArrayInput)(nil)).Elem(), GetAiSearchInstancesResultRetrievalOptionsBoostByArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsD1Input)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsD1Args{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArray{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsInput)(nil)).Elem(), GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsArgs{})
 	pulumi.RegisterOutputType(AiSearchInstanceCustomMetadataOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceCustomMetadataArrayOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceIndexMethodOutput{})
@@ -6412,6 +6458,8 @@ func init() {
 	pulumi.RegisterOutputType(AiSearchInstanceRetrievalOptionsBoostByArrayOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsPtrOutput{})
+	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsD1Output{})
+	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsD1PtrOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerPtrOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput{})
@@ -6420,8 +6468,6 @@ func init() {
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerParseOptionsPtrOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput{})
 	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput{})
-	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput{})
-	pulumi.RegisterOutputType(AiSearchInstanceSourceParamsWebCrawlerStoreOptionsPtrOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceCustomMetadataOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceCustomMetadataArrayOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceFilterOutput{})
@@ -6439,12 +6485,12 @@ func init() {
 	pulumi.RegisterOutputType(GetAiSearchInstanceRetrievalOptionsBoostByOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceRetrievalOptionsBoostByArrayOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsOutput{})
+	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsD1Output{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerDiscoverOptionsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput{})
-	pulumi.RegisterOutputType(GetAiSearchInstanceSourceParamsWebCrawlerStoreOptionsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultArrayOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultCustomMetadataOutput{})
@@ -6462,10 +6508,10 @@ func init() {
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultRetrievalOptionsBoostByOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultRetrievalOptionsBoostByArrayOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsOutput{})
+	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsD1Output{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerDiscoverOptionsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorOutput{})
 	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerParseOptionsContentSelectorArrayOutput{})
-	pulumi.RegisterOutputType(GetAiSearchInstancesResultSourceParamsWebCrawlerStoreOptionsOutput{})
 }

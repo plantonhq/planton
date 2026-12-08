@@ -87,6 +87,8 @@ These are the most important decisions when configuring a load balancer. Explore
 
 **Traffic rules** — `rules[]` matches requests with condition expressions and, per rule, either overrides any subset of the steering surface (pools, policy, affinity, TTLs, geo maps) or answers directly at the edge with a fixed response (e.g. a 503 maintenance page). Rules run in `priority` order; when no rule sets a priority, list order decides.
 
+**Pool sets** — `poolSets[]` is the location-only alternative to rules: each set matches requests by country, PoP or region (or all of them) and routes them to its own ordered pools, or answers with a fixed response. Sets are evaluated top to bottom, first match wins, and the list is sent whole, so removing a set from the manifest removes it.
+
 **Fallback pool** — `fallbackPool` is the pool of last resort when every other pool is unhealthy. Cloudflare serves it regardless of its own health state.
 
 ## Outputs and Dependencies

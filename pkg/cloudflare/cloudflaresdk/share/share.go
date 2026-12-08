@@ -14,6 +14,10 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// Accepted Permissions
+//
+// - `Resource Sharing Read`
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
@@ -39,6 +43,11 @@ import (
 //			_, err = cloudflare.NewShare(ctx, "example_share", &cloudflare.ShareArgs{
 //				AccountId: pulumi.String("023e105f4ecef8ad9ca31a8372d0c353"),
 //				Name:      pulumi.String("My Shared WAF Managed Rule"),
+//				ExcludedRecipients: cloudflare.ShareExcludedRecipientArray{
+//					&cloudflare.ShareExcludedRecipientArgs{
+//						AccountId: pulumi.String("023e105f4ecef8ad9ca31a8372d0c353"),
+//					},
+//				},
 //				Recipients: cloudflare.ShareRecipientTypeArray{
 //					&cloudflare.ShareRecipientTypeArgs{
 //						OrganizationId:     pulumi.String("023e105f4ecef8ad9ca31a8372d0c353"),
@@ -49,9 +58,12 @@ import (
 //					&cloudflare.ShareResourceTypeArgs{
 //						Meta:              pulumi.String(json0),
 //						ResourceAccountId: pulumi.String("023e105f4ecef8ad9ca31a8372d0c353"),
-//						ResourceId:        pulumi.String("023e105f4ecef8ad9ca31a8372d0c353"),
+//						ResourceId:        pulumi.String("0a679032-bbb2-4b7e-9acc-dd5c5cb27a17"),
 //						ResourceType:      pulumi.String("custom-ruleset"),
 //					},
+//				},
+//				Tags: pulumi.StringMap{
+//					"foo": pulumi.String("string"),
 //				},
 //			})
 //			if err != nil {
@@ -80,19 +92,24 @@ type Share struct {
 	AssociatedRecipientCount pulumi.IntOutput `pulumi:"associatedRecipientCount"`
 	// The number of recipients in the 'associating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	AssociatingRecipientCount pulumi.IntOutput `pulumi:"associatingRecipientCount"`
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringOutput `pulumi:"created"`
 	// The number of recipients in the 'disassociated' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatedRecipientCount pulumi.IntOutput `pulumi:"disassociatedRecipientCount"`
 	// The number of recipients in the 'disassociating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatingRecipientCount pulumi.IntOutput `pulumi:"disassociatingRecipientCount"`
+	// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+	ExcludedRecipients ShareExcludedRecipientArrayOutput `pulumi:"excludedRecipients"`
 	// Include recipient counts in the response.
 	IncludeRecipientCounts pulumi.BoolPtrOutput `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources pulumi.BoolPtrOutput `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom pulumi.StringPtrOutput `pulumi:"includeTagsFrom"`
 	// Available values: "sent", "received".
 	Kind pulumi.StringOutput `pulumi:"kind"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringOutput `pulumi:"modified"`
 	// The name of the share.
 	Name pulumi.StringOutput `pulumi:"name"`
@@ -102,6 +119,8 @@ type Share struct {
 	Resources      shareresource.ShareResourceTypeArrayOutput   `pulumi:"resources"`
 	// Available values: "active", "deleting", "deleted".
 	Status pulumi.StringOutput `pulumi:"status"`
+	// Tags associated with the share.
+	Tags pulumi.StringMapOutput `pulumi:"tags"`
 	// Available values: "account", "organization".
 	TargetType pulumi.StringOutput `pulumi:"targetType"`
 }
@@ -118,12 +137,6 @@ func NewShare(ctx *pulumi.Context,
 	}
 	if args.Name == nil {
 		return nil, errors.New("invalid value for required argument 'Name'")
-	}
-	if args.Recipients == nil {
-		return nil, errors.New("invalid value for required argument 'Recipients'")
-	}
-	if args.Resources == nil {
-		return nil, errors.New("invalid value for required argument 'Resources'")
 	}
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource Share
@@ -156,19 +169,24 @@ type shareState struct {
 	AssociatedRecipientCount *int `pulumi:"associatedRecipientCount"`
 	// The number of recipients in the 'associating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	AssociatingRecipientCount *int `pulumi:"associatingRecipientCount"`
-	// When the share was created.
+	// When the object was created.
 	Created *string `pulumi:"created"`
 	// The number of recipients in the 'disassociated' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatedRecipientCount *int `pulumi:"disassociatedRecipientCount"`
 	// The number of recipients in the 'disassociating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatingRecipientCount *int `pulumi:"disassociatingRecipientCount"`
+	// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+	ExcludedRecipients []ShareExcludedRecipient `pulumi:"excludedRecipients"`
 	// Include recipient counts in the response.
 	IncludeRecipientCounts *bool `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources *bool `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom *string `pulumi:"includeTagsFrom"`
 	// Available values: "sent", "received".
 	Kind *string `pulumi:"kind"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified *string `pulumi:"modified"`
 	// The name of the share.
 	Name *string `pulumi:"name"`
@@ -178,6 +196,8 @@ type shareState struct {
 	Resources      []shareresource.ShareResourceType   `pulumi:"resources"`
 	// Available values: "active", "deleting", "deleted".
 	Status *string `pulumi:"status"`
+	// Tags associated with the share.
+	Tags map[string]string `pulumi:"tags"`
 	// Available values: "account", "organization".
 	TargetType *string `pulumi:"targetType"`
 }
@@ -191,19 +211,24 @@ type ShareState struct {
 	AssociatedRecipientCount pulumi.IntPtrInput
 	// The number of recipients in the 'associating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	AssociatingRecipientCount pulumi.IntPtrInput
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringPtrInput
 	// The number of recipients in the 'disassociated' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatedRecipientCount pulumi.IntPtrInput
 	// The number of recipients in the 'disassociating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatingRecipientCount pulumi.IntPtrInput
+	// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+	ExcludedRecipients ShareExcludedRecipientArrayInput
 	// Include recipient counts in the response.
 	IncludeRecipientCounts pulumi.BoolPtrInput
 	// Include resources in the response.
 	IncludeResources pulumi.BoolPtrInput
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom pulumi.StringPtrInput
 	// Available values: "sent", "received".
 	Kind pulumi.StringPtrInput
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringPtrInput
 	// The name of the share.
 	Name pulumi.StringPtrInput
@@ -213,6 +238,8 @@ type ShareState struct {
 	Resources      shareresource.ShareResourceTypeArrayInput
 	// Available values: "active", "deleting", "deleted".
 	Status pulumi.StringPtrInput
+	// Tags associated with the share.
+	Tags pulumi.StringMapInput
 	// Available values: "account", "organization".
 	TargetType pulumi.StringPtrInput
 }
@@ -224,28 +251,42 @@ func (ShareState) ElementType() reflect.Type {
 type shareArgs struct {
 	// Account identifier.
 	AccountId string `pulumi:"accountId"`
+	// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+	ExcludedRecipients []ShareExcludedRecipient `pulumi:"excludedRecipients"`
 	// Include recipient counts in the response.
 	IncludeRecipientCounts *bool `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources *bool `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom *string `pulumi:"includeTagsFrom"`
 	// The name of the share.
 	Name       string                              `pulumi:"name"`
 	Recipients []sharerecipient.ShareRecipientType `pulumi:"recipients"`
 	Resources  []shareresource.ShareResourceType   `pulumi:"resources"`
+	// Tags associated with the share.
+	Tags map[string]string `pulumi:"tags"`
 }
 
 // The set of arguments for constructing a Share resource.
 type ShareArgs struct {
 	// Account identifier.
 	AccountId pulumi.StringInput
+	// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+	ExcludedRecipients ShareExcludedRecipientArrayInput
 	// Include recipient counts in the response.
 	IncludeRecipientCounts pulumi.BoolPtrInput
 	// Include resources in the response.
 	IncludeResources pulumi.BoolPtrInput
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom pulumi.StringPtrInput
 	// The name of the share.
 	Name       pulumi.StringInput
 	Recipients sharerecipient.ShareRecipientTypeArrayInput
 	Resources  shareresource.ShareResourceTypeArrayInput
+	// Tags associated with the share.
+	Tags pulumi.StringMapInput
 }
 
 func (ShareArgs) ElementType() reflect.Type {
@@ -355,7 +396,7 @@ func (o ShareOutput) AssociatingRecipientCount() pulumi.IntOutput {
 	return o.ApplyT(func(v *Share) pulumi.IntOutput { return v.AssociatingRecipientCount }).(pulumi.IntOutput)
 }
 
-// When the share was created.
+// When the object was created.
 func (o ShareOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v *Share) pulumi.StringOutput { return v.Created }).(pulumi.StringOutput)
 }
@@ -370,6 +411,11 @@ func (o ShareOutput) DisassociatingRecipientCount() pulumi.IntOutput {
 	return o.ApplyT(func(v *Share) pulumi.IntOutput { return v.DisassociatingRecipientCount }).(pulumi.IntOutput)
 }
 
+// Accounts to exclude from an organization-targeted share. Only allowed when <span pulumi-lang-nodejs="`recipients`" pulumi-lang-dotnet="`Recipients`" pulumi-lang-go="`recipients`" pulumi-lang-python="`recipients`" pulumi-lang-yaml="`recipients`" pulumi-lang-java="`recipients`" pulumi-lang-hcl="`recipients`">`recipients`</span> contains no account entries. The share owner cannot be excluded. Duplicate entries are ignored.
+func (o ShareOutput) ExcludedRecipients() ShareExcludedRecipientArrayOutput {
+	return o.ApplyT(func(v *Share) ShareExcludedRecipientArrayOutput { return v.ExcludedRecipients }).(ShareExcludedRecipientArrayOutput)
+}
+
 // Include recipient counts in the response.
 func (o ShareOutput) IncludeRecipientCounts() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *Share) pulumi.BoolPtrOutput { return v.IncludeRecipientCounts }).(pulumi.BoolPtrOutput)
@@ -380,12 +426,18 @@ func (o ShareOutput) IncludeResources() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *Share) pulumi.BoolPtrOutput { return v.IncludeResources }).(pulumi.BoolPtrOutput)
 }
 
+// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+// Available values: "api", "mirror".
+func (o ShareOutput) IncludeTagsFrom() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Share) pulumi.StringPtrOutput { return v.IncludeTagsFrom }).(pulumi.StringPtrOutput)
+}
+
 // Available values: "sent", "received".
 func (o ShareOutput) Kind() pulumi.StringOutput {
 	return o.ApplyT(func(v *Share) pulumi.StringOutput { return v.Kind }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o ShareOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v *Share) pulumi.StringOutput { return v.Modified }).(pulumi.StringOutput)
 }
@@ -411,6 +463,11 @@ func (o ShareOutput) Resources() shareresource.ShareResourceTypeArrayOutput {
 // Available values: "active", "deleting", "deleted".
 func (o ShareOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v *Share) pulumi.StringOutput { return v.Status }).(pulumi.StringOutput)
+}
+
+// Tags associated with the share.
+func (o ShareOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *Share) pulumi.StringMapOutput { return v.Tags }).(pulumi.StringMapOutput)
 }
 
 // Available values: "account", "organization".

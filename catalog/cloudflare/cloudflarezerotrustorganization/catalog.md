@@ -84,6 +84,8 @@ These are the most important decisions when configuring the Zero Trust organizat
 
 **The dashboard lock** — `isUiReadOnly: true` makes every Zero Trust setting read-only in the dashboard regardless of user permission, leaving the API (and therefore IaC) as the only write path — the natural companion of managing the organization from a manifest. Set `uiReadOnlyToggleReason` so dashboard users see why.
 
+**End-user app creation** — `disableEndUserAppCreation: true` stops the organization's users creating applications of their own. It is always sent (the provider treats a missing value as false), so adopting an organization that has it on means writing `true` into the manifest first.
+
 **Unmatched-request posture** — `denyUnmatchedRequests: true` denies requests that match no Access application instead of passing them through, with `denyUnmatchedRequestsExemptedZoneNames` carving out exceptions; the fail-closed stance for accounts where everything should sit behind Access.
 
 **Key rotation cadence** — `keyRotationIntervalDays` (21–365) folds the Access service-key rotation surface into this resource; account scope only. Unset leaves the account's current cadence unmanaged.

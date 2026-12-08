@@ -32,12 +32,23 @@ import (
 //	func main() {
 //		pulumi.Run(func(ctx *pulumi.Context) error {
 //			_, err := cloudflare.NewZeroTrustDeviceDefaultProfile(ctx, "example_zero_trust_device_default_profile", &cloudflare.ZeroTrustDeviceDefaultProfileArgs{
-//				AccountId:           pulumi.String("699d98642c564d2e855e9661899b7252"),
-//				AllowModeSwitch:     pulumi.Bool(true),
-//				AllowUpdates:        pulumi.Bool(true),
-//				AllowedToLeave:      pulumi.Bool(true),
+//				AccountId:       pulumi.String("699d98642c564d2e855e9661899b7252"),
+//				AllowModeSwitch: pulumi.Bool(true),
+//				AllowUpdates:    pulumi.Bool(true),
+//				AllowedToLeave:  pulumi.Bool(true),
+//				AlwaysExcludes: pulumi.StringMapArray{
+//					pulumi.StringMap{
+//						"foo": pulumi.String("bar"),
+//					},
+//				},
+//				AlwaysIncludes: pulumi.StringMapArray{
+//					pulumi.StringMap{
+//						"foo": pulumi.String("bar"),
+//					},
+//				},
 //				AutoConnect:         pulumi.Float64(0),
 //				CaptivePortal:       pulumi.Float64(180),
+//				Description:         pulumi.String("Policy for test teams."),
 //				DisableAutoFallback: pulumi.Bool(true),
 //				DnsSearchSuffixes: cloudflare.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArray{
 //					&cloudflare.ZeroTrustDeviceDefaultProfileDnsSearchSuffixArgs{
@@ -45,6 +56,8 @@ import (
 //						Description: pulumi.String("Example internal domains"),
 //					},
 //				},
+//				EnableDeviceCredentialAuthentication: pulumi.Bool(false),
+//				EnableNetbt:                          pulumi.Bool(false),
 //				Excludes: cloudflare.ZeroTrustDeviceDefaultProfileExcludeArray{
 //					&cloudflare.ZeroTrustDeviceDefaultProfileExcludeArgs{
 //						Address:     pulumi.String("192.0.2.0/24"),
@@ -63,6 +76,8 @@ import (
 //					WireguardEndpoints: pulumi.StringArray{
 //						pulumi.String("198.51.100.1:2408"),
 //					},
+//					AllowManualOverride: pulumi.Bool(true),
+//					Autoswitch:          pulumi.Bool(true),
 //				},
 //				Includes: cloudflare.ZeroTrustDeviceDefaultProfileIncludeArray{
 //					&cloudflare.ZeroTrustDeviceDefaultProfileIncludeArgs{
@@ -77,6 +92,9 @@ import (
 //				ServiceModeV2: &cloudflare.ZeroTrustDeviceDefaultProfileServiceModeV2Args{
 //					Mode: pulumi.String("proxy"),
 //					Port: pulumi.Float64(3000),
+//				},
+//				SpeedTestSettings: pulumi.StringMap{
+//					"foo": pulumi.String("bar"),
 //				},
 //				SupportUrl:          pulumi.String("https://1.1.1.1/help"),
 //				SwitchLocked:        pulumi.Bool(true),
@@ -114,16 +132,30 @@ type ZeroTrustDeviceDefaultProfile struct {
 	AllowUpdates pulumi.BoolOutput `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolOutput `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayOutput `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayOutput `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64Output `pulumi:"autoConnect"`
 	// Turn on the captive portal after the specified amount of time.
 	CaptivePortal pulumi.Float64Output `pulumi:"captivePortal"`
 	// Whether the policy will be applied to matching devices.
 	Default pulumi.BoolOutput `pulumi:"default"`
+	// A description of the profile. Set to null to unset.
+	Description pulumi.StringPtrOutput `pulumi:"description"`
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback pulumi.BoolOutput `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceDefaultProfileDnsSearchSuffixArrayOutput `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolOutput `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolOutput `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -136,12 +168,12 @@ type ZeroTrustDeviceDefaultProfile struct {
 	GlobalAcceleration ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceDefaultProfileIncludeArrayOutput `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrOutput `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrOutput `pulumi:"lanAllowSubnetSize"`
 	PolicyId           pulumi.StringOutput     `pulumi:"policyId"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType pulumi.StringOutput `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -149,6 +181,10 @@ type ZeroTrustDeviceDefaultProfile struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolOutput                                `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          ZeroTrustDeviceDefaultProfileServiceModeV2Output `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapOutput `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringOutput `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -157,7 +193,7 @@ type ZeroTrustDeviceDefaultProfile struct {
 	TunnelProtocol pulumi.StringOutput `pulumi:"tunnelProtocol"`
 	// Determines whether uninstalling the WARP client requires an override code. (Windows only).
 	UninstallProtection pulumi.BoolOutput `pulumi:"uninstallProtection"`
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 	VirtualNetworks ZeroTrustDeviceDefaultProfileVirtualNetworksPtrOutput `pulumi:"virtualNetworks"`
 }
 
@@ -210,16 +246,30 @@ type zeroTrustDeviceDefaultProfileState struct {
 	AllowUpdates *bool `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave *bool `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes []map[string]string `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes []map[string]string `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect *float64 `pulumi:"autoConnect"`
 	// Turn on the captive portal after the specified amount of time.
 	CaptivePortal *float64 `pulumi:"captivePortal"`
 	// Whether the policy will be applied to matching devices.
 	Default *bool `pulumi:"default"`
+	// A description of the profile. Set to null to unset.
+	Description *string `pulumi:"description"`
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback *bool `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes []ZeroTrustDeviceDefaultProfileDnsSearchSuffix `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication *bool `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt *bool `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled *bool `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -232,12 +282,12 @@ type zeroTrustDeviceDefaultProfileState struct {
 	GlobalAcceleration *ZeroTrustDeviceDefaultProfileGlobalAcceleration `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes []ZeroTrustDeviceDefaultProfileInclude `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes *float64 `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize *float64 `pulumi:"lanAllowSubnetSize"`
 	PolicyId           *string  `pulumi:"policyId"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType *string `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -245,6 +295,10 @@ type zeroTrustDeviceDefaultProfileState struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport *bool                                       `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          *ZeroTrustDeviceDefaultProfileServiceModeV2 `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings map[string]string `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl *string `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -253,7 +307,7 @@ type zeroTrustDeviceDefaultProfileState struct {
 	TunnelProtocol *string `pulumi:"tunnelProtocol"`
 	// Determines whether uninstalling the WARP client requires an override code. (Windows only).
 	UninstallProtection *bool `pulumi:"uninstallProtection"`
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 	VirtualNetworks *ZeroTrustDeviceDefaultProfileVirtualNetworks `pulumi:"virtualNetworks"`
 }
 
@@ -265,16 +319,30 @@ type ZeroTrustDeviceDefaultProfileState struct {
 	AllowUpdates pulumi.BoolPtrInput
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolPtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayInput
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64PtrInput
 	// Turn on the captive portal after the specified amount of time.
 	CaptivePortal pulumi.Float64PtrInput
 	// Whether the policy will be applied to matching devices.
 	Default pulumi.BoolPtrInput
+	// A description of the profile. Set to null to unset.
+	Description pulumi.StringPtrInput
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback pulumi.BoolPtrInput
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceDefaultProfileDnsSearchSuffixArrayInput
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolPtrInput
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolPtrInput
 	// Whether the policy will be applied to matching devices.
 	Enabled pulumi.BoolPtrInput
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -287,12 +355,12 @@ type ZeroTrustDeviceDefaultProfileState struct {
 	GlobalAcceleration ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrInput
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceDefaultProfileIncludeArrayInput
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrInput
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrInput
 	PolicyId           pulumi.StringPtrInput
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType pulumi.StringPtrInput
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -300,6 +368,10 @@ type ZeroTrustDeviceDefaultProfileState struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolPtrInput
 	ServiceModeV2          ZeroTrustDeviceDefaultProfileServiceModeV2PtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapInput
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringPtrInput
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -308,7 +380,7 @@ type ZeroTrustDeviceDefaultProfileState struct {
 	TunnelProtocol pulumi.StringPtrInput
 	// Determines whether uninstalling the WARP client requires an override code. (Windows only).
 	UninstallProtection pulumi.BoolPtrInput
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 	VirtualNetworks ZeroTrustDeviceDefaultProfileVirtualNetworksPtrInput
 }
 
@@ -324,14 +396,28 @@ type zeroTrustDeviceDefaultProfileArgs struct {
 	AllowUpdates *bool `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave *bool `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes []map[string]string `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes []map[string]string `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect *float64 `pulumi:"autoConnect"`
 	// Turn on the captive portal after the specified amount of time.
 	CaptivePortal *float64 `pulumi:"captivePortal"`
+	// A description of the profile. Set to null to unset.
+	Description *string `pulumi:"description"`
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback *bool `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes []ZeroTrustDeviceDefaultProfileDnsSearchSuffix `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication *bool `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt *bool `pulumi:"enableNetbt"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
 	ExcludeOfficeIps *bool `pulumi:"excludeOfficeIps"`
 	// List of routes excluded in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
@@ -340,15 +426,19 @@ type zeroTrustDeviceDefaultProfileArgs struct {
 	GlobalAcceleration *ZeroTrustDeviceDefaultProfileGlobalAcceleration `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes []ZeroTrustDeviceDefaultProfileInclude `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes *float64 `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize *float64 `pulumi:"lanAllowSubnetSize"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
 	RegisterInterfaceIpWithDns *bool `pulumi:"registerInterfaceIpWithDns"`
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport *bool                                       `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          *ZeroTrustDeviceDefaultProfileServiceModeV2 `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings map[string]string `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl *string `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -357,7 +447,7 @@ type zeroTrustDeviceDefaultProfileArgs struct {
 	TunnelProtocol *string `pulumi:"tunnelProtocol"`
 	// Determines whether uninstalling the WARP client requires an override code. (Windows only).
 	UninstallProtection *bool `pulumi:"uninstallProtection"`
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 	VirtualNetworks *ZeroTrustDeviceDefaultProfileVirtualNetworks `pulumi:"virtualNetworks"`
 }
 
@@ -370,14 +460,28 @@ type ZeroTrustDeviceDefaultProfileArgs struct {
 	AllowUpdates pulumi.BoolPtrInput
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolPtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayInput
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64PtrInput
 	// Turn on the captive portal after the specified amount of time.
 	CaptivePortal pulumi.Float64PtrInput
+	// A description of the profile. Set to null to unset.
+	Description pulumi.StringPtrInput
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback pulumi.BoolPtrInput
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceDefaultProfileDnsSearchSuffixArrayInput
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolPtrInput
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolPtrInput
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
 	ExcludeOfficeIps pulumi.BoolPtrInput
 	// List of routes excluded in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
@@ -386,15 +490,19 @@ type ZeroTrustDeviceDefaultProfileArgs struct {
 	GlobalAcceleration ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrInput
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceDefaultProfileIncludeArrayInput
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrInput
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrInput
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
 	RegisterInterfaceIpWithDns pulumi.BoolPtrInput
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolPtrInput
 	ServiceModeV2          ZeroTrustDeviceDefaultProfileServiceModeV2PtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapInput
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringPtrInput
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -403,7 +511,7 @@ type ZeroTrustDeviceDefaultProfileArgs struct {
 	TunnelProtocol pulumi.StringPtrInput
 	// Determines whether uninstalling the WARP client requires an override code. (Windows only).
 	UninstallProtection pulumi.BoolPtrInput
-	// Virtual network access settings for the device.
+	// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 	VirtualNetworks ZeroTrustDeviceDefaultProfileVirtualNetworksPtrInput
 }
 
@@ -513,6 +621,20 @@ func (o ZeroTrustDeviceDefaultProfileOutput) AllowedToLeave() pulumi.BoolOutput 
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput { return v.AllowedToLeave }).(pulumi.BoolOutput)
 }
 
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceDefaultProfileOutput) AlwaysExcludes() pulumi.StringMapArrayOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringMapArrayOutput { return v.AlwaysExcludes }).(pulumi.StringMapArrayOutput)
+}
+
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceDefaultProfileOutput) AlwaysIncludes() pulumi.StringMapArrayOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringMapArrayOutput { return v.AlwaysIncludes }).(pulumi.StringMapArrayOutput)
+}
+
 // The amount of time in seconds to reconnect after having been disabled.
 func (o ZeroTrustDeviceDefaultProfileOutput) AutoConnect() pulumi.Float64Output {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.Float64Output { return v.AutoConnect }).(pulumi.Float64Output)
@@ -528,6 +650,11 @@ func (o ZeroTrustDeviceDefaultProfileOutput) Default() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput { return v.Default }).(pulumi.BoolOutput)
 }
 
+// A description of the profile. Set to null to unset.
+func (o ZeroTrustDeviceDefaultProfileOutput) Description() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringPtrOutput { return v.Description }).(pulumi.StringPtrOutput)
+}
+
 // If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 func (o ZeroTrustDeviceDefaultProfileOutput) DisableAutoFallback() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput { return v.DisableAutoFallback }).(pulumi.BoolOutput)
@@ -538,6 +665,18 @@ func (o ZeroTrustDeviceDefaultProfileOutput) DnsSearchSuffixes() ZeroTrustDevice
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) ZeroTrustDeviceDefaultProfileDnsSearchSuffixArrayOutput {
 		return v.DnsSearchSuffixes
 	}).(ZeroTrustDeviceDefaultProfileDnsSearchSuffixArrayOutput)
+}
+
+// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+func (o ZeroTrustDeviceDefaultProfileOutput) EnableDeviceCredentialAuthentication() pulumi.BoolOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput {
+		return v.EnableDeviceCredentialAuthentication
+	}).(pulumi.BoolOutput)
+}
+
+// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+func (o ZeroTrustDeviceDefaultProfileOutput) EnableNetbt() pulumi.BoolOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput { return v.EnableNetbt }).(pulumi.BoolOutput)
 }
 
 // Whether the policy will be applied to matching devices.
@@ -581,12 +720,12 @@ func (o ZeroTrustDeviceDefaultProfileOutput) Includes() ZeroTrustDeviceDefaultPr
 	}).(ZeroTrustDeviceDefaultProfileIncludeArrayOutput)
 }
 
-// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 func (o ZeroTrustDeviceDefaultProfileOutput) LanAllowMinutes() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.Float64PtrOutput { return v.LanAllowMinutes }).(pulumi.Float64PtrOutput)
 }
 
-// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+// The size of the subnet for the local access network. Set to null to unset.
 func (o ZeroTrustDeviceDefaultProfileOutput) LanAllowSubnetSize() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.Float64PtrOutput { return v.LanAllowSubnetSize }).(pulumi.Float64PtrOutput)
 }
@@ -595,7 +734,7 @@ func (o ZeroTrustDeviceDefaultProfileOutput) PolicyId() pulumi.StringOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringOutput { return v.PolicyId }).(pulumi.StringOutput)
 }
 
-// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 // Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 func (o ZeroTrustDeviceDefaultProfileOutput) ProfileType() pulumi.StringOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringOutput { return v.ProfileType }).(pulumi.StringOutput)
@@ -615,6 +754,13 @@ func (o ZeroTrustDeviceDefaultProfileOutput) ServiceModeV2() ZeroTrustDeviceDefa
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) ZeroTrustDeviceDefaultProfileServiceModeV2Output {
 		return v.ServiceModeV2
 	}).(ZeroTrustDeviceDefaultProfileServiceModeV2Output)
+}
+
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceDefaultProfileOutput) SpeedTestSettings() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.StringMapOutput { return v.SpeedTestSettings }).(pulumi.StringMapOutput)
 }
 
 // The URL to launch when the Send Feedback button is clicked.
@@ -637,7 +783,7 @@ func (o ZeroTrustDeviceDefaultProfileOutput) UninstallProtection() pulumi.BoolOu
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) pulumi.BoolOutput { return v.UninstallProtection }).(pulumi.BoolOutput)
 }
 
-// Virtual network access settings for the device.
+// Virtual network access settings for the device. Both <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> and <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> are required when configuring <span pulumi-lang-nodejs="`virtualNetworks`" pulumi-lang-dotnet="`VirtualNetworks`" pulumi-lang-go="`virtualNetworks`" pulumi-lang-python="`virtual_networks`" pulumi-lang-yaml="`virtualNetworks`" pulumi-lang-java="`virtualNetworks`" pulumi-lang-hcl="`virtual_networks`">`virtualNetworks`</span> for the first time; either may be omitted when updating an existing configuration.
 func (o ZeroTrustDeviceDefaultProfileOutput) VirtualNetworks() ZeroTrustDeviceDefaultProfileVirtualNetworksPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfile) ZeroTrustDeviceDefaultProfileVirtualNetworksPtrOutput {
 		return v.VirtualNetworks

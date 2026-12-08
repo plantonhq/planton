@@ -6,11 +6,11 @@
 # 2026-08-26), which proves nothing. The verifier reads result.enabled, so the
 # lane fails on an enable that never took.
 #
-# What the first act proves beyond the lifecycle: the idempotency re-plan
-# refreshes the zone (Cloudflare now answers support_subaddress=false, which
-# the provider records but cannot write) and must plan zero change, and on the
-# Terraform lane the blind import round-trip is the adoption of a zone that
-# already routes mail.
+# What the first act proves beyond the lifecycle: the enable turns
+# subaddressing on in the same apply, the idempotency re-plan refreshes the
+# zone and must plan zero change (Cloudflare holds the true it was sent), and
+# on the Terraform lane the blind import round-trip is the adoption of a zone
+# that already routes mail.
 #
 # The zone is shared and long-lived: the scenario writes nothing beyond the
 # enable, the destroy turns routing back off, and the second act ends on
@@ -36,3 +36,4 @@ metadata:
 spec:
   zoneId:
     value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}
+  supportSubaddress: true

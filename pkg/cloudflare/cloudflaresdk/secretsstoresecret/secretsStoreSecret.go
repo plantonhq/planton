@@ -69,7 +69,7 @@ type SecretsStoreSecret struct {
 	Modified pulumi.StringOutput `pulumi:"modified"`
 	// The name of the secret
 	Name pulumi.StringOutput `pulumi:"name"`
-	// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 	Scopes pulumi.StringArrayOutput `pulumi:"scopes"`
 	// Available values: "pending", "active", "deleted".
 	Status pulumi.StringOutput `pulumi:"status"`
@@ -91,9 +91,6 @@ func NewSecretsStoreSecret(ctx *pulumi.Context,
 	}
 	if args.Name == nil {
 		return nil, errors.New("invalid value for required argument 'Name'")
-	}
-	if args.Scopes == nil {
-		return nil, errors.New("invalid value for required argument 'Scopes'")
 	}
 	if args.StoreId == nil {
 		return nil, errors.New("invalid value for required argument 'StoreId'")
@@ -141,7 +138,7 @@ type secretsStoreSecretState struct {
 	Modified *string `pulumi:"modified"`
 	// The name of the secret
 	Name *string `pulumi:"name"`
-	// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 	Scopes []string `pulumi:"scopes"`
 	// Available values: "pending", "active", "deleted".
 	Status *string `pulumi:"status"`
@@ -162,7 +159,7 @@ type SecretsStoreSecretState struct {
 	Modified pulumi.StringPtrInput
 	// The name of the secret
 	Name pulumi.StringPtrInput
-	// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 	Scopes pulumi.StringArrayInput
 	// Available values: "pending", "active", "deleted".
 	Status pulumi.StringPtrInput
@@ -183,7 +180,7 @@ type secretsStoreSecretArgs struct {
 	Comment *string `pulumi:"comment"`
 	// The name of the secret
 	Name string `pulumi:"name"`
-	// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 	Scopes []string `pulumi:"scopes"`
 	// Store Identifier
 	StoreId string `pulumi:"storeId"`
@@ -199,7 +196,7 @@ type SecretsStoreSecretArgs struct {
 	Comment pulumi.StringPtrInput
 	// The name of the secret
 	Name pulumi.StringInput
-	// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 	Scopes pulumi.StringArrayInput
 	// Store Identifier
 	StoreId pulumi.StringInput
@@ -319,7 +316,7 @@ func (o SecretsStoreSecretOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v *SecretsStoreSecret) pulumi.StringOutput { return v.Name }).(pulumi.StringOutput)
 }
 
-// The list of services that can use this secret. Valid values are <span pulumi-lang-nodejs="`workers`" pulumi-lang-dotnet="`Workers`" pulumi-lang-go="`workers`" pulumi-lang-python="`workers`" pulumi-lang-yaml="`workers`" pulumi-lang-java="`workers`" pulumi-lang-hcl="`workers`">`workers`</span>, <span pulumi-lang-nodejs="`aiGateway`" pulumi-lang-dotnet="`AiGateway`" pulumi-lang-go="`aiGateway`" pulumi-lang-python="`ai_gateway`" pulumi-lang-yaml="`aiGateway`" pulumi-lang-java="`aiGateway`" pulumi-lang-hcl="`ai_gateway`">`aiGateway`</span>, <span pulumi-lang-nodejs="`dex`" pulumi-lang-dotnet="`Dex`" pulumi-lang-go="`dex`" pulumi-lang-python="`dex`" pulumi-lang-yaml="`dex`" pulumi-lang-java="`dex`" pulumi-lang-hcl="`dex`">`dex`</span>, and <span pulumi-lang-nodejs="`access`" pulumi-lang-dotnet="`Access`" pulumi-lang-go="`access`" pulumi-lang-python="`access`" pulumi-lang-yaml="`access`" pulumi-lang-java="`access`" pulumi-lang-hcl="`access`">`access`</span>. Must be listed in alphabetical order.
+// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret. Explicit scopes must be listed in alphabetical order.
 func (o SecretsStoreSecretOutput) Scopes() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SecretsStoreSecret) pulumi.StringArrayOutput { return v.Scopes }).(pulumi.StringArrayOutput)
 }

@@ -13,7 +13,7 @@ spec:
   # types). This kind is also the Access application's self-hosted fixture
   # (a scenario-declared prerequisite), so its verifier serves both. Note for
   # the proof lane: Cloudflare refuses to delete a policy still attached to
-  # applications (app_count), so the application's lane must destroy before
+  # applications, so the application's lane must destroy before
   # the policy fixture uninstalls -- the framework's reverse-order teardown
   # already guarantees that. Entitlement: requires the account's Zero Trust
   # organization (team name) to exist -- one-time setup, Zero Trust Free.

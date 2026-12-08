@@ -478,6 +478,8 @@ type AiGatewayGuardrailsPrompt struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 *string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 *string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 *string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 *string `pulumi:"s3"`
@@ -519,6 +521,8 @@ type AiGatewayGuardrailsPromptArgs struct {
 	S12 pulumi.StringPtrInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringPtrInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringPtrInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringPtrInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -642,6 +646,11 @@ func (o AiGatewayGuardrailsPromptOutput) S12() pulumi.StringPtrOutput {
 // Available values: "FLAG", "BLOCK".
 func (o AiGatewayGuardrailsPromptOutput) S13() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AiGatewayGuardrailsPrompt) *string { return v.S13 }).(pulumi.StringPtrOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
+func (o AiGatewayGuardrailsPromptOutput) S14() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v AiGatewayGuardrailsPrompt) *string { return v.S14 }).(pulumi.StringPtrOutput)
 }
 
 // Available values: "FLAG", "BLOCK".
@@ -769,6 +778,16 @@ func (o AiGatewayGuardrailsPromptPtrOutput) S13() pulumi.StringPtrOutput {
 }
 
 // Available values: "FLAG", "BLOCK".
+func (o AiGatewayGuardrailsPromptPtrOutput) S14() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AiGatewayGuardrailsPrompt) *string {
+		if v == nil {
+			return nil
+		}
+		return v.S14
+	}).(pulumi.StringPtrOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
 func (o AiGatewayGuardrailsPromptPtrOutput) S2() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AiGatewayGuardrailsPrompt) *string {
 		if v == nil {
@@ -862,6 +881,8 @@ type AiGatewayGuardrailsResponse struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 *string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 *string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 *string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 *string `pulumi:"s3"`
@@ -903,6 +924,8 @@ type AiGatewayGuardrailsResponseArgs struct {
 	S12 pulumi.StringPtrInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringPtrInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringPtrInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringPtrInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -1029,6 +1052,11 @@ func (o AiGatewayGuardrailsResponseOutput) S13() pulumi.StringPtrOutput {
 }
 
 // Available values: "FLAG", "BLOCK".
+func (o AiGatewayGuardrailsResponseOutput) S14() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v AiGatewayGuardrailsResponse) *string { return v.S14 }).(pulumi.StringPtrOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
 func (o AiGatewayGuardrailsResponseOutput) S2() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AiGatewayGuardrailsResponse) *string { return v.S2 }).(pulumi.StringPtrOutput)
 }
@@ -1149,6 +1177,16 @@ func (o AiGatewayGuardrailsResponsePtrOutput) S13() pulumi.StringPtrOutput {
 			return nil
 		}
 		return v.S13
+	}).(pulumi.StringPtrOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
+func (o AiGatewayGuardrailsResponsePtrOutput) S14() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AiGatewayGuardrailsResponse) *string {
+		if v == nil {
+			return nil
+		}
+		return v.S14
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -2691,6 +2729,8 @@ type GetAiGatewayGuardrailsPrompt struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 string `pulumi:"s3"`
@@ -2732,6 +2772,8 @@ type GetAiGatewayGuardrailsPromptArgs struct {
 	S12 pulumi.StringInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -2807,6 +2849,11 @@ func (o GetAiGatewayGuardrailsPromptOutput) S13() pulumi.StringOutput {
 }
 
 // Available values: "FLAG", "BLOCK".
+func (o GetAiGatewayGuardrailsPromptOutput) S14() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewayGuardrailsPrompt) string { return v.S14 }).(pulumi.StringOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
 func (o GetAiGatewayGuardrailsPromptOutput) S2() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewayGuardrailsPrompt) string { return v.S2 }).(pulumi.StringOutput)
 }
@@ -2860,6 +2907,8 @@ type GetAiGatewayGuardrailsResponse struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 string `pulumi:"s3"`
@@ -2901,6 +2950,8 @@ type GetAiGatewayGuardrailsResponseArgs struct {
 	S12 pulumi.StringInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -2973,6 +3024,11 @@ func (o GetAiGatewayGuardrailsResponseOutput) S12() pulumi.StringOutput {
 // Available values: "FLAG", "BLOCK".
 func (o GetAiGatewayGuardrailsResponseOutput) S13() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewayGuardrailsResponse) string { return v.S13 }).(pulumi.StringOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
+func (o GetAiGatewayGuardrailsResponseOutput) S14() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewayGuardrailsResponse) string { return v.S14 }).(pulumi.StringOutput)
 }
 
 // Available values: "FLAG", "BLOCK".
@@ -3704,28 +3760,39 @@ func (o GetAiGatewayStripeUsageEventArrayOutput) Index(i pulumi.IntInput) GetAiG
 }
 
 type GetAiGatewaysResult struct {
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 	Authentication bool `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
-	ByokOnly                bool                          `pulumi:"byokOnly"`
-	CacheInvalidateOnUpdate bool                          `pulumi:"cacheInvalidateOnUpdate"`
-	CacheTtl                int                           `pulumi:"cacheTtl"`
-	CollectLogs             bool                          `pulumi:"collectLogs"`
-	CreatedAt               string                        `pulumi:"createdAt"`
-	Dlp                     GetAiGatewaysResultDlp        `pulumi:"dlp"`
-	Guardrails              GetAiGatewaysResultGuardrails `pulumi:"guardrails"`
+	ByokOnly                bool                   `pulumi:"byokOnly"`
+	CacheInvalidateOnUpdate bool                   `pulumi:"cacheInvalidateOnUpdate"`
+	CacheTtl                int                    `pulumi:"cacheTtl"`
+	CollectLogs             bool                   `pulumi:"collectLogs"`
+	CreatedAt               string                 `pulumi:"createdAt"`
+	Dlp                     GetAiGatewaysResultDlp `pulumi:"dlp"`
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel string `pulumi:"fedrampLevel"`
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode string                        `pulumi:"fedrampMode"`
+	Guardrails  GetAiGatewaysResultGuardrails `pulumi:"guardrails"`
 	// Unique identifier of the AI Gateway within the account.
-	Id                string `pulumi:"id"`
+	Id string `pulumi:"id"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        string `pulumi:"internalId"`
 	IsDefault         bool   `pulumi:"isDefault"`
 	LogClassification bool   `pulumi:"logClassification"`
 	LogManagement     int    `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy string                    `pulumi:"logManagementStrategy"`
-	Logpush               bool                      `pulumi:"logpush"`
-	LogpushPublicKey      string                    `pulumi:"logpushPublicKey"`
-	ModifiedAt            string                    `pulumi:"modifiedAt"`
-	Otels                 []GetAiGatewaysResultOtel `pulumi:"otels"`
-	RateLimitingInterval  int                       `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     int                       `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy string `pulumi:"logManagementStrategy"`
+	Logpush               bool   `pulumi:"logpush"`
+	LogpushPublicKey      string `pulumi:"logpushPublicKey"`
+	ModifiedAt            string `pulumi:"modifiedAt"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled bool                      `pulumi:"multiproviderEnabled"`
+	Otels                []GetAiGatewaysResultOtel `pulumi:"otels"`
+	RateLimitingInterval int                       `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    int                       `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique string `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -3736,8 +3803,9 @@ type GetAiGatewaysResult struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts int                            `pulumi:"retryMaxAttempts"`
 	SpendLimits      GetAiGatewaysResultSpendLimits `pulumi:"spendLimits"`
-	StoreId          string                         `pulumi:"storeId"`
-	Stripe           GetAiGatewaysResultStripe      `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId string                    `pulumi:"storeId"`
+	Stripe  GetAiGatewaysResultStripe `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode string `pulumi:"workersAiBillingMode"`
@@ -3756,28 +3824,39 @@ type GetAiGatewaysResultInput interface {
 }
 
 type GetAiGatewaysResultArgs struct {
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 	Authentication pulumi.BoolInput `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
-	ByokOnly                pulumi.BoolInput                   `pulumi:"byokOnly"`
-	CacheInvalidateOnUpdate pulumi.BoolInput                   `pulumi:"cacheInvalidateOnUpdate"`
-	CacheTtl                pulumi.IntInput                    `pulumi:"cacheTtl"`
-	CollectLogs             pulumi.BoolInput                   `pulumi:"collectLogs"`
-	CreatedAt               pulumi.StringInput                 `pulumi:"createdAt"`
-	Dlp                     GetAiGatewaysResultDlpInput        `pulumi:"dlp"`
-	Guardrails              GetAiGatewaysResultGuardrailsInput `pulumi:"guardrails"`
+	ByokOnly                pulumi.BoolInput            `pulumi:"byokOnly"`
+	CacheInvalidateOnUpdate pulumi.BoolInput            `pulumi:"cacheInvalidateOnUpdate"`
+	CacheTtl                pulumi.IntInput             `pulumi:"cacheTtl"`
+	CollectLogs             pulumi.BoolInput            `pulumi:"collectLogs"`
+	CreatedAt               pulumi.StringInput          `pulumi:"createdAt"`
+	Dlp                     GetAiGatewaysResultDlpInput `pulumi:"dlp"`
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel pulumi.StringInput `pulumi:"fedrampLevel"`
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode pulumi.StringInput                 `pulumi:"fedrampMode"`
+	Guardrails  GetAiGatewaysResultGuardrailsInput `pulumi:"guardrails"`
 	// Unique identifier of the AI Gateway within the account.
-	Id                pulumi.StringInput `pulumi:"id"`
+	Id pulumi.StringInput `pulumi:"id"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        pulumi.StringInput `pulumi:"internalId"`
 	IsDefault         pulumi.BoolInput   `pulumi:"isDefault"`
 	LogClassification pulumi.BoolInput   `pulumi:"logClassification"`
 	LogManagement     pulumi.IntInput    `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy pulumi.StringInput                `pulumi:"logManagementStrategy"`
-	Logpush               pulumi.BoolInput                  `pulumi:"logpush"`
-	LogpushPublicKey      pulumi.StringInput                `pulumi:"logpushPublicKey"`
-	ModifiedAt            pulumi.StringInput                `pulumi:"modifiedAt"`
-	Otels                 GetAiGatewaysResultOtelArrayInput `pulumi:"otels"`
-	RateLimitingInterval  pulumi.IntInput                   `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     pulumi.IntInput                   `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy pulumi.StringInput `pulumi:"logManagementStrategy"`
+	Logpush               pulumi.BoolInput   `pulumi:"logpush"`
+	LogpushPublicKey      pulumi.StringInput `pulumi:"logpushPublicKey"`
+	ModifiedAt            pulumi.StringInput `pulumi:"modifiedAt"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled pulumi.BoolInput                  `pulumi:"multiproviderEnabled"`
+	Otels                GetAiGatewaysResultOtelArrayInput `pulumi:"otels"`
+	RateLimitingInterval pulumi.IntInput                   `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    pulumi.IntInput                   `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique pulumi.StringInput `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -3788,8 +3867,9 @@ type GetAiGatewaysResultArgs struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts pulumi.IntInput                     `pulumi:"retryMaxAttempts"`
 	SpendLimits      GetAiGatewaysResultSpendLimitsInput `pulumi:"spendLimits"`
-	StoreId          pulumi.StringInput                  `pulumi:"storeId"`
-	Stripe           GetAiGatewaysResultStripeInput      `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId pulumi.StringInput             `pulumi:"storeId"`
+	Stripe  GetAiGatewaysResultStripeInput `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode pulumi.StringInput `pulumi:"workersAiBillingMode"`
@@ -3847,6 +3927,7 @@ func (o GetAiGatewaysResultOutput) ToGetAiGatewaysResultOutputWithContext(ctx co
 	return o
 }
 
+// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 func (o GetAiGatewaysResultOutput) Authentication() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) bool { return v.Authentication }).(pulumi.BoolOutput)
 }
@@ -3876,6 +3957,18 @@ func (o GetAiGatewaysResultOutput) Dlp() GetAiGatewaysResultDlpOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) GetAiGatewaysResultDlp { return v.Dlp }).(GetAiGatewaysResultDlpOutput)
 }
 
+// FedRAMP compliance level: fedramp-medium or fedramp-high.
+// Available values: "fedramp-medium", "fedramp-high".
+func (o GetAiGatewaysResultOutput) FedrampLevel() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.FedrampLevel }).(pulumi.StringOutput)
+}
+
+// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+// Available values: "prefer", "require".
+func (o GetAiGatewaysResultOutput) FedrampMode() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.FedrampMode }).(pulumi.StringOutput)
+}
+
 func (o GetAiGatewaysResultOutput) Guardrails() GetAiGatewaysResultGuardrailsOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) GetAiGatewaysResultGuardrails { return v.Guardrails }).(GetAiGatewaysResultGuardrailsOutput)
 }
@@ -3883,6 +3976,11 @@ func (o GetAiGatewaysResultOutput) Guardrails() GetAiGatewaysResultGuardrailsOut
 // Unique identifier of the AI Gateway within the account.
 func (o GetAiGatewaysResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+func (o GetAiGatewaysResultOutput) InternalId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.InternalId }).(pulumi.StringOutput)
 }
 
 func (o GetAiGatewaysResultOutput) IsDefault() pulumi.BoolOutput {
@@ -3912,6 +4010,11 @@ func (o GetAiGatewaysResultOutput) LogpushPublicKey() pulumi.StringOutput {
 
 func (o GetAiGatewaysResultOutput) ModifiedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.ModifiedAt }).(pulumi.StringOutput)
+}
+
+// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+func (o GetAiGatewaysResultOutput) MultiproviderEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiGatewaysResult) bool { return v.MultiproviderEnabled }).(pulumi.BoolOutput)
 }
 
 func (o GetAiGatewaysResultOutput) Otels() GetAiGatewaysResultOtelArrayOutput {
@@ -3951,6 +4054,7 @@ func (o GetAiGatewaysResultOutput) SpendLimits() GetAiGatewaysResultSpendLimitsO
 	return o.ApplyT(func(v GetAiGatewaysResult) GetAiGatewaysResultSpendLimits { return v.SpendLimits }).(GetAiGatewaysResultSpendLimitsOutput)
 }
 
+// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
 func (o GetAiGatewaysResultOutput) StoreId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewaysResult) string { return v.StoreId }).(pulumi.StringOutput)
 }
@@ -4249,6 +4353,8 @@ type GetAiGatewaysResultGuardrailsPrompt struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 string `pulumi:"s3"`
@@ -4290,6 +4396,8 @@ type GetAiGatewaysResultGuardrailsPromptArgs struct {
 	S12 pulumi.StringInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -4365,6 +4473,11 @@ func (o GetAiGatewaysResultGuardrailsPromptOutput) S13() pulumi.StringOutput {
 }
 
 // Available values: "FLAG", "BLOCK".
+func (o GetAiGatewaysResultGuardrailsPromptOutput) S14() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewaysResultGuardrailsPrompt) string { return v.S14 }).(pulumi.StringOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
 func (o GetAiGatewaysResultGuardrailsPromptOutput) S2() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewaysResultGuardrailsPrompt) string { return v.S2 }).(pulumi.StringOutput)
 }
@@ -4418,6 +4531,8 @@ type GetAiGatewaysResultGuardrailsResponse struct {
 	// Available values: "FLAG", "BLOCK".
 	S13 string `pulumi:"s13"`
 	// Available values: "FLAG", "BLOCK".
+	S14 string `pulumi:"s14"`
+	// Available values: "FLAG", "BLOCK".
 	S2 string `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
 	S3 string `pulumi:"s3"`
@@ -4459,6 +4574,8 @@ type GetAiGatewaysResultGuardrailsResponseArgs struct {
 	S12 pulumi.StringInput `pulumi:"s12"`
 	// Available values: "FLAG", "BLOCK".
 	S13 pulumi.StringInput `pulumi:"s13"`
+	// Available values: "FLAG", "BLOCK".
+	S14 pulumi.StringInput `pulumi:"s14"`
 	// Available values: "FLAG", "BLOCK".
 	S2 pulumi.StringInput `pulumi:"s2"`
 	// Available values: "FLAG", "BLOCK".
@@ -4531,6 +4648,11 @@ func (o GetAiGatewaysResultGuardrailsResponseOutput) S12() pulumi.StringOutput {
 // Available values: "FLAG", "BLOCK".
 func (o GetAiGatewaysResultGuardrailsResponseOutput) S13() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiGatewaysResultGuardrailsResponse) string { return v.S13 }).(pulumi.StringOutput)
+}
+
+// Available values: "FLAG", "BLOCK".
+func (o GetAiGatewaysResultGuardrailsResponseOutput) S14() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiGatewaysResultGuardrailsResponse) string { return v.S14 }).(pulumi.StringOutput)
 }
 
 // Available values: "FLAG", "BLOCK".

@@ -11,6 +11,10 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// Accepted Permissions
+//
+// - `Resource Sharing Read`
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
@@ -30,6 +34,7 @@ import (
 //				AccountId:              "023e105f4ecef8ad9ca31a8372d0c353",
 //				IncludeRecipientCounts: pulumi.BoolRef(true),
 //				IncludeResources:       pulumi.BoolRef(true),
+//				IncludeTagsFrom:        pulumi.StringRef("api"),
 //				Kind:                   pulumi.StringRef("sent"),
 //				ResourceTypes: []string{
 //					"custom-ruleset",
@@ -70,6 +75,9 @@ type LookupSharesArgs struct {
 	IncludeRecipientCounts *bool `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources *bool `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom *string `pulumi:"includeTagsFrom"`
 	// Filter shares by kind.
 	// Available values: "sent", "received".
 	Kind *string `pulumi:"kind"`
@@ -101,6 +109,9 @@ type LookupSharesResult struct {
 	IncludeRecipientCounts *bool `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources *bool `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom *string `pulumi:"includeTagsFrom"`
 	// Filter shares by kind.
 	// Available values: "sent", "received".
 	Kind *string `pulumi:"kind"`
@@ -139,6 +150,9 @@ type LookupSharesOutputArgs struct {
 	IncludeRecipientCounts pulumi.BoolPtrInput `pulumi:"includeRecipientCounts"`
 	// Include resources in the response.
 	IncludeResources pulumi.BoolPtrInput `pulumi:"includeResources"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom pulumi.StringPtrInput `pulumi:"includeTagsFrom"`
 	// Filter shares by kind.
 	// Available values: "sent", "received".
 	Kind pulumi.StringPtrInput `pulumi:"kind"`
@@ -197,6 +211,12 @@ func (o LookupSharesResultOutput) IncludeRecipientCounts() pulumi.BoolPtrOutput 
 // Include resources in the response.
 func (o LookupSharesResultOutput) IncludeResources() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v LookupSharesResult) *bool { return v.IncludeResources }).(pulumi.BoolPtrOutput)
+}
+
+// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+// Available values: "api", "mirror".
+func (o LookupSharesResultOutput) IncludeTagsFrom() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LookupSharesResult) *string { return v.IncludeTagsFrom }).(pulumi.StringPtrOutput)
 }
 
 // Filter shares by kind.

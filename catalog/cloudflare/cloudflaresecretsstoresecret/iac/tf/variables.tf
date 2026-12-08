@@ -18,7 +18,7 @@ variable "spec" {
     store_id   = string
     name       = string
     value      = string
-    scopes     = list(string)
+    scopes     = optional(list(string), [])
     comment    = optional(string, "")
   })
 }

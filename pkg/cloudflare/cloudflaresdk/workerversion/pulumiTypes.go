@@ -585,99 +585,121 @@ func (o WorkerVersionAssetsConfigPtrOutput) RunWorkerFirst() pulumi.AnyOutput {
 }
 
 type WorkerVersionBinding struct {
-	// Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
 	Algorithm *string `pulumi:"algorithm"`
-	// List of allowed destination addresses.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed destination addresses.
 	AllowedDestinationAddresses []string `pulumi:"allowedDestinationAddresses"`
-	// List of allowed sender addresses.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed sender addresses.
 	AllowedSenderAddresses []string `pulumi:"allowedSenderAddresses"`
-	// ID of the Flagship app to bind to for feature flag evaluation.
+	// For `type: flagship`: ID of the Flagship app to bind to for feature flag evaluation.
 	AppId *string `pulumi:"appId"`
-	// R2 bucket to bind to.
+	// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: R2 bucket to bind to.
 	BucketName *string `pulumi:"bucketName"`
-	// Identifier of the certificate to bind to.
+	// For `type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate`</span>: Identifier of the certificate to bind to.
 	CertificateId *string `pulumi:"certificateId"`
-	// The exported class name of the Durable Object.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The exported class name of the Durable Object.
+	//
+	// For `type: workflow`: Class name of the Workflow. Should only be provided if the Workflow belongs to this script.
 	ClassName *string `pulumi:"className"`
-	// Identifier of the D1 database to bind to.
+	// For `type: d1`: Identifier of the D1 database to bind to.
 	DatabaseId *string `pulumi:"databaseId"`
-	// The name of the dataset to bind to.
+	// For `type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine`</span>: The name of the dataset to bind to.
 	Dataset *string `pulumi:"dataset"`
-	// Destination address for the email.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: Destination address for the email.
 	DestinationAddress *string `pulumi:"destinationAddress"`
-	// The dispatch namespace the Durable Object script belongs to.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The dispatch namespace the Durable Object script belongs to.
 	DispatchNamespace *string `pulumi:"dispatchNamespace"`
-	// Entrypoint to invoke on the target Worker.
+	// For `type: service`: Entrypoint to invoke on the target Worker.
 	Entrypoint *string `pulumi:"entrypoint"`
-	// The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+	//
+	// For `type: service`: Optional environment if the Worker utilizes one.
 	Environment *string `pulumi:"environment"`
-	// Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
 	// Available values: "raw", "pkcs8", "spki", "jwk".
 	Format *string `pulumi:"format"`
-	// Identifier of the D1 database to bind to.
+	// For `type: d1`: Identifier of the D1 database to bind to.
+	//
+	// For `type: hyperdrive`: Identifier of the Hyperdrive connection to bind to.
 	Id *string `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Enables Gateway identity for the binding. Requires<span pulumi-lang-nodejs=" networkId " pulumi-lang-dotnet=" NetworkId " pulumi-lang-go=" networkId " pulumi-lang-python=" network_id " pulumi-lang-yaml=" networkId " pulumi-lang-java=" networkId " pulumi-lang-hcl=" network_id "> networkId </span>to be "cf1:network" and cannot be combined with<span pulumi-lang-nodejs=" tunnelId " pulumi-lang-dotnet=" TunnelId " pulumi-lang-go=" tunnelId " pulumi-lang-python=" tunnel_id " pulumi-lang-yaml=" tunnelId " pulumi-lang-java=" tunnelId " pulumi-lang-hcl=" tunnel_id "> tunnelId </span>or an explicit "cf1:vnet:<UUID>" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity *string `pulumi:"identity"`
-	// Name of the Vectorize index to bind to.
+	// For `type: vectorize`: Name of the Vectorize index to bind to.
 	IndexName *string `pulumi:"indexName"`
-	// The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+	// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
 	InstanceName *string `pulumi:"instanceName"`
-	// JSON data to use.
+	// For `type: json`: JSON data to use.
 	Json *string `pulumi:"json"`
-	// The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+	// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
 	// Available values: "eu", "fedramp", "fedramp-high", "us".
 	Jurisdiction *string `pulumi:"jurisdiction"`
-	// Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
 	KeyBase64 *string `pulumi:"keyBase64"`
-	// Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
 	KeyJwk *string `pulumi:"keyJwk"`
-	// A JavaScript variable name for the binding.
+	// For `type: ai` or `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch` </span> or  `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace` </span> or  `type: messaging`or`type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine` </span> or  `type: artifacts`or`type: assets`or`type: browser`or`type: d1`or`type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span> or  `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace` </span> or  `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type: hyperdrive`or`type: images`or`type: json`or`type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace` </span> or  `type: media`or`type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate` </span> or  `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText` </span> or  `type: pipelines`or`type: k2`or`type: queue`or`type: ratelimit`or`type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket` </span> or  `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText` </span> or  `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail` </span> or  `type: service`or`type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span> or  `type: vectorize`or`type:<span pulumi-lang-nodejs=" versionMetadata`" pulumi-lang-dotnet=" VersionMetadata`" pulumi-lang-go=" versionMetadata`" pulumi-lang-python=" version_metadata`" pulumi-lang-yaml=" versionMetadata`" pulumi-lang-java=" versionMetadata`" pulumi-lang-hcl=" version_metadata`"> versionMetadata` </span> or  `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret` </span> or  `type: flagship`or`type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey` </span> or  `type: workflow`or`type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span> or  `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService` </span> or  `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork` </span> or  `type:<span pulumi-lang-nodejs=" workerLoader`" pulumi-lang-dotnet=" WorkerLoader`" pulumi-lang-go=" workerLoader`" pulumi-lang-python=" worker_loader`" pulumi-lang-yaml=" workerLoader`" pulumi-lang-java=" workerLoader`" pulumi-lang-hcl=" worker_loader`"> workerLoader`</span>: A JavaScript variable name for the binding.
 	Name string `pulumi:"name"`
-	// The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+	// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+	//
+	// For `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace`</span>: The user-chosen namespace name. Must exist before deploy -- Wrangler handles auto-creation on deploy failure (R2 bucket pattern). The "default" namespace is auto-created by config-api for new accounts. Grants full access (CRUD + search + chat) to all instances within the namespace.
+	//
+	// For `type: messaging`: The Messaging namespace to bind to.
+	//
+	// For `type: artifacts`: The Artifacts namespace exposed to the Worker in the Worker's account. Must be 2-63 characters, start with an ASCII alphanumeric character, contain only ASCII alphanumeric characters, dots, underscores, and hyphens, and must not end with a hyphen. The namespace does not need to be created before binding it.
+	//
+	// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: The name of the dispatch namespace.
 	Namespace *string `pulumi:"namespace"`
-	// Namespace identifier tag.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace`</span>: Namespace identifier tag.
+	//
+	// For `type: ratelimit`: Identifier of the rate limit namespace to bind to.
 	NamespaceId *string `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:<UUID>" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId *string `pulumi:"networkId"`
-	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
+	// For `type: inherit`: The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName *string `pulumi:"oldName"`
-	// Outbound worker.
+	// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: Outbound worker.
 	Outbound *WorkerVersionBindingOutbound `pulumi:"outbound"`
-	// The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+	// For `type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span>: The name of the file containing the data content. Only accepted for  `service worker syntax` Workers.
+	//
+	// For `type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span>: The name of the file containing the text content. Only accepted for  `service worker syntax` Workers.
+	//
+	// For `type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span>: The name of the file containing the WebAssembly module content. Only accepted for  `service worker syntax` Workers.
 	Part *string `pulumi:"part"`
-	// Name of the Pipeline to bind to.
+	// For `type: pipelines`: Name of the Pipeline to bind to.
 	Pipeline *string `pulumi:"pipeline"`
-	// Name of the Queue to bind to.
+	// For `type: queue`: Name of the Queue to bind to.
 	QueueName *string `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry *WorkerVersionBindingRetry `pulumi:"retry"`
-	// The script where the Durable Object is defined, if it is external to this Worker.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The script where the Durable Object is defined, if it is external to this Worker.
+	//
+	// For `type: workflow`: Script name that contains the Workflow. If not provided, defaults to this script name.
 	ScriptName *string `pulumi:"scriptName"`
-	// Name of the secret in the store.
+	// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: Name of the secret in the store.
 	SecretName *string `pulumi:"secretName"`
-	// Name of Worker to bind to.
+	// For `type: service`: Name of Worker to bind to.
 	Service *string `pulumi:"service"`
-	// Identifier of the VPC service to bind to.
+	// For `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService`</span>: Identifier of the VPC service to bind to.
 	ServiceId *string `pulumi:"serviceId"`
-	// The rate limit configuration.
+	// For `type: ratelimit`: The rate limit configuration.
 	Simple *WorkerVersionBindingSimple `pulumi:"simple"`
-	// ID of the store containing the secret.
+	// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: ID of the store containing the secret.
 	StoreId *string `pulumi:"storeId"`
-	// ID of a K2 stream owned by the account deploying the Worker.
+	// For `type: k2`: ID of a K2 stream owned by the account deploying the Worker.
 	Stream *string `pulumi:"stream"`
-	// The text value to use.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: The text value to use.
+	//
+	// For `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText`</span>: The secret value to use.
 	Text *string `pulumi:"text"`
-	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId *string `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", <span pulumi-lang-nodejs=""aiSearch"" pulumi-lang-dotnet=""AiSearch"" pulumi-lang-go=""aiSearch"" pulumi-lang-python=""ai_search"" pulumi-lang-yaml=""aiSearch"" pulumi-lang-java=""aiSearch"" pulumi-lang-hcl=""ai_search"">"aiSearch"</span>, <span pulumi-lang-nodejs=""aiSearchNamespace"" pulumi-lang-dotnet=""AiSearchNamespace"" pulumi-lang-go=""aiSearchNamespace"" pulumi-lang-python=""ai_search_namespace"" pulumi-lang-yaml=""aiSearchNamespace"" pulumi-lang-java=""aiSearchNamespace"" pulumi-lang-hcl=""ai_search_namespace"">"aiSearchNamespace"</span>, "messaging", <span pulumi-lang-nodejs=""analyticsEngine"" pulumi-lang-dotnet=""AnalyticsEngine"" pulumi-lang-go=""analyticsEngine"" pulumi-lang-python=""analytics_engine"" pulumi-lang-yaml=""analyticsEngine"" pulumi-lang-java=""analyticsEngine"" pulumi-lang-hcl=""analytics_engine"">"analyticsEngine"</span>, "artifacts", "assets", "browser", "d1", <span pulumi-lang-nodejs=""dataBlob"" pulumi-lang-dotnet=""DataBlob"" pulumi-lang-go=""dataBlob"" pulumi-lang-python=""data_blob"" pulumi-lang-yaml=""dataBlob"" pulumi-lang-java=""dataBlob"" pulumi-lang-hcl=""data_blob"">"dataBlob"</span>, <span pulumi-lang-nodejs=""dispatchNamespace"" pulumi-lang-dotnet=""DispatchNamespace"" pulumi-lang-go=""dispatchNamespace"" pulumi-lang-python=""dispatch_namespace"" pulumi-lang-yaml=""dispatchNamespace"" pulumi-lang-java=""dispatchNamespace"" pulumi-lang-hcl=""dispatch_namespace"">"dispatchNamespace"</span>, <span pulumi-lang-nodejs=""durableObjectNamespace"" pulumi-lang-dotnet=""DurableObjectNamespace"" pulumi-lang-go=""durableObjectNamespace"" pulumi-lang-python=""durable_object_namespace"" pulumi-lang-yaml=""durableObjectNamespace"" pulumi-lang-java=""durableObjectNamespace"" pulumi-lang-hcl=""durable_object_namespace"">"durableObjectNamespace"</span>, "hyperdrive", "inherit", "images", "json", <span pulumi-lang-nodejs=""kvNamespace"" pulumi-lang-dotnet=""KvNamespace"" pulumi-lang-go=""kvNamespace"" pulumi-lang-python=""kv_namespace"" pulumi-lang-yaml=""kvNamespace"" pulumi-lang-java=""kvNamespace"" pulumi-lang-hcl=""kv_namespace"">"kvNamespace"</span>, "media", <span pulumi-lang-nodejs=""mtlsCertificate"" pulumi-lang-dotnet=""MtlsCertificate"" pulumi-lang-go=""mtlsCertificate"" pulumi-lang-python=""mtls_certificate"" pulumi-lang-yaml=""mtlsCertificate"" pulumi-lang-java=""mtlsCertificate"" pulumi-lang-hcl=""mtls_certificate"">"mtlsCertificate"</span>, <span pulumi-lang-nodejs=""plainText"" pulumi-lang-dotnet=""PlainText"" pulumi-lang-go=""plainText"" pulumi-lang-python=""plain_text"" pulumi-lang-yaml=""plainText"" pulumi-lang-java=""plainText"" pulumi-lang-hcl=""plain_text"">"plainText"</span>, "pipelines", "k2", "queue", "ratelimit", <span pulumi-lang-nodejs=""r2Bucket"" pulumi-lang-dotnet=""R2Bucket"" pulumi-lang-go=""r2Bucket"" pulumi-lang-python=""r2_bucket"" pulumi-lang-yaml=""r2Bucket"" pulumi-lang-java=""r2Bucket"" pulumi-lang-hcl=""r2_bucket"">"r2Bucket"</span>, <span pulumi-lang-nodejs=""secretText"" pulumi-lang-dotnet=""SecretText"" pulumi-lang-go=""secretText"" pulumi-lang-python=""secret_text"" pulumi-lang-yaml=""secretText"" pulumi-lang-java=""secretText"" pulumi-lang-hcl=""secret_text"">"secretText"</span>, <span pulumi-lang-nodejs=""sendEmail"" pulumi-lang-dotnet=""SendEmail"" pulumi-lang-go=""sendEmail"" pulumi-lang-python=""send_email"" pulumi-lang-yaml=""sendEmail"" pulumi-lang-java=""sendEmail"" pulumi-lang-hcl=""send_email"">"sendEmail"</span>, "service", <span pulumi-lang-nodejs=""textBlob"" pulumi-lang-dotnet=""TextBlob"" pulumi-lang-go=""textBlob"" pulumi-lang-python=""text_blob"" pulumi-lang-yaml=""textBlob"" pulumi-lang-java=""textBlob"" pulumi-lang-hcl=""text_blob"">"textBlob"</span>, "vectorize", <span pulumi-lang-nodejs=""versionMetadata"" pulumi-lang-dotnet=""VersionMetadata"" pulumi-lang-go=""versionMetadata"" pulumi-lang-python=""version_metadata"" pulumi-lang-yaml=""versionMetadata"" pulumi-lang-java=""versionMetadata"" pulumi-lang-hcl=""version_metadata"">"versionMetadata"</span>, <span pulumi-lang-nodejs=""secretsStoreSecret"" pulumi-lang-dotnet=""SecretsStoreSecret"" pulumi-lang-go=""secretsStoreSecret"" pulumi-lang-python=""secrets_store_secret"" pulumi-lang-yaml=""secretsStoreSecret"" pulumi-lang-java=""secretsStoreSecret"" pulumi-lang-hcl=""secrets_store_secret"">"secretsStoreSecret"</span>, "flagship", <span pulumi-lang-nodejs=""secretKey"" pulumi-lang-dotnet=""SecretKey"" pulumi-lang-go=""secretKey"" pulumi-lang-python=""secret_key"" pulumi-lang-yaml=""secretKey"" pulumi-lang-java=""secretKey"" pulumi-lang-hcl=""secret_key"">"secretKey"</span>, "workflow", <span pulumi-lang-nodejs=""wasmModule"" pulumi-lang-dotnet=""WasmModule"" pulumi-lang-go=""wasmModule"" pulumi-lang-python=""wasm_module"" pulumi-lang-yaml=""wasmModule"" pulumi-lang-java=""wasmModule"" pulumi-lang-hcl=""wasm_module"">"wasmModule"</span>, <span pulumi-lang-nodejs=""vpcService"" pulumi-lang-dotnet=""VpcService"" pulumi-lang-go=""vpcService"" pulumi-lang-python=""vpc_service"" pulumi-lang-yaml=""vpcService"" pulumi-lang-java=""vpcService"" pulumi-lang-hcl=""vpc_service"">"vpcService"</span>, <span pulumi-lang-nodejs=""vpcNetwork"" pulumi-lang-dotnet=""VpcNetwork"" pulumi-lang-go=""vpcNetwork"" pulumi-lang-python=""vpc_network"" pulumi-lang-yaml=""vpcNetwork"" pulumi-lang-java=""vpcNetwork"" pulumi-lang-hcl=""vpc_network"">"vpcNetwork"</span>, <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type string `pulumi:"type"`
-	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages []string `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// For `type: inherit`: Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId *string `pulumi:"versionId"`
-	// Name of the Workflow to bind to.
+	// For `type: workflow`: Name of the Workflow to bind to.
 	WorkflowName *string `pulumi:"workflowName"`
 }
 
@@ -693,99 +715,121 @@ type WorkerVersionBindingInput interface {
 }
 
 type WorkerVersionBindingArgs struct {
-	// Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
 	Algorithm pulumi.StringPtrInput `pulumi:"algorithm"`
-	// List of allowed destination addresses.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed destination addresses.
 	AllowedDestinationAddresses pulumi.StringArrayInput `pulumi:"allowedDestinationAddresses"`
-	// List of allowed sender addresses.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed sender addresses.
 	AllowedSenderAddresses pulumi.StringArrayInput `pulumi:"allowedSenderAddresses"`
-	// ID of the Flagship app to bind to for feature flag evaluation.
+	// For `type: flagship`: ID of the Flagship app to bind to for feature flag evaluation.
 	AppId pulumi.StringPtrInput `pulumi:"appId"`
-	// R2 bucket to bind to.
+	// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: R2 bucket to bind to.
 	BucketName pulumi.StringPtrInput `pulumi:"bucketName"`
-	// Identifier of the certificate to bind to.
+	// For `type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate`</span>: Identifier of the certificate to bind to.
 	CertificateId pulumi.StringPtrInput `pulumi:"certificateId"`
-	// The exported class name of the Durable Object.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The exported class name of the Durable Object.
+	//
+	// For `type: workflow`: Class name of the Workflow. Should only be provided if the Workflow belongs to this script.
 	ClassName pulumi.StringPtrInput `pulumi:"className"`
-	// Identifier of the D1 database to bind to.
+	// For `type: d1`: Identifier of the D1 database to bind to.
 	DatabaseId pulumi.StringPtrInput `pulumi:"databaseId"`
-	// The name of the dataset to bind to.
+	// For `type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine`</span>: The name of the dataset to bind to.
 	Dataset pulumi.StringPtrInput `pulumi:"dataset"`
-	// Destination address for the email.
+	// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: Destination address for the email.
 	DestinationAddress pulumi.StringPtrInput `pulumi:"destinationAddress"`
-	// The dispatch namespace the Durable Object script belongs to.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The dispatch namespace the Durable Object script belongs to.
 	DispatchNamespace pulumi.StringPtrInput `pulumi:"dispatchNamespace"`
-	// Entrypoint to invoke on the target Worker.
+	// For `type: service`: Entrypoint to invoke on the target Worker.
 	Entrypoint pulumi.StringPtrInput `pulumi:"entrypoint"`
-	// The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+	//
+	// For `type: service`: Optional environment if the Worker utilizes one.
 	Environment pulumi.StringPtrInput `pulumi:"environment"`
-	// Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
 	// Available values: "raw", "pkcs8", "spki", "jwk".
 	Format pulumi.StringPtrInput `pulumi:"format"`
-	// Identifier of the D1 database to bind to.
+	// For `type: d1`: Identifier of the D1 database to bind to.
+	//
+	// For `type: hyperdrive`: Identifier of the Hyperdrive connection to bind to.
 	Id pulumi.StringPtrInput `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Enables Gateway identity for the binding. Requires<span pulumi-lang-nodejs=" networkId " pulumi-lang-dotnet=" NetworkId " pulumi-lang-go=" networkId " pulumi-lang-python=" network_id " pulumi-lang-yaml=" networkId " pulumi-lang-java=" networkId " pulumi-lang-hcl=" network_id "> networkId </span>to be "cf1:network" and cannot be combined with<span pulumi-lang-nodejs=" tunnelId " pulumi-lang-dotnet=" TunnelId " pulumi-lang-go=" tunnelId " pulumi-lang-python=" tunnel_id " pulumi-lang-yaml=" tunnelId " pulumi-lang-java=" tunnelId " pulumi-lang-hcl=" tunnel_id "> tunnelId </span>or an explicit "cf1:vnet:<UUID>" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity pulumi.StringPtrInput `pulumi:"identity"`
-	// Name of the Vectorize index to bind to.
+	// For `type: vectorize`: Name of the Vectorize index to bind to.
 	IndexName pulumi.StringPtrInput `pulumi:"indexName"`
-	// The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+	// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
 	InstanceName pulumi.StringPtrInput `pulumi:"instanceName"`
-	// JSON data to use.
+	// For `type: json`: JSON data to use.
 	Json pulumi.StringPtrInput `pulumi:"json"`
-	// The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+	// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
 	// Available values: "eu", "fedramp", "fedramp-high", "us".
 	Jurisdiction pulumi.StringPtrInput `pulumi:"jurisdiction"`
-	// Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
 	KeyBase64 pulumi.StringPtrInput `pulumi:"keyBase64"`
-	// Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
 	KeyJwk pulumi.StringPtrInput `pulumi:"keyJwk"`
-	// A JavaScript variable name for the binding.
+	// For `type: ai` or `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch` </span> or  `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace` </span> or  `type: messaging`or`type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine` </span> or  `type: artifacts`or`type: assets`or`type: browser`or`type: d1`or`type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span> or  `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace` </span> or  `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type: hyperdrive`or`type: images`or`type: json`or`type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace` </span> or  `type: media`or`type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate` </span> or  `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText` </span> or  `type: pipelines`or`type: k2`or`type: queue`or`type: ratelimit`or`type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket` </span> or  `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText` </span> or  `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail` </span> or  `type: service`or`type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span> or  `type: vectorize`or`type:<span pulumi-lang-nodejs=" versionMetadata`" pulumi-lang-dotnet=" VersionMetadata`" pulumi-lang-go=" versionMetadata`" pulumi-lang-python=" version_metadata`" pulumi-lang-yaml=" versionMetadata`" pulumi-lang-java=" versionMetadata`" pulumi-lang-hcl=" version_metadata`"> versionMetadata` </span> or  `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret` </span> or  `type: flagship`or`type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey` </span> or  `type: workflow`or`type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span> or  `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService` </span> or  `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork` </span> or  `type:<span pulumi-lang-nodejs=" workerLoader`" pulumi-lang-dotnet=" WorkerLoader`" pulumi-lang-go=" workerLoader`" pulumi-lang-python=" worker_loader`" pulumi-lang-yaml=" workerLoader`" pulumi-lang-java=" workerLoader`" pulumi-lang-hcl=" worker_loader`"> workerLoader`</span>: A JavaScript variable name for the binding.
 	Name pulumi.StringInput `pulumi:"name"`
-	// The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+	// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+	//
+	// For `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace`</span>: The user-chosen namespace name. Must exist before deploy -- Wrangler handles auto-creation on deploy failure (R2 bucket pattern). The "default" namespace is auto-created by config-api for new accounts. Grants full access (CRUD + search + chat) to all instances within the namespace.
+	//
+	// For `type: messaging`: The Messaging namespace to bind to.
+	//
+	// For `type: artifacts`: The Artifacts namespace exposed to the Worker in the Worker's account. Must be 2-63 characters, start with an ASCII alphanumeric character, contain only ASCII alphanumeric characters, dots, underscores, and hyphens, and must not end with a hyphen. The namespace does not need to be created before binding it.
+	//
+	// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: The name of the dispatch namespace.
 	Namespace pulumi.StringPtrInput `pulumi:"namespace"`
-	// Namespace identifier tag.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace`</span>: Namespace identifier tag.
+	//
+	// For `type: ratelimit`: Identifier of the rate limit namespace to bind to.
 	NamespaceId pulumi.StringPtrInput `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:<UUID>" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId pulumi.StringPtrInput `pulumi:"networkId"`
-	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
+	// For `type: inherit`: The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName pulumi.StringPtrInput `pulumi:"oldName"`
-	// Outbound worker.
+	// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: Outbound worker.
 	Outbound WorkerVersionBindingOutboundPtrInput `pulumi:"outbound"`
-	// The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+	// For `type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span>: The name of the file containing the data content. Only accepted for  `service worker syntax` Workers.
+	//
+	// For `type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span>: The name of the file containing the text content. Only accepted for  `service worker syntax` Workers.
+	//
+	// For `type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span>: The name of the file containing the WebAssembly module content. Only accepted for  `service worker syntax` Workers.
 	Part pulumi.StringPtrInput `pulumi:"part"`
-	// Name of the Pipeline to bind to.
+	// For `type: pipelines`: Name of the Pipeline to bind to.
 	Pipeline pulumi.StringPtrInput `pulumi:"pipeline"`
-	// Name of the Queue to bind to.
+	// For `type: queue`: Name of the Queue to bind to.
 	QueueName pulumi.StringPtrInput `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry WorkerVersionBindingRetryPtrInput `pulumi:"retry"`
-	// The script where the Durable Object is defined, if it is external to this Worker.
+	// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The script where the Durable Object is defined, if it is external to this Worker.
+	//
+	// For `type: workflow`: Script name that contains the Workflow. If not provided, defaults to this script name.
 	ScriptName pulumi.StringPtrInput `pulumi:"scriptName"`
-	// Name of the secret in the store.
+	// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: Name of the secret in the store.
 	SecretName pulumi.StringPtrInput `pulumi:"secretName"`
-	// Name of Worker to bind to.
+	// For `type: service`: Name of Worker to bind to.
 	Service pulumi.StringPtrInput `pulumi:"service"`
-	// Identifier of the VPC service to bind to.
+	// For `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService`</span>: Identifier of the VPC service to bind to.
 	ServiceId pulumi.StringPtrInput `pulumi:"serviceId"`
-	// The rate limit configuration.
+	// For `type: ratelimit`: The rate limit configuration.
 	Simple WorkerVersionBindingSimplePtrInput `pulumi:"simple"`
-	// ID of the store containing the secret.
+	// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: ID of the store containing the secret.
 	StoreId pulumi.StringPtrInput `pulumi:"storeId"`
-	// ID of a K2 stream owned by the account deploying the Worker.
+	// For `type: k2`: ID of a K2 stream owned by the account deploying the Worker.
 	Stream pulumi.StringPtrInput `pulumi:"stream"`
-	// The text value to use.
+	// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: The text value to use.
+	//
+	// For `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText`</span>: The secret value to use.
 	Text pulumi.StringPtrInput `pulumi:"text"`
-	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+	// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId pulumi.StringPtrInput `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", <span pulumi-lang-nodejs=""aiSearch"" pulumi-lang-dotnet=""AiSearch"" pulumi-lang-go=""aiSearch"" pulumi-lang-python=""ai_search"" pulumi-lang-yaml=""aiSearch"" pulumi-lang-java=""aiSearch"" pulumi-lang-hcl=""ai_search"">"aiSearch"</span>, <span pulumi-lang-nodejs=""aiSearchNamespace"" pulumi-lang-dotnet=""AiSearchNamespace"" pulumi-lang-go=""aiSearchNamespace"" pulumi-lang-python=""ai_search_namespace"" pulumi-lang-yaml=""aiSearchNamespace"" pulumi-lang-java=""aiSearchNamespace"" pulumi-lang-hcl=""ai_search_namespace"">"aiSearchNamespace"</span>, "messaging", <span pulumi-lang-nodejs=""analyticsEngine"" pulumi-lang-dotnet=""AnalyticsEngine"" pulumi-lang-go=""analyticsEngine"" pulumi-lang-python=""analytics_engine"" pulumi-lang-yaml=""analyticsEngine"" pulumi-lang-java=""analyticsEngine"" pulumi-lang-hcl=""analytics_engine"">"analyticsEngine"</span>, "artifacts", "assets", "browser", "d1", <span pulumi-lang-nodejs=""dataBlob"" pulumi-lang-dotnet=""DataBlob"" pulumi-lang-go=""dataBlob"" pulumi-lang-python=""data_blob"" pulumi-lang-yaml=""dataBlob"" pulumi-lang-java=""dataBlob"" pulumi-lang-hcl=""data_blob"">"dataBlob"</span>, <span pulumi-lang-nodejs=""dispatchNamespace"" pulumi-lang-dotnet=""DispatchNamespace"" pulumi-lang-go=""dispatchNamespace"" pulumi-lang-python=""dispatch_namespace"" pulumi-lang-yaml=""dispatchNamespace"" pulumi-lang-java=""dispatchNamespace"" pulumi-lang-hcl=""dispatch_namespace"">"dispatchNamespace"</span>, <span pulumi-lang-nodejs=""durableObjectNamespace"" pulumi-lang-dotnet=""DurableObjectNamespace"" pulumi-lang-go=""durableObjectNamespace"" pulumi-lang-python=""durable_object_namespace"" pulumi-lang-yaml=""durableObjectNamespace"" pulumi-lang-java=""durableObjectNamespace"" pulumi-lang-hcl=""durable_object_namespace"">"durableObjectNamespace"</span>, "hyperdrive", "inherit", "images", "json", <span pulumi-lang-nodejs=""kvNamespace"" pulumi-lang-dotnet=""KvNamespace"" pulumi-lang-go=""kvNamespace"" pulumi-lang-python=""kv_namespace"" pulumi-lang-yaml=""kvNamespace"" pulumi-lang-java=""kvNamespace"" pulumi-lang-hcl=""kv_namespace"">"kvNamespace"</span>, "media", <span pulumi-lang-nodejs=""mtlsCertificate"" pulumi-lang-dotnet=""MtlsCertificate"" pulumi-lang-go=""mtlsCertificate"" pulumi-lang-python=""mtls_certificate"" pulumi-lang-yaml=""mtlsCertificate"" pulumi-lang-java=""mtlsCertificate"" pulumi-lang-hcl=""mtls_certificate"">"mtlsCertificate"</span>, <span pulumi-lang-nodejs=""plainText"" pulumi-lang-dotnet=""PlainText"" pulumi-lang-go=""plainText"" pulumi-lang-python=""plain_text"" pulumi-lang-yaml=""plainText"" pulumi-lang-java=""plainText"" pulumi-lang-hcl=""plain_text"">"plainText"</span>, "pipelines", "k2", "queue", "ratelimit", <span pulumi-lang-nodejs=""r2Bucket"" pulumi-lang-dotnet=""R2Bucket"" pulumi-lang-go=""r2Bucket"" pulumi-lang-python=""r2_bucket"" pulumi-lang-yaml=""r2Bucket"" pulumi-lang-java=""r2Bucket"" pulumi-lang-hcl=""r2_bucket"">"r2Bucket"</span>, <span pulumi-lang-nodejs=""secretText"" pulumi-lang-dotnet=""SecretText"" pulumi-lang-go=""secretText"" pulumi-lang-python=""secret_text"" pulumi-lang-yaml=""secretText"" pulumi-lang-java=""secretText"" pulumi-lang-hcl=""secret_text"">"secretText"</span>, <span pulumi-lang-nodejs=""sendEmail"" pulumi-lang-dotnet=""SendEmail"" pulumi-lang-go=""sendEmail"" pulumi-lang-python=""send_email"" pulumi-lang-yaml=""sendEmail"" pulumi-lang-java=""sendEmail"" pulumi-lang-hcl=""send_email"">"sendEmail"</span>, "service", <span pulumi-lang-nodejs=""textBlob"" pulumi-lang-dotnet=""TextBlob"" pulumi-lang-go=""textBlob"" pulumi-lang-python=""text_blob"" pulumi-lang-yaml=""textBlob"" pulumi-lang-java=""textBlob"" pulumi-lang-hcl=""text_blob"">"textBlob"</span>, "vectorize", <span pulumi-lang-nodejs=""versionMetadata"" pulumi-lang-dotnet=""VersionMetadata"" pulumi-lang-go=""versionMetadata"" pulumi-lang-python=""version_metadata"" pulumi-lang-yaml=""versionMetadata"" pulumi-lang-java=""versionMetadata"" pulumi-lang-hcl=""version_metadata"">"versionMetadata"</span>, <span pulumi-lang-nodejs=""secretsStoreSecret"" pulumi-lang-dotnet=""SecretsStoreSecret"" pulumi-lang-go=""secretsStoreSecret"" pulumi-lang-python=""secrets_store_secret"" pulumi-lang-yaml=""secretsStoreSecret"" pulumi-lang-java=""secretsStoreSecret"" pulumi-lang-hcl=""secrets_store_secret"">"secretsStoreSecret"</span>, "flagship", <span pulumi-lang-nodejs=""secretKey"" pulumi-lang-dotnet=""SecretKey"" pulumi-lang-go=""secretKey"" pulumi-lang-python=""secret_key"" pulumi-lang-yaml=""secretKey"" pulumi-lang-java=""secretKey"" pulumi-lang-hcl=""secret_key"">"secretKey"</span>, "workflow", <span pulumi-lang-nodejs=""wasmModule"" pulumi-lang-dotnet=""WasmModule"" pulumi-lang-go=""wasmModule"" pulumi-lang-python=""wasm_module"" pulumi-lang-yaml=""wasmModule"" pulumi-lang-java=""wasmModule"" pulumi-lang-hcl=""wasm_module"">"wasmModule"</span>, <span pulumi-lang-nodejs=""vpcService"" pulumi-lang-dotnet=""VpcService"" pulumi-lang-go=""vpcService"" pulumi-lang-python=""vpc_service"" pulumi-lang-yaml=""vpcService"" pulumi-lang-java=""vpcService"" pulumi-lang-hcl=""vpc_service"">"vpcService"</span>, <span pulumi-lang-nodejs=""vpcNetwork"" pulumi-lang-dotnet=""VpcNetwork"" pulumi-lang-go=""vpcNetwork"" pulumi-lang-python=""vpc_network"" pulumi-lang-yaml=""vpcNetwork"" pulumi-lang-java=""vpcNetwork"" pulumi-lang-hcl=""vpc_network"">"vpcNetwork"</span>, <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type pulumi.StringInput `pulumi:"type"`
-	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+	// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages pulumi.StringArrayInput `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// For `type: inherit`: Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId pulumi.StringPtrInput `pulumi:"versionId"`
-	// Name of the Workflow to bind to.
+	// For `type: workflow`: Name of the Workflow to bind to.
 	WorkflowName pulumi.StringPtrInput `pulumi:"workflowName"`
 }
 
@@ -840,231 +884,250 @@ func (o WorkerVersionBindingOutput) ToWorkerVersionBindingOutputWithContext(ctx 
 	return o
 }
 
-// Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
+// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Algorithm-specific key parameters. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).
 func (o WorkerVersionBindingOutput) Algorithm() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Algorithm }).(pulumi.StringPtrOutput)
 }
 
-// List of allowed destination addresses.
+// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed destination addresses.
 func (o WorkerVersionBindingOutput) AllowedDestinationAddresses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) []string { return v.AllowedDestinationAddresses }).(pulumi.StringArrayOutput)
 }
 
-// List of allowed sender addresses.
+// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: List of allowed sender addresses.
 func (o WorkerVersionBindingOutput) AllowedSenderAddresses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) []string { return v.AllowedSenderAddresses }).(pulumi.StringArrayOutput)
 }
 
-// ID of the Flagship app to bind to for feature flag evaluation.
+// For `type: flagship`: ID of the Flagship app to bind to for feature flag evaluation.
 func (o WorkerVersionBindingOutput) AppId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.AppId }).(pulumi.StringPtrOutput)
 }
 
-// R2 bucket to bind to.
+// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: R2 bucket to bind to.
 func (o WorkerVersionBindingOutput) BucketName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.BucketName }).(pulumi.StringPtrOutput)
 }
 
-// Identifier of the certificate to bind to.
+// For `type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate`</span>: Identifier of the certificate to bind to.
 func (o WorkerVersionBindingOutput) CertificateId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.CertificateId }).(pulumi.StringPtrOutput)
 }
 
-// The exported class name of the Durable Object.
+// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The exported class name of the Durable Object.
+//
+// For `type: workflow`: Class name of the Workflow. Should only be provided if the Workflow belongs to this script.
 func (o WorkerVersionBindingOutput) ClassName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.ClassName }).(pulumi.StringPtrOutput)
 }
 
-// Identifier of the D1 database to bind to.
+// For `type: d1`: Identifier of the D1 database to bind to.
 func (o WorkerVersionBindingOutput) DatabaseId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.DatabaseId }).(pulumi.StringPtrOutput)
 }
 
-// The name of the dataset to bind to.
+// For `type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine`</span>: The name of the dataset to bind to.
 func (o WorkerVersionBindingOutput) Dataset() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Dataset }).(pulumi.StringPtrOutput)
 }
 
-// Destination address for the email.
+// For `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail`</span>: Destination address for the email.
 func (o WorkerVersionBindingOutput) DestinationAddress() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.DestinationAddress }).(pulumi.StringPtrOutput)
 }
 
-// The dispatch namespace the Durable Object script belongs to.
+// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The dispatch namespace the Durable Object script belongs to.
 func (o WorkerVersionBindingOutput) DispatchNamespace() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.DispatchNamespace }).(pulumi.StringPtrOutput)
 }
 
-// Entrypoint to invoke on the target Worker.
+// For `type: service`: Entrypoint to invoke on the target Worker.
 func (o WorkerVersionBindingOutput) Entrypoint() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Entrypoint }).(pulumi.StringPtrOutput)
 }
 
-// The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The environment of the<span pulumi-lang-nodejs=" scriptName " pulumi-lang-dotnet=" ScriptName " pulumi-lang-go=" scriptName " pulumi-lang-python=" script_name " pulumi-lang-yaml=" scriptName " pulumi-lang-java=" scriptName " pulumi-lang-hcl=" script_name "> scriptName </span>to bind to.
+//
+// For `type: service`: Optional environment if the Worker utilizes one.
 func (o WorkerVersionBindingOutput) Environment() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Environment }).(pulumi.StringPtrOutput)
 }
 
-// Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
+// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Data format of the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).
 // Available values: "raw", "pkcs8", "spki", "jwk".
 func (o WorkerVersionBindingOutput) Format() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Format }).(pulumi.StringPtrOutput)
 }
 
-// Identifier of the D1 database to bind to.
+// For `type: d1`: Identifier of the D1 database to bind to.
+//
+// For `type: hyperdrive`: Identifier of the Hyperdrive connection to bind to.
 func (o WorkerVersionBindingOutput) Id() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Id }).(pulumi.StringPtrOutput)
 }
 
-// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Enables Gateway identity for the binding. Requires<span pulumi-lang-nodejs=" networkId " pulumi-lang-dotnet=" NetworkId " pulumi-lang-go=" networkId " pulumi-lang-python=" network_id " pulumi-lang-yaml=" networkId " pulumi-lang-java=" networkId " pulumi-lang-hcl=" network_id "> networkId </span>to be "cf1:network" and cannot be combined with<span pulumi-lang-nodejs=" tunnelId " pulumi-lang-dotnet=" TunnelId " pulumi-lang-go=" tunnelId " pulumi-lang-python=" tunnel_id " pulumi-lang-yaml=" tunnelId " pulumi-lang-java=" tunnelId " pulumi-lang-hcl=" tunnel_id "> tunnelId </span>or an explicit "cf1:vnet:<UUID>" network_id.
 // Available values: "runtime-email-alpha".
 func (o WorkerVersionBindingOutput) Identity() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Identity }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Vectorize index to bind to.
+// For `type: vectorize`: Name of the Vectorize index to bind to.
 func (o WorkerVersionBindingOutput) IndexName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.IndexName }).(pulumi.StringPtrOutput)
 }
 
-// The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
+// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
 func (o WorkerVersionBindingOutput) InstanceName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.InstanceName }).(pulumi.StringPtrOutput)
 }
 
-// JSON data to use.
+// For `type: json`: JSON data to use.
 func (o WorkerVersionBindingOutput) Json() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Json }).(pulumi.StringPtrOutput)
 }
 
-// The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
+// For `type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket`</span>: The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
 // Available values: "eu", "fedramp", "fedramp-high", "us".
 func (o WorkerVersionBindingOutput) Jurisdiction() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Jurisdiction }).(pulumi.StringPtrOutput)
 }
 
-// Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
+// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
 func (o WorkerVersionBindingOutput) KeyBase64() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.KeyBase64 }).(pulumi.StringPtrOutput)
 }
 
-// Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
+// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "jwk".
 func (o WorkerVersionBindingOutput) KeyJwk() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.KeyJwk }).(pulumi.StringPtrOutput)
 }
 
-// A JavaScript variable name for the binding.
+// For `type: ai` or `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch` </span> or  `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace` </span> or  `type: messaging`or`type:<span pulumi-lang-nodejs=" analyticsEngine`" pulumi-lang-dotnet=" AnalyticsEngine`" pulumi-lang-go=" analyticsEngine`" pulumi-lang-python=" analytics_engine`" pulumi-lang-yaml=" analyticsEngine`" pulumi-lang-java=" analyticsEngine`" pulumi-lang-hcl=" analytics_engine`"> analyticsEngine` </span> or  `type: artifacts`or`type: assets`or`type: browser`or`type: d1`or`type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span> or  `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace` </span> or  `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type: hyperdrive`or`type: images`or`type: json`or`type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace` </span> or  `type: media`or`type:<span pulumi-lang-nodejs=" mtlsCertificate`" pulumi-lang-dotnet=" MtlsCertificate`" pulumi-lang-go=" mtlsCertificate`" pulumi-lang-python=" mtls_certificate`" pulumi-lang-yaml=" mtlsCertificate`" pulumi-lang-java=" mtlsCertificate`" pulumi-lang-hcl=" mtls_certificate`"> mtlsCertificate` </span> or  `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText` </span> or  `type: pipelines`or`type: k2`or`type: queue`or`type: ratelimit`or`type:<span pulumi-lang-nodejs=" r2Bucket`" pulumi-lang-dotnet=" R2Bucket`" pulumi-lang-go=" r2Bucket`" pulumi-lang-python=" r2_bucket`" pulumi-lang-yaml=" r2Bucket`" pulumi-lang-java=" r2Bucket`" pulumi-lang-hcl=" r2_bucket`"> r2Bucket` </span> or  `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText` </span> or  `type:<span pulumi-lang-nodejs=" sendEmail`" pulumi-lang-dotnet=" SendEmail`" pulumi-lang-go=" sendEmail`" pulumi-lang-python=" send_email`" pulumi-lang-yaml=" sendEmail`" pulumi-lang-java=" sendEmail`" pulumi-lang-hcl=" send_email`"> sendEmail` </span> or  `type: service`or`type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span> or  `type: vectorize`or`type:<span pulumi-lang-nodejs=" versionMetadata`" pulumi-lang-dotnet=" VersionMetadata`" pulumi-lang-go=" versionMetadata`" pulumi-lang-python=" version_metadata`" pulumi-lang-yaml=" versionMetadata`" pulumi-lang-java=" versionMetadata`" pulumi-lang-hcl=" version_metadata`"> versionMetadata` </span> or  `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret` </span> or  `type: flagship`or`type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey` </span> or  `type: workflow`or`type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span> or  `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService` </span> or  `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork` </span> or  `type:<span pulumi-lang-nodejs=" workerLoader`" pulumi-lang-dotnet=" WorkerLoader`" pulumi-lang-go=" workerLoader`" pulumi-lang-python=" worker_loader`" pulumi-lang-yaml=" workerLoader`" pulumi-lang-java=" workerLoader`" pulumi-lang-hcl=" worker_loader`"> workerLoader`</span>: A JavaScript variable name for the binding.
 func (o WorkerVersionBindingOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) string { return v.Name }).(pulumi.StringOutput)
 }
 
-// The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+// For `type:<span pulumi-lang-nodejs=" aiSearch`" pulumi-lang-dotnet=" AiSearch`" pulumi-lang-go=" aiSearch`" pulumi-lang-python=" ai_search`" pulumi-lang-yaml=" aiSearch`" pulumi-lang-java=" aiSearch`" pulumi-lang-hcl=" ai_search`"> aiSearch`</span>: The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
+//
+// For `type:<span pulumi-lang-nodejs=" aiSearchNamespace`" pulumi-lang-dotnet=" AiSearchNamespace`" pulumi-lang-go=" aiSearchNamespace`" pulumi-lang-python=" ai_search_namespace`" pulumi-lang-yaml=" aiSearchNamespace`" pulumi-lang-java=" aiSearchNamespace`" pulumi-lang-hcl=" ai_search_namespace`"> aiSearchNamespace`</span>: The user-chosen namespace name. Must exist before deploy -- Wrangler handles auto-creation on deploy failure (R2 bucket pattern). The "default" namespace is auto-created by config-api for new accounts. Grants full access (CRUD + search + chat) to all instances within the namespace.
+//
+// For `type: messaging`: The Messaging namespace to bind to.
+//
+// For `type: artifacts`: The Artifacts namespace exposed to the Worker in the Worker's account. Must be 2-63 characters, start with an ASCII alphanumeric character, contain only ASCII alphanumeric characters, dots, underscores, and hyphens, and must not end with a hyphen. The namespace does not need to be created before binding it.
+//
+// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: The name of the dispatch namespace.
 func (o WorkerVersionBindingOutput) Namespace() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Namespace }).(pulumi.StringPtrOutput)
 }
 
-// Namespace identifier tag.
+// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace` </span> or  `type:<span pulumi-lang-nodejs=" kvNamespace`" pulumi-lang-dotnet=" KvNamespace`" pulumi-lang-go=" kvNamespace`" pulumi-lang-python=" kv_namespace`" pulumi-lang-yaml=" kvNamespace`" pulumi-lang-java=" kvNamespace`" pulumi-lang-hcl=" kv_namespace`"> kvNamespace`</span>: Namespace identifier tag.
+//
+// For `type: ratelimit`: Identifier of the rate limit namespace to bind to.
 func (o WorkerVersionBindingOutput) NamespaceId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.NamespaceId }).(pulumi.StringPtrOutput)
 }
 
-// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:<UUID>" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 func (o WorkerVersionBindingOutput) NetworkId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.NetworkId }).(pulumi.StringPtrOutput)
 }
 
-// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
+// For `type: inherit`: The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 func (o WorkerVersionBindingOutput) OldName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.OldName }).(pulumi.StringPtrOutput)
 }
 
-// Outbound worker.
+// For `type:<span pulumi-lang-nodejs=" dispatchNamespace`" pulumi-lang-dotnet=" DispatchNamespace`" pulumi-lang-go=" dispatchNamespace`" pulumi-lang-python=" dispatch_namespace`" pulumi-lang-yaml=" dispatchNamespace`" pulumi-lang-java=" dispatchNamespace`" pulumi-lang-hcl=" dispatch_namespace`"> dispatchNamespace`</span>: Outbound worker.
 func (o WorkerVersionBindingOutput) Outbound() WorkerVersionBindingOutboundPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *WorkerVersionBindingOutbound { return v.Outbound }).(WorkerVersionBindingOutboundPtrOutput)
 }
 
-// The name of the file containing the data content. Only accepted for `service worker syntax` Workers.
+// For `type:<span pulumi-lang-nodejs=" dataBlob`" pulumi-lang-dotnet=" DataBlob`" pulumi-lang-go=" dataBlob`" pulumi-lang-python=" data_blob`" pulumi-lang-yaml=" dataBlob`" pulumi-lang-java=" dataBlob`" pulumi-lang-hcl=" data_blob`"> dataBlob` </span>: The name of the file containing the data content. Only accepted for  `service worker syntax` Workers.
+//
+// For `type:<span pulumi-lang-nodejs=" textBlob`" pulumi-lang-dotnet=" TextBlob`" pulumi-lang-go=" textBlob`" pulumi-lang-python=" text_blob`" pulumi-lang-yaml=" textBlob`" pulumi-lang-java=" textBlob`" pulumi-lang-hcl=" text_blob`"> textBlob` </span>: The name of the file containing the text content. Only accepted for  `service worker syntax` Workers.
+//
+// For `type:<span pulumi-lang-nodejs=" wasmModule`" pulumi-lang-dotnet=" WasmModule`" pulumi-lang-go=" wasmModule`" pulumi-lang-python=" wasm_module`" pulumi-lang-yaml=" wasmModule`" pulumi-lang-java=" wasmModule`" pulumi-lang-hcl=" wasm_module`"> wasmModule` </span>: The name of the file containing the WebAssembly module content. Only accepted for  `service worker syntax` Workers.
 func (o WorkerVersionBindingOutput) Part() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Part }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Pipeline to bind to.
+// For `type: pipelines`: Name of the Pipeline to bind to.
 func (o WorkerVersionBindingOutput) Pipeline() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Pipeline }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Queue to bind to.
+// For `type: queue`: Name of the Queue to bind to.
 func (o WorkerVersionBindingOutput) QueueName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.QueueName }).(pulumi.StringPtrOutput)
 }
 
-// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-func (o WorkerVersionBindingOutput) Retry() WorkerVersionBindingRetryPtrOutput {
-	return o.ApplyT(func(v WorkerVersionBinding) *WorkerVersionBindingRetry { return v.Retry }).(WorkerVersionBindingRetryPtrOutput)
-}
-
-// The script where the Durable Object is defined, if it is external to this Worker.
+// For `type:<span pulumi-lang-nodejs=" durableObjectNamespace`" pulumi-lang-dotnet=" DurableObjectNamespace`" pulumi-lang-go=" durableObjectNamespace`" pulumi-lang-python=" durable_object_namespace`" pulumi-lang-yaml=" durableObjectNamespace`" pulumi-lang-java=" durableObjectNamespace`" pulumi-lang-hcl=" durable_object_namespace`"> durableObjectNamespace`</span>: The script where the Durable Object is defined, if it is external to this Worker.
+//
+// For `type: workflow`: Script name that contains the Workflow. If not provided, defaults to this script name.
 func (o WorkerVersionBindingOutput) ScriptName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.ScriptName }).(pulumi.StringPtrOutput)
 }
 
-// Name of the secret in the store.
+// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: Name of the secret in the store.
 func (o WorkerVersionBindingOutput) SecretName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.SecretName }).(pulumi.StringPtrOutput)
 }
 
-// Name of Worker to bind to.
+// For `type: service`: Name of Worker to bind to.
 func (o WorkerVersionBindingOutput) Service() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Service }).(pulumi.StringPtrOutput)
 }
 
-// Identifier of the VPC service to bind to.
+// For `type:<span pulumi-lang-nodejs=" vpcService`" pulumi-lang-dotnet=" VpcService`" pulumi-lang-go=" vpcService`" pulumi-lang-python=" vpc_service`" pulumi-lang-yaml=" vpcService`" pulumi-lang-java=" vpcService`" pulumi-lang-hcl=" vpc_service`"> vpcService`</span>: Identifier of the VPC service to bind to.
 func (o WorkerVersionBindingOutput) ServiceId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.ServiceId }).(pulumi.StringPtrOutput)
 }
 
-// The rate limit configuration.
+// For `type: ratelimit`: The rate limit configuration.
 func (o WorkerVersionBindingOutput) Simple() WorkerVersionBindingSimplePtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *WorkerVersionBindingSimple { return v.Simple }).(WorkerVersionBindingSimplePtrOutput)
 }
 
-// ID of the store containing the secret.
+// For `type:<span pulumi-lang-nodejs=" secretsStoreSecret`" pulumi-lang-dotnet=" SecretsStoreSecret`" pulumi-lang-go=" secretsStoreSecret`" pulumi-lang-python=" secrets_store_secret`" pulumi-lang-yaml=" secretsStoreSecret`" pulumi-lang-java=" secretsStoreSecret`" pulumi-lang-hcl=" secrets_store_secret`"> secretsStoreSecret`</span>: ID of the store containing the secret.
 func (o WorkerVersionBindingOutput) StoreId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.StoreId }).(pulumi.StringPtrOutput)
 }
 
-// ID of a K2 stream owned by the account deploying the Worker.
+// For `type: k2`: ID of a K2 stream owned by the account deploying the Worker.
 func (o WorkerVersionBindingOutput) Stream() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Stream }).(pulumi.StringPtrOutput)
 }
 
-// The text value to use.
+// For `type:<span pulumi-lang-nodejs=" plainText`" pulumi-lang-dotnet=" PlainText`" pulumi-lang-go=" plainText`" pulumi-lang-python=" plain_text`" pulumi-lang-yaml=" plainText`" pulumi-lang-java=" plainText`" pulumi-lang-hcl=" plain_text`"> plainText`</span>: The text value to use.
+//
+// For `type:<span pulumi-lang-nodejs=" secretText`" pulumi-lang-dotnet=" SecretText`" pulumi-lang-go=" secretText`" pulumi-lang-python=" secret_text`" pulumi-lang-yaml=" secretText`" pulumi-lang-java=" secretText`" pulumi-lang-hcl=" secret_text`"> secretText`</span>: The secret value to use.
 func (o WorkerVersionBindingOutput) Text() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.Text }).(pulumi.StringPtrOutput)
 }
 
-// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+// For `type:<span pulumi-lang-nodejs=" vpcNetwork`" pulumi-lang-dotnet=" VpcNetwork`" pulumi-lang-go=" vpcNetwork`" pulumi-lang-python=" vpc_network`" pulumi-lang-yaml=" vpcNetwork`" pulumi-lang-java=" vpcNetwork`" pulumi-lang-hcl=" vpc_network`"> vpcNetwork`</span>: UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 func (o WorkerVersionBindingOutput) TunnelId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.TunnelId }).(pulumi.StringPtrOutput)
 }
 
 // The kind of resource that the binding provides.
-// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+// Available values: "ai", <span pulumi-lang-nodejs=""aiSearch"" pulumi-lang-dotnet=""AiSearch"" pulumi-lang-go=""aiSearch"" pulumi-lang-python=""ai_search"" pulumi-lang-yaml=""aiSearch"" pulumi-lang-java=""aiSearch"" pulumi-lang-hcl=""ai_search"">"aiSearch"</span>, <span pulumi-lang-nodejs=""aiSearchNamespace"" pulumi-lang-dotnet=""AiSearchNamespace"" pulumi-lang-go=""aiSearchNamespace"" pulumi-lang-python=""ai_search_namespace"" pulumi-lang-yaml=""aiSearchNamespace"" pulumi-lang-java=""aiSearchNamespace"" pulumi-lang-hcl=""ai_search_namespace"">"aiSearchNamespace"</span>, "messaging", <span pulumi-lang-nodejs=""analyticsEngine"" pulumi-lang-dotnet=""AnalyticsEngine"" pulumi-lang-go=""analyticsEngine"" pulumi-lang-python=""analytics_engine"" pulumi-lang-yaml=""analyticsEngine"" pulumi-lang-java=""analyticsEngine"" pulumi-lang-hcl=""analytics_engine"">"analyticsEngine"</span>, "artifacts", "assets", "browser", "d1", <span pulumi-lang-nodejs=""dataBlob"" pulumi-lang-dotnet=""DataBlob"" pulumi-lang-go=""dataBlob"" pulumi-lang-python=""data_blob"" pulumi-lang-yaml=""dataBlob"" pulumi-lang-java=""dataBlob"" pulumi-lang-hcl=""data_blob"">"dataBlob"</span>, <span pulumi-lang-nodejs=""dispatchNamespace"" pulumi-lang-dotnet=""DispatchNamespace"" pulumi-lang-go=""dispatchNamespace"" pulumi-lang-python=""dispatch_namespace"" pulumi-lang-yaml=""dispatchNamespace"" pulumi-lang-java=""dispatchNamespace"" pulumi-lang-hcl=""dispatch_namespace"">"dispatchNamespace"</span>, <span pulumi-lang-nodejs=""durableObjectNamespace"" pulumi-lang-dotnet=""DurableObjectNamespace"" pulumi-lang-go=""durableObjectNamespace"" pulumi-lang-python=""durable_object_namespace"" pulumi-lang-yaml=""durableObjectNamespace"" pulumi-lang-java=""durableObjectNamespace"" pulumi-lang-hcl=""durable_object_namespace"">"durableObjectNamespace"</span>, "hyperdrive", "inherit", "images", "json", <span pulumi-lang-nodejs=""kvNamespace"" pulumi-lang-dotnet=""KvNamespace"" pulumi-lang-go=""kvNamespace"" pulumi-lang-python=""kv_namespace"" pulumi-lang-yaml=""kvNamespace"" pulumi-lang-java=""kvNamespace"" pulumi-lang-hcl=""kv_namespace"">"kvNamespace"</span>, "media", <span pulumi-lang-nodejs=""mtlsCertificate"" pulumi-lang-dotnet=""MtlsCertificate"" pulumi-lang-go=""mtlsCertificate"" pulumi-lang-python=""mtls_certificate"" pulumi-lang-yaml=""mtlsCertificate"" pulumi-lang-java=""mtlsCertificate"" pulumi-lang-hcl=""mtls_certificate"">"mtlsCertificate"</span>, <span pulumi-lang-nodejs=""plainText"" pulumi-lang-dotnet=""PlainText"" pulumi-lang-go=""plainText"" pulumi-lang-python=""plain_text"" pulumi-lang-yaml=""plainText"" pulumi-lang-java=""plainText"" pulumi-lang-hcl=""plain_text"">"plainText"</span>, "pipelines", "k2", "queue", "ratelimit", <span pulumi-lang-nodejs=""r2Bucket"" pulumi-lang-dotnet=""R2Bucket"" pulumi-lang-go=""r2Bucket"" pulumi-lang-python=""r2_bucket"" pulumi-lang-yaml=""r2Bucket"" pulumi-lang-java=""r2Bucket"" pulumi-lang-hcl=""r2_bucket"">"r2Bucket"</span>, <span pulumi-lang-nodejs=""secretText"" pulumi-lang-dotnet=""SecretText"" pulumi-lang-go=""secretText"" pulumi-lang-python=""secret_text"" pulumi-lang-yaml=""secretText"" pulumi-lang-java=""secretText"" pulumi-lang-hcl=""secret_text"">"secretText"</span>, <span pulumi-lang-nodejs=""sendEmail"" pulumi-lang-dotnet=""SendEmail"" pulumi-lang-go=""sendEmail"" pulumi-lang-python=""send_email"" pulumi-lang-yaml=""sendEmail"" pulumi-lang-java=""sendEmail"" pulumi-lang-hcl=""send_email"">"sendEmail"</span>, "service", <span pulumi-lang-nodejs=""textBlob"" pulumi-lang-dotnet=""TextBlob"" pulumi-lang-go=""textBlob"" pulumi-lang-python=""text_blob"" pulumi-lang-yaml=""textBlob"" pulumi-lang-java=""textBlob"" pulumi-lang-hcl=""text_blob"">"textBlob"</span>, "vectorize", <span pulumi-lang-nodejs=""versionMetadata"" pulumi-lang-dotnet=""VersionMetadata"" pulumi-lang-go=""versionMetadata"" pulumi-lang-python=""version_metadata"" pulumi-lang-yaml=""versionMetadata"" pulumi-lang-java=""versionMetadata"" pulumi-lang-hcl=""version_metadata"">"versionMetadata"</span>, <span pulumi-lang-nodejs=""secretsStoreSecret"" pulumi-lang-dotnet=""SecretsStoreSecret"" pulumi-lang-go=""secretsStoreSecret"" pulumi-lang-python=""secrets_store_secret"" pulumi-lang-yaml=""secretsStoreSecret"" pulumi-lang-java=""secretsStoreSecret"" pulumi-lang-hcl=""secrets_store_secret"">"secretsStoreSecret"</span>, "flagship", <span pulumi-lang-nodejs=""secretKey"" pulumi-lang-dotnet=""SecretKey"" pulumi-lang-go=""secretKey"" pulumi-lang-python=""secret_key"" pulumi-lang-yaml=""secretKey"" pulumi-lang-java=""secretKey"" pulumi-lang-hcl=""secret_key"">"secretKey"</span>, "workflow", <span pulumi-lang-nodejs=""wasmModule"" pulumi-lang-dotnet=""WasmModule"" pulumi-lang-go=""wasmModule"" pulumi-lang-python=""wasm_module"" pulumi-lang-yaml=""wasmModule"" pulumi-lang-java=""wasmModule"" pulumi-lang-hcl=""wasm_module"">"wasmModule"</span>, <span pulumi-lang-nodejs=""vpcService"" pulumi-lang-dotnet=""VpcService"" pulumi-lang-go=""vpcService"" pulumi-lang-python=""vpc_service"" pulumi-lang-yaml=""vpcService"" pulumi-lang-java=""vpcService"" pulumi-lang-hcl=""vpc_service"">"vpcService"</span>, <span pulumi-lang-nodejs=""vpcNetwork"" pulumi-lang-dotnet=""VpcNetwork"" pulumi-lang-go=""vpcNetwork"" pulumi-lang-python=""vpc_network"" pulumi-lang-yaml=""vpcNetwork"" pulumi-lang-java=""vpcNetwork"" pulumi-lang-hcl=""vpc_network"">"vpcNetwork"</span>, <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 func (o WorkerVersionBindingOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) string { return v.Type }).(pulumi.StringOutput)
 }
 
-// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
+// For `type:<span pulumi-lang-nodejs=" secretKey`" pulumi-lang-dotnet=" SecretKey`" pulumi-lang-go=" secretKey`" pulumi-lang-python=" secret_key`" pulumi-lang-yaml=" secretKey`" pulumi-lang-java=" secretKey`" pulumi-lang-hcl=" secret_key`"> secretKey`</span>: Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 func (o WorkerVersionBindingOutput) Usages() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) []string { return v.Usages }).(pulumi.StringArrayOutput)
 }
 
-// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+// For `type: inherit`: Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 func (o WorkerVersionBindingOutput) VersionId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.VersionId }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Workflow to bind to.
+// For `type: workflow`: Name of the Workflow to bind to.
 func (o WorkerVersionBindingOutput) WorkflowName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionBinding) *string { return v.WorkflowName }).(pulumi.StringPtrOutput)
 }
@@ -1517,162 +1580,6 @@ func (o WorkerVersionBindingOutboundWorkerPtrOutput) Service() pulumi.StringPtrO
 	}).(pulumi.StringPtrOutput)
 }
 
-type WorkerVersionBindingRetry struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts *int `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs *int `pulumi:"timeoutMs"`
-}
-
-// WorkerVersionBindingRetryInput is an input type that accepts WorkerVersionBindingRetryArgs and WorkerVersionBindingRetryOutput values.
-// You can construct a concrete instance of `WorkerVersionBindingRetryInput` via:
-//
-//	WorkerVersionBindingRetryArgs{...}
-type WorkerVersionBindingRetryInput interface {
-	pulumi.Input
-
-	ToWorkerVersionBindingRetryOutput() WorkerVersionBindingRetryOutput
-	ToWorkerVersionBindingRetryOutputWithContext(context.Context) WorkerVersionBindingRetryOutput
-}
-
-type WorkerVersionBindingRetryArgs struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts pulumi.IntPtrInput `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs pulumi.IntPtrInput `pulumi:"timeoutMs"`
-}
-
-func (WorkerVersionBindingRetryArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*WorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (i WorkerVersionBindingRetryArgs) ToWorkerVersionBindingRetryOutput() WorkerVersionBindingRetryOutput {
-	return i.ToWorkerVersionBindingRetryOutputWithContext(context.Background())
-}
-
-func (i WorkerVersionBindingRetryArgs) ToWorkerVersionBindingRetryOutputWithContext(ctx context.Context) WorkerVersionBindingRetryOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(WorkerVersionBindingRetryOutput)
-}
-
-func (i WorkerVersionBindingRetryArgs) ToWorkerVersionBindingRetryPtrOutput() WorkerVersionBindingRetryPtrOutput {
-	return i.ToWorkerVersionBindingRetryPtrOutputWithContext(context.Background())
-}
-
-func (i WorkerVersionBindingRetryArgs) ToWorkerVersionBindingRetryPtrOutputWithContext(ctx context.Context) WorkerVersionBindingRetryPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(WorkerVersionBindingRetryOutput).ToWorkerVersionBindingRetryPtrOutputWithContext(ctx)
-}
-
-// WorkerVersionBindingRetryPtrInput is an input type that accepts WorkerVersionBindingRetryArgs, WorkerVersionBindingRetryPtr and WorkerVersionBindingRetryPtrOutput values.
-// You can construct a concrete instance of `WorkerVersionBindingRetryPtrInput` via:
-//
-//	        WorkerVersionBindingRetryArgs{...}
-//
-//	or:
-//
-//	        nil
-type WorkerVersionBindingRetryPtrInput interface {
-	pulumi.Input
-
-	ToWorkerVersionBindingRetryPtrOutput() WorkerVersionBindingRetryPtrOutput
-	ToWorkerVersionBindingRetryPtrOutputWithContext(context.Context) WorkerVersionBindingRetryPtrOutput
-}
-
-type workerVersionBindingRetryPtrType WorkerVersionBindingRetryArgs
-
-func WorkerVersionBindingRetryPtr(v *WorkerVersionBindingRetryArgs) WorkerVersionBindingRetryPtrInput {
-	return (*workerVersionBindingRetryPtrType)(v)
-}
-
-func (*workerVersionBindingRetryPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**WorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (i *workerVersionBindingRetryPtrType) ToWorkerVersionBindingRetryPtrOutput() WorkerVersionBindingRetryPtrOutput {
-	return i.ToWorkerVersionBindingRetryPtrOutputWithContext(context.Background())
-}
-
-func (i *workerVersionBindingRetryPtrType) ToWorkerVersionBindingRetryPtrOutputWithContext(ctx context.Context) WorkerVersionBindingRetryPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(WorkerVersionBindingRetryPtrOutput)
-}
-
-type WorkerVersionBindingRetryOutput struct{ *pulumi.OutputState }
-
-func (WorkerVersionBindingRetryOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*WorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (o WorkerVersionBindingRetryOutput) ToWorkerVersionBindingRetryOutput() WorkerVersionBindingRetryOutput {
-	return o
-}
-
-func (o WorkerVersionBindingRetryOutput) ToWorkerVersionBindingRetryOutputWithContext(ctx context.Context) WorkerVersionBindingRetryOutput {
-	return o
-}
-
-func (o WorkerVersionBindingRetryOutput) ToWorkerVersionBindingRetryPtrOutput() WorkerVersionBindingRetryPtrOutput {
-	return o.ToWorkerVersionBindingRetryPtrOutputWithContext(context.Background())
-}
-
-func (o WorkerVersionBindingRetryOutput) ToWorkerVersionBindingRetryPtrOutputWithContext(ctx context.Context) WorkerVersionBindingRetryPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkerVersionBindingRetry) *WorkerVersionBindingRetry {
-		return &v
-	}).(WorkerVersionBindingRetryPtrOutput)
-}
-
-// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-func (o WorkerVersionBindingRetryOutput) MaxAttempts() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v WorkerVersionBindingRetry) *int { return v.MaxAttempts }).(pulumi.IntPtrOutput)
-}
-
-// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-func (o WorkerVersionBindingRetryOutput) TimeoutMs() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v WorkerVersionBindingRetry) *int { return v.TimeoutMs }).(pulumi.IntPtrOutput)
-}
-
-type WorkerVersionBindingRetryPtrOutput struct{ *pulumi.OutputState }
-
-func (WorkerVersionBindingRetryPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**WorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (o WorkerVersionBindingRetryPtrOutput) ToWorkerVersionBindingRetryPtrOutput() WorkerVersionBindingRetryPtrOutput {
-	return o
-}
-
-func (o WorkerVersionBindingRetryPtrOutput) ToWorkerVersionBindingRetryPtrOutputWithContext(ctx context.Context) WorkerVersionBindingRetryPtrOutput {
-	return o
-}
-
-func (o WorkerVersionBindingRetryPtrOutput) Elem() WorkerVersionBindingRetryOutput {
-	return o.ApplyT(func(v *WorkerVersionBindingRetry) WorkerVersionBindingRetry {
-		if v != nil {
-			return *v
-		}
-		var ret WorkerVersionBindingRetry
-		return ret
-	}).(WorkerVersionBindingRetryOutput)
-}
-
-// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-func (o WorkerVersionBindingRetryPtrOutput) MaxAttempts() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v *WorkerVersionBindingRetry) *int {
-		if v == nil {
-			return nil
-		}
-		return v.MaxAttempts
-	}).(pulumi.IntPtrOutput)
-}
-
-// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-func (o WorkerVersionBindingRetryPtrOutput) TimeoutMs() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v *WorkerVersionBindingRetry) *int {
-		if v == nil {
-			return nil
-		}
-		return v.TimeoutMs
-	}).(pulumi.IntPtrOutput)
-}
-
 type WorkerVersionBindingSimple struct {
 	// The limit (requests per period).
 	Limit float64 `pulumi:"limit"`
@@ -2114,35 +2021,55 @@ func (o WorkerVersionContainerArrayOutput) Index(i pulumi.IntInput) WorkerVersio
 }
 
 type WorkerVersionExports struct {
-	// Cache override for this entrypoint. It applies only to
-	// `type: worker` entries and overrides the Worker's global
-	// `cache_options.enabled` for that entrypoint.
+	// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+	// global `cache_options.enabled` for this entrypoint only.
 	Cache *WorkerVersionExportsCache `pulumi:"cache"`
-	// Destination class name for a `state: renamed` tombstone. The
-	// target must appear as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry in the same
-	// <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET responses.
+	// For `type: durable-object` and `state: created`: Name of the container (declared in the upload's
+	// `metadata.containers`) that backs this Durable Object. When
+	// set, the namespace is container-enabled. Valid only on live
+	// entries.
+	//
+	// For `state: expecting-transfer`: Name of the container (declared in the upload's
+	// `metadata.containers`) that backs this Durable Object once the
+	// transfer settles. Valid only on live entries.
+	Container *string `pulumi:"container"`
+	// For `state: renamed`: The destination class name. Must differ from the source class
+	// (the map key) and must be declared as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry
+	// in the same <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET
+	// responses.
 	RenamedTo *string `pulumi:"renamedTo"`
-	// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-	// (a normal, live export) when omitted.
+	// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
+	//
+	// For `state: deleted`: Tombstone that deletes the namespace.
+	//
+	// For `state: renamed`: Tombstone that renames the namespace's class.
+	//
+	// For `state: transferred`: Tombstone that transfers the namespace to another script.
+	//
+	// For `state: expecting-transfer`: Target side of a two-phase transfer.
+	// Available values: "created", "deleted", "renamed", "transferred", "expecting-transfer".
 	State *string `pulumi:"state"`
-	// Storage backend for a `type: durable-object` export. Required
-	// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-	// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-	// `legacy-kv` selects the legacy key-value storage.
+	// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
+	//
+	// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
 	// Available values: "sqlite", "legacy-kv".
 	Storage *string `pulumi:"storage"`
-	// Source script for a `state: expecting-transfer` entry. The
-	// namespace on this script is materialised from the source
-	// script's data via the pending-transfer flow. Present on reads
-	// for `expecting-transfer` entries.
+	// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+	// in the same account and dispatch-namespace context. Present on
+	// reads for `expecting-transfer` entries.
 	TransferFrom *string `pulumi:"transferFrom"`
-	// Destination script for a `state: transferred` tombstone. Must
-	// reference a script in the same account; cross-dispatch-namespace
-	// transfers are rejected. Write-only: never present in GET
-	// responses.
+	// For `state: transferred`: The destination script name. Must be in the same account and
+	// the same dispatch-namespace context (or both non-dispatch).
+	// Cross-dispatch-namespace transfers are rejected. Write-only:
+	// never present in GET responses.
 	TransferredTo *string `pulumi:"transferredTo"`
-	// The kind of export.
-	// Available values: "worker", "durable-object".
+	// For `type: worker`: Marks this entry as a Worker entrypoint export.
 	Type string `pulumi:"type"`
 }
 
@@ -2158,35 +2085,55 @@ type WorkerVersionExportsInput interface {
 }
 
 type WorkerVersionExportsArgs struct {
-	// Cache override for this entrypoint. It applies only to
-	// `type: worker` entries and overrides the Worker's global
-	// `cache_options.enabled` for that entrypoint.
+	// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+	// global `cache_options.enabled` for this entrypoint only.
 	Cache WorkerVersionExportsCachePtrInput `pulumi:"cache"`
-	// Destination class name for a `state: renamed` tombstone. The
-	// target must appear as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry in the same
-	// <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET responses.
+	// For `type: durable-object` and `state: created`: Name of the container (declared in the upload's
+	// `metadata.containers`) that backs this Durable Object. When
+	// set, the namespace is container-enabled. Valid only on live
+	// entries.
+	//
+	// For `state: expecting-transfer`: Name of the container (declared in the upload's
+	// `metadata.containers`) that backs this Durable Object once the
+	// transfer settles. Valid only on live entries.
+	Container pulumi.StringPtrInput `pulumi:"container"`
+	// For `state: renamed`: The destination class name. Must differ from the source class
+	// (the map key) and must be declared as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry
+	// in the same <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET
+	// responses.
 	RenamedTo pulumi.StringPtrInput `pulumi:"renamedTo"`
-	// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-	// (a normal, live export) when omitted.
+	// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
+	//
+	// For `state: deleted`: Tombstone that deletes the namespace.
+	//
+	// For `state: renamed`: Tombstone that renames the namespace's class.
+	//
+	// For `state: transferred`: Tombstone that transfers the namespace to another script.
+	//
+	// For `state: expecting-transfer`: Target side of a two-phase transfer.
+	// Available values: "created", "deleted", "renamed", "transferred", "expecting-transfer".
 	State pulumi.StringPtrInput `pulumi:"state"`
-	// Storage backend for a `type: durable-object` export. Required
-	// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-	// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-	// `legacy-kv` selects the legacy key-value storage.
+	// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
+	//
+	// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
 	// Available values: "sqlite", "legacy-kv".
 	Storage pulumi.StringPtrInput `pulumi:"storage"`
-	// Source script for a `state: expecting-transfer` entry. The
-	// namespace on this script is materialised from the source
-	// script's data via the pending-transfer flow. Present on reads
-	// for `expecting-transfer` entries.
+	// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+	// in the same account and dispatch-namespace context. Present on
+	// reads for `expecting-transfer` entries.
 	TransferFrom pulumi.StringPtrInput `pulumi:"transferFrom"`
-	// Destination script for a `state: transferred` tombstone. Must
-	// reference a script in the same account; cross-dispatch-namespace
-	// transfers are rejected. Write-only: never present in GET
-	// responses.
+	// For `state: transferred`: The destination script name. Must be in the same account and
+	// the same dispatch-namespace context (or both non-dispatch).
+	// Cross-dispatch-namespace transfers are rejected. Write-only:
+	// never present in GET responses.
 	TransferredTo pulumi.StringPtrInput `pulumi:"transferredTo"`
-	// The kind of export.
-	// Available values: "worker", "durable-object".
+	// For `type: worker`: Marks this entry as a Worker entrypoint export.
 	Type pulumi.StringInput `pulumi:"type"`
 }
 
@@ -2241,53 +2188,76 @@ func (o WorkerVersionExportsOutput) ToWorkerVersionExportsOutputWithContext(ctx 
 	return o
 }
 
-// Cache override for this entrypoint. It applies only to
-// `type: worker` entries and overrides the Worker's global
-// `cache_options.enabled` for that entrypoint.
+// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+// global `cache_options.enabled` for this entrypoint only.
 func (o WorkerVersionExportsOutput) Cache() WorkerVersionExportsCachePtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *WorkerVersionExportsCache { return v.Cache }).(WorkerVersionExportsCachePtrOutput)
 }
 
-// Destination class name for a `state: renamed` tombstone. The
-// target must appear as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry in the same
-// <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET responses.
+// For `type: durable-object` and `state: created`: Name of the container (declared in the upload's
+// `metadata.containers`) that backs this Durable Object. When
+// set, the namespace is container-enabled. Valid only on live
+// entries.
+//
+// For `state: expecting-transfer`: Name of the container (declared in the upload's
+// `metadata.containers`) that backs this Durable Object once the
+// transfer settles. Valid only on live entries.
+func (o WorkerVersionExportsOutput) Container() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkerVersionExports) *string { return v.Container }).(pulumi.StringPtrOutput)
+}
+
+// For `state: renamed`: The destination class name. Must differ from the source class
+// (the map key) and must be declared as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry
+// in the same <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET
+// responses.
 func (o WorkerVersionExportsOutput) RenamedTo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *string { return v.RenamedTo }).(pulumi.StringPtrOutput)
 }
 
-// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-// (a normal, live export) when omitted.
+// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
+//
+// For `state: deleted`: Tombstone that deletes the namespace.
+//
+// For `state: renamed`: Tombstone that renames the namespace's class.
+//
+// For `state: transferred`: Tombstone that transfers the namespace to another script.
+//
+// For `state: expecting-transfer`: Target side of a two-phase transfer.
+// Available values: "created", "deleted", "renamed", "transferred", "expecting-transfer".
 func (o WorkerVersionExportsOutput) State() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *string { return v.State }).(pulumi.StringPtrOutput)
 }
 
-// Storage backend for a `type: durable-object` export. Required
-// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-// `legacy-kv` selects the legacy key-value storage.
+// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+// only) backend for new namespaces. `legacy-kv` is accepted only for
+// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+// flow never provisions a new `legacy-kv` namespace.
+//
+// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+// only) backend for new namespaces. `legacy-kv` is accepted only for
+// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+// flow never provisions a new `legacy-kv` namespace.
 // Available values: "sqlite", "legacy-kv".
 func (o WorkerVersionExportsOutput) Storage() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *string { return v.Storage }).(pulumi.StringPtrOutput)
 }
 
-// Source script for a `state: expecting-transfer` entry. The
-// namespace on this script is materialised from the source
-// script's data via the pending-transfer flow. Present on reads
-// for `expecting-transfer` entries.
+// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+// in the same account and dispatch-namespace context. Present on
+// reads for `expecting-transfer` entries.
 func (o WorkerVersionExportsOutput) TransferFrom() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *string { return v.TransferFrom }).(pulumi.StringPtrOutput)
 }
 
-// Destination script for a `state: transferred` tombstone. Must
-// reference a script in the same account; cross-dispatch-namespace
-// transfers are rejected. Write-only: never present in GET
-// responses.
+// For `state: transferred`: The destination script name. Must be in the same account and
+// the same dispatch-namespace context (or both non-dispatch).
+// Cross-dispatch-namespace transfers are rejected. Write-only:
+// never present in GET responses.
 func (o WorkerVersionExportsOutput) TransferredTo() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionExports) *string { return v.TransferredTo }).(pulumi.StringPtrOutput)
 }
 
-// The kind of export.
-// Available values: "worker", "durable-object".
+// For `type: worker`: Marks this entry as a Worker entrypoint export.
 func (o WorkerVersionExportsOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkerVersionExports) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -4557,7 +4527,6 @@ type WorkerVersionPlacement struct {
 	// HTTP hostname for targeted placement.
 	Hostname *string `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode *string `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region *string `pulumi:"region"`
@@ -4582,7 +4551,6 @@ type WorkerVersionPlacementArgs struct {
 	// HTTP hostname for targeted placement.
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode pulumi.StringPtrInput `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region pulumi.StringPtrInput `pulumi:"region"`
@@ -4678,7 +4646,6 @@ func (o WorkerVersionPlacementOutput) Hostname() pulumi.StringPtrOutput {
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o WorkerVersionPlacementOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerVersionPlacement) *string { return v.Mode }).(pulumi.StringPtrOutput)
 }
@@ -4738,7 +4705,6 @@ func (o WorkerVersionPlacementPtrOutput) Hostname() pulumi.StringPtrOutput {
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o WorkerVersionPlacementPtrOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkerVersionPlacement) *string {
 		if v == nil {
@@ -5131,7 +5097,7 @@ type GetWorkerVersionBinding struct {
 	Format string `pulumi:"format"`
 	// Identifier of the D1 database to bind to.
 	Id string `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity string `pulumi:"identity"`
 	// Name of the Vectorize index to bind to.
@@ -5153,7 +5119,7 @@ type GetWorkerVersionBinding struct {
 	Namespace string `pulumi:"namespace"`
 	// Namespace identifier tag.
 	NamespaceId string `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId string `pulumi:"networkId"`
 	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName string `pulumi:"oldName"`
@@ -5165,8 +5131,6 @@ type GetWorkerVersionBinding struct {
 	Pipeline string `pulumi:"pipeline"`
 	// Name of the Queue to bind to.
 	QueueName string `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry GetWorkerVersionBindingRetry `pulumi:"retry"`
 	// The script where the Durable Object is defined, if it is external to this Worker.
 	ScriptName string `pulumi:"scriptName"`
 	// Name of the secret in the store.
@@ -5186,11 +5150,11 @@ type GetWorkerVersionBinding struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId string `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type string `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages []string `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId string `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName string `pulumi:"workflowName"`
@@ -5239,7 +5203,7 @@ type GetWorkerVersionBindingArgs struct {
 	Format pulumi.StringInput `pulumi:"format"`
 	// Identifier of the D1 database to bind to.
 	Id pulumi.StringInput `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity pulumi.StringInput `pulumi:"identity"`
 	// Name of the Vectorize index to bind to.
@@ -5261,7 +5225,7 @@ type GetWorkerVersionBindingArgs struct {
 	Namespace pulumi.StringInput `pulumi:"namespace"`
 	// Namespace identifier tag.
 	NamespaceId pulumi.StringInput `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId pulumi.StringInput `pulumi:"networkId"`
 	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName pulumi.StringInput `pulumi:"oldName"`
@@ -5273,8 +5237,6 @@ type GetWorkerVersionBindingArgs struct {
 	Pipeline pulumi.StringInput `pulumi:"pipeline"`
 	// Name of the Queue to bind to.
 	QueueName pulumi.StringInput `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry GetWorkerVersionBindingRetryInput `pulumi:"retry"`
 	// The script where the Durable Object is defined, if it is external to this Worker.
 	ScriptName pulumi.StringInput `pulumi:"scriptName"`
 	// Name of the secret in the store.
@@ -5294,11 +5256,11 @@ type GetWorkerVersionBindingArgs struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId pulumi.StringInput `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type pulumi.StringInput `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages pulumi.StringArrayInput `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId pulumi.StringInput `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName pulumi.StringInput `pulumi:"workflowName"`
@@ -5431,7 +5393,7 @@ func (o GetWorkerVersionBindingOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 // Available values: "runtime-email-alpha".
 func (o GetWorkerVersionBindingOutput) Identity() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.Identity }).(pulumi.StringOutput)
@@ -5483,7 +5445,7 @@ func (o GetWorkerVersionBindingOutput) NamespaceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.NamespaceId }).(pulumi.StringOutput)
 }
 
-// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 func (o GetWorkerVersionBindingOutput) NetworkId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.NetworkId }).(pulumi.StringOutput)
 }
@@ -5511,11 +5473,6 @@ func (o GetWorkerVersionBindingOutput) Pipeline() pulumi.StringOutput {
 // Name of the Queue to bind to.
 func (o GetWorkerVersionBindingOutput) QueueName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.QueueName }).(pulumi.StringOutput)
-}
-
-// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-func (o GetWorkerVersionBindingOutput) Retry() GetWorkerVersionBindingRetryOutput {
-	return o.ApplyT(func(v GetWorkerVersionBinding) GetWorkerVersionBindingRetry { return v.Retry }).(GetWorkerVersionBindingRetryOutput)
 }
 
 // The script where the Durable Object is defined, if it is external to this Worker.
@@ -5564,7 +5521,7 @@ func (o GetWorkerVersionBindingOutput) TunnelId() pulumi.StringOutput {
 }
 
 // The kind of resource that the binding provides.
-// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 func (o GetWorkerVersionBindingOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -5574,7 +5531,7 @@ func (o GetWorkerVersionBindingOutput) Usages() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) []string { return v.Usages }).(pulumi.StringArrayOutput)
 }
 
-// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 func (o GetWorkerVersionBindingOutput) VersionId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBinding) string { return v.VersionId }).(pulumi.StringOutput)
 }
@@ -5830,67 +5787,6 @@ func (o GetWorkerVersionBindingOutboundWorkerOutput) Environment() pulumi.String
 // Name of the outbound worker.
 func (o GetWorkerVersionBindingOutboundWorkerOutput) Service() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionBindingOutboundWorker) string { return v.Service }).(pulumi.StringOutput)
-}
-
-type GetWorkerVersionBindingRetry struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts int `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs int `pulumi:"timeoutMs"`
-}
-
-// GetWorkerVersionBindingRetryInput is an input type that accepts GetWorkerVersionBindingRetryArgs and GetWorkerVersionBindingRetryOutput values.
-// You can construct a concrete instance of `GetWorkerVersionBindingRetryInput` via:
-//
-//	GetWorkerVersionBindingRetryArgs{...}
-type GetWorkerVersionBindingRetryInput interface {
-	pulumi.Input
-
-	ToGetWorkerVersionBindingRetryOutput() GetWorkerVersionBindingRetryOutput
-	ToGetWorkerVersionBindingRetryOutputWithContext(context.Context) GetWorkerVersionBindingRetryOutput
-}
-
-type GetWorkerVersionBindingRetryArgs struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts pulumi.IntInput `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs pulumi.IntInput `pulumi:"timeoutMs"`
-}
-
-func (GetWorkerVersionBindingRetryArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetWorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (i GetWorkerVersionBindingRetryArgs) ToGetWorkerVersionBindingRetryOutput() GetWorkerVersionBindingRetryOutput {
-	return i.ToGetWorkerVersionBindingRetryOutputWithContext(context.Background())
-}
-
-func (i GetWorkerVersionBindingRetryArgs) ToGetWorkerVersionBindingRetryOutputWithContext(ctx context.Context) GetWorkerVersionBindingRetryOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetWorkerVersionBindingRetryOutput)
-}
-
-type GetWorkerVersionBindingRetryOutput struct{ *pulumi.OutputState }
-
-func (GetWorkerVersionBindingRetryOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetWorkerVersionBindingRetry)(nil)).Elem()
-}
-
-func (o GetWorkerVersionBindingRetryOutput) ToGetWorkerVersionBindingRetryOutput() GetWorkerVersionBindingRetryOutput {
-	return o
-}
-
-func (o GetWorkerVersionBindingRetryOutput) ToGetWorkerVersionBindingRetryOutputWithContext(ctx context.Context) GetWorkerVersionBindingRetryOutput {
-	return o
-}
-
-// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-func (o GetWorkerVersionBindingRetryOutput) MaxAttempts() pulumi.IntOutput {
-	return o.ApplyT(func(v GetWorkerVersionBindingRetry) int { return v.MaxAttempts }).(pulumi.IntOutput)
-}
-
-// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-func (o GetWorkerVersionBindingRetryOutput) TimeoutMs() pulumi.IntOutput {
-	return o.ApplyT(func(v GetWorkerVersionBindingRetry) int { return v.TimeoutMs }).(pulumi.IntOutput)
 }
 
 type GetWorkerVersionBindingSimple struct {
@@ -7553,7 +7449,10 @@ type GetWorkerVersionsResult struct {
 	AuthorEmail string `pulumi:"authorEmail"`
 	// Identifier of the user who created the version.
 	AuthorId string `pulumi:"authorId"`
-	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
+	// Bindings attached to the version, as an array of objects that
+	// each name themselves. A create or patch request can send
+	// <span pulumi-lang-nodejs="`bindings`" pulumi-lang-dotnet="`Bindings`" pulumi-lang-go="`bindings`" pulumi-lang-python="`bindings`" pulumi-lang-yaml="`bindings`" pulumi-lang-java="`bindings`" pulumi-lang-hcl="`bindings`">`bindings`</span> or <span pulumi-lang-nodejs="`env`" pulumi-lang-dotnet="`Env`" pulumi-lang-go="`env`" pulumi-lang-python="`env`" pulumi-lang-yaml="`env`" pulumi-lang-java="`env`" pulumi-lang-hcl="`env`">`env`</span>, and a read returns both. A request that
+	// sends both fails with error 10021.
 	Bindings []GetWorkerVersionsResultBinding `pulumi:"bindings"`
 	// Global CacheW configuration for the Worker. When caching is on,
 	// the platform provisions a `cloudflare.app` zone for the Worker.
@@ -7634,7 +7533,10 @@ type GetWorkerVersionsResultArgs struct {
 	AuthorEmail pulumi.StringInput `pulumi:"authorEmail"`
 	// Identifier of the user who created the version.
 	AuthorId pulumi.StringInput `pulumi:"authorId"`
-	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
+	// Bindings attached to the version, as an array of objects that
+	// each name themselves. A create or patch request can send
+	// <span pulumi-lang-nodejs="`bindings`" pulumi-lang-dotnet="`Bindings`" pulumi-lang-go="`bindings`" pulumi-lang-python="`bindings`" pulumi-lang-yaml="`bindings`" pulumi-lang-java="`bindings`" pulumi-lang-hcl="`bindings`">`bindings`</span> or <span pulumi-lang-nodejs="`env`" pulumi-lang-dotnet="`Env`" pulumi-lang-go="`env`" pulumi-lang-python="`env`" pulumi-lang-yaml="`env`" pulumi-lang-java="`env`" pulumi-lang-hcl="`env`">`env`</span>, and a read returns both. A request that
+	// sends both fails with error 10021.
 	Bindings GetWorkerVersionsResultBindingArrayInput `pulumi:"bindings"`
 	// Global CacheW configuration for the Worker. When caching is on,
 	// the platform provisions a `cloudflare.app` zone for the Worker.
@@ -7766,7 +7668,10 @@ func (o GetWorkerVersionsResultOutput) AuthorId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResult) string { return v.AuthorId }).(pulumi.StringOutput)
 }
 
-// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
+// Bindings attached to the version, as an array of objects that
+// each name themselves. A create or patch request can send
+// <span pulumi-lang-nodejs="`bindings`" pulumi-lang-dotnet="`Bindings`" pulumi-lang-go="`bindings`" pulumi-lang-python="`bindings`" pulumi-lang-yaml="`bindings`" pulumi-lang-java="`bindings`" pulumi-lang-hcl="`bindings`">`bindings`</span> or <span pulumi-lang-nodejs="`env`" pulumi-lang-dotnet="`Env`" pulumi-lang-go="`env`" pulumi-lang-python="`env`" pulumi-lang-yaml="`env`" pulumi-lang-java="`env`" pulumi-lang-hcl="`env`">`env`</span>, and a read returns both. A request that
+// sends both fails with error 10021.
 func (o GetWorkerVersionsResultOutput) Bindings() GetWorkerVersionsResultBindingArrayOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResult) []GetWorkerVersionsResultBinding { return v.Bindings }).(GetWorkerVersionsResultBindingArrayOutput)
 }
@@ -8158,7 +8063,7 @@ type GetWorkerVersionsResultBinding struct {
 	Format string `pulumi:"format"`
 	// Identifier of the D1 database to bind to.
 	Id string `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity string `pulumi:"identity"`
 	// Name of the Vectorize index to bind to.
@@ -8180,7 +8085,7 @@ type GetWorkerVersionsResultBinding struct {
 	Namespace string `pulumi:"namespace"`
 	// Namespace identifier tag.
 	NamespaceId string `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId string `pulumi:"networkId"`
 	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName string `pulumi:"oldName"`
@@ -8192,8 +8097,6 @@ type GetWorkerVersionsResultBinding struct {
 	Pipeline string `pulumi:"pipeline"`
 	// Name of the Queue to bind to.
 	QueueName string `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry GetWorkerVersionsResultBindingRetry `pulumi:"retry"`
 	// The script where the Durable Object is defined, if it is external to this Worker.
 	ScriptName string `pulumi:"scriptName"`
 	// Name of the secret in the store.
@@ -8213,11 +8116,11 @@ type GetWorkerVersionsResultBinding struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId string `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type string `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages []string `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId string `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName string `pulumi:"workflowName"`
@@ -8266,7 +8169,7 @@ type GetWorkerVersionsResultBindingArgs struct {
 	Format pulumi.StringInput `pulumi:"format"`
 	// Identifier of the D1 database to bind to.
 	Id pulumi.StringInput `pulumi:"id"`
-	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+	// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 	// Available values: "runtime-email-alpha".
 	Identity pulumi.StringInput `pulumi:"identity"`
 	// Name of the Vectorize index to bind to.
@@ -8288,7 +8191,7 @@ type GetWorkerVersionsResultBindingArgs struct {
 	Namespace pulumi.StringInput `pulumi:"namespace"`
 	// Namespace identifier tag.
 	NamespaceId pulumi.StringInput `pulumi:"namespaceId"`
-	// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+	// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 	NetworkId pulumi.StringInput `pulumi:"networkId"`
 	// The old name of the inherited binding. If set, the binding will be renamed from <span pulumi-lang-nodejs="`oldName`" pulumi-lang-dotnet="`OldName`" pulumi-lang-go="`oldName`" pulumi-lang-python="`old_name`" pulumi-lang-yaml="`oldName`" pulumi-lang-java="`oldName`" pulumi-lang-hcl="`old_name`">`oldName`</span> to <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span> in the new version. If not set, the binding will keep the same name between versions.
 	OldName pulumi.StringInput `pulumi:"oldName"`
@@ -8300,8 +8203,6 @@ type GetWorkerVersionsResultBindingArgs struct {
 	Pipeline pulumi.StringInput `pulumi:"pipeline"`
 	// Name of the Queue to bind to.
 	QueueName pulumi.StringInput `pulumi:"queueName"`
-	// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-	Retry GetWorkerVersionsResultBindingRetryInput `pulumi:"retry"`
 	// The script where the Durable Object is defined, if it is external to this Worker.
 	ScriptName pulumi.StringInput `pulumi:"scriptName"`
 	// Name of the secret in the store.
@@ -8321,11 +8222,11 @@ type GetWorkerVersionsResultBindingArgs struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId pulumi.StringInput `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type pulumi.StringInput `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages pulumi.StringArrayInput `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId pulumi.StringInput `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName pulumi.StringInput `pulumi:"workflowName"`
@@ -8458,7 +8359,7 @@ func (o GetWorkerVersionsResultBindingOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id.
+// Enables Gateway identity for the binding. Requires network*id to be "cf1:network" and cannot be combined with tunnel*id or an explicit "cf1:vnet:\n\n" network_id.
 // Available values: "runtime-email-alpha".
 func (o GetWorkerVersionsResultBindingOutput) Identity() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.Identity }).(pulumi.StringOutput)
@@ -8510,7 +8411,7 @@ func (o GetWorkerVersionsResultBindingOutput) NamespaceId() pulumi.StringOutput 
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.NamespaceId }).(pulumi.StringOutput)
 }
 
-// Identifier of the network to bind to. Only "cf1:network" is currently supported. Mutually exclusive with tunnel_id.
+// Identifier of the network to bind to. Use "cf1:network" to select the account's default virtual network at runtime, or "cf1:vnet:\n\n" to select an explicit virtual network in the Worker's account. Mutually exclusive with tunnel_id.
 func (o GetWorkerVersionsResultBindingOutput) NetworkId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.NetworkId }).(pulumi.StringOutput)
 }
@@ -8538,11 +8439,6 @@ func (o GetWorkerVersionsResultBindingOutput) Pipeline() pulumi.StringOutput {
 // Name of the Queue to bind to.
 func (o GetWorkerVersionsResultBindingOutput) QueueName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.QueueName }).(pulumi.StringOutput)
-}
-
-// Retry policy for calls made to the Durable Object through this binding. Omitted or null properties use the runtime defaults. These limits are upper bounds and do not enable retries for otherwise ineligible calls.
-func (o GetWorkerVersionsResultBindingOutput) Retry() GetWorkerVersionsResultBindingRetryOutput {
-	return o.ApplyT(func(v GetWorkerVersionsResultBinding) GetWorkerVersionsResultBindingRetry { return v.Retry }).(GetWorkerVersionsResultBindingRetryOutput)
 }
 
 // The script where the Durable Object is defined, if it is external to this Worker.
@@ -8591,7 +8487,7 @@ func (o GetWorkerVersionsResultBindingOutput) TunnelId() pulumi.StringOutput {
 }
 
 // The kind of resource that the binding provides.
-// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 func (o GetWorkerVersionsResultBindingOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -8601,7 +8497,7 @@ func (o GetWorkerVersionsResultBindingOutput) Usages() pulumi.StringArrayOutput 
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) []string { return v.Usages }).(pulumi.StringArrayOutput)
 }
 
-// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 func (o GetWorkerVersionsResultBindingOutput) VersionId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBinding) string { return v.VersionId }).(pulumi.StringOutput)
 }
@@ -8861,67 +8757,6 @@ func (o GetWorkerVersionsResultBindingOutboundWorkerOutput) Environment() pulumi
 // Name of the outbound worker.
 func (o GetWorkerVersionsResultBindingOutboundWorkerOutput) Service() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerVersionsResultBindingOutboundWorker) string { return v.Service }).(pulumi.StringOutput)
-}
-
-type GetWorkerVersionsResultBindingRetry struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts int `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs int `pulumi:"timeoutMs"`
-}
-
-// GetWorkerVersionsResultBindingRetryInput is an input type that accepts GetWorkerVersionsResultBindingRetryArgs and GetWorkerVersionsResultBindingRetryOutput values.
-// You can construct a concrete instance of `GetWorkerVersionsResultBindingRetryInput` via:
-//
-//	GetWorkerVersionsResultBindingRetryArgs{...}
-type GetWorkerVersionsResultBindingRetryInput interface {
-	pulumi.Input
-
-	ToGetWorkerVersionsResultBindingRetryOutput() GetWorkerVersionsResultBindingRetryOutput
-	ToGetWorkerVersionsResultBindingRetryOutputWithContext(context.Context) GetWorkerVersionsResultBindingRetryOutput
-}
-
-type GetWorkerVersionsResultBindingRetryArgs struct {
-	// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-	MaxAttempts pulumi.IntInput `pulumi:"maxAttempts"`
-	// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-	TimeoutMs pulumi.IntInput `pulumi:"timeoutMs"`
-}
-
-func (GetWorkerVersionsResultBindingRetryArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetWorkerVersionsResultBindingRetry)(nil)).Elem()
-}
-
-func (i GetWorkerVersionsResultBindingRetryArgs) ToGetWorkerVersionsResultBindingRetryOutput() GetWorkerVersionsResultBindingRetryOutput {
-	return i.ToGetWorkerVersionsResultBindingRetryOutputWithContext(context.Background())
-}
-
-func (i GetWorkerVersionsResultBindingRetryArgs) ToGetWorkerVersionsResultBindingRetryOutputWithContext(ctx context.Context) GetWorkerVersionsResultBindingRetryOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetWorkerVersionsResultBindingRetryOutput)
-}
-
-type GetWorkerVersionsResultBindingRetryOutput struct{ *pulumi.OutputState }
-
-func (GetWorkerVersionsResultBindingRetryOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetWorkerVersionsResultBindingRetry)(nil)).Elem()
-}
-
-func (o GetWorkerVersionsResultBindingRetryOutput) ToGetWorkerVersionsResultBindingRetryOutput() GetWorkerVersionsResultBindingRetryOutput {
-	return o
-}
-
-func (o GetWorkerVersionsResultBindingRetryOutput) ToGetWorkerVersionsResultBindingRetryOutputWithContext(ctx context.Context) GetWorkerVersionsResultBindingRetryOutput {
-	return o
-}
-
-// Maximum number of retries after the initial request, not the total number of attempts. Defaults to 4. Zero disables retries.
-func (o GetWorkerVersionsResultBindingRetryOutput) MaxAttempts() pulumi.IntOutput {
-	return o.ApplyT(func(v GetWorkerVersionsResultBindingRetry) int { return v.MaxAttempts }).(pulumi.IntOutput)
-}
-
-// Retry timeout in milliseconds, measured from the start of the call. No retry starts after it expires, and a retry still running when it expires is cancelled. This is not a request timeout; it does not limit the initial request, which is still subject to any timeouts set by your Worker. Defaults to 10000.
-func (o GetWorkerVersionsResultBindingRetryOutput) TimeoutMs() pulumi.IntOutput {
-	return o.ApplyT(func(v GetWorkerVersionsResultBindingRetry) int { return v.TimeoutMs }).(pulumi.IntOutput)
 }
 
 type GetWorkerVersionsResultBindingSimple struct {
@@ -10592,8 +10427,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingOutboundParamArrayInput)(nil)).Elem(), WorkerVersionBindingOutboundParamArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingOutboundWorkerInput)(nil)).Elem(), WorkerVersionBindingOutboundWorkerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingOutboundWorkerPtrInput)(nil)).Elem(), WorkerVersionBindingOutboundWorkerArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingRetryInput)(nil)).Elem(), WorkerVersionBindingRetryArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingRetryPtrInput)(nil)).Elem(), WorkerVersionBindingRetryArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingSimpleInput)(nil)).Elem(), WorkerVersionBindingSimpleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionBindingSimplePtrInput)(nil)).Elem(), WorkerVersionBindingSimpleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerVersionCacheOptionsInput)(nil)).Elem(), WorkerVersionCacheOptionsArgs{})
@@ -10647,7 +10480,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionBindingOutboundParamInput)(nil)).Elem(), GetWorkerVersionBindingOutboundParamArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionBindingOutboundParamArrayInput)(nil)).Elem(), GetWorkerVersionBindingOutboundParamArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionBindingOutboundWorkerInput)(nil)).Elem(), GetWorkerVersionBindingOutboundWorkerArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionBindingRetryInput)(nil)).Elem(), GetWorkerVersionBindingRetryArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionBindingSimpleInput)(nil)).Elem(), GetWorkerVersionBindingSimpleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionCacheOptionsInput)(nil)).Elem(), GetWorkerVersionCacheOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionContainerInput)(nil)).Elem(), GetWorkerVersionContainerArgs{})
@@ -10685,7 +10517,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultBindingOutboundParamInput)(nil)).Elem(), GetWorkerVersionsResultBindingOutboundParamArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultBindingOutboundParamArrayInput)(nil)).Elem(), GetWorkerVersionsResultBindingOutboundParamArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultBindingOutboundWorkerInput)(nil)).Elem(), GetWorkerVersionsResultBindingOutboundWorkerArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultBindingRetryInput)(nil)).Elem(), GetWorkerVersionsResultBindingRetryArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultBindingSimpleInput)(nil)).Elem(), GetWorkerVersionsResultBindingSimpleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultCacheOptionsInput)(nil)).Elem(), GetWorkerVersionsResultCacheOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerVersionsResultContainerInput)(nil)).Elem(), GetWorkerVersionsResultContainerArgs{})
@@ -10726,8 +10557,6 @@ func init() {
 	pulumi.RegisterOutputType(WorkerVersionBindingOutboundParamArrayOutput{})
 	pulumi.RegisterOutputType(WorkerVersionBindingOutboundWorkerOutput{})
 	pulumi.RegisterOutputType(WorkerVersionBindingOutboundWorkerPtrOutput{})
-	pulumi.RegisterOutputType(WorkerVersionBindingRetryOutput{})
-	pulumi.RegisterOutputType(WorkerVersionBindingRetryPtrOutput{})
 	pulumi.RegisterOutputType(WorkerVersionBindingSimpleOutput{})
 	pulumi.RegisterOutputType(WorkerVersionBindingSimplePtrOutput{})
 	pulumi.RegisterOutputType(WorkerVersionCacheOptionsOutput{})
@@ -10781,7 +10610,6 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkerVersionBindingOutboundParamOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionBindingOutboundParamArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionBindingOutboundWorkerOutput{})
-	pulumi.RegisterOutputType(GetWorkerVersionBindingRetryOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionBindingSimpleOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionCacheOptionsOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionContainerOutput{})
@@ -10819,7 +10647,6 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkerVersionsResultBindingOutboundParamOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionsResultBindingOutboundParamArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionsResultBindingOutboundWorkerOutput{})
-	pulumi.RegisterOutputType(GetWorkerVersionsResultBindingRetryOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionsResultBindingSimpleOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionsResultCacheOptionsOutput{})
 	pulumi.RegisterOutputType(GetWorkerVersionsResultContainerOutput{})

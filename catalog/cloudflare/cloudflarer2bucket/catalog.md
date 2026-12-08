@@ -90,6 +90,8 @@ These are the most important decisions when configuring an R2 bucket. Explore th
 
 **Object lock** — Lock rules prevent matching objects from being deleted or overwritten for a period or indefinitely. An `Indefinite` rule retains objects forever — there is no undo, so scope lock rules to precise prefixes.
 
+**Force destroy** — Off (default), destroying a bucket that still holds objects fails, which protects its data. `forceDestroy: true` makes the destroy delete every object permanently first. It is held in IaC state, so turn it on and apply before the destroy; event notifications, locked objects and in-progress multipart uploads still block the delete.
+
 ## Outputs and Dependencies
 
 ### What This Kind Consumes

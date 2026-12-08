@@ -35,15 +35,18 @@ type GetZeroTrustResourceLibraryApplicationFilter struct {
 	Limit int `pulumi:"limit"`
 	// Find complete, case-insensitive application name mentions in a phrase or
 	// rule sentence. Misspelled names do not match. Returns matching applications
-	// ranked by relevance. Must be between 2 and 1000 characters. Uses the same
+	// ranked by relevance. Must be between 2 and 1000 characters, with no control
+	// characters other than tab and line breaks. Uses the same
 	// filters, fields, and pagination as listing. <span pulumi-lang-nodejs="`search`" pulumi-lang-dotnet="`Search`" pulumi-lang-go="`search`" pulumi-lang-python="`search`" pulumi-lang-yaml="`search`" pulumi-lang-java="`search`" pulumi-lang-hcl="`search`">`search`</span> cannot be combined
 	// with lookup. Results are ranked by relevance, so <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is ignored.
+	// To keep the text out of URLs, send it to `POST .../applications/lookup` instead.
 	Lookup *string `pulumi:"lookup"`
-	// Number of results to skip. Defaults to 0; negative values are clamped to 0.
+	// Number of results to skip. Defaults to 0; negative values are clamped to 0. Ignored when <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span> is provided.
 	Offset int `pulumi:"offset"`
 	// Order results using field:direction format. Supported fields are name, id, human_id,
 	// category_id, application_type, application_confidence_score, and gen_ai_score.
-	// Supported directions are asc and desc. Ignored when search is provided; results are
+	// Supported directions are asc and desc. name and<span pulumi-lang-nodejs=" applicationType " pulumi-lang-dotnet=" ApplicationType " pulumi-lang-go=" applicationType " pulumi-lang-python=" application_type " pulumi-lang-yaml=" applicationType " pulumi-lang-java=" applicationType " pulumi-lang-hcl=" application_type "> applicationType </span>ignore the case of
+	// the letters A to Z, and ties sort by id. Ignored when search is provided; results are
 	// ranked by relevance instead. Also ignored when lookup is provided.
 	OrderBy *string `pulumi:"orderBy"`
 	// Fuzzy search across application name and hostnames. Results are ranked by relevance. Must be between 2 and 200 characters. Can be combined with filter parameters.
@@ -83,15 +86,18 @@ type GetZeroTrustResourceLibraryApplicationFilterArgs struct {
 	Limit pulumi.IntInput `pulumi:"limit"`
 	// Find complete, case-insensitive application name mentions in a phrase or
 	// rule sentence. Misspelled names do not match. Returns matching applications
-	// ranked by relevance. Must be between 2 and 1000 characters. Uses the same
+	// ranked by relevance. Must be between 2 and 1000 characters, with no control
+	// characters other than tab and line breaks. Uses the same
 	// filters, fields, and pagination as listing. <span pulumi-lang-nodejs="`search`" pulumi-lang-dotnet="`Search`" pulumi-lang-go="`search`" pulumi-lang-python="`search`" pulumi-lang-yaml="`search`" pulumi-lang-java="`search`" pulumi-lang-hcl="`search`">`search`</span> cannot be combined
 	// with lookup. Results are ranked by relevance, so <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is ignored.
+	// To keep the text out of URLs, send it to `POST .../applications/lookup` instead.
 	Lookup pulumi.StringPtrInput `pulumi:"lookup"`
-	// Number of results to skip. Defaults to 0; negative values are clamped to 0.
+	// Number of results to skip. Defaults to 0; negative values are clamped to 0. Ignored when <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span> is provided.
 	Offset pulumi.IntInput `pulumi:"offset"`
 	// Order results using field:direction format. Supported fields are name, id, human_id,
 	// category_id, application_type, application_confidence_score, and gen_ai_score.
-	// Supported directions are asc and desc. Ignored when search is provided; results are
+	// Supported directions are asc and desc. name and<span pulumi-lang-nodejs=" applicationType " pulumi-lang-dotnet=" ApplicationType " pulumi-lang-go=" applicationType " pulumi-lang-python=" application_type " pulumi-lang-yaml=" applicationType " pulumi-lang-java=" applicationType " pulumi-lang-hcl=" application_type "> applicationType </span>ignore the case of
+	// the letters A to Z, and ties sort by id. Ignored when search is provided; results are
 	// ranked by relevance instead. Also ignored when lookup is provided.
 	OrderBy pulumi.StringPtrInput `pulumi:"orderBy"`
 	// Fuzzy search across application name and hostnames. Results are ranked by relevance. Must be between 2 and 200 characters. Can be combined with filter parameters.
@@ -205,21 +211,24 @@ func (o GetZeroTrustResourceLibraryApplicationFilterOutput) Limit() pulumi.IntOu
 
 // Find complete, case-insensitive application name mentions in a phrase or
 // rule sentence. Misspelled names do not match. Returns matching applications
-// ranked by relevance. Must be between 2 and 1000 characters. Uses the same
+// ranked by relevance. Must be between 2 and 1000 characters, with no control
+// characters other than tab and line breaks. Uses the same
 // filters, fields, and pagination as listing. <span pulumi-lang-nodejs="`search`" pulumi-lang-dotnet="`Search`" pulumi-lang-go="`search`" pulumi-lang-python="`search`" pulumi-lang-yaml="`search`" pulumi-lang-java="`search`" pulumi-lang-hcl="`search`">`search`</span> cannot be combined
 // with lookup. Results are ranked by relevance, so <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is ignored.
+// To keep the text out of URLs, send it to `POST .../applications/lookup` instead.
 func (o GetZeroTrustResourceLibraryApplicationFilterOutput) Lookup() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetZeroTrustResourceLibraryApplicationFilter) *string { return v.Lookup }).(pulumi.StringPtrOutput)
 }
 
-// Number of results to skip. Defaults to 0; negative values are clamped to 0.
+// Number of results to skip. Defaults to 0; negative values are clamped to 0. Ignored when <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span> is provided.
 func (o GetZeroTrustResourceLibraryApplicationFilterOutput) Offset() pulumi.IntOutput {
 	return o.ApplyT(func(v GetZeroTrustResourceLibraryApplicationFilter) int { return v.Offset }).(pulumi.IntOutput)
 }
 
 // Order results using field:direction format. Supported fields are name, id, human_id,
 // category_id, application_type, application_confidence_score, and gen_ai_score.
-// Supported directions are asc and desc. Ignored when search is provided; results are
+// Supported directions are asc and desc. name and<span pulumi-lang-nodejs=" applicationType " pulumi-lang-dotnet=" ApplicationType " pulumi-lang-go=" applicationType " pulumi-lang-python=" application_type " pulumi-lang-yaml=" applicationType " pulumi-lang-java=" applicationType " pulumi-lang-hcl=" application_type "> applicationType </span>ignore the case of
+// the letters A to Z, and ties sort by id. Ignored when search is provided; results are
 // ranked by relevance instead. Also ignored when lookup is provided.
 func (o GetZeroTrustResourceLibraryApplicationFilterOutput) OrderBy() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetZeroTrustResourceLibraryApplicationFilter) *string { return v.OrderBy }).(pulumi.StringPtrOutput)
@@ -299,9 +308,11 @@ func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) Limit() pulumi.In
 
 // Find complete, case-insensitive application name mentions in a phrase or
 // rule sentence. Misspelled names do not match. Returns matching applications
-// ranked by relevance. Must be between 2 and 1000 characters. Uses the same
+// ranked by relevance. Must be between 2 and 1000 characters, with no control
+// characters other than tab and line breaks. Uses the same
 // filters, fields, and pagination as listing. <span pulumi-lang-nodejs="`search`" pulumi-lang-dotnet="`Search`" pulumi-lang-go="`search`" pulumi-lang-python="`search`" pulumi-lang-yaml="`search`" pulumi-lang-java="`search`" pulumi-lang-hcl="`search`">`search`</span> cannot be combined
 // with lookup. Results are ranked by relevance, so <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is ignored.
+// To keep the text out of URLs, send it to `POST .../applications/lookup` instead.
 func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) Lookup() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetZeroTrustResourceLibraryApplicationFilter) *string {
 		if v == nil {
@@ -311,7 +322,7 @@ func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) Lookup() pulumi.S
 	}).(pulumi.StringPtrOutput)
 }
 
-// Number of results to skip. Defaults to 0; negative values are clamped to 0.
+// Number of results to skip. Defaults to 0; negative values are clamped to 0. Ignored when <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span> is provided.
 func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) Offset() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *GetZeroTrustResourceLibraryApplicationFilter) *int {
 		if v == nil {
@@ -323,7 +334,8 @@ func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) Offset() pulumi.I
 
 // Order results using field:direction format. Supported fields are name, id, human_id,
 // category_id, application_type, application_confidence_score, and gen_ai_score.
-// Supported directions are asc and desc. Ignored when search is provided; results are
+// Supported directions are asc and desc. name and<span pulumi-lang-nodejs=" applicationType " pulumi-lang-dotnet=" ApplicationType " pulumi-lang-go=" applicationType " pulumi-lang-python=" application_type " pulumi-lang-yaml=" applicationType " pulumi-lang-java=" applicationType " pulumi-lang-hcl=" application_type "> applicationType </span>ignore the case of
+// the letters A to Z, and ties sort by id. Ignored when search is provided; results are
 // ranked by relevance instead. Also ignored when lookup is provided.
 func (o GetZeroTrustResourceLibraryApplicationFilterPtrOutput) OrderBy() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetZeroTrustResourceLibraryApplicationFilter) *string {

@@ -58,9 +58,15 @@ var _ = ginkgo.Describe("CloudflareSecretsStoreSecretSpec Custom Validation Test
 			gomega.Expect(protovalidate.Validate(validSecret(spec))).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept no scopes, inheriting the store's", func() {
+			spec := baseSpec()
+			spec.Scopes = nil
+			gomega.Expect(protovalidate.Validate(validSecret(spec))).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept every scope in canonical order", func() {
 			spec := baseSpec()
-			spec.Scopes = []string{"access", "ai_gateway", "dex", "workers"}
+			spec.Scopes = []string{"access", "agents", "ai_gateway", "containers", "dex", "websearch", "workers"}
 			gomega.Expect(protovalidate.Validate(validSecret(spec))).To(gomega.BeNil())
 		})
 	})
@@ -85,9 +91,9 @@ var _ = ginkgo.Describe("CloudflareSecretsStoreSecretSpec Custom Validation Test
 			gomega.Expect(protovalidate.Validate(validSecret(spec))).NotTo(gomega.BeNil())
 		})
 
-		ginkgo.It("should reject an empty scopes list", func() {
+		ginkgo.It("should reject a scope Cloudflare does not offer", func() {
 			spec := baseSpec()
-			spec.Scopes = nil
+			spec.Scopes = []string{"pages"}
 			gomega.Expect(protovalidate.Validate(validSecret(spec))).NotTo(gomega.BeNil())
 		})
 

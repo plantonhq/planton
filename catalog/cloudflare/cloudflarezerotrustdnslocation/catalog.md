@@ -57,6 +57,8 @@ These are the most important decisions when configuring a DNS location. Explore 
 
 **Omitting `maxTtl` on update resets it** — unlike the settings singletons elsewhere in Zero Trust, a location update sends the whole object: an update that omits `maxTtl` resets the TTL behavior to inherit. If you manage a TTL override, keep it declared forever. Validation pairs `ttlSecs` (60–36000) with mode `override` so a manifest cannot get the pairing wrong.
 
+**DNS64 is always sent** — `dns64Enabled` (IPv6 answers for IPv4-only destinations) defaults to false, and an update that leaves it out turns it off, so the module always sends it. Adopting a location that has DNS64 on means writing `dns64Enabled: true` into the manifest first.
+
 **`clientDefault` is an account-level lever** — setting it true makes this location the attribution target for traffic from unregistered sources, account-wide, one location at a time. Flipping it on a new location silently changes how every unattributed query is filtered. Treat it like changing a default route: deliberately, in a change window, never on a scratch location.
 
 **The endpoint tree is all-or-nothing** — setting `endpoints` declares all four types at once (DoH, DoT, IPv4, IPv6), each enabled or not; Cloudflare's API takes the whole tree in one write. Unset keeps Cloudflare's endpoint defaults. The IPv4 endpoint is the one type whose source networks live at the spec's top-level `networks` field rather than inline.

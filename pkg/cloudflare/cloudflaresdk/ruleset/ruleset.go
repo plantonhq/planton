@@ -52,6 +52,47 @@ import (
 // ```
 // <!--End PulumiCodeChooser -->
 //
+// ## Rules passed through a module variable
+//
+// When <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span> reach this resource through a module variable with an object type,
+// Terraform silently drops every attribute the type doesn't declare. Those fields
+// arrive as <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span>, and the plan shows them being removed, even right after
+// `pulumi import`. Fields often missed this way include
+// `action_parameters.phases`, <span pulumi-lang-nodejs="`products`" pulumi-lang-dotnet="`Products`" pulumi-lang-go="`products`" pulumi-lang-python="`products`" pulumi-lang-yaml="`products`" pulumi-lang-java="`products`" pulumi-lang-hcl="`products`">`products`</span>, <span pulumi-lang-nodejs="`ruleset`" pulumi-lang-dotnet="`Ruleset`" pulumi-lang-go="`ruleset`" pulumi-lang-python="`ruleset`" pulumi-lang-yaml="`ruleset`" pulumi-lang-java="`ruleset`" pulumi-lang-hcl="`ruleset`">`ruleset`</span>, <span pulumi-lang-nodejs="`rulesets`" pulumi-lang-dotnet="`Rulesets`" pulumi-lang-go="`rulesets`" pulumi-lang-python="`rulesets`" pulumi-lang-yaml="`rulesets`" pulumi-lang-java="`rulesets`" pulumi-lang-hcl="`rulesets`">`rulesets`</span> and <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>, and
+// `ratelimit.counting_expression`.
+//
+// > Don't apply a plan that shows these removals. The apply removes the fields
+//
+//	from the live rules.
+//
+// Declare every attribute your rules use in the variable's type:
+//
+// <!--Start PulumiCodeChooser -->
+// ```go
+// package main
+//
+// import (
+//
+//	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+//	"github.com/pulumi/pulumi/sdk/v3/go/pulumi/config"
+//
+// )
+//
+//	func main() {
+//		pulumi.Run(func(ctx *pulumi.Context) error {
+//			cfg := config.New(ctx, "")
+//			rules := cfg.Require("rules")
+//			return nil
+//		})
+//	}
+//
+// ```
+// <!--End PulumiCodeChooser -->
+//
+// Or use `type = any` for the variable. To check, evaluate the rules value the
+// module passes to this resource in `terraform console`. Dropped fields are
+// missing from it.
+//
 // ## Import
 //
 // ```sh

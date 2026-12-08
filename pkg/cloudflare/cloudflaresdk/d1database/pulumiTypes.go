@@ -155,6 +155,8 @@ func (o D1DatabaseReadReplicationPtrOutput) Mode() pulumi.StringPtrOutput {
 }
 
 type GetD1DatabaseFilter struct {
+	// Comma-separated list of fields to include for each database. When omitted, every field except <span pulumi-lang-nodejs="`recommendationCount`" pulumi-lang-dotnet="`RecommendationCount`" pulumi-lang-go="`recommendationCount`" pulumi-lang-python="`recommendation_count`" pulumi-lang-yaml="`recommendationCount`" pulumi-lang-java="`recommendationCount`" pulumi-lang-hcl="`recommendation_count`">`recommendationCount`</span> is returned.
+	Fields []string `pulumi:"fields"`
 	// a database name to search for.
 	Name *string `pulumi:"name"`
 }
@@ -171,6 +173,8 @@ type GetD1DatabaseFilterInput interface {
 }
 
 type GetD1DatabaseFilterArgs struct {
+	// Comma-separated list of fields to include for each database. When omitted, every field except <span pulumi-lang-nodejs="`recommendationCount`" pulumi-lang-dotnet="`RecommendationCount`" pulumi-lang-go="`recommendationCount`" pulumi-lang-python="`recommendation_count`" pulumi-lang-yaml="`recommendationCount`" pulumi-lang-java="`recommendationCount`" pulumi-lang-hcl="`recommendation_count`">`recommendationCount`</span> is returned.
+	Fields pulumi.StringArrayInput `pulumi:"fields"`
 	// a database name to search for.
 	Name pulumi.StringPtrInput `pulumi:"name"`
 }
@@ -252,6 +256,11 @@ func (o GetD1DatabaseFilterOutput) ToGetD1DatabaseFilterPtrOutputWithContext(ctx
 	}).(GetD1DatabaseFilterPtrOutput)
 }
 
+// Comma-separated list of fields to include for each database. When omitted, every field except <span pulumi-lang-nodejs="`recommendationCount`" pulumi-lang-dotnet="`RecommendationCount`" pulumi-lang-go="`recommendationCount`" pulumi-lang-python="`recommendation_count`" pulumi-lang-yaml="`recommendationCount`" pulumi-lang-java="`recommendationCount`" pulumi-lang-hcl="`recommendation_count`">`recommendationCount`</span> is returned.
+func (o GetD1DatabaseFilterOutput) Fields() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetD1DatabaseFilter) []string { return v.Fields }).(pulumi.StringArrayOutput)
+}
+
 // a database name to search for.
 func (o GetD1DatabaseFilterOutput) Name() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetD1DatabaseFilter) *string { return v.Name }).(pulumi.StringPtrOutput)
@@ -279,6 +288,16 @@ func (o GetD1DatabaseFilterPtrOutput) Elem() GetD1DatabaseFilterOutput {
 		var ret GetD1DatabaseFilter
 		return ret
 	}).(GetD1DatabaseFilterOutput)
+}
+
+// Comma-separated list of fields to include for each database. When omitted, every field except <span pulumi-lang-nodejs="`recommendationCount`" pulumi-lang-dotnet="`RecommendationCount`" pulumi-lang-go="`recommendationCount`" pulumi-lang-python="`recommendation_count`" pulumi-lang-yaml="`recommendationCount`" pulumi-lang-java="`recommendationCount`" pulumi-lang-hcl="`recommendation_count`">`recommendationCount`</span> is returned.
+func (o GetD1DatabaseFilterPtrOutput) Fields() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *GetD1DatabaseFilter) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Fields
+	}).(pulumi.StringArrayOutput)
 }
 
 // a database name to search for.
@@ -349,6 +368,8 @@ func (o GetD1DatabaseReadReplicationOutput) Mode() pulumi.StringOutput {
 type GetD1DatabasesResult struct {
 	// Specifies the timestamp the resource was created as an ISO8601 string.
 	CreatedAt string `pulumi:"createdAt"`
+	// The D1 database's size, in bytes.
+	FileSize float64 `pulumi:"fileSize"`
 	// D1 database identifier (UUID).
 	Id string `pulumi:"id"`
 	// Specify the location to restrict the D1 database to run and store data. If this option is present, the location hint is ignored.
@@ -356,6 +377,13 @@ type GetD1DatabasesResult struct {
 	Jurisdiction string `pulumi:"jurisdiction"`
 	// D1 database name.
 	Name string `pulumi:"name"`
+	// The number of tables in the D1 database. This count is no longer accurate and should not be relied upon.
+	//
+	// Deprecated: This attribute is deprecated.
+	NumTables float64 `pulumi:"numTables"`
+	// Number of current index recommendations for the database. To list them, use
+	// `GET /accounts/{account_id}/d1/insights/recommendations?database_id={database_id}`.
+	RecommendationCount int `pulumi:"recommendationCount"`
 	// D1 database identifier (UUID).
 	Uuid    string `pulumi:"uuid"`
 	Version string `pulumi:"version"`
@@ -375,6 +403,8 @@ type GetD1DatabasesResultInput interface {
 type GetD1DatabasesResultArgs struct {
 	// Specifies the timestamp the resource was created as an ISO8601 string.
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
+	// The D1 database's size, in bytes.
+	FileSize pulumi.Float64Input `pulumi:"fileSize"`
 	// D1 database identifier (UUID).
 	Id pulumi.StringInput `pulumi:"id"`
 	// Specify the location to restrict the D1 database to run and store data. If this option is present, the location hint is ignored.
@@ -382,6 +412,13 @@ type GetD1DatabasesResultArgs struct {
 	Jurisdiction pulumi.StringInput `pulumi:"jurisdiction"`
 	// D1 database name.
 	Name pulumi.StringInput `pulumi:"name"`
+	// The number of tables in the D1 database. This count is no longer accurate and should not be relied upon.
+	//
+	// Deprecated: This attribute is deprecated.
+	NumTables pulumi.Float64Input `pulumi:"numTables"`
+	// Number of current index recommendations for the database. To list them, use
+	// `GET /accounts/{account_id}/d1/insights/recommendations?database_id={database_id}`.
+	RecommendationCount pulumi.IntInput `pulumi:"recommendationCount"`
 	// D1 database identifier (UUID).
 	Uuid    pulumi.StringInput `pulumi:"uuid"`
 	Version pulumi.StringInput `pulumi:"version"`
@@ -443,6 +480,11 @@ func (o GetD1DatabasesResultOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetD1DatabasesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
+// The D1 database's size, in bytes.
+func (o GetD1DatabasesResultOutput) FileSize() pulumi.Float64Output {
+	return o.ApplyT(func(v GetD1DatabasesResult) float64 { return v.FileSize }).(pulumi.Float64Output)
+}
+
 // D1 database identifier (UUID).
 func (o GetD1DatabasesResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetD1DatabasesResult) string { return v.Id }).(pulumi.StringOutput)
@@ -457,6 +499,19 @@ func (o GetD1DatabasesResultOutput) Jurisdiction() pulumi.StringOutput {
 // D1 database name.
 func (o GetD1DatabasesResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetD1DatabasesResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// The number of tables in the D1 database. This count is no longer accurate and should not be relied upon.
+//
+// Deprecated: This attribute is deprecated.
+func (o GetD1DatabasesResultOutput) NumTables() pulumi.Float64Output {
+	return o.ApplyT(func(v GetD1DatabasesResult) float64 { return v.NumTables }).(pulumi.Float64Output)
+}
+
+// Number of current index recommendations for the database. To list them, use
+// `GET /accounts/{account_id}/d1/insights/recommendations?database_id={database_id}`.
+func (o GetD1DatabasesResultOutput) RecommendationCount() pulumi.IntOutput {
+	return o.ApplyT(func(v GetD1DatabasesResult) int { return v.RecommendationCount }).(pulumi.IntOutput)
 }
 
 // D1 database identifier (UUID).

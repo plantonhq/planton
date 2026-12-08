@@ -10,7 +10,9 @@ resource "cloudflare_secrets_store_secret" "main" {
   store_id   = var.spec.store_id
   name       = var.spec.name
   value      = var.spec.value
-  scopes     = var.spec.scopes
+  # Empty inherits the store's scopes (null); the provider reads an empty
+  # list as "no service may use it", which the spec cannot express.
+  scopes = length(var.spec.scopes) > 0 ? var.spec.scopes : null
 
   comment = local.comment
 }

@@ -151,9 +151,9 @@ func (o ZoneDnsSettingsInternalDnsPtrOutput) ReferenceZoneId() pulumi.StringPtrO
 }
 
 type ZoneDnsSettingsNameservers struct {
-	// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+	// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 	NameserverSetId *string `pulumi:"nameserverSetId"`
-	// Configured nameserver set number to use for this zone.
+	// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 	NsSet *int `pulumi:"nsSet"`
 	// Nameserver type.
 	// Available values: "cloudflare.standard", "cloudflare.advanced", "custom.account", "custom.tenant", "custom.zone", "custom".
@@ -172,9 +172,9 @@ type ZoneDnsSettingsNameserversInput interface {
 }
 
 type ZoneDnsSettingsNameserversArgs struct {
-	// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+	// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 	NameserverSetId pulumi.StringPtrInput `pulumi:"nameserverSetId"`
-	// Configured nameserver set number to use for this zone.
+	// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 	NsSet pulumi.IntPtrInput `pulumi:"nsSet"`
 	// Nameserver type.
 	// Available values: "cloudflare.standard", "cloudflare.advanced", "custom.account", "custom.tenant", "custom.zone", "custom".
@@ -258,12 +258,12 @@ func (o ZoneDnsSettingsNameserversOutput) ToZoneDnsSettingsNameserversPtrOutputW
 	}).(ZoneDnsSettingsNameserversPtrOutput)
 }
 
-// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 func (o ZoneDnsSettingsNameserversOutput) NameserverSetId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZoneDnsSettingsNameservers) *string { return v.NameserverSetId }).(pulumi.StringPtrOutput)
 }
 
-// Configured nameserver set number to use for this zone.
+// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 func (o ZoneDnsSettingsNameserversOutput) NsSet() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ZoneDnsSettingsNameservers) *int { return v.NsSet }).(pulumi.IntPtrOutput)
 }
@@ -298,7 +298,7 @@ func (o ZoneDnsSettingsNameserversPtrOutput) Elem() ZoneDnsSettingsNameserversOu
 	}).(ZoneDnsSettingsNameserversOutput)
 }
 
-// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 func (o ZoneDnsSettingsNameserversPtrOutput) NameserverSetId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZoneDnsSettingsNameservers) *string {
 		if v == nil {
@@ -308,7 +308,7 @@ func (o ZoneDnsSettingsNameserversPtrOutput) NameserverSetId() pulumi.StringPtrO
 	}).(pulumi.StringPtrOutput)
 }
 
-// Configured nameserver set number to use for this zone.
+// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 func (o ZoneDnsSettingsNameserversPtrOutput) NsSet() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *ZoneDnsSettingsNameservers) *int {
 		if v == nil {
@@ -633,9 +633,9 @@ func (o GetZoneDnsSettingsInternalDnsOutput) ReferenceZoneId() pulumi.StringOutp
 }
 
 type GetZoneDnsSettingsNameservers struct {
-	// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+	// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 	NameserverSetId string `pulumi:"nameserverSetId"`
-	// Configured nameserver set number to use for this zone.
+	// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 	NsSet int `pulumi:"nsSet"`
 	// Nameserver type.
 	// Available values: "cloudflare.standard", "custom.account", "custom.tenant", "custom.zone", "custom".
@@ -654,9 +654,9 @@ type GetZoneDnsSettingsNameserversInput interface {
 }
 
 type GetZoneDnsSettingsNameserversArgs struct {
-	// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+	// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 	NameserverSetId pulumi.StringInput `pulumi:"nameserverSetId"`
-	// Configured nameserver set number to use for this zone.
+	// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 	NsSet pulumi.IntInput `pulumi:"nsSet"`
 	// Nameserver type.
 	// Available values: "cloudflare.standard", "custom.account", "custom.tenant", "custom.zone", "custom".
@@ -689,12 +689,12 @@ func (o GetZoneDnsSettingsNameserversOutput) ToGetZoneDnsSettingsNameserversOutp
 	return o
 }
 
-// Identifier of the account-owned Custom Nameserver Set to use for this zone.
+// For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
 func (o GetZoneDnsSettingsNameserversOutput) NameserverSetId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZoneDnsSettingsNameservers) string { return v.NameserverSetId }).(pulumi.StringOutput)
 }
 
-// Configured nameserver set number to use for this zone.
+// For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 func (o GetZoneDnsSettingsNameserversOutput) NsSet() pulumi.IntOutput {
 	return o.ApplyT(func(v GetZoneDnsSettingsNameservers) int { return v.NsSet }).(pulumi.IntOutput)
 }

@@ -249,6 +249,7 @@ spec:
 | `spec.mfaConfig.allowedAuthenticators` | `[]enum` |  |  |  |
 | `spec.mfaConfig.mfaDisabled` | `bool` |  |  |  |
 | `spec.mfaConfig.sessionDuration` | `string` |  |  |  |
+| `spec.policyResolutionAccountId` | `string` |  |  |  |
 
 ## Field Details
 
@@ -1844,6 +1845,17 @@ Disable MFA enforcement for this policy (overrides allowed_authenticators).
 
 Re-prompt for MFA after this duration (e.g. "8h"). Empty uses the session
 default.
+
+### spec.policyResolutionAccountId
+
+`string`
+
+For cross-account WARP authentication: the account whose policy resources
+and identities resolve this policy. That account must already trust the
+account that owns the policy. Leave empty to resolve in the owning
+account (the common case).
+
+- rule: policy_resolution_account_id must be a 32-character hex account ID
 
 ## Outputs
 

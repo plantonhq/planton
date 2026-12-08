@@ -28,6 +28,8 @@ Two exceptions, both live-measured: `auth_domain` is REQUIRED on every write (Cl
 
 `is_ui_read_only: true` makes the API (and therefore IaC) the only write path -- the natural companion of managing the organization from a manifest. Set `ui_read_only_toggle_reason` so dashboard users see why.
 
+`disable_end_user_app_creation` is the one switch the module always sends: the provider defaults it to false when it is left out. An organization that turned it on in the dashboard plans it off on its first apply unless the manifest says `true`, so write it in before adopting.
+
 ## Pairs well with
 
 - [CloudflareZeroTrustAccessIdentityProvider](../cloudflarezerotrustaccessidentityprovider/README.md) -- the sign-in methods behind the login page.

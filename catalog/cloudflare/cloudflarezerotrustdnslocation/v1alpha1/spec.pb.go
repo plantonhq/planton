@@ -72,7 +72,12 @@ type CloudflareZeroTrustDnsLocationSpec struct {
 	// How DNS response TTLs are capped for this location relative to the
 	// account setting. OMITTING this on an update RESETS the behavior to
 	// inherit -- a managed location should keep it declared.
-	MaxTtl        *CloudflareZeroTrustDnsLocationMaxTtl `protobuf:"bytes,8,opt,name=max_ttl,json=maxTtl,proto3" json:"max_ttl,omitempty"`
+	MaxTtl *CloudflareZeroTrustDnsLocationMaxTtl `protobuf:"bytes,8,opt,name=max_ttl,json=maxTtl,proto3" json:"max_ttl,omitempty"`
+	// DNS64: synthesize IPv6 (AAAA) answers for IPv4-only destinations, so
+	// clients on an IPv6-only network matched to this location can still reach
+	// them through NAT64. Off by default, and an update that leaves it out
+	// turns it off, so the spec always sends its value.
+	Dns64Enabled  bool `protobuf:"varint,9,opt,name=dns64_enabled,json=dns64Enabled,proto3" json:"dns64_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -161,6 +166,13 @@ func (x *CloudflareZeroTrustDnsLocationSpec) GetMaxTtl() *CloudflareZeroTrustDns
 		return x.MaxTtl
 	}
 	return nil
+}
+
+func (x *CloudflareZeroTrustDnsLocationSpec) GetDns64Enabled() bool {
+	if x != nil {
+		return x.Dns64Enabled
+	}
+	return false
 }
 
 // CloudflareZeroTrustDnsLocationEndpoints declares all four resolver
@@ -526,7 +538,7 @@ var File_catalog_cloudflare_cloudflarezerotrustdnslocation_v1alpha1_spec_proto p
 
 const file_catalog_cloudflare_cloudflarezerotrustdnslocation_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ecatalog/cloudflare/cloudflarezerotrustdnslocation/v1alpha1/spec.proto\x12>dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\x83\x06\n" +
+	"Ecatalog/cloudflare/cloudflarezerotrustdnslocation/v1alpha1/spec.proto\x12>dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xa8\x06\n" +
 	"\"CloudflareZeroTrustDnsLocationSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -538,7 +550,8 @@ const file_catalog_cloudflare_cloudflarezerotrustdnslocation_v1alpha1_spec_proto
 	"\x16dns_destination_ips_id\x18\x05 \x01(\tR\x13dnsDestinationIpsId\x12\x85\x01\n" +
 	"\tendpoints\x18\x06 \x01(\v2g.dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1.CloudflareZeroTrustDnsLocationEndpointsR\tendpoints\x12\x81\x01\n" +
 	"\bnetworks\x18\a \x03(\v2e.dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1.CloudflareZeroTrustDnsLocationNetworkR\bnetworks\x12}\n" +
-	"\amax_ttl\x18\b \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1.CloudflareZeroTrustDnsLocationMaxTtlR\x06maxTtlB\x11\n" +
+	"\amax_ttl\x18\b \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustdnslocation.v1alpha1.CloudflareZeroTrustDnsLocationMaxTtlR\x06maxTtl\x12#\n" +
+	"\rdns64_enabled\x18\t \x01(\bR\fdns64EnabledB\x11\n" +
 	"\x0f_client_defaultB\x0e\n" +
 	"\f_ecs_support\"\xce\x04\n" +
 	"'CloudflareZeroTrustDnsLocationEndpoints\x12\x83\x01\n" +

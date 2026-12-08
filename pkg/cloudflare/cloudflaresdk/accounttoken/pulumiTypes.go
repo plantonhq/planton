@@ -1184,6 +1184,14 @@ type GetAccountTokensResult struct {
 	// Status of the token.
 	// Available values: "active", "disabled", "expired".
 	Status string `pulumi:"status"`
+	// The prefix of the token value, before the first underscore. Use it with
+	// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+	// rolled after this field was added.
+	TokenPrefix string `pulumi:"tokenPrefix"`
+	// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+	// identify a token. It is not unique. Only present for tokens created or
+	// rolled after this field was added.
+	TokenSuffix string `pulumi:"tokenSuffix"`
 }
 
 // GetAccountTokensResultInput is an input type that accepts GetAccountTokensResultArgs and GetAccountTokensResultOutput values.
@@ -1230,6 +1238,14 @@ type GetAccountTokensResultArgs struct {
 	// Status of the token.
 	// Available values: "active", "disabled", "expired".
 	Status pulumi.StringInput `pulumi:"status"`
+	// The prefix of the token value, before the first underscore. Use it with
+	// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+	// rolled after this field was added.
+	TokenPrefix pulumi.StringInput `pulumi:"tokenPrefix"`
+	// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+	// identify a token. It is not unique. Only present for tokens created or
+	// rolled after this field was added.
+	TokenSuffix pulumi.StringInput `pulumi:"tokenSuffix"`
 }
 
 func (GetAccountTokensResultArgs) ElementType() reflect.Type {
@@ -1352,6 +1368,20 @@ func (o GetAccountTokensResultOutput) ProvisionerType() pulumi.StringOutput {
 // Available values: "active", "disabled", "expired".
 func (o GetAccountTokensResultOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountTokensResult) string { return v.Status }).(pulumi.StringOutput)
+}
+
+// The prefix of the token value, before the first underscore. Use it with
+// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+// rolled after this field was added.
+func (o GetAccountTokensResultOutput) TokenPrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAccountTokensResult) string { return v.TokenPrefix }).(pulumi.StringOutput)
+}
+
+// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+// identify a token. It is not unique. Only present for tokens created or
+// rolled after this field was added.
+func (o GetAccountTokensResultOutput) TokenSuffix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAccountTokensResult) string { return v.TokenSuffix }).(pulumi.StringOutput)
 }
 
 type GetAccountTokensResultArrayOutput struct{ *pulumi.OutputState }

@@ -13,10 +13,110 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
+type ShareExcludedRecipient struct {
+	// The account to exclude from the organization-targeted share.
+	AccountId string `pulumi:"accountId"`
+}
+
+// ShareExcludedRecipientInput is an input type that accepts ShareExcludedRecipientArgs and ShareExcludedRecipientOutput values.
+// You can construct a concrete instance of `ShareExcludedRecipientInput` via:
+//
+//	ShareExcludedRecipientArgs{...}
+type ShareExcludedRecipientInput interface {
+	pulumi.Input
+
+	ToShareExcludedRecipientOutput() ShareExcludedRecipientOutput
+	ToShareExcludedRecipientOutputWithContext(context.Context) ShareExcludedRecipientOutput
+}
+
+type ShareExcludedRecipientArgs struct {
+	// The account to exclude from the organization-targeted share.
+	AccountId pulumi.StringInput `pulumi:"accountId"`
+}
+
+func (ShareExcludedRecipientArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ShareExcludedRecipient)(nil)).Elem()
+}
+
+func (i ShareExcludedRecipientArgs) ToShareExcludedRecipientOutput() ShareExcludedRecipientOutput {
+	return i.ToShareExcludedRecipientOutputWithContext(context.Background())
+}
+
+func (i ShareExcludedRecipientArgs) ToShareExcludedRecipientOutputWithContext(ctx context.Context) ShareExcludedRecipientOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ShareExcludedRecipientOutput)
+}
+
+// ShareExcludedRecipientArrayInput is an input type that accepts ShareExcludedRecipientArray and ShareExcludedRecipientArrayOutput values.
+// You can construct a concrete instance of `ShareExcludedRecipientArrayInput` via:
+//
+//	ShareExcludedRecipientArray{ ShareExcludedRecipientArgs{...} }
+type ShareExcludedRecipientArrayInput interface {
+	pulumi.Input
+
+	ToShareExcludedRecipientArrayOutput() ShareExcludedRecipientArrayOutput
+	ToShareExcludedRecipientArrayOutputWithContext(context.Context) ShareExcludedRecipientArrayOutput
+}
+
+type ShareExcludedRecipientArray []ShareExcludedRecipientInput
+
+func (ShareExcludedRecipientArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]ShareExcludedRecipient)(nil)).Elem()
+}
+
+func (i ShareExcludedRecipientArray) ToShareExcludedRecipientArrayOutput() ShareExcludedRecipientArrayOutput {
+	return i.ToShareExcludedRecipientArrayOutputWithContext(context.Background())
+}
+
+func (i ShareExcludedRecipientArray) ToShareExcludedRecipientArrayOutputWithContext(ctx context.Context) ShareExcludedRecipientArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ShareExcludedRecipientArrayOutput)
+}
+
+type ShareExcludedRecipientOutput struct{ *pulumi.OutputState }
+
+func (ShareExcludedRecipientOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ShareExcludedRecipient)(nil)).Elem()
+}
+
+func (o ShareExcludedRecipientOutput) ToShareExcludedRecipientOutput() ShareExcludedRecipientOutput {
+	return o
+}
+
+func (o ShareExcludedRecipientOutput) ToShareExcludedRecipientOutputWithContext(ctx context.Context) ShareExcludedRecipientOutput {
+	return o
+}
+
+// The account to exclude from the organization-targeted share.
+func (o ShareExcludedRecipientOutput) AccountId() pulumi.StringOutput {
+	return o.ApplyT(func(v ShareExcludedRecipient) string { return v.AccountId }).(pulumi.StringOutput)
+}
+
+type ShareExcludedRecipientArrayOutput struct{ *pulumi.OutputState }
+
+func (ShareExcludedRecipientArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]ShareExcludedRecipient)(nil)).Elem()
+}
+
+func (o ShareExcludedRecipientArrayOutput) ToShareExcludedRecipientArrayOutput() ShareExcludedRecipientArrayOutput {
+	return o
+}
+
+func (o ShareExcludedRecipientArrayOutput) ToShareExcludedRecipientArrayOutputWithContext(ctx context.Context) ShareExcludedRecipientArrayOutput {
+	return o
+}
+
+func (o ShareExcludedRecipientArrayOutput) Index(i pulumi.IntInput) ShareExcludedRecipientOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) ShareExcludedRecipient {
+		return vs[0].([]ShareExcludedRecipient)[vs[1].(int)]
+	}).(ShareExcludedRecipientOutput)
+}
+
 type GetShareFilter struct {
 	// Direction to sort objects.
 	// Available values: "asc", "desc".
 	Direction string `pulumi:"direction"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom *string `pulumi:"includeTagsFrom"`
 	// Filter shares by kind.
 	// Available values: "sent", "received".
 	Kind *string `pulumi:"kind"`
@@ -50,6 +150,9 @@ type GetShareFilterArgs struct {
 	// Direction to sort objects.
 	// Available values: "asc", "desc".
 	Direction pulumi.StringInput `pulumi:"direction"`
+	// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+	// Available values: "api", "mirror".
+	IncludeTagsFrom pulumi.StringPtrInput `pulumi:"includeTagsFrom"`
 	// Filter shares by kind.
 	// Available values: "sent", "received".
 	Kind pulumi.StringPtrInput `pulumi:"kind"`
@@ -151,6 +254,12 @@ func (o GetShareFilterOutput) Direction() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareFilter) string { return v.Direction }).(pulumi.StringOutput)
 }
 
+// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+// Available values: "api", "mirror".
+func (o GetShareFilterOutput) IncludeTagsFrom() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetShareFilter) *string { return v.IncludeTagsFrom }).(pulumi.StringPtrOutput)
+}
+
 // Filter shares by kind.
 // Available values: "sent", "received".
 func (o GetShareFilterOutput) Kind() pulumi.StringPtrOutput {
@@ -217,6 +326,17 @@ func (o GetShareFilterPtrOutput) Direction() pulumi.StringPtrOutput {
 			return nil
 		}
 		return &v.Direction
+	}).(pulumi.StringPtrOutput)
+}
+
+// Include share tags in the response. <span pulumi-lang-nodejs="`api`" pulumi-lang-dotnet="`Api`" pulumi-lang-go="`api`" pulumi-lang-python="`api`" pulumi-lang-yaml="`api`" pulumi-lang-java="`api`" pulumi-lang-hcl="`api`">`api`</span> reads tags from the tag service; <span pulumi-lang-nodejs="`mirror`" pulumi-lang-dotnet="`Mirror`" pulumi-lang-go="`mirror`" pulumi-lang-python="`mirror`" pulumi-lang-yaml="`mirror`" pulumi-lang-java="`mirror`" pulumi-lang-hcl="`mirror`">`mirror`</span> reads a local, eventually consistent replica. If the tag lookup fails, the response omits <span pulumi-lang-nodejs="`tags`" pulumi-lang-dotnet="`Tags`" pulumi-lang-go="`tags`" pulumi-lang-python="`tags`" pulumi-lang-yaml="`tags`" pulumi-lang-java="`tags`" pulumi-lang-hcl="`tags`">`tags`</span>.
+// Available values: "api", "mirror".
+func (o GetShareFilterPtrOutput) IncludeTagsFrom() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetShareFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.IncludeTagsFrom
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -293,7 +413,7 @@ type GetSharesResult struct {
 	AssociatedRecipientCount int `pulumi:"associatedRecipientCount"`
 	// The number of recipients in the 'associating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	AssociatingRecipientCount int `pulumi:"associatingRecipientCount"`
-	// When the share was created.
+	// When the object was created.
 	Created string `pulumi:"created"`
 	// The number of recipients in the 'disassociated' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatedRecipientCount int `pulumi:"disassociatedRecipientCount"`
@@ -303,7 +423,7 @@ type GetSharesResult struct {
 	Id string `pulumi:"id"`
 	// Available values: "sent", "received".
 	Kind string `pulumi:"kind"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified string `pulumi:"modified"`
 	// The name of the share.
 	Name string `pulumi:"name"`
@@ -313,6 +433,8 @@ type GetSharesResult struct {
 	Resources []GetSharesResultResource `pulumi:"resources"`
 	// Available values: "active", "deleting", "deleted".
 	Status string `pulumi:"status"`
+	// Tags associated with the share. Included in create and update responses when tags are supplied, and in read responses when the <span pulumi-lang-nodejs="`includeTagsFrom`" pulumi-lang-dotnet="`IncludeTagsFrom`" pulumi-lang-go="`includeTagsFrom`" pulumi-lang-python="`include_tags_from`" pulumi-lang-yaml="`includeTagsFrom`" pulumi-lang-java="`includeTagsFrom`" pulumi-lang-hcl="`include_tags_from`">`includeTagsFrom`</span> parameter is set.
+	Tags map[string]string `pulumi:"tags"`
 	// Available values: "account", "organization".
 	TargetType string `pulumi:"targetType"`
 }
@@ -337,7 +459,7 @@ type GetSharesResultArgs struct {
 	AssociatedRecipientCount pulumi.IntInput `pulumi:"associatedRecipientCount"`
 	// The number of recipients in the 'associating' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	AssociatingRecipientCount pulumi.IntInput `pulumi:"associatingRecipientCount"`
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringInput `pulumi:"created"`
 	// The number of recipients in the 'disassociated' state. This field is only included when requested via the 'include*recipient*counts' parameter.
 	DisassociatedRecipientCount pulumi.IntInput `pulumi:"disassociatedRecipientCount"`
@@ -347,7 +469,7 @@ type GetSharesResultArgs struct {
 	Id pulumi.StringInput `pulumi:"id"`
 	// Available values: "sent", "received".
 	Kind pulumi.StringInput `pulumi:"kind"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringInput `pulumi:"modified"`
 	// The name of the share.
 	Name pulumi.StringInput `pulumi:"name"`
@@ -357,6 +479,8 @@ type GetSharesResultArgs struct {
 	Resources GetSharesResultResourceArrayInput `pulumi:"resources"`
 	// Available values: "active", "deleting", "deleted".
 	Status pulumi.StringInput `pulumi:"status"`
+	// Tags associated with the share. Included in create and update responses when tags are supplied, and in read responses when the <span pulumi-lang-nodejs="`includeTagsFrom`" pulumi-lang-dotnet="`IncludeTagsFrom`" pulumi-lang-go="`includeTagsFrom`" pulumi-lang-python="`include_tags_from`" pulumi-lang-yaml="`includeTagsFrom`" pulumi-lang-java="`includeTagsFrom`" pulumi-lang-hcl="`include_tags_from`">`includeTagsFrom`</span> parameter is set.
+	Tags pulumi.StringMapInput `pulumi:"tags"`
 	// Available values: "account", "organization".
 	TargetType pulumi.StringInput `pulumi:"targetType"`
 }
@@ -432,7 +556,7 @@ func (o GetSharesResultOutput) AssociatingRecipientCount() pulumi.IntOutput {
 	return o.ApplyT(func(v GetSharesResult) int { return v.AssociatingRecipientCount }).(pulumi.IntOutput)
 }
 
-// When the share was created.
+// When the object was created.
 func (o GetSharesResultOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResult) string { return v.Created }).(pulumi.StringOutput)
 }
@@ -457,7 +581,7 @@ func (o GetSharesResultOutput) Kind() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResult) string { return v.Kind }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o GetSharesResultOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResult) string { return v.Modified }).(pulumi.StringOutput)
 }
@@ -480,6 +604,11 @@ func (o GetSharesResultOutput) Resources() GetSharesResultResourceArrayOutput {
 // Available values: "active", "deleting", "deleted".
 func (o GetSharesResultOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResult) string { return v.Status }).(pulumi.StringOutput)
+}
+
+// Tags associated with the share. Included in create and update responses when tags are supplied, and in read responses when the <span pulumi-lang-nodejs="`includeTagsFrom`" pulumi-lang-dotnet="`IncludeTagsFrom`" pulumi-lang-go="`includeTagsFrom`" pulumi-lang-python="`include_tags_from`" pulumi-lang-yaml="`includeTagsFrom`" pulumi-lang-java="`includeTagsFrom`" pulumi-lang-hcl="`include_tags_from`">`includeTagsFrom`</span> parameter is set.
+func (o GetSharesResultOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v GetSharesResult) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
 }
 
 // Available values: "account", "organization".
@@ -508,17 +637,17 @@ func (o GetSharesResultArrayOutput) Index(i pulumi.IntInput) GetSharesResultOutp
 }
 
 type GetSharesResultResource struct {
-	// When the share was created.
+	// When the object was created.
 	Created string `pulumi:"created"`
 	// Share Resource identifier.
 	Id string `pulumi:"id"`
 	// Resource Metadata.
 	Meta string `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified string `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId string `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -542,17 +671,17 @@ type GetSharesResultResourceInput interface {
 }
 
 type GetSharesResultResourceArgs struct {
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringInput `pulumi:"created"`
 	// Share Resource identifier.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Resource Metadata.
 	Meta pulumi.StringInput `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringInput `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId pulumi.StringInput `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -615,7 +744,7 @@ func (o GetSharesResultResourceOutput) ToGetSharesResultResourceOutputWithContex
 	return o
 }
 
-// When the share was created.
+// When the object was created.
 func (o GetSharesResultResourceOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResultResource) string { return v.Created }).(pulumi.StringOutput)
 }
@@ -630,7 +759,7 @@ func (o GetSharesResultResourceOutput) Meta() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResultResource) string { return v.Meta }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o GetSharesResultResourceOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResultResource) string { return v.Modified }).(pulumi.StringOutput)
 }
@@ -640,7 +769,7 @@ func (o GetSharesResultResourceOutput) ResourceAccountId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResultResource) string { return v.ResourceAccountId }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o GetSharesResultResourceOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSharesResultResource) string { return v.ResourceId }).(pulumi.StringOutput)
 }
@@ -683,12 +812,16 @@ func (o GetSharesResultResourceArrayOutput) Index(i pulumi.IntInput) GetSharesRe
 }
 
 func init() {
+	pulumi.RegisterInputType(reflect.TypeOf((*ShareExcludedRecipientInput)(nil)).Elem(), ShareExcludedRecipientArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ShareExcludedRecipientArrayInput)(nil)).Elem(), ShareExcludedRecipientArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetShareFilterInput)(nil)).Elem(), GetShareFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetShareFilterPtrInput)(nil)).Elem(), GetShareFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSharesResultInput)(nil)).Elem(), GetSharesResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSharesResultArrayInput)(nil)).Elem(), GetSharesResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSharesResultResourceInput)(nil)).Elem(), GetSharesResultResourceArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetSharesResultResourceArrayInput)(nil)).Elem(), GetSharesResultResourceArray{})
+	pulumi.RegisterOutputType(ShareExcludedRecipientOutput{})
+	pulumi.RegisterOutputType(ShareExcludedRecipientArrayOutput{})
 	pulumi.RegisterOutputType(GetShareFilterOutput{})
 	pulumi.RegisterOutputType(GetShareFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetSharesResultOutput{})

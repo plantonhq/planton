@@ -59,6 +59,14 @@ import (
 // ```
 // <!--End PulumiCodeChooser -->
 //
+// ## Deleting Records and Their Zone
+//
+// Set <span pulumi-lang-nodejs="`zoneId`" pulumi-lang-dotnet="`ZoneId`" pulumi-lang-go="`zoneId`" pulumi-lang-python="`zone_id`" pulumi-lang-yaml="`zoneId`" pulumi-lang-java="`zoneId`" pulumi-lang-hcl="`zone_id`">`zoneId`</span> from the zone resource, such as <span pulumi-lang-nodejs="`zoneId " pulumi-lang-dotnet="`ZoneId " pulumi-lang-go="`zoneId " pulumi-lang-python="`zone_id " pulumi-lang-yaml="`zoneId " pulumi-lang-java="`zoneId " pulumi-lang-hcl="`zone_id ">`zoneId </span>= cloudflare_zone.example.id`, so Terraform deletes the records before the zone. With a literal zone ID, Terraform doesn't know about the dependency and can delete the zone at the same time as its records.
+//
+// If the zone is deleted before its records, by Terraform with a literal zone ID or in the dashboard, the API no longer answers for those records. The provider then looks up the zone. When the API reports that the zone no longer exists, the provider removes the records from state with a warning. If it can't confirm that, for example because the API token can't read the zone, it keeps the original error, and `terraform state rm` removes the records from state. If the zone is added back to the same account within about 7 days, Cloudflare restores it with its old records. Import those records instead of creating them again.
+//
+// Records that Email Routing manages can't be deleted directly: the API returns error 1046. To remove them, destroy the <span pulumi-lang-nodejs="`cloudflare.EmailRoutingDns`" pulumi-lang-dotnet="`cloudflare.EmailRoutingDns`" pulumi-lang-go="`EmailRoutingDns`" pulumi-lang-python="`EmailRoutingDns`" pulumi-lang-yaml="`cloudflare.EmailRoutingDns`" pulumi-lang-java="`cloudflare.EmailRoutingDns`" pulumi-lang-hcl="`cloudflare_email_routing_dns`">`cloudflare.EmailRoutingDns`</span> or <span pulumi-lang-nodejs="`cloudflare.EmailRoutingSettings`" pulumi-lang-dotnet="`cloudflare.EmailRoutingSettings`" pulumi-lang-go="`EmailRoutingSettings`" pulumi-lang-python="`EmailRoutingSettings`" pulumi-lang-yaml="`cloudflare.EmailRoutingSettings`" pulumi-lang-java="`cloudflare.EmailRoutingSettings`" pulumi-lang-hcl="`cloudflare_email_routing_settings`">`cloudflare.EmailRoutingSettings`</span> resource first. That disables Email Routing and removes the records it manages.
+//
 // ## Import
 //
 // ```sh
@@ -75,7 +83,7 @@ type DnsRecord struct {
 	Content pulumi.StringOutput `pulumi:"content"`
 	// When the record was created.
 	CreatedOn pulumi.StringOutput `pulumi:"createdOn"`
-	// Components of a MX record.
+	// For `type: CAA`: Components of a CAA record.
 	Data DnsRecordDataPtrOutput `pulumi:"data"`
 	// Whether to include shadow metadata in the <span pulumi-lang-nodejs="`meta`" pulumi-lang-dotnet="`Meta`" pulumi-lang-go="`meta`" pulumi-lang-python="`meta`" pulumi-lang-yaml="`meta`" pulumi-lang-java="`meta`" pulumi-lang-hcl="`meta`">`meta`</span> field of each record in the response. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	IncludeShadowMetadata pulumi.BoolOutput `pulumi:"includeShadowMetadata"`
@@ -87,7 +95,7 @@ type DnsRecord struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Required for MX, SRV and URI records; unused by other record types. Records with lower priorities are preferred.
 	Priority pulumi.Float64PtrOutput `pulumi:"priority"`
-	// Enables private network routing to the origin.
+	// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 	PrivateRouting pulumi.BoolPtrOutput `pulumi:"privateRouting"`
 	// Whether the record can be proxied by Cloudflare or not.
 	Proxiable pulumi.BoolOutput `pulumi:"proxiable"`
@@ -164,7 +172,7 @@ type dnsRecordState struct {
 	Content *string `pulumi:"content"`
 	// When the record was created.
 	CreatedOn *string `pulumi:"createdOn"`
-	// Components of a MX record.
+	// For `type: CAA`: Components of a CAA record.
 	Data *DnsRecordData `pulumi:"data"`
 	// Whether to include shadow metadata in the <span pulumi-lang-nodejs="`meta`" pulumi-lang-dotnet="`Meta`" pulumi-lang-go="`meta`" pulumi-lang-python="`meta`" pulumi-lang-yaml="`meta`" pulumi-lang-java="`meta`" pulumi-lang-hcl="`meta`">`meta`</span> field of each record in the response. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	IncludeShadowMetadata *bool `pulumi:"includeShadowMetadata"`
@@ -176,7 +184,7 @@ type dnsRecordState struct {
 	Name *string `pulumi:"name"`
 	// Required for MX, SRV and URI records; unused by other record types. Records with lower priorities are preferred.
 	Priority *float64 `pulumi:"priority"`
-	// Enables private network routing to the origin.
+	// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 	PrivateRouting *bool `pulumi:"privateRouting"`
 	// Whether the record can be proxied by Cloudflare or not.
 	Proxiable *bool `pulumi:"proxiable"`
@@ -206,7 +214,7 @@ type DnsRecordState struct {
 	Content pulumi.StringPtrInput
 	// When the record was created.
 	CreatedOn pulumi.StringPtrInput
-	// Components of a MX record.
+	// For `type: CAA`: Components of a CAA record.
 	Data DnsRecordDataPtrInput
 	// Whether to include shadow metadata in the <span pulumi-lang-nodejs="`meta`" pulumi-lang-dotnet="`Meta`" pulumi-lang-go="`meta`" pulumi-lang-python="`meta`" pulumi-lang-yaml="`meta`" pulumi-lang-java="`meta`" pulumi-lang-hcl="`meta`">`meta`</span> field of each record in the response. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	IncludeShadowMetadata pulumi.BoolPtrInput
@@ -218,7 +226,7 @@ type DnsRecordState struct {
 	Name pulumi.StringPtrInput
 	// Required for MX, SRV and URI records; unused by other record types. Records with lower priorities are preferred.
 	Priority pulumi.Float64PtrInput
-	// Enables private network routing to the origin.
+	// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 	PrivateRouting pulumi.BoolPtrInput
 	// Whether the record can be proxied by Cloudflare or not.
 	Proxiable pulumi.BoolPtrInput
@@ -248,7 +256,7 @@ type dnsRecordArgs struct {
 	Comment *string `pulumi:"comment"`
 	// A valid IPv4 address.
 	Content *string `pulumi:"content"`
-	// Components of a MX record.
+	// For `type: CAA`: Components of a CAA record.
 	Data *DnsRecordData `pulumi:"data"`
 	// Whether to include shadow metadata in the <span pulumi-lang-nodejs="`meta`" pulumi-lang-dotnet="`Meta`" pulumi-lang-go="`meta`" pulumi-lang-python="`meta`" pulumi-lang-yaml="`meta`" pulumi-lang-java="`meta`" pulumi-lang-hcl="`meta`">`meta`</span> field of each record in the response. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	IncludeShadowMetadata *bool `pulumi:"includeShadowMetadata"`
@@ -256,7 +264,7 @@ type dnsRecordArgs struct {
 	Name string `pulumi:"name"`
 	// Required for MX, SRV and URI records; unused by other record types. Records with lower priorities are preferred.
 	Priority *float64 `pulumi:"priority"`
-	// Enables private network routing to the origin.
+	// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 	PrivateRouting *bool `pulumi:"privateRouting"`
 	// Whether the record is receiving the performance and security benefits of Cloudflare.
 	Proxied *bool `pulumi:"proxied"`
@@ -279,7 +287,7 @@ type DnsRecordArgs struct {
 	Comment pulumi.StringPtrInput
 	// A valid IPv4 address.
 	Content pulumi.StringPtrInput
-	// Components of a MX record.
+	// For `type: CAA`: Components of a CAA record.
 	Data DnsRecordDataPtrInput
 	// Whether to include shadow metadata in the <span pulumi-lang-nodejs="`meta`" pulumi-lang-dotnet="`Meta`" pulumi-lang-go="`meta`" pulumi-lang-python="`meta`" pulumi-lang-yaml="`meta`" pulumi-lang-java="`meta`" pulumi-lang-hcl="`meta`">`meta`</span> field of each record in the response. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	IncludeShadowMetadata pulumi.BoolPtrInput
@@ -287,7 +295,7 @@ type DnsRecordArgs struct {
 	Name pulumi.StringInput
 	// Required for MX, SRV and URI records; unused by other record types. Records with lower priorities are preferred.
 	Priority pulumi.Float64PtrInput
-	// Enables private network routing to the origin.
+	// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 	PrivateRouting pulumi.BoolPtrInput
 	// Whether the record is receiving the performance and security benefits of Cloudflare.
 	Proxied pulumi.BoolPtrInput
@@ -411,7 +419,7 @@ func (o DnsRecordOutput) CreatedOn() pulumi.StringOutput {
 	return o.ApplyT(func(v *DnsRecord) pulumi.StringOutput { return v.CreatedOn }).(pulumi.StringOutput)
 }
 
-// Components of a MX record.
+// For `type: CAA`: Components of a CAA record.
 func (o DnsRecordOutput) Data() DnsRecordDataPtrOutput {
 	return o.ApplyT(func(v *DnsRecord) DnsRecordDataPtrOutput { return v.Data }).(DnsRecordDataPtrOutput)
 }
@@ -441,7 +449,7 @@ func (o DnsRecordOutput) Priority() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *DnsRecord) pulumi.Float64PtrOutput { return v.Priority }).(pulumi.Float64PtrOutput)
 }
 
-// Enables private network routing to the origin.
+// For `type: A` or `type: AAAA`: Enables private network routing to the origin.
 func (o DnsRecordOutput) PrivateRouting() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *DnsRecord) pulumi.BoolPtrOutput { return v.PrivateRouting }).(pulumi.BoolPtrOutput)
 }

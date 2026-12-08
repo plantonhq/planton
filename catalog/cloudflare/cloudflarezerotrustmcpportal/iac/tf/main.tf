@@ -2,9 +2,8 @@
 # curated collection of registered MCP servers. The portal's id is
 # user-supplied and forces replacement; hostname and name update in place.
 #
-# The servers rows are a SET at the provider (the backend ignores
-# declaration order and returns its own canonical order), so reordering
-# spec rows never plans a change.
+# The servers rows are an ordered list at the provider: they are sent in
+# declaration order, and reordering spec rows is an in-place update.
 resource "cloudflare_zero_trust_access_ai_controls_mcp_portal" "main" {
   account_id = var.spec.account_id
   id         = var.spec.portal_id

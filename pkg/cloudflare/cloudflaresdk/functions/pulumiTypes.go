@@ -24,10 +24,16 @@ type GetByoIpPrefixesResult struct {
 	//
 	// Deprecated: Prefer the [BGP Prefixes API](https://developers.cloudflare.com/api/resources/addressing/subresources/prefixes/subresources/bgp_prefixes/) instead, which allows for advertising multiple BGP routes within a single IP Prefix.
 	AdvertisedModifiedAt string `pulumi:"advertisedModifiedAt"`
-	// Approval state of the prefix (P = pending, V = active).
+	// Approval state of the prefix (P = pending, V = approved). Approval does not advertise the prefix or activate traffic.
 	Approved string `pulumi:"approved"`
-	// Autonomous System Number (ASN) the prefix will be advertised under.
+	// Autonomous System Number (ASN) the prefix will be advertised under. Use 13335 for Cloudflare's ASN, or your own ASN as an integer without the AS prefix. The IRR route and RPKI ROA must authorize this ASN.
 	Asn int `pulumi:"asn"`
+	// State of ASN ownership validation for a customer-owned Autonomous System Number (ASN). Returned when an ASN ownership validation result exists. Omitted when validation does not apply, such as for Cloudflare-owned ASNs. Verification is reused for prefixes with the same account and ASN. Refer to [ASN ownership validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#asn-ownership-validation) for state meanings and resolutions.
+	// Available values: "pending", "valid", "missing", "invalid".
+	AsnOwnershipValidationState string `pulumi:"asnOwnershipValidationState"`
+	// State of Autonomous System Provider Authorization (ASPA) validation for a customer-owned ASN. Returned when an ASPA validation result exists. Publishing an ASPA is optional. A published ASPA must authorize AS13335 as a provider. An invalid result blocks approval. If omitted, no ASPA validation result is available. Omission does not indicate successful validation or confirm that no ASPA exists. Refer to [ASPA validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#aspa-validation) for state meanings and resolutions, and [ASPA authorization](https://developers.cloudflare.com/byoip/concepts/route-filtering-rpki/#aspa-authorization) for publication guidance.
+	// Available values: "pending", "valid", "invalid".
+	AspaValidationState string `pulumi:"aspaValidationState"`
 	// IP Prefix in Classless Inter-Domain Routing format.
 	Cidr      string `pulumi:"cidr"`
 	CreatedAt string `pulumi:"createdAt"`
@@ -52,7 +58,7 @@ type GetByoIpPrefixesResult struct {
 	OnDemandLocked bool `pulumi:"onDemandLocked"`
 	// State of one kind of validation for an IP prefix.
 	OwnershipValidationState string `pulumi:"ownershipValidationState"`
-	// Token provided to demonstrate ownership of the prefix.
+	// Token used to verify ownership of the prefix and, when applicable, its ASN. Use the same token for both checks. Refer to the [BYOIP onboarding guide](https://developers.cloudflare.com/byoip/get-started/) for verification instructions.
 	OwnershipValidationToken string `pulumi:"ownershipValidationToken"`
 	// State of one kind of validation for an IP prefix.
 	RpkiValidationState string `pulumi:"rpkiValidationState"`
@@ -80,10 +86,16 @@ type GetByoIpPrefixesResultArgs struct {
 	//
 	// Deprecated: Prefer the [BGP Prefixes API](https://developers.cloudflare.com/api/resources/addressing/subresources/prefixes/subresources/bgp_prefixes/) instead, which allows for advertising multiple BGP routes within a single IP Prefix.
 	AdvertisedModifiedAt pulumi.StringInput `pulumi:"advertisedModifiedAt"`
-	// Approval state of the prefix (P = pending, V = active).
+	// Approval state of the prefix (P = pending, V = approved). Approval does not advertise the prefix or activate traffic.
 	Approved pulumi.StringInput `pulumi:"approved"`
-	// Autonomous System Number (ASN) the prefix will be advertised under.
+	// Autonomous System Number (ASN) the prefix will be advertised under. Use 13335 for Cloudflare's ASN, or your own ASN as an integer without the AS prefix. The IRR route and RPKI ROA must authorize this ASN.
 	Asn pulumi.IntInput `pulumi:"asn"`
+	// State of ASN ownership validation for a customer-owned Autonomous System Number (ASN). Returned when an ASN ownership validation result exists. Omitted when validation does not apply, such as for Cloudflare-owned ASNs. Verification is reused for prefixes with the same account and ASN. Refer to [ASN ownership validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#asn-ownership-validation) for state meanings and resolutions.
+	// Available values: "pending", "valid", "missing", "invalid".
+	AsnOwnershipValidationState pulumi.StringInput `pulumi:"asnOwnershipValidationState"`
+	// State of Autonomous System Provider Authorization (ASPA) validation for a customer-owned ASN. Returned when an ASPA validation result exists. Publishing an ASPA is optional. A published ASPA must authorize AS13335 as a provider. An invalid result blocks approval. If omitted, no ASPA validation result is available. Omission does not indicate successful validation or confirm that no ASPA exists. Refer to [ASPA validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#aspa-validation) for state meanings and resolutions, and [ASPA authorization](https://developers.cloudflare.com/byoip/concepts/route-filtering-rpki/#aspa-authorization) for publication guidance.
+	// Available values: "pending", "valid", "invalid".
+	AspaValidationState pulumi.StringInput `pulumi:"aspaValidationState"`
 	// IP Prefix in Classless Inter-Domain Routing format.
 	Cidr      pulumi.StringInput `pulumi:"cidr"`
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
@@ -108,7 +120,7 @@ type GetByoIpPrefixesResultArgs struct {
 	OnDemandLocked pulumi.BoolInput `pulumi:"onDemandLocked"`
 	// State of one kind of validation for an IP prefix.
 	OwnershipValidationState pulumi.StringInput `pulumi:"ownershipValidationState"`
-	// Token provided to demonstrate ownership of the prefix.
+	// Token used to verify ownership of the prefix and, when applicable, its ASN. Use the same token for both checks. Refer to the [BYOIP onboarding guide](https://developers.cloudflare.com/byoip/get-started/) for verification instructions.
 	OwnershipValidationToken pulumi.StringInput `pulumi:"ownershipValidationToken"`
 	// State of one kind of validation for an IP prefix.
 	RpkiValidationState pulumi.StringInput `pulumi:"rpkiValidationState"`
@@ -184,14 +196,26 @@ func (o GetByoIpPrefixesResultOutput) AdvertisedModifiedAt() pulumi.StringOutput
 	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.AdvertisedModifiedAt }).(pulumi.StringOutput)
 }
 
-// Approval state of the prefix (P = pending, V = active).
+// Approval state of the prefix (P = pending, V = approved). Approval does not advertise the prefix or activate traffic.
 func (o GetByoIpPrefixesResultOutput) Approved() pulumi.StringOutput {
 	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.Approved }).(pulumi.StringOutput)
 }
 
-// Autonomous System Number (ASN) the prefix will be advertised under.
+// Autonomous System Number (ASN) the prefix will be advertised under. Use 13335 for Cloudflare's ASN, or your own ASN as an integer without the AS prefix. The IRR route and RPKI ROA must authorize this ASN.
 func (o GetByoIpPrefixesResultOutput) Asn() pulumi.IntOutput {
 	return o.ApplyT(func(v GetByoIpPrefixesResult) int { return v.Asn }).(pulumi.IntOutput)
+}
+
+// State of ASN ownership validation for a customer-owned Autonomous System Number (ASN). Returned when an ASN ownership validation result exists. Omitted when validation does not apply, such as for Cloudflare-owned ASNs. Verification is reused for prefixes with the same account and ASN. Refer to [ASN ownership validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#asn-ownership-validation) for state meanings and resolutions.
+// Available values: "pending", "valid", "missing", "invalid".
+func (o GetByoIpPrefixesResultOutput) AsnOwnershipValidationState() pulumi.StringOutput {
+	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.AsnOwnershipValidationState }).(pulumi.StringOutput)
+}
+
+// State of Autonomous System Provider Authorization (ASPA) validation for a customer-owned ASN. Returned when an ASPA validation result exists. Publishing an ASPA is optional. A published ASPA must authorize AS13335 as a provider. An invalid result blocks approval. If omitted, no ASPA validation result is available. Omission does not indicate successful validation or confirm that no ASPA exists. Refer to [ASPA validation states](https://developers.cloudflare.com/byoip/troubleshooting/prefix-validation/#aspa-validation) for state meanings and resolutions, and [ASPA authorization](https://developers.cloudflare.com/byoip/concepts/route-filtering-rpki/#aspa-authorization) for publication guidance.
+// Available values: "pending", "valid", "invalid".
+func (o GetByoIpPrefixesResultOutput) AspaValidationState() pulumi.StringOutput {
+	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.AspaValidationState }).(pulumi.StringOutput)
 }
 
 // IP Prefix in Classless Inter-Domain Routing format.
@@ -251,7 +275,7 @@ func (o GetByoIpPrefixesResultOutput) OwnershipValidationState() pulumi.StringOu
 	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.OwnershipValidationState }).(pulumi.StringOutput)
 }
 
-// Token provided to demonstrate ownership of the prefix.
+// Token used to verify ownership of the prefix and, when applicable, its ASN. Use the same token for both checks. Refer to the [BYOIP onboarding guide](https://developers.cloudflare.com/byoip/get-started/) for verification instructions.
 func (o GetByoIpPrefixesResultOutput) OwnershipValidationToken() pulumi.StringOutput {
 	return o.ApplyT(func(v GetByoIpPrefixesResult) string { return v.OwnershipValidationToken }).(pulumi.StringOutput)
 }
@@ -432,6 +456,8 @@ func (o GetEmailRoutingAddressesResultArrayOutput) Index(i pulumi.IntInput) GetE
 type GetEmailSecurityAllowPoliciesResult struct {
 	Comments  string `pulumi:"comments"`
 	CreatedAt string `pulumi:"createdAt"`
+	// Timestamp at which the policy expires. After this time, Email Security ignores the policy. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt string `pulumi:"expiresAt"`
 	// Allow policy identifier.
 	Id string `pulumi:"id"`
 	// Exempts messages from this sender from Spam, Spoof and Bulk dispositions only; Malicious and Suspicious dispositions still apply.
@@ -458,7 +484,7 @@ type GetEmailSecurityAllowPoliciesResult struct {
 	// Deprecated: Use <span pulumi-lang-nodejs="`modifiedAt`" pulumi-lang-dotnet="`ModifiedAt`" pulumi-lang-go="`modifiedAt`" pulumi-lang-python="`modified_at`" pulumi-lang-yaml="`modifiedAt`" pulumi-lang-java="`modifiedAt`" pulumi-lang-hcl="`modified_at`">`modifiedAt`</span> instead.
 	LastModified string `pulumi:"lastModified"`
 	ModifiedAt   string `pulumi:"modifiedAt"`
-	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
+	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents. The API also rejects a pattern that equals a domain onboarded to the account, ignoring case.
 	Pattern string `pulumi:"pattern"`
 	// Type of pattern matching.
 	// - EMAIL: matches a full email address (e.g. `user@example.com`)
@@ -485,6 +511,8 @@ type GetEmailSecurityAllowPoliciesResultInput interface {
 type GetEmailSecurityAllowPoliciesResultArgs struct {
 	Comments  pulumi.StringInput `pulumi:"comments"`
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
+	// Timestamp at which the policy expires. After this time, Email Security ignores the policy. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 	// Allow policy identifier.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Exempts messages from this sender from Spam, Spoof and Bulk dispositions only; Malicious and Suspicious dispositions still apply.
@@ -511,7 +539,7 @@ type GetEmailSecurityAllowPoliciesResultArgs struct {
 	// Deprecated: Use <span pulumi-lang-nodejs="`modifiedAt`" pulumi-lang-dotnet="`ModifiedAt`" pulumi-lang-go="`modifiedAt`" pulumi-lang-python="`modified_at`" pulumi-lang-yaml="`modifiedAt`" pulumi-lang-java="`modifiedAt`" pulumi-lang-hcl="`modified_at`">`modifiedAt`</span> instead.
 	LastModified pulumi.StringInput `pulumi:"lastModified"`
 	ModifiedAt   pulumi.StringInput `pulumi:"modifiedAt"`
-	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
+	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents. The API also rejects a pattern that equals a domain onboarded to the account, ignoring case.
 	Pattern pulumi.StringInput `pulumi:"pattern"`
 	// Type of pattern matching.
 	// - EMAIL: matches a full email address (e.g. `user@example.com`)
@@ -583,6 +611,11 @@ func (o GetEmailSecurityAllowPoliciesResultOutput) CreatedAt() pulumi.StringOutp
 	return o.ApplyT(func(v GetEmailSecurityAllowPoliciesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
+// Timestamp at which the policy expires. After this time, Email Security ignores the policy. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+func (o GetEmailSecurityAllowPoliciesResultOutput) ExpiresAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetEmailSecurityAllowPoliciesResult) string { return v.ExpiresAt }).(pulumi.StringOutput)
+}
+
 // Allow policy identifier.
 func (o GetEmailSecurityAllowPoliciesResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailSecurityAllowPoliciesResult) string { return v.Id }).(pulumi.StringOutput)
@@ -639,7 +672,7 @@ func (o GetEmailSecurityAllowPoliciesResultOutput) ModifiedAt() pulumi.StringOut
 	return o.ApplyT(func(v GetEmailSecurityAllowPoliciesResult) string { return v.ModifiedAt }).(pulumi.StringOutput)
 }
 
-// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
+// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents. The API also rejects a pattern that equals a domain onboarded to the account, ignoring case.
 func (o GetEmailSecurityAllowPoliciesResultOutput) Pattern() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailSecurityAllowPoliciesResult) string { return v.Pattern }).(pulumi.StringOutput)
 }
@@ -1053,8 +1086,8 @@ func (o GetLogpushDatasetJobOutputOptionsOutput) TimestampFormat() pulumi.String
 type GetNotificationPoliciesResult struct {
 	// Optional specification of how often to re-alert from the same incident, not support on all alert types.
 	AlertInterval string `pulumi:"alertInterval"`
-	// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values.
-	// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "bgp*hijack*notification", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "cloudforce*one*request*notification", "cni*maintenance*notification", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dos*attack*l4", "dos*attack*l7", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "logo*match*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "zone*aop*custom*certificate*expiration*type".
+	// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values. This enum lists every alert type, not the ones a given account can create, since some types depend on entitlements or account type. To get the alert types an account can create, call `GET /accounts/{account_id}/alerting/v3/available_alerts`.
+	// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "attack*lifecycle", "bgp*advertisement*change", "bgp*hijack*notification", "billing*budget*alert", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "casb*weekly*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "closed*port*scan*alert", "cloudforce*one*request*notification", "cmd*managed*defense*notification", "cni*maintenance*notification", "containers*security*alert", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dex*device*connectivity*alert", "dex*synthetic*test*availability*alert", "dex*synthetic*test*latency*alert", "dos*attack*l4", "dos*attack*l7", "executive*communications", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "leaked*service*token*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "log*explorer*ingest*rate*limit", "log*explorer*scheduled*query*results*alert", "logo*match*alert", "magic*endpoint*healthcheck*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "open*port*scan*alert", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stakeout*credential*leak*alert", "stakeout*saved*query*daily*digest*alert", "stakeout*saved*query*immediate*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "workers*for*platforms*security*alert", "workers*observability*alert", "workers*observability*real*time*issue", "zone*aop*custom*certificate*expiration_type".
 	AlertType string `pulumi:"alertType"`
 	Created   string `pulumi:"created"`
 	// Optional description for the Notification policy.
@@ -1086,8 +1119,8 @@ type GetNotificationPoliciesResultInput interface {
 type GetNotificationPoliciesResultArgs struct {
 	// Optional specification of how often to re-alert from the same incident, not support on all alert types.
 	AlertInterval pulumi.StringInput `pulumi:"alertInterval"`
-	// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values.
-	// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "bgp*hijack*notification", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "cloudforce*one*request*notification", "cni*maintenance*notification", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dos*attack*l4", "dos*attack*l7", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "logo*match*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "zone*aop*custom*certificate*expiration*type".
+	// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values. This enum lists every alert type, not the ones a given account can create, since some types depend on entitlements or account type. To get the alert types an account can create, call `GET /accounts/{account_id}/alerting/v3/available_alerts`.
+	// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "attack*lifecycle", "bgp*advertisement*change", "bgp*hijack*notification", "billing*budget*alert", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "casb*weekly*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "closed*port*scan*alert", "cloudforce*one*request*notification", "cmd*managed*defense*notification", "cni*maintenance*notification", "containers*security*alert", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dex*device*connectivity*alert", "dex*synthetic*test*availability*alert", "dex*synthetic*test*latency*alert", "dos*attack*l4", "dos*attack*l7", "executive*communications", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "leaked*service*token*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "log*explorer*ingest*rate*limit", "log*explorer*scheduled*query*results*alert", "logo*match*alert", "magic*endpoint*healthcheck*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "open*port*scan*alert", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stakeout*credential*leak*alert", "stakeout*saved*query*daily*digest*alert", "stakeout*saved*query*immediate*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "workers*for*platforms*security*alert", "workers*observability*alert", "workers*observability*real*time*issue", "zone*aop*custom*certificate*expiration_type".
 	AlertType pulumi.StringInput `pulumi:"alertType"`
 	Created   pulumi.StringInput `pulumi:"created"`
 	// Optional description for the Notification policy.
@@ -1161,8 +1194,8 @@ func (o GetNotificationPoliciesResultOutput) AlertInterval() pulumi.StringOutput
 	return o.ApplyT(func(v GetNotificationPoliciesResult) string { return v.AlertInterval }).(pulumi.StringOutput)
 }
 
-// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values.
-// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "bgp*hijack*notification", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "cloudforce*one*request*notification", "cni*maintenance*notification", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dos*attack*l4", "dos*attack*l7", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "logo*match*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "zone*aop*custom*certificate*expiration*type".
+// Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values. This enum lists every alert type, not the ones a given account can create, since some types depend on entitlements or account type. To get the alert types an account can create, call `GET /accounts/{account_id}/alerting/v3/available_alerts`.
+// Available values: "abuse*report*alert", "access*custom*certificate*expiration*type", "advanced*ddos*attack*l4*alert", "advanced*ddos*attack*l7*alert", "advanced*http*alert*error", "attack*lifecycle", "bgp*advertisement*change", "bgp*hijack*notification", "billing*budget*alert", "billing*usage*alert", "block*notification*block*removed", "block*notification*new*block", "block*notification*review*rejected", "bot*traffic*basic*alert", "brand*protection*alert", "brand*protection*digest", "casb*weekly*digest", "clickhouse*alert*fw*anomaly", "clickhouse*alert*fw*ent*anomaly", "closed*port*scan*alert", "cloudforce*one*request*notification", "cmd*managed*defense*notification", "cni*maintenance*notification", "containers*security*alert", "custom*analytics", "custom*bot*detection*alert", "custom*ssl*certificate*event*type", "dedicated*ssl*certificate*event*type", "device*connectivity*anomaly*alert", "dex*device*connectivity*alert", "dex*synthetic*test*availability*alert", "dex*synthetic*test*latency*alert", "dos*attack*l4", "dos*attack*l7", "executive*communications", "expiring*service*token*alert", "failing*logpush*job*disabled*alert", "fbm*auto*advertisement", "fbm*dosd*attack", "fbm*volumetric*attack", "health*check*status*notification", "hostname*aop*custom*certificate*expiration*type", "http*alert*edge*error", "http*alert*origin*error", "image*notification", "image*resizing*notification", "incident*alert", "leaked*service*token*alert", "load*balancing*health*alert", "load*balancing*pool*enablement*alert", "log*explorer*ingest*rate*limit", "log*explorer*scheduled*query*results*alert", "logo*match*alert", "magic*endpoint*healthcheck*alert", "magic*tunnel*health*check*event", "magic*wan*tunnel*health", "maintenance*event*notification", "mtls*certificate*store*certificate*expiration*type", "open*port*scan*alert", "pages*event*alert", "radar*notification", "real*origin*monitoring", "scriptmonitor*alert*new*code*change*detections", "scriptmonitor*alert*new*hosts", "scriptmonitor*alert*new*malicious*hosts", "scriptmonitor*alert*new*malicious*scripts", "scriptmonitor*alert*new*malicious*url", "scriptmonitor*alert*new*max*length*resource*url", "scriptmonitor*alert*new*resources", "secondary*dns*all*primaries*failing", "secondary*dns*primaries*failing", "secondary*dns*warning", "secondary*dns*zone*successfully*updated", "secondary*dns*zone*validation*warning", "security*insights*alert", "sentinel*alert", "stakeout*credential*leak*alert", "stakeout*saved*query*daily*digest*alert", "stakeout*saved*query*immediate*alert", "stream*live*notifications", "synthetic*test*latency*alert", "synthetic*test*low*availability*alert", "traffic*anomalies*alert", "tunnel*health*event", "tunnel*update*event", "universal*ssl*event*type", "web*analytics*metrics*update", "workers*for*platforms*security*alert", "workers*observability*alert", "workers*observability*real*time*issue", "zone*aop*custom*certificate*expiration_type".
 func (o GetNotificationPoliciesResultOutput) AlertType() pulumi.StringOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResult) string { return v.AlertType }).(pulumi.StringOutput)
 }
@@ -1238,8 +1271,18 @@ type GetNotificationPoliciesResultFilters struct {
 	AirportCodes []string `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences []string `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows []string `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds []string `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators []string `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows []string `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues []string `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds []string `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds []string `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -1250,6 +1293,8 @@ type GetNotificationPoliciesResultFilters struct {
 	EventTypes []string `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events []string `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+	ExecutionIntervals []string `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies []string `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -1282,6 +1327,8 @@ type GetNotificationPoliciesResultFilters struct {
 	ProjectIds []string `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols []string `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds []string `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags []string `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1292,6 +1339,8 @@ type GetNotificationPoliciesResultFilters struct {
 	Services []string `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos []string `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources []string `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses []string `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1302,6 +1351,8 @@ type GetNotificationPoliciesResultFilters struct {
 	TargetZoneNames []string `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds []string `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars []string `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions []string `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -1340,8 +1391,18 @@ type GetNotificationPoliciesResultFiltersArgs struct {
 	AirportCodes pulumi.StringArrayInput `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences pulumi.StringArrayInput `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds pulumi.StringArrayInput `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds pulumi.StringArrayInput `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -1352,6 +1413,8 @@ type GetNotificationPoliciesResultFiltersArgs struct {
 	EventTypes pulumi.StringArrayInput `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events pulumi.StringArrayInput `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+	ExecutionIntervals pulumi.StringArrayInput `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies pulumi.StringArrayInput `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -1384,6 +1447,8 @@ type GetNotificationPoliciesResultFiltersArgs struct {
 	ProjectIds pulumi.StringArrayInput `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols pulumi.StringArrayInput `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds pulumi.StringArrayInput `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags pulumi.StringArrayInput `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1394,6 +1459,8 @@ type GetNotificationPoliciesResultFiltersArgs struct {
 	Services pulumi.StringArrayInput `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos pulumi.StringArrayInput `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources pulumi.StringArrayInput `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses pulumi.StringArrayInput `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1404,6 +1471,8 @@ type GetNotificationPoliciesResultFiltersArgs struct {
 	TargetZoneNames pulumi.StringArrayInput `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds pulumi.StringArrayInput `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars pulumi.StringArrayInput `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions pulumi.StringArrayInput `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -1474,9 +1543,36 @@ func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferences() pu
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.AlertTriggerPreferences }).(pulumi.StringArrayOutput)
 }
 
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferencesLongWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.AlertTriggerPreferencesLongWindows }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a number as a string.
+func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferencesMinimumThresholds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string {
+		return v.AlertTriggerPreferencesMinimumThresholds
+	}).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferencesOperators() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.AlertTriggerPreferencesOperators }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferencesShortWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.AlertTriggerPreferencesShortWindows }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o GetNotificationPoliciesResultFiltersOutput) AlertTriggerPreferencesValues() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.AlertTriggerPreferencesValues }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+func (o GetNotificationPoliciesResultFiltersOutput) CheckIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.CheckIds }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring load*balancing*pool*enablement*alert
@@ -1502,6 +1598,11 @@ func (o GetNotificationPoliciesResultFiltersOutput) EventTypes() pulumi.StringAr
 // Used for configuring pages*event*alert
 func (o GetNotificationPoliciesResultFiltersOutput) Events() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.Events }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+func (o GetNotificationPoliciesResultFiltersOutput) ExecutionIntervals() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.ExecutionIntervals }).(pulumi.StringArrayOutput)
 }
 
 // Usage depends on specific alert type
@@ -1584,6 +1685,11 @@ func (o GetNotificationPoliciesResultFiltersOutput) Protocols() pulumi.StringArr
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.Protocols }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+func (o GetNotificationPoliciesResultFiltersOutput) QueryIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.QueryIds }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o GetNotificationPoliciesResultFiltersOutput) QueryTags() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.QueryTags }).(pulumi.StringArrayOutput)
@@ -1609,6 +1715,11 @@ func (o GetNotificationPoliciesResultFiltersOutput) Slos() pulumi.StringArrayOut
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.Slos }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+func (o GetNotificationPoliciesResultFiltersOutput) Sources() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.Sources }).(pulumi.StringArrayOutput)
+}
+
 // Used for configuring health*check*status_notification
 func (o GetNotificationPoliciesResultFiltersOutput) Statuses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.Statuses }).(pulumi.StringArrayOutput)
@@ -1632,6 +1743,11 @@ func (o GetNotificationPoliciesResultFiltersOutput) TargetZoneNames() pulumi.Str
 // Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 func (o GetNotificationPoliciesResultFiltersOutput) TokenIds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.TokenIds }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+func (o GetNotificationPoliciesResultFiltersOutput) TotalSpendDollars() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPoliciesResultFilters) []string { return v.TotalSpendDollars }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring traffic*anomalies*alert
@@ -3857,6 +3973,8 @@ type GetZeroTrustAccessPoliciesResult struct {
 	MfaConfig GetZeroTrustAccessPoliciesResultMfaConfig `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name string `pulumi:"name"`
+	// The account ID used to resolve policy resources and identity for cross-account WARP authentication. The account must be trusted by the account that owns this policy.
+	PolicyResolutionAccountId string `pulumi:"policyResolutionAccountId"`
 	// A custom message that will appear on the purpose justification screen.
 	PurposeJustificationPrompt string `pulumi:"purposeJustificationPrompt"`
 	// Require users to enter a justification when they log in to the application.
@@ -3907,6 +4025,8 @@ type GetZeroTrustAccessPoliciesResultArgs struct {
 	MfaConfig GetZeroTrustAccessPoliciesResultMfaConfigInput `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name pulumi.StringInput `pulumi:"name"`
+	// The account ID used to resolve policy resources and identity for cross-account WARP authentication. The account must be trusted by the account that owns this policy.
+	PolicyResolutionAccountId pulumi.StringInput `pulumi:"policyResolutionAccountId"`
 	// A custom message that will appear on the purpose justification screen.
 	PurposeJustificationPrompt pulumi.StringInput `pulumi:"purposeJustificationPrompt"`
 	// Require users to enter a justification when they log in to the application.
@@ -4037,6 +4157,11 @@ func (o GetZeroTrustAccessPoliciesResultOutput) MfaConfig() GetZeroTrustAccessPo
 // The name of the Access policy.
 func (o GetZeroTrustAccessPoliciesResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// The account ID used to resolve policy resources and identity for cross-account WARP authentication. The account must be trusted by the account that owns this policy.
+func (o GetZeroTrustAccessPoliciesResultOutput) PolicyResolutionAccountId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResult) string { return v.PolicyResolutionAccountId }).(pulumi.StringOutput)
 }
 
 // A custom message that will appear on the purpose justification screen.
@@ -4349,6 +4474,7 @@ type GetZeroTrustAccessPoliciesResultExclude struct {
 	Okta               GetZeroTrustAccessPoliciesResultExcludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultExcludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -4391,6 +4517,7 @@ type GetZeroTrustAccessPoliciesResultExcludeArgs struct {
 	Okta               GetZeroTrustAccessPoliciesResultExcludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultExcludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultExcludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultExcludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -4593,6 +4720,12 @@ func (o GetZeroTrustAccessPoliciesResultExcludeOutput) ServiceToken() GetZeroTru
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultExclude) GetZeroTrustAccessPoliciesResultExcludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessPoliciesResultExcludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessPoliciesResultExcludeOutput) ServiceTokenTag() GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultExclude) GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessPoliciesResultExcludeOutput) UserRiskScore() GetZeroTrustAccessPoliciesResultExcludeUserRiskScoreOutput {
@@ -6011,6 +6144,67 @@ func (o GetZeroTrustAccessPoliciesResultExcludeServiceTokenOutput) TokenId() pul
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultExcludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs and GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput
+	ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessPoliciesResultExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -6091,6 +6285,7 @@ type GetZeroTrustAccessPoliciesResultInclude struct {
 	Okta               GetZeroTrustAccessPoliciesResultIncludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultIncludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -6133,6 +6328,7 @@ type GetZeroTrustAccessPoliciesResultIncludeArgs struct {
 	Okta               GetZeroTrustAccessPoliciesResultIncludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultIncludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultIncludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultIncludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -6335,6 +6531,12 @@ func (o GetZeroTrustAccessPoliciesResultIncludeOutput) ServiceToken() GetZeroTru
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultInclude) GetZeroTrustAccessPoliciesResultIncludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessPoliciesResultIncludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessPoliciesResultIncludeOutput) ServiceTokenTag() GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultInclude) GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessPoliciesResultIncludeOutput) UserRiskScore() GetZeroTrustAccessPoliciesResultIncludeUserRiskScoreOutput {
@@ -7753,6 +7955,67 @@ func (o GetZeroTrustAccessPoliciesResultIncludeServiceTokenOutput) TokenId() pul
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultIncludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs and GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput
+	ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessPoliciesResultIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -7903,6 +8166,7 @@ type GetZeroTrustAccessPoliciesResultRequire struct {
 	Okta               GetZeroTrustAccessPoliciesResultRequireOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultRequireSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -7945,6 +8209,7 @@ type GetZeroTrustAccessPoliciesResultRequireArgs struct {
 	Okta               GetZeroTrustAccessPoliciesResultRequireOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessPoliciesResultRequireSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessPoliciesResultRequireServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessPoliciesResultRequireServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessPoliciesResultRequireUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -8147,6 +8412,12 @@ func (o GetZeroTrustAccessPoliciesResultRequireOutput) ServiceToken() GetZeroTru
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultRequire) GetZeroTrustAccessPoliciesResultRequireServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessPoliciesResultRequireServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessPoliciesResultRequireOutput) ServiceTokenTag() GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultRequire) GetZeroTrustAccessPoliciesResultRequireServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessPoliciesResultRequireOutput) UserRiskScore() GetZeroTrustAccessPoliciesResultRequireUserRiskScoreOutput {
@@ -9565,6 +9836,67 @@ func (o GetZeroTrustAccessPoliciesResultRequireServiceTokenOutput) TokenId() pul
 	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultRequireServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessPoliciesResultRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessPoliciesResultRequireServiceTokenTagInput is an input type that accepts GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs and GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessPoliciesResultRequireServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs{...}
+type GetZeroTrustAccessPoliciesResultRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput
+	ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs) ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput() GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput) ToGetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessPoliciesResultRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessPoliciesResultRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -10111,16 +10443,189 @@ func (o GetZeroTrustCasbPoliciesResultActionsWebhookConfigArrayOutput) Index(i p
 	}).(GetZeroTrustCasbPoliciesResultActionsWebhookConfigOutput)
 }
 
+type GetZeroTrustCwsPoliciesResult struct {
+	CreatedAt string `pulumi:"createdAt"`
+	// Optional free-form description.
+	Description string `pulumi:"description"`
+	// Non-function rule declared in rego*source. Evaluation uses data.\n\n*path>.\n\n.
+	Entrypoint string `pulumi:"entrypoint"`
+	// Filter expression that determines whether this policy applies. Maximum 4096 UTF-8 bytes.
+	Filter string `pulumi:"filter"`
+	// Server-assigned UUID
+	Id string `pulumi:"id"`
+	// Human-readable name; unique per account
+	Name string `pulumi:"name"`
+	// Dotted path derived from rego_source. Begins with policy. and is unique per account.
+	PackagePath string `pulumi:"packagePath"`
+	// Inline Rego source with a package beginning with "policy." Maximum 16384 UTF-8 bytes.
+	RegoSource string `pulumi:"regoSource"`
+	// Tags attached to this policy
+	Tags      map[string]string `pulumi:"tags"`
+	UpdatedAt string            `pulumi:"updatedAt"`
+}
+
+// GetZeroTrustCwsPoliciesResultInput is an input type that accepts GetZeroTrustCwsPoliciesResultArgs and GetZeroTrustCwsPoliciesResultOutput values.
+// You can construct a concrete instance of `GetZeroTrustCwsPoliciesResultInput` via:
+//
+//	GetZeroTrustCwsPoliciesResultArgs{...}
+type GetZeroTrustCwsPoliciesResultInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustCwsPoliciesResultOutput() GetZeroTrustCwsPoliciesResultOutput
+	ToGetZeroTrustCwsPoliciesResultOutputWithContext(context.Context) GetZeroTrustCwsPoliciesResultOutput
+}
+
+type GetZeroTrustCwsPoliciesResultArgs struct {
+	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
+	// Optional free-form description.
+	Description pulumi.StringInput `pulumi:"description"`
+	// Non-function rule declared in rego*source. Evaluation uses data.\n\n*path>.\n\n.
+	Entrypoint pulumi.StringInput `pulumi:"entrypoint"`
+	// Filter expression that determines whether this policy applies. Maximum 4096 UTF-8 bytes.
+	Filter pulumi.StringInput `pulumi:"filter"`
+	// Server-assigned UUID
+	Id pulumi.StringInput `pulumi:"id"`
+	// Human-readable name; unique per account
+	Name pulumi.StringInput `pulumi:"name"`
+	// Dotted path derived from rego_source. Begins with policy. and is unique per account.
+	PackagePath pulumi.StringInput `pulumi:"packagePath"`
+	// Inline Rego source with a package beginning with "policy." Maximum 16384 UTF-8 bytes.
+	RegoSource pulumi.StringInput `pulumi:"regoSource"`
+	// Tags attached to this policy
+	Tags      pulumi.StringMapInput `pulumi:"tags"`
+	UpdatedAt pulumi.StringInput    `pulumi:"updatedAt"`
+}
+
+func (GetZeroTrustCwsPoliciesResultArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustCwsPoliciesResult)(nil)).Elem()
+}
+
+func (i GetZeroTrustCwsPoliciesResultArgs) ToGetZeroTrustCwsPoliciesResultOutput() GetZeroTrustCwsPoliciesResultOutput {
+	return i.ToGetZeroTrustCwsPoliciesResultOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustCwsPoliciesResultArgs) ToGetZeroTrustCwsPoliciesResultOutputWithContext(ctx context.Context) GetZeroTrustCwsPoliciesResultOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustCwsPoliciesResultOutput)
+}
+
+// GetZeroTrustCwsPoliciesResultArrayInput is an input type that accepts GetZeroTrustCwsPoliciesResultArray and GetZeroTrustCwsPoliciesResultArrayOutput values.
+// You can construct a concrete instance of `GetZeroTrustCwsPoliciesResultArrayInput` via:
+//
+//	GetZeroTrustCwsPoliciesResultArray{ GetZeroTrustCwsPoliciesResultArgs{...} }
+type GetZeroTrustCwsPoliciesResultArrayInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustCwsPoliciesResultArrayOutput() GetZeroTrustCwsPoliciesResultArrayOutput
+	ToGetZeroTrustCwsPoliciesResultArrayOutputWithContext(context.Context) GetZeroTrustCwsPoliciesResultArrayOutput
+}
+
+type GetZeroTrustCwsPoliciesResultArray []GetZeroTrustCwsPoliciesResultInput
+
+func (GetZeroTrustCwsPoliciesResultArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustCwsPoliciesResult)(nil)).Elem()
+}
+
+func (i GetZeroTrustCwsPoliciesResultArray) ToGetZeroTrustCwsPoliciesResultArrayOutput() GetZeroTrustCwsPoliciesResultArrayOutput {
+	return i.ToGetZeroTrustCwsPoliciesResultArrayOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustCwsPoliciesResultArray) ToGetZeroTrustCwsPoliciesResultArrayOutputWithContext(ctx context.Context) GetZeroTrustCwsPoliciesResultArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustCwsPoliciesResultArrayOutput)
+}
+
+type GetZeroTrustCwsPoliciesResultOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustCwsPoliciesResultOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustCwsPoliciesResult)(nil)).Elem()
+}
+
+func (o GetZeroTrustCwsPoliciesResultOutput) ToGetZeroTrustCwsPoliciesResultOutput() GetZeroTrustCwsPoliciesResultOutput {
+	return o
+}
+
+func (o GetZeroTrustCwsPoliciesResultOutput) ToGetZeroTrustCwsPoliciesResultOutputWithContext(ctx context.Context) GetZeroTrustCwsPoliciesResultOutput {
+	return o
+}
+
+func (o GetZeroTrustCwsPoliciesResultOutput) CreatedAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
+}
+
+// Optional free-form description.
+func (o GetZeroTrustCwsPoliciesResultOutput) Description() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.Description }).(pulumi.StringOutput)
+}
+
+// Non-function rule declared in rego*source. Evaluation uses data.\n\n*path>.\n\n.
+func (o GetZeroTrustCwsPoliciesResultOutput) Entrypoint() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.Entrypoint }).(pulumi.StringOutput)
+}
+
+// Filter expression that determines whether this policy applies. Maximum 4096 UTF-8 bytes.
+func (o GetZeroTrustCwsPoliciesResultOutput) Filter() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.Filter }).(pulumi.StringOutput)
+}
+
+// Server-assigned UUID
+func (o GetZeroTrustCwsPoliciesResultOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Human-readable name; unique per account
+func (o GetZeroTrustCwsPoliciesResultOutput) Name() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// Dotted path derived from rego_source. Begins with policy. and is unique per account.
+func (o GetZeroTrustCwsPoliciesResultOutput) PackagePath() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.PackagePath }).(pulumi.StringOutput)
+}
+
+// Inline Rego source with a package beginning with "policy." Maximum 16384 UTF-8 bytes.
+func (o GetZeroTrustCwsPoliciesResultOutput) RegoSource() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.RegoSource }).(pulumi.StringOutput)
+}
+
+// Tags attached to this policy
+func (o GetZeroTrustCwsPoliciesResultOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
+}
+
+func (o GetZeroTrustCwsPoliciesResultOutput) UpdatedAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustCwsPoliciesResult) string { return v.UpdatedAt }).(pulumi.StringOutput)
+}
+
+type GetZeroTrustCwsPoliciesResultArrayOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustCwsPoliciesResultArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustCwsPoliciesResult)(nil)).Elem()
+}
+
+func (o GetZeroTrustCwsPoliciesResultArrayOutput) ToGetZeroTrustCwsPoliciesResultArrayOutput() GetZeroTrustCwsPoliciesResultArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustCwsPoliciesResultArrayOutput) ToGetZeroTrustCwsPoliciesResultArrayOutputWithContext(ctx context.Context) GetZeroTrustCwsPoliciesResultArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustCwsPoliciesResultArrayOutput) Index(i pulumi.IntInput) GetZeroTrustCwsPoliciesResultOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustCwsPoliciesResult {
+		return vs[0].([]GetZeroTrustCwsPoliciesResult)[vs[1].(int)]
+	}).(GetZeroTrustCwsPoliciesResultOutput)
+}
+
 type GetZeroTrustDlpCustomEntriesResult struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive bool                                         `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpCustomEntriesResultConfidence `pulumi:"confidence"`
 	CreatedAt     string                                       `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  bool                                      `pulumi:"deprecated"`
+	Deprecated bool `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description string                                    `pulumi:"description"`
 	Enabled     bool                                      `pulumi:"enabled"`
 	Id          string                                    `pulumi:"id"`
@@ -10128,12 +10633,18 @@ type GetZeroTrustDlpCustomEntriesResult struct {
 	Pattern     GetZeroTrustDlpCustomEntriesResultPattern `pulumi:"pattern"`
 	ProfileId   string                                    `pulumi:"profileId"`
 	Secret      bool                                      `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      string `pulumi:"type"`
 	UpdatedAt string `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus string `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds []string `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpCustomEntriesResultVariant `pulumi:"variant"`
 	WordLists []string                                  `pulumi:"wordLists"`
 }
@@ -10150,15 +10661,16 @@ type GetZeroTrustDlpCustomEntriesResultInput interface {
 }
 
 type GetZeroTrustDlpCustomEntriesResultArgs struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive pulumi.BoolInput                                  `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpCustomEntriesResultConfidenceInput `pulumi:"confidence"`
 	CreatedAt     pulumi.StringInput                                `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  pulumi.BoolInput                               `pulumi:"deprecated"`
+	Deprecated pulumi.BoolInput `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description pulumi.StringInput                             `pulumi:"description"`
 	Enabled     pulumi.BoolInput                               `pulumi:"enabled"`
 	Id          pulumi.StringInput                             `pulumi:"id"`
@@ -10166,12 +10678,18 @@ type GetZeroTrustDlpCustomEntriesResultArgs struct {
 	Pattern     GetZeroTrustDlpCustomEntriesResultPatternInput `pulumi:"pattern"`
 	ProfileId   pulumi.StringInput                             `pulumi:"profileId"`
 	Secret      pulumi.BoolInput                               `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      pulumi.StringInput `pulumi:"type"`
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus pulumi.StringInput `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds pulumi.StringArrayInput `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpCustomEntriesResultVariantInput `pulumi:"variant"`
 	WordLists pulumi.StringArrayInput                        `pulumi:"wordLists"`
 }
@@ -10227,7 +10745,7 @@ func (o GetZeroTrustDlpCustomEntriesResultOutput) ToGetZeroTrustDlpCustomEntries
 	return o
 }
 
-// Only applies to custom word lists.
+// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 // Determines if the words should be matched in a case-sensitive manner
 // Cannot be set to false if secret is true
 func (o GetZeroTrustDlpCustomEntriesResultOutput) CaseSensitive() pulumi.BoolOutput {
@@ -10244,12 +10762,13 @@ func (o GetZeroTrustDlpCustomEntriesResultOutput) CreatedAt() pulumi.StringOutpu
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// Whether this entry is deprecated for new use. This is computed from the static catalog and
+// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 // emitted only when true.
 func (o GetZeroTrustDlpCustomEntriesResultOutput) Deprecated() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) bool { return v.Deprecated }).(pulumi.BoolOutput)
 }
 
+// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 func (o GetZeroTrustDlpCustomEntriesResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -10278,7 +10797,7 @@ func (o GetZeroTrustDlpCustomEntriesResultOutput) Secret() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) bool { return v.Secret }).(pulumi.BoolOutput)
 }
 
-// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o GetZeroTrustDlpCustomEntriesResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -10292,7 +10811,16 @@ func (o GetZeroTrustDlpCustomEntriesResultOutput) UploadStatus() pulumi.StringOu
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) string { return v.UploadStatus }).(pulumi.StringOutput)
 }
 
-// A Predefined AI prompt classification topic entry.
+// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+// references none.
+//
+// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+// as profiles.
+func (o GetZeroTrustDlpCustomEntriesResultOutput) ValidatorIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) []string { return v.ValidatorIds }).(pulumi.StringArrayOutput)
+}
+
+// For `type: predefined`: A Predefined AI prompt classification topic entry.
 func (o GetZeroTrustDlpCustomEntriesResultOutput) Variant() GetZeroTrustDlpCustomEntriesResultVariantOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResult) GetZeroTrustDlpCustomEntriesResultVariant { return v.Variant }).(GetZeroTrustDlpCustomEntriesResultVariantOutput)
 }
@@ -10447,7 +10975,7 @@ func (o GetZeroTrustDlpCustomEntriesResultPatternOutput) Validation() pulumi.Str
 }
 
 type GetZeroTrustDlpCustomEntriesResultVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -10467,7 +10995,7 @@ type GetZeroTrustDlpCustomEntriesResultVariantInput interface {
 }
 
 type GetZeroTrustDlpCustomEntriesResultVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -10501,7 +11029,7 @@ func (o GetZeroTrustDlpCustomEntriesResultVariantOutput) ToGetZeroTrustDlpCustom
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpCustomEntriesResultVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntriesResultVariant) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -10897,15 +11425,16 @@ func (o GetZeroTrustDlpDataClassesResultSensitivityLevelArrayOutput) Index(i pul
 }
 
 type GetZeroTrustDlpEntriesResult struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive bool                                   `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpEntriesResultConfidence `pulumi:"confidence"`
 	CreatedAt     string                                 `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  bool                                `pulumi:"deprecated"`
+	Deprecated bool `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description string                              `pulumi:"description"`
 	Enabled     bool                                `pulumi:"enabled"`
 	Id          string                              `pulumi:"id"`
@@ -10913,12 +11442,18 @@ type GetZeroTrustDlpEntriesResult struct {
 	Pattern     GetZeroTrustDlpEntriesResultPattern `pulumi:"pattern"`
 	ProfileId   string                              `pulumi:"profileId"`
 	Secret      bool                                `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      string `pulumi:"type"`
 	UpdatedAt string `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus string `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds []string `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpEntriesResultVariant `pulumi:"variant"`
 	WordLists []string                            `pulumi:"wordLists"`
 }
@@ -10935,15 +11470,16 @@ type GetZeroTrustDlpEntriesResultInput interface {
 }
 
 type GetZeroTrustDlpEntriesResultArgs struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive pulumi.BoolInput                            `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpEntriesResultConfidenceInput `pulumi:"confidence"`
 	CreatedAt     pulumi.StringInput                          `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  pulumi.BoolInput                         `pulumi:"deprecated"`
+	Deprecated pulumi.BoolInput `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description pulumi.StringInput                       `pulumi:"description"`
 	Enabled     pulumi.BoolInput                         `pulumi:"enabled"`
 	Id          pulumi.StringInput                       `pulumi:"id"`
@@ -10951,12 +11487,18 @@ type GetZeroTrustDlpEntriesResultArgs struct {
 	Pattern     GetZeroTrustDlpEntriesResultPatternInput `pulumi:"pattern"`
 	ProfileId   pulumi.StringInput                       `pulumi:"profileId"`
 	Secret      pulumi.BoolInput                         `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      pulumi.StringInput `pulumi:"type"`
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus pulumi.StringInput `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds pulumi.StringArrayInput `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpEntriesResultVariantInput `pulumi:"variant"`
 	WordLists pulumi.StringArrayInput                  `pulumi:"wordLists"`
 }
@@ -11012,7 +11554,7 @@ func (o GetZeroTrustDlpEntriesResultOutput) ToGetZeroTrustDlpEntriesResultOutput
 	return o
 }
 
-// Only applies to custom word lists.
+// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 // Determines if the words should be matched in a case-sensitive manner
 // Cannot be set to false if secret is true
 func (o GetZeroTrustDlpEntriesResultOutput) CaseSensitive() pulumi.BoolOutput {
@@ -11027,12 +11569,13 @@ func (o GetZeroTrustDlpEntriesResultOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// Whether this entry is deprecated for new use. This is computed from the static catalog and
+// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 // emitted only when true.
 func (o GetZeroTrustDlpEntriesResultOutput) Deprecated() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) bool { return v.Deprecated }).(pulumi.BoolOutput)
 }
 
+// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 func (o GetZeroTrustDlpEntriesResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -11061,7 +11604,7 @@ func (o GetZeroTrustDlpEntriesResultOutput) Secret() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) bool { return v.Secret }).(pulumi.BoolOutput)
 }
 
-// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o GetZeroTrustDlpEntriesResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -11075,7 +11618,16 @@ func (o GetZeroTrustDlpEntriesResultOutput) UploadStatus() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) string { return v.UploadStatus }).(pulumi.StringOutput)
 }
 
-// A Predefined AI prompt classification topic entry.
+// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+// references none.
+//
+// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+// as profiles.
+func (o GetZeroTrustDlpEntriesResultOutput) ValidatorIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) []string { return v.ValidatorIds }).(pulumi.StringArrayOutput)
+}
+
+// For `type: predefined`: A Predefined AI prompt classification topic entry.
 func (o GetZeroTrustDlpEntriesResultOutput) Variant() GetZeroTrustDlpEntriesResultVariantOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResult) GetZeroTrustDlpEntriesResultVariant { return v.Variant }).(GetZeroTrustDlpEntriesResultVariantOutput)
 }
@@ -11230,7 +11782,7 @@ func (o GetZeroTrustDlpEntriesResultPatternOutput) Validation() pulumi.StringOut
 }
 
 type GetZeroTrustDlpEntriesResultVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -11250,7 +11802,7 @@ type GetZeroTrustDlpEntriesResultVariantInput interface {
 }
 
 type GetZeroTrustDlpEntriesResultVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -11284,7 +11836,7 @@ func (o GetZeroTrustDlpEntriesResultVariantOutput) ToGetZeroTrustDlpEntriesResul
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpEntriesResultVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpEntriesResultVariant) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -11300,15 +11852,16 @@ func (o GetZeroTrustDlpEntriesResultVariantOutput) Type() pulumi.StringOutput {
 }
 
 type GetZeroTrustDlpIntegrationEntriesResult struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive bool                                              `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpIntegrationEntriesResultConfidence `pulumi:"confidence"`
 	CreatedAt     string                                            `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  bool                                           `pulumi:"deprecated"`
+	Deprecated bool `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description string                                         `pulumi:"description"`
 	Enabled     bool                                           `pulumi:"enabled"`
 	Id          string                                         `pulumi:"id"`
@@ -11316,12 +11869,18 @@ type GetZeroTrustDlpIntegrationEntriesResult struct {
 	Pattern     GetZeroTrustDlpIntegrationEntriesResultPattern `pulumi:"pattern"`
 	ProfileId   string                                         `pulumi:"profileId"`
 	Secret      bool                                           `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      string `pulumi:"type"`
 	UpdatedAt string `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus string `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds []string `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpIntegrationEntriesResultVariant `pulumi:"variant"`
 	WordLists []string                                       `pulumi:"wordLists"`
 }
@@ -11338,15 +11897,16 @@ type GetZeroTrustDlpIntegrationEntriesResultInput interface {
 }
 
 type GetZeroTrustDlpIntegrationEntriesResultArgs struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive pulumi.BoolInput                                       `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpIntegrationEntriesResultConfidenceInput `pulumi:"confidence"`
 	CreatedAt     pulumi.StringInput                                     `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  pulumi.BoolInput                                    `pulumi:"deprecated"`
+	Deprecated pulumi.BoolInput `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description pulumi.StringInput                                  `pulumi:"description"`
 	Enabled     pulumi.BoolInput                                    `pulumi:"enabled"`
 	Id          pulumi.StringInput                                  `pulumi:"id"`
@@ -11354,12 +11914,18 @@ type GetZeroTrustDlpIntegrationEntriesResultArgs struct {
 	Pattern     GetZeroTrustDlpIntegrationEntriesResultPatternInput `pulumi:"pattern"`
 	ProfileId   pulumi.StringInput                                  `pulumi:"profileId"`
 	Secret      pulumi.BoolInput                                    `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      pulumi.StringInput `pulumi:"type"`
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus pulumi.StringInput `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds pulumi.StringArrayInput `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpIntegrationEntriesResultVariantInput `pulumi:"variant"`
 	WordLists pulumi.StringArrayInput                             `pulumi:"wordLists"`
 }
@@ -11415,7 +11981,7 @@ func (o GetZeroTrustDlpIntegrationEntriesResultOutput) ToGetZeroTrustDlpIntegrat
 	return o
 }
 
-// Only applies to custom word lists.
+// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 // Determines if the words should be matched in a case-sensitive manner
 // Cannot be set to false if secret is true
 func (o GetZeroTrustDlpIntegrationEntriesResultOutput) CaseSensitive() pulumi.BoolOutput {
@@ -11432,12 +11998,13 @@ func (o GetZeroTrustDlpIntegrationEntriesResultOutput) CreatedAt() pulumi.String
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// Whether this entry is deprecated for new use. This is computed from the static catalog and
+// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 // emitted only when true.
 func (o GetZeroTrustDlpIntegrationEntriesResultOutput) Deprecated() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) bool { return v.Deprecated }).(pulumi.BoolOutput)
 }
 
+// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 func (o GetZeroTrustDlpIntegrationEntriesResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -11468,7 +12035,7 @@ func (o GetZeroTrustDlpIntegrationEntriesResultOutput) Secret() pulumi.BoolOutpu
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) bool { return v.Secret }).(pulumi.BoolOutput)
 }
 
-// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o GetZeroTrustDlpIntegrationEntriesResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -11482,7 +12049,16 @@ func (o GetZeroTrustDlpIntegrationEntriesResultOutput) UploadStatus() pulumi.Str
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) string { return v.UploadStatus }).(pulumi.StringOutput)
 }
 
-// A Predefined AI prompt classification topic entry.
+// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+// references none.
+//
+// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+// as profiles.
+func (o GetZeroTrustDlpIntegrationEntriesResultOutput) ValidatorIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) []string { return v.ValidatorIds }).(pulumi.StringArrayOutput)
+}
+
+// For `type: predefined`: A Predefined AI prompt classification topic entry.
 func (o GetZeroTrustDlpIntegrationEntriesResultOutput) Variant() GetZeroTrustDlpIntegrationEntriesResultVariantOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResult) GetZeroTrustDlpIntegrationEntriesResultVariant {
 		return v.Variant
@@ -11639,7 +12215,7 @@ func (o GetZeroTrustDlpIntegrationEntriesResultPatternOutput) Validation() pulum
 }
 
 type GetZeroTrustDlpIntegrationEntriesResultVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -11659,7 +12235,7 @@ type GetZeroTrustDlpIntegrationEntriesResultVariantInput interface {
 }
 
 type GetZeroTrustDlpIntegrationEntriesResultVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -11693,7 +12269,7 @@ func (o GetZeroTrustDlpIntegrationEntriesResultVariantOutput) ToGetZeroTrustDlpI
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpIntegrationEntriesResultVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpIntegrationEntriesResultVariant) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -11709,15 +12285,16 @@ func (o GetZeroTrustDlpIntegrationEntriesResultVariantOutput) Type() pulumi.Stri
 }
 
 type GetZeroTrustDlpPredefinedEntriesResult struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive bool                                             `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpPredefinedEntriesResultConfidence `pulumi:"confidence"`
 	CreatedAt     string                                           `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  bool                                          `pulumi:"deprecated"`
+	Deprecated bool `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description string                                        `pulumi:"description"`
 	Enabled     bool                                          `pulumi:"enabled"`
 	Id          string                                        `pulumi:"id"`
@@ -11725,12 +12302,18 @@ type GetZeroTrustDlpPredefinedEntriesResult struct {
 	Pattern     GetZeroTrustDlpPredefinedEntriesResultPattern `pulumi:"pattern"`
 	ProfileId   string                                        `pulumi:"profileId"`
 	Secret      bool                                          `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      string `pulumi:"type"`
 	UpdatedAt string `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus string `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds []string `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpPredefinedEntriesResultVariant `pulumi:"variant"`
 	WordLists []string                                      `pulumi:"wordLists"`
 }
@@ -11747,15 +12330,16 @@ type GetZeroTrustDlpPredefinedEntriesResultInput interface {
 }
 
 type GetZeroTrustDlpPredefinedEntriesResultArgs struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive pulumi.BoolInput                                      `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpPredefinedEntriesResultConfidenceInput `pulumi:"confidence"`
 	CreatedAt     pulumi.StringInput                                    `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  pulumi.BoolInput                                   `pulumi:"deprecated"`
+	Deprecated pulumi.BoolInput `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 	Description pulumi.StringInput                                 `pulumi:"description"`
 	Enabled     pulumi.BoolInput                                   `pulumi:"enabled"`
 	Id          pulumi.StringInput                                 `pulumi:"id"`
@@ -11763,12 +12347,18 @@ type GetZeroTrustDlpPredefinedEntriesResultArgs struct {
 	Pattern     GetZeroTrustDlpPredefinedEntriesResultPatternInput `pulumi:"pattern"`
 	ProfileId   pulumi.StringInput                                 `pulumi:"profileId"`
 	Secret      pulumi.BoolInput                                   `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      pulumi.StringInput `pulumi:"type"`
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
 	// Available values: "empty", "uploading", "pending", "processing", "failed", "complete".
 	UploadStatus pulumi.StringInput `pulumi:"uploadStatus"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds pulumi.StringArrayInput `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpPredefinedEntriesResultVariantInput `pulumi:"variant"`
 	WordLists pulumi.StringArrayInput                            `pulumi:"wordLists"`
 }
@@ -11824,7 +12414,7 @@ func (o GetZeroTrustDlpPredefinedEntriesResultOutput) ToGetZeroTrustDlpPredefine
 	return o
 }
 
-// Only applies to custom word lists.
+// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 // Determines if the words should be matched in a case-sensitive manner
 // Cannot be set to false if secret is true
 func (o GetZeroTrustDlpPredefinedEntriesResultOutput) CaseSensitive() pulumi.BoolOutput {
@@ -11841,12 +12431,13 @@ func (o GetZeroTrustDlpPredefinedEntriesResultOutput) CreatedAt() pulumi.StringO
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// Whether this entry is deprecated for new use. This is computed from the static catalog and
+// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 // emitted only when true.
 func (o GetZeroTrustDlpPredefinedEntriesResultOutput) Deprecated() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) bool { return v.Deprecated }).(pulumi.BoolOutput)
 }
 
+// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 func (o GetZeroTrustDlpPredefinedEntriesResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -11877,7 +12468,7 @@ func (o GetZeroTrustDlpPredefinedEntriesResultOutput) Secret() pulumi.BoolOutput
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) bool { return v.Secret }).(pulumi.BoolOutput)
 }
 
-// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o GetZeroTrustDlpPredefinedEntriesResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -11891,7 +12482,16 @@ func (o GetZeroTrustDlpPredefinedEntriesResultOutput) UploadStatus() pulumi.Stri
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) string { return v.UploadStatus }).(pulumi.StringOutput)
 }
 
-// A Predefined AI prompt classification topic entry.
+// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+// references none.
+//
+// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+// as profiles.
+func (o GetZeroTrustDlpPredefinedEntriesResultOutput) ValidatorIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) []string { return v.ValidatorIds }).(pulumi.StringArrayOutput)
+}
+
+// For `type: predefined`: A Predefined AI prompt classification topic entry.
 func (o GetZeroTrustDlpPredefinedEntriesResultOutput) Variant() GetZeroTrustDlpPredefinedEntriesResultVariantOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResult) GetZeroTrustDlpPredefinedEntriesResultVariant {
 		return v.Variant
@@ -12048,7 +12648,7 @@ func (o GetZeroTrustDlpPredefinedEntriesResultPatternOutput) Validation() pulumi
 }
 
 type GetZeroTrustDlpPredefinedEntriesResultVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -12068,7 +12668,7 @@ type GetZeroTrustDlpPredefinedEntriesResultVariantInput interface {
 }
 
 type GetZeroTrustDlpPredefinedEntriesResultVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -12102,7 +12702,7 @@ func (o GetZeroTrustDlpPredefinedEntriesResultVariantOutput) ToGetZeroTrustDlpPr
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpPredefinedEntriesResultVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedEntriesResultVariant) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -12530,9 +13130,127 @@ func (o GetZeroTrustGatewayCategoriesListResultSubcategoryArrayOutput) Index(i p
 	}).(GetZeroTrustGatewayCategoriesListResultSubcategoryOutput)
 }
 
+type GetZeroTrustGatewayDnsDestinationIpsListResult struct {
+	BackupIp string `pulumi:"backupIp"`
+	Id       string `pulumi:"id"`
+	// Specify whether the pair shared across multiple accounts (shared) or available exclusively to this account. Non-shared pairs can contain Cloudflare-owned IPs (dedicated) or customer-provided IPs (byoip).
+	// Available values: "shared", "dedicated", "byoip".
+	PairType  string `pulumi:"pairType"`
+	PrimaryIp string `pulumi:"primaryIp"`
+}
+
+// GetZeroTrustGatewayDnsDestinationIpsListResultInput is an input type that accepts GetZeroTrustGatewayDnsDestinationIpsListResultArgs and GetZeroTrustGatewayDnsDestinationIpsListResultOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewayDnsDestinationIpsListResultInput` via:
+//
+//	GetZeroTrustGatewayDnsDestinationIpsListResultArgs{...}
+type GetZeroTrustGatewayDnsDestinationIpsListResultInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewayDnsDestinationIpsListResultOutput() GetZeroTrustGatewayDnsDestinationIpsListResultOutput
+	ToGetZeroTrustGatewayDnsDestinationIpsListResultOutputWithContext(context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultOutput
+}
+
+type GetZeroTrustGatewayDnsDestinationIpsListResultArgs struct {
+	BackupIp pulumi.StringInput `pulumi:"backupIp"`
+	Id       pulumi.StringInput `pulumi:"id"`
+	// Specify whether the pair shared across multiple accounts (shared) or available exclusively to this account. Non-shared pairs can contain Cloudflare-owned IPs (dedicated) or customer-provided IPs (byoip).
+	// Available values: "shared", "dedicated", "byoip".
+	PairType  pulumi.StringInput `pulumi:"pairType"`
+	PrimaryIp pulumi.StringInput `pulumi:"primaryIp"`
+}
+
+func (GetZeroTrustGatewayDnsDestinationIpsListResultArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayDnsDestinationIpsListResult)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewayDnsDestinationIpsListResultArgs) ToGetZeroTrustGatewayDnsDestinationIpsListResultOutput() GetZeroTrustGatewayDnsDestinationIpsListResultOutput {
+	return i.ToGetZeroTrustGatewayDnsDestinationIpsListResultOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewayDnsDestinationIpsListResultArgs) ToGetZeroTrustGatewayDnsDestinationIpsListResultOutputWithContext(ctx context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayDnsDestinationIpsListResultOutput)
+}
+
+// GetZeroTrustGatewayDnsDestinationIpsListResultArrayInput is an input type that accepts GetZeroTrustGatewayDnsDestinationIpsListResultArray and GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewayDnsDestinationIpsListResultArrayInput` via:
+//
+//	GetZeroTrustGatewayDnsDestinationIpsListResultArray{ GetZeroTrustGatewayDnsDestinationIpsListResultArgs{...} }
+type GetZeroTrustGatewayDnsDestinationIpsListResultArrayInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput() GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput
+	ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutputWithContext(context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput
+}
+
+type GetZeroTrustGatewayDnsDestinationIpsListResultArray []GetZeroTrustGatewayDnsDestinationIpsListResultInput
+
+func (GetZeroTrustGatewayDnsDestinationIpsListResultArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustGatewayDnsDestinationIpsListResult)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewayDnsDestinationIpsListResultArray) ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput() GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput {
+	return i.ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewayDnsDestinationIpsListResultArray) ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutputWithContext(ctx context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput)
+}
+
+type GetZeroTrustGatewayDnsDestinationIpsListResultOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewayDnsDestinationIpsListResultOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayDnsDestinationIpsListResult)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) ToGetZeroTrustGatewayDnsDestinationIpsListResultOutput() GetZeroTrustGatewayDnsDestinationIpsListResultOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) ToGetZeroTrustGatewayDnsDestinationIpsListResultOutputWithContext(ctx context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) BackupIp() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayDnsDestinationIpsListResult) string { return v.BackupIp }).(pulumi.StringOutput)
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayDnsDestinationIpsListResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Specify whether the pair shared across multiple accounts (shared) or available exclusively to this account. Non-shared pairs can contain Cloudflare-owned IPs (dedicated) or customer-provided IPs (byoip).
+// Available values: "shared", "dedicated", "byoip".
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) PairType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayDnsDestinationIpsListResult) string { return v.PairType }).(pulumi.StringOutput)
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultOutput) PrimaryIp() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayDnsDestinationIpsListResult) string { return v.PrimaryIp }).(pulumi.StringOutput)
+}
+
+type GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustGatewayDnsDestinationIpsListResult)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput) ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput() GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput) ToGetZeroTrustGatewayDnsDestinationIpsListResultArrayOutputWithContext(ctx context.Context) GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput) Index(i pulumi.IntInput) GetZeroTrustGatewayDnsDestinationIpsListResultOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustGatewayDnsDestinationIpsListResult {
+		return vs[0].([]GetZeroTrustGatewayDnsDestinationIpsListResult)[vs[1].(int)]
+	}).(GetZeroTrustGatewayDnsDestinationIpsListResultOutput)
+}
+
 type GetZeroTrustGatewayPoliciesResult struct {
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action    string `pulumi:"action"`
 	CreatedAt string `pulumi:"createdAt"`
 	// Indicate the date of deletion, if any.
@@ -12543,7 +13261,7 @@ type GetZeroTrustGatewayPoliciesResult struct {
 	DevicePosture string `pulumi:"devicePosture"`
 	// Specify whether the rule is enabled.
 	Enabled bool `pulumi:"enabled"`
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration GetZeroTrustGatewayPoliciesResultExpiration `pulumi:"expiration"`
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters []string `pulumi:"filters"`
@@ -12587,7 +13305,7 @@ type GetZeroTrustGatewayPoliciesResultInput interface {
 
 type GetZeroTrustGatewayPoliciesResultArgs struct {
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action    pulumi.StringInput `pulumi:"action"`
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
 	// Indicate the date of deletion, if any.
@@ -12598,7 +13316,7 @@ type GetZeroTrustGatewayPoliciesResultArgs struct {
 	DevicePosture pulumi.StringInput `pulumi:"devicePosture"`
 	// Specify whether the rule is enabled.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration GetZeroTrustGatewayPoliciesResultExpirationInput `pulumi:"expiration"`
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters pulumi.StringArrayInput `pulumi:"filters"`
@@ -12681,7 +13399,7 @@ func (o GetZeroTrustGatewayPoliciesResultOutput) ToGetZeroTrustGatewayPoliciesRe
 }
 
 // Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 func (o GetZeroTrustGatewayPoliciesResultOutput) Action() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResult) string { return v.Action }).(pulumi.StringOutput)
 }
@@ -12710,7 +13428,7 @@ func (o GetZeroTrustGatewayPoliciesResultOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResult) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 func (o GetZeroTrustGatewayPoliciesResultOutput) Expiration() GetZeroTrustGatewayPoliciesResultExpirationOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResult) GetZeroTrustGatewayPoliciesResultExpiration {
 		return v.Expiration
@@ -12813,7 +13531,7 @@ type GetZeroTrustGatewayPoliciesResultExpiration struct {
 	Duration int `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired bool `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt string `pulumi:"expiresAt"`
 }
 
@@ -12833,7 +13551,7 @@ type GetZeroTrustGatewayPoliciesResultExpirationArgs struct {
 	Duration pulumi.IntInput `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired pulumi.BoolInput `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 }
 
@@ -12873,7 +13591,7 @@ func (o GetZeroTrustGatewayPoliciesResultExpirationOutput) Expired() pulumi.Bool
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultExpiration) bool { return v.Expired }).(pulumi.BoolOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o GetZeroTrustGatewayPoliciesResultExpirationOutput) ExpiresAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultExpiration) string { return v.ExpiresAt }).(pulumi.StringOutput)
 }
@@ -12883,8 +13601,6 @@ type GetZeroTrustGatewayPoliciesResultRuleSettings struct {
 	AddHeaders map[string][]string `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass bool `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -12905,6 +13621,8 @@ type GetZeroTrustGatewayPoliciesResultRuleSettings struct {
 	Egress GetZeroTrustGatewayPoliciesResultRuleSettingsEgress `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopy `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward GetZeroTrustGatewayPoliciesResultRuleSettingsForward `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches bool `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -12953,8 +13671,6 @@ type GetZeroTrustGatewayPoliciesResultRuleSettingsArgs struct {
 	AddHeaders pulumi.StringArrayMapInput `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass pulumi.BoolInput `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshInput `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsInput `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -12975,6 +13691,8 @@ type GetZeroTrustGatewayPoliciesResultRuleSettingsArgs struct {
 	Egress GetZeroTrustGatewayPoliciesResultRuleSettingsEgressInput `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyInput `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward GetZeroTrustGatewayPoliciesResultRuleSettingsForwardInput `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches pulumi.BoolInput `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -13043,13 +13761,6 @@ func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) AllowChildBypass() 
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettings) bool { return v.AllowChildBypass }).(pulumi.BoolOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) AuditSsh() GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput {
-	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettings) GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh {
-		return v.AuditSsh
-	}).(GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) BisoAdminControls() GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettings) GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls {
@@ -13110,6 +13821,13 @@ func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) ForensicCopy() GetZ
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettings) GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopy {
 		return v.ForensicCopy
 	}).(GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) Forward() GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettings) GetZeroTrustGatewayPoliciesResultRuleSettingsForward {
+		return v.Forward
+	}).(GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -13201,58 +13919,6 @@ func (o GetZeroTrustGatewayPoliciesResultRuleSettingsOutput) UntrustedCert() Get
 	}).(GetZeroTrustGatewayPoliciesResultRuleSettingsUntrustedCertOutput)
 }
 
-type GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh struct {
-	// Enable SSH command logging.
-	CommandLogging bool `pulumi:"commandLogging"`
-}
-
-// GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshInput is an input type that accepts GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs and GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput values.
-// You can construct a concrete instance of `GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshInput` via:
-//
-//	GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs{...}
-type GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshInput interface {
-	pulumi.Input
-
-	ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput
-	ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutputWithContext(context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput
-}
-
-type GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs struct {
-	// Enable SSH command logging.
-	CommandLogging pulumi.BoolInput `pulumi:"commandLogging"`
-}
-
-func (GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs) ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput {
-	return i.ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutputWithContext(context.Background())
-}
-
-func (i GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs) ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutputWithContext(ctx context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput)
-}
-
-type GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput struct{ *pulumi.OutputState }
-
-func (GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput) ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput) ToGetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutputWithContext(ctx context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput {
-	return o
-}
-
-// Enable SSH command logging.
-func (o GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput) CommandLogging() pulumi.BoolOutput {
-	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSsh) bool { return v.CommandLogging }).(pulumi.BoolOutput)
-}
-
 type GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls struct {
 	// Configure copy behavior. If set to remote*only, users cannot copy isolated content from the remote browser to the local clipboard. If this field is absent, copying remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -13270,8 +13936,8 @@ type GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls struct {
 	Dp bool `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du bool `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard string `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -13317,8 +13983,8 @@ type GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsArgs struct {
 	Dp pulumi.BoolInput `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du pulumi.BoolInput `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard pulumi.StringInput `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -13399,8 +14065,8 @@ func (o GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsOutput) Du
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls) bool { return v.Du }).(pulumi.BoolOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsOutput) Keyboard() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControls) string { return v.Keyboard }).(pulumi.StringOutput)
 }
@@ -13987,6 +14653,58 @@ func (o GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyOutput) ToGetZe
 // Enable sending the copy to storage.
 func (o GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopy) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+type GetZeroTrustGatewayPoliciesResultRuleSettingsForward struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId string `pulumi:"workerId"`
+}
+
+// GetZeroTrustGatewayPoliciesResultRuleSettingsForwardInput is an input type that accepts GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs and GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewayPoliciesResultRuleSettingsForwardInput` via:
+//
+//	GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs{...}
+type GetZeroTrustGatewayPoliciesResultRuleSettingsForwardInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput
+	ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutputWithContext(context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput
+}
+
+type GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId pulumi.StringInput `pulumi:"workerId"`
+}
+
+func (GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsForward)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs) ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput {
+	return i.ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs) ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutputWithContext(ctx context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput)
+}
+
+type GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsForward)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput) ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput() GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput) ToGetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutputWithContext(ctx context.Context) GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput {
+	return o
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput) WorkerId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayPoliciesResultRuleSettingsForward) string { return v.WorkerId }).(pulumi.StringOutput)
 }
 
 type GetZeroTrustGatewayPoliciesResultRuleSettingsL4override struct {
@@ -14742,6 +15460,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeOktaInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultExcludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeSamlInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultExcludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeArrayInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeArray{})
@@ -14770,6 +15489,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeOktaInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeSamlInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultIncludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultMfaConfigInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultMfaConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireArgs{})
@@ -14799,6 +15519,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireOktaInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireSamlInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessPoliciesResultRequireUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessPoliciesResultRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCasbPoliciesResultInput)(nil)).Elem(), GetZeroTrustCasbPoliciesResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCasbPoliciesResultArrayInput)(nil)).Elem(), GetZeroTrustCasbPoliciesResultArray{})
@@ -14807,6 +15528,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCasbPoliciesResultActionsRemediationTypeArrayInput)(nil)).Elem(), GetZeroTrustCasbPoliciesResultActionsRemediationTypeArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCasbPoliciesResultActionsWebhookConfigInput)(nil)).Elem(), GetZeroTrustCasbPoliciesResultActionsWebhookConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCasbPoliciesResultActionsWebhookConfigArrayInput)(nil)).Elem(), GetZeroTrustCasbPoliciesResultActionsWebhookConfigArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCwsPoliciesResultInput)(nil)).Elem(), GetZeroTrustCwsPoliciesResultArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustCwsPoliciesResultArrayInput)(nil)).Elem(), GetZeroTrustCwsPoliciesResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustDlpCustomEntriesResultInput)(nil)).Elem(), GetZeroTrustDlpCustomEntriesResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustDlpCustomEntriesResultArrayInput)(nil)).Elem(), GetZeroTrustDlpCustomEntriesResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustDlpCustomEntriesResultConfidenceInput)(nil)).Elem(), GetZeroTrustDlpCustomEntriesResultConfidenceArgs{})
@@ -14839,11 +15562,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayCategoriesListResultArrayInput)(nil)).Elem(), GetZeroTrustGatewayCategoriesListResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayCategoriesListResultSubcategoryInput)(nil)).Elem(), GetZeroTrustGatewayCategoriesListResultSubcategoryArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayCategoriesListResultSubcategoryArrayInput)(nil)).Elem(), GetZeroTrustGatewayCategoriesListResultSubcategoryArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayDnsDestinationIpsListResultInput)(nil)).Elem(), GetZeroTrustGatewayDnsDestinationIpsListResultArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayDnsDestinationIpsListResultArrayInput)(nil)).Elem(), GetZeroTrustGatewayDnsDestinationIpsListResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultArrayInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultExpirationInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultExpirationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsBlockPageInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsBlockPageArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsCheckSessionInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsCheckSessionArgs{})
@@ -14854,6 +15578,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsDnsResolversIpv6ArrayInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsDnsResolversIpv6Array{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsEgressInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsEgressArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsForwardInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsForwardArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsL4overrideInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsNotificationSettingsInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsNotificationSettingsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPoliciesResultRuleSettingsPayloadLogInput)(nil)).Elem(), GetZeroTrustGatewayPoliciesResultRuleSettingsPayloadLogArgs{})
@@ -14942,6 +15667,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultExcludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultExcludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultExcludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultExcludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeArrayOutput{})
@@ -14970,6 +15696,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultMfaConfigOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireOutput{})
@@ -14999,6 +15726,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessPoliciesResultRequireUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustCasbPoliciesResultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustCasbPoliciesResultArrayOutput{})
@@ -15007,6 +15735,8 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustCasbPoliciesResultActionsRemediationTypeArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustCasbPoliciesResultActionsWebhookConfigOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustCasbPoliciesResultActionsWebhookConfigArrayOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustCwsPoliciesResultOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustCwsPoliciesResultArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustDlpCustomEntriesResultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustDlpCustomEntriesResultArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustDlpCustomEntriesResultConfidenceOutput{})
@@ -15039,11 +15769,12 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustGatewayCategoriesListResultArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayCategoriesListResultSubcategoryOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayCategoriesListResultSubcategoryArrayOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewayDnsDestinationIpsListResultOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewayDnsDestinationIpsListResultArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultExpirationOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsOutput{})
-	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsAuditSshOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsBisoAdminControlsOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsBlockPageOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsCheckSessionOutput{})
@@ -15054,6 +15785,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsDnsResolversIpv6ArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsEgressOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsForensicCopyOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsForwardOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsL4overrideOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsNotificationSettingsOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPoliciesResultRuleSettingsPayloadLogOutput{})

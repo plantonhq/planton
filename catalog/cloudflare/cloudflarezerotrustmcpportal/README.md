@@ -4,7 +4,7 @@
 
 `CloudflareZeroTrustMcpPortal` publishes an MCP portal: the single Access-protected endpoint users (and their AI clients) connect to for a curated collection of MCP servers. The portal aggregates registered servers (`CloudflareZeroTrustMcpServer`), applies per-server and per-prompt/tool overrides, and fronts everything with Access on its hostname.
 
-The portal's id is user-supplied and IMMUTABLE; hostname and name update in place. Server rows are an UNORDERED set -- the backend returns its own canonical order, so reordering rows never plans a change.
+The portal's id is user-supplied and IMMUTABLE; hostname and name update in place. Server rows are an ordered list: they are applied in the order declared, and reordering them is an in-place update.
 
 ## Key Features
 

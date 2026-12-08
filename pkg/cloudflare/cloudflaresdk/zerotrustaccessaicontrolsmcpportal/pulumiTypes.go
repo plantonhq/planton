@@ -556,7 +556,7 @@ type GetZeroTrustAccessAiControlsMcpPortalServer struct {
 	Hostname string `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id string `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled bool   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           string `pulumi:"lastSuccessfulSync"`
 	LastSynced                   string `pulumi:"lastSynced"`
@@ -566,6 +566,8 @@ type GetZeroTrustAccessAiControlsMcpPortalServer struct {
 	Name     string              `pulumi:"name"`
 	OnBehalf bool                `pulumi:"onBehalf"`
 	Prompts  []map[string]string `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt string `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway bool `pulumi:"secureWebGateway"`
 	// Unique identifier for the MCP server.
@@ -610,7 +612,7 @@ type GetZeroTrustAccessAiControlsMcpPortalServerArgs struct {
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id pulumi.StringInput `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled pulumi.BoolInput   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           pulumi.StringInput `pulumi:"lastSuccessfulSync"`
 	LastSynced                   pulumi.StringInput `pulumi:"lastSynced"`
@@ -620,6 +622,8 @@ type GetZeroTrustAccessAiControlsMcpPortalServerArgs struct {
 	Name     pulumi.StringInput         `pulumi:"name"`
 	OnBehalf pulumi.BoolInput           `pulumi:"onBehalf"`
 	Prompts  pulumi.StringMapArrayInput `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt pulumi.StringInput `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway pulumi.BoolInput `pulumi:"secureWebGateway"`
 	// Unique identifier for the MCP server.
@@ -740,7 +744,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerOutput) Id() pulumi.StringOut
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServer) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 func (o GetZeroTrustAccessAiControlsMcpPortalServerOutput) IsSharedOauthCallbackEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServer) bool { return v.IsSharedOauthCallbackEnabled }).(pulumi.BoolOutput)
 }
@@ -772,6 +776,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerOutput) OnBehalf() pulumi.Boo
 
 func (o GetZeroTrustAccessAiControlsMcpPortalServerOutput) Prompts() pulumi.StringMapArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServer) []map[string]string { return v.Prompts }).(pulumi.StringMapArrayOutput)
+}
+
+// Timestamp of the most recent successful admin OAuth registration.
+func (o GetZeroTrustAccessAiControlsMcpPortalServerOutput) RegisteredAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServer) string { return v.RegisteredAt }).(pulumi.StringOutput)
 }
 
 // Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
@@ -1151,12 +1160,17 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerErrorDetailsOutput) StatusCod
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           bool   `pulumi:"enabled"`
 	Name              string `pulumi:"name"`
 	PortalAlias       string `pulumi:"portalAlias"`
 	PortalDescription string `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `pulumi:"portalEnabled"`
 	ServerAlias       string `pulumi:"serverAlias"`
 	ServerDescription string `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool `pulumi:"serverEnabled"`
 }
 
 // GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptInput is an input type that accepts GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArgs and GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput values.
@@ -1171,12 +1185,17 @@ type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptInput interface {
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArgs struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           pulumi.BoolInput   `pulumi:"enabled"`
 	Name              pulumi.StringInput `pulumi:"name"`
 	PortalAlias       pulumi.StringInput `pulumi:"portalAlias"`
 	PortalDescription pulumi.StringInput `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     pulumi.BoolInput   `pulumi:"portalEnabled"`
 	ServerAlias       pulumi.StringInput `pulumi:"serverAlias"`
 	ServerDescription pulumi.StringInput `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled pulumi.BoolInput `pulumi:"serverEnabled"`
 }
 
 func (GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArgs) ElementType() reflect.Type {
@@ -1230,6 +1249,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) ToGetZer
 	return o
 }
 
+// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -1246,12 +1266,22 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) PortalDe
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) string { return v.PortalDescription }).(pulumi.StringOutput)
 }
 
+// Availability set on this portal. Absent when the portal does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) PortalEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) bool { return v.PortalEnabled }).(pulumi.BoolOutput)
+}
+
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) ServerAlias() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) string { return v.ServerAlias }).(pulumi.StringOutput)
 }
 
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) ServerDescription() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) string { return v.ServerDescription }).(pulumi.StringOutput)
+}
+
+// Availability set on the MCP server. Absent when the server does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptOutput) ServerEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPrompt) bool { return v.ServerEnabled }).(pulumi.BoolOutput)
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArrayOutput struct{ *pulumi.OutputState }
@@ -1275,12 +1305,17 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedPromptArrayOutput) Ind
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           bool   `pulumi:"enabled"`
 	Name              string `pulumi:"name"`
 	PortalAlias       string `pulumi:"portalAlias"`
 	PortalDescription string `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `pulumi:"portalEnabled"`
 	ServerAlias       string `pulumi:"serverAlias"`
 	ServerDescription string `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool `pulumi:"serverEnabled"`
 }
 
 // GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolInput is an input type that accepts GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArgs and GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput values.
@@ -1295,12 +1330,17 @@ type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolInput interface {
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArgs struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           pulumi.BoolInput   `pulumi:"enabled"`
 	Name              pulumi.StringInput `pulumi:"name"`
 	PortalAlias       pulumi.StringInput `pulumi:"portalAlias"`
 	PortalDescription pulumi.StringInput `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     pulumi.BoolInput   `pulumi:"portalEnabled"`
 	ServerAlias       pulumi.StringInput `pulumi:"serverAlias"`
 	ServerDescription pulumi.StringInput `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled pulumi.BoolInput `pulumi:"serverEnabled"`
 }
 
 func (GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArgs) ElementType() reflect.Type {
@@ -1354,6 +1394,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) ToGetZeroT
 	return o
 }
 
+// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -1370,12 +1411,22 @@ func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) PortalDesc
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) string { return v.PortalDescription }).(pulumi.StringOutput)
 }
 
+// Availability set on this portal. Absent when the portal does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) PortalEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) bool { return v.PortalEnabled }).(pulumi.BoolOutput)
+}
+
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) ServerAlias() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) string { return v.ServerAlias }).(pulumi.StringOutput)
 }
 
 func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) ServerDescription() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) string { return v.ServerDescription }).(pulumi.StringOutput)
+}
+
+// Availability set on the MCP server. Absent when the server does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolOutput) ServerEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalServerUpdatedTool) bool { return v.ServerEnabled }).(pulumi.BoolOutput)
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalServerUpdatedToolArrayOutput struct{ *pulumi.OutputState }
@@ -1611,7 +1662,7 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServer struct {
 	Hostname string `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id string `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled bool   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           string `pulumi:"lastSuccessfulSync"`
 	LastSynced                   string `pulumi:"lastSynced"`
@@ -1621,6 +1672,8 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServer struct {
 	Name     string              `pulumi:"name"`
 	OnBehalf bool                `pulumi:"onBehalf"`
 	Prompts  []map[string]string `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt string `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway bool `pulumi:"secureWebGateway"`
 	// Unique identifier for the MCP server.
@@ -1665,7 +1718,7 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServerArgs struct {
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id pulumi.StringInput `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled pulumi.BoolInput   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           pulumi.StringInput `pulumi:"lastSuccessfulSync"`
 	LastSynced                   pulumi.StringInput `pulumi:"lastSynced"`
@@ -1675,6 +1728,8 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServerArgs struct {
 	Name     pulumi.StringInput         `pulumi:"name"`
 	OnBehalf pulumi.BoolInput           `pulumi:"onBehalf"`
 	Prompts  pulumi.StringMapArrayInput `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt pulumi.StringInput `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway pulumi.BoolInput `pulumi:"secureWebGateway"`
 	// Unique identifier for the MCP server.
@@ -1795,7 +1850,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerOutput) Id() pulumi.St
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServer) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerOutput) IsSharedOauthCallbackEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServer) bool { return v.IsSharedOauthCallbackEnabled }).(pulumi.BoolOutput)
 }
@@ -1827,6 +1882,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerOutput) OnBehalf() pul
 
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerOutput) Prompts() pulumi.StringMapArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServer) []map[string]string { return v.Prompts }).(pulumi.StringMapArrayOutput)
+}
+
+// Timestamp of the most recent successful admin OAuth registration.
+func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerOutput) RegisteredAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServer) string { return v.RegisteredAt }).(pulumi.StringOutput)
 }
 
 // Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
@@ -2212,12 +2272,17 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerErrorDetailsOutput) St
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           bool   `pulumi:"enabled"`
 	Name              string `pulumi:"name"`
 	PortalAlias       string `pulumi:"portalAlias"`
 	PortalDescription string `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `pulumi:"portalEnabled"`
 	ServerAlias       string `pulumi:"serverAlias"`
 	ServerDescription string `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool `pulumi:"serverEnabled"`
 }
 
 // GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptInput is an input type that accepts GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptArgs and GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput values.
@@ -2232,12 +2297,17 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptInput interf
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptArgs struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           pulumi.BoolInput   `pulumi:"enabled"`
 	Name              pulumi.StringInput `pulumi:"name"`
 	PortalAlias       pulumi.StringInput `pulumi:"portalAlias"`
 	PortalDescription pulumi.StringInput `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     pulumi.BoolInput   `pulumi:"portalEnabled"`
 	ServerAlias       pulumi.StringInput `pulumi:"serverAlias"`
 	ServerDescription pulumi.StringInput `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled pulumi.BoolInput `pulumi:"serverEnabled"`
 }
 
 func (GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptArgs) ElementType() reflect.Type {
@@ -2291,6 +2361,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) T
 	return o
 }
 
+// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -2309,6 +2380,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) P
 	}).(pulumi.StringOutput)
 }
 
+// Availability set on this portal. Absent when the portal does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) PortalEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt) bool { return v.PortalEnabled }).(pulumi.BoolOutput)
+}
+
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) ServerAlias() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt) string { return v.ServerAlias }).(pulumi.StringOutput)
 }
@@ -2317,6 +2393,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) S
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt) string {
 		return v.ServerDescription
 	}).(pulumi.StringOutput)
+}
+
+// Availability set on the MCP server. Absent when the server does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptOutput) ServerEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPrompt) bool { return v.ServerEnabled }).(pulumi.BoolOutput)
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptArrayOutput struct{ *pulumi.OutputState }
@@ -2340,12 +2421,17 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedPromptArrayOutp
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           bool   `pulumi:"enabled"`
 	Name              string `pulumi:"name"`
 	PortalAlias       string `pulumi:"portalAlias"`
 	PortalDescription string `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     bool   `pulumi:"portalEnabled"`
 	ServerAlias       string `pulumi:"serverAlias"`
 	ServerDescription string `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled bool `pulumi:"serverEnabled"`
 }
 
 // GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolInput is an input type that accepts GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolArgs and GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput values.
@@ -2360,12 +2446,17 @@ type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolInput interfac
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolArgs struct {
+	// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 	Enabled           pulumi.BoolInput   `pulumi:"enabled"`
 	Name              pulumi.StringInput `pulumi:"name"`
 	PortalAlias       pulumi.StringInput `pulumi:"portalAlias"`
 	PortalDescription pulumi.StringInput `pulumi:"portalDescription"`
+	// Availability set on this portal. Absent when the portal does not set it.
+	PortalEnabled     pulumi.BoolInput   `pulumi:"portalEnabled"`
 	ServerAlias       pulumi.StringInput `pulumi:"serverAlias"`
 	ServerDescription pulumi.StringInput `pulumi:"serverDescription"`
+	// Availability set on the MCP server. Absent when the server does not set it.
+	ServerEnabled pulumi.BoolInput `pulumi:"serverEnabled"`
 }
 
 func (GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolArgs) ElementType() reflect.Type {
@@ -2419,6 +2510,7 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) ToG
 	return o
 }
 
+// Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -2437,6 +2529,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) Por
 	}).(pulumi.StringOutput)
 }
 
+// Availability set on this portal. Absent when the portal does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) PortalEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool) bool { return v.PortalEnabled }).(pulumi.BoolOutput)
+}
+
 func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) ServerAlias() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool) string { return v.ServerAlias }).(pulumi.StringOutput)
 }
@@ -2445,6 +2542,11 @@ func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) Ser
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool) string {
 		return v.ServerDescription
 	}).(pulumi.StringOutput)
+}
+
+// Availability set on the MCP server. Absent when the server does not set it.
+func (o GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolOutput) ServerEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedTool) bool { return v.ServerEnabled }).(pulumi.BoolOutput)
 }
 
 type GetZeroTrustAccessAiControlsMcpPortalsResultServerUpdatedToolArrayOutput struct{ *pulumi.OutputState }

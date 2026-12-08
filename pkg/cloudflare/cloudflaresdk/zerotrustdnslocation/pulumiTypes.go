@@ -2428,6 +2428,8 @@ type GetZeroTrustDnsLocationsResult struct {
 	// Indicate whether this location is the default location.
 	ClientDefault bool   `pulumi:"clientDefault"`
 	CreatedAt     string `pulumi:"createdAt"`
+	// Enable DNS64 synthesis for DNS queries matched to this location. When updating a location, omitting this field resets it to false.
+	Dns64Enabled bool `pulumi:"dns64Enabled"`
 	// Indicate the identifier of the pair of IPv4 addresses assigned to this location.
 	DnsDestinationIpsId string `pulumi:"dnsDestinationIpsId"`
 	// Specify the UUID of the IPv6 block brought to the gateway so that this location's IPv6 address is allocated from the Bring Your Own IPv6 (BYOIPv6) block rather than the standard Cloudflare IPv6 block.
@@ -2469,6 +2471,8 @@ type GetZeroTrustDnsLocationsResultArgs struct {
 	// Indicate whether this location is the default location.
 	ClientDefault pulumi.BoolInput   `pulumi:"clientDefault"`
 	CreatedAt     pulumi.StringInput `pulumi:"createdAt"`
+	// Enable DNS64 synthesis for DNS queries matched to this location. When updating a location, omitting this field resets it to false.
+	Dns64Enabled pulumi.BoolInput `pulumi:"dns64Enabled"`
 	// Indicate the identifier of the pair of IPv4 addresses assigned to this location.
 	DnsDestinationIpsId pulumi.StringInput `pulumi:"dnsDestinationIpsId"`
 	// Specify the UUID of the IPv6 block brought to the gateway so that this location's IPv6 address is allocated from the Bring Your Own IPv6 (BYOIPv6) block rather than the standard Cloudflare IPv6 block.
@@ -2553,6 +2557,11 @@ func (o GetZeroTrustDnsLocationsResultOutput) ClientDefault() pulumi.BoolOutput 
 
 func (o GetZeroTrustDnsLocationsResultOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDnsLocationsResult) string { return v.CreatedAt }).(pulumi.StringOutput)
+}
+
+// Enable DNS64 synthesis for DNS queries matched to this location. When updating a location, omitting this field resets it to false.
+func (o GetZeroTrustDnsLocationsResultOutput) Dns64Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustDnsLocationsResult) bool { return v.Dns64Enabled }).(pulumi.BoolOutput)
 }
 
 // Indicate the identifier of the pair of IPv4 addresses assigned to this location.

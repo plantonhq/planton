@@ -77,7 +77,7 @@ These are the most important decisions when configuring an MCP portal. Explore t
 
 **`onBehalf` is a trust decision** — with the default (enabled), Cloudflare authenticates to the upstream for the user: one upstream credential, held by Cloudflare, shared by every portal user. Set it false when the upstream must know which user is calling — per-user audit trails or per-user entitlements upstream.
 
-**Rows are a set; some overrides are write-only** — server rows carry no order (the backend returns its own canonical order, so reordering never plans a change). Within a row's prompt/tool overrides, `alias` and `description` are write-only per portal: they cannot drift, and they land empty on import — re-assert them from configuration.
+**Rows keep their order; some overrides are write-only** — server rows are applied in the order declared, and reordering them is an in-place update. Within a row's prompt/tool overrides, `alias` and `description` are write-only per portal: they cannot drift, and they land empty on import — re-assert them from configuration.
 
 **Code mode is on by default** — `allowCodeMode` lets connecting clients execute code against portal tools. Cloudflare defaults it to enabled; turn it off for non-engineering audiences.
 

@@ -10,7 +10,7 @@ output "enabled" {
 
 output "status" {
   description = "The Email Routing configuration status"
-  value       = cloudflare_email_routing_settings.main.status
+  value       = data.cloudflare_email_routing_settings.main.status
 }
 
 output "name" {

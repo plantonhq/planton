@@ -14,6 +14,7 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type OrganizationMeta struct {
+	AreChildAccountsAccessibleByOrgMembers *bool `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -24,6 +25,7 @@ type OrganizationMeta struct {
 	ManagedBy     *string  `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags *OrganizationMetaTenantFlags `pulumi:"tenantFlags"`
+	TenantType  *string                      `pulumi:"tenantType"`
 }
 
 // OrganizationMetaInput is an input type that accepts OrganizationMetaArgs and OrganizationMetaOutput values.
@@ -38,6 +40,7 @@ type OrganizationMetaInput interface {
 }
 
 type OrganizationMetaArgs struct {
+	AreChildAccountsAccessibleByOrgMembers pulumi.BoolPtrInput `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -48,6 +51,7 @@ type OrganizationMetaArgs struct {
 	ManagedBy     pulumi.StringPtrInput   `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags OrganizationMetaTenantFlagsPtrInput `pulumi:"tenantFlags"`
+	TenantType  pulumi.StringPtrInput               `pulumi:"tenantType"`
 }
 
 func (OrganizationMetaArgs) ElementType() reflect.Type {
@@ -127,6 +131,10 @@ func (o OrganizationMetaOutput) ToOrganizationMetaPtrOutputWithContext(ctx conte
 	}).(OrganizationMetaPtrOutput)
 }
 
+func (o OrganizationMetaOutput) AreChildAccountsAccessibleByOrgMembers() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v OrganizationMeta) *bool { return v.AreChildAccountsAccessibleByOrgMembers }).(pulumi.BoolPtrOutput)
+}
+
 // Ordered chain of organization tags from the root organization down to
 // (and including) this organization itself. Root organizations return a
 // single-element array containing their own tag; sub-organizations return
@@ -144,6 +152,10 @@ func (o OrganizationMetaOutput) ManagedBy() pulumi.StringPtrOutput {
 // Enable features for Organizations.
 func (o OrganizationMetaOutput) TenantFlags() OrganizationMetaTenantFlagsPtrOutput {
 	return o.ApplyT(func(v OrganizationMeta) *OrganizationMetaTenantFlags { return v.TenantFlags }).(OrganizationMetaTenantFlagsPtrOutput)
+}
+
+func (o OrganizationMetaOutput) TenantType() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationMeta) *string { return v.TenantType }).(pulumi.StringPtrOutput)
 }
 
 type OrganizationMetaPtrOutput struct{ *pulumi.OutputState }
@@ -168,6 +180,15 @@ func (o OrganizationMetaPtrOutput) Elem() OrganizationMetaOutput {
 		var ret OrganizationMeta
 		return ret
 	}).(OrganizationMetaOutput)
+}
+
+func (o OrganizationMetaPtrOutput) AreChildAccountsAccessibleByOrgMembers() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *OrganizationMeta) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.AreChildAccountsAccessibleByOrgMembers
+	}).(pulumi.BoolPtrOutput)
 }
 
 // Ordered chain of organization tags from the root organization down to
@@ -202,6 +223,15 @@ func (o OrganizationMetaPtrOutput) TenantFlags() OrganizationMetaTenantFlagsPtrO
 		}
 		return v.TenantFlags
 	}).(OrganizationMetaTenantFlagsPtrOutput)
+}
+
+func (o OrganizationMetaPtrOutput) TenantType() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *OrganizationMeta) *string {
+		if v == nil {
+			return nil
+		}
+		return v.TenantType
+	}).(pulumi.StringPtrOutput)
 }
 
 type OrganizationMetaTenantFlags struct {
@@ -443,8 +473,7 @@ func (o OrganizationMetaTenantFlagsPtrOutput) SubOrgCreation() pulumi.StringPtrO
 }
 
 type OrganizationParent struct {
-	Id   string  `pulumi:"id"`
-	Name *string `pulumi:"name"`
+	Id string `pulumi:"id"`
 }
 
 // OrganizationParentInput is an input type that accepts OrganizationParentArgs and OrganizationParentOutput values.
@@ -459,8 +488,7 @@ type OrganizationParentInput interface {
 }
 
 type OrganizationParentArgs struct {
-	Id   pulumi.StringInput    `pulumi:"id"`
-	Name pulumi.StringPtrInput `pulumi:"name"`
+	Id pulumi.StringInput `pulumi:"id"`
 }
 
 func (OrganizationParentArgs) ElementType() reflect.Type {
@@ -544,10 +572,6 @@ func (o OrganizationParentOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v OrganizationParent) string { return v.Id }).(pulumi.StringOutput)
 }
 
-func (o OrganizationParentOutput) Name() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v OrganizationParent) *string { return v.Name }).(pulumi.StringPtrOutput)
-}
-
 type OrganizationParentPtrOutput struct{ *pulumi.OutputState }
 
 func (OrganizationParentPtrOutput) ElementType() reflect.Type {
@@ -581,21 +605,21 @@ func (o OrganizationParentPtrOutput) Id() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-func (o OrganizationParentPtrOutput) Name() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *OrganizationParent) *string {
-		if v == nil {
-			return nil
-		}
-		return v.Name
-	}).(pulumi.StringPtrOutput)
-}
-
 type GetOrganizationFilter struct {
 	Containing *GetOrganizationFilterContaining `pulumi:"containing"`
+	// Sort direction for the <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> field. Defaults to <span pulumi-lang-nodejs="`asc`" pulumi-lang-dotnet="`Asc`" pulumi-lang-go="`asc`" pulumi-lang-python="`asc`" pulumi-lang-yaml="`asc`" pulumi-lang-java="`asc`" pulumi-lang-hcl="`asc`">`asc`</span> when <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is
+	// specified.
+	// Available values: "asc", "desc".
+	Direction *string `pulumi:"direction"`
 	// Only return organizations with the specified IDs (ex. id=foo&id=bar). Send multiple elements
 	// by repeating the query value.
-	Ids  []string                   `pulumi:"ids"`
-	Name *GetOrganizationFilterName `pulumi:"name"`
+	Ids    []string                     `pulumi:"ids"`
+	Member *GetOrganizationFilterMember `pulumi:"member"`
+	Name   *GetOrganizationFilterName   `pulumi:"name"`
+	// Field to order results by. Currently supported values: <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span>.
+	// When not specified, results are ordered by hierarchy.
+	// Available values: "name".
+	OrderBy *string `pulumi:"orderBy"`
 	// The amount of items to return. Defaults to 10.
 	PageSize *int `pulumi:"pageSize"`
 	// An opaque token returned from the last list response that when
@@ -617,10 +641,19 @@ type GetOrganizationFilterInput interface {
 
 type GetOrganizationFilterArgs struct {
 	Containing GetOrganizationFilterContainingPtrInput `pulumi:"containing"`
+	// Sort direction for the <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> field. Defaults to <span pulumi-lang-nodejs="`asc`" pulumi-lang-dotnet="`Asc`" pulumi-lang-go="`asc`" pulumi-lang-python="`asc`" pulumi-lang-yaml="`asc`" pulumi-lang-java="`asc`" pulumi-lang-hcl="`asc`">`asc`</span> when <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is
+	// specified.
+	// Available values: "asc", "desc".
+	Direction pulumi.StringPtrInput `pulumi:"direction"`
 	// Only return organizations with the specified IDs (ex. id=foo&id=bar). Send multiple elements
 	// by repeating the query value.
-	Ids  pulumi.StringArrayInput           `pulumi:"ids"`
-	Name GetOrganizationFilterNamePtrInput `pulumi:"name"`
+	Ids    pulumi.StringArrayInput             `pulumi:"ids"`
+	Member GetOrganizationFilterMemberPtrInput `pulumi:"member"`
+	Name   GetOrganizationFilterNamePtrInput   `pulumi:"name"`
+	// Field to order results by. Currently supported values: <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span>.
+	// When not specified, results are ordered by hierarchy.
+	// Available values: "name".
+	OrderBy pulumi.StringPtrInput `pulumi:"orderBy"`
 	// The amount of items to return. Defaults to 10.
 	PageSize pulumi.IntPtrInput `pulumi:"pageSize"`
 	// An opaque token returned from the last list response that when
@@ -710,14 +743,32 @@ func (o GetOrganizationFilterOutput) Containing() GetOrganizationFilterContainin
 	return o.ApplyT(func(v GetOrganizationFilter) *GetOrganizationFilterContaining { return v.Containing }).(GetOrganizationFilterContainingPtrOutput)
 }
 
+// Sort direction for the <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> field. Defaults to <span pulumi-lang-nodejs="`asc`" pulumi-lang-dotnet="`Asc`" pulumi-lang-go="`asc`" pulumi-lang-python="`asc`" pulumi-lang-yaml="`asc`" pulumi-lang-java="`asc`" pulumi-lang-hcl="`asc`">`asc`</span> when <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is
+// specified.
+// Available values: "asc", "desc".
+func (o GetOrganizationFilterOutput) Direction() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetOrganizationFilter) *string { return v.Direction }).(pulumi.StringPtrOutput)
+}
+
 // Only return organizations with the specified IDs (ex. id=foo&id=bar). Send multiple elements
 // by repeating the query value.
 func (o GetOrganizationFilterOutput) Ids() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetOrganizationFilter) []string { return v.Ids }).(pulumi.StringArrayOutput)
 }
 
+func (o GetOrganizationFilterOutput) Member() GetOrganizationFilterMemberPtrOutput {
+	return o.ApplyT(func(v GetOrganizationFilter) *GetOrganizationFilterMember { return v.Member }).(GetOrganizationFilterMemberPtrOutput)
+}
+
 func (o GetOrganizationFilterOutput) Name() GetOrganizationFilterNamePtrOutput {
 	return o.ApplyT(func(v GetOrganizationFilter) *GetOrganizationFilterName { return v.Name }).(GetOrganizationFilterNamePtrOutput)
+}
+
+// Field to order results by. Currently supported values: <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span>.
+// When not specified, results are ordered by hierarchy.
+// Available values: "name".
+func (o GetOrganizationFilterOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetOrganizationFilter) *string { return v.OrderBy }).(pulumi.StringPtrOutput)
 }
 
 // The amount of items to return. Defaults to 10.
@@ -768,6 +819,18 @@ func (o GetOrganizationFilterPtrOutput) Containing() GetOrganizationFilterContai
 	}).(GetOrganizationFilterContainingPtrOutput)
 }
 
+// Sort direction for the <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> field. Defaults to <span pulumi-lang-nodejs="`asc`" pulumi-lang-dotnet="`Asc`" pulumi-lang-go="`asc`" pulumi-lang-python="`asc`" pulumi-lang-yaml="`asc`" pulumi-lang-java="`asc`" pulumi-lang-hcl="`asc`">`asc`</span> when <span pulumi-lang-nodejs="`orderBy`" pulumi-lang-dotnet="`OrderBy`" pulumi-lang-go="`orderBy`" pulumi-lang-python="`order_by`" pulumi-lang-yaml="`orderBy`" pulumi-lang-java="`orderBy`" pulumi-lang-hcl="`order_by`">`orderBy`</span> is
+// specified.
+// Available values: "asc", "desc".
+func (o GetOrganizationFilterPtrOutput) Direction() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetOrganizationFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Direction
+	}).(pulumi.StringPtrOutput)
+}
+
 // Only return organizations with the specified IDs (ex. id=foo&id=bar). Send multiple elements
 // by repeating the query value.
 func (o GetOrganizationFilterPtrOutput) Ids() pulumi.StringArrayOutput {
@@ -779,6 +842,15 @@ func (o GetOrganizationFilterPtrOutput) Ids() pulumi.StringArrayOutput {
 	}).(pulumi.StringArrayOutput)
 }
 
+func (o GetOrganizationFilterPtrOutput) Member() GetOrganizationFilterMemberPtrOutput {
+	return o.ApplyT(func(v *GetOrganizationFilter) *GetOrganizationFilterMember {
+		if v == nil {
+			return nil
+		}
+		return v.Member
+	}).(GetOrganizationFilterMemberPtrOutput)
+}
+
 func (o GetOrganizationFilterPtrOutput) Name() GetOrganizationFilterNamePtrOutput {
 	return o.ApplyT(func(v *GetOrganizationFilter) *GetOrganizationFilterName {
 		if v == nil {
@@ -786,6 +858,18 @@ func (o GetOrganizationFilterPtrOutput) Name() GetOrganizationFilterNamePtrOutpu
 		}
 		return v.Name
 	}).(GetOrganizationFilterNamePtrOutput)
+}
+
+// Field to order results by. Currently supported values: <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`" pulumi-lang-hcl="`name`">`name`</span>.
+// When not specified, results are ordered by hierarchy.
+// Available values: "name".
+func (o GetOrganizationFilterPtrOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetOrganizationFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.OrderBy
+	}).(pulumi.StringPtrOutput)
 }
 
 // The amount of items to return. Defaults to 10.
@@ -1002,6 +1086,147 @@ func (o GetOrganizationFilterContainingPtrOutput) User() pulumi.StringPtrOutput 
 			return nil
 		}
 		return v.User
+	}).(pulumi.StringPtrOutput)
+}
+
+type GetOrganizationFilterMember struct {
+	// Filter organizations to those where the given user, by email, is an active member of
+	// that exact organization. This does not include hierarchy-derived access.
+	Email *string `pulumi:"email"`
+}
+
+// GetOrganizationFilterMemberInput is an input type that accepts GetOrganizationFilterMemberArgs and GetOrganizationFilterMemberOutput values.
+// You can construct a concrete instance of `GetOrganizationFilterMemberInput` via:
+//
+//	GetOrganizationFilterMemberArgs{...}
+type GetOrganizationFilterMemberInput interface {
+	pulumi.Input
+
+	ToGetOrganizationFilterMemberOutput() GetOrganizationFilterMemberOutput
+	ToGetOrganizationFilterMemberOutputWithContext(context.Context) GetOrganizationFilterMemberOutput
+}
+
+type GetOrganizationFilterMemberArgs struct {
+	// Filter organizations to those where the given user, by email, is an active member of
+	// that exact organization. This does not include hierarchy-derived access.
+	Email pulumi.StringPtrInput `pulumi:"email"`
+}
+
+func (GetOrganizationFilterMemberArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetOrganizationFilterMember)(nil)).Elem()
+}
+
+func (i GetOrganizationFilterMemberArgs) ToGetOrganizationFilterMemberOutput() GetOrganizationFilterMemberOutput {
+	return i.ToGetOrganizationFilterMemberOutputWithContext(context.Background())
+}
+
+func (i GetOrganizationFilterMemberArgs) ToGetOrganizationFilterMemberOutputWithContext(ctx context.Context) GetOrganizationFilterMemberOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationFilterMemberOutput)
+}
+
+func (i GetOrganizationFilterMemberArgs) ToGetOrganizationFilterMemberPtrOutput() GetOrganizationFilterMemberPtrOutput {
+	return i.ToGetOrganizationFilterMemberPtrOutputWithContext(context.Background())
+}
+
+func (i GetOrganizationFilterMemberArgs) ToGetOrganizationFilterMemberPtrOutputWithContext(ctx context.Context) GetOrganizationFilterMemberPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationFilterMemberOutput).ToGetOrganizationFilterMemberPtrOutputWithContext(ctx)
+}
+
+// GetOrganizationFilterMemberPtrInput is an input type that accepts GetOrganizationFilterMemberArgs, GetOrganizationFilterMemberPtr and GetOrganizationFilterMemberPtrOutput values.
+// You can construct a concrete instance of `GetOrganizationFilterMemberPtrInput` via:
+//
+//	        GetOrganizationFilterMemberArgs{...}
+//
+//	or:
+//
+//	        nil
+type GetOrganizationFilterMemberPtrInput interface {
+	pulumi.Input
+
+	ToGetOrganizationFilterMemberPtrOutput() GetOrganizationFilterMemberPtrOutput
+	ToGetOrganizationFilterMemberPtrOutputWithContext(context.Context) GetOrganizationFilterMemberPtrOutput
+}
+
+type getOrganizationFilterMemberPtrType GetOrganizationFilterMemberArgs
+
+func GetOrganizationFilterMemberPtr(v *GetOrganizationFilterMemberArgs) GetOrganizationFilterMemberPtrInput {
+	return (*getOrganizationFilterMemberPtrType)(v)
+}
+
+func (*getOrganizationFilterMemberPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetOrganizationFilterMember)(nil)).Elem()
+}
+
+func (i *getOrganizationFilterMemberPtrType) ToGetOrganizationFilterMemberPtrOutput() GetOrganizationFilterMemberPtrOutput {
+	return i.ToGetOrganizationFilterMemberPtrOutputWithContext(context.Background())
+}
+
+func (i *getOrganizationFilterMemberPtrType) ToGetOrganizationFilterMemberPtrOutputWithContext(ctx context.Context) GetOrganizationFilterMemberPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationFilterMemberPtrOutput)
+}
+
+type GetOrganizationFilterMemberOutput struct{ *pulumi.OutputState }
+
+func (GetOrganizationFilterMemberOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetOrganizationFilterMember)(nil)).Elem()
+}
+
+func (o GetOrganizationFilterMemberOutput) ToGetOrganizationFilterMemberOutput() GetOrganizationFilterMemberOutput {
+	return o
+}
+
+func (o GetOrganizationFilterMemberOutput) ToGetOrganizationFilterMemberOutputWithContext(ctx context.Context) GetOrganizationFilterMemberOutput {
+	return o
+}
+
+func (o GetOrganizationFilterMemberOutput) ToGetOrganizationFilterMemberPtrOutput() GetOrganizationFilterMemberPtrOutput {
+	return o.ToGetOrganizationFilterMemberPtrOutputWithContext(context.Background())
+}
+
+func (o GetOrganizationFilterMemberOutput) ToGetOrganizationFilterMemberPtrOutputWithContext(ctx context.Context) GetOrganizationFilterMemberPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v GetOrganizationFilterMember) *GetOrganizationFilterMember {
+		return &v
+	}).(GetOrganizationFilterMemberPtrOutput)
+}
+
+// Filter organizations to those where the given user, by email, is an active member of
+// that exact organization. This does not include hierarchy-derived access.
+func (o GetOrganizationFilterMemberOutput) Email() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetOrganizationFilterMember) *string { return v.Email }).(pulumi.StringPtrOutput)
+}
+
+type GetOrganizationFilterMemberPtrOutput struct{ *pulumi.OutputState }
+
+func (GetOrganizationFilterMemberPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetOrganizationFilterMember)(nil)).Elem()
+}
+
+func (o GetOrganizationFilterMemberPtrOutput) ToGetOrganizationFilterMemberPtrOutput() GetOrganizationFilterMemberPtrOutput {
+	return o
+}
+
+func (o GetOrganizationFilterMemberPtrOutput) ToGetOrganizationFilterMemberPtrOutputWithContext(ctx context.Context) GetOrganizationFilterMemberPtrOutput {
+	return o
+}
+
+func (o GetOrganizationFilterMemberPtrOutput) Elem() GetOrganizationFilterMemberOutput {
+	return o.ApplyT(func(v *GetOrganizationFilterMember) GetOrganizationFilterMember {
+		if v != nil {
+			return *v
+		}
+		var ret GetOrganizationFilterMember
+		return ret
+	}).(GetOrganizationFilterMemberOutput)
+}
+
+// Filter organizations to those where the given user, by email, is an active member of
+// that exact organization. This does not include hierarchy-derived access.
+func (o GetOrganizationFilterMemberPtrOutput) Email() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetOrganizationFilterMember) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Email
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -1334,6 +1559,7 @@ func (o GetOrganizationFilterParentPtrOutput) Id() pulumi.StringPtrOutput {
 }
 
 type GetOrganizationMeta struct {
+	AreChildAccountsAccessibleByOrgMembers bool `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -1344,6 +1570,7 @@ type GetOrganizationMeta struct {
 	ManagedBy     string   `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags GetOrganizationMetaTenantFlags `pulumi:"tenantFlags"`
+	TenantType  string                         `pulumi:"tenantType"`
 }
 
 // GetOrganizationMetaInput is an input type that accepts GetOrganizationMetaArgs and GetOrganizationMetaOutput values.
@@ -1358,6 +1585,7 @@ type GetOrganizationMetaInput interface {
 }
 
 type GetOrganizationMetaArgs struct {
+	AreChildAccountsAccessibleByOrgMembers pulumi.BoolInput `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -1368,6 +1596,7 @@ type GetOrganizationMetaArgs struct {
 	ManagedBy     pulumi.StringInput      `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags GetOrganizationMetaTenantFlagsInput `pulumi:"tenantFlags"`
+	TenantType  pulumi.StringInput                  `pulumi:"tenantType"`
 }
 
 func (GetOrganizationMetaArgs) ElementType() reflect.Type {
@@ -1396,6 +1625,10 @@ func (o GetOrganizationMetaOutput) ToGetOrganizationMetaOutputWithContext(ctx co
 	return o
 }
 
+func (o GetOrganizationMetaOutput) AreChildAccountsAccessibleByOrgMembers() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetOrganizationMeta) bool { return v.AreChildAccountsAccessibleByOrgMembers }).(pulumi.BoolOutput)
+}
+
 // Ordered chain of organization tags from the root organization down to
 // (and including) this organization itself. Root organizations return a
 // single-element array containing their own tag; sub-organizations return
@@ -1413,6 +1646,10 @@ func (o GetOrganizationMetaOutput) ManagedBy() pulumi.StringOutput {
 // Enable features for Organizations.
 func (o GetOrganizationMetaOutput) TenantFlags() GetOrganizationMetaTenantFlagsOutput {
 	return o.ApplyT(func(v GetOrganizationMeta) GetOrganizationMetaTenantFlags { return v.TenantFlags }).(GetOrganizationMetaTenantFlagsOutput)
+}
+
+func (o GetOrganizationMetaOutput) TenantType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetOrganizationMeta) string { return v.TenantType }).(pulumi.StringOutput)
 }
 
 type GetOrganizationMetaTenantFlags struct {
@@ -1748,6 +1985,147 @@ func (o GetOrganizationsContainingPtrOutput) User() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
+type GetOrganizationsMember struct {
+	// Filter organizations to those where the given user, by email, is an active member of
+	// that exact organization. This does not include hierarchy-derived access.
+	Email *string `pulumi:"email"`
+}
+
+// GetOrganizationsMemberInput is an input type that accepts GetOrganizationsMemberArgs and GetOrganizationsMemberOutput values.
+// You can construct a concrete instance of `GetOrganizationsMemberInput` via:
+//
+//	GetOrganizationsMemberArgs{...}
+type GetOrganizationsMemberInput interface {
+	pulumi.Input
+
+	ToGetOrganizationsMemberOutput() GetOrganizationsMemberOutput
+	ToGetOrganizationsMemberOutputWithContext(context.Context) GetOrganizationsMemberOutput
+}
+
+type GetOrganizationsMemberArgs struct {
+	// Filter organizations to those where the given user, by email, is an active member of
+	// that exact organization. This does not include hierarchy-derived access.
+	Email pulumi.StringPtrInput `pulumi:"email"`
+}
+
+func (GetOrganizationsMemberArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetOrganizationsMember)(nil)).Elem()
+}
+
+func (i GetOrganizationsMemberArgs) ToGetOrganizationsMemberOutput() GetOrganizationsMemberOutput {
+	return i.ToGetOrganizationsMemberOutputWithContext(context.Background())
+}
+
+func (i GetOrganizationsMemberArgs) ToGetOrganizationsMemberOutputWithContext(ctx context.Context) GetOrganizationsMemberOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationsMemberOutput)
+}
+
+func (i GetOrganizationsMemberArgs) ToGetOrganizationsMemberPtrOutput() GetOrganizationsMemberPtrOutput {
+	return i.ToGetOrganizationsMemberPtrOutputWithContext(context.Background())
+}
+
+func (i GetOrganizationsMemberArgs) ToGetOrganizationsMemberPtrOutputWithContext(ctx context.Context) GetOrganizationsMemberPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationsMemberOutput).ToGetOrganizationsMemberPtrOutputWithContext(ctx)
+}
+
+// GetOrganizationsMemberPtrInput is an input type that accepts GetOrganizationsMemberArgs, GetOrganizationsMemberPtr and GetOrganizationsMemberPtrOutput values.
+// You can construct a concrete instance of `GetOrganizationsMemberPtrInput` via:
+//
+//	        GetOrganizationsMemberArgs{...}
+//
+//	or:
+//
+//	        nil
+type GetOrganizationsMemberPtrInput interface {
+	pulumi.Input
+
+	ToGetOrganizationsMemberPtrOutput() GetOrganizationsMemberPtrOutput
+	ToGetOrganizationsMemberPtrOutputWithContext(context.Context) GetOrganizationsMemberPtrOutput
+}
+
+type getOrganizationsMemberPtrType GetOrganizationsMemberArgs
+
+func GetOrganizationsMemberPtr(v *GetOrganizationsMemberArgs) GetOrganizationsMemberPtrInput {
+	return (*getOrganizationsMemberPtrType)(v)
+}
+
+func (*getOrganizationsMemberPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetOrganizationsMember)(nil)).Elem()
+}
+
+func (i *getOrganizationsMemberPtrType) ToGetOrganizationsMemberPtrOutput() GetOrganizationsMemberPtrOutput {
+	return i.ToGetOrganizationsMemberPtrOutputWithContext(context.Background())
+}
+
+func (i *getOrganizationsMemberPtrType) ToGetOrganizationsMemberPtrOutputWithContext(ctx context.Context) GetOrganizationsMemberPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetOrganizationsMemberPtrOutput)
+}
+
+type GetOrganizationsMemberOutput struct{ *pulumi.OutputState }
+
+func (GetOrganizationsMemberOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetOrganizationsMember)(nil)).Elem()
+}
+
+func (o GetOrganizationsMemberOutput) ToGetOrganizationsMemberOutput() GetOrganizationsMemberOutput {
+	return o
+}
+
+func (o GetOrganizationsMemberOutput) ToGetOrganizationsMemberOutputWithContext(ctx context.Context) GetOrganizationsMemberOutput {
+	return o
+}
+
+func (o GetOrganizationsMemberOutput) ToGetOrganizationsMemberPtrOutput() GetOrganizationsMemberPtrOutput {
+	return o.ToGetOrganizationsMemberPtrOutputWithContext(context.Background())
+}
+
+func (o GetOrganizationsMemberOutput) ToGetOrganizationsMemberPtrOutputWithContext(ctx context.Context) GetOrganizationsMemberPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v GetOrganizationsMember) *GetOrganizationsMember {
+		return &v
+	}).(GetOrganizationsMemberPtrOutput)
+}
+
+// Filter organizations to those where the given user, by email, is an active member of
+// that exact organization. This does not include hierarchy-derived access.
+func (o GetOrganizationsMemberOutput) Email() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetOrganizationsMember) *string { return v.Email }).(pulumi.StringPtrOutput)
+}
+
+type GetOrganizationsMemberPtrOutput struct{ *pulumi.OutputState }
+
+func (GetOrganizationsMemberPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetOrganizationsMember)(nil)).Elem()
+}
+
+func (o GetOrganizationsMemberPtrOutput) ToGetOrganizationsMemberPtrOutput() GetOrganizationsMemberPtrOutput {
+	return o
+}
+
+func (o GetOrganizationsMemberPtrOutput) ToGetOrganizationsMemberPtrOutputWithContext(ctx context.Context) GetOrganizationsMemberPtrOutput {
+	return o
+}
+
+func (o GetOrganizationsMemberPtrOutput) Elem() GetOrganizationsMemberOutput {
+	return o.ApplyT(func(v *GetOrganizationsMember) GetOrganizationsMember {
+		if v != nil {
+			return *v
+		}
+		var ret GetOrganizationsMember
+		return ret
+	}).(GetOrganizationsMemberOutput)
+}
+
+// Filter organizations to those where the given user, by email, is an active member of
+// that exact organization. This does not include hierarchy-derived access.
+func (o GetOrganizationsMemberPtrOutput) Email() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetOrganizationsMember) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Email
+	}).(pulumi.StringPtrOutput)
+}
+
 type GetOrganizationsName struct {
 	// (case-insensitive) Filter the list of organizations to where the name contains a particular
 	// string.
@@ -1938,7 +2316,7 @@ func (o GetOrganizationsNamePtrOutput) StartsWith() pulumi.StringPtrOutput {
 type GetOrganizationsParent struct {
 	// Filter the list of organizations to the ones that are a sub-organization
 	// of the specified organization.
-	Id string `pulumi:"id"`
+	Id *string `pulumi:"id"`
 }
 
 // GetOrganizationsParentInput is an input type that accepts GetOrganizationsParentArgs and GetOrganizationsParentOutput values.
@@ -1955,7 +2333,7 @@ type GetOrganizationsParentInput interface {
 type GetOrganizationsParentArgs struct {
 	// Filter the list of organizations to the ones that are a sub-organization
 	// of the specified organization.
-	Id pulumi.StringInput `pulumi:"id"`
+	Id pulumi.StringPtrInput `pulumi:"id"`
 }
 
 func (GetOrganizationsParentArgs) ElementType() reflect.Type {
@@ -2037,8 +2415,8 @@ func (o GetOrganizationsParentOutput) ToGetOrganizationsParentPtrOutputWithConte
 
 // Filter the list of organizations to the ones that are a sub-organization
 // of the specified organization.
-func (o GetOrganizationsParentOutput) Id() pulumi.StringOutput {
-	return o.ApplyT(func(v GetOrganizationsParent) string { return v.Id }).(pulumi.StringOutput)
+func (o GetOrganizationsParentOutput) Id() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetOrganizationsParent) *string { return v.Id }).(pulumi.StringPtrOutput)
 }
 
 type GetOrganizationsParentPtrOutput struct{ *pulumi.OutputState }
@@ -2072,7 +2450,7 @@ func (o GetOrganizationsParentPtrOutput) Id() pulumi.StringPtrOutput {
 		if v == nil {
 			return nil
 		}
-		return &v.Id
+		return v.Id
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -2201,6 +2579,7 @@ func (o GetOrganizationsResultArrayOutput) Index(i pulumi.IntInput) GetOrganizat
 }
 
 type GetOrganizationsResultMeta struct {
+	AreChildAccountsAccessibleByOrgMembers bool `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -2211,6 +2590,7 @@ type GetOrganizationsResultMeta struct {
 	ManagedBy     string   `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags GetOrganizationsResultMetaTenantFlags `pulumi:"tenantFlags"`
+	TenantType  string                                `pulumi:"tenantType"`
 }
 
 // GetOrganizationsResultMetaInput is an input type that accepts GetOrganizationsResultMetaArgs and GetOrganizationsResultMetaOutput values.
@@ -2225,6 +2605,7 @@ type GetOrganizationsResultMetaInput interface {
 }
 
 type GetOrganizationsResultMetaArgs struct {
+	AreChildAccountsAccessibleByOrgMembers pulumi.BoolInput `pulumi:"areChildAccountsAccessibleByOrgMembers"`
 	// Ordered chain of organization tags from the root organization down to
 	// (and including) this organization itself. Root organizations return a
 	// single-element array containing their own tag; sub-organizations return
@@ -2235,6 +2616,7 @@ type GetOrganizationsResultMetaArgs struct {
 	ManagedBy     pulumi.StringInput      `pulumi:"managedBy"`
 	// Enable features for Organizations.
 	TenantFlags GetOrganizationsResultMetaTenantFlagsInput `pulumi:"tenantFlags"`
+	TenantType  pulumi.StringInput                         `pulumi:"tenantType"`
 }
 
 func (GetOrganizationsResultMetaArgs) ElementType() reflect.Type {
@@ -2263,6 +2645,10 @@ func (o GetOrganizationsResultMetaOutput) ToGetOrganizationsResultMetaOutputWith
 	return o
 }
 
+func (o GetOrganizationsResultMetaOutput) AreChildAccountsAccessibleByOrgMembers() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetOrganizationsResultMeta) bool { return v.AreChildAccountsAccessibleByOrgMembers }).(pulumi.BoolOutput)
+}
+
 // Ordered chain of organization tags from the root organization down to
 // (and including) this organization itself. Root organizations return a
 // single-element array containing their own tag; sub-organizations return
@@ -2280,6 +2666,10 @@ func (o GetOrganizationsResultMetaOutput) ManagedBy() pulumi.StringOutput {
 // Enable features for Organizations.
 func (o GetOrganizationsResultMetaOutput) TenantFlags() GetOrganizationsResultMetaTenantFlagsOutput {
 	return o.ApplyT(func(v GetOrganizationsResultMeta) GetOrganizationsResultMetaTenantFlags { return v.TenantFlags }).(GetOrganizationsResultMetaTenantFlagsOutput)
+}
+
+func (o GetOrganizationsResultMetaOutput) TenantType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetOrganizationsResultMeta) string { return v.TenantType }).(pulumi.StringOutput)
 }
 
 type GetOrganizationsResultMetaTenantFlags struct {
@@ -2512,6 +2902,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterPtrInput)(nil)).Elem(), GetOrganizationFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterContainingInput)(nil)).Elem(), GetOrganizationFilterContainingArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterContainingPtrInput)(nil)).Elem(), GetOrganizationFilterContainingArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterMemberInput)(nil)).Elem(), GetOrganizationFilterMemberArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterMemberPtrInput)(nil)).Elem(), GetOrganizationFilterMemberArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterNameInput)(nil)).Elem(), GetOrganizationFilterNameArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterNamePtrInput)(nil)).Elem(), GetOrganizationFilterNameArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationFilterParentInput)(nil)).Elem(), GetOrganizationFilterParentArgs{})
@@ -2521,6 +2913,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationParentInput)(nil)).Elem(), GetOrganizationParentArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsContainingInput)(nil)).Elem(), GetOrganizationsContainingArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsContainingPtrInput)(nil)).Elem(), GetOrganizationsContainingArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsMemberInput)(nil)).Elem(), GetOrganizationsMemberArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsMemberPtrInput)(nil)).Elem(), GetOrganizationsMemberArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsNameInput)(nil)).Elem(), GetOrganizationsNameArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsNamePtrInput)(nil)).Elem(), GetOrganizationsNameArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetOrganizationsParentInput)(nil)).Elem(), GetOrganizationsParentArgs{})
@@ -2541,6 +2935,8 @@ func init() {
 	pulumi.RegisterOutputType(GetOrganizationFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetOrganizationFilterContainingOutput{})
 	pulumi.RegisterOutputType(GetOrganizationFilterContainingPtrOutput{})
+	pulumi.RegisterOutputType(GetOrganizationFilterMemberOutput{})
+	pulumi.RegisterOutputType(GetOrganizationFilterMemberPtrOutput{})
 	pulumi.RegisterOutputType(GetOrganizationFilterNameOutput{})
 	pulumi.RegisterOutputType(GetOrganizationFilterNamePtrOutput{})
 	pulumi.RegisterOutputType(GetOrganizationFilterParentOutput{})
@@ -2550,6 +2946,8 @@ func init() {
 	pulumi.RegisterOutputType(GetOrganizationParentOutput{})
 	pulumi.RegisterOutputType(GetOrganizationsContainingOutput{})
 	pulumi.RegisterOutputType(GetOrganizationsContainingPtrOutput{})
+	pulumi.RegisterOutputType(GetOrganizationsMemberOutput{})
+	pulumi.RegisterOutputType(GetOrganizationsMemberPtrOutput{})
 	pulumi.RegisterOutputType(GetOrganizationsNameOutput{})
 	pulumi.RegisterOutputType(GetOrganizationsNamePtrOutput{})
 	pulumi.RegisterOutputType(GetOrganizationsParentOutput{})

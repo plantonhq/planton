@@ -4,19 +4,18 @@
 resource "cloudflare_email_routing_settings" "main" {
   zone_id = var.spec.zone_id
 
-  lifecycle {
-    # Subaddressing (user+tag@ delivered to user@) is left to Cloudflare. The
-    # provider cannot write it: Create enables routing with the zone id alone,
-    # Update is a no-op that hands back the prior state, and Read records
-    # whatever Cloudflare holds (false on a zone nobody changed). Planning it
-    # would propose an update on every zone whose value differs from the
-    # configuration -- every adopted zone included -- and that update always
-    # fails "Provider produced inconsistent result after apply". Ignoring it
-    # keeps adoption at zero change and every later apply clean; the zone's
-    # value is set in the Cloudflare dashboard (provider-parity.yaml records
-    # the exclusion and its unblock).
-    ignore_changes = [support_subaddress]
-  }
+  # Subaddressing (user+tag@ delivered to user@) is sent only when the spec
+  # sets it: left out, the provider keeps the value the zone holds at
+  # Cloudflare, so an adopted zone imports with no change.
+  support_subaddress = var.spec.support_subaddress
+}
+
+# The zone's routing status, read after every apply. The settings resource
+# keeps whatever its last write answered, and the write that sets
+# subaddressing answers without the status, so the status output is read from
+# Cloudflare rather than from that answer.
+data "cloudflare_email_routing_settings" "main" {
+  zone_id = cloudflare_email_routing_settings.main.zone_id
 }
 
 # The single per-zone catch-all rule (folded), created only when configured.

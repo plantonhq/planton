@@ -3,7 +3,7 @@
 
 # The pulumi-cloudflare provider every Cloudflare Pulumi module runs. Pulumi
 # starts this plugin version for every resource the SDK registers.
-cloudflare_provider_version=6.23.1
+cloudflare_provider_version=6.25.0
 
 # The Pulumi CLI whose Go generator writes the SDK. Another version may write
 # different code, so the generator refuses any other.

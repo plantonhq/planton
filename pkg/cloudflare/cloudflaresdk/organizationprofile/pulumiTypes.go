@@ -14,11 +14,11 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type OrganizationProfileType struct {
-	BusinessAddress  string `pulumi:"businessAddress"`
-	BusinessEmail    string `pulumi:"businessEmail"`
-	BusinessName     string `pulumi:"businessName"`
-	BusinessPhone    string `pulumi:"businessPhone"`
-	ExternalMetadata string `pulumi:"externalMetadata"`
+	BusinessAddress  *string `pulumi:"businessAddress"`
+	BusinessEmail    *string `pulumi:"businessEmail"`
+	BusinessName     *string `pulumi:"businessName"`
+	BusinessPhone    *string `pulumi:"businessPhone"`
+	ExternalMetadata *string `pulumi:"externalMetadata"`
 }
 
 // OrganizationProfileTypeInput is an input type that accepts OrganizationProfileTypeArgs and OrganizationProfileTypeOutput values.
@@ -33,11 +33,11 @@ type OrganizationProfileTypeInput interface {
 }
 
 type OrganizationProfileTypeArgs struct {
-	BusinessAddress  pulumi.StringInput `pulumi:"businessAddress"`
-	BusinessEmail    pulumi.StringInput `pulumi:"businessEmail"`
-	BusinessName     pulumi.StringInput `pulumi:"businessName"`
-	BusinessPhone    pulumi.StringInput `pulumi:"businessPhone"`
-	ExternalMetadata pulumi.StringInput `pulumi:"externalMetadata"`
+	BusinessAddress  pulumi.StringPtrInput `pulumi:"businessAddress"`
+	BusinessEmail    pulumi.StringPtrInput `pulumi:"businessEmail"`
+	BusinessName     pulumi.StringPtrInput `pulumi:"businessName"`
+	BusinessPhone    pulumi.StringPtrInput `pulumi:"businessPhone"`
+	ExternalMetadata pulumi.StringPtrInput `pulumi:"externalMetadata"`
 }
 
 func (OrganizationProfileTypeArgs) ElementType() reflect.Type {
@@ -117,24 +117,24 @@ func (o OrganizationProfileTypeOutput) ToOrganizationProfileTypePtrOutputWithCon
 	}).(OrganizationProfileTypePtrOutput)
 }
 
-func (o OrganizationProfileTypeOutput) BusinessAddress() pulumi.StringOutput {
-	return o.ApplyT(func(v OrganizationProfileType) string { return v.BusinessAddress }).(pulumi.StringOutput)
+func (o OrganizationProfileTypeOutput) BusinessAddress() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationProfileType) *string { return v.BusinessAddress }).(pulumi.StringPtrOutput)
 }
 
-func (o OrganizationProfileTypeOutput) BusinessEmail() pulumi.StringOutput {
-	return o.ApplyT(func(v OrganizationProfileType) string { return v.BusinessEmail }).(pulumi.StringOutput)
+func (o OrganizationProfileTypeOutput) BusinessEmail() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationProfileType) *string { return v.BusinessEmail }).(pulumi.StringPtrOutput)
 }
 
-func (o OrganizationProfileTypeOutput) BusinessName() pulumi.StringOutput {
-	return o.ApplyT(func(v OrganizationProfileType) string { return v.BusinessName }).(pulumi.StringOutput)
+func (o OrganizationProfileTypeOutput) BusinessName() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationProfileType) *string { return v.BusinessName }).(pulumi.StringPtrOutput)
 }
 
-func (o OrganizationProfileTypeOutput) BusinessPhone() pulumi.StringOutput {
-	return o.ApplyT(func(v OrganizationProfileType) string { return v.BusinessPhone }).(pulumi.StringOutput)
+func (o OrganizationProfileTypeOutput) BusinessPhone() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationProfileType) *string { return v.BusinessPhone }).(pulumi.StringPtrOutput)
 }
 
-func (o OrganizationProfileTypeOutput) ExternalMetadata() pulumi.StringOutput {
-	return o.ApplyT(func(v OrganizationProfileType) string { return v.ExternalMetadata }).(pulumi.StringOutput)
+func (o OrganizationProfileTypeOutput) ExternalMetadata() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v OrganizationProfileType) *string { return v.ExternalMetadata }).(pulumi.StringPtrOutput)
 }
 
 type OrganizationProfileTypePtrOutput struct{ *pulumi.OutputState }
@@ -166,7 +166,7 @@ func (o OrganizationProfileTypePtrOutput) BusinessAddress() pulumi.StringPtrOutp
 		if v == nil {
 			return nil
 		}
-		return &v.BusinessAddress
+		return v.BusinessAddress
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -175,7 +175,7 @@ func (o OrganizationProfileTypePtrOutput) BusinessEmail() pulumi.StringPtrOutput
 		if v == nil {
 			return nil
 		}
-		return &v.BusinessEmail
+		return v.BusinessEmail
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -184,7 +184,7 @@ func (o OrganizationProfileTypePtrOutput) BusinessName() pulumi.StringPtrOutput 
 		if v == nil {
 			return nil
 		}
-		return &v.BusinessName
+		return v.BusinessName
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -193,7 +193,7 @@ func (o OrganizationProfileTypePtrOutput) BusinessPhone() pulumi.StringPtrOutput
 		if v == nil {
 			return nil
 		}
-		return &v.BusinessPhone
+		return v.BusinessPhone
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -202,7 +202,7 @@ func (o OrganizationProfileTypePtrOutput) ExternalMetadata() pulumi.StringPtrOut
 		if v == nil {
 			return nil
 		}
-		return &v.ExternalMetadata
+		return v.ExternalMetadata
 	}).(pulumi.StringPtrOutput)
 }
 

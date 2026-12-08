@@ -25,7 +25,7 @@ spec:
         name: Zone Settings Write
         scope: com.cloudflare.api.account.zone
         provenance: derived
-        notes: "Turning Email Routing on and off and managing its DNS records: the Terraform module's cloudflare_email_routing_settings (POST /zones/{zone_id}/email/routing/enable on create, /disable on destroy) and count-gated cloudflare_email_routing_dns (when lock_dns_records is set), and the Pulumi module's matching EmailRoutingSettings and EmailRoutingDns. The provider's own schemas for both resources name Zone Settings Read and Write as their scopes (terraform-provider-cloudflare v5.28.0, internal/services/email_routing_settings and email_routing_dns). Email Routing Rules Write alone is refused at enable with 10000 Authentication error (measured live 2026-12-08 on an active zone). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/)."
+        notes: "Turning Email Routing on and off and managing its DNS records: the Terraform module's cloudflare_email_routing_settings (POST /zones/{zone_id}/email/routing/enable on create, /disable on destroy) and count-gated cloudflare_email_routing_dns (when lock_dns_records is set), and the Pulumi module's matching EmailRoutingSettings and EmailRoutingDns. The provider's own schemas for both resources name Zone Settings Read and Write as their scopes (terraform-provider-cloudflare, internal/services/email_routing_settings and email_routing_dns). Email Routing Rules Write alone is refused at enable with 10000 Authentication error (measured live 2026-12-08 on an active zone). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/)."
       - purpose: ReadEmailRoutingSettings
         name: Zone Settings Read
         scope: com.cloudflare.api.account.zone
@@ -35,7 +35,7 @@ spec:
         name: Email Routing Rules Write
         scope: com.cloudflare.api.account.zone
         provenance: derived
-        notes: "The folded catch-all rule: the Terraform module's count-gated cloudflare_email_routing_catch_all and the Pulumi module's matching EmailRoutingCatchAll, via PUT /zones/{zone_id}/email/routing/rules/catch_all. The provider's schema for the resource names Email Routing Rules Read and Write as its scopes (terraform-provider-cloudflare v5.28.0). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/)."
+        notes: "The folded catch-all rule: the Terraform module's count-gated cloudflare_email_routing_catch_all and the Pulumi module's matching EmailRoutingCatchAll, via PUT /zones/{zone_id}/email/routing/rules/catch_all. The provider's schema for the resource names Email Routing Rules Read and Write as its scopes (terraform-provider-cloudflare). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/)."
       - purpose: ReadEmailRoutingCatchAll
         name: Email Routing Rules Read
         scope: com.cloudflare.api.account.zone

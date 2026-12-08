@@ -8,19 +8,20 @@ spec:
   # when it is unset). Not on a run-scoped fixture zone: those are always
   # pending, and on a pending zone the enable answers success while routing
   # stays enabled=false with status "unconfigured" (measured 2026-08-26), so
-  # a lane there proves nothing. The minimal scenario enables routing, then
-  # its second act adds the catch-all at Cloudflare's defaults (drop,
-  # disabled) -- the update an adopted zone could not make while the module
-  # planned support_subaddress (the provider cannot write it: Create enables
-  # with the zone id alone and Update is a no-op, so the modules ignore it).
+  # a lane there proves nothing. The minimal scenario enables routing with
+  # subaddressing on, then its second act turns subaddressing off and adds
+  # the catch-all at Cloudflare's defaults (drop, disabled), so both of
+  # support_subaddress's writes (on create and on update) are proven and the
+  # refresh-inclusive re-plan after each confirms Cloudflare holds the value.
   # The verifier reads result.enabled (the settings GET answers 200 whether
   # or not routing is on). The Terraform lane's blind import round-trip is
   # the adoption of a zone that already routes mail.
   #
   # Run the two engines one after the other, never side by side: both drive
   # the zone's one Email Routing singleton, and a destroy turns routing off.
-  # The zone is shared: the lanes write nothing but the enable and the
-  # default catch-all, so it ends as it started. The harness token needs
+  # The zone is shared: the lanes write nothing but the enable, the
+  # subaddressing switch and the default catch-all, and each ends on the
+  # zone's starting value, so it ends as it started. The harness token needs
   # the groups iac/permissions.yaml names: Zone Settings Read and Write for
   # the enable (Email Routing Rules alone is refused at enable with 10000
   # Authentication error, measured 2026-12-08) and Email Routing Rules Read
@@ -43,6 +44,15 @@ spec:
   # support_subaddress = false -> null, the adoption defect itself. After
   # both lanes the zone's settings, catch-all and DNS records matched what
   # they were before the runs.
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0): both engines ran minimal with subaddressing on in the first
+  # act and off in the second -- deploy, idempotency, REST verify, the
+  # upgrade, destroy, verify-absent -- plus the Terraform lane's blind
+  # import round-trip at zero change; Cloudflare read support_subaddress
+  # false afterwards, as before the runs. The first Terraform run showed the
+  # status output empty after the write that sets subaddressing (that write
+  # answers without the status); the modules now read the status from the
+  # zone's settings after the apply.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

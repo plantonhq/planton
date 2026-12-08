@@ -98,10 +98,16 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("accepts targeted placement", func() {
-			in := validWorker()
-			in.Spec.Placement = &CloudflareWorkerPlacement{Mode: "targeted"}
-			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		ginkgo.It("accepts targeted placement with one target of each form", func() {
+			for _, target := range []*CloudflareWorkerPlacementTarget{
+				{Region: "aws:us-east-1"},
+				{Hostname: "api.example.com"},
+				{Host: "db.example.com:5432"},
+			} {
+				in := validWorker()
+				in.Spec.Placement = &CloudflareWorkerPlacement{Mode: "targeted", Target: target}
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("accepts observability logs and traces", func() {
@@ -276,6 +282,30 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			in := validWorker()
 			in.Spec.Observability = &CloudflareWorkerObservability{Enabled: true, HeadSamplingRate: 2}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects targeted placement without a target, and a target without targeted placement", func() {
+			for _, placement := range []*CloudflareWorkerPlacement{
+				{Mode: "targeted"},
+				{Mode: "smart", Target: &CloudflareWorkerPlacementTarget{Region: "aws:us-east-1"}},
+			} {
+				in := validWorker()
+				in.Spec.Placement = placement
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("rejects a placement target naming zero or two backends, or a malformed one", func() {
+			for _, target := range []*CloudflareWorkerPlacementTarget{
+				{},
+				{Region: "aws:us-east-1", Hostname: "api.example.com"},
+				{Region: "us-east-1"},
+				{Host: "db.example.com"},
+			} {
+				in := validWorker()
+				in.Spec.Placement = &CloudflareWorkerPlacement{Mode: "targeted", Target: target}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("rejects an invalid placement mode", func() {

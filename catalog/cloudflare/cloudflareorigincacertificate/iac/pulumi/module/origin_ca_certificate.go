@@ -81,15 +81,21 @@ func originCaCertificate(
 		csrPem = csr.CertRequestPem
 	}
 
+	certArgs := &origincacertificate.OriginCaCertificateArgs{
+		Csr:               csrPem,
+		Hostnames:         hostnames,
+		RequestType:       pulumi.String(requestType),
+		RequestedValidity: pulumi.Float64Ptr(float64(requestedValidity)),
+	}
+	// Only a keyless certificate names a zone (spec validation pairs them).
+	if zoneId := spec.GetZoneId().GetValue(); zoneId != "" {
+		certArgs.ZoneId = pulumi.StringPtr(zoneId)
+	}
+
 	created, err := origincacertificate.NewOriginCaCertificate(
 		ctx,
 		"origin-ca-certificate",
-		&origincacertificate.OriginCaCertificateArgs{
-			Csr:               csrPem,
-			Hostnames:         hostnames,
-			RequestType:       pulumi.String(requestType),
-			RequestedValidity: pulumi.Float64Ptr(float64(requestedValidity)),
-		},
+		certArgs,
 		pulumi.Provider(cloudflareProvider),
 	)
 	if err != nil {

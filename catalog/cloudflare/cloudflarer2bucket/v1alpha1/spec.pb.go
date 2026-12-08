@@ -303,8 +303,16 @@ type CloudflareR2BucketSpec struct {
 	// multiple queues; each entry filters the events it forwards by action and by an
 	// optional key prefix/suffix.
 	EventNotifications []*CloudflareR2BucketEventNotification `protobuf:"bytes,11,rep,name=event_notifications,json=eventNotifications,proto3" json:"event_notifications,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Let a destroy empty the bucket first. Off (the default), destroying a
+	// bucket that still holds objects fails, which protects its data. On, the
+	// destroy deletes every object permanently through an R2 job, then the
+	// bucket. The switch lives in IaC state, not at Cloudflare, so turn it on
+	// and apply BEFORE the destroy. A bucket with event notifications cannot be
+	// emptied, and objects held by lock rules or in-progress multipart uploads
+	// still block the delete.
+	ForceDestroy  bool `protobuf:"varint,12,opt,name=force_destroy,json=forceDestroy,proto3" json:"force_destroy,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloudflareR2BucketSpec) Reset() {
@@ -412,6 +420,13 @@ func (x *CloudflareR2BucketSpec) GetEventNotifications() []*CloudflareR2BucketEv
 		return x.EventNotifications
 	}
 	return nil
+}
+
+func (x *CloudflareR2BucketSpec) GetForceDestroy() bool {
+	if x != nil {
+		return x.ForceDestroy
+	}
+	return false
 }
 
 // CloudflareR2BucketEventNotification forwards matching object events to a queue.
@@ -1398,7 +1413,8 @@ var File_catalog_cloudflare_cloudflarer2bucket_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_cloudflare_cloudflarer2bucket_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/cloudflare/cloudflarer2bucket/v1alpha1/spec.proto\x122dev.planton.cloudflare.cloudflarer2bucket.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe6\t\n" +
+	"9catalog/cloudflare/cloudflarer2bucket/v1alpha1/spec.proto\x122dev.planton.cloudflare.cloudflarer2bucket.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8b\n" +
+	"\n" +
 	"\x16CloudflareR2BucketSpec\x12N\n" +
 	"\vbucket_name\x18\x01 \x01(\tB-\xbaH*\xc8\x01\x01r%\x10\x03\x18?2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\n" +
 	"bucketName\x12=\n" +
@@ -1414,7 +1430,8 @@ const file_catalog_cloudflare_cloudflarer2bucket_v1alpha1_spec_proto_rawDesc = "
 	"\tlifecycle\x18\t \x01(\v2U.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2BucketLifecycleConfigR\tlifecycle\x12d\n" +
 	"\x04lock\x18\n" +
 	" \x01(\v2P.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2BucketLockConfigR\x04lock\x12\x92\x01\n" +
-	"\x13event_notifications\x18\v \x03(\v2W.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2BucketEventNotificationB\b\xbaH\x05\x92\x01\x02\x10dR\x12eventNotifications\"\x94\x02\n" +
+	"\x13event_notifications\x18\v \x03(\v2W.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2BucketEventNotificationB\b\xbaH\x05\x92\x01\x02\x10dR\x12eventNotifications\x12#\n" +
+	"\rforce_destroy\x18\f \x01(\bR\fforceDestroy\"\x94\x02\n" +
 	"#CloudflareR2BucketEventNotification\x12p\n" +
 	"\x05queue\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xe76\x92\xd4a\x17status.outputs.queue_idR\x05queue\x12{\n" +
 	"\x05rules\x18\x02 \x03(\v2[.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2BucketEventNotificationRuleB\b\xbaH\x05\x92\x01\x02\b\x01R\x05rules\"\x9f\x01\n" +

@@ -13,7 +13,7 @@ outputs.tf    — portal_id, hostname
 
 ## Behavior
 
-The portal's `portal_id` (the provider's `id`) is user-supplied and forces replacement; `hostname` and `name` update in place. The `servers` rows are a SET at the provider — reordering spec rows never plans a change. Per-portal prompt/tool overrides carry write-only `alias`/`description` fields (the API returns them under different names, so the provider never refreshes them). Real delete; honest 404 afterward. Import as `{account_id}/{portal_id}`.
+The portal's `portal_id` (the provider's `id`) is user-supplied and forces replacement; `hostname` and `name` update in place. The `servers` rows are an ordered list at the provider: reordering spec rows is an in-place update. Per-portal prompt/tool overrides carry write-only `alias`/`description` fields (the API returns them under different names, so the provider never refreshes them). Real delete; honest 404 afterward. Import as `{account_id}/{portal_id}`.
 
 ## Outputs
 

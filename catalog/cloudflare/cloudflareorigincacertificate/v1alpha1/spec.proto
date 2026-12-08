@@ -3,6 +3,7 @@ syntax = "proto3";
 package dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1;
 
 import "buf/validate/validate.proto";
+import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
 // CloudflareOriginCaCertificateSpec provisions a Cloudflare Origin CA certificate:
@@ -19,10 +20,16 @@ import "shared/options/options.proto";
 // key can instead supply a `csr`, in which case no key is generated and the private
 // key never leaves their possession.
 //
-// The certificate is account/user-scoped (there is no zone_id): it is requested
-// against the user's account via the API token and is valid for the hostnames listed
-// below, which may belong to any zone the account controls.
+// The certificate is account/user-scoped: it is requested against the user's account
+// via the API token and is valid for the hostnames listed below, which may belong to
+// any zone the account controls. Only a keyless certificate names a zone (zone_id).
 message CloudflareOriginCaCertificateSpec {
+  option (buf.validate.message).cel = {
+    id: "origin_ca.zone_id_iff_keyless"
+    message: "zone_id is required for request_type keyless-certificate and applies to nothing else"
+    expression: "(this.request_type == 'keyless-certificate') == has(this.zone_id)"
+  };
+
   // The hostnames the certificate is valid for, e.g. "example.com" and
   // "*.example.com". These are the Subject Alternative Names on the issued
   // certificate. At least one is required. Changing them re-issues the certificate.
@@ -69,4 +76,13 @@ message CloudflareOriginCaCertificateSpec {
   // the certificate and the generated private key. A CSR is public material, not a
   // secret (the private key never appears in it).
   string csr = 4;
+
+  // The zone whose Keyless SSL servers the certificate is for. Required when
+  // request_type is "keyless-certificate", refused otherwise. Changing it
+  // re-issues the certificate. Cloudflare never reads it back, so an adopted
+  // keyless certificate declares it in the manifest.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef zone_id = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareDnsZone,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.zone_id"
+  ];
 }

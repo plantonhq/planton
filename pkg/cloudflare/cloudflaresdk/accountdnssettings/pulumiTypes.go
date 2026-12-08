@@ -16,8 +16,6 @@ var _ = internal.GetEnvOrDefault
 type AccountDnsSettingsZoneDefaults struct {
 	// Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations, a CNAME record at the zone apex will always be flattened.
 	FlattenAllCnames *bool `pulumi:"flattenAllCnames"`
-	// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-	FoundationDns *bool `pulumi:"foundationDns"`
 	// Settings for this internal zone.
 	InternalDns *AccountDnsSettingsZoneDefaultsInternalDns `pulumi:"internalDns"`
 	// Whether to enable multi-provider DNS, which causes Cloudflare to activate the zone even when non-Cloudflare NS records exist, and to respect NS records at the zone apex during outbound zone transfers.
@@ -49,8 +47,6 @@ type AccountDnsSettingsZoneDefaultsInput interface {
 type AccountDnsSettingsZoneDefaultsArgs struct {
 	// Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations, a CNAME record at the zone apex will always be flattened.
 	FlattenAllCnames pulumi.BoolPtrInput `pulumi:"flattenAllCnames"`
-	// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-	FoundationDns pulumi.BoolPtrInput `pulumi:"foundationDns"`
 	// Settings for this internal zone.
 	InternalDns AccountDnsSettingsZoneDefaultsInternalDnsPtrInput `pulumi:"internalDns"`
 	// Whether to enable multi-provider DNS, which causes Cloudflare to activate the zone even when non-Cloudflare NS records exist, and to respect NS records at the zone apex during outbound zone transfers.
@@ -150,11 +146,6 @@ func (o AccountDnsSettingsZoneDefaultsOutput) FlattenAllCnames() pulumi.BoolPtrO
 	return o.ApplyT(func(v AccountDnsSettingsZoneDefaults) *bool { return v.FlattenAllCnames }).(pulumi.BoolPtrOutput)
 }
 
-// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-func (o AccountDnsSettingsZoneDefaultsOutput) FoundationDns() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v AccountDnsSettingsZoneDefaults) *bool { return v.FoundationDns }).(pulumi.BoolPtrOutput)
-}
-
 // Settings for this internal zone.
 func (o AccountDnsSettingsZoneDefaultsOutput) InternalDns() AccountDnsSettingsZoneDefaultsInternalDnsPtrOutput {
 	return o.ApplyT(func(v AccountDnsSettingsZoneDefaults) *AccountDnsSettingsZoneDefaultsInternalDns {
@@ -226,16 +217,6 @@ func (o AccountDnsSettingsZoneDefaultsPtrOutput) FlattenAllCnames() pulumi.BoolP
 			return nil
 		}
 		return v.FlattenAllCnames
-	}).(pulumi.BoolPtrOutput)
-}
-
-// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-func (o AccountDnsSettingsZoneDefaultsPtrOutput) FoundationDns() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *AccountDnsSettingsZoneDefaults) *bool {
-		if v == nil {
-			return nil
-		}
-		return v.FoundationDns
 	}).(pulumi.BoolPtrOutput)
 }
 
@@ -449,7 +430,7 @@ func (o AccountDnsSettingsZoneDefaultsInternalDnsPtrOutput) ReferenceZoneId() pu
 
 type AccountDnsSettingsZoneDefaultsNameservers struct {
 	// Nameserver type
-	// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+	// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 	Type *string `pulumi:"type"`
 }
 
@@ -466,7 +447,7 @@ type AccountDnsSettingsZoneDefaultsNameserversInput interface {
 
 type AccountDnsSettingsZoneDefaultsNameserversArgs struct {
 	// Nameserver type
-	// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+	// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 	Type pulumi.StringPtrInput `pulumi:"type"`
 }
 
@@ -548,7 +529,7 @@ func (o AccountDnsSettingsZoneDefaultsNameserversOutput) ToAccountDnsSettingsZon
 }
 
 // Nameserver type
-// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 func (o AccountDnsSettingsZoneDefaultsNameserversOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AccountDnsSettingsZoneDefaultsNameservers) *string { return v.Type }).(pulumi.StringPtrOutput)
 }
@@ -578,7 +559,7 @@ func (o AccountDnsSettingsZoneDefaultsNameserversPtrOutput) Elem() AccountDnsSet
 }
 
 // Nameserver type
-// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 func (o AccountDnsSettingsZoneDefaultsNameserversPtrOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AccountDnsSettingsZoneDefaultsNameservers) *string {
 		if v == nil {
@@ -842,8 +823,6 @@ func (o AccountDnsSettingsZoneDefaultsSoaPtrOutput) Ttl() pulumi.Float64PtrOutpu
 type GetAccountDnsSettingsZoneDefaults struct {
 	// Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations, a CNAME record at the zone apex will always be flattened.
 	FlattenAllCnames bool `pulumi:"flattenAllCnames"`
-	// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-	FoundationDns bool `pulumi:"foundationDns"`
 	// Settings for this internal zone.
 	InternalDns GetAccountDnsSettingsZoneDefaultsInternalDns `pulumi:"internalDns"`
 	// Whether to enable multi-provider DNS, which causes Cloudflare to activate the zone even when non-Cloudflare NS records exist, and to respect NS records at the zone apex during outbound zone transfers.
@@ -875,8 +854,6 @@ type GetAccountDnsSettingsZoneDefaultsInput interface {
 type GetAccountDnsSettingsZoneDefaultsArgs struct {
 	// Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations, a CNAME record at the zone apex will always be flattened.
 	FlattenAllCnames pulumi.BoolInput `pulumi:"flattenAllCnames"`
-	// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-	FoundationDns pulumi.BoolInput `pulumi:"foundationDns"`
 	// Settings for this internal zone.
 	InternalDns GetAccountDnsSettingsZoneDefaultsInternalDnsInput `pulumi:"internalDns"`
 	// Whether to enable multi-provider DNS, which causes Cloudflare to activate the zone even when non-Cloudflare NS records exist, and to respect NS records at the zone apex during outbound zone transfers.
@@ -923,11 +900,6 @@ func (o GetAccountDnsSettingsZoneDefaultsOutput) ToGetAccountDnsSettingsZoneDefa
 // Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations, a CNAME record at the zone apex will always be flattened.
 func (o GetAccountDnsSettingsZoneDefaultsOutput) FlattenAllCnames() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAccountDnsSettingsZoneDefaults) bool { return v.FlattenAllCnames }).(pulumi.BoolOutput)
-}
-
-// Whether to enable Foundation DNS Advanced Nameservers on the zone.
-func (o GetAccountDnsSettingsZoneDefaultsOutput) FoundationDns() pulumi.BoolOutput {
-	return o.ApplyT(func(v GetAccountDnsSettingsZoneDefaults) bool { return v.FoundationDns }).(pulumi.BoolOutput)
 }
 
 // Settings for this internal zone.
@@ -1024,7 +996,7 @@ func (o GetAccountDnsSettingsZoneDefaultsInternalDnsOutput) ReferenceZoneId() pu
 
 type GetAccountDnsSettingsZoneDefaultsNameservers struct {
 	// Nameserver type
-	// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+	// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 	Type string `pulumi:"type"`
 }
 
@@ -1041,7 +1013,7 @@ type GetAccountDnsSettingsZoneDefaultsNameserversInput interface {
 
 type GetAccountDnsSettingsZoneDefaultsNameserversArgs struct {
 	// Nameserver type
-	// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+	// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 	Type pulumi.StringInput `pulumi:"type"`
 }
 
@@ -1072,7 +1044,7 @@ func (o GetAccountDnsSettingsZoneDefaultsNameserversOutput) ToGetAccountDnsSetti
 }
 
 // Nameserver type
-// Available values: "cloudflare.standard", "cloudflare.standard.random", "custom.account", "custom.tenant".
+// Available values: "cloudflare.standard", "cloudflare.advanced", "cloudflare.standard.random", "custom.account", "custom.tenant".
 func (o GetAccountDnsSettingsZoneDefaultsNameserversOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountDnsSettingsZoneDefaultsNameservers) string { return v.Type }).(pulumi.StringOutput)
 }

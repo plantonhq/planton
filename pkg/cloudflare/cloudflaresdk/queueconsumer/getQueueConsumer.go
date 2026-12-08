@@ -14,14 +14,44 @@ import (
 
 // Accepted Permissions
 //
+// - `Queues Metadata Read`
 // - `Queues Read`
 // - `Queues Write`
+// - `Workers Admin`
+// - `Workers Content Read-Only`
+// - `Workers Editor`
+// - `Workers Metadata Read-Only`
 // - `Workers Scripts Read`
 // - `Workers Scripts Write`
 //
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
+// ```go
+// package main
+//
+// import (
+//
+//	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+//	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+//
+// )
+//
+//	func main() {
+//		pulumi.Run(func(ctx *pulumi.Context) error {
+//			_, err := cloudflare.GetQueueConsumer(ctx, &cloudflare.LookupQueueConsumerArgs{
+//				AccountId:  "023e105f4ecef8ad9ca31a8372d0c353",
+//				QueueId:    "023e105f4ecef8ad9ca31a8372d0c353",
+//				ConsumerId: "023e105f4ecef8ad9ca31a8372d0c353",
+//			}, nil)
+//			if err != nil {
+//				return err
+//			}
+//			return nil
+//		})
+//	}
+//
+// ```
 // <!--End PulumiCodeChooser -->
 func LookupQueueConsumer(ctx *pulumi.Context, args *LookupQueueConsumerArgs, opts ...pulumi.InvokeOption) (*LookupQueueConsumerResult, error) {
 	opts = internal.PkgInvokeDefaultOpts(opts)
@@ -38,6 +68,8 @@ type LookupQueueConsumerArgs struct {
 	// A Resource identifier.
 	AccountId string `pulumi:"accountId"`
 	// A Resource identifier.
+	ConsumerId string `pulumi:"consumerId"`
+	// A Resource identifier.
 	QueueId string `pulumi:"queueId"`
 }
 
@@ -51,9 +83,11 @@ type LookupQueueConsumerResult struct {
 	// Name of the dead letter queue, or empty string if not configured
 	DeadLetterQueue string `pulumi:"deadLetterQueue"`
 	// A Resource identifier.
+	Id string `pulumi:"id"`
+	// A Resource identifier.
 	QueueId   string `pulumi:"queueId"`
 	QueueName string `pulumi:"queueName"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName string                          `pulumi:"scriptName"`
 	Settings   shared.GetQueueConsumerSettings `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>.
@@ -69,6 +103,8 @@ func LookupQueueConsumerOutput(ctx *pulumi.Context, args LookupQueueConsumerOutp
 type LookupQueueConsumerOutputArgs struct {
 	// A Resource identifier.
 	AccountId pulumi.StringInput `pulumi:"accountId"`
+	// A Resource identifier.
+	ConsumerId pulumi.StringInput `pulumi:"consumerId"`
 	// A Resource identifier.
 	QueueId pulumi.StringInput `pulumi:"queueId"`
 }
@@ -112,6 +148,11 @@ func (o LookupQueueConsumerResultOutput) DeadLetterQueue() pulumi.StringOutput {
 }
 
 // A Resource identifier.
+func (o LookupQueueConsumerResultOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupQueueConsumerResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// A Resource identifier.
 func (o LookupQueueConsumerResultOutput) QueueId() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupQueueConsumerResult) string { return v.QueueId }).(pulumi.StringOutput)
 }
@@ -120,7 +161,7 @@ func (o LookupQueueConsumerResultOutput) QueueName() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupQueueConsumerResult) string { return v.QueueName }).(pulumi.StringOutput)
 }
 
-// Name of a Worker
+// For `type: worker`: Name of a Worker
 func (o LookupQueueConsumerResultOutput) ScriptName() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupQueueConsumerResult) string { return v.ScriptName }).(pulumi.StringOutput)
 }

@@ -50,6 +50,7 @@ spec:
 | `approvalRequired` / `approvalGroups` | no | Approval workflow |
 | `isolationRequired` | no | Require browser isolation |
 | `purposeJustificationRequired` / `purposeJustificationPrompt` | no | Justification prompt |
+| `policyResolutionAccountId` | no | For cross-account WARP authentication: the trusted account whose policy resources and identities resolve this policy |
 | `connectionRules` | no | RDP clipboard constraints (infrastructure apps) |
 | `mfaConfig` | no | Per-policy MFA requirements |
 

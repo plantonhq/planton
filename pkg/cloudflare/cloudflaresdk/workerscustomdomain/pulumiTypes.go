@@ -14,10 +14,14 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type GetWorkersCustomDomainFilter struct {
+	// Whether the configured hostname is routable for the domain.
+	Enabled *bool `pulumi:"enabled"`
 	// Worker environment associated with the domain.
 	Environment *string `pulumi:"environment"`
 	// Hostname of the domain.
 	Hostname *string `pulumi:"hostname"`
+	// Whether previews are routable for the domain.
+	PreviewsEnabled *bool `pulumi:"previewsEnabled"`
 	// Name of the Worker associated with the domain.
 	Service *string `pulumi:"service"`
 	// ID of the zone containing the domain hostname.
@@ -38,10 +42,14 @@ type GetWorkersCustomDomainFilterInput interface {
 }
 
 type GetWorkersCustomDomainFilterArgs struct {
+	// Whether the configured hostname is routable for the domain.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
 	// Worker environment associated with the domain.
 	Environment pulumi.StringPtrInput `pulumi:"environment"`
 	// Hostname of the domain.
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
+	// Whether previews are routable for the domain.
+	PreviewsEnabled pulumi.BoolPtrInput `pulumi:"previewsEnabled"`
 	// Name of the Worker associated with the domain.
 	Service pulumi.StringPtrInput `pulumi:"service"`
 	// ID of the zone containing the domain hostname.
@@ -127,6 +135,11 @@ func (o GetWorkersCustomDomainFilterOutput) ToGetWorkersCustomDomainFilterPtrOut
 	}).(GetWorkersCustomDomainFilterPtrOutput)
 }
 
+// Whether the configured hostname is routable for the domain.
+func (o GetWorkersCustomDomainFilterOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v GetWorkersCustomDomainFilter) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
 // Worker environment associated with the domain.
 func (o GetWorkersCustomDomainFilterOutput) Environment() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetWorkersCustomDomainFilter) *string { return v.Environment }).(pulumi.StringPtrOutput)
@@ -135,6 +148,11 @@ func (o GetWorkersCustomDomainFilterOutput) Environment() pulumi.StringPtrOutput
 // Hostname of the domain.
 func (o GetWorkersCustomDomainFilterOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetWorkersCustomDomainFilter) *string { return v.Hostname }).(pulumi.StringPtrOutput)
+}
+
+// Whether previews are routable for the domain.
+func (o GetWorkersCustomDomainFilterOutput) PreviewsEnabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v GetWorkersCustomDomainFilter) *bool { return v.PreviewsEnabled }).(pulumi.BoolPtrOutput)
 }
 
 // Name of the Worker associated with the domain.
@@ -176,6 +194,16 @@ func (o GetWorkersCustomDomainFilterPtrOutput) Elem() GetWorkersCustomDomainFilt
 	}).(GetWorkersCustomDomainFilterOutput)
 }
 
+// Whether the configured hostname is routable for the domain.
+func (o GetWorkersCustomDomainFilterPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *GetWorkersCustomDomainFilter) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
 // Worker environment associated with the domain.
 func (o GetWorkersCustomDomainFilterPtrOutput) Environment() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetWorkersCustomDomainFilter) *string {
@@ -194,6 +222,16 @@ func (o GetWorkersCustomDomainFilterPtrOutput) Hostname() pulumi.StringPtrOutput
 		}
 		return v.Hostname
 	}).(pulumi.StringPtrOutput)
+}
+
+// Whether previews are routable for the domain.
+func (o GetWorkersCustomDomainFilterPtrOutput) PreviewsEnabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *GetWorkersCustomDomainFilter) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.PreviewsEnabled
+	}).(pulumi.BoolPtrOutput)
 }
 
 // Name of the Worker associated with the domain.
@@ -229,6 +267,8 @@ func (o GetWorkersCustomDomainFilterPtrOutput) ZoneName() pulumi.StringPtrOutput
 type GetWorkersCustomDomainsResult struct {
 	// ID of the TLS certificate issued for the domain.
 	CertId string `pulumi:"certId"`
+	// Whether the configured hostname is routable for the domain. If disabled, then requests to the configured hostname will not be routed to the configured Worker. If disabled, then preview routing must be enabled, and only subdomains of the configured hostname will be routable.
+	Enabled bool `pulumi:"enabled"`
 	// Worker environment associated with the domain.
 	//
 	// Deprecated: This attribute is deprecated.
@@ -237,6 +277,8 @@ type GetWorkersCustomDomainsResult struct {
 	Hostname string `pulumi:"hostname"`
 	// Immutable ID of the domain.
 	Id string `pulumi:"id"`
+	// Whether previews are routable for the domain. If enabled, previews will be routable as subdomains of the configured hostname. For example, if the configured hostname is `app.example.com`, then requests to `my-feature.app.example.com` will be routed to the preview with slug `my-feature`, if such a preview exists. If preview routing is disabled, then hostname routing must be enabled.
+	PreviewsEnabled bool `pulumi:"previewsEnabled"`
 	// Name of the Worker associated with the domain. Requests to the configured hostname will be routed to this Worker.
 	Service string `pulumi:"service"`
 	// ID of the zone containing the domain hostname.
@@ -259,6 +301,8 @@ type GetWorkersCustomDomainsResultInput interface {
 type GetWorkersCustomDomainsResultArgs struct {
 	// ID of the TLS certificate issued for the domain.
 	CertId pulumi.StringInput `pulumi:"certId"`
+	// Whether the configured hostname is routable for the domain. If disabled, then requests to the configured hostname will not be routed to the configured Worker. If disabled, then preview routing must be enabled, and only subdomains of the configured hostname will be routable.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// Worker environment associated with the domain.
 	//
 	// Deprecated: This attribute is deprecated.
@@ -267,6 +311,8 @@ type GetWorkersCustomDomainsResultArgs struct {
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Immutable ID of the domain.
 	Id pulumi.StringInput `pulumi:"id"`
+	// Whether previews are routable for the domain. If enabled, previews will be routable as subdomains of the configured hostname. For example, if the configured hostname is `app.example.com`, then requests to `my-feature.app.example.com` will be routed to the preview with slug `my-feature`, if such a preview exists. If preview routing is disabled, then hostname routing must be enabled.
+	PreviewsEnabled pulumi.BoolInput `pulumi:"previewsEnabled"`
 	// Name of the Worker associated with the domain. Requests to the configured hostname will be routed to this Worker.
 	Service pulumi.StringInput `pulumi:"service"`
 	// ID of the zone containing the domain hostname.
@@ -331,6 +377,11 @@ func (o GetWorkersCustomDomainsResultOutput) CertId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersCustomDomainsResult) string { return v.CertId }).(pulumi.StringOutput)
 }
 
+// Whether the configured hostname is routable for the domain. If disabled, then requests to the configured hostname will not be routed to the configured Worker. If disabled, then preview routing must be enabled, and only subdomains of the configured hostname will be routable.
+func (o GetWorkersCustomDomainsResultOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersCustomDomainsResult) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
 // Worker environment associated with the domain.
 //
 // Deprecated: This attribute is deprecated.
@@ -346,6 +397,11 @@ func (o GetWorkersCustomDomainsResultOutput) Hostname() pulumi.StringOutput {
 // Immutable ID of the domain.
 func (o GetWorkersCustomDomainsResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersCustomDomainsResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Whether previews are routable for the domain. If enabled, previews will be routable as subdomains of the configured hostname. For example, if the configured hostname is `app.example.com`, then requests to `my-feature.app.example.com` will be routed to the preview with slug `my-feature`, if such a preview exists. If preview routing is disabled, then hostname routing must be enabled.
+func (o GetWorkersCustomDomainsResultOutput) PreviewsEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersCustomDomainsResult) bool { return v.PreviewsEnabled }).(pulumi.BoolOutput)
 }
 
 // Name of the Worker associated with the domain. Requests to the configured hostname will be routed to this Worker.

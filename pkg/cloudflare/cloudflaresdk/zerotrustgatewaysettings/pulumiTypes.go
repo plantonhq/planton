@@ -42,6 +42,8 @@ type ZeroTrustGatewaySettingsSettings struct {
 	MaxTtlSecs *int `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection *ZeroTrustGatewaySettingsSettingsProtocolDetection `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions map[string]ZeroTrustGatewaySettingsSettingsRegions `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox *ZeroTrustGatewaySettingsSettingsSandbox `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -88,6 +90,8 @@ type ZeroTrustGatewaySettingsSettingsArgs struct {
 	MaxTtlSecs pulumi.IntPtrInput `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrInput `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions ZeroTrustGatewaySettingsSettingsRegionsMapInput `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox ZeroTrustGatewaySettingsSettingsSandboxPtrInput `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -260,6 +264,13 @@ func (o ZeroTrustGatewaySettingsSettingsOutput) ProtocolDetection() ZeroTrustGat
 	}).(ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrOutput)
 }
 
+// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+func (o ZeroTrustGatewaySettingsSettingsOutput) Regions() ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettings) map[string]ZeroTrustGatewaySettingsSettingsRegions {
+		return v.Regions
+	}).(ZeroTrustGatewaySettingsSettingsRegionsMapOutput)
+}
+
 // Specify whether to enable the sandbox.
 func (o ZeroTrustGatewaySettingsSettingsOutput) Sandbox() ZeroTrustGatewaySettingsSettingsSandboxPtrOutput {
 	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettings) *ZeroTrustGatewaySettingsSettingsSandbox { return v.Sandbox }).(ZeroTrustGatewaySettingsSettingsSandboxPtrOutput)
@@ -426,6 +437,16 @@ func (o ZeroTrustGatewaySettingsSettingsPtrOutput) ProtocolDetection() ZeroTrust
 		}
 		return v.ProtocolDetection
 	}).(ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrOutput)
+}
+
+// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+func (o ZeroTrustGatewaySettingsSettingsPtrOutput) Regions() ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettings) map[string]ZeroTrustGatewaySettingsSettingsRegions {
+		if v == nil {
+			return nil
+		}
+		return v.Regions
+	}).(ZeroTrustGatewaySettingsSettingsRegionsMapOutput)
 }
 
 // Specify whether to enable the sandbox.
@@ -2475,7 +2496,7 @@ func (o ZeroTrustGatewaySettingsSettingsHostSelectorPtrOutput) Enabled() pulumi.
 }
 
 type ZeroTrustGatewaySettingsSettingsInspection struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode *string `pulumi:"mode"`
 }
@@ -2492,7 +2513,7 @@ type ZeroTrustGatewaySettingsSettingsInspectionInput interface {
 }
 
 type ZeroTrustGatewaySettingsSettingsInspectionArgs struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode pulumi.StringPtrInput `pulumi:"mode"`
 }
@@ -2574,7 +2595,7 @@ func (o ZeroTrustGatewaySettingsSettingsInspectionOutput) ToZeroTrustGatewaySett
 	}).(ZeroTrustGatewaySettingsSettingsInspectionPtrOutput)
 }
 
-// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 // Available values: "static", "dynamic".
 func (o ZeroTrustGatewaySettingsSettingsInspectionOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettingsInspection) *string { return v.Mode }).(pulumi.StringPtrOutput)
@@ -2604,7 +2625,7 @@ func (o ZeroTrustGatewaySettingsSettingsInspectionPtrOutput) Elem() ZeroTrustGat
 	}).(ZeroTrustGatewaySettingsSettingsInspectionOutput)
 }
 
-// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 // Available values: "static", "dynamic".
 func (o ZeroTrustGatewaySettingsSettingsInspectionPtrOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsInspection) *string {
@@ -2745,6 +2766,390 @@ func (o ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrOutput) Elem() ZeroT
 // Specify whether to detect protocols from the initial bytes of client traffic.
 func (o ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsProtocolDetection) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegions struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate *ZeroTrustGatewaySettingsSettingsRegionsCertificate `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt *ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt `pulumi:"tlsDecrypt"`
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsArgs and ZeroTrustGatewaySettingsSettingsRegionsOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsInput` via:
+//
+//	ZeroTrustGatewaySettingsSettingsRegionsArgs{...}
+type ZeroTrustGatewaySettingsSettingsRegionsInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsOutput() ZeroTrustGatewaySettingsSettingsRegionsOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsOutput
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsArgs struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput `pulumi:"tlsDecrypt"`
+}
+
+func (ZeroTrustGatewaySettingsSettingsRegionsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsArgs) ToZeroTrustGatewaySettingsSettingsRegionsOutput() ZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsArgs) ToZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsOutput)
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsMapInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsMap and ZeroTrustGatewaySettingsSettingsRegionsMapOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsMapInput` via:
+//
+//	ZeroTrustGatewaySettingsSettingsRegionsMap{ "key": ZeroTrustGatewaySettingsSettingsRegionsArgs{...} }
+type ZeroTrustGatewaySettingsSettingsRegionsMapInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsMapOutput() ZeroTrustGatewaySettingsSettingsRegionsMapOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsMapOutput
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsMap map[string]ZeroTrustGatewaySettingsSettingsRegionsInput
+
+func (ZeroTrustGatewaySettingsSettingsRegionsMap) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]ZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsMap) ToZeroTrustGatewaySettingsSettingsRegionsMapOutput() ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsMap) ToZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsMapOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsOutput) ToZeroTrustGatewaySettingsSettingsRegionsOutput() ZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsOutput) ToZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return o
+}
+
+// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+func (o ZeroTrustGatewaySettingsSettingsRegionsOutput) Certificate() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettingsRegions) *ZeroTrustGatewaySettingsSettingsRegionsCertificate {
+		return v.Certificate
+	}).(ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o ZeroTrustGatewaySettingsSettingsRegionsOutput) TlsDecrypt() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettingsRegions) *ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt {
+		return v.TlsDecrypt
+	}).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsMapOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsMapOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]ZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsMapOutput) ToZeroTrustGatewaySettingsSettingsRegionsMapOutput() ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsMapOutput) ToZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsMapOutput) MapIndex(k pulumi.StringInput) ZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return pulumi.All(o, k).ApplyT(func(vs []interface{}) ZeroTrustGatewaySettingsSettingsRegions {
+		return vs[0].(map[string]ZeroTrustGatewaySettingsSettingsRegions)[vs[1].(string)]
+	}).(ZeroTrustGatewaySettingsSettingsRegionsOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificate struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id string `pulumi:"id"`
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsCertificateInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs and ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsCertificateInput` via:
+//
+//	ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{...}
+type ZeroTrustGatewaySettingsSettingsRegionsCertificateInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id pulumi.StringInput `pulumi:"id"`
+}
+
+func (ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput)
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput).ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(ctx)
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs, ZeroTrustGatewaySettingsSettingsRegionsCertificatePtr and ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput` via:
+//
+//	        ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput
+}
+
+type zeroTrustGatewaySettingsSettingsRegionsCertificatePtrType ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs
+
+func ZeroTrustGatewaySettingsSettingsRegionsCertificatePtr(v *ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput {
+	return (*zeroTrustGatewaySettingsSettingsRegionsCertificatePtrType)(v)
+}
+
+func (*zeroTrustGatewaySettingsSettingsRegionsCertificatePtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (i *zeroTrustGatewaySettingsSettingsRegionsCertificatePtrType) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustGatewaySettingsSettingsRegionsCertificatePtrType) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return o.ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustGatewaySettingsSettingsRegionsCertificate) *ZeroTrustGatewaySettingsSettingsRegionsCertificate {
+		return &v
+	}).(ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput)
+}
+
+// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettingsRegionsCertificate) string { return v.Id }).(pulumi.StringOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput() ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput) ToZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput) Elem() ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsRegionsCertificate) ZeroTrustGatewaySettingsSettingsRegionsCertificate {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustGatewaySettingsSettingsRegionsCertificate
+		return ret
+	}).(ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput)
+}
+
+// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+func (o ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput) Id() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsRegionsCertificate) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Id
+	}).(pulumi.StringPtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled *bool `pulumi:"enabled"`
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs and ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput` via:
+//
+//	ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{...}
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
+}
+
+func (ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput)
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput).ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(ctx)
+}
+
+// ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput is an input type that accepts ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs, ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtr and ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput` via:
+//
+//	        ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput
+	ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput
+}
+
+type zeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrType ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs
+
+func ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtr(v *ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput {
+	return (*zeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrType)(v)
+}
+
+func (*zeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (i *zeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrType) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return i.ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrType) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return o.ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt) *ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt {
+		return &v
+	}).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput) ToZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput) Elem() ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt) ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt
+		return ret
+	}).(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt) *bool {
 		if v == nil {
 			return nil
 		}
@@ -3078,6 +3483,8 @@ type GetZeroTrustGatewaySettingsSettings struct {
 	MaxTtlSecs int `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection GetZeroTrustGatewaySettingsSettingsProtocolDetection `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions map[string]GetZeroTrustGatewaySettingsSettingsRegions `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox GetZeroTrustGatewaySettingsSettingsSandbox `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -3124,6 +3531,8 @@ type GetZeroTrustGatewaySettingsSettingsArgs struct {
 	MaxTtlSecs pulumi.IntInput `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection GetZeroTrustGatewaySettingsSettingsProtocolDetectionInput `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions GetZeroTrustGatewaySettingsSettingsRegionsMapInput `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox GetZeroTrustGatewaySettingsSettingsSandboxInput `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -3243,6 +3652,13 @@ func (o GetZeroTrustGatewaySettingsSettingsOutput) ProtocolDetection() GetZeroTr
 	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettings) GetZeroTrustGatewaySettingsSettingsProtocolDetection {
 		return v.ProtocolDetection
 	}).(GetZeroTrustGatewaySettingsSettingsProtocolDetectionOutput)
+}
+
+// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+func (o GetZeroTrustGatewaySettingsSettingsOutput) Regions() GetZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettings) map[string]GetZeroTrustGatewaySettingsSettingsRegions {
+		return v.Regions
+	}).(GetZeroTrustGatewaySettingsSettingsRegionsMapOutput)
 }
 
 // Specify whether to enable the sandbox.
@@ -4080,7 +4496,7 @@ func (o GetZeroTrustGatewaySettingsSettingsHostSelectorOutput) Enabled() pulumi.
 }
 
 type GetZeroTrustGatewaySettingsSettingsInspection struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode string `pulumi:"mode"`
 }
@@ -4097,7 +4513,7 @@ type GetZeroTrustGatewaySettingsSettingsInspectionInput interface {
 }
 
 type GetZeroTrustGatewaySettingsSettingsInspectionArgs struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode pulumi.StringInput `pulumi:"mode"`
 }
@@ -4128,7 +4544,7 @@ func (o GetZeroTrustGatewaySettingsSettingsInspectionOutput) ToGetZeroTrustGatew
 	return o
 }
 
-// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 // Available values: "static", "dynamic".
 func (o GetZeroTrustGatewaySettingsSettingsInspectionOutput) Mode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsInspection) string { return v.Mode }).(pulumi.StringOutput)
@@ -4184,6 +4600,220 @@ func (o GetZeroTrustGatewaySettingsSettingsProtocolDetectionOutput) ToGetZeroTru
 // Specify whether to detect protocols from the initial bytes of client traffic.
 func (o GetZeroTrustGatewaySettingsSettingsProtocolDetectionOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsProtocolDetection) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegions struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate GetZeroTrustGatewaySettingsSettingsRegionsCertificate `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt `pulumi:"tlsDecrypt"`
+}
+
+// GetZeroTrustGatewaySettingsSettingsRegionsInput is an input type that accepts GetZeroTrustGatewaySettingsSettingsRegionsArgs and GetZeroTrustGatewaySettingsSettingsRegionsOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewaySettingsSettingsRegionsInput` via:
+//
+//	GetZeroTrustGatewaySettingsSettingsRegionsArgs{...}
+type GetZeroTrustGatewaySettingsSettingsRegionsInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewaySettingsSettingsRegionsOutput() GetZeroTrustGatewaySettingsSettingsRegionsOutput
+	ToGetZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(context.Context) GetZeroTrustGatewaySettingsSettingsRegionsOutput
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsArgs struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate GetZeroTrustGatewaySettingsSettingsRegionsCertificateInput `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput `pulumi:"tlsDecrypt"`
+}
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsOutput() GetZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return i.ToGetZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewaySettingsSettingsRegionsOutput)
+}
+
+// GetZeroTrustGatewaySettingsSettingsRegionsMapInput is an input type that accepts GetZeroTrustGatewaySettingsSettingsRegionsMap and GetZeroTrustGatewaySettingsSettingsRegionsMapOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewaySettingsSettingsRegionsMapInput` via:
+//
+//	GetZeroTrustGatewaySettingsSettingsRegionsMap{ "key": GetZeroTrustGatewaySettingsSettingsRegionsArgs{...} }
+type GetZeroTrustGatewaySettingsSettingsRegionsMapInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutput() GetZeroTrustGatewaySettingsSettingsRegionsMapOutput
+	ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(context.Context) GetZeroTrustGatewaySettingsSettingsRegionsMapOutput
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsMap map[string]GetZeroTrustGatewaySettingsSettingsRegionsInput
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsMap) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]GetZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsMap) ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutput() GetZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return i.ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsMap) ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewaySettingsSettingsRegionsMapOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsOutput() GetZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return o
+}
+
+// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+func (o GetZeroTrustGatewaySettingsSettingsRegionsOutput) Certificate() GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsRegions) GetZeroTrustGatewaySettingsSettingsRegionsCertificate {
+		return v.Certificate
+	}).(GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o GetZeroTrustGatewaySettingsSettingsRegionsOutput) TlsDecrypt() GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsRegions) GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt {
+		return v.TlsDecrypt
+	}).(GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsMapOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsMapOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]GetZeroTrustGatewaySettingsSettingsRegions)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsMapOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutput() GetZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsMapOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsMapOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsMapOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsMapOutput) MapIndex(k pulumi.StringInput) GetZeroTrustGatewaySettingsSettingsRegionsOutput {
+	return pulumi.All(o, k).ApplyT(func(vs []interface{}) GetZeroTrustGatewaySettingsSettingsRegions {
+		return vs[0].(map[string]GetZeroTrustGatewaySettingsSettingsRegions)[vs[1].(string)]
+	}).(GetZeroTrustGatewaySettingsSettingsRegionsOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsCertificate struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id string `pulumi:"id"`
+}
+
+// GetZeroTrustGatewaySettingsSettingsRegionsCertificateInput is an input type that accepts GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs and GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewaySettingsSettingsRegionsCertificateInput` via:
+//
+//	GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{...}
+type GetZeroTrustGatewaySettingsSettingsRegionsCertificateInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput
+	ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(context.Context) GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id pulumi.StringInput `pulumi:"id"`
+}
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return i.ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput() GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsCertificateOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput {
+	return o
+}
+
+// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+func (o GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsRegionsCertificate) string { return v.Id }).(pulumi.StringOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled bool `pulumi:"enabled"`
+}
+
+// GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput is an input type that accepts GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs and GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput` via:
+//
+//	GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{...}
+type GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput
+	ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(context.Context) GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+}
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return i.ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs) ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput)
+}
+
+type GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput() GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) ToGetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewaySettingsSettingsRegionsTlsDecrypt) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
 type GetZeroTrustGatewaySettingsSettingsSandbox struct {
@@ -4331,6 +4961,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsInspectionPtrInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsInspectionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsProtocolDetectionInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsProtocolDetectionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsProtocolDetectionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsMapInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsMap{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsCertificateInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsSandboxInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsSandboxArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsSandboxPtrInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsSandboxArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewaySettingsSettingsTlsDecryptInput)(nil)).Elem(), ZeroTrustGatewaySettingsSettingsTlsDecryptArgs{})
@@ -4349,6 +4985,10 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsHostSelectorInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsHostSelectorArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsInspectionInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsInspectionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsProtocolDetectionInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsProtocolDetectionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsRegionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsMapInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsRegionsMap{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsCertificateInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsSandboxInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsSandboxArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewaySettingsSettingsTlsDecryptInput)(nil)).Elem(), GetZeroTrustGatewaySettingsSettingsTlsDecryptArgs{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsOutput{})
@@ -4379,6 +5019,12 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsInspectionPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsProtocolDetectionOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsProtocolDetectionPtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsMapOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsCertificateOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsCertificatePtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsSandboxOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsSandboxPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewaySettingsSettingsTlsDecryptOutput{})
@@ -4397,6 +5043,10 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsHostSelectorOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsInspectionOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsProtocolDetectionOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsRegionsOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsRegionsMapOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsRegionsCertificateOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsRegionsTlsDecryptOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsSandboxOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewaySettingsSettingsTlsDecryptOutput{})
 }

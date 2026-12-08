@@ -79,14 +79,14 @@ locals {
     enabled = var.spec.spend_limits.enabled
     rules = length(coalesce(var.spec.spend_limits.rules, [])) > 0 ? [
       for rule in var.spec.spend_limits.rules : {
-        id                 = rule.id
-        enabled            = rule.enabled
-        limit              = rule.limit
-        limit_type         = rule.limit_type
-        window             = rule.window
-        technique          = rule.technique != "" ? rule.technique : null
-        metadata           = length(coalesce(rule.metadata, {})) > 0 ? rule.metadata : null
-        model              = rule.model
+        id                  = rule.id
+        enabled             = rule.enabled
+        limit               = rule.limit
+        limit_type          = rule.limit_type
+        window              = rule.window
+        technique           = rule.technique != "" ? rule.technique : null
+        metadata            = length(coalesce(rule.metadata, {})) > 0 ? rule.metadata : null
+        model               = rule.model
         ai_gateway_provider = rule.provider
       }
     ] : null

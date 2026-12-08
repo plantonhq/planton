@@ -492,6 +492,10 @@ func (o ConnectivityDirectoryServiceHostResolverNetworkPtrOutput) TunnelId() pul
 type ConnectivityDirectoryServiceTlsSettings struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode string `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority *string `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate *string `pulumi:"clientCertificate"`
 }
 
 // ConnectivityDirectoryServiceTlsSettingsInput is an input type that accepts ConnectivityDirectoryServiceTlsSettingsArgs and ConnectivityDirectoryServiceTlsSettingsOutput values.
@@ -508,6 +512,10 @@ type ConnectivityDirectoryServiceTlsSettingsInput interface {
 type ConnectivityDirectoryServiceTlsSettingsArgs struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode pulumi.StringInput `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority pulumi.StringPtrInput `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate pulumi.StringPtrInput `pulumi:"clientCertificate"`
 }
 
 func (ConnectivityDirectoryServiceTlsSettingsArgs) ElementType() reflect.Type {
@@ -592,6 +600,16 @@ func (o ConnectivityDirectoryServiceTlsSettingsOutput) CertVerificationMode() pu
 	return o.ApplyT(func(v ConnectivityDirectoryServiceTlsSettings) string { return v.CertVerificationMode }).(pulumi.StringOutput)
 }
 
+// UUID of the custom CA certificate or chain.
+func (o ConnectivityDirectoryServiceTlsSettingsOutput) CertificateAuthority() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ConnectivityDirectoryServiceTlsSettings) *string { return v.CertificateAuthority }).(pulumi.StringPtrOutput)
+}
+
+// UUID of the mTLS client certificate and private key.
+func (o ConnectivityDirectoryServiceTlsSettingsOutput) ClientCertificate() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ConnectivityDirectoryServiceTlsSettings) *string { return v.ClientCertificate }).(pulumi.StringPtrOutput)
+}
+
 type ConnectivityDirectoryServiceTlsSettingsPtrOutput struct{ *pulumi.OutputState }
 
 func (ConnectivityDirectoryServiceTlsSettingsPtrOutput) ElementType() reflect.Type {
@@ -623,6 +641,26 @@ func (o ConnectivityDirectoryServiceTlsSettingsPtrOutput) CertVerificationMode()
 			return nil
 		}
 		return &v.CertVerificationMode
+	}).(pulumi.StringPtrOutput)
+}
+
+// UUID of the custom CA certificate or chain.
+func (o ConnectivityDirectoryServiceTlsSettingsPtrOutput) CertificateAuthority() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ConnectivityDirectoryServiceTlsSettings) *string {
+		if v == nil {
+			return nil
+		}
+		return v.CertificateAuthority
+	}).(pulumi.StringPtrOutput)
+}
+
+// UUID of the mTLS client certificate and private key.
+func (o ConnectivityDirectoryServiceTlsSettingsPtrOutput) ClientCertificate() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ConnectivityDirectoryServiceTlsSettings) *string {
+		if v == nil {
+			return nil
+		}
+		return v.ClientCertificate
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -947,6 +985,10 @@ func (o GetConnectivityDirectoryServiceHostResolverNetworkOutput) TunnelId() pul
 type GetConnectivityDirectoryServiceTlsSettings struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode string `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority string `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate string `pulumi:"clientCertificate"`
 }
 
 // GetConnectivityDirectoryServiceTlsSettingsInput is an input type that accepts GetConnectivityDirectoryServiceTlsSettingsArgs and GetConnectivityDirectoryServiceTlsSettingsOutput values.
@@ -963,6 +1005,10 @@ type GetConnectivityDirectoryServiceTlsSettingsInput interface {
 type GetConnectivityDirectoryServiceTlsSettingsArgs struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode pulumi.StringInput `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority pulumi.StringInput `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate pulumi.StringInput `pulumi:"clientCertificate"`
 }
 
 func (GetConnectivityDirectoryServiceTlsSettingsArgs) ElementType() reflect.Type {
@@ -994,6 +1040,16 @@ func (o GetConnectivityDirectoryServiceTlsSettingsOutput) ToGetConnectivityDirec
 // TLS certificate verification mode for the connection to the origin.
 func (o GetConnectivityDirectoryServiceTlsSettingsOutput) CertVerificationMode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetConnectivityDirectoryServiceTlsSettings) string { return v.CertVerificationMode }).(pulumi.StringOutput)
+}
+
+// UUID of the custom CA certificate or chain.
+func (o GetConnectivityDirectoryServiceTlsSettingsOutput) CertificateAuthority() pulumi.StringOutput {
+	return o.ApplyT(func(v GetConnectivityDirectoryServiceTlsSettings) string { return v.CertificateAuthority }).(pulumi.StringOutput)
+}
+
+// UUID of the mTLS client certificate and private key.
+func (o GetConnectivityDirectoryServiceTlsSettingsOutput) ClientCertificate() pulumi.StringOutput {
+	return o.ApplyT(func(v GetConnectivityDirectoryServiceTlsSettings) string { return v.ClientCertificate }).(pulumi.StringOutput)
 }
 
 type GetConnectivityDirectoryServicesResult struct {
@@ -1347,6 +1403,10 @@ func (o GetConnectivityDirectoryServicesResultHostResolverNetworkOutput) TunnelI
 type GetConnectivityDirectoryServicesResultTlsSettings struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode string `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority string `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate string `pulumi:"clientCertificate"`
 }
 
 // GetConnectivityDirectoryServicesResultTlsSettingsInput is an input type that accepts GetConnectivityDirectoryServicesResultTlsSettingsArgs and GetConnectivityDirectoryServicesResultTlsSettingsOutput values.
@@ -1363,6 +1423,10 @@ type GetConnectivityDirectoryServicesResultTlsSettingsInput interface {
 type GetConnectivityDirectoryServicesResultTlsSettingsArgs struct {
 	// TLS certificate verification mode for the connection to the origin.
 	CertVerificationMode pulumi.StringInput `pulumi:"certVerificationMode"`
+	// UUID of the custom CA certificate or chain.
+	CertificateAuthority pulumi.StringInput `pulumi:"certificateAuthority"`
+	// UUID of the mTLS client certificate and private key.
+	ClientCertificate pulumi.StringInput `pulumi:"clientCertificate"`
 }
 
 func (GetConnectivityDirectoryServicesResultTlsSettingsArgs) ElementType() reflect.Type {
@@ -1394,6 +1458,16 @@ func (o GetConnectivityDirectoryServicesResultTlsSettingsOutput) ToGetConnectivi
 // TLS certificate verification mode for the connection to the origin.
 func (o GetConnectivityDirectoryServicesResultTlsSettingsOutput) CertVerificationMode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetConnectivityDirectoryServicesResultTlsSettings) string { return v.CertVerificationMode }).(pulumi.StringOutput)
+}
+
+// UUID of the custom CA certificate or chain.
+func (o GetConnectivityDirectoryServicesResultTlsSettingsOutput) CertificateAuthority() pulumi.StringOutput {
+	return o.ApplyT(func(v GetConnectivityDirectoryServicesResultTlsSettings) string { return v.CertificateAuthority }).(pulumi.StringOutput)
+}
+
+// UUID of the mTLS client certificate and private key.
+func (o GetConnectivityDirectoryServicesResultTlsSettingsOutput) ClientCertificate() pulumi.StringOutput {
+	return o.ApplyT(func(v GetConnectivityDirectoryServicesResultTlsSettings) string { return v.ClientCertificate }).(pulumi.StringOutput)
 }
 
 func init() {

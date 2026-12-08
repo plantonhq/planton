@@ -43,11 +43,6 @@ variable "spec" {
         values = list(string)
       })), {})
       allow_child_bypass = optional(bool)
-      # The API requires the switch inside the block; no literal default, so an
-      # unset value can never be mistaken for an explicit false.
-      audit_ssh = optional(object({
-        command_logging = optional(bool)
-      }))
       biso_admin_controls = optional(object({
         version  = optional(string, "")
         copy     = optional(string, "")

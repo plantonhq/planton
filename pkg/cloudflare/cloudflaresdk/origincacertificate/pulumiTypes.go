@@ -14,10 +14,6 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type GetOriginCaCertificateFilter struct {
-	// Limit to the number of records returned.
-	Limit *int `pulumi:"limit"`
-	// Offset the results.
-	Offset *int `pulumi:"offset"`
 	// Identifier.
 	ZoneId string `pulumi:"zoneId"`
 }
@@ -34,10 +30,6 @@ type GetOriginCaCertificateFilterInput interface {
 }
 
 type GetOriginCaCertificateFilterArgs struct {
-	// Limit to the number of records returned.
-	Limit pulumi.IntPtrInput `pulumi:"limit"`
-	// Offset the results.
-	Offset pulumi.IntPtrInput `pulumi:"offset"`
 	// Identifier.
 	ZoneId pulumi.StringInput `pulumi:"zoneId"`
 }
@@ -119,16 +111,6 @@ func (o GetOriginCaCertificateFilterOutput) ToGetOriginCaCertificateFilterPtrOut
 	}).(GetOriginCaCertificateFilterPtrOutput)
 }
 
-// Limit to the number of records returned.
-func (o GetOriginCaCertificateFilterOutput) Limit() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v GetOriginCaCertificateFilter) *int { return v.Limit }).(pulumi.IntPtrOutput)
-}
-
-// Offset the results.
-func (o GetOriginCaCertificateFilterOutput) Offset() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v GetOriginCaCertificateFilter) *int { return v.Offset }).(pulumi.IntPtrOutput)
-}
-
 // Identifier.
 func (o GetOriginCaCertificateFilterOutput) ZoneId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetOriginCaCertificateFilter) string { return v.ZoneId }).(pulumi.StringOutput)
@@ -158,26 +140,6 @@ func (o GetOriginCaCertificateFilterPtrOutput) Elem() GetOriginCaCertificateFilt
 	}).(GetOriginCaCertificateFilterOutput)
 }
 
-// Limit to the number of records returned.
-func (o GetOriginCaCertificateFilterPtrOutput) Limit() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v *GetOriginCaCertificateFilter) *int {
-		if v == nil {
-			return nil
-		}
-		return v.Limit
-	}).(pulumi.IntPtrOutput)
-}
-
-// Offset the results.
-func (o GetOriginCaCertificateFilterPtrOutput) Offset() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v *GetOriginCaCertificateFilter) *int {
-		if v == nil {
-			return nil
-		}
-		return v.Offset
-	}).(pulumi.IntPtrOutput)
-}
-
 // Identifier.
 func (o GetOriginCaCertificateFilterPtrOutput) ZoneId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetOriginCaCertificateFilter) *string {
@@ -203,9 +165,11 @@ type GetOriginCaCertificatesResult struct {
 	// Signature type desired on certificate ("origin-rsa" (rsa), "origin-ecc" (ecdsa), or "keyless-certificate" (for Keyless SSL servers).
 	// Available values: "origin-rsa", "origin-ecc", "keyless-certificate".
 	RequestType string `pulumi:"requestType"`
-	// The number of days for which the certificate should be valid.
+	// The number of days for which the certificate was requested to be valid. Only returned in the Create Certificate response, where it echoes the requested value. Not returned when getting or listing certificates.
 	// Available values: 7, 30, 90, 365, 730, 1095, 5475.
 	RequestedValidity float64 `pulumi:"requestedValidity"`
+	// When the certificate was revoked.
+	RevokedAt string `pulumi:"revokedAt"`
 }
 
 // GetOriginCaCertificatesResultInput is an input type that accepts GetOriginCaCertificatesResultArgs and GetOriginCaCertificatesResultOutput values.
@@ -234,9 +198,11 @@ type GetOriginCaCertificatesResultArgs struct {
 	// Signature type desired on certificate ("origin-rsa" (rsa), "origin-ecc" (ecdsa), or "keyless-certificate" (for Keyless SSL servers).
 	// Available values: "origin-rsa", "origin-ecc", "keyless-certificate".
 	RequestType pulumi.StringInput `pulumi:"requestType"`
-	// The number of days for which the certificate should be valid.
+	// The number of days for which the certificate was requested to be valid. Only returned in the Create Certificate response, where it echoes the requested value. Not returned when getting or listing certificates.
 	// Available values: 7, 30, 90, 365, 730, 1095, 5475.
 	RequestedValidity pulumi.Float64Input `pulumi:"requestedValidity"`
+	// When the certificate was revoked.
+	RevokedAt pulumi.StringInput `pulumi:"revokedAt"`
 }
 
 func (GetOriginCaCertificatesResultArgs) ElementType() reflect.Type {
@@ -322,10 +288,15 @@ func (o GetOriginCaCertificatesResultOutput) RequestType() pulumi.StringOutput {
 	return o.ApplyT(func(v GetOriginCaCertificatesResult) string { return v.RequestType }).(pulumi.StringOutput)
 }
 
-// The number of days for which the certificate should be valid.
+// The number of days for which the certificate was requested to be valid. Only returned in the Create Certificate response, where it echoes the requested value. Not returned when getting or listing certificates.
 // Available values: 7, 30, 90, 365, 730, 1095, 5475.
 func (o GetOriginCaCertificatesResultOutput) RequestedValidity() pulumi.Float64Output {
 	return o.ApplyT(func(v GetOriginCaCertificatesResult) float64 { return v.RequestedValidity }).(pulumi.Float64Output)
+}
+
+// When the certificate was revoked.
+func (o GetOriginCaCertificatesResultOutput) RevokedAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetOriginCaCertificatesResult) string { return v.RevokedAt }).(pulumi.StringOutput)
 }
 
 type GetOriginCaCertificatesResultArrayOutput struct{ *pulumi.OutputState }

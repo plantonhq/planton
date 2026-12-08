@@ -565,16 +565,56 @@ message CloudflareWorkerObservabilityTraces {
   }];
 }
 
-// CloudflareWorkerPlacement configures Smart Placement.
+// CloudflareWorkerPlacement chooses where the Worker runs.
 message CloudflareWorkerPlacement {
+  option (buf.validate.message).cel = {
+    id: "placement.targeted_requires_target"
+    message: "placement mode \"targeted\" requires a target, and a target requires mode \"targeted\""
+    expression: "(this.mode == 'targeted') == has(this.target)"
+  };
+
   // Placement mode. "smart" lets Cloudflare run the Worker near the backends it
-  // calls. "targeted" pins it (region/hostname/host are computed-only on the
-  // provider and are not authorable here). Leave empty to keep the default
-  // (run near the user).
+  // calls (Smart Placement). "targeted" runs it near the one backend named in
+  // target. Leave empty to keep the default (run near the user).
   string mode = 1 [(buf.validate.field).cel = {
     id: "placement_mode.valid"
     message: "placement mode must be \"smart\" or \"targeted\""
     expression: "this == '' || this == 'smart' || this == 'targeted'"
+  }];
+
+  // The backend a targeted Worker runs near. Required when mode is "targeted",
+  // and refused otherwise.
+  CloudflareWorkerPlacementTarget target = 2;
+}
+
+// CloudflareWorkerPlacementTarget names the backend a targeted Worker runs
+// near, by exactly one of a cloud region, an HTTP hostname or a TCP host.
+message CloudflareWorkerPlacementTarget {
+  option (buf.validate.message).cel = {
+    id: "placement_target.exactly_one"
+    message: "set exactly one of region, hostname, or host"
+    expression: "(this.region != '' ? 1 : 0) + (this.hostname != '' ? 1 : 0) + (this.host != '' ? 1 : 0) == 1"
+  };
+
+  // A cloud region written provider:region, such as "aws:us-east-1" or
+  // "gcp:us-central1": the Worker runs in the Cloudflare location closest to
+  // that region.
+  string region = 1 [(buf.validate.field).cel = {
+    id: "placement_target.region_format"
+    message: "region must be written provider:region, such as aws:us-east-1"
+    expression: "this == '' || this.matches('^[a-z0-9-]+:[a-z0-9-]+$')"
+  }];
+
+  // An HTTP hostname the Worker calls, such as "api.example.com": the Worker
+  // runs near where that hostname is served from.
+  string hostname = 2;
+
+  // A TCP host the Worker connects to, written host:port, such as
+  // "db.example.com:5432".
+  string host = 3 [(buf.validate.field).cel = {
+    id: "placement_target.host_format"
+    message: "host must be written host:port, such as db.example.com:5432"
+    expression: "this == '' || this.matches('^[^: ]+:[0-9]{1,5}$')"
   }];
 }
 
@@ -809,6 +849,8 @@ message CloudflareWorkerDispatchNamespaceBinding {
 }
 
 message CloudflareWorkerDispatchOutbound {
+  // Names of the parameters the dispatch namespace passes to the outbound
+  // Worker. The modules send each as the provider's {name} object.
   repeated string params = 1;
   CloudflareWorkerDispatchOutboundWorker worker = 2;
 }

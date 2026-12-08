@@ -113,6 +113,7 @@ variable "spec" {
     isolation_required             = optional(bool, false)
     purpose_justification_required = optional(bool, false)
     purpose_justification_prompt   = optional(string, "")
+    policy_resolution_account_id   = optional(string, "")
 
     approval_groups = optional(list(object({
       approvals_needed = number

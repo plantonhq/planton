@@ -640,7 +640,7 @@ type GetQueuesResultConsumer struct {
 	// Name of the dead letter queue, or empty string if not configured
 	DeadLetterQueue string `pulumi:"deadLetterQueue"`
 	QueueName       string `pulumi:"queueName"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName string                          `pulumi:"scriptName"`
 	Settings   GetQueuesResultConsumerSettings `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>.
@@ -665,7 +665,7 @@ type GetQueuesResultConsumerArgs struct {
 	// Name of the dead letter queue, or empty string if not configured
 	DeadLetterQueue pulumi.StringInput `pulumi:"deadLetterQueue"`
 	QueueName       pulumi.StringInput `pulumi:"queueName"`
-	// Name of a Worker
+	// For `type: worker`: Name of a Worker
 	ScriptName pulumi.StringInput                   `pulumi:"scriptName"`
 	Settings   GetQueuesResultConsumerSettingsInput `pulumi:"settings"`
 	// Available values: "worker", <span pulumi-lang-nodejs=""httpPull"" pulumi-lang-dotnet=""HttpPull"" pulumi-lang-go=""httpPull"" pulumi-lang-python=""http_pull"" pulumi-lang-yaml=""httpPull"" pulumi-lang-java=""httpPull"" pulumi-lang-hcl=""http_pull"">"httpPull"</span>.
@@ -741,7 +741,7 @@ func (o GetQueuesResultConsumerOutput) QueueName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetQueuesResultConsumer) string { return v.QueueName }).(pulumi.StringOutput)
 }
 
-// Name of a Worker
+// For `type: worker`: Name of a Worker
 func (o GetQueuesResultConsumerOutput) ScriptName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetQueuesResultConsumer) string { return v.ScriptName }).(pulumi.StringOutput)
 }

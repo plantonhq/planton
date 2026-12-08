@@ -688,7 +688,7 @@ type WorkersScriptBinding struct {
 	// JSON data to use.
 	Json *string `pulumi:"json"`
 	// The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
-	// Available values: "eu", "fedramp", "fedramp-high".
+	// Available values: "eu", "fedramp", "fedramp-high", "us".
 	Jurisdiction *string `pulumi:"jurisdiction"`
 	// Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
 	KeyBase64 *string `pulumi:"keyBase64"`
@@ -733,11 +733,11 @@ type WorkersScriptBinding struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId *string `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type string `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages []string `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId *string `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName *string `pulumi:"workflowName"`
@@ -793,7 +793,7 @@ type WorkersScriptBindingArgs struct {
 	// JSON data to use.
 	Json pulumi.StringPtrInput `pulumi:"json"`
 	// The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
-	// Available values: "eu", "fedramp", "fedramp-high".
+	// Available values: "eu", "fedramp", "fedramp-high", "us".
 	Jurisdiction pulumi.StringPtrInput `pulumi:"jurisdiction"`
 	// Base64-encoded key data. Required if <span pulumi-lang-nodejs="`format`" pulumi-lang-dotnet="`Format`" pulumi-lang-go="`format`" pulumi-lang-python="`format`" pulumi-lang-yaml="`format`" pulumi-lang-java="`format`" pulumi-lang-hcl="`format`">`format`</span> is "raw", "pkcs8", or "spki".
 	KeyBase64 pulumi.StringPtrInput `pulumi:"keyBase64"`
@@ -838,11 +838,11 @@ type WorkersScriptBindingArgs struct {
 	// UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 	TunnelId pulumi.StringPtrInput `pulumi:"tunnelId"`
 	// The kind of resource that the binding provides.
-	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+	// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 	Type pulumi.StringInput `pulumi:"type"`
 	// Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
 	Usages pulumi.StringArrayInput `pulumi:"usages"`
-	// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+	// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 	VersionId pulumi.StringPtrInput `pulumi:"versionId"`
 	// Name of the Workflow to bind to.
 	WorkflowName pulumi.StringPtrInput `pulumi:"workflowName"`
@@ -991,7 +991,7 @@ func (o WorkersScriptBindingOutput) Json() pulumi.StringPtrOutput {
 }
 
 // The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
-// Available values: "eu", "fedramp", "fedramp-high".
+// Available values: "eu", "fedramp", "fedramp-high", "us".
 func (o WorkersScriptBindingOutput) Jurisdiction() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptBinding) *string { return v.Jurisdiction }).(pulumi.StringPtrOutput)
 }
@@ -1102,7 +1102,7 @@ func (o WorkersScriptBindingOutput) TunnelId() pulumi.StringPtrOutput {
 }
 
 // The kind of resource that the binding provides.
-// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network".
+// Available values: "ai", "ai*search", "ai*search*namespace", "messaging", "analytics*engine", "artifacts", "assets", "browser", "d1", "data*blob", "dispatch*namespace", "durable*object*namespace", "hyperdrive", "inherit", "images", "json", "kv*namespace", "media", "mtls*certificate", "plain*text", "pipelines", "k2", "queue", "ratelimit", "r2*bucket", "secret*text", "send*email", "service", "text*blob", "vectorize", "version*metadata", "secrets*store*secret", "flagship", "secret*key", "workflow", "wasm*module", "vpc*service", "vpc*network", <span pulumi-lang-nodejs=""workerLoader"" pulumi-lang-dotnet=""WorkerLoader"" pulumi-lang-go=""workerLoader"" pulumi-lang-python=""worker_loader"" pulumi-lang-yaml=""workerLoader"" pulumi-lang-java=""workerLoader"" pulumi-lang-hcl=""worker_loader"">"workerLoader"</span>.
 func (o WorkersScriptBindingOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v WorkersScriptBinding) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -1112,7 +1112,7 @@ func (o WorkersScriptBindingOutput) Usages() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v WorkersScriptBinding) []string { return v.Usages }).(pulumi.StringArrayOutput)
 }
 
-// Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
+// Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
 func (o WorkersScriptBindingOutput) VersionId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptBinding) *string { return v.VersionId }).(pulumi.StringPtrOutput)
 }
@@ -1144,7 +1144,7 @@ func (o WorkersScriptBindingArrayOutput) Index(i pulumi.IntInput) WorkersScriptB
 
 type WorkersScriptBindingOutbound struct {
 	// Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
-	Params []string `pulumi:"params"`
+	Params []WorkersScriptBindingOutboundParam `pulumi:"params"`
 	// Outbound worker.
 	Worker *WorkersScriptBindingOutboundWorker `pulumi:"worker"`
 }
@@ -1162,7 +1162,7 @@ type WorkersScriptBindingOutboundInput interface {
 
 type WorkersScriptBindingOutboundArgs struct {
 	// Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
-	Params pulumi.StringArrayInput `pulumi:"params"`
+	Params WorkersScriptBindingOutboundParamArrayInput `pulumi:"params"`
 	// Outbound worker.
 	Worker WorkersScriptBindingOutboundWorkerPtrInput `pulumi:"worker"`
 }
@@ -1245,8 +1245,8 @@ func (o WorkersScriptBindingOutboundOutput) ToWorkersScriptBindingOutboundPtrOut
 }
 
 // Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
-func (o WorkersScriptBindingOutboundOutput) Params() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v WorkersScriptBindingOutbound) []string { return v.Params }).(pulumi.StringArrayOutput)
+func (o WorkersScriptBindingOutboundOutput) Params() WorkersScriptBindingOutboundParamArrayOutput {
+	return o.ApplyT(func(v WorkersScriptBindingOutbound) []WorkersScriptBindingOutboundParam { return v.Params }).(WorkersScriptBindingOutboundParamArrayOutput)
 }
 
 // Outbound worker.
@@ -1279,13 +1279,13 @@ func (o WorkersScriptBindingOutboundPtrOutput) Elem() WorkersScriptBindingOutbou
 }
 
 // Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
-func (o WorkersScriptBindingOutboundPtrOutput) Params() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v *WorkersScriptBindingOutbound) []string {
+func (o WorkersScriptBindingOutboundPtrOutput) Params() WorkersScriptBindingOutboundParamArrayOutput {
+	return o.ApplyT(func(v *WorkersScriptBindingOutbound) []WorkersScriptBindingOutboundParam {
 		if v == nil {
 			return nil
 		}
 		return v.Params
-	}).(pulumi.StringArrayOutput)
+	}).(WorkersScriptBindingOutboundParamArrayOutput)
 }
 
 // Outbound worker.
@@ -1298,7 +1298,106 @@ func (o WorkersScriptBindingOutboundPtrOutput) Worker() WorkersScriptBindingOutb
 	}).(WorkersScriptBindingOutboundWorkerPtrOutput)
 }
 
+type WorkersScriptBindingOutboundParam struct {
+	// Name of the parameter.
+	Name string `pulumi:"name"`
+}
+
+// WorkersScriptBindingOutboundParamInput is an input type that accepts WorkersScriptBindingOutboundParamArgs and WorkersScriptBindingOutboundParamOutput values.
+// You can construct a concrete instance of `WorkersScriptBindingOutboundParamInput` via:
+//
+//	WorkersScriptBindingOutboundParamArgs{...}
+type WorkersScriptBindingOutboundParamInput interface {
+	pulumi.Input
+
+	ToWorkersScriptBindingOutboundParamOutput() WorkersScriptBindingOutboundParamOutput
+	ToWorkersScriptBindingOutboundParamOutputWithContext(context.Context) WorkersScriptBindingOutboundParamOutput
+}
+
+type WorkersScriptBindingOutboundParamArgs struct {
+	// Name of the parameter.
+	Name pulumi.StringInput `pulumi:"name"`
+}
+
+func (WorkersScriptBindingOutboundParamArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptBindingOutboundParam)(nil)).Elem()
+}
+
+func (i WorkersScriptBindingOutboundParamArgs) ToWorkersScriptBindingOutboundParamOutput() WorkersScriptBindingOutboundParamOutput {
+	return i.ToWorkersScriptBindingOutboundParamOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptBindingOutboundParamArgs) ToWorkersScriptBindingOutboundParamOutputWithContext(ctx context.Context) WorkersScriptBindingOutboundParamOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptBindingOutboundParamOutput)
+}
+
+// WorkersScriptBindingOutboundParamArrayInput is an input type that accepts WorkersScriptBindingOutboundParamArray and WorkersScriptBindingOutboundParamArrayOutput values.
+// You can construct a concrete instance of `WorkersScriptBindingOutboundParamArrayInput` via:
+//
+//	WorkersScriptBindingOutboundParamArray{ WorkersScriptBindingOutboundParamArgs{...} }
+type WorkersScriptBindingOutboundParamArrayInput interface {
+	pulumi.Input
+
+	ToWorkersScriptBindingOutboundParamArrayOutput() WorkersScriptBindingOutboundParamArrayOutput
+	ToWorkersScriptBindingOutboundParamArrayOutputWithContext(context.Context) WorkersScriptBindingOutboundParamArrayOutput
+}
+
+type WorkersScriptBindingOutboundParamArray []WorkersScriptBindingOutboundParamInput
+
+func (WorkersScriptBindingOutboundParamArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]WorkersScriptBindingOutboundParam)(nil)).Elem()
+}
+
+func (i WorkersScriptBindingOutboundParamArray) ToWorkersScriptBindingOutboundParamArrayOutput() WorkersScriptBindingOutboundParamArrayOutput {
+	return i.ToWorkersScriptBindingOutboundParamArrayOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptBindingOutboundParamArray) ToWorkersScriptBindingOutboundParamArrayOutputWithContext(ctx context.Context) WorkersScriptBindingOutboundParamArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptBindingOutboundParamArrayOutput)
+}
+
+type WorkersScriptBindingOutboundParamOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptBindingOutboundParamOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptBindingOutboundParam)(nil)).Elem()
+}
+
+func (o WorkersScriptBindingOutboundParamOutput) ToWorkersScriptBindingOutboundParamOutput() WorkersScriptBindingOutboundParamOutput {
+	return o
+}
+
+func (o WorkersScriptBindingOutboundParamOutput) ToWorkersScriptBindingOutboundParamOutputWithContext(ctx context.Context) WorkersScriptBindingOutboundParamOutput {
+	return o
+}
+
+// Name of the parameter.
+func (o WorkersScriptBindingOutboundParamOutput) Name() pulumi.StringOutput {
+	return o.ApplyT(func(v WorkersScriptBindingOutboundParam) string { return v.Name }).(pulumi.StringOutput)
+}
+
+type WorkersScriptBindingOutboundParamArrayOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptBindingOutboundParamArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]WorkersScriptBindingOutboundParam)(nil)).Elem()
+}
+
+func (o WorkersScriptBindingOutboundParamArrayOutput) ToWorkersScriptBindingOutboundParamArrayOutput() WorkersScriptBindingOutboundParamArrayOutput {
+	return o
+}
+
+func (o WorkersScriptBindingOutboundParamArrayOutput) ToWorkersScriptBindingOutboundParamArrayOutputWithContext(ctx context.Context) WorkersScriptBindingOutboundParamArrayOutput {
+	return o
+}
+
+func (o WorkersScriptBindingOutboundParamArrayOutput) Index(i pulumi.IntInput) WorkersScriptBindingOutboundParamOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) WorkersScriptBindingOutboundParam {
+		return vs[0].([]WorkersScriptBindingOutboundParam)[vs[1].(int)]
+	}).(WorkersScriptBindingOutboundParamOutput)
+}
+
 type WorkersScriptBindingOutboundWorker struct {
+	// Entrypoint to invoke on the outbound worker.
+	Entrypoint *string `pulumi:"entrypoint"`
 	// Environment of the outbound worker.
 	Environment *string `pulumi:"environment"`
 	// Name of the outbound worker.
@@ -1317,6 +1416,8 @@ type WorkersScriptBindingOutboundWorkerInput interface {
 }
 
 type WorkersScriptBindingOutboundWorkerArgs struct {
+	// Entrypoint to invoke on the outbound worker.
+	Entrypoint pulumi.StringPtrInput `pulumi:"entrypoint"`
 	// Environment of the outbound worker.
 	Environment pulumi.StringPtrInput `pulumi:"environment"`
 	// Name of the outbound worker.
@@ -1400,6 +1501,11 @@ func (o WorkersScriptBindingOutboundWorkerOutput) ToWorkersScriptBindingOutbound
 	}).(WorkersScriptBindingOutboundWorkerPtrOutput)
 }
 
+// Entrypoint to invoke on the outbound worker.
+func (o WorkersScriptBindingOutboundWorkerOutput) Entrypoint() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v WorkersScriptBindingOutboundWorker) *string { return v.Entrypoint }).(pulumi.StringPtrOutput)
+}
+
 // Environment of the outbound worker.
 func (o WorkersScriptBindingOutboundWorkerOutput) Environment() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptBindingOutboundWorker) *string { return v.Environment }).(pulumi.StringPtrOutput)
@@ -1432,6 +1538,16 @@ func (o WorkersScriptBindingOutboundWorkerPtrOutput) Elem() WorkersScriptBinding
 		var ret WorkersScriptBindingOutboundWorker
 		return ret
 	}).(WorkersScriptBindingOutboundWorkerOutput)
+}
+
+// Entrypoint to invoke on the outbound worker.
+func (o WorkersScriptBindingOutboundWorkerPtrOutput) Entrypoint() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptBindingOutboundWorker) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Entrypoint
+	}).(pulumi.StringPtrOutput)
 }
 
 // Environment of the outbound worker.
@@ -1951,6 +2067,166 @@ func (o WorkersScriptCacheOptionsPtrOutput) Enabled() pulumi.BoolPtrOutput {
 		}
 		return v.Enabled
 	}).(pulumi.BoolPtrOutput)
+}
+
+type WorkersScriptCodeUpdateStrategy struct {
+	// Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay *float64 `pulumi:"maxDelay"`
+	// Apply Durable Object code updates immediately.
+	// Available values: "immediate", "deferred".
+	Mode string `pulumi:"mode"`
+}
+
+// WorkersScriptCodeUpdateStrategyInput is an input type that accepts WorkersScriptCodeUpdateStrategyArgs and WorkersScriptCodeUpdateStrategyOutput values.
+// You can construct a concrete instance of `WorkersScriptCodeUpdateStrategyInput` via:
+//
+//	WorkersScriptCodeUpdateStrategyArgs{...}
+type WorkersScriptCodeUpdateStrategyInput interface {
+	pulumi.Input
+
+	ToWorkersScriptCodeUpdateStrategyOutput() WorkersScriptCodeUpdateStrategyOutput
+	ToWorkersScriptCodeUpdateStrategyOutputWithContext(context.Context) WorkersScriptCodeUpdateStrategyOutput
+}
+
+type WorkersScriptCodeUpdateStrategyArgs struct {
+	// Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay pulumi.Float64PtrInput `pulumi:"maxDelay"`
+	// Apply Durable Object code updates immediately.
+	// Available values: "immediate", "deferred".
+	Mode pulumi.StringInput `pulumi:"mode"`
+}
+
+func (WorkersScriptCodeUpdateStrategyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i WorkersScriptCodeUpdateStrategyArgs) ToWorkersScriptCodeUpdateStrategyOutput() WorkersScriptCodeUpdateStrategyOutput {
+	return i.ToWorkersScriptCodeUpdateStrategyOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptCodeUpdateStrategyArgs) ToWorkersScriptCodeUpdateStrategyOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptCodeUpdateStrategyOutput)
+}
+
+func (i WorkersScriptCodeUpdateStrategyArgs) ToWorkersScriptCodeUpdateStrategyPtrOutput() WorkersScriptCodeUpdateStrategyPtrOutput {
+	return i.ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptCodeUpdateStrategyArgs) ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptCodeUpdateStrategyOutput).ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(ctx)
+}
+
+// WorkersScriptCodeUpdateStrategyPtrInput is an input type that accepts WorkersScriptCodeUpdateStrategyArgs, WorkersScriptCodeUpdateStrategyPtr and WorkersScriptCodeUpdateStrategyPtrOutput values.
+// You can construct a concrete instance of `WorkersScriptCodeUpdateStrategyPtrInput` via:
+//
+//	        WorkersScriptCodeUpdateStrategyArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkersScriptCodeUpdateStrategyPtrInput interface {
+	pulumi.Input
+
+	ToWorkersScriptCodeUpdateStrategyPtrOutput() WorkersScriptCodeUpdateStrategyPtrOutput
+	ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(context.Context) WorkersScriptCodeUpdateStrategyPtrOutput
+}
+
+type workersScriptCodeUpdateStrategyPtrType WorkersScriptCodeUpdateStrategyArgs
+
+func WorkersScriptCodeUpdateStrategyPtr(v *WorkersScriptCodeUpdateStrategyArgs) WorkersScriptCodeUpdateStrategyPtrInput {
+	return (*workersScriptCodeUpdateStrategyPtrType)(v)
+}
+
+func (*workersScriptCodeUpdateStrategyPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersScriptCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i *workersScriptCodeUpdateStrategyPtrType) ToWorkersScriptCodeUpdateStrategyPtrOutput() WorkersScriptCodeUpdateStrategyPtrOutput {
+	return i.ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (i *workersScriptCodeUpdateStrategyPtrType) ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptCodeUpdateStrategyPtrOutput)
+}
+
+type WorkersScriptCodeUpdateStrategyOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptCodeUpdateStrategyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o WorkersScriptCodeUpdateStrategyOutput) ToWorkersScriptCodeUpdateStrategyOutput() WorkersScriptCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o WorkersScriptCodeUpdateStrategyOutput) ToWorkersScriptCodeUpdateStrategyOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o WorkersScriptCodeUpdateStrategyOutput) ToWorkersScriptCodeUpdateStrategyPtrOutput() WorkersScriptCodeUpdateStrategyPtrOutput {
+	return o.ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (o WorkersScriptCodeUpdateStrategyOutput) ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkersScriptCodeUpdateStrategy) *WorkersScriptCodeUpdateStrategy {
+		return &v
+	}).(WorkersScriptCodeUpdateStrategyPtrOutput)
+}
+
+// Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o WorkersScriptCodeUpdateStrategyOutput) MaxDelay() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v WorkersScriptCodeUpdateStrategy) *float64 { return v.MaxDelay }).(pulumi.Float64PtrOutput)
+}
+
+// Apply Durable Object code updates immediately.
+// Available values: "immediate", "deferred".
+func (o WorkersScriptCodeUpdateStrategyOutput) Mode() pulumi.StringOutput {
+	return o.ApplyT(func(v WorkersScriptCodeUpdateStrategy) string { return v.Mode }).(pulumi.StringOutput)
+}
+
+type WorkersScriptCodeUpdateStrategyPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptCodeUpdateStrategyPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersScriptCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o WorkersScriptCodeUpdateStrategyPtrOutput) ToWorkersScriptCodeUpdateStrategyPtrOutput() WorkersScriptCodeUpdateStrategyPtrOutput {
+	return o
+}
+
+func (o WorkersScriptCodeUpdateStrategyPtrOutput) ToWorkersScriptCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersScriptCodeUpdateStrategyPtrOutput {
+	return o
+}
+
+func (o WorkersScriptCodeUpdateStrategyPtrOutput) Elem() WorkersScriptCodeUpdateStrategyOutput {
+	return o.ApplyT(func(v *WorkersScriptCodeUpdateStrategy) WorkersScriptCodeUpdateStrategy {
+		if v != nil {
+			return *v
+		}
+		var ret WorkersScriptCodeUpdateStrategy
+		return ret
+	}).(WorkersScriptCodeUpdateStrategyOutput)
+}
+
+// Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o WorkersScriptCodeUpdateStrategyPtrOutput) MaxDelay() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *WorkersScriptCodeUpdateStrategy) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.MaxDelay
+	}).(pulumi.Float64PtrOutput)
+}
+
+// Apply Durable Object code updates immediately.
+// Available values: "immediate", "deferred".
+func (o WorkersScriptCodeUpdateStrategyPtrOutput) Mode() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptCodeUpdateStrategy) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Mode
+	}).(pulumi.StringPtrOutput)
 }
 
 type WorkersScriptExports struct {
@@ -3400,6 +3676,8 @@ func (o WorkersScriptNamedHandlerArrayOutput) Index(i pulumi.IntInput) WorkersSc
 }
 
 type WorkersScriptObservability struct {
+	// Agents observability settings for the Worker.
+	Agents *WorkersScriptObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
@@ -3408,6 +3686,8 @@ type WorkersScriptObservability struct {
 	Issues *WorkersScriptObservabilityIssues `pulumi:"issues"`
 	// Log settings for the Worker.
 	Logs *WorkersScriptObservabilityLogs `pulumi:"logs"`
+	// Whether query strings are removed from request URLs in logs and traces.
+	RedactQueryString *bool `pulumi:"redactQueryString"`
 	// Trace settings for the Worker.
 	Traces *WorkersScriptObservabilityTraces `pulumi:"traces"`
 }
@@ -3424,6 +3704,8 @@ type WorkersScriptObservabilityInput interface {
 }
 
 type WorkersScriptObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents WorkersScriptObservabilityAgentsPtrInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
@@ -3432,6 +3714,8 @@ type WorkersScriptObservabilityArgs struct {
 	Issues WorkersScriptObservabilityIssuesPtrInput `pulumi:"issues"`
 	// Log settings for the Worker.
 	Logs WorkersScriptObservabilityLogsPtrInput `pulumi:"logs"`
+	// Whether query strings are removed from request URLs in logs and traces.
+	RedactQueryString pulumi.BoolPtrInput `pulumi:"redactQueryString"`
 	// Trace settings for the Worker.
 	Traces WorkersScriptObservabilityTracesPtrInput `pulumi:"traces"`
 }
@@ -3513,6 +3797,11 @@ func (o WorkersScriptObservabilityOutput) ToWorkersScriptObservabilityPtrOutputW
 	}).(WorkersScriptObservabilityPtrOutput)
 }
 
+// Agents observability settings for the Worker.
+func (o WorkersScriptObservabilityOutput) Agents() WorkersScriptObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v WorkersScriptObservability) *WorkersScriptObservabilityAgents { return v.Agents }).(WorkersScriptObservabilityAgentsPtrOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o WorkersScriptObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v WorkersScriptObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -3531,6 +3820,11 @@ func (o WorkersScriptObservabilityOutput) Issues() WorkersScriptObservabilityIss
 // Log settings for the Worker.
 func (o WorkersScriptObservabilityOutput) Logs() WorkersScriptObservabilityLogsPtrOutput {
 	return o.ApplyT(func(v WorkersScriptObservability) *WorkersScriptObservabilityLogs { return v.Logs }).(WorkersScriptObservabilityLogsPtrOutput)
+}
+
+// Whether query strings are removed from request URLs in logs and traces.
+func (o WorkersScriptObservabilityOutput) RedactQueryString() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkersScriptObservability) *bool { return v.RedactQueryString }).(pulumi.BoolPtrOutput)
 }
 
 // Trace settings for the Worker.
@@ -3560,6 +3854,16 @@ func (o WorkersScriptObservabilityPtrOutput) Elem() WorkersScriptObservabilityOu
 		var ret WorkersScriptObservability
 		return ret
 	}).(WorkersScriptObservabilityOutput)
+}
+
+// Agents observability settings for the Worker.
+func (o WorkersScriptObservabilityPtrOutput) Agents() WorkersScriptObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptObservability) *WorkersScriptObservabilityAgents {
+		if v == nil {
+			return nil
+		}
+		return v.Agents
+	}).(WorkersScriptObservabilityAgentsPtrOutput)
 }
 
 // Whether observability is enabled for the Worker.
@@ -3602,6 +3906,16 @@ func (o WorkersScriptObservabilityPtrOutput) Logs() WorkersScriptObservabilityLo
 	}).(WorkersScriptObservabilityLogsPtrOutput)
 }
 
+// Whether query strings are removed from request URLs in logs and traces.
+func (o WorkersScriptObservabilityPtrOutput) RedactQueryString() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptObservability) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.RedactQueryString
+	}).(pulumi.BoolPtrOutput)
+}
+
 // Trace settings for the Worker.
 func (o WorkersScriptObservabilityPtrOutput) Traces() WorkersScriptObservabilityTracesPtrOutput {
 	return o.ApplyT(func(v *WorkersScriptObservability) *WorkersScriptObservabilityTraces {
@@ -3610,6 +3924,181 @@ func (o WorkersScriptObservabilityPtrOutput) Traces() WorkersScriptObservability
 		}
 		return v.Traces
 	}).(WorkersScriptObservabilityTracesPtrOutput)
+}
+
+type WorkersScriptObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled *bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+	HeadSamplingRate *float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist *bool `pulumi:"persist"`
+}
+
+// WorkersScriptObservabilityAgentsInput is an input type that accepts WorkersScriptObservabilityAgentsArgs and WorkersScriptObservabilityAgentsOutput values.
+// You can construct a concrete instance of `WorkersScriptObservabilityAgentsInput` via:
+//
+//	WorkersScriptObservabilityAgentsArgs{...}
+type WorkersScriptObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToWorkersScriptObservabilityAgentsOutput() WorkersScriptObservabilityAgentsOutput
+	ToWorkersScriptObservabilityAgentsOutputWithContext(context.Context) WorkersScriptObservabilityAgentsOutput
+}
+
+type WorkersScriptObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+	HeadSamplingRate pulumi.Float64PtrInput `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolPtrInput `pulumi:"persist"`
+}
+
+func (WorkersScriptObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptObservabilityAgents)(nil)).Elem()
+}
+
+func (i WorkersScriptObservabilityAgentsArgs) ToWorkersScriptObservabilityAgentsOutput() WorkersScriptObservabilityAgentsOutput {
+	return i.ToWorkersScriptObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptObservabilityAgentsArgs) ToWorkersScriptObservabilityAgentsOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptObservabilityAgentsOutput)
+}
+
+func (i WorkersScriptObservabilityAgentsArgs) ToWorkersScriptObservabilityAgentsPtrOutput() WorkersScriptObservabilityAgentsPtrOutput {
+	return i.ToWorkersScriptObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i WorkersScriptObservabilityAgentsArgs) ToWorkersScriptObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptObservabilityAgentsOutput).ToWorkersScriptObservabilityAgentsPtrOutputWithContext(ctx)
+}
+
+// WorkersScriptObservabilityAgentsPtrInput is an input type that accepts WorkersScriptObservabilityAgentsArgs, WorkersScriptObservabilityAgentsPtr and WorkersScriptObservabilityAgentsPtrOutput values.
+// You can construct a concrete instance of `WorkersScriptObservabilityAgentsPtrInput` via:
+//
+//	        WorkersScriptObservabilityAgentsArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkersScriptObservabilityAgentsPtrInput interface {
+	pulumi.Input
+
+	ToWorkersScriptObservabilityAgentsPtrOutput() WorkersScriptObservabilityAgentsPtrOutput
+	ToWorkersScriptObservabilityAgentsPtrOutputWithContext(context.Context) WorkersScriptObservabilityAgentsPtrOutput
+}
+
+type workersScriptObservabilityAgentsPtrType WorkersScriptObservabilityAgentsArgs
+
+func WorkersScriptObservabilityAgentsPtr(v *WorkersScriptObservabilityAgentsArgs) WorkersScriptObservabilityAgentsPtrInput {
+	return (*workersScriptObservabilityAgentsPtrType)(v)
+}
+
+func (*workersScriptObservabilityAgentsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersScriptObservabilityAgents)(nil)).Elem()
+}
+
+func (i *workersScriptObservabilityAgentsPtrType) ToWorkersScriptObservabilityAgentsPtrOutput() WorkersScriptObservabilityAgentsPtrOutput {
+	return i.ToWorkersScriptObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i *workersScriptObservabilityAgentsPtrType) ToWorkersScriptObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersScriptObservabilityAgentsPtrOutput)
+}
+
+type WorkersScriptObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersScriptObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkersScriptObservabilityAgentsOutput) ToWorkersScriptObservabilityAgentsOutput() WorkersScriptObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkersScriptObservabilityAgentsOutput) ToWorkersScriptObservabilityAgentsOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkersScriptObservabilityAgentsOutput) ToWorkersScriptObservabilityAgentsPtrOutput() WorkersScriptObservabilityAgentsPtrOutput {
+	return o.ToWorkersScriptObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (o WorkersScriptObservabilityAgentsOutput) ToWorkersScriptObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkersScriptObservabilityAgents) *WorkersScriptObservabilityAgents {
+		return &v
+	}).(WorkersScriptObservabilityAgentsPtrOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkersScriptObservabilityAgentsOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkersScriptObservabilityAgents) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+func (o WorkersScriptObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v WorkersScriptObservabilityAgents) *float64 { return v.HeadSamplingRate }).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkersScriptObservabilityAgentsOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkersScriptObservabilityAgents) *bool { return v.Persist }).(pulumi.BoolPtrOutput)
+}
+
+type WorkersScriptObservabilityAgentsPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkersScriptObservabilityAgentsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersScriptObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkersScriptObservabilityAgentsPtrOutput) ToWorkersScriptObservabilityAgentsPtrOutput() WorkersScriptObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkersScriptObservabilityAgentsPtrOutput) ToWorkersScriptObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkersScriptObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkersScriptObservabilityAgentsPtrOutput) Elem() WorkersScriptObservabilityAgentsOutput {
+	return o.ApplyT(func(v *WorkersScriptObservabilityAgents) WorkersScriptObservabilityAgents {
+		if v != nil {
+			return *v
+		}
+		var ret WorkersScriptObservabilityAgents
+		return ret
+	}).(WorkersScriptObservabilityAgentsOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkersScriptObservabilityAgentsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+func (o WorkersScriptObservabilityAgentsPtrOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *WorkersScriptObservabilityAgents) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.HeadSamplingRate
+	}).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkersScriptObservabilityAgentsPtrOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkersScriptObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Persist
+	}).(pulumi.BoolPtrOutput)
 }
 
 type WorkersScriptObservabilityIssues struct {
@@ -4295,21 +4784,21 @@ func (o WorkersScriptPackageDependencyArrayOutput) Index(i pulumi.IntInput) Work
 }
 
 type WorkersScriptPlacement struct {
-	// TCP host and port for targeted placement.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
 	Host *string `pulumi:"host"`
-	// HTTP hostname for targeted placement.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
 	Hostname *string `pulumi:"hostname"`
 	// The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	LastAnalyzedAt *string `pulumi:"lastAnalyzedAt"`
-	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+	// Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 	// Available values: "smart", "targeted".
 	Mode *string `pulumi:"mode"`
-	// Cloud region for targeted placement in format 'provider:region'.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
 	Region *string `pulumi:"region"`
 	// Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	// Available values: "SUCCESS", "UNSUPPORTED*APPLICATION", "INSUFFICIENT*INVOCATIONS".
 	Status *string `pulumi:"status"`
-	// Array of placement targets (currently limited to single target).
+	// Array of placement targets (currently limited to single target). Requires mode='targeted'.
 	Targets []WorkersScriptPlacementTarget `pulumi:"targets"`
 }
 
@@ -4325,21 +4814,21 @@ type WorkersScriptPlacementInput interface {
 }
 
 type WorkersScriptPlacementArgs struct {
-	// TCP host and port for targeted placement.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
 	Host pulumi.StringPtrInput `pulumi:"host"`
-	// HTTP hostname for targeted placement.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
 	// The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	LastAnalyzedAt pulumi.StringPtrInput `pulumi:"lastAnalyzedAt"`
-	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+	// Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 	// Available values: "smart", "targeted".
 	Mode pulumi.StringPtrInput `pulumi:"mode"`
-	// Cloud region for targeted placement in format 'provider:region'.
+	// Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
 	Region pulumi.StringPtrInput `pulumi:"region"`
 	// Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	// Available values: "SUCCESS", "UNSUPPORTED*APPLICATION", "INSUFFICIENT*INVOCATIONS".
 	Status pulumi.StringPtrInput `pulumi:"status"`
-	// Array of placement targets (currently limited to single target).
+	// Array of placement targets (currently limited to single target). Requires mode='targeted'.
 	Targets WorkersScriptPlacementTargetArrayInput `pulumi:"targets"`
 }
 
@@ -4420,12 +4909,12 @@ func (o WorkersScriptPlacementOutput) ToWorkersScriptPlacementPtrOutputWithConte
 	}).(WorkersScriptPlacementPtrOutput)
 }
 
-// TCP host and port for targeted placement.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
 func (o WorkersScriptPlacementOutput) Host() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.Host }).(pulumi.StringPtrOutput)
 }
 
-// HTTP hostname for targeted placement.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
 func (o WorkersScriptPlacementOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.Hostname }).(pulumi.StringPtrOutput)
 }
@@ -4435,13 +4924,13 @@ func (o WorkersScriptPlacementOutput) LastAnalyzedAt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.LastAnalyzedAt }).(pulumi.StringPtrOutput)
 }
 
-// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+// Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 // Available values: "smart", "targeted".
 func (o WorkersScriptPlacementOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.Mode }).(pulumi.StringPtrOutput)
 }
 
-// Cloud region for targeted placement in format 'provider:region'.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
 func (o WorkersScriptPlacementOutput) Region() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.Region }).(pulumi.StringPtrOutput)
 }
@@ -4452,7 +4941,7 @@ func (o WorkersScriptPlacementOutput) Status() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) *string { return v.Status }).(pulumi.StringPtrOutput)
 }
 
-// Array of placement targets (currently limited to single target).
+// Array of placement targets (currently limited to single target). Requires mode='targeted'.
 func (o WorkersScriptPlacementOutput) Targets() WorkersScriptPlacementTargetArrayOutput {
 	return o.ApplyT(func(v WorkersScriptPlacement) []WorkersScriptPlacementTarget { return v.Targets }).(WorkersScriptPlacementTargetArrayOutput)
 }
@@ -4481,7 +4970,7 @@ func (o WorkersScriptPlacementPtrOutput) Elem() WorkersScriptPlacementOutput {
 	}).(WorkersScriptPlacementOutput)
 }
 
-// TCP host and port for targeted placement.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
 func (o WorkersScriptPlacementPtrOutput) Host() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkersScriptPlacement) *string {
 		if v == nil {
@@ -4491,7 +4980,7 @@ func (o WorkersScriptPlacementPtrOutput) Host() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// HTTP hostname for targeted placement.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
 func (o WorkersScriptPlacementPtrOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkersScriptPlacement) *string {
 		if v == nil {
@@ -4511,7 +5000,7 @@ func (o WorkersScriptPlacementPtrOutput) LastAnalyzedAt() pulumi.StringPtrOutput
 	}).(pulumi.StringPtrOutput)
 }
 
-// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+// Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 // Available values: "smart", "targeted".
 func (o WorkersScriptPlacementPtrOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkersScriptPlacement) *string {
@@ -4522,7 +5011,7 @@ func (o WorkersScriptPlacementPtrOutput) Mode() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Cloud region for targeted placement in format 'provider:region'.
+// Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
 func (o WorkersScriptPlacementPtrOutput) Region() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkersScriptPlacement) *string {
 		if v == nil {
@@ -4543,7 +5032,7 @@ func (o WorkersScriptPlacementPtrOutput) Status() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Array of placement targets (currently limited to single target).
+// Array of placement targets (currently limited to single target). Requires mode='targeted'.
 func (o WorkersScriptPlacementPtrOutput) Targets() WorkersScriptPlacementTargetArrayOutput {
 	return o.ApplyT(func(v *WorkersScriptPlacement) []WorkersScriptPlacementTarget {
 		if v == nil {
@@ -5331,34 +5820,38 @@ func (o GetWorkersScriptsResultCacheOptionsOutput) Enabled() pulumi.BoolOutput {
 }
 
 type GetWorkersScriptsResultExports struct {
-	// Cache override for this entrypoint. It applies only to
-	// `type: worker` entries and overrides the Worker's global
-	// `cache_options.enabled` for that entrypoint.
+	// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+	// global `cache_options.enabled` for this entrypoint only.
 	Cache GetWorkersScriptsResultExportsCache `pulumi:"cache"`
 	// Destination class name for a `state: renamed` tombstone. The
 	// target must appear as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry in the same
 	// <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET responses.
 	RenamedTo string `pulumi:"renamedTo"`
-	// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-	// (a normal, live export) when omitted.
+	// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
 	State string `pulumi:"state"`
-	// Storage backend for a `type: durable-object` export. Required
-	// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-	// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-	// `legacy-kv` selects the legacy key-value storage.
+	// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
+	//
+	// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
 	// Available values: "sqlite", "legacy-kv".
 	Storage string `pulumi:"storage"`
-	// Source script for a `state: expecting-transfer` entry. The
-	// namespace on this script is materialised from the source
-	// script's data via the pending-transfer flow. Present on reads
-	// for `expecting-transfer` entries.
+	// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+	// in the same account and dispatch-namespace context. Present on
+	// reads for `expecting-transfer` entries.
 	TransferFrom string `pulumi:"transferFrom"`
-	// Destination script for a `state: transferred` tombstone. Must
-	// reference a script in the same account; cross-dispatch-namespace
-	// transfers are rejected. Write-only: never present in GET
-	// responses.
+	// For `state: transferred`: The destination script name. Must be in the same account and
+	// the same dispatch-namespace context (or both non-dispatch).
+	// Cross-dispatch-namespace transfers are rejected. Write-only:
+	// never present in GET responses.
 	TransferredTo string `pulumi:"transferredTo"`
-	// The kind of export.
+	// For `type: worker`: Marks this entry as a Worker entrypoint export.
+	//
+	// For `type: durable-object`: Marks this entry as a Durable Object export.
 	// Available values: "worker", "durable-object".
 	Type string `pulumi:"type"`
 }
@@ -5375,34 +5868,38 @@ type GetWorkersScriptsResultExportsInput interface {
 }
 
 type GetWorkersScriptsResultExportsArgs struct {
-	// Cache override for this entrypoint. It applies only to
-	// `type: worker` entries and overrides the Worker's global
-	// `cache_options.enabled` for that entrypoint.
+	// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+	// global `cache_options.enabled` for this entrypoint only.
 	Cache GetWorkersScriptsResultExportsCacheInput `pulumi:"cache"`
 	// Destination class name for a `state: renamed` tombstone. The
 	// target must appear as a live (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>) entry in the same
 	// <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map. Write-only: never present in GET responses.
 	RenamedTo pulumi.StringInput `pulumi:"renamedTo"`
-	// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-	// (a normal, live export) when omitted.
+	// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
 	State pulumi.StringInput `pulumi:"state"`
-	// Storage backend for a `type: durable-object` export. Required
-	// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-	// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-	// `legacy-kv` selects the legacy key-value storage.
+	// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
+	//
+	// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+	// only) backend for new namespaces. `legacy-kv` is accepted only for
+	// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+	// flow never provisions a new `legacy-kv` namespace.
 	// Available values: "sqlite", "legacy-kv".
 	Storage pulumi.StringInput `pulumi:"storage"`
-	// Source script for a `state: expecting-transfer` entry. The
-	// namespace on this script is materialised from the source
-	// script's data via the pending-transfer flow. Present on reads
-	// for `expecting-transfer` entries.
+	// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+	// in the same account and dispatch-namespace context. Present on
+	// reads for `expecting-transfer` entries.
 	TransferFrom pulumi.StringInput `pulumi:"transferFrom"`
-	// Destination script for a `state: transferred` tombstone. Must
-	// reference a script in the same account; cross-dispatch-namespace
-	// transfers are rejected. Write-only: never present in GET
-	// responses.
+	// For `state: transferred`: The destination script name. Must be in the same account and
+	// the same dispatch-namespace context (or both non-dispatch).
+	// Cross-dispatch-namespace transfers are rejected. Write-only:
+	// never present in GET responses.
 	TransferredTo pulumi.StringInput `pulumi:"transferredTo"`
-	// The kind of export.
+	// For `type: worker`: Marks this entry as a Worker entrypoint export.
+	//
+	// For `type: durable-object`: Marks this entry as a Durable Object export.
 	// Available values: "worker", "durable-object".
 	Type pulumi.StringInput `pulumi:"type"`
 }
@@ -5458,9 +5955,8 @@ func (o GetWorkersScriptsResultExportsOutput) ToGetWorkersScriptsResultExportsOu
 	return o
 }
 
-// Cache override for this entrypoint. It applies only to
-// `type: worker` entries and overrides the Worker's global
-// `cache_options.enabled` for that entrypoint.
+// For `type: worker`: Cache override for this entrypoint. Overrides the Worker's
+// global `cache_options.enabled` for this entrypoint only.
 func (o GetWorkersScriptsResultExportsOutput) Cache() GetWorkersScriptsResultExportsCacheOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) GetWorkersScriptsResultExportsCache { return v.Cache }).(GetWorkersScriptsResultExportsCacheOutput)
 }
@@ -5472,38 +5968,43 @@ func (o GetWorkersScriptsResultExportsOutput) RenamedTo() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.RenamedTo }).(pulumi.StringOutput)
 }
 
-// Lifecycle state of the export entry. Defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>
-// (a normal, live export) when omitted.
+// For `state: created`: Live export. May be omitted; defaults to <span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span>.
 func (o GetWorkersScriptsResultExportsOutput) State() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.State }).(pulumi.StringOutput)
 }
 
-// Storage backend for a `type: durable-object` export. Required
-// for live Durable Object entries (<span pulumi-lang-nodejs="`created`" pulumi-lang-dotnet="`Created`" pulumi-lang-go="`created`" pulumi-lang-python="`created`" pulumi-lang-yaml="`created`" pulumi-lang-java="`created`" pulumi-lang-hcl="`created`">`created`</span> and
-// `expecting-transfer`). <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> selects SQLite-backed storage;
-// `legacy-kv` selects the legacy key-value storage.
+// For `type: durable-object` and `state: created`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+// only) backend for new namespaces. `legacy-kv` is accepted only for
+// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+// flow never provisions a new `legacy-kv` namespace.
+//
+// For `type: durable-object` and `state: expecting-transfer`: Durable Object storage backend. <span pulumi-lang-nodejs="`sqlite`" pulumi-lang-dotnet="`Sqlite`" pulumi-lang-go="`sqlite`" pulumi-lang-python="`sqlite`" pulumi-lang-yaml="`sqlite`" pulumi-lang-java="`sqlite`" pulumi-lang-hcl="`sqlite`">`sqlite`</span> is the recommended (and
+// only) backend for new namespaces. `legacy-kv` is accepted only for
+// a class whose namespace already exists as KV-backed; the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span>
+// flow never provisions a new `legacy-kv` namespace.
 // Available values: "sqlite", "legacy-kv".
 func (o GetWorkersScriptsResultExportsOutput) Storage() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.Storage }).(pulumi.StringOutput)
 }
 
-// Source script for a `state: expecting-transfer` entry. The
-// namespace on this script is materialised from the source
-// script's data via the pending-transfer flow. Present on reads
-// for `expecting-transfer` entries.
+// For `state: expecting-transfer`: The source script name to receive the namespace from. Must be
+// in the same account and dispatch-namespace context. Present on
+// reads for `expecting-transfer` entries.
 func (o GetWorkersScriptsResultExportsOutput) TransferFrom() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.TransferFrom }).(pulumi.StringOutput)
 }
 
-// Destination script for a `state: transferred` tombstone. Must
-// reference a script in the same account; cross-dispatch-namespace
-// transfers are rejected. Write-only: never present in GET
-// responses.
+// For `state: transferred`: The destination script name. Must be in the same account and
+// the same dispatch-namespace context (or both non-dispatch).
+// Cross-dispatch-namespace transfers are rejected. Write-only:
+// never present in GET responses.
 func (o GetWorkersScriptsResultExportsOutput) TransferredTo() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.TransferredTo }).(pulumi.StringOutput)
 }
 
-// The kind of export.
+// For `type: worker`: Marks this entry as a Worker entrypoint export.
+//
+// For `type: durable-object`: Marks this entry as a Durable Object export.
 // Available values: "worker", "durable-object".
 func (o GetWorkersScriptsResultExportsOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultExports) string { return v.Type }).(pulumi.StringOutput)
@@ -5688,6 +6189,8 @@ func (o GetWorkersScriptsResultNamedHandlerArrayOutput) Index(i pulumi.IntInput)
 }
 
 type GetWorkersScriptsResultObservability struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersScriptsResultObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
@@ -5714,6 +6217,8 @@ type GetWorkersScriptsResultObservabilityInput interface {
 }
 
 type GetWorkersScriptsResultObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersScriptsResultObservabilityAgentsInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
@@ -5754,6 +6259,13 @@ func (o GetWorkersScriptsResultObservabilityOutput) ToGetWorkersScriptsResultObs
 	return o
 }
 
+// Agents observability settings for the Worker.
+func (o GetWorkersScriptsResultObservabilityOutput) Agents() GetWorkersScriptsResultObservabilityAgentsOutput {
+	return o.ApplyT(func(v GetWorkersScriptsResultObservability) GetWorkersScriptsResultObservabilityAgents {
+		return v.Agents
+	}).(GetWorkersScriptsResultObservabilityAgentsOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o GetWorkersScriptsResultObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -5786,6 +6298,76 @@ func (o GetWorkersScriptsResultObservabilityOutput) Traces() GetWorkersScriptsRe
 	return o.ApplyT(func(v GetWorkersScriptsResultObservability) GetWorkersScriptsResultObservabilityTraces {
 		return v.Traces
 	}).(GetWorkersScriptsResultObservabilityTracesOutput)
+}
+
+type GetWorkersScriptsResultObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+	HeadSamplingRate float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool `pulumi:"persist"`
+}
+
+// GetWorkersScriptsResultObservabilityAgentsInput is an input type that accepts GetWorkersScriptsResultObservabilityAgentsArgs and GetWorkersScriptsResultObservabilityAgentsOutput values.
+// You can construct a concrete instance of `GetWorkersScriptsResultObservabilityAgentsInput` via:
+//
+//	GetWorkersScriptsResultObservabilityAgentsArgs{...}
+type GetWorkersScriptsResultObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToGetWorkersScriptsResultObservabilityAgentsOutput() GetWorkersScriptsResultObservabilityAgentsOutput
+	ToGetWorkersScriptsResultObservabilityAgentsOutputWithContext(context.Context) GetWorkersScriptsResultObservabilityAgentsOutput
+}
+
+type GetWorkersScriptsResultObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+	HeadSamplingRate pulumi.Float64Input `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolInput `pulumi:"persist"`
+}
+
+func (GetWorkersScriptsResultObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersScriptsResultObservabilityAgents)(nil)).Elem()
+}
+
+func (i GetWorkersScriptsResultObservabilityAgentsArgs) ToGetWorkersScriptsResultObservabilityAgentsOutput() GetWorkersScriptsResultObservabilityAgentsOutput {
+	return i.ToGetWorkersScriptsResultObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i GetWorkersScriptsResultObservabilityAgentsArgs) ToGetWorkersScriptsResultObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersScriptsResultObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkersScriptsResultObservabilityAgentsOutput)
+}
+
+type GetWorkersScriptsResultObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetWorkersScriptsResultObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersScriptsResultObservabilityAgents)(nil)).Elem()
+}
+
+func (o GetWorkersScriptsResultObservabilityAgentsOutput) ToGetWorkersScriptsResultObservabilityAgentsOutput() GetWorkersScriptsResultObservabilityAgentsOutput {
+	return o
+}
+
+func (o GetWorkersScriptsResultObservabilityAgentsOutput) ToGetWorkersScriptsResultObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersScriptsResultObservabilityAgentsOutput {
+	return o
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o GetWorkersScriptsResultObservabilityAgentsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersScriptsResultObservabilityAgents) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head*sampling*rate.
+func (o GetWorkersScriptsResultObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkersScriptsResultObservabilityAgents) float64 { return v.HeadSamplingRate }).(pulumi.Float64Output)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o GetWorkersScriptsResultObservabilityAgentsOutput) Persist() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersScriptsResultObservabilityAgents) bool { return v.Persist }).(pulumi.BoolOutput)
 }
 
 type GetWorkersScriptsResultObservabilityIssues struct {
@@ -6027,12 +6609,11 @@ type GetWorkersScriptsResultPlacement struct {
 	// The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	LastAnalyzedAt string `pulumi:"lastAnalyzedAt"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode string `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region string `pulumi:"region"`
 	// Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "SUCCESS", "UNSUPPORTED*APPLICATION", "INSUFFICIENT*INVOCATIONS".
+	// Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
 	Status string `pulumi:"status"`
 	// Array of placement targets (currently limited to single target).
 	Targets []GetWorkersScriptsResultPlacementTarget `pulumi:"targets"`
@@ -6057,12 +6638,11 @@ type GetWorkersScriptsResultPlacementArgs struct {
 	// The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 	LastAnalyzedAt pulumi.StringInput `pulumi:"lastAnalyzedAt"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode pulumi.StringInput `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region pulumi.StringInput `pulumi:"region"`
 	// Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "SUCCESS", "UNSUPPORTED*APPLICATION", "INSUFFICIENT*INVOCATIONS".
+	// Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
 	Status pulumi.StringInput `pulumi:"status"`
 	// Array of placement targets (currently limited to single target).
 	Targets GetWorkersScriptsResultPlacementTargetArrayInput `pulumi:"targets"`
@@ -6110,7 +6690,6 @@ func (o GetWorkersScriptsResultPlacementOutput) LastAnalyzedAt() pulumi.StringOu
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o GetWorkersScriptsResultPlacementOutput) Mode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultPlacement) string { return v.Mode }).(pulumi.StringOutput)
 }
@@ -6121,7 +6700,7 @@ func (o GetWorkersScriptsResultPlacementOutput) Region() pulumi.StringOutput {
 }
 
 // Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "SUCCESS", "UNSUPPORTED*APPLICATION", "INSUFFICIENT*INVOCATIONS".
+// Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
 func (o GetWorkersScriptsResultPlacementOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersScriptsResultPlacement) string { return v.Status }).(pulumi.StringOutput)
 }
@@ -6487,6 +7066,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingArrayInput)(nil)).Elem(), WorkersScriptBindingArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundInput)(nil)).Elem(), WorkersScriptBindingOutboundArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundPtrInput)(nil)).Elem(), WorkersScriptBindingOutboundArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundParamInput)(nil)).Elem(), WorkersScriptBindingOutboundParamArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundParamArrayInput)(nil)).Elem(), WorkersScriptBindingOutboundParamArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundWorkerInput)(nil)).Elem(), WorkersScriptBindingOutboundWorkerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingOutboundWorkerPtrInput)(nil)).Elem(), WorkersScriptBindingOutboundWorkerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingRetryInput)(nil)).Elem(), WorkersScriptBindingRetryArgs{})
@@ -6495,6 +7076,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptBindingSimplePtrInput)(nil)).Elem(), WorkersScriptBindingSimpleArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptCacheOptionsInput)(nil)).Elem(), WorkersScriptCacheOptionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptCacheOptionsPtrInput)(nil)).Elem(), WorkersScriptCacheOptionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptCodeUpdateStrategyInput)(nil)).Elem(), WorkersScriptCodeUpdateStrategyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptCodeUpdateStrategyPtrInput)(nil)).Elem(), WorkersScriptCodeUpdateStrategyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptExportsInput)(nil)).Elem(), WorkersScriptExportsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptExportsMapInput)(nil)).Elem(), WorkersScriptExportsMap{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptExportsCacheInput)(nil)).Elem(), WorkersScriptExportsCacheArgs{})
@@ -6519,6 +7102,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptNamedHandlerArrayInput)(nil)).Elem(), WorkersScriptNamedHandlerArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityInput)(nil)).Elem(), WorkersScriptObservabilityArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityPtrInput)(nil)).Elem(), WorkersScriptObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityAgentsInput)(nil)).Elem(), WorkersScriptObservabilityAgentsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityAgentsPtrInput)(nil)).Elem(), WorkersScriptObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityIssuesInput)(nil)).Elem(), WorkersScriptObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityIssuesPtrInput)(nil)).Elem(), WorkersScriptObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersScriptObservabilityLogsInput)(nil)).Elem(), WorkersScriptObservabilityLogsArgs{})
@@ -6544,6 +7129,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultNamedHandlerInput)(nil)).Elem(), GetWorkersScriptsResultNamedHandlerArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultNamedHandlerArrayInput)(nil)).Elem(), GetWorkersScriptsResultNamedHandlerArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultObservabilityInput)(nil)).Elem(), GetWorkersScriptsResultObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultObservabilityAgentsInput)(nil)).Elem(), GetWorkersScriptsResultObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultObservabilityIssuesInput)(nil)).Elem(), GetWorkersScriptsResultObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultObservabilityLogsInput)(nil)).Elem(), GetWorkersScriptsResultObservabilityLogsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersScriptsResultObservabilityTracesInput)(nil)).Elem(), GetWorkersScriptsResultObservabilityTracesArgs{})
@@ -6564,6 +7150,8 @@ func init() {
 	pulumi.RegisterOutputType(WorkersScriptBindingArrayOutput{})
 	pulumi.RegisterOutputType(WorkersScriptBindingOutboundOutput{})
 	pulumi.RegisterOutputType(WorkersScriptBindingOutboundPtrOutput{})
+	pulumi.RegisterOutputType(WorkersScriptBindingOutboundParamOutput{})
+	pulumi.RegisterOutputType(WorkersScriptBindingOutboundParamArrayOutput{})
 	pulumi.RegisterOutputType(WorkersScriptBindingOutboundWorkerOutput{})
 	pulumi.RegisterOutputType(WorkersScriptBindingOutboundWorkerPtrOutput{})
 	pulumi.RegisterOutputType(WorkersScriptBindingRetryOutput{})
@@ -6572,6 +7160,8 @@ func init() {
 	pulumi.RegisterOutputType(WorkersScriptBindingSimplePtrOutput{})
 	pulumi.RegisterOutputType(WorkersScriptCacheOptionsOutput{})
 	pulumi.RegisterOutputType(WorkersScriptCacheOptionsPtrOutput{})
+	pulumi.RegisterOutputType(WorkersScriptCodeUpdateStrategyOutput{})
+	pulumi.RegisterOutputType(WorkersScriptCodeUpdateStrategyPtrOutput{})
 	pulumi.RegisterOutputType(WorkersScriptExportsOutput{})
 	pulumi.RegisterOutputType(WorkersScriptExportsMapOutput{})
 	pulumi.RegisterOutputType(WorkersScriptExportsCacheOutput{})
@@ -6596,6 +7186,8 @@ func init() {
 	pulumi.RegisterOutputType(WorkersScriptNamedHandlerArrayOutput{})
 	pulumi.RegisterOutputType(WorkersScriptObservabilityOutput{})
 	pulumi.RegisterOutputType(WorkersScriptObservabilityPtrOutput{})
+	pulumi.RegisterOutputType(WorkersScriptObservabilityAgentsOutput{})
+	pulumi.RegisterOutputType(WorkersScriptObservabilityAgentsPtrOutput{})
 	pulumi.RegisterOutputType(WorkersScriptObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(WorkersScriptObservabilityIssuesPtrOutput{})
 	pulumi.RegisterOutputType(WorkersScriptObservabilityLogsOutput{})
@@ -6621,6 +7213,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkersScriptsResultNamedHandlerOutput{})
 	pulumi.RegisterOutputType(GetWorkersScriptsResultNamedHandlerArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkersScriptsResultObservabilityOutput{})
+	pulumi.RegisterOutputType(GetWorkersScriptsResultObservabilityAgentsOutput{})
 	pulumi.RegisterOutputType(GetWorkersScriptsResultObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(GetWorkersScriptsResultObservabilityLogsOutput{})
 	pulumi.RegisterOutputType(GetWorkersScriptsResultObservabilityTracesOutput{})

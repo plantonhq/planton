@@ -140,8 +140,12 @@ type CloudflareZeroTrustOrganizationSpec struct {
 	// application within the threshold, is disabled or deleted. Applies to
 	// every service token on the account.
 	ServiceTokenInactivity *CloudflareZeroTrustOrganizationServiceTokenInactivity `protobuf:"bytes,22,opt,name=service_token_inactivity,json=serviceTokenInactivity,proto3" json:"service_token_inactivity,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Stop end users of the organization from creating applications of their
+	// own. Off by default, and leaving it out turns it off, so the spec always
+	// sends its value.
+	DisableEndUserAppCreation bool `protobuf:"varint,23,opt,name=disable_end_user_app_creation,json=disableEndUserAppCreation,proto3" json:"disable_end_user_app_creation,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustOrganizationSpec) Reset() {
@@ -326,6 +330,13 @@ func (x *CloudflareZeroTrustOrganizationSpec) GetServiceTokenInactivity() *Cloud
 		return x.ServiceTokenInactivity
 	}
 	return nil
+}
+
+func (x *CloudflareZeroTrustOrganizationSpec) GetDisableEndUserAppCreation() bool {
+	if x != nil {
+		return x.DisableEndUserAppCreation
+	}
+	return false
 }
 
 // CloudflareZeroTrustOrganizationCustomPages selects custom Access pages by
@@ -706,7 +717,7 @@ var File_catalog_cloudflare_cloudflarezerotrustorganization_v1alpha1_spec_proto 
 
 const file_catalog_cloudflare_cloudflarezerotrustorganization_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Fcatalog/cloudflare/cloudflarezerotrustorganization/v1alpha1/spec.proto\x12?dev.planton.cloudflare.cloudflarezerotrustorganization.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xf1\x13\n" +
+	"Fcatalog/cloudflare/cloudflarezerotrustorganization/v1alpha1/spec.proto\x12?dev.planton.cloudflare.cloudflarezerotrustorganization.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xb3\x14\n" +
 	"#CloudflareZeroTrustOrganizationSpec\x12\x96\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBw\xbaHt\xba\x01q\n" +
@@ -735,7 +746,8 @@ const file_catalog_cloudflare_cloudflarezerotrustorganization_v1alpha1_spec_prot
 	"\xbaH\a\x1a\x05\x18\xed\x02(\x15H\x05R\x17keyRotationIntervalDays\x88\x01\x01\x12>\n" +
 	"\x19strict_service_token_auth\x18\x14 \x01(\bH\x06R\x16strictServiceTokenAuth\x88\x01\x01\x12=\n" +
 	"\x19warp_auth_non_browser_401\x18\x15 \x01(\bH\aR\x15warpAuthNonBrowser401\x88\x01\x01\x12\xb0\x01\n" +
-	"\x18service_token_inactivity\x18\x16 \x01(\v2v.dev.planton.cloudflare.cloudflarezerotrustorganization.v1alpha1.CloudflareZeroTrustOrganizationServiceTokenInactivityR\x16serviceTokenInactivity:\xc7\x02\xbaH\xc3\x02\x1ao\n" +
+	"\x18service_token_inactivity\x18\x16 \x01(\v2v.dev.planton.cloudflare.cloudflarezerotrustorganization.v1alpha1.CloudflareZeroTrustOrganizationServiceTokenInactivityR\x16serviceTokenInactivity\x12@\n" +
+	"\x1ddisable_end_user_app_creation\x18\x17 \x01(\bR\x19disableEndUserAppCreation:\xc7\x02\xbaH\xc3\x02\x1ao\n" +
 	"\x15spec.account_xor_zone\x12(set exactly one of account_id or zone_id\x1a,(this.account_id != '') != has(this.zone_id)\x1a\xcf\x01\n" +
 	"\x1espec.key_rotation_account_only\x12mkey_rotation_interval_days applies only to an account-scoped organization -- unset it or switch to account_id\x1a>!has(this.key_rotation_interval_days) || this.account_id != ''B\x1a\n" +
 	"\x18_deny_unmatched_requestsB\x1e\n" +

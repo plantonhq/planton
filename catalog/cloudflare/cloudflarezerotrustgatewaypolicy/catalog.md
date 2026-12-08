@@ -7,7 +7,7 @@ Deploys one Cloudflare Gateway policy: a wirefilter expression over employee tra
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Gateway Policy** — a `cloudflare_zero_trust_gateway_policy` on the account, carrying the action, the singular `filter` (sent as a one-element list, which is all Cloudflare accepts), the three wirefilter expressions, and optional expiration or per-weekday schedule for DNS rules
-- **Rule Settings** — always sent: an empty object when the spec configures nothing (the provider's own drift workaround), otherwise the full settings tree
+- **Rule Settings** — the full settings tree, sent exactly as declared: a setting left out of the manifest is removed from the policy
 
 ## Before You Deploy
 
@@ -89,7 +89,7 @@ These are the most important decisions when configuring a Gateway policy. Explor
 
 **Precedence is yours to manage** — omit `precedence` and Cloudflare assigns a number; two policies created that way can evaluate in an order you did not choose. Set it explicitly (lower runs earlier) and pick numbers with room to insert policies between them.
 
-**Action and filter must pair** — which actions are valid depends on the filter: dns takes allow/block/override/safesearch/ytrestricted, http takes allow/block/isolate/redirect/quarantine/scan, l4 takes allow/block/audit-ssh/l4_override, egress rules take egress, dns_resolver rules take resolve. Leave `filter` empty to let Cloudflare infer it from the action. Each `ruleSettings` field likewise applies only to specific filter/action combinations.
+**Action and filter must pair** — which actions are valid depends on the filter: dns takes allow/block/override/safesearch/ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/scan/noscan, and also takes on and off (Do Inspect and Do Not Inspect: whether Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override, egress rules take egress, dns_resolver rules take resolve. Leave `filter` empty to let Cloudflare infer it from the action. Each `ruleSettings` field likewise applies only to specific filter/action combinations.
 
 **Wirefilter expressions are reformatted by the API** — `traffic`, `identity`, and `devicePosture` are rewritten before storing (whitespace, function spelling, list syntax). If a plan shows drift on an expression you did not change, the stored form is the API's — copy it back into the spec rather than fighting the formatter.
 

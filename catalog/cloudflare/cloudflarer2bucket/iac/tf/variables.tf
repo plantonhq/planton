@@ -35,6 +35,9 @@ variable "spec" {
     # Expose the bucket via the managed r2.dev public URL.
     public_access = optional(bool, false)
 
+    # Let a destroy empty the bucket first (objects deleted permanently).
+    force_destroy = optional(bool, false)
+
     # Custom domains serving the bucket over your own hostnames.
     custom_domains = optional(list(object({
       enabled = optional(bool, false)

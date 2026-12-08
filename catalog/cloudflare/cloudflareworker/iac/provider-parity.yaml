@@ -280,6 +280,12 @@ resources:
         arg: observability
       - spec: spec.placement.mode
         arg: placement
+      - spec: spec.placement.target.region
+        arg: placement
+      - spec: spec.placement.target.hostname
+        arg: placement
+      - spec: spec.placement.target.host
+        arg: placement
       - spec: spec.limits.cpu_ms
         arg: limits
       - spec: spec.limits.subrequests

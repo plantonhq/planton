@@ -430,11 +430,11 @@ func (o ZeroTrustDlpCustomEntryProfileArrayOutput) Index(i pulumi.IntInput) Zero
 }
 
 type ZeroTrustDlpCustomEntryVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description *string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType *string `pulumi:"topicType"`
-	// Available values: "PromptTopic", "General".
+	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type *string `pulumi:"type"`
 }
 
@@ -450,11 +450,11 @@ type ZeroTrustDlpCustomEntryVariantInput interface {
 }
 
 type ZeroTrustDlpCustomEntryVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringPtrInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringPtrInput `pulumi:"topicType"`
-	// Available values: "PromptTopic", "General".
+	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type pulumi.StringPtrInput `pulumi:"type"`
 }
 
@@ -535,7 +535,7 @@ func (o ZeroTrustDlpCustomEntryVariantOutput) ToZeroTrustDlpCustomEntryVariantPt
 	}).(ZeroTrustDlpCustomEntryVariantPtrOutput)
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o ZeroTrustDlpCustomEntryVariantOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDlpCustomEntryVariant) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
@@ -545,7 +545,7 @@ func (o ZeroTrustDlpCustomEntryVariantOutput) TopicType() pulumi.StringPtrOutput
 	return o.ApplyT(func(v ZeroTrustDlpCustomEntryVariant) *string { return v.TopicType }).(pulumi.StringPtrOutput)
 }
 
-// Available values: "PromptTopic", "General".
+// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o ZeroTrustDlpCustomEntryVariantOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDlpCustomEntryVariant) *string { return v.Type }).(pulumi.StringPtrOutput)
 }
@@ -574,7 +574,7 @@ func (o ZeroTrustDlpCustomEntryVariantPtrOutput) Elem() ZeroTrustDlpCustomEntryV
 	}).(ZeroTrustDlpCustomEntryVariantOutput)
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o ZeroTrustDlpCustomEntryVariantPtrOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDlpCustomEntryVariant) *string {
 		if v == nil {
@@ -594,7 +594,7 @@ func (o ZeroTrustDlpCustomEntryVariantPtrOutput) TopicType() pulumi.StringPtrOut
 	}).(pulumi.StringPtrOutput)
 }
 
-// Available values: "PromptTopic", "General".
+// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o ZeroTrustDlpCustomEntryVariantPtrOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDlpCustomEntryVariant) *string {
 		if v == nil {
@@ -830,7 +830,7 @@ func (o GetZeroTrustDlpCustomEntryProfileArrayOutput) Index(i pulumi.IntInput) G
 }
 
 type GetZeroTrustDlpCustomEntryVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -850,7 +850,7 @@ type GetZeroTrustDlpCustomEntryVariantInput interface {
 }
 
 type GetZeroTrustDlpCustomEntryVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -884,7 +884,7 @@ func (o GetZeroTrustDlpCustomEntryVariantOutput) ToGetZeroTrustDlpCustomEntryVar
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpCustomEntryVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpCustomEntryVariant) string { return v.Description }).(pulumi.StringOutput)
 }

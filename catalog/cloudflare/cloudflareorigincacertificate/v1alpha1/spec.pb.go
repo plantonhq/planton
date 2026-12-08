@@ -8,6 +8,7 @@ package cloudflareorigincacertificatev1alpha1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -37,9 +38,9 @@ const (
 // key can instead supply a `csr`, in which case no key is generated and the private
 // key never leaves their possession.
 //
-// The certificate is account/user-scoped (there is no zone_id): it is requested
-// against the user's account via the API token and is valid for the hostnames listed
-// below, which may belong to any zone the account controls.
+// The certificate is account/user-scoped: it is requested against the user's account
+// via the API token and is valid for the hostnames listed below, which may belong to
+// any zone the account controls. Only a keyless certificate names a zone (zone_id).
 type CloudflareOriginCaCertificateSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The hostnames the certificate is valid for, e.g. "example.com" and
@@ -67,7 +68,12 @@ type CloudflareOriginCaCertificateSpec struct {
 	// generates a key + CSR for `hostnames` keyed to `request_type` and returns both
 	// the certificate and the generated private key. A CSR is public material, not a
 	// secret (the private key never appears in it).
-	Csr           string `protobuf:"bytes,4,opt,name=csr,proto3" json:"csr,omitempty"`
+	Csr string `protobuf:"bytes,4,opt,name=csr,proto3" json:"csr,omitempty"`
+	// The zone whose Keyless SSL servers the certificate is for. Required when
+	// request_type is "keyless-certificate", refused otherwise. Changing it
+	// re-issues the certificate. Cloudflare never reads it back, so an adopted
+	// keyless certificate declares it in the manifest.
+	ZoneId        *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -130,11 +136,18 @@ func (x *CloudflareOriginCaCertificateSpec) GetCsr() string {
 	return ""
 }
 
+func (x *CloudflareOriginCaCertificateSpec) GetZoneId() *v1.StringValueOrRef {
+	if x != nil {
+		return x.ZoneId
+	}
+	return nil
+}
+
 var File_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Dcatalog/cloudflare/cloudflareorigincacertificate/v1alpha1/spec.proto\x12=dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cshared/options/options.proto\"\xed\x04\n" +
+	"Dcatalog/cloudflare/cloudflareorigincacertificate/v1alpha1/spec.proto\x12=dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x9d\a\n" +
 	"!CloudflareOriginCaCertificateSpec\x12,\n" +
 	"\thostnames\x18\x01 \x03(\tB\x0e\xbaH\v\x92\x01\b\b\x01\"\x04r\x02\x10\x01R\thostnames\x12\xf1\x01\n" +
 	"\frequest_type\x18\x02 \x01(\tB\xc8\x01\xbaH\xb6\x01\xba\x01\xb2\x01\n" +
@@ -142,7 +155,9 @@ const file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_
 	"origin-rsaH\x00R\vrequestType\x88\x01\x01\x12\xeb\x01\n" +
 	"\x12requested_validity\x18\x03 \x01(\x03B\xb6\x01\xbaH\xaa\x01\xba\x01\xa6\x01\n" +
 	"\"origin_ca.requested_validity_valid\x12Hrequested_validity must be one of 7, 30, 90, 365, 730, 1095, 5475 (days)\x1a6this == 0 || this in [7, 30, 90, 365, 730, 1095, 5475]\x8a\xa6\x1d\x045475H\x01R\x11requestedValidity\x88\x01\x01\x12\x10\n" +
-	"\x03csr\x18\x04 \x01(\tR\x03csrB\x0f\n" +
+	"\x03csr\x18\x04 \x01(\tR\x03csr\x12l\n" +
+	"\azone_id\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId:\xbf\x01\xbaH\xbb\x01\x1a\xb8\x01\n" +
+	"\x1dorigin_ca.zone_id_iff_keyless\x12Tzone_id is required for request_type keyless-certificate and applies to nothing else\x1aA(this.request_type == 'keyless-certificate') == has(this.zone_id)B\x0f\n" +
 	"\r_request_typeB\x15\n" +
 	"\x13_requested_validityB\xe5\x03\n" +
 	"Acom.dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1B\tSpecProtoP\x01Z|github.com/plantonhq/planton/catalog/cloudflare/cloudflareorigincacertificate/v1alpha1;cloudflareorigincacertificatev1alpha1\xa2\x02\x04DPCC\xaa\x02=Dev.Planton.Cloudflare.Cloudflareorigincacertificate.V1alpha1\xca\x02=Dev\\Planton\\Cloudflare\\Cloudflareorigincacertificate\\V1alpha1\xe2\x02IDev\\Planton\\Cloudflare\\Cloudflareorigincacertificate\\V1alpha1\\GPBMetadata\xea\x02ADev::Planton::Cloudflare::Cloudflareorigincacertificate::V1alpha1b\x06proto3"
@@ -162,13 +177,15 @@ func file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_r
 var file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareOriginCaCertificateSpec)(nil), // 0: dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1.CloudflareOriginCaCertificateSpec
+	(*v1.StringValueOrRef)(nil),               // 1: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	1, // 0: dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1.CloudflareOriginCaCertificateSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1, // [1:1] is the sub-list for method output_type
+	1, // [1:1] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareorigincacertificate_v1alpha1_spec_proto_init() }

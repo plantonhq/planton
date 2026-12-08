@@ -14,6 +14,8 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type WorkerObservability struct {
+	// Agents observability settings for the Worker.
+	Agents *WorkerObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled *bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -22,6 +24,8 @@ type WorkerObservability struct {
 	Issues *WorkerObservabilityIssues `pulumi:"issues"`
 	// Log settings for the Worker.
 	Logs *WorkerObservabilityLogs `pulumi:"logs"`
+	// Whether query strings are removed from request URLs in logs and traces.
+	RedactQueryString *bool `pulumi:"redactQueryString"`
 	// Trace settings for the Worker.
 	Traces *WorkerObservabilityTraces `pulumi:"traces"`
 }
@@ -38,6 +42,8 @@ type WorkerObservabilityInput interface {
 }
 
 type WorkerObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents WorkerObservabilityAgentsPtrInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -46,6 +52,8 @@ type WorkerObservabilityArgs struct {
 	Issues WorkerObservabilityIssuesPtrInput `pulumi:"issues"`
 	// Log settings for the Worker.
 	Logs WorkerObservabilityLogsPtrInput `pulumi:"logs"`
+	// Whether query strings are removed from request URLs in logs and traces.
+	RedactQueryString pulumi.BoolPtrInput `pulumi:"redactQueryString"`
 	// Trace settings for the Worker.
 	Traces WorkerObservabilityTracesPtrInput `pulumi:"traces"`
 }
@@ -127,6 +135,11 @@ func (o WorkerObservabilityOutput) ToWorkerObservabilityPtrOutputWithContext(ctx
 	}).(WorkerObservabilityPtrOutput)
 }
 
+// Agents observability settings for the Worker.
+func (o WorkerObservabilityOutput) Agents() WorkerObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v WorkerObservability) *WorkerObservabilityAgents { return v.Agents }).(WorkerObservabilityAgentsPtrOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o WorkerObservabilityOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkerObservability) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
@@ -145,6 +158,11 @@ func (o WorkerObservabilityOutput) Issues() WorkerObservabilityIssuesPtrOutput {
 // Log settings for the Worker.
 func (o WorkerObservabilityOutput) Logs() WorkerObservabilityLogsPtrOutput {
 	return o.ApplyT(func(v WorkerObservability) *WorkerObservabilityLogs { return v.Logs }).(WorkerObservabilityLogsPtrOutput)
+}
+
+// Whether query strings are removed from request URLs in logs and traces.
+func (o WorkerObservabilityOutput) RedactQueryString() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkerObservability) *bool { return v.RedactQueryString }).(pulumi.BoolPtrOutput)
 }
 
 // Trace settings for the Worker.
@@ -174,6 +192,16 @@ func (o WorkerObservabilityPtrOutput) Elem() WorkerObservabilityOutput {
 		var ret WorkerObservability
 		return ret
 	}).(WorkerObservabilityOutput)
+}
+
+// Agents observability settings for the Worker.
+func (o WorkerObservabilityPtrOutput) Agents() WorkerObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v *WorkerObservability) *WorkerObservabilityAgents {
+		if v == nil {
+			return nil
+		}
+		return v.Agents
+	}).(WorkerObservabilityAgentsPtrOutput)
 }
 
 // Whether observability is enabled for the Worker.
@@ -216,6 +244,16 @@ func (o WorkerObservabilityPtrOutput) Logs() WorkerObservabilityLogsPtrOutput {
 	}).(WorkerObservabilityLogsPtrOutput)
 }
 
+// Whether query strings are removed from request URLs in logs and traces.
+func (o WorkerObservabilityPtrOutput) RedactQueryString() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkerObservability) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.RedactQueryString
+	}).(pulumi.BoolPtrOutput)
+}
+
 // Trace settings for the Worker.
 func (o WorkerObservabilityPtrOutput) Traces() WorkerObservabilityTracesPtrOutput {
 	return o.ApplyT(func(v *WorkerObservability) *WorkerObservabilityTraces {
@@ -224,6 +262,181 @@ func (o WorkerObservabilityPtrOutput) Traces() WorkerObservabilityTracesPtrOutpu
 		}
 		return v.Traces
 	}).(WorkerObservabilityTracesPtrOutput)
+}
+
+type WorkerObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled *bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate *float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist *bool `pulumi:"persist"`
+}
+
+// WorkerObservabilityAgentsInput is an input type that accepts WorkerObservabilityAgentsArgs and WorkerObservabilityAgentsOutput values.
+// You can construct a concrete instance of `WorkerObservabilityAgentsInput` via:
+//
+//	WorkerObservabilityAgentsArgs{...}
+type WorkerObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToWorkerObservabilityAgentsOutput() WorkerObservabilityAgentsOutput
+	ToWorkerObservabilityAgentsOutputWithContext(context.Context) WorkerObservabilityAgentsOutput
+}
+
+type WorkerObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64PtrInput `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolPtrInput `pulumi:"persist"`
+}
+
+func (WorkerObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (i WorkerObservabilityAgentsArgs) ToWorkerObservabilityAgentsOutput() WorkerObservabilityAgentsOutput {
+	return i.ToWorkerObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i WorkerObservabilityAgentsArgs) ToWorkerObservabilityAgentsOutputWithContext(ctx context.Context) WorkerObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerObservabilityAgentsOutput)
+}
+
+func (i WorkerObservabilityAgentsArgs) ToWorkerObservabilityAgentsPtrOutput() WorkerObservabilityAgentsPtrOutput {
+	return i.ToWorkerObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i WorkerObservabilityAgentsArgs) ToWorkerObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerObservabilityAgentsOutput).ToWorkerObservabilityAgentsPtrOutputWithContext(ctx)
+}
+
+// WorkerObservabilityAgentsPtrInput is an input type that accepts WorkerObservabilityAgentsArgs, WorkerObservabilityAgentsPtr and WorkerObservabilityAgentsPtrOutput values.
+// You can construct a concrete instance of `WorkerObservabilityAgentsPtrInput` via:
+//
+//	        WorkerObservabilityAgentsArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkerObservabilityAgentsPtrInput interface {
+	pulumi.Input
+
+	ToWorkerObservabilityAgentsPtrOutput() WorkerObservabilityAgentsPtrOutput
+	ToWorkerObservabilityAgentsPtrOutputWithContext(context.Context) WorkerObservabilityAgentsPtrOutput
+}
+
+type workerObservabilityAgentsPtrType WorkerObservabilityAgentsArgs
+
+func WorkerObservabilityAgentsPtr(v *WorkerObservabilityAgentsArgs) WorkerObservabilityAgentsPtrInput {
+	return (*workerObservabilityAgentsPtrType)(v)
+}
+
+func (*workerObservabilityAgentsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (i *workerObservabilityAgentsPtrType) ToWorkerObservabilityAgentsPtrOutput() WorkerObservabilityAgentsPtrOutput {
+	return i.ToWorkerObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i *workerObservabilityAgentsPtrType) ToWorkerObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerObservabilityAgentsPtrOutput)
+}
+
+type WorkerObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (WorkerObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkerObservabilityAgentsOutput) ToWorkerObservabilityAgentsOutput() WorkerObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkerObservabilityAgentsOutput) ToWorkerObservabilityAgentsOutputWithContext(ctx context.Context) WorkerObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkerObservabilityAgentsOutput) ToWorkerObservabilityAgentsPtrOutput() WorkerObservabilityAgentsPtrOutput {
+	return o.ToWorkerObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (o WorkerObservabilityAgentsOutput) ToWorkerObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerObservabilityAgentsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkerObservabilityAgents) *WorkerObservabilityAgents {
+		return &v
+	}).(WorkerObservabilityAgentsPtrOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkerObservabilityAgentsOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkerObservabilityAgents) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o WorkerObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v WorkerObservabilityAgents) *float64 { return v.HeadSamplingRate }).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkerObservabilityAgentsOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkerObservabilityAgents) *bool { return v.Persist }).(pulumi.BoolPtrOutput)
+}
+
+type WorkerObservabilityAgentsPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkerObservabilityAgentsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkerObservabilityAgentsPtrOutput) ToWorkerObservabilityAgentsPtrOutput() WorkerObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkerObservabilityAgentsPtrOutput) ToWorkerObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkerObservabilityAgentsPtrOutput) Elem() WorkerObservabilityAgentsOutput {
+	return o.ApplyT(func(v *WorkerObservabilityAgents) WorkerObservabilityAgents {
+		if v != nil {
+			return *v
+		}
+		var ret WorkerObservabilityAgents
+		return ret
+	}).(WorkerObservabilityAgentsOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkerObservabilityAgentsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkerObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o WorkerObservabilityAgentsPtrOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *WorkerObservabilityAgents) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.HeadSamplingRate
+	}).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkerObservabilityAgentsPtrOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkerObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Persist
+	}).(pulumi.BoolPtrOutput)
 }
 
 type WorkerObservabilityIssues struct {
@@ -1466,6 +1679,8 @@ func (o WorkerPreviewsBaseConfigLimitsPtrOutput) Subrequests() pulumi.IntPtrOutp
 }
 
 type WorkerPreviewsBaseConfigObservability struct {
+	// Agents observability settings for the Worker.
+	Agents *WorkerPreviewsBaseConfigObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled *bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -1492,6 +1707,8 @@ type WorkerPreviewsBaseConfigObservabilityInput interface {
 }
 
 type WorkerPreviewsBaseConfigObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents WorkerPreviewsBaseConfigObservabilityAgentsPtrInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -1583,6 +1800,13 @@ func (o WorkerPreviewsBaseConfigObservabilityOutput) ToWorkerPreviewsBaseConfigO
 	}).(WorkerPreviewsBaseConfigObservabilityPtrOutput)
 }
 
+// Agents observability settings for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityOutput) Agents() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v WorkerPreviewsBaseConfigObservability) *WorkerPreviewsBaseConfigObservabilityAgents {
+		return v.Agents
+	}).(WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o WorkerPreviewsBaseConfigObservabilityOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v WorkerPreviewsBaseConfigObservability) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
@@ -1643,6 +1867,16 @@ func (o WorkerPreviewsBaseConfigObservabilityPtrOutput) Elem() WorkerPreviewsBas
 	}).(WorkerPreviewsBaseConfigObservabilityOutput)
 }
 
+// Agents observability settings for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityPtrOutput) Agents() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservability) *WorkerPreviewsBaseConfigObservabilityAgents {
+		if v == nil {
+			return nil
+		}
+		return v.Agents
+	}).(WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o WorkerPreviewsBaseConfigObservabilityPtrOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservability) *bool {
@@ -1701,6 +1935,181 @@ func (o WorkerPreviewsBaseConfigObservabilityPtrOutput) Traces() WorkerPreviewsB
 		}
 		return v.Traces
 	}).(WorkerPreviewsBaseConfigObservabilityTracesPtrOutput)
+}
+
+type WorkerPreviewsBaseConfigObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled *bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate *float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist *bool `pulumi:"persist"`
+}
+
+// WorkerPreviewsBaseConfigObservabilityAgentsInput is an input type that accepts WorkerPreviewsBaseConfigObservabilityAgentsArgs and WorkerPreviewsBaseConfigObservabilityAgentsOutput values.
+// You can construct a concrete instance of `WorkerPreviewsBaseConfigObservabilityAgentsInput` via:
+//
+//	WorkerPreviewsBaseConfigObservabilityAgentsArgs{...}
+type WorkerPreviewsBaseConfigObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToWorkerPreviewsBaseConfigObservabilityAgentsOutput() WorkerPreviewsBaseConfigObservabilityAgentsOutput
+	ToWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Context) WorkerPreviewsBaseConfigObservabilityAgentsOutput
+}
+
+type WorkerPreviewsBaseConfigObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64PtrInput `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolPtrInput `pulumi:"persist"`
+}
+
+func (WorkerPreviewsBaseConfigObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (i WorkerPreviewsBaseConfigObservabilityAgentsArgs) ToWorkerPreviewsBaseConfigObservabilityAgentsOutput() WorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return i.ToWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i WorkerPreviewsBaseConfigObservabilityAgentsArgs) ToWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
+func (i WorkerPreviewsBaseConfigObservabilityAgentsArgs) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutput() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return i.ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i WorkerPreviewsBaseConfigObservabilityAgentsArgs) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerPreviewsBaseConfigObservabilityAgentsOutput).ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(ctx)
+}
+
+// WorkerPreviewsBaseConfigObservabilityAgentsPtrInput is an input type that accepts WorkerPreviewsBaseConfigObservabilityAgentsArgs, WorkerPreviewsBaseConfigObservabilityAgentsPtr and WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput values.
+// You can construct a concrete instance of `WorkerPreviewsBaseConfigObservabilityAgentsPtrInput` via:
+//
+//	        WorkerPreviewsBaseConfigObservabilityAgentsArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkerPreviewsBaseConfigObservabilityAgentsPtrInput interface {
+	pulumi.Input
+
+	ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutput() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput
+	ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(context.Context) WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput
+}
+
+type workerPreviewsBaseConfigObservabilityAgentsPtrType WorkerPreviewsBaseConfigObservabilityAgentsArgs
+
+func WorkerPreviewsBaseConfigObservabilityAgentsPtr(v *WorkerPreviewsBaseConfigObservabilityAgentsArgs) WorkerPreviewsBaseConfigObservabilityAgentsPtrInput {
+	return (*workerPreviewsBaseConfigObservabilityAgentsPtrType)(v)
+}
+
+func (*workerPreviewsBaseConfigObservabilityAgentsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (i *workerPreviewsBaseConfigObservabilityAgentsPtrType) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutput() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return i.ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i *workerPreviewsBaseConfigObservabilityAgentsPtrType) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput)
+}
+
+type WorkerPreviewsBaseConfigObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (WorkerPreviewsBaseConfigObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsOutput() WorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutput() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o.ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(context.Background())
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkerPreviewsBaseConfigObservabilityAgents) *WorkerPreviewsBaseConfigObservabilityAgents {
+		return &v
+	}).(WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkerPreviewsBaseConfigObservabilityAgents) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v WorkerPreviewsBaseConfigObservabilityAgents) *float64 { return v.HeadSamplingRate }).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityAgentsOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v WorkerPreviewsBaseConfigObservabilityAgents) *bool { return v.Persist }).(pulumi.BoolPtrOutput)
+}
+
+type WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutput() WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) ToWorkerPreviewsBaseConfigObservabilityAgentsPtrOutputWithContext(ctx context.Context) WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput {
+	return o
+}
+
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) Elem() WorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservabilityAgents) WorkerPreviewsBaseConfigObservabilityAgents {
+		if v != nil {
+			return *v
+		}
+		var ret WorkerPreviewsBaseConfigObservabilityAgents
+		return ret
+	}).(WorkerPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) HeadSamplingRate() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservabilityAgents) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.HeadSamplingRate
+	}).(pulumi.Float64PtrOutput)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput) Persist() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *WorkerPreviewsBaseConfigObservabilityAgents) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Persist
+	}).(pulumi.BoolPtrOutput)
 }
 
 type WorkerPreviewsBaseConfigObservabilityIssues struct {
@@ -2276,7 +2685,6 @@ type WorkerPreviewsBaseConfigPlacement struct {
 	// HTTP hostname for targeted placement.
 	Hostname *string `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode *string `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region *string `pulumi:"region"`
@@ -2301,7 +2709,6 @@ type WorkerPreviewsBaseConfigPlacementArgs struct {
 	// HTTP hostname for targeted placement.
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode pulumi.StringPtrInput `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region pulumi.StringPtrInput `pulumi:"region"`
@@ -2397,7 +2804,6 @@ func (o WorkerPreviewsBaseConfigPlacementOutput) Hostname() pulumi.StringPtrOutp
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o WorkerPreviewsBaseConfigPlacementOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v WorkerPreviewsBaseConfigPlacement) *string { return v.Mode }).(pulumi.StringPtrOutput)
 }
@@ -2457,7 +2863,6 @@ func (o WorkerPreviewsBaseConfigPlacementPtrOutput) Hostname() pulumi.StringPtrO
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o WorkerPreviewsBaseConfigPlacementPtrOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkerPreviewsBaseConfigPlacement) *string {
 		if v == nil {
@@ -3972,6 +4377,8 @@ func (o GetWorkerFilterPtrOutput) OrderBy() pulumi.StringPtrOutput {
 }
 
 type GetWorkerObservability struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkerObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -3998,6 +4405,8 @@ type GetWorkerObservabilityInput interface {
 }
 
 type GetWorkerObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkerObservabilityAgentsInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -4038,6 +4447,11 @@ func (o GetWorkerObservabilityOutput) ToGetWorkerObservabilityOutputWithContext(
 	return o
 }
 
+// Agents observability settings for the Worker.
+func (o GetWorkerObservabilityOutput) Agents() GetWorkerObservabilityAgentsOutput {
+	return o.ApplyT(func(v GetWorkerObservability) GetWorkerObservabilityAgents { return v.Agents }).(GetWorkerObservabilityAgentsOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o GetWorkerObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetWorkerObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -4066,6 +4480,76 @@ func (o GetWorkerObservabilityOutput) RedactQueryString() pulumi.BoolOutput {
 // Trace settings for the Worker.
 func (o GetWorkerObservabilityOutput) Traces() GetWorkerObservabilityTracesOutput {
 	return o.ApplyT(func(v GetWorkerObservability) GetWorkerObservabilityTraces { return v.Traces }).(GetWorkerObservabilityTracesOutput)
+}
+
+type GetWorkerObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool `pulumi:"persist"`
+}
+
+// GetWorkerObservabilityAgentsInput is an input type that accepts GetWorkerObservabilityAgentsArgs and GetWorkerObservabilityAgentsOutput values.
+// You can construct a concrete instance of `GetWorkerObservabilityAgentsInput` via:
+//
+//	GetWorkerObservabilityAgentsArgs{...}
+type GetWorkerObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToGetWorkerObservabilityAgentsOutput() GetWorkerObservabilityAgentsOutput
+	ToGetWorkerObservabilityAgentsOutputWithContext(context.Context) GetWorkerObservabilityAgentsOutput
+}
+
+type GetWorkerObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64Input `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolInput `pulumi:"persist"`
+}
+
+func (GetWorkerObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (i GetWorkerObservabilityAgentsArgs) ToGetWorkerObservabilityAgentsOutput() GetWorkerObservabilityAgentsOutput {
+	return i.ToGetWorkerObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i GetWorkerObservabilityAgentsArgs) ToGetWorkerObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkerObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkerObservabilityAgentsOutput)
+}
+
+type GetWorkerObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetWorkerObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkerObservabilityAgents)(nil)).Elem()
+}
+
+func (o GetWorkerObservabilityAgentsOutput) ToGetWorkerObservabilityAgentsOutput() GetWorkerObservabilityAgentsOutput {
+	return o
+}
+
+func (o GetWorkerObservabilityAgentsOutput) ToGetWorkerObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkerObservabilityAgentsOutput {
+	return o
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o GetWorkerObservabilityAgentsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkerObservabilityAgents) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o GetWorkerObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkerObservabilityAgents) float64 { return v.HeadSamplingRate }).(pulumi.Float64Output)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o GetWorkerObservabilityAgentsOutput) Persist() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkerObservabilityAgents) bool { return v.Persist }).(pulumi.BoolOutput)
 }
 
 type GetWorkerObservabilityIssues struct {
@@ -4634,6 +5118,8 @@ func (o GetWorkerPreviewsBaseConfigLimitsOutput) Subrequests() pulumi.IntOutput 
 }
 
 type GetWorkerPreviewsBaseConfigObservability struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkerPreviewsBaseConfigObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -4660,6 +5146,8 @@ type GetWorkerPreviewsBaseConfigObservabilityInput interface {
 }
 
 type GetWorkerPreviewsBaseConfigObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkerPreviewsBaseConfigObservabilityAgentsInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -4700,6 +5188,13 @@ func (o GetWorkerPreviewsBaseConfigObservabilityOutput) ToGetWorkerPreviewsBaseC
 	return o
 }
 
+// Agents observability settings for the Worker.
+func (o GetWorkerPreviewsBaseConfigObservabilityOutput) Agents() GetWorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservability) GetWorkerPreviewsBaseConfigObservabilityAgents {
+		return v.Agents
+	}).(GetWorkerPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o GetWorkerPreviewsBaseConfigObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -4734,6 +5229,76 @@ func (o GetWorkerPreviewsBaseConfigObservabilityOutput) Traces() GetWorkerPrevie
 	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservability) GetWorkerPreviewsBaseConfigObservabilityTraces {
 		return v.Traces
 	}).(GetWorkerPreviewsBaseConfigObservabilityTracesOutput)
+}
+
+type GetWorkerPreviewsBaseConfigObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool `pulumi:"persist"`
+}
+
+// GetWorkerPreviewsBaseConfigObservabilityAgentsInput is an input type that accepts GetWorkerPreviewsBaseConfigObservabilityAgentsArgs and GetWorkerPreviewsBaseConfigObservabilityAgentsOutput values.
+// You can construct a concrete instance of `GetWorkerPreviewsBaseConfigObservabilityAgentsInput` via:
+//
+//	GetWorkerPreviewsBaseConfigObservabilityAgentsArgs{...}
+type GetWorkerPreviewsBaseConfigObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutput() GetWorkerPreviewsBaseConfigObservabilityAgentsOutput
+	ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Context) GetWorkerPreviewsBaseConfigObservabilityAgentsOutput
+}
+
+type GetWorkerPreviewsBaseConfigObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64Input `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolInput `pulumi:"persist"`
+}
+
+func (GetWorkerPreviewsBaseConfigObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (i GetWorkerPreviewsBaseConfigObservabilityAgentsArgs) ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutput() GetWorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return i.ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i GetWorkerPreviewsBaseConfigObservabilityAgentsArgs) ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkerPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
+type GetWorkerPreviewsBaseConfigObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (o GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutput() GetWorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+func (o GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) ToGetWorkerPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkerPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservabilityAgents) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservabilityAgents) float64 { return v.HeadSamplingRate }).(pulumi.Float64Output)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o GetWorkerPreviewsBaseConfigObservabilityAgentsOutput) Persist() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigObservabilityAgents) bool { return v.Persist }).(pulumi.BoolOutput)
 }
 
 type GetWorkerPreviewsBaseConfigObservabilityIssues struct {
@@ -4973,7 +5538,6 @@ type GetWorkerPreviewsBaseConfigPlacement struct {
 	// HTTP hostname for targeted placement.
 	Hostname string `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode string `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region string `pulumi:"region"`
@@ -4998,7 +5562,6 @@ type GetWorkerPreviewsBaseConfigPlacementArgs struct {
 	// HTTP hostname for targeted placement.
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode pulumi.StringInput `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region pulumi.StringInput `pulumi:"region"`
@@ -5043,7 +5606,6 @@ func (o GetWorkerPreviewsBaseConfigPlacementOutput) Hostname() pulumi.StringOutp
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o GetWorkerPreviewsBaseConfigPlacementOutput) Mode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkerPreviewsBaseConfigPlacement) string { return v.Mode }).(pulumi.StringOutput)
 }
@@ -6337,6 +6899,8 @@ func (o GetWorkersResultArrayOutput) Index(i pulumi.IntInput) GetWorkersResultOu
 }
 
 type GetWorkersResultObservability struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersResultObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -6363,6 +6927,8 @@ type GetWorkersResultObservabilityInput interface {
 }
 
 type GetWorkersResultObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersResultObservabilityAgentsInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -6403,6 +6969,11 @@ func (o GetWorkersResultObservabilityOutput) ToGetWorkersResultObservabilityOutp
 	return o
 }
 
+// Agents observability settings for the Worker.
+func (o GetWorkersResultObservabilityOutput) Agents() GetWorkersResultObservabilityAgentsOutput {
+	return o.ApplyT(func(v GetWorkersResultObservability) GetWorkersResultObservabilityAgents { return v.Agents }).(GetWorkersResultObservabilityAgentsOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o GetWorkersResultObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetWorkersResultObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -6431,6 +7002,76 @@ func (o GetWorkersResultObservabilityOutput) RedactQueryString() pulumi.BoolOutp
 // Trace settings for the Worker.
 func (o GetWorkersResultObservabilityOutput) Traces() GetWorkersResultObservabilityTracesOutput {
 	return o.ApplyT(func(v GetWorkersResultObservability) GetWorkersResultObservabilityTraces { return v.Traces }).(GetWorkersResultObservabilityTracesOutput)
+}
+
+type GetWorkersResultObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool `pulumi:"persist"`
+}
+
+// GetWorkersResultObservabilityAgentsInput is an input type that accepts GetWorkersResultObservabilityAgentsArgs and GetWorkersResultObservabilityAgentsOutput values.
+// You can construct a concrete instance of `GetWorkersResultObservabilityAgentsInput` via:
+//
+//	GetWorkersResultObservabilityAgentsArgs{...}
+type GetWorkersResultObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToGetWorkersResultObservabilityAgentsOutput() GetWorkersResultObservabilityAgentsOutput
+	ToGetWorkersResultObservabilityAgentsOutputWithContext(context.Context) GetWorkersResultObservabilityAgentsOutput
+}
+
+type GetWorkersResultObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64Input `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolInput `pulumi:"persist"`
+}
+
+func (GetWorkersResultObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersResultObservabilityAgents)(nil)).Elem()
+}
+
+func (i GetWorkersResultObservabilityAgentsArgs) ToGetWorkersResultObservabilityAgentsOutput() GetWorkersResultObservabilityAgentsOutput {
+	return i.ToGetWorkersResultObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i GetWorkersResultObservabilityAgentsArgs) ToGetWorkersResultObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersResultObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkersResultObservabilityAgentsOutput)
+}
+
+type GetWorkersResultObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetWorkersResultObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersResultObservabilityAgents)(nil)).Elem()
+}
+
+func (o GetWorkersResultObservabilityAgentsOutput) ToGetWorkersResultObservabilityAgentsOutput() GetWorkersResultObservabilityAgentsOutput {
+	return o
+}
+
+func (o GetWorkersResultObservabilityAgentsOutput) ToGetWorkersResultObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersResultObservabilityAgentsOutput {
+	return o
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o GetWorkersResultObservabilityAgentsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersResultObservabilityAgents) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o GetWorkersResultObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkersResultObservabilityAgents) float64 { return v.HeadSamplingRate }).(pulumi.Float64Output)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o GetWorkersResultObservabilityAgentsOutput) Persist() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersResultObservabilityAgents) bool { return v.Persist }).(pulumi.BoolOutput)
 }
 
 type GetWorkersResultObservabilityIssues struct {
@@ -7009,6 +7650,8 @@ func (o GetWorkersResultPreviewsBaseConfigLimitsOutput) Subrequests() pulumi.Int
 }
 
 type GetWorkersResultPreviewsBaseConfigObservability struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersResultPreviewsBaseConfigObservabilityAgents `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled bool `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -7035,6 +7678,8 @@ type GetWorkersResultPreviewsBaseConfigObservabilityInput interface {
 }
 
 type GetWorkersResultPreviewsBaseConfigObservabilityArgs struct {
+	// Agents observability settings for the Worker.
+	Agents GetWorkersResultPreviewsBaseConfigObservabilityAgentsInput `pulumi:"agents"`
 	// Whether observability is enabled for the Worker.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
@@ -7075,6 +7720,13 @@ func (o GetWorkersResultPreviewsBaseConfigObservabilityOutput) ToGetWorkersResul
 	return o
 }
 
+// Agents observability settings for the Worker.
+func (o GetWorkersResultPreviewsBaseConfigObservabilityOutput) Agents() GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput {
+	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservability) GetWorkersResultPreviewsBaseConfigObservabilityAgents {
+		return v.Agents
+	}).(GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
 // Whether observability is enabled for the Worker.
 func (o GetWorkersResultPreviewsBaseConfigObservabilityOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservability) bool { return v.Enabled }).(pulumi.BoolOutput)
@@ -7109,6 +7761,76 @@ func (o GetWorkersResultPreviewsBaseConfigObservabilityOutput) Traces() GetWorke
 	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservability) GetWorkersResultPreviewsBaseConfigObservabilityTraces {
 		return v.Traces
 	}).(GetWorkersResultPreviewsBaseConfigObservabilityTracesOutput)
+}
+
+type GetWorkersResultPreviewsBaseConfigObservabilityAgents struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled bool `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate float64 `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist bool `pulumi:"persist"`
+}
+
+// GetWorkersResultPreviewsBaseConfigObservabilityAgentsInput is an input type that accepts GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs and GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput values.
+// You can construct a concrete instance of `GetWorkersResultPreviewsBaseConfigObservabilityAgentsInput` via:
+//
+//	GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs{...}
+type GetWorkersResultPreviewsBaseConfigObservabilityAgentsInput interface {
+	pulumi.Input
+
+	ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput() GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput
+	ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Context) GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput
+}
+
+type GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs struct {
+	// Whether Agents observability is enabled for the Worker.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+	HeadSamplingRate pulumi.Float64Input `pulumi:"headSamplingRate"`
+	// Whether Agents observability data is persisted for the Worker.
+	Persist pulumi.BoolInput `pulumi:"persist"`
+}
+
+func (GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (i GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs) ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput() GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput {
+	return i.ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutputWithContext(context.Background())
+}
+
+func (i GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs) ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput)
+}
+
+type GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityAgents)(nil)).Elem()
+}
+
+func (o GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput() GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+func (o GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) ToGetWorkersResultPreviewsBaseConfigObservabilityAgentsOutputWithContext(ctx context.Context) GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput {
+	return o
+}
+
+// Whether Agents observability is enabled for the Worker.
+func (o GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservabilityAgents) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+func (o GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) HeadSamplingRate() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservabilityAgents) float64 { return v.HeadSamplingRate }).(pulumi.Float64Output)
+}
+
+// Whether Agents observability data is persisted for the Worker.
+func (o GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput) Persist() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigObservabilityAgents) bool { return v.Persist }).(pulumi.BoolOutput)
 }
 
 type GetWorkersResultPreviewsBaseConfigObservabilityIssues struct {
@@ -7348,7 +8070,6 @@ type GetWorkersResultPreviewsBaseConfigPlacement struct {
 	// HTTP hostname for targeted placement.
 	Hostname string `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode string `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region string `pulumi:"region"`
@@ -7373,7 +8094,6 @@ type GetWorkersResultPreviewsBaseConfigPlacementArgs struct {
 	// HTTP hostname for targeted placement.
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-	// Available values: "smart", "targeted".
 	Mode pulumi.StringInput `pulumi:"mode"`
 	// Cloud region for targeted placement in format 'provider:region'.
 	Region pulumi.StringInput `pulumi:"region"`
@@ -7418,7 +8138,6 @@ func (o GetWorkersResultPreviewsBaseConfigPlacementOutput) Hostname() pulumi.Str
 }
 
 // Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-// Available values: "smart", "targeted".
 func (o GetWorkersResultPreviewsBaseConfigPlacementOutput) Mode() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersResultPreviewsBaseConfigPlacement) string { return v.Mode }).(pulumi.StringOutput)
 }
@@ -8518,6 +9237,8 @@ func (o GetWorkersResultTailConsumerArrayOutput) Index(i pulumi.IntInput) GetWor
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityInput)(nil)).Elem(), WorkerObservabilityArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityPtrInput)(nil)).Elem(), WorkerObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityAgentsInput)(nil)).Elem(), WorkerObservabilityAgentsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityAgentsPtrInput)(nil)).Elem(), WorkerObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityIssuesInput)(nil)).Elem(), WorkerObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityIssuesPtrInput)(nil)).Elem(), WorkerObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerObservabilityLogsInput)(nil)).Elem(), WorkerObservabilityLogsArgs{})
@@ -8534,6 +9255,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigLimitsPtrInput)(nil)).Elem(), WorkerPreviewsBaseConfigLimitsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityPtrInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityAgentsInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityAgentsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityAgentsPtrInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityIssuesInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityIssuesPtrInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkerPreviewsBaseConfigObservabilityLogsInput)(nil)).Elem(), WorkerPreviewsBaseConfigObservabilityLogsArgs{})
@@ -8565,6 +9288,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerFilterInput)(nil)).Elem(), GetWorkerFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerFilterPtrInput)(nil)).Elem(), GetWorkerFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerObservabilityInput)(nil)).Elem(), GetWorkerObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerObservabilityAgentsInput)(nil)).Elem(), GetWorkerObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerObservabilityIssuesInput)(nil)).Elem(), GetWorkerObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerObservabilityLogsInput)(nil)).Elem(), GetWorkerObservabilityLogsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerObservabilityTracesInput)(nil)).Elem(), GetWorkerObservabilityTracesArgs{})
@@ -8574,6 +9298,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigEnvMapInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigEnvMap{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigLimitsInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigLimitsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityAgentsInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityIssuesInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityLogsInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigObservabilityLogsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkerPreviewsBaseConfigObservabilityTracesInput)(nil)).Elem(), GetWorkerPreviewsBaseConfigObservabilityTracesArgs{})
@@ -8599,6 +9324,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultInput)(nil)).Elem(), GetWorkersResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultArrayInput)(nil)).Elem(), GetWorkersResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultObservabilityInput)(nil)).Elem(), GetWorkersResultObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultObservabilityAgentsInput)(nil)).Elem(), GetWorkersResultObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultObservabilityIssuesInput)(nil)).Elem(), GetWorkersResultObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultObservabilityLogsInput)(nil)).Elem(), GetWorkersResultObservabilityLogsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultObservabilityTracesInput)(nil)).Elem(), GetWorkersResultObservabilityTracesArgs{})
@@ -8608,6 +9334,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigEnvMapInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigEnvMap{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigLimitsInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigLimitsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigObservabilityArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityAgentsInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigObservabilityAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityIssuesInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigObservabilityIssuesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityLogsInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigObservabilityLogsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultPreviewsBaseConfigObservabilityTracesInput)(nil)).Elem(), GetWorkersResultPreviewsBaseConfigObservabilityTracesArgs{})
@@ -8632,6 +9359,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersResultTailConsumerArrayInput)(nil)).Elem(), GetWorkersResultTailConsumerArray{})
 	pulumi.RegisterOutputType(WorkerObservabilityOutput{})
 	pulumi.RegisterOutputType(WorkerObservabilityPtrOutput{})
+	pulumi.RegisterOutputType(WorkerObservabilityAgentsOutput{})
+	pulumi.RegisterOutputType(WorkerObservabilityAgentsPtrOutput{})
 	pulumi.RegisterOutputType(WorkerObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(WorkerObservabilityIssuesPtrOutput{})
 	pulumi.RegisterOutputType(WorkerObservabilityLogsOutput{})
@@ -8648,6 +9377,8 @@ func init() {
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigLimitsPtrOutput{})
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityOutput{})
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityPtrOutput{})
+	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityAgentsOutput{})
+	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityAgentsPtrOutput{})
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityIssuesPtrOutput{})
 	pulumi.RegisterOutputType(WorkerPreviewsBaseConfigObservabilityLogsOutput{})
@@ -8679,6 +9410,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkerFilterOutput{})
 	pulumi.RegisterOutputType(GetWorkerFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetWorkerObservabilityOutput{})
+	pulumi.RegisterOutputType(GetWorkerObservabilityAgentsOutput{})
 	pulumi.RegisterOutputType(GetWorkerObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(GetWorkerObservabilityLogsOutput{})
 	pulumi.RegisterOutputType(GetWorkerObservabilityTracesOutput{})
@@ -8688,6 +9420,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigEnvMapOutput{})
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigLimitsOutput{})
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigObservabilityOutput{})
+	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigObservabilityAgentsOutput{})
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigObservabilityLogsOutput{})
 	pulumi.RegisterOutputType(GetWorkerPreviewsBaseConfigObservabilityTracesOutput{})
@@ -8713,6 +9446,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkersResultOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultObservabilityOutput{})
+	pulumi.RegisterOutputType(GetWorkersResultObservabilityAgentsOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultObservabilityLogsOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultObservabilityTracesOutput{})
@@ -8722,6 +9456,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigEnvMapOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigLimitsOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigObservabilityOutput{})
+	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigObservabilityAgentsOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigObservabilityIssuesOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigObservabilityLogsOutput{})
 	pulumi.RegisterOutputType(GetWorkersResultPreviewsBaseConfigObservabilityTracesOutput{})

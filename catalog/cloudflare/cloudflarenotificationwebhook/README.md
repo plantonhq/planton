@@ -2,7 +2,7 @@
 
 ## Overview
 
-`CloudflareNotificationWebhook` registers a webhook destination for Cloudflare's alerting system: an HTTPS endpoint that `CloudflareNotificationPolicy` resources deliver alerts to. Cloudflare recognises the popular targets by their URL shape -- Slack, Google Chat, Discord, Feishu, Datadog, Opsgenie, Splunk -- and treats anything else as a generic receiver. A plain CRUD object -- real create, update, delete.
+`CloudflareNotificationWebhook` registers a webhook destination for Cloudflare's alerting system: an HTTPS endpoint that `CloudflareNotificationPolicy` resources deliver alerts to. Cloudflare recognises the popular targets by their URL shape -- Slack, Google Chat, Discord, Feishu, Datadog, Opsgenie, Splunk -- and treats anything else as a generic receiver. The name updates in place. A new URL or secret replaces the destination with a new id, and the policies that reference it follow in place.
 
 ## Key Features
 

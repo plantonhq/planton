@@ -13,9 +13,14 @@ import (
 
 // Accepted Permissions
 //
+// - `Access: Organizations Read`
+// - `Access: Organizations Revoke`
+// - `Access: Organizations Write`
 // - `Access: Organizations, Identity Providers, and Groups Read`
 // - `Access: Organizations, Identity Providers, and Groups Revoke`
 // - `Access: Organizations, Identity Providers, and Groups Write`
+// - `Zero Trust Read`
+// - `Zero Trust Write`
 //
 // ## Example Usage
 //
@@ -45,7 +50,8 @@ import (
 //				DenyUnmatchedRequestsExemptedZoneNames: pulumi.StringArray{
 //					pulumi.String("example.com"),
 //				},
-//				IsUiReadOnly: pulumi.Bool(true),
+//				DisableEndUserAppCreation: pulumi.Bool(false),
+//				IsUiReadOnly:              pulumi.Bool(true),
 //				LoginDesign: &cloudflare.ZeroTrustOrganizationLoginDesignArgs{
 //					BackgroundColor: pulumi.String("#c5ed1b"),
 //					FooterText:      pulumi.String("This is an example description."),
@@ -123,6 +129,8 @@ type AccessOrganization struct {
 	DenyUnmatchedRequests pulumi.BoolPtrOutput `pulumi:"denyUnmatchedRequests"`
 	// Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 	DenyUnmatchedRequestsExemptedZoneNames pulumi.StringArrayOutput `pulumi:"denyUnmatchedRequestsExemptedZoneNames"`
+	// Whether creation of end user applications is disabled for this organization.
+	DisableEndUserAppCreation pulumi.BoolOutput `pulumi:"disableEndUserAppCreation"`
 	// Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 	IsUiReadOnly pulumi.BoolOutput                      `pulumi:"isUiReadOnly"`
 	LoginDesign  AccessOrganizationLoginDesignPtrOutput `pulumi:"loginDesign"`
@@ -205,6 +213,8 @@ type accessOrganizationState struct {
 	DenyUnmatchedRequests *bool `pulumi:"denyUnmatchedRequests"`
 	// Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 	DenyUnmatchedRequestsExemptedZoneNames []string `pulumi:"denyUnmatchedRequestsExemptedZoneNames"`
+	// Whether creation of end user applications is disabled for this organization.
+	DisableEndUserAppCreation *bool `pulumi:"disableEndUserAppCreation"`
 	// Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 	IsUiReadOnly *bool                          `pulumi:"isUiReadOnly"`
 	LoginDesign  *AccessOrganizationLoginDesign `pulumi:"loginDesign"`
@@ -252,6 +262,8 @@ type AccessOrganizationState struct {
 	DenyUnmatchedRequests pulumi.BoolPtrInput
 	// Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 	DenyUnmatchedRequestsExemptedZoneNames pulumi.StringArrayInput
+	// Whether creation of end user applications is disabled for this organization.
+	DisableEndUserAppCreation pulumi.BoolPtrInput
 	// Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 	IsUiReadOnly pulumi.BoolPtrInput
 	LoginDesign  AccessOrganizationLoginDesignPtrInput
@@ -303,6 +315,8 @@ type accessOrganizationArgs struct {
 	DenyUnmatchedRequests *bool `pulumi:"denyUnmatchedRequests"`
 	// Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 	DenyUnmatchedRequestsExemptedZoneNames []string `pulumi:"denyUnmatchedRequestsExemptedZoneNames"`
+	// Whether creation of end user applications is disabled for this organization.
+	DisableEndUserAppCreation *bool `pulumi:"disableEndUserAppCreation"`
 	// Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 	IsUiReadOnly *bool                          `pulumi:"isUiReadOnly"`
 	LoginDesign  *AccessOrganizationLoginDesign `pulumi:"loginDesign"`
@@ -349,6 +363,8 @@ type AccessOrganizationArgs struct {
 	DenyUnmatchedRequests pulumi.BoolPtrInput
 	// Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 	DenyUnmatchedRequestsExemptedZoneNames pulumi.StringArrayInput
+	// Whether creation of end user applications is disabled for this organization.
+	DisableEndUserAppCreation pulumi.BoolPtrInput
 	// Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 	IsUiReadOnly pulumi.BoolPtrInput
 	LoginDesign  AccessOrganizationLoginDesignPtrInput
@@ -499,6 +515,11 @@ func (o AccessOrganizationOutput) DenyUnmatchedRequests() pulumi.BoolPtrOutput {
 // Contains zone names to exempt from the <span pulumi-lang-nodejs="`denyUnmatchedRequests`" pulumi-lang-dotnet="`DenyUnmatchedRequests`" pulumi-lang-go="`denyUnmatchedRequests`" pulumi-lang-python="`deny_unmatched_requests`" pulumi-lang-yaml="`denyUnmatchedRequests`" pulumi-lang-java="`denyUnmatchedRequests`" pulumi-lang-hcl="`deny_unmatched_requests`">`denyUnmatchedRequests`</span> feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
 func (o AccessOrganizationOutput) DenyUnmatchedRequestsExemptedZoneNames() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *AccessOrganization) pulumi.StringArrayOutput { return v.DenyUnmatchedRequestsExemptedZoneNames }).(pulumi.StringArrayOutput)
+}
+
+// Whether creation of end user applications is disabled for this organization.
+func (o AccessOrganizationOutput) DisableEndUserAppCreation() pulumi.BoolOutput {
+	return o.ApplyT(func(v *AccessOrganization) pulumi.BoolOutput { return v.DisableEndUserAppCreation }).(pulumi.BoolOutput)
 }
 
 // Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.

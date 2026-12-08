@@ -6,7 +6,7 @@
 
 Two Cloudflare behaviors deserve loud warnings. `enabled` defaults to **false**: a policy authored without `enabled: true` deploys disabled and filters nothing. Wirefilter expressions (`traffic`, `identity`, `device_posture`) are reformatted by the API before storing -- an expression that round-trips differently shows as permanent plan drift; adopt the API-formatted form when that happens.
 
-The module always sends `rule_settings` (an empty object when you configure nothing). That is the provider's own workaround for API drift. Settings that carry `add_headers` or `override_ips` still drift on first apply at provider v5.23.0 -- a known upstream defect.
+The module sends `rule_settings`, `schedule` and `expiration` exactly as the spec declares them: a block left out of the manifest is removed from the live policy. Settings that carry `add_headers` or `override_ips` still drift on first apply at provider v5.23.0 -- a known upstream defect.
 
 ## Key Features
 
@@ -51,7 +51,7 @@ The module always sends `rule_settings` (an empty object when you configure noth
 | `description` | string | Purpose. |
 | `expiration` | message | `expires_at` (RFC3339, required in-message) and optional `duration` (≥5). |
 | `schedule` | message | `mon`..`sun` time-interval strings plus `time_zone`. |
-| `rule_settings` | message | Action-specific settings. Always emitted (empty object when unset). `dns_resolvers.ipv4[].vnet_id` / `ipv6[].vnet_id` reference a `CloudflareZeroTrustTunnelVirtualNetwork`. |
+| `rule_settings` | message | Action-specific settings, sent exactly as declared (none when unset). `dns_resolvers.ipv4[].vnet_id` / `ipv6[].vnet_id` reference a `CloudflareZeroTrustTunnelVirtualNetwork`. |
 
 ### Outputs
 
@@ -94,7 +94,7 @@ Destroy is a real delete. The schema carries a computed `deleted_at` the provide
 
 ## Further Reading
 
-For operational judgment -- the enabled-defaults-false trap, `rule_settings` drift, and entitlement-gated actions -- see GUIDE.md.
+For operational judgment -- the enabled-defaults-false trap, the manifest as the whole policy, and entitlement-gated actions -- see GUIDE.md.
 
 ## References
 

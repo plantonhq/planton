@@ -174,13 +174,12 @@ func (o SpectrumApplicationDnsPtrOutput) Type() pulumi.StringPtrOutput {
 }
 
 type SpectrumApplicationEdgeIps struct {
-	// The IP versions supported for inbound connections on Spectrum anycast IPs.
+	// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 	// Available values: "all", "ipv4", "ipv6".
 	Connectivity *string `pulumi:"connectivity"`
-	// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+	// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 	Ips []string `pulumi:"ips"`
-	// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-	// Available values: "dynamic", "static".
+	// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 	Type *string `pulumi:"type"`
 }
 
@@ -196,13 +195,12 @@ type SpectrumApplicationEdgeIpsInput interface {
 }
 
 type SpectrumApplicationEdgeIpsArgs struct {
-	// The IP versions supported for inbound connections on Spectrum anycast IPs.
+	// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 	// Available values: "all", "ipv4", "ipv6".
 	Connectivity pulumi.StringPtrInput `pulumi:"connectivity"`
-	// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+	// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 	Ips pulumi.StringArrayInput `pulumi:"ips"`
-	// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-	// Available values: "dynamic", "static".
+	// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 	Type pulumi.StringPtrInput `pulumi:"type"`
 }
 
@@ -283,19 +281,18 @@ func (o SpectrumApplicationEdgeIpsOutput) ToSpectrumApplicationEdgeIpsPtrOutputW
 	}).(SpectrumApplicationEdgeIpsPtrOutput)
 }
 
-// The IP versions supported for inbound connections on Spectrum anycast IPs.
+// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 // Available values: "all", "ipv4", "ipv6".
 func (o SpectrumApplicationEdgeIpsOutput) Connectivity() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v SpectrumApplicationEdgeIps) *string { return v.Connectivity }).(pulumi.StringPtrOutput)
 }
 
-// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 func (o SpectrumApplicationEdgeIpsOutput) Ips() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v SpectrumApplicationEdgeIps) []string { return v.Ips }).(pulumi.StringArrayOutput)
 }
 
-// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-// Available values: "dynamic", "static".
+// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 func (o SpectrumApplicationEdgeIpsOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v SpectrumApplicationEdgeIps) *string { return v.Type }).(pulumi.StringPtrOutput)
 }
@@ -324,7 +321,7 @@ func (o SpectrumApplicationEdgeIpsPtrOutput) Elem() SpectrumApplicationEdgeIpsOu
 	}).(SpectrumApplicationEdgeIpsOutput)
 }
 
-// The IP versions supported for inbound connections on Spectrum anycast IPs.
+// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 // Available values: "all", "ipv4", "ipv6".
 func (o SpectrumApplicationEdgeIpsPtrOutput) Connectivity() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SpectrumApplicationEdgeIps) *string {
@@ -335,7 +332,7 @@ func (o SpectrumApplicationEdgeIpsPtrOutput) Connectivity() pulumi.StringPtrOutp
 	}).(pulumi.StringPtrOutput)
 }
 
-// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 func (o SpectrumApplicationEdgeIpsPtrOutput) Ips() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *SpectrumApplicationEdgeIps) []string {
 		if v == nil {
@@ -345,8 +342,7 @@ func (o SpectrumApplicationEdgeIpsPtrOutput) Ips() pulumi.StringArrayOutput {
 	}).(pulumi.StringArrayOutput)
 }
 
-// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-// Available values: "dynamic", "static".
+// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 func (o SpectrumApplicationEdgeIpsPtrOutput) Type() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SpectrumApplicationEdgeIps) *string {
 		if v == nil {
@@ -600,13 +596,12 @@ func (o GetSpectrumApplicationDnsOutput) Type() pulumi.StringOutput {
 }
 
 type GetSpectrumApplicationEdgeIps struct {
-	// The IP versions supported for inbound connections on Spectrum anycast IPs.
+	// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 	// Available values: "all", "ipv4", "ipv6".
 	Connectivity string `pulumi:"connectivity"`
-	// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+	// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 	Ips []string `pulumi:"ips"`
-	// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-	// Available values: "dynamic", "static".
+	// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 	Type string `pulumi:"type"`
 }
 
@@ -622,13 +617,12 @@ type GetSpectrumApplicationEdgeIpsInput interface {
 }
 
 type GetSpectrumApplicationEdgeIpsArgs struct {
-	// The IP versions supported for inbound connections on Spectrum anycast IPs.
+	// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 	// Available values: "all", "ipv4", "ipv6".
 	Connectivity pulumi.StringInput `pulumi:"connectivity"`
-	// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+	// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 	Ips pulumi.StringArrayInput `pulumi:"ips"`
-	// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-	// Available values: "dynamic", "static".
+	// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 	Type pulumi.StringInput `pulumi:"type"`
 }
 
@@ -658,19 +652,18 @@ func (o GetSpectrumApplicationEdgeIpsOutput) ToGetSpectrumApplicationEdgeIpsOutp
 	return o
 }
 
-// The IP versions supported for inbound connections on Spectrum anycast IPs.
+// For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 // Available values: "all", "ipv4", "ipv6".
 func (o GetSpectrumApplicationEdgeIpsOutput) Connectivity() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSpectrumApplicationEdgeIps) string { return v.Connectivity }).(pulumi.StringOutput)
 }
 
-// The array of customer owned IPs we broadcast via anycast for this hostname and application.
+// For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
 func (o GetSpectrumApplicationEdgeIpsOutput) Ips() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetSpectrumApplicationEdgeIps) []string { return v.Ips }).(pulumi.StringArrayOutput)
 }
 
-// The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
-// Available values: "dynamic", "static".
+// For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
 func (o GetSpectrumApplicationEdgeIpsOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSpectrumApplicationEdgeIps) string { return v.Type }).(pulumi.StringOutput)
 }

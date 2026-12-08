@@ -18,6 +18,7 @@ variable "spec" {
     name                   = string
     client_default         = optional(bool)
     ecs_support            = optional(bool)
+    dns64_enabled          = optional(bool, false)
     dns_destination_ips_id = optional(string, "")
     endpoints = optional(object({
       doh = object({

@@ -35,5 +35,9 @@ variable "spec" {
     # (Optional) The domain the managed Email Routing DNS records are created
     # for; empty means the zone apex. Only effective with lock_dns_records.
     dns_name = optional(string, "")
+
+    # (Optional) Subaddressing (user+tag@ delivered to user@). Null keeps the
+    # zone's value at Cloudflare.
+    support_subaddress = optional(bool)
   })
 }

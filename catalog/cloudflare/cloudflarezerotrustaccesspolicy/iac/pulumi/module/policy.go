@@ -37,6 +37,9 @@ func policy(
 	if spec.PurposeJustificationPrompt != "" {
 		args.PurposeJustificationPrompt = pulumi.StringPtr(spec.PurposeJustificationPrompt)
 	}
+	if spec.PolicyResolutionAccountId != "" {
+		args.PolicyResolutionAccountId = pulumi.StringPtr(spec.PolicyResolutionAccountId)
+	}
 
 	if len(spec.ApprovalGroups) > 0 {
 		var groups zerotrustaccesspolicy.ZeroTrustAccessPolicyApprovalGroupArray

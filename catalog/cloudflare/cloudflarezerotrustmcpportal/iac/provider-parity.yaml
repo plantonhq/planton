@@ -6,7 +6,7 @@
 resources:
   cloudflare_zero_trust_access_ai_controls_mcp_portal:
     mappings:
-      # servers is a nested set attribute; fan-in of every spec leaf.
+      # servers is a nested list attribute; fan-in of every spec leaf.
       - spec: spec.servers.server_id
         arg: servers
       - spec: spec.servers.default_disabled

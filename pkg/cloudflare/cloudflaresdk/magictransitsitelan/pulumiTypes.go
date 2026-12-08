@@ -150,6 +150,112 @@ func (o MagicTransitSiteLanNatPtrOutput) StaticPrefix() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
+type MagicTransitSiteLanRemoteSubnet struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix string `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix string `pulumi:"remotePrefix"`
+}
+
+// MagicTransitSiteLanRemoteSubnetInput is an input type that accepts MagicTransitSiteLanRemoteSubnetArgs and MagicTransitSiteLanRemoteSubnetOutput values.
+// You can construct a concrete instance of `MagicTransitSiteLanRemoteSubnetInput` via:
+//
+//	MagicTransitSiteLanRemoteSubnetArgs{...}
+type MagicTransitSiteLanRemoteSubnetInput interface {
+	pulumi.Input
+
+	ToMagicTransitSiteLanRemoteSubnetOutput() MagicTransitSiteLanRemoteSubnetOutput
+	ToMagicTransitSiteLanRemoteSubnetOutputWithContext(context.Context) MagicTransitSiteLanRemoteSubnetOutput
+}
+
+type MagicTransitSiteLanRemoteSubnetArgs struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix pulumi.StringInput `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix pulumi.StringInput `pulumi:"remotePrefix"`
+}
+
+func (MagicTransitSiteLanRemoteSubnetArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*MagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (i MagicTransitSiteLanRemoteSubnetArgs) ToMagicTransitSiteLanRemoteSubnetOutput() MagicTransitSiteLanRemoteSubnetOutput {
+	return i.ToMagicTransitSiteLanRemoteSubnetOutputWithContext(context.Background())
+}
+
+func (i MagicTransitSiteLanRemoteSubnetArgs) ToMagicTransitSiteLanRemoteSubnetOutputWithContext(ctx context.Context) MagicTransitSiteLanRemoteSubnetOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(MagicTransitSiteLanRemoteSubnetOutput)
+}
+
+// MagicTransitSiteLanRemoteSubnetArrayInput is an input type that accepts MagicTransitSiteLanRemoteSubnetArray and MagicTransitSiteLanRemoteSubnetArrayOutput values.
+// You can construct a concrete instance of `MagicTransitSiteLanRemoteSubnetArrayInput` via:
+//
+//	MagicTransitSiteLanRemoteSubnetArray{ MagicTransitSiteLanRemoteSubnetArgs{...} }
+type MagicTransitSiteLanRemoteSubnetArrayInput interface {
+	pulumi.Input
+
+	ToMagicTransitSiteLanRemoteSubnetArrayOutput() MagicTransitSiteLanRemoteSubnetArrayOutput
+	ToMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(context.Context) MagicTransitSiteLanRemoteSubnetArrayOutput
+}
+
+type MagicTransitSiteLanRemoteSubnetArray []MagicTransitSiteLanRemoteSubnetInput
+
+func (MagicTransitSiteLanRemoteSubnetArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]MagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (i MagicTransitSiteLanRemoteSubnetArray) ToMagicTransitSiteLanRemoteSubnetArrayOutput() MagicTransitSiteLanRemoteSubnetArrayOutput {
+	return i.ToMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(context.Background())
+}
+
+func (i MagicTransitSiteLanRemoteSubnetArray) ToMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(ctx context.Context) MagicTransitSiteLanRemoteSubnetArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(MagicTransitSiteLanRemoteSubnetArrayOutput)
+}
+
+type MagicTransitSiteLanRemoteSubnetOutput struct{ *pulumi.OutputState }
+
+func (MagicTransitSiteLanRemoteSubnetOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*MagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (o MagicTransitSiteLanRemoteSubnetOutput) ToMagicTransitSiteLanRemoteSubnetOutput() MagicTransitSiteLanRemoteSubnetOutput {
+	return o
+}
+
+func (o MagicTransitSiteLanRemoteSubnetOutput) ToMagicTransitSiteLanRemoteSubnetOutputWithContext(ctx context.Context) MagicTransitSiteLanRemoteSubnetOutput {
+	return o
+}
+
+// A valid CIDR notation representing an IP range.
+func (o MagicTransitSiteLanRemoteSubnetOutput) LocalAliasPrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v MagicTransitSiteLanRemoteSubnet) string { return v.LocalAliasPrefix }).(pulumi.StringOutput)
+}
+
+// A valid CIDR notation representing an IP range.
+func (o MagicTransitSiteLanRemoteSubnetOutput) RemotePrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v MagicTransitSiteLanRemoteSubnet) string { return v.RemotePrefix }).(pulumi.StringOutput)
+}
+
+type MagicTransitSiteLanRemoteSubnetArrayOutput struct{ *pulumi.OutputState }
+
+func (MagicTransitSiteLanRemoteSubnetArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]MagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (o MagicTransitSiteLanRemoteSubnetArrayOutput) ToMagicTransitSiteLanRemoteSubnetArrayOutput() MagicTransitSiteLanRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o MagicTransitSiteLanRemoteSubnetArrayOutput) ToMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(ctx context.Context) MagicTransitSiteLanRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o MagicTransitSiteLanRemoteSubnetArrayOutput) Index(i pulumi.IntInput) MagicTransitSiteLanRemoteSubnetOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) MagicTransitSiteLanRemoteSubnet {
+		return vs[0].([]MagicTransitSiteLanRemoteSubnet)[vs[1].(int)]
+	}).(MagicTransitSiteLanRemoteSubnetOutput)
+}
+
 type MagicTransitSiteLanRoutedSubnet struct {
 	Nat *MagicTransitSiteLanRoutedSubnetNat `pulumi:"nat"`
 	// A valid IPv4 address.
@@ -1153,6 +1259,112 @@ func (o GetMagicTransitSiteLanNatOutput) StaticPrefix() pulumi.StringOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteLanNat) string { return v.StaticPrefix }).(pulumi.StringOutput)
 }
 
+type GetMagicTransitSiteLanRemoteSubnet struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix string `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix string `pulumi:"remotePrefix"`
+}
+
+// GetMagicTransitSiteLanRemoteSubnetInput is an input type that accepts GetMagicTransitSiteLanRemoteSubnetArgs and GetMagicTransitSiteLanRemoteSubnetOutput values.
+// You can construct a concrete instance of `GetMagicTransitSiteLanRemoteSubnetInput` via:
+//
+//	GetMagicTransitSiteLanRemoteSubnetArgs{...}
+type GetMagicTransitSiteLanRemoteSubnetInput interface {
+	pulumi.Input
+
+	ToGetMagicTransitSiteLanRemoteSubnetOutput() GetMagicTransitSiteLanRemoteSubnetOutput
+	ToGetMagicTransitSiteLanRemoteSubnetOutputWithContext(context.Context) GetMagicTransitSiteLanRemoteSubnetOutput
+}
+
+type GetMagicTransitSiteLanRemoteSubnetArgs struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix pulumi.StringInput `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix pulumi.StringInput `pulumi:"remotePrefix"`
+}
+
+func (GetMagicTransitSiteLanRemoteSubnetArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetMagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (i GetMagicTransitSiteLanRemoteSubnetArgs) ToGetMagicTransitSiteLanRemoteSubnetOutput() GetMagicTransitSiteLanRemoteSubnetOutput {
+	return i.ToGetMagicTransitSiteLanRemoteSubnetOutputWithContext(context.Background())
+}
+
+func (i GetMagicTransitSiteLanRemoteSubnetArgs) ToGetMagicTransitSiteLanRemoteSubnetOutputWithContext(ctx context.Context) GetMagicTransitSiteLanRemoteSubnetOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetMagicTransitSiteLanRemoteSubnetOutput)
+}
+
+// GetMagicTransitSiteLanRemoteSubnetArrayInput is an input type that accepts GetMagicTransitSiteLanRemoteSubnetArray and GetMagicTransitSiteLanRemoteSubnetArrayOutput values.
+// You can construct a concrete instance of `GetMagicTransitSiteLanRemoteSubnetArrayInput` via:
+//
+//	GetMagicTransitSiteLanRemoteSubnetArray{ GetMagicTransitSiteLanRemoteSubnetArgs{...} }
+type GetMagicTransitSiteLanRemoteSubnetArrayInput interface {
+	pulumi.Input
+
+	ToGetMagicTransitSiteLanRemoteSubnetArrayOutput() GetMagicTransitSiteLanRemoteSubnetArrayOutput
+	ToGetMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(context.Context) GetMagicTransitSiteLanRemoteSubnetArrayOutput
+}
+
+type GetMagicTransitSiteLanRemoteSubnetArray []GetMagicTransitSiteLanRemoteSubnetInput
+
+func (GetMagicTransitSiteLanRemoteSubnetArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetMagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (i GetMagicTransitSiteLanRemoteSubnetArray) ToGetMagicTransitSiteLanRemoteSubnetArrayOutput() GetMagicTransitSiteLanRemoteSubnetArrayOutput {
+	return i.ToGetMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(context.Background())
+}
+
+func (i GetMagicTransitSiteLanRemoteSubnetArray) ToGetMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(ctx context.Context) GetMagicTransitSiteLanRemoteSubnetArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetMagicTransitSiteLanRemoteSubnetArrayOutput)
+}
+
+type GetMagicTransitSiteLanRemoteSubnetOutput struct{ *pulumi.OutputState }
+
+func (GetMagicTransitSiteLanRemoteSubnetOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetMagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (o GetMagicTransitSiteLanRemoteSubnetOutput) ToGetMagicTransitSiteLanRemoteSubnetOutput() GetMagicTransitSiteLanRemoteSubnetOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLanRemoteSubnetOutput) ToGetMagicTransitSiteLanRemoteSubnetOutputWithContext(ctx context.Context) GetMagicTransitSiteLanRemoteSubnetOutput {
+	return o
+}
+
+// A valid CIDR notation representing an IP range.
+func (o GetMagicTransitSiteLanRemoteSubnetOutput) LocalAliasPrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteLanRemoteSubnet) string { return v.LocalAliasPrefix }).(pulumi.StringOutput)
+}
+
+// A valid CIDR notation representing an IP range.
+func (o GetMagicTransitSiteLanRemoteSubnetOutput) RemotePrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteLanRemoteSubnet) string { return v.RemotePrefix }).(pulumi.StringOutput)
+}
+
+type GetMagicTransitSiteLanRemoteSubnetArrayOutput struct{ *pulumi.OutputState }
+
+func (GetMagicTransitSiteLanRemoteSubnetArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetMagicTransitSiteLanRemoteSubnet)(nil)).Elem()
+}
+
+func (o GetMagicTransitSiteLanRemoteSubnetArrayOutput) ToGetMagicTransitSiteLanRemoteSubnetArrayOutput() GetMagicTransitSiteLanRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLanRemoteSubnetArrayOutput) ToGetMagicTransitSiteLanRemoteSubnetArrayOutputWithContext(ctx context.Context) GetMagicTransitSiteLanRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLanRemoteSubnetArrayOutput) Index(i pulumi.IntInput) GetMagicTransitSiteLanRemoteSubnetOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetMagicTransitSiteLanRemoteSubnet {
+		return vs[0].([]GetMagicTransitSiteLanRemoteSubnet)[vs[1].(int)]
+	}).(GetMagicTransitSiteLanRemoteSubnetOutput)
+}
+
 type GetMagicTransitSiteLanRoutedSubnet struct {
 	Nat GetMagicTransitSiteLanRoutedSubnetNat `pulumi:"nat"`
 	// A valid IPv4 address.
@@ -1688,6 +1900,7 @@ type GetMagicTransitSiteLansResult struct {
 	Name          string                                      `pulumi:"name"`
 	Nat           GetMagicTransitSiteLansResultNat            `pulumi:"nat"`
 	Physport      int                                         `pulumi:"physport"`
+	RemoteSubnets []GetMagicTransitSiteLansResultRemoteSubnet `pulumi:"remoteSubnets"`
 	RoutedSubnets []GetMagicTransitSiteLansResultRoutedSubnet `pulumi:"routedSubnets"`
 	// Identifier
 	SiteId string `pulumi:"siteId"`
@@ -1721,6 +1934,7 @@ type GetMagicTransitSiteLansResultArgs struct {
 	Name          pulumi.StringInput                                  `pulumi:"name"`
 	Nat           GetMagicTransitSiteLansResultNatInput               `pulumi:"nat"`
 	Physport      pulumi.IntInput                                     `pulumi:"physport"`
+	RemoteSubnets GetMagicTransitSiteLansResultRemoteSubnetArrayInput `pulumi:"remoteSubnets"`
 	RoutedSubnets GetMagicTransitSiteLansResultRoutedSubnetArrayInput `pulumi:"routedSubnets"`
 	// Identifier
 	SiteId pulumi.StringInput `pulumi:"siteId"`
@@ -1817,6 +2031,12 @@ func (o GetMagicTransitSiteLansResultOutput) Physport() pulumi.IntOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteLansResult) int { return v.Physport }).(pulumi.IntOutput)
 }
 
+func (o GetMagicTransitSiteLansResultOutput) RemoteSubnets() GetMagicTransitSiteLansResultRemoteSubnetArrayOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteLansResult) []GetMagicTransitSiteLansResultRemoteSubnet {
+		return v.RemoteSubnets
+	}).(GetMagicTransitSiteLansResultRemoteSubnetArrayOutput)
+}
+
 func (o GetMagicTransitSiteLansResultOutput) RoutedSubnets() GetMagicTransitSiteLansResultRoutedSubnetArrayOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteLansResult) []GetMagicTransitSiteLansResultRoutedSubnet {
 		return v.RoutedSubnets
@@ -1910,6 +2130,112 @@ func (o GetMagicTransitSiteLansResultNatOutput) ToGetMagicTransitSiteLansResultN
 // A valid CIDR notation representing an IP range.
 func (o GetMagicTransitSiteLansResultNatOutput) StaticPrefix() pulumi.StringOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteLansResultNat) string { return v.StaticPrefix }).(pulumi.StringOutput)
+}
+
+type GetMagicTransitSiteLansResultRemoteSubnet struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix string `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix string `pulumi:"remotePrefix"`
+}
+
+// GetMagicTransitSiteLansResultRemoteSubnetInput is an input type that accepts GetMagicTransitSiteLansResultRemoteSubnetArgs and GetMagicTransitSiteLansResultRemoteSubnetOutput values.
+// You can construct a concrete instance of `GetMagicTransitSiteLansResultRemoteSubnetInput` via:
+//
+//	GetMagicTransitSiteLansResultRemoteSubnetArgs{...}
+type GetMagicTransitSiteLansResultRemoteSubnetInput interface {
+	pulumi.Input
+
+	ToGetMagicTransitSiteLansResultRemoteSubnetOutput() GetMagicTransitSiteLansResultRemoteSubnetOutput
+	ToGetMagicTransitSiteLansResultRemoteSubnetOutputWithContext(context.Context) GetMagicTransitSiteLansResultRemoteSubnetOutput
+}
+
+type GetMagicTransitSiteLansResultRemoteSubnetArgs struct {
+	// A valid CIDR notation representing an IP range.
+	LocalAliasPrefix pulumi.StringInput `pulumi:"localAliasPrefix"`
+	// A valid CIDR notation representing an IP range.
+	RemotePrefix pulumi.StringInput `pulumi:"remotePrefix"`
+}
+
+func (GetMagicTransitSiteLansResultRemoteSubnetArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetMagicTransitSiteLansResultRemoteSubnet)(nil)).Elem()
+}
+
+func (i GetMagicTransitSiteLansResultRemoteSubnetArgs) ToGetMagicTransitSiteLansResultRemoteSubnetOutput() GetMagicTransitSiteLansResultRemoteSubnetOutput {
+	return i.ToGetMagicTransitSiteLansResultRemoteSubnetOutputWithContext(context.Background())
+}
+
+func (i GetMagicTransitSiteLansResultRemoteSubnetArgs) ToGetMagicTransitSiteLansResultRemoteSubnetOutputWithContext(ctx context.Context) GetMagicTransitSiteLansResultRemoteSubnetOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetMagicTransitSiteLansResultRemoteSubnetOutput)
+}
+
+// GetMagicTransitSiteLansResultRemoteSubnetArrayInput is an input type that accepts GetMagicTransitSiteLansResultRemoteSubnetArray and GetMagicTransitSiteLansResultRemoteSubnetArrayOutput values.
+// You can construct a concrete instance of `GetMagicTransitSiteLansResultRemoteSubnetArrayInput` via:
+//
+//	GetMagicTransitSiteLansResultRemoteSubnetArray{ GetMagicTransitSiteLansResultRemoteSubnetArgs{...} }
+type GetMagicTransitSiteLansResultRemoteSubnetArrayInput interface {
+	pulumi.Input
+
+	ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutput() GetMagicTransitSiteLansResultRemoteSubnetArrayOutput
+	ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutputWithContext(context.Context) GetMagicTransitSiteLansResultRemoteSubnetArrayOutput
+}
+
+type GetMagicTransitSiteLansResultRemoteSubnetArray []GetMagicTransitSiteLansResultRemoteSubnetInput
+
+func (GetMagicTransitSiteLansResultRemoteSubnetArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetMagicTransitSiteLansResultRemoteSubnet)(nil)).Elem()
+}
+
+func (i GetMagicTransitSiteLansResultRemoteSubnetArray) ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutput() GetMagicTransitSiteLansResultRemoteSubnetArrayOutput {
+	return i.ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutputWithContext(context.Background())
+}
+
+func (i GetMagicTransitSiteLansResultRemoteSubnetArray) ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutputWithContext(ctx context.Context) GetMagicTransitSiteLansResultRemoteSubnetArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetMagicTransitSiteLansResultRemoteSubnetArrayOutput)
+}
+
+type GetMagicTransitSiteLansResultRemoteSubnetOutput struct{ *pulumi.OutputState }
+
+func (GetMagicTransitSiteLansResultRemoteSubnetOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetMagicTransitSiteLansResultRemoteSubnet)(nil)).Elem()
+}
+
+func (o GetMagicTransitSiteLansResultRemoteSubnetOutput) ToGetMagicTransitSiteLansResultRemoteSubnetOutput() GetMagicTransitSiteLansResultRemoteSubnetOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLansResultRemoteSubnetOutput) ToGetMagicTransitSiteLansResultRemoteSubnetOutputWithContext(ctx context.Context) GetMagicTransitSiteLansResultRemoteSubnetOutput {
+	return o
+}
+
+// A valid CIDR notation representing an IP range.
+func (o GetMagicTransitSiteLansResultRemoteSubnetOutput) LocalAliasPrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteLansResultRemoteSubnet) string { return v.LocalAliasPrefix }).(pulumi.StringOutput)
+}
+
+// A valid CIDR notation representing an IP range.
+func (o GetMagicTransitSiteLansResultRemoteSubnetOutput) RemotePrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteLansResultRemoteSubnet) string { return v.RemotePrefix }).(pulumi.StringOutput)
+}
+
+type GetMagicTransitSiteLansResultRemoteSubnetArrayOutput struct{ *pulumi.OutputState }
+
+func (GetMagicTransitSiteLansResultRemoteSubnetArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetMagicTransitSiteLansResultRemoteSubnet)(nil)).Elem()
+}
+
+func (o GetMagicTransitSiteLansResultRemoteSubnetArrayOutput) ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutput() GetMagicTransitSiteLansResultRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLansResultRemoteSubnetArrayOutput) ToGetMagicTransitSiteLansResultRemoteSubnetArrayOutputWithContext(ctx context.Context) GetMagicTransitSiteLansResultRemoteSubnetArrayOutput {
+	return o
+}
+
+func (o GetMagicTransitSiteLansResultRemoteSubnetArrayOutput) Index(i pulumi.IntInput) GetMagicTransitSiteLansResultRemoteSubnetOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetMagicTransitSiteLansResultRemoteSubnet {
+		return vs[0].([]GetMagicTransitSiteLansResultRemoteSubnet)[vs[1].(int)]
+	}).(GetMagicTransitSiteLansResultRemoteSubnetOutput)
 }
 
 type GetMagicTransitSiteLansResultRoutedSubnet struct {
@@ -2441,6 +2767,8 @@ func (o GetMagicTransitSiteLansResultStaticAddressingDhcpServerDhcpOptionArrayOu
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanNatInput)(nil)).Elem(), MagicTransitSiteLanNatArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanNatPtrInput)(nil)).Elem(), MagicTransitSiteLanNatArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanRemoteSubnetInput)(nil)).Elem(), MagicTransitSiteLanRemoteSubnetArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanRemoteSubnetArrayInput)(nil)).Elem(), MagicTransitSiteLanRemoteSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanRoutedSubnetInput)(nil)).Elem(), MagicTransitSiteLanRoutedSubnetArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanRoutedSubnetArrayInput)(nil)).Elem(), MagicTransitSiteLanRoutedSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanRoutedSubnetNatInput)(nil)).Elem(), MagicTransitSiteLanRoutedSubnetNatArgs{})
@@ -2454,6 +2782,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionInput)(nil)).Elem(), MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionArrayInput)(nil)).Elem(), MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanNatInput)(nil)).Elem(), GetMagicTransitSiteLanNatArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanRemoteSubnetInput)(nil)).Elem(), GetMagicTransitSiteLanRemoteSubnetArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanRemoteSubnetArrayInput)(nil)).Elem(), GetMagicTransitSiteLanRemoteSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanRoutedSubnetInput)(nil)).Elem(), GetMagicTransitSiteLanRoutedSubnetArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanRoutedSubnetArrayInput)(nil)).Elem(), GetMagicTransitSiteLanRoutedSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLanRoutedSubnetNatInput)(nil)).Elem(), GetMagicTransitSiteLanRoutedSubnetNatArgs{})
@@ -2465,6 +2795,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultInput)(nil)).Elem(), GetMagicTransitSiteLansResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultArrayInput)(nil)).Elem(), GetMagicTransitSiteLansResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultNatInput)(nil)).Elem(), GetMagicTransitSiteLansResultNatArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultRemoteSubnetInput)(nil)).Elem(), GetMagicTransitSiteLansResultRemoteSubnetArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultRemoteSubnetArrayInput)(nil)).Elem(), GetMagicTransitSiteLansResultRemoteSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultRoutedSubnetInput)(nil)).Elem(), GetMagicTransitSiteLansResultRoutedSubnetArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultRoutedSubnetArrayInput)(nil)).Elem(), GetMagicTransitSiteLansResultRoutedSubnetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultRoutedSubnetNatInput)(nil)).Elem(), GetMagicTransitSiteLansResultRoutedSubnetNatArgs{})
@@ -2475,6 +2807,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetMagicTransitSiteLansResultStaticAddressingDhcpServerDhcpOptionArrayInput)(nil)).Elem(), GetMagicTransitSiteLansResultStaticAddressingDhcpServerDhcpOptionArray{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanNatOutput{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanNatPtrOutput{})
+	pulumi.RegisterOutputType(MagicTransitSiteLanRemoteSubnetOutput{})
+	pulumi.RegisterOutputType(MagicTransitSiteLanRemoteSubnetArrayOutput{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanRoutedSubnetOutput{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanRoutedSubnetArrayOutput{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanRoutedSubnetNatOutput{})
@@ -2488,6 +2822,8 @@ func init() {
 	pulumi.RegisterOutputType(MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionOutput{})
 	pulumi.RegisterOutputType(MagicTransitSiteLanStaticAddressingDhcpServerDhcpOptionArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLanNatOutput{})
+	pulumi.RegisterOutputType(GetMagicTransitSiteLanRemoteSubnetOutput{})
+	pulumi.RegisterOutputType(GetMagicTransitSiteLanRemoteSubnetArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLanRoutedSubnetOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLanRoutedSubnetArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLanRoutedSubnetNatOutput{})
@@ -2499,6 +2835,8 @@ func init() {
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultNatOutput{})
+	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultRemoteSubnetOutput{})
+	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultRemoteSubnetArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultRoutedSubnetOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultRoutedSubnetArrayOutput{})
 	pulumi.RegisterOutputType(GetMagicTransitSiteLansResultRoutedSubnetNatOutput{})

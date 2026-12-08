@@ -55,11 +55,14 @@ import (
 //						},
 //					},
 //				},
-//				Variations: pulumi.StringMap{
-//					"foo": pulumi.String("string"),
-//				},
+//				Variations: pulumi.Any(map[string]interface{}{
+//					"foo": "string",
+//				}),
 //				Description: pulumi.String("description"),
-//				Type:        pulumi.String("boolean"),
+//				Metadata: pulumi.Any(map[string]interface{}{
+//					"foo": true,
+//				}),
+//				Type: pulumi.String("boolean"),
 //			})
 //			if err != nil {
 //				return err
@@ -91,6 +94,8 @@ type FlagshipFlag struct {
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key pulumi.StringOutput `pulumi:"key"`
+	// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+	Metadata pulumi.AnyOutput `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules FlagshipFlagRuleArrayOutput `pulumi:"rules"`
 	// Deprecated compatibility field. Omit it; the API ignores this value and infers the type from the flag's variations.
@@ -100,8 +105,8 @@ type FlagshipFlag struct {
 	Type      pulumi.StringOutput `pulumi:"type"`
 	UpdatedAt pulumi.StringOutput `pulumi:"updatedAt"`
 	UpdatedBy pulumi.StringOutput `pulumi:"updatedBy"`
-	// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-	Variations pulumi.StringMapOutput `pulumi:"variations"`
+	// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+	Variations pulumi.AnyOutput `pulumi:"variations"`
 }
 
 // NewFlagshipFlag registers a new resource with the given unique name, arguments, and options.
@@ -167,6 +172,8 @@ type flagshipFlagState struct {
 	Enabled *bool `pulumi:"enabled"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key *string `pulumi:"key"`
+	// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+	Metadata interface{} `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules []FlagshipFlagRule `pulumi:"rules"`
 	// Deprecated compatibility field. Omit it; the API ignores this value and infers the type from the flag's variations.
@@ -176,8 +183,8 @@ type flagshipFlagState struct {
 	Type      *string `pulumi:"type"`
 	UpdatedAt *string `pulumi:"updatedAt"`
 	UpdatedBy *string `pulumi:"updatedBy"`
-	// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-	Variations map[string]string `pulumi:"variations"`
+	// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+	Variations interface{} `pulumi:"variations"`
 }
 
 type FlagshipFlagState struct {
@@ -193,6 +200,8 @@ type FlagshipFlagState struct {
 	Enabled pulumi.BoolPtrInput
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key pulumi.StringPtrInput
+	// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+	Metadata pulumi.Input
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules FlagshipFlagRuleArrayInput
 	// Deprecated compatibility field. Omit it; the API ignores this value and infers the type from the flag's variations.
@@ -202,8 +211,8 @@ type FlagshipFlagState struct {
 	Type      pulumi.StringPtrInput
 	UpdatedAt pulumi.StringPtrInput
 	UpdatedBy pulumi.StringPtrInput
-	// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-	Variations pulumi.StringMapInput
+	// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+	Variations pulumi.Input
 }
 
 func (FlagshipFlagState) ElementType() reflect.Type {
@@ -223,6 +232,8 @@ type flagshipFlagArgs struct {
 	Enabled bool `pulumi:"enabled"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key string `pulumi:"key"`
+	// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+	Metadata interface{} `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules []FlagshipFlagRule `pulumi:"rules"`
 	// Deprecated compatibility field. Omit it; the API ignores this value and infers the type from the flag's variations.
@@ -230,8 +241,8 @@ type flagshipFlagArgs struct {
 	//
 	// Deprecated: This attribute is deprecated.
 	Type *string `pulumi:"type"`
-	// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-	Variations map[string]string `pulumi:"variations"`
+	// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+	Variations interface{} `pulumi:"variations"`
 }
 
 // The set of arguments for constructing a FlagshipFlag resource.
@@ -248,6 +259,8 @@ type FlagshipFlagArgs struct {
 	Enabled pulumi.BoolInput
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key pulumi.StringInput
+	// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+	Metadata pulumi.Input
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules FlagshipFlagRuleArrayInput
 	// Deprecated compatibility field. Omit it; the API ignores this value and infers the type from the flag's variations.
@@ -255,8 +268,8 @@ type FlagshipFlagArgs struct {
 	//
 	// Deprecated: This attribute is deprecated.
 	Type pulumi.StringPtrInput
-	// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-	Variations pulumi.StringMapInput
+	// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+	Variations pulumi.Input
 }
 
 func (FlagshipFlagArgs) ElementType() reflect.Type {
@@ -376,6 +389,11 @@ func (o FlagshipFlagOutput) Key() pulumi.StringOutput {
 	return o.ApplyT(func(v *FlagshipFlag) pulumi.StringOutput { return v.Key }).(pulumi.StringOutput)
 }
 
+// Key-value metadata associated with the flag. <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> or an empty object clears existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves it).
+func (o FlagshipFlagOutput) Metadata() pulumi.AnyOutput {
+	return o.ApplyT(func(v *FlagshipFlag) pulumi.AnyOutput { return v.Metadata }).(pulumi.AnyOutput)
+}
+
 // Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 func (o FlagshipFlagOutput) Rules() FlagshipFlagRuleArrayOutput {
 	return o.ApplyT(func(v *FlagshipFlag) FlagshipFlagRuleArrayOutput { return v.Rules }).(FlagshipFlagRuleArrayOutput)
@@ -397,9 +415,9 @@ func (o FlagshipFlagOutput) UpdatedBy() pulumi.StringOutput {
 	return o.ApplyT(func(v *FlagshipFlag) pulumi.StringOutput { return v.UpdatedBy }).(pulumi.StringOutput)
 }
 
-// Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.
-func (o FlagshipFlagOutput) Variations() pulumi.StringMapOutput {
-	return o.ApplyT(func(v *FlagshipFlag) pulumi.StringMapOutput { return v.Variations }).(pulumi.StringMapOutput)
+// Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.
+func (o FlagshipFlagOutput) Variations() pulumi.AnyOutput {
+	return o.ApplyT(func(v *FlagshipFlag) pulumi.AnyOutput { return v.Variations }).(pulumi.AnyOutput)
 }
 
 type FlagshipFlagArrayOutput struct{ *pulumi.OutputState }

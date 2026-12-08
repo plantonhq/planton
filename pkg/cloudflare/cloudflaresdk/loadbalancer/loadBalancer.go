@@ -17,6 +17,19 @@ import (
 // - `Load Balancers Read`
 // - `Load Balancers Write`
 //
+// ## Planning updates
+//
+// On an update, unchanged API defaults can retain their state values instead of
+// showing `(known after apply)`. This includes unset overrides in unchanged, named
+// rules. Removing a configured, non-default value still lets the API reset that
+// value; the plan does not retain the removed setting.
+//
+// <span pulumi-lang-nodejs="`modifiedOn`" pulumi-lang-dotnet="`ModifiedOn`" pulumi-lang-go="`modifiedOn`" pulumi-lang-python="`modified_on`" pulumi-lang-yaml="`modifiedOn`" pulumi-lang-java="`modifiedOn`" pulumi-lang-hcl="`modified_on`">`modifiedOn`</span> remains unknown because it changes on every write. Other computed
+// values can remain unknown on creation, when a related setting changes, or when
+// the provider cannot determine a safe default. For example, changing session
+// affinity can change its default TTL, and an unconfigured DNS TTL remains unknown
+// for an unproxied load balancer.
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
@@ -60,7 +73,46 @@ import (
 //					PreferEcs: pulumi.String("always"),
 //				},
 //				Networks: pulumi.StringArray{
-//					pulumi.String("string"),
+//					pulumi.String("cloudflare"),
+//					pulumi.String("jdcloud"),
+//				},
+//				PoolSets: cloudflare.LoadBalancerPoolSetArray{
+//					&cloudflare.LoadBalancerPoolSetArgs{
+//						Disabled: pulumi.Bool(true),
+//						FixedResponse: &cloudflare.LoadBalancerPoolSetFixedResponseArgs{
+//							ContentType: pulumi.String("application/json"),
+//							Location:    pulumi.String("www.example.com"),
+//							MessageBody: pulumi.String("Testing Hello"),
+//							StatusCode:  pulumi.Int(0),
+//						},
+//						Match: &cloudflare.LoadBalancerPoolSetMatchArgs{
+//							Default: pulumi.Bool(true),
+//							Topology: &cloudflare.LoadBalancerPoolSetMatchTopologyArgs{
+//								Countries: pulumi.StringArray{
+//									pulumi.String("string"),
+//								},
+//								Pops: pulumi.StringArray{
+//									pulumi.String("string"),
+//								},
+//								Regions: pulumi.StringArray{
+//									pulumi.String("WNAM"),
+//								},
+//							},
+//						},
+//						Name: pulumi.String("wnam-primary"),
+//						Overrides: &cloudflare.LoadBalancerPoolSetOverridesArgs{
+//							FallbackPool:      pulumi.String("9290f38c5d07c2e2f4df57b1f61d4196"),
+//							PoolDefaultWeight: pulumi.Float64(0.2),
+//							PoolWeights: pulumi.Float64Map{
+//								"9290f38c5d07c2e2f4df57b1f61d4196": pulumi.Float64(0.5),
+//								"de90f38ced07c2e2f4df50b1f61d4194": pulumi.Float64(0.3),
+//							},
+//							Pools: pulumi.StringArray{
+//								pulumi.String("17b5962d775c646f3f9725cbc7a53df4"),
+//							},
+//							SteeringPolicy: pulumi.String("random"),
+//						},
+//					},
 //				},
 //				PopPools: pulumi.StringArrayMap{
 //					"LAX": pulumi.StringArray{
@@ -235,6 +287,8 @@ type LoadBalancer struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// List of networks where Load Balancer or Pool is enabled.
 	Networks pulumi.StringArrayOutput `pulumi:"networks"`
+	// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+	PoolSets LoadBalancerPoolSetArrayOutput `pulumi:"poolSets"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapOutput `pulumi:"popPools"`
 	// Whether the hostname should be gray clouded (false) or orange clouded (true).
@@ -322,6 +376,8 @@ type loadBalancerState struct {
 	Name *string `pulumi:"name"`
 	// List of networks where Load Balancer or Pool is enabled.
 	Networks []string `pulumi:"networks"`
+	// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+	PoolSets []LoadBalancerPoolSet `pulumi:"poolSets"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools map[string][]string `pulumi:"popPools"`
 	// Whether the hostname should be gray clouded (false) or orange clouded (true).
@@ -368,6 +424,8 @@ type LoadBalancerState struct {
 	Name pulumi.StringPtrInput
 	// List of networks where Load Balancer or Pool is enabled.
 	Networks pulumi.StringArrayInput
+	// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+	PoolSets LoadBalancerPoolSetArrayInput
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapInput
 	// Whether the hostname should be gray clouded (false) or orange clouded (true).
@@ -416,6 +474,8 @@ type loadBalancerArgs struct {
 	Name string `pulumi:"name"`
 	// List of networks where Load Balancer or Pool is enabled.
 	Networks []string `pulumi:"networks"`
+	// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+	PoolSets []LoadBalancerPoolSet `pulumi:"poolSets"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools map[string][]string `pulumi:"popPools"`
 	// Whether the hostname should be gray clouded (false) or orange clouded (true).
@@ -460,6 +520,8 @@ type LoadBalancerArgs struct {
 	Name pulumi.StringInput
 	// List of networks where Load Balancer or Pool is enabled.
 	Networks pulumi.StringArrayInput
+	// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+	PoolSets LoadBalancerPoolSetArrayInput
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapInput
 	// Whether the hostname should be gray clouded (false) or orange clouded (true).
@@ -622,6 +684,11 @@ func (o LoadBalancerOutput) Name() pulumi.StringOutput {
 // List of networks where Load Balancer or Pool is enabled.
 func (o LoadBalancerOutput) Networks() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *LoadBalancer) pulumi.StringArrayOutput { return v.Networks }).(pulumi.StringArrayOutput)
+}
+
+// An optional list of pool sets, evaluated in array order with first match wins. Pool sets are independent from the standard steering fields (<span pulumi-lang-nodejs="`regionPools`" pulumi-lang-dotnet="`RegionPools`" pulumi-lang-go="`regionPools`" pulumi-lang-python="`region_pools`" pulumi-lang-yaml="`regionPools`" pulumi-lang-java="`regionPools`" pulumi-lang-hcl="`region_pools`">`regionPools`</span> / <span pulumi-lang-nodejs="`countryPools`" pulumi-lang-dotnet="`CountryPools`" pulumi-lang-go="`countryPools`" pulumi-lang-python="`country_pools`" pulumi-lang-yaml="`countryPools`" pulumi-lang-java="`countryPools`" pulumi-lang-hcl="`country_pools`">`countryPools`</span> / <span pulumi-lang-nodejs="`popPools`" pulumi-lang-dotnet="`PopPools`" pulumi-lang-go="`popPools`" pulumi-lang-python="`pop_pools`" pulumi-lang-yaml="`popPools`" pulumi-lang-java="`popPools`" pulumi-lang-hcl="`pop_pools`">`popPools`</span> / <span pulumi-lang-nodejs="`defaultPools`" pulumi-lang-dotnet="`DefaultPools`" pulumi-lang-go="`defaultPools`" pulumi-lang-python="`default_pools`" pulumi-lang-yaml="`defaultPools`" pulumi-lang-java="`defaultPools`" pulumi-lang-hcl="`default_pools`">`defaultPools`</span> / <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> / <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span> / <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> / <span pulumi-lang-nodejs="`rules`" pulumi-lang-dotnet="`Rules`" pulumi-lang-go="`rules`" pulumi-lang-python="`rules`" pulumi-lang-yaml="`rules`" pulumi-lang-java="`rules`" pulumi-lang-hcl="`rules`">`rules`</span>). On a PATCH, an empty array (`pool_sets: []`) clears all pool sets, while omitting the field leaves existing pool sets unchanged.
+func (o LoadBalancerOutput) PoolSets() LoadBalancerPoolSetArrayOutput {
+	return o.ApplyT(func(v *LoadBalancer) LoadBalancerPoolSetArrayOutput { return v.PoolSets }).(LoadBalancerPoolSetArrayOutput)
 }
 
 // Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.

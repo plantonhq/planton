@@ -776,14 +776,11 @@ func (o FlagshipFlagRuleConditionClauseClauseClauseClauseArrayOutput) Index(i pu
 }
 
 type FlagshipFlagRuleConditionClauseClauseClauseClauseClause struct {
-	Attribute *string  `pulumi:"attribute"`
-	Clauses   []string `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator *string `pulumi:"logicalOperator"`
+	Attribute string `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
-	Operator *string `pulumi:"operator"`
+	Operator string `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
-	Value *string `pulumi:"value"`
+	Value string `pulumi:"value"`
 }
 
 // FlagshipFlagRuleConditionClauseClauseClauseClauseClauseInput is an input type that accepts FlagshipFlagRuleConditionClauseClauseClauseClauseClauseArgs and FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput values.
@@ -798,14 +795,11 @@ type FlagshipFlagRuleConditionClauseClauseClauseClauseClauseInput interface {
 }
 
 type FlagshipFlagRuleConditionClauseClauseClauseClauseClauseArgs struct {
-	Attribute pulumi.StringPtrInput   `pulumi:"attribute"`
-	Clauses   pulumi.StringArrayInput `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator pulumi.StringPtrInput `pulumi:"logicalOperator"`
+	Attribute pulumi.StringInput `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
-	Operator pulumi.StringPtrInput `pulumi:"operator"`
+	Operator pulumi.StringInput `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
-	Value pulumi.StringPtrInput `pulumi:"value"`
+	Value pulumi.StringInput `pulumi:"value"`
 }
 
 func (FlagshipFlagRuleConditionClauseClauseClauseClauseClauseArgs) ElementType() reflect.Type {
@@ -859,27 +853,18 @@ func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) ToFlagshi
 	return o
 }
 
-func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Attribute() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) *string { return v.Attribute }).(pulumi.StringPtrOutput)
-}
-
-func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Clauses() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) []string { return v.Clauses }).(pulumi.StringArrayOutput)
-}
-
-// Available values: "AND", "OR".
-func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) LogicalOperator() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) *string { return v.LogicalOperator }).(pulumi.StringPtrOutput)
+func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Attribute() pulumi.StringOutput {
+	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) string { return v.Attribute }).(pulumi.StringOutput)
 }
 
 // Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
-func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Operator() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) *string { return v.Operator }).(pulumi.StringPtrOutput)
+func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Operator() pulumi.StringOutput {
+	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) string { return v.Operator }).(pulumi.StringOutput)
 }
 
 // Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
-func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Value() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) *string { return v.Value }).(pulumi.StringPtrOutput)
+func (o FlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v FlagshipFlagRuleConditionClauseClauseClauseClauseClause) string { return v.Value }).(pulumi.StringOutput)
 }
 
 type FlagshipFlagRuleConditionClauseClauseClauseClauseClauseArrayOutput struct{ *pulumi.OutputState }
@@ -1960,10 +1945,7 @@ func (o GetFlagshipFlagRuleConditionClauseClauseClauseClauseArrayOutput) Index(i
 }
 
 type GetFlagshipFlagRuleConditionClauseClauseClauseClauseClause struct {
-	Attribute string   `pulumi:"attribute"`
-	Clauses   []string `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator string `pulumi:"logicalOperator"`
+	Attribute string `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
 	Operator string `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
@@ -1982,10 +1964,7 @@ type GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseInput interface {
 }
 
 type GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseArgs struct {
-	Attribute pulumi.StringInput      `pulumi:"attribute"`
-	Clauses   pulumi.StringArrayInput `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator pulumi.StringInput `pulumi:"logicalOperator"`
+	Attribute pulumi.StringInput `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
 	Operator pulumi.StringInput `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
@@ -2045,15 +2024,6 @@ func (o GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) ToGetF
 
 func (o GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Attribute() pulumi.StringOutput {
 	return o.ApplyT(func(v GetFlagshipFlagRuleConditionClauseClauseClauseClauseClause) string { return v.Attribute }).(pulumi.StringOutput)
-}
-
-func (o GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) Clauses() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v GetFlagshipFlagRuleConditionClauseClauseClauseClauseClause) []string { return v.Clauses }).(pulumi.StringArrayOutput)
-}
-
-// Available values: "AND", "OR".
-func (o GetFlagshipFlagRuleConditionClauseClauseClauseClauseClauseOutput) LogicalOperator() pulumi.StringOutput {
-	return o.ApplyT(func(v GetFlagshipFlagRuleConditionClauseClauseClauseClauseClause) string { return v.LogicalOperator }).(pulumi.StringOutput)
 }
 
 // Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
@@ -2158,6 +2128,8 @@ type GetFlagshipFlagsResult struct {
 	Id string `pulumi:"id"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key string `pulumi:"key"`
+	// Key-value metadata associated with the flag. Returned only when the flag has metadata.
+	Metadata interface{} `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules []GetFlagshipFlagsResultRule `pulumi:"rules"`
 	// Server-inferred value type shared by all of the flag's variations.
@@ -2191,6 +2163,8 @@ type GetFlagshipFlagsResultArgs struct {
 	Id pulumi.StringInput `pulumi:"id"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key pulumi.StringInput `pulumi:"key"`
+	// Key-value metadata associated with the flag. Returned only when the flag has metadata.
+	Metadata pulumi.Input `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules GetFlagshipFlagsResultRuleArrayInput `pulumi:"rules"`
 	// Server-inferred value type shared by all of the flag's variations.
@@ -2276,6 +2250,11 @@ func (o GetFlagshipFlagsResultOutput) Id() pulumi.StringOutput {
 // Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 func (o GetFlagshipFlagsResultOutput) Key() pulumi.StringOutput {
 	return o.ApplyT(func(v GetFlagshipFlagsResult) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// Key-value metadata associated with the flag. Returned only when the flag has metadata.
+func (o GetFlagshipFlagsResultOutput) Metadata() pulumi.AnyOutput {
+	return o.ApplyT(func(v GetFlagshipFlagsResult) interface{} { return v.Metadata }).(pulumi.AnyOutput)
 }
 
 // Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
@@ -3089,10 +3068,7 @@ func (o GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseArrayOutput) 
 }
 
 type GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClause struct {
-	Attribute string   `pulumi:"attribute"`
-	Clauses   []string `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator string `pulumi:"logicalOperator"`
+	Attribute string `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
 	Operator string `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
@@ -3111,10 +3087,7 @@ type GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseInput inte
 }
 
 type GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseArgs struct {
-	Attribute pulumi.StringInput      `pulumi:"attribute"`
-	Clauses   pulumi.StringArrayInput `pulumi:"clauses"`
-	// Available values: "AND", "OR".
-	LogicalOperator pulumi.StringInput `pulumi:"logicalOperator"`
+	Attribute pulumi.StringInput `pulumi:"attribute"`
 	// Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.
 	Operator pulumi.StringInput `pulumi:"operator"`
 	// Value to compare against the context attribute. Must be an array for <span pulumi-lang-nodejs="`in`" pulumi-lang-dotnet="`In`" pulumi-lang-go="`in`" pulumi-lang-python="`in`" pulumi-lang-yaml="`in`" pulumi-lang-java="`in`" pulumi-lang-hcl="`in`">`in`</span> and <span pulumi-lang-nodejs="`notIn`" pulumi-lang-dotnet="`NotIn`" pulumi-lang-go="`notIn`" pulumi-lang-python="`not_in`" pulumi-lang-yaml="`notIn`" pulumi-lang-java="`notIn`" pulumi-lang-hcl="`not_in`">`notIn`</span>; numeric and ISO-8601 datetime strings are accepted by the ordering operators.
@@ -3174,17 +3147,6 @@ func (o GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseOutput)
 
 func (o GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseOutput) Attribute() pulumi.StringOutput {
 	return o.ApplyT(func(v GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClause) string { return v.Attribute }).(pulumi.StringOutput)
-}
-
-func (o GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseOutput) Clauses() pulumi.StringArrayOutput {
-	return o.ApplyT(func(v GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClause) []string { return v.Clauses }).(pulumi.StringArrayOutput)
-}
-
-// Available values: "AND", "OR".
-func (o GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClauseOutput) LogicalOperator() pulumi.StringOutput {
-	return o.ApplyT(func(v GetFlagshipFlagsResultRuleConditionClauseClauseClauseClauseClause) string {
-		return v.LogicalOperator
-	}).(pulumi.StringOutput)
 }
 
 // Available values: "equals", "not*equals", "greater*than", "less*than", "greater*than*or*equals", "less*than*or*equals", "contains", "starts*with", "ends*with", "in", "not*in", "has", <span pulumi-lang-nodejs=""notHas"" pulumi-lang-dotnet=""NotHas"" pulumi-lang-go=""notHas"" pulumi-lang-python=""not_has"" pulumi-lang-yaml=""notHas"" pulumi-lang-java=""notHas"" pulumi-lang-hcl=""not_has"">"notHas"</span>.

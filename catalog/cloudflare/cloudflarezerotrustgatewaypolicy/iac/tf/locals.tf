@@ -23,17 +23,14 @@ locals {
     time_zone = var.spec.schedule.time_zone != "" ? var.spec.schedule.time_zone : null
   }
 
-  # ALWAYS an object, never null: the provider's own test fixtures set
-  # rule_settings = {} explicitly "to prevent API drift" -- omitting the block
-  # makes every apply show settings drift. Every field is built through try()
-  # so a wholly-absent spec rule_settings collapses each attribute to null
-  # (HCL's {}) while keeping ONE object type (a `{} : {...}` conditional would
-  # make Terraform reject the mismatched arms). The spec's wrapper map values
-  # ({values = [...]}) unwrap to the provider's plain map-of-lists here.
-  rule_settings = {
+  # Exactly what the spec declares: no rule_settings in the spec sends none,
+  # and the provider then removes any settings the policy holds. Every field is
+  # built through try() so an absent nested block collapses to null. The spec's
+  # wrapper map values ({values = [...]}) unwrap to the provider's plain
+  # map-of-lists here.
+  rule_settings = var.spec.rule_settings == null ? null : {
     add_headers        = try(length(var.spec.rule_settings.add_headers) > 0 ? { for header, wrapped in var.spec.rule_settings.add_headers : header => wrapped.values } : null, null)
     allow_child_bypass = try(var.spec.rule_settings.allow_child_bypass, null)
-    audit_ssh          = try(var.spec.rule_settings.audit_ssh, null)
     biso_admin_controls = try(var.spec.rule_settings.biso_admin_controls == null ? null : {
       version  = var.spec.rule_settings.biso_admin_controls.version != "" ? var.spec.rule_settings.biso_admin_controls.version : null
       copy     = var.spec.rule_settings.biso_admin_controls.copy != "" ? var.spec.rule_settings.biso_admin_controls.copy : null

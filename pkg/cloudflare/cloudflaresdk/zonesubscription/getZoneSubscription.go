@@ -16,6 +16,8 @@ import (
 // - `Billing Read`
 // - `Billing Write`
 //
+// > Zones on the Free plan normally have no zone subscription. For these zones the API returns `404 Not Found` with error code <span pulumi-lang-nodejs="`1207`" pulumi-lang-dotnet="`1207`" pulumi-lang-go="`1207`" pulumi-lang-python="`1207`" pulumi-lang-yaml="`1207`" pulumi-lang-java="`1207`" pulumi-lang-hcl="`1207`">`1207`</span> ("The zone does not have an active core subscription"), and this data source fails.
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->

@@ -26,7 +26,11 @@ func secret(
 		StoreId:   pulumi.String(spec.StoreId.GetValue()),
 		Name:      pulumi.String(spec.Name),
 		Value:     pulumi.ToSecret(pulumi.String(spec.Value.GetValue())).(pulumi.StringOutput),
-		Scopes:    pulumi.ToStringArray(spec.Scopes),
+	}
+
+	// Empty inherits the store's scopes: the field is left unset.
+	if len(spec.Scopes) > 0 {
+		args.Scopes = pulumi.ToStringArray(spec.Scopes)
 	}
 
 	if spec.Comment != "" {

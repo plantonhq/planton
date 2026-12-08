@@ -22,9 +22,9 @@ without any out-of-band key handling. Advanced users who already manage their ow
 key can instead supply a `csr`, in which case no key is generated and the private
 key never leaves their possession.
 
-The certificate is account/user-scoped (there is no zone_id): it is requested
-against the user's account via the API token and is valid for the hostnames listed
-below, which may belong to any zone the account controls.
+The certificate is account/user-scoped: it is requested against the user's account
+via the API token and is valid for the hostnames listed below, which may belong to
+any zone the account controls. Only a keyless certificate names a zone (zone_id).
 
 ## Example
 
@@ -49,6 +49,7 @@ spec:
 | `spec.requestType` | `string` |  | `origin-rsa` |  |
 | `spec.requestedValidity` | `int64` |  | `5475` |  |
 | `spec.csr` | `string` |  |  |  |
+| `spec.zoneId` | `string \| valueFrom` |  |  | CloudflareDnsZone (`status.outputs.zone_id`) |
 
 ## Field Details
 
@@ -102,6 +103,22 @@ generates a key + CSR for `hostnames` keyed to `request_type` and returns both
 the certificate and the generated private key. A CSR is public material, not a
 secret (the private key never appears in it).
 
+### spec.zoneId
+
+`string | valueFrom`
+
+The zone whose Keyless SSL servers the certificate is for. Required when
+request_type is "keyless-certificate", refused otherwise. Changing it
+re-issues the certificate. Cloudflare never reads it back, so an adopted
+keyless certificate declares it in the manifest.
+
+- references: CloudflareDnsZone (`status.outputs.zone_id`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+
+## Validation Rules
+
+- `origin_ca.zone_id_iff_keyless`: zone_id is required for request_type keyless-certificate and applies to nothing else
+
 ## Outputs
 
 Reference an output from another manifest as `valueFrom: {kind: CloudflareOriginCaCertificate, name: <resource-name>, fieldPath: status.outputs.<output>}`. A sensitive output is a secret the resource generates: on Planton it is kept in the organization's secret store and the output holds a `$secret/` reference, so feed it only to a sensitive field.
@@ -112,6 +129,14 @@ Reference an output from another manifest as `valueFrom: {kind: CloudflareOrigin
 | `status.outputs.certificate` | `string` | The issued Origin CA certificate in PEM format. This is public certificate material (not a secret) — install it on the origin alongside the private key. |
 | `status.outputs.private_key` | `string` (sensitive) | The PEM-encoded private key for the certificate. Populated only when the module generated the key (i.e. when `spec.csr` was omitted); empty when a user-supplied CSR was used. Sensitive — exported as a secret so a downstream origin can mount it without the key ever living in plaintext. |
 | `status.outputs.expires_on` | `string` | RFC3339 timestamp of when the certificate expires. |
+
+## References
+
+Fields that can point at another resource's outputs:
+
+| Field | Kind | Output |
+|---|---|---|
+| `spec.zoneId` | CloudflareDnsZone | `status.outputs.zone_id` |
 
 ## See Also
 

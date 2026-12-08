@@ -13,6 +13,14 @@ import (
 
 // Accepted Permissions
 //
+// - `Individual Workers Admin`
+// - `Individual Workers Content Read-Only`
+// - `Individual Workers Editor`
+// - `Individual Workers Metadata Read-Only`
+// - `Workers Admin`
+// - `Workers Content Read-Only`
+// - `Workers Editor`
+// - `Workers Metadata Read-Only`
 // - `Workers Scripts Read`
 // - `Workers Scripts Write`
 // - `Workers Tail Read`
@@ -70,7 +78,8 @@ type LookupWorkersScriptResult struct {
 	AccountId *string                 `pulumi:"accountId"`
 	Filter    *GetWorkersScriptFilter `pulumi:"filter"`
 	// Name of the script.
-	Id     string `pulumi:"id"`
+	Id string `pulumi:"id"`
+	// The script of a Worker in service worker syntax.
 	Script string `pulumi:"script"`
 	// Name of the script.
 	ScriptName *string `pulumi:"scriptName"`
@@ -123,6 +132,7 @@ func (o LookupWorkersScriptResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupWorkersScriptResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
+// The script of a Worker in service worker syntax.
 func (o LookupWorkersScriptResultOutput) Script() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupWorkersScriptResult) string { return v.Script }).(pulumi.StringOutput)
 }

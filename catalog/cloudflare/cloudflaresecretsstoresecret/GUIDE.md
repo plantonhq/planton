@@ -8,7 +8,7 @@ Cloudflare never returns a secret's value: not on read, not on import, not on re
 
 ## Scopes are alphabetical, or they drift forever
 
-The API returns scopes sorted alphabetically no matter how you send them, and the provider models the list as ordered -- an out-of-order config re-plans a change on every run, forever (the provider's own tests document it). This spec walls the order at validation time: `[access, ai_gateway, dex, workers]` is the full canonical sequence; list the subset you need in that order. If validation rejects your list, sort it -- do not fight the wall, it exists to keep your plans clean.
+The API returns scopes sorted alphabetically no matter how you send them, and the provider models the list as ordered -- an out-of-order config re-plans a change on every run, forever (the provider's own tests document it). This spec walls the order at validation time: `[access, agents, ai_gateway, containers, dex, websearch, workers]` is the full canonical sequence; list the subset you need in that order. If validation rejects your list, sort it -- do not fight the wall, it exists to keep your plans clean.
 
 ## Rotation is the whole point
 
@@ -16,7 +16,7 @@ Consumers reference the secret by store and NAME. Rotate by changing `value` (an
 
 ## Scope minimally
 
-`scopes` is an access-control list, not a formality: a secret scoped `[workers]` cannot be read by AI Gateway, and vice versa. Grant the surfaces that actually read it and nothing more -- widening later is a plain in-place update.
+`scopes` is an access-control list, not a formality: a secret scoped `[workers]` cannot be read by AI Gateway, and vice versa. Grant the services that actually use it and nothing more -- widening later is a plain in-place update. Leave the list empty and the secret inherits its store's scopes; removing the list from an adopted secret moves it to the store's scopes on the next apply.
 
 ## Pairs well with
 

@@ -13,11 +13,327 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
+type AccountLegacyFlags struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota *AccountLegacyFlagsEnterpriseZoneQuota `pulumi:"enterpriseZoneQuota"`
+}
+
+// AccountLegacyFlagsInput is an input type that accepts AccountLegacyFlagsArgs and AccountLegacyFlagsOutput values.
+// You can construct a concrete instance of `AccountLegacyFlagsInput` via:
+//
+//	AccountLegacyFlagsArgs{...}
+type AccountLegacyFlagsInput interface {
+	pulumi.Input
+
+	ToAccountLegacyFlagsOutput() AccountLegacyFlagsOutput
+	ToAccountLegacyFlagsOutputWithContext(context.Context) AccountLegacyFlagsOutput
+}
+
+type AccountLegacyFlagsArgs struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota AccountLegacyFlagsEnterpriseZoneQuotaPtrInput `pulumi:"enterpriseZoneQuota"`
+}
+
+func (AccountLegacyFlagsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccountLegacyFlags)(nil)).Elem()
+}
+
+func (i AccountLegacyFlagsArgs) ToAccountLegacyFlagsOutput() AccountLegacyFlagsOutput {
+	return i.ToAccountLegacyFlagsOutputWithContext(context.Background())
+}
+
+func (i AccountLegacyFlagsArgs) ToAccountLegacyFlagsOutputWithContext(ctx context.Context) AccountLegacyFlagsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsOutput)
+}
+
+func (i AccountLegacyFlagsArgs) ToAccountLegacyFlagsPtrOutput() AccountLegacyFlagsPtrOutput {
+	return i.ToAccountLegacyFlagsPtrOutputWithContext(context.Background())
+}
+
+func (i AccountLegacyFlagsArgs) ToAccountLegacyFlagsPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsOutput).ToAccountLegacyFlagsPtrOutputWithContext(ctx)
+}
+
+// AccountLegacyFlagsPtrInput is an input type that accepts AccountLegacyFlagsArgs, AccountLegacyFlagsPtr and AccountLegacyFlagsPtrOutput values.
+// You can construct a concrete instance of `AccountLegacyFlagsPtrInput` via:
+//
+//	        AccountLegacyFlagsArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccountLegacyFlagsPtrInput interface {
+	pulumi.Input
+
+	ToAccountLegacyFlagsPtrOutput() AccountLegacyFlagsPtrOutput
+	ToAccountLegacyFlagsPtrOutputWithContext(context.Context) AccountLegacyFlagsPtrOutput
+}
+
+type accountLegacyFlagsPtrType AccountLegacyFlagsArgs
+
+func AccountLegacyFlagsPtr(v *AccountLegacyFlagsArgs) AccountLegacyFlagsPtrInput {
+	return (*accountLegacyFlagsPtrType)(v)
+}
+
+func (*accountLegacyFlagsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccountLegacyFlags)(nil)).Elem()
+}
+
+func (i *accountLegacyFlagsPtrType) ToAccountLegacyFlagsPtrOutput() AccountLegacyFlagsPtrOutput {
+	return i.ToAccountLegacyFlagsPtrOutputWithContext(context.Background())
+}
+
+func (i *accountLegacyFlagsPtrType) ToAccountLegacyFlagsPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsPtrOutput)
+}
+
+type AccountLegacyFlagsOutput struct{ *pulumi.OutputState }
+
+func (AccountLegacyFlagsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccountLegacyFlags)(nil)).Elem()
+}
+
+func (o AccountLegacyFlagsOutput) ToAccountLegacyFlagsOutput() AccountLegacyFlagsOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsOutput) ToAccountLegacyFlagsOutputWithContext(ctx context.Context) AccountLegacyFlagsOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsOutput) ToAccountLegacyFlagsPtrOutput() AccountLegacyFlagsPtrOutput {
+	return o.ToAccountLegacyFlagsPtrOutputWithContext(context.Background())
+}
+
+func (o AccountLegacyFlagsOutput) ToAccountLegacyFlagsPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccountLegacyFlags) *AccountLegacyFlags {
+		return &v
+	}).(AccountLegacyFlagsPtrOutput)
+}
+
+// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+func (o AccountLegacyFlagsOutput) EnterpriseZoneQuota() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o.ApplyT(func(v AccountLegacyFlags) *AccountLegacyFlagsEnterpriseZoneQuota { return v.EnterpriseZoneQuota }).(AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput)
+}
+
+type AccountLegacyFlagsPtrOutput struct{ *pulumi.OutputState }
+
+func (AccountLegacyFlagsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccountLegacyFlags)(nil)).Elem()
+}
+
+func (o AccountLegacyFlagsPtrOutput) ToAccountLegacyFlagsPtrOutput() AccountLegacyFlagsPtrOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsPtrOutput) ToAccountLegacyFlagsPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsPtrOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsPtrOutput) Elem() AccountLegacyFlagsOutput {
+	return o.ApplyT(func(v *AccountLegacyFlags) AccountLegacyFlags {
+		if v != nil {
+			return *v
+		}
+		var ret AccountLegacyFlags
+		return ret
+	}).(AccountLegacyFlagsOutput)
+}
+
+// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+func (o AccountLegacyFlagsPtrOutput) EnterpriseZoneQuota() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o.ApplyT(func(v *AccountLegacyFlags) *AccountLegacyFlagsEnterpriseZoneQuota {
+		if v == nil {
+			return nil
+		}
+		return v.EnterpriseZoneQuota
+	}).(AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput)
+}
+
+type AccountLegacyFlagsEnterpriseZoneQuota struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available *int `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current *int `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum *int `pulumi:"maximum"`
+}
+
+// AccountLegacyFlagsEnterpriseZoneQuotaInput is an input type that accepts AccountLegacyFlagsEnterpriseZoneQuotaArgs and AccountLegacyFlagsEnterpriseZoneQuotaOutput values.
+// You can construct a concrete instance of `AccountLegacyFlagsEnterpriseZoneQuotaInput` via:
+//
+//	AccountLegacyFlagsEnterpriseZoneQuotaArgs{...}
+type AccountLegacyFlagsEnterpriseZoneQuotaInput interface {
+	pulumi.Input
+
+	ToAccountLegacyFlagsEnterpriseZoneQuotaOutput() AccountLegacyFlagsEnterpriseZoneQuotaOutput
+	ToAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Context) AccountLegacyFlagsEnterpriseZoneQuotaOutput
+}
+
+type AccountLegacyFlagsEnterpriseZoneQuotaArgs struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available pulumi.IntPtrInput `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current pulumi.IntPtrInput `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum pulumi.IntPtrInput `pulumi:"maximum"`
+}
+
+func (AccountLegacyFlagsEnterpriseZoneQuotaArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (i AccountLegacyFlagsEnterpriseZoneQuotaArgs) ToAccountLegacyFlagsEnterpriseZoneQuotaOutput() AccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return i.ToAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Background())
+}
+
+func (i AccountLegacyFlagsEnterpriseZoneQuotaArgs) ToAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+func (i AccountLegacyFlagsEnterpriseZoneQuotaArgs) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutput() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return i.ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(context.Background())
+}
+
+func (i AccountLegacyFlagsEnterpriseZoneQuotaArgs) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsEnterpriseZoneQuotaOutput).ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(ctx)
+}
+
+// AccountLegacyFlagsEnterpriseZoneQuotaPtrInput is an input type that accepts AccountLegacyFlagsEnterpriseZoneQuotaArgs, AccountLegacyFlagsEnterpriseZoneQuotaPtr and AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput values.
+// You can construct a concrete instance of `AccountLegacyFlagsEnterpriseZoneQuotaPtrInput` via:
+//
+//	        AccountLegacyFlagsEnterpriseZoneQuotaArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccountLegacyFlagsEnterpriseZoneQuotaPtrInput interface {
+	pulumi.Input
+
+	ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutput() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput
+	ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(context.Context) AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput
+}
+
+type accountLegacyFlagsEnterpriseZoneQuotaPtrType AccountLegacyFlagsEnterpriseZoneQuotaArgs
+
+func AccountLegacyFlagsEnterpriseZoneQuotaPtr(v *AccountLegacyFlagsEnterpriseZoneQuotaArgs) AccountLegacyFlagsEnterpriseZoneQuotaPtrInput {
+	return (*accountLegacyFlagsEnterpriseZoneQuotaPtrType)(v)
+}
+
+func (*accountLegacyFlagsEnterpriseZoneQuotaPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (i *accountLegacyFlagsEnterpriseZoneQuotaPtrType) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutput() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return i.ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(context.Background())
+}
+
+func (i *accountLegacyFlagsEnterpriseZoneQuotaPtrType) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput)
+}
+
+type AccountLegacyFlagsEnterpriseZoneQuotaOutput struct{ *pulumi.OutputState }
+
+func (AccountLegacyFlagsEnterpriseZoneQuotaOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaOutput() AccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutput() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o.ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(context.Background())
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccountLegacyFlagsEnterpriseZoneQuota) *AccountLegacyFlagsEnterpriseZoneQuota {
+		return &v
+	}).(AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput)
+}
+
+// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) Available() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v AccountLegacyFlagsEnterpriseZoneQuota) *int { return v.Available }).(pulumi.IntPtrOutput)
+}
+
+// Current number of Enterprise zones.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) Current() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v AccountLegacyFlagsEnterpriseZoneQuota) *int { return v.Current }).(pulumi.IntPtrOutput)
+}
+
+// Maximum number of Enterprise zones allowed.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaOutput) Maximum() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v AccountLegacyFlagsEnterpriseZoneQuota) *int { return v.Maximum }).(pulumi.IntPtrOutput)
+}
+
+type AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput struct{ *pulumi.OutputState }
+
+func (AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutput() AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) ToAccountLegacyFlagsEnterpriseZoneQuotaPtrOutputWithContext(ctx context.Context) AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput {
+	return o
+}
+
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) Elem() AccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o.ApplyT(func(v *AccountLegacyFlagsEnterpriseZoneQuota) AccountLegacyFlagsEnterpriseZoneQuota {
+		if v != nil {
+			return *v
+		}
+		var ret AccountLegacyFlagsEnterpriseZoneQuota
+		return ret
+	}).(AccountLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) Available() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *AccountLegacyFlagsEnterpriseZoneQuota) *int {
+		if v == nil {
+			return nil
+		}
+		return v.Available
+	}).(pulumi.IntPtrOutput)
+}
+
+// Current number of Enterprise zones.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) Current() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *AccountLegacyFlagsEnterpriseZoneQuota) *int {
+		if v == nil {
+			return nil
+		}
+		return v.Current
+	}).(pulumi.IntPtrOutput)
+}
+
+// Maximum number of Enterprise zones allowed.
+func (o AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput) Maximum() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *AccountLegacyFlagsEnterpriseZoneQuota) *int {
+		if v == nil {
+			return nil
+		}
+		return v.Maximum
+	}).(pulumi.IntPtrOutput)
+}
+
 type AccountManagedBy struct {
 	// ID of the parent Organization, if one exists
 	ParentOrgId *string `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName *string `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId *string `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs *bool `pulumi:"shouldDisplayParentOrgs"`
 }
 
 // AccountManagedByInput is an input type that accepts AccountManagedByArgs and AccountManagedByOutput values.
@@ -36,6 +352,10 @@ type AccountManagedByArgs struct {
 	ParentOrgId pulumi.StringPtrInput `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName pulumi.StringPtrInput `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId pulumi.StringPtrInput `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs pulumi.BoolPtrInput `pulumi:"shouldDisplayParentOrgs"`
 }
 
 func (AccountManagedByArgs) ElementType() reflect.Type {
@@ -125,6 +445,16 @@ func (o AccountManagedByOutput) ParentOrgName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AccountManagedBy) *string { return v.ParentOrgName }).(pulumi.StringPtrOutput)
 }
 
+// ID of the root Organization, if one exists
+func (o AccountManagedByOutput) RootOrgId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v AccountManagedBy) *string { return v.RootOrgId }).(pulumi.StringPtrOutput)
+}
+
+// Indicates whether the parent Organization hierarchy should be displayed
+func (o AccountManagedByOutput) ShouldDisplayParentOrgs() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v AccountManagedBy) *bool { return v.ShouldDisplayParentOrgs }).(pulumi.BoolPtrOutput)
+}
+
 type AccountManagedByPtrOutput struct{ *pulumi.OutputState }
 
 func (AccountManagedByPtrOutput) ElementType() reflect.Type {
@@ -167,6 +497,26 @@ func (o AccountManagedByPtrOutput) ParentOrgName() pulumi.StringPtrOutput {
 		}
 		return v.ParentOrgName
 	}).(pulumi.StringPtrOutput)
+}
+
+// ID of the root Organization, if one exists
+func (o AccountManagedByPtrOutput) RootOrgId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccountManagedBy) *string {
+		if v == nil {
+			return nil
+		}
+		return v.RootOrgId
+	}).(pulumi.StringPtrOutput)
+}
+
+// Indicates whether the parent Organization hierarchy should be displayed
+func (o AccountManagedByPtrOutput) ShouldDisplayParentOrgs() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *AccountManagedBy) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.ShouldDisplayParentOrgs
+	}).(pulumi.BoolPtrOutput)
 }
 
 type AccountSettings struct {
@@ -898,11 +1248,137 @@ func (o GetAccountFilterPtrOutput) Name() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
+type GetAccountLegacyFlags struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota GetAccountLegacyFlagsEnterpriseZoneQuota `pulumi:"enterpriseZoneQuota"`
+}
+
+// GetAccountLegacyFlagsInput is an input type that accepts GetAccountLegacyFlagsArgs and GetAccountLegacyFlagsOutput values.
+// You can construct a concrete instance of `GetAccountLegacyFlagsInput` via:
+//
+//	GetAccountLegacyFlagsArgs{...}
+type GetAccountLegacyFlagsInput interface {
+	pulumi.Input
+
+	ToGetAccountLegacyFlagsOutput() GetAccountLegacyFlagsOutput
+	ToGetAccountLegacyFlagsOutputWithContext(context.Context) GetAccountLegacyFlagsOutput
+}
+
+type GetAccountLegacyFlagsArgs struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota GetAccountLegacyFlagsEnterpriseZoneQuotaInput `pulumi:"enterpriseZoneQuota"`
+}
+
+func (GetAccountLegacyFlagsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountLegacyFlags)(nil)).Elem()
+}
+
+func (i GetAccountLegacyFlagsArgs) ToGetAccountLegacyFlagsOutput() GetAccountLegacyFlagsOutput {
+	return i.ToGetAccountLegacyFlagsOutputWithContext(context.Background())
+}
+
+func (i GetAccountLegacyFlagsArgs) ToGetAccountLegacyFlagsOutputWithContext(ctx context.Context) GetAccountLegacyFlagsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAccountLegacyFlagsOutput)
+}
+
+type GetAccountLegacyFlagsOutput struct{ *pulumi.OutputState }
+
+func (GetAccountLegacyFlagsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountLegacyFlags)(nil)).Elem()
+}
+
+func (o GetAccountLegacyFlagsOutput) ToGetAccountLegacyFlagsOutput() GetAccountLegacyFlagsOutput {
+	return o
+}
+
+func (o GetAccountLegacyFlagsOutput) ToGetAccountLegacyFlagsOutputWithContext(ctx context.Context) GetAccountLegacyFlagsOutput {
+	return o
+}
+
+// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+func (o GetAccountLegacyFlagsOutput) EnterpriseZoneQuota() GetAccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o.ApplyT(func(v GetAccountLegacyFlags) GetAccountLegacyFlagsEnterpriseZoneQuota { return v.EnterpriseZoneQuota }).(GetAccountLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+type GetAccountLegacyFlagsEnterpriseZoneQuota struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available int `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current int `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum int `pulumi:"maximum"`
+}
+
+// GetAccountLegacyFlagsEnterpriseZoneQuotaInput is an input type that accepts GetAccountLegacyFlagsEnterpriseZoneQuotaArgs and GetAccountLegacyFlagsEnterpriseZoneQuotaOutput values.
+// You can construct a concrete instance of `GetAccountLegacyFlagsEnterpriseZoneQuotaInput` via:
+//
+//	GetAccountLegacyFlagsEnterpriseZoneQuotaArgs{...}
+type GetAccountLegacyFlagsEnterpriseZoneQuotaInput interface {
+	pulumi.Input
+
+	ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountLegacyFlagsEnterpriseZoneQuotaOutput
+	ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Context) GetAccountLegacyFlagsEnterpriseZoneQuotaOutput
+}
+
+type GetAccountLegacyFlagsEnterpriseZoneQuotaArgs struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available pulumi.IntInput `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current pulumi.IntInput `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum pulumi.IntInput `pulumi:"maximum"`
+}
+
+func (GetAccountLegacyFlagsEnterpriseZoneQuotaArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (i GetAccountLegacyFlagsEnterpriseZoneQuotaArgs) ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return i.ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Background())
+}
+
+func (i GetAccountLegacyFlagsEnterpriseZoneQuotaArgs) ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) GetAccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAccountLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+type GetAccountLegacyFlagsEnterpriseZoneQuotaOutput struct{ *pulumi.OutputState }
+
+func (GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (o GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+func (o GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) ToGetAccountLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) GetAccountLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+func (o GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) Available() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountLegacyFlagsEnterpriseZoneQuota) int { return v.Available }).(pulumi.IntOutput)
+}
+
+// Current number of Enterprise zones.
+func (o GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) Current() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountLegacyFlagsEnterpriseZoneQuota) int { return v.Current }).(pulumi.IntOutput)
+}
+
+// Maximum number of Enterprise zones allowed.
+func (o GetAccountLegacyFlagsEnterpriseZoneQuotaOutput) Maximum() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountLegacyFlagsEnterpriseZoneQuota) int { return v.Maximum }).(pulumi.IntOutput)
+}
+
 type GetAccountManagedBy struct {
 	// ID of the parent Organization, if one exists
 	ParentOrgId string `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName string `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId string `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs bool `pulumi:"shouldDisplayParentOrgs"`
 }
 
 // GetAccountManagedByInput is an input type that accepts GetAccountManagedByArgs and GetAccountManagedByOutput values.
@@ -921,6 +1397,10 @@ type GetAccountManagedByArgs struct {
 	ParentOrgId pulumi.StringInput `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName pulumi.StringInput `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId pulumi.StringInput `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs pulumi.BoolInput `pulumi:"shouldDisplayParentOrgs"`
 }
 
 func (GetAccountManagedByArgs) ElementType() reflect.Type {
@@ -957,6 +1437,16 @@ func (o GetAccountManagedByOutput) ParentOrgId() pulumi.StringOutput {
 // Name of the parent Organization, if one exists
 func (o GetAccountManagedByOutput) ParentOrgName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountManagedBy) string { return v.ParentOrgName }).(pulumi.StringOutput)
+}
+
+// ID of the root Organization, if one exists
+func (o GetAccountManagedByOutput) RootOrgId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAccountManagedBy) string { return v.RootOrgId }).(pulumi.StringOutput)
+}
+
+// Indicates whether the parent Organization hierarchy should be displayed
+func (o GetAccountManagedByOutput) ShouldDisplayParentOrgs() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAccountManagedBy) bool { return v.ShouldDisplayParentOrgs }).(pulumi.BoolOutput)
 }
 
 type GetAccountPermissionGroupMeta struct {
@@ -3052,9 +3542,11 @@ type GetAccountsResult struct {
 	CreatedOn string `pulumi:"createdOn"`
 	// Identifier
 	Id string `pulumi:"id"`
+	// Legacy account flags.
+	LegacyFlags GetAccountsResultLegacyFlags `pulumi:"legacyFlags"`
 	// Parent container details
 	ManagedBy GetAccountsResultManagedBy `pulumi:"managedBy"`
-	// Account name
+	// Account name. When creating or updating an account, the name is limited to 65 UTF-8 bytes.
 	Name string `pulumi:"name"`
 	// Account settings
 	Settings GetAccountsResultSettings `pulumi:"settings"`
@@ -3078,9 +3570,11 @@ type GetAccountsResultArgs struct {
 	CreatedOn pulumi.StringInput `pulumi:"createdOn"`
 	// Identifier
 	Id pulumi.StringInput `pulumi:"id"`
+	// Legacy account flags.
+	LegacyFlags GetAccountsResultLegacyFlagsInput `pulumi:"legacyFlags"`
 	// Parent container details
 	ManagedBy GetAccountsResultManagedByInput `pulumi:"managedBy"`
-	// Account name
+	// Account name. When creating or updating an account, the name is limited to 65 UTF-8 bytes.
 	Name pulumi.StringInput `pulumi:"name"`
 	// Account settings
 	Settings GetAccountsResultSettingsInput `pulumi:"settings"`
@@ -3149,12 +3643,17 @@ func (o GetAccountsResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountsResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
+// Legacy account flags.
+func (o GetAccountsResultOutput) LegacyFlags() GetAccountsResultLegacyFlagsOutput {
+	return o.ApplyT(func(v GetAccountsResult) GetAccountsResultLegacyFlags { return v.LegacyFlags }).(GetAccountsResultLegacyFlagsOutput)
+}
+
 // Parent container details
 func (o GetAccountsResultOutput) ManagedBy() GetAccountsResultManagedByOutput {
 	return o.ApplyT(func(v GetAccountsResult) GetAccountsResultManagedBy { return v.ManagedBy }).(GetAccountsResultManagedByOutput)
 }
 
-// Account name
+// Account name. When creating or updating an account, the name is limited to 65 UTF-8 bytes.
 func (o GetAccountsResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountsResult) string { return v.Name }).(pulumi.StringOutput)
 }
@@ -3189,11 +3688,139 @@ func (o GetAccountsResultArrayOutput) Index(i pulumi.IntInput) GetAccountsResult
 	}).(GetAccountsResultOutput)
 }
 
+type GetAccountsResultLegacyFlags struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota GetAccountsResultLegacyFlagsEnterpriseZoneQuota `pulumi:"enterpriseZoneQuota"`
+}
+
+// GetAccountsResultLegacyFlagsInput is an input type that accepts GetAccountsResultLegacyFlagsArgs and GetAccountsResultLegacyFlagsOutput values.
+// You can construct a concrete instance of `GetAccountsResultLegacyFlagsInput` via:
+//
+//	GetAccountsResultLegacyFlagsArgs{...}
+type GetAccountsResultLegacyFlagsInput interface {
+	pulumi.Input
+
+	ToGetAccountsResultLegacyFlagsOutput() GetAccountsResultLegacyFlagsOutput
+	ToGetAccountsResultLegacyFlagsOutputWithContext(context.Context) GetAccountsResultLegacyFlagsOutput
+}
+
+type GetAccountsResultLegacyFlagsArgs struct {
+	// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+	EnterpriseZoneQuota GetAccountsResultLegacyFlagsEnterpriseZoneQuotaInput `pulumi:"enterpriseZoneQuota"`
+}
+
+func (GetAccountsResultLegacyFlagsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountsResultLegacyFlags)(nil)).Elem()
+}
+
+func (i GetAccountsResultLegacyFlagsArgs) ToGetAccountsResultLegacyFlagsOutput() GetAccountsResultLegacyFlagsOutput {
+	return i.ToGetAccountsResultLegacyFlagsOutputWithContext(context.Background())
+}
+
+func (i GetAccountsResultLegacyFlagsArgs) ToGetAccountsResultLegacyFlagsOutputWithContext(ctx context.Context) GetAccountsResultLegacyFlagsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAccountsResultLegacyFlagsOutput)
+}
+
+type GetAccountsResultLegacyFlagsOutput struct{ *pulumi.OutputState }
+
+func (GetAccountsResultLegacyFlagsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountsResultLegacyFlags)(nil)).Elem()
+}
+
+func (o GetAccountsResultLegacyFlagsOutput) ToGetAccountsResultLegacyFlagsOutput() GetAccountsResultLegacyFlagsOutput {
+	return o
+}
+
+func (o GetAccountsResultLegacyFlagsOutput) ToGetAccountsResultLegacyFlagsOutputWithContext(ctx context.Context) GetAccountsResultLegacyFlagsOutput {
+	return o
+}
+
+// Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0.
+func (o GetAccountsResultLegacyFlagsOutput) EnterpriseZoneQuota() GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o.ApplyT(func(v GetAccountsResultLegacyFlags) GetAccountsResultLegacyFlagsEnterpriseZoneQuota {
+		return v.EnterpriseZoneQuota
+	}).(GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+type GetAccountsResultLegacyFlagsEnterpriseZoneQuota struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available int `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current int `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum int `pulumi:"maximum"`
+}
+
+// GetAccountsResultLegacyFlagsEnterpriseZoneQuotaInput is an input type that accepts GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs and GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput values.
+// You can construct a concrete instance of `GetAccountsResultLegacyFlagsEnterpriseZoneQuotaInput` via:
+//
+//	GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs{...}
+type GetAccountsResultLegacyFlagsEnterpriseZoneQuotaInput interface {
+	pulumi.Input
+
+	ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput
+	ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Context) GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput
+}
+
+type GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs struct {
+	// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+	Available pulumi.IntInput `pulumi:"available"`
+	// Current number of Enterprise zones.
+	Current pulumi.IntInput `pulumi:"current"`
+	// Maximum number of Enterprise zones allowed.
+	Maximum pulumi.IntInput `pulumi:"maximum"`
+}
+
+func (GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountsResultLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (i GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs) ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput {
+	return i.ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutputWithContext(context.Background())
+}
+
+func (i GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs) ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput)
+}
+
+type GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput struct{ *pulumi.OutputState }
+
+func (GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAccountsResultLegacyFlagsEnterpriseZoneQuota)(nil)).Elem()
+}
+
+func (o GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput() GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+func (o GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) ToGetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutputWithContext(ctx context.Context) GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput {
+	return o
+}
+
+// Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+func (o GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) Available() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountsResultLegacyFlagsEnterpriseZoneQuota) int { return v.Available }).(pulumi.IntOutput)
+}
+
+// Current number of Enterprise zones.
+func (o GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) Current() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountsResultLegacyFlagsEnterpriseZoneQuota) int { return v.Current }).(pulumi.IntOutput)
+}
+
+// Maximum number of Enterprise zones allowed.
+func (o GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput) Maximum() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAccountsResultLegacyFlagsEnterpriseZoneQuota) int { return v.Maximum }).(pulumi.IntOutput)
+}
+
 type GetAccountsResultManagedBy struct {
 	// ID of the parent Organization, if one exists
 	ParentOrgId string `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName string `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId string `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs bool `pulumi:"shouldDisplayParentOrgs"`
 }
 
 // GetAccountsResultManagedByInput is an input type that accepts GetAccountsResultManagedByArgs and GetAccountsResultManagedByOutput values.
@@ -3212,6 +3839,10 @@ type GetAccountsResultManagedByArgs struct {
 	ParentOrgId pulumi.StringInput `pulumi:"parentOrgId"`
 	// Name of the parent Organization, if one exists
 	ParentOrgName pulumi.StringInput `pulumi:"parentOrgName"`
+	// ID of the root Organization, if one exists
+	RootOrgId pulumi.StringInput `pulumi:"rootOrgId"`
+	// Indicates whether the parent Organization hierarchy should be displayed
+	ShouldDisplayParentOrgs pulumi.BoolInput `pulumi:"shouldDisplayParentOrgs"`
 }
 
 func (GetAccountsResultManagedByArgs) ElementType() reflect.Type {
@@ -3248,6 +3879,16 @@ func (o GetAccountsResultManagedByOutput) ParentOrgId() pulumi.StringOutput {
 // Name of the parent Organization, if one exists
 func (o GetAccountsResultManagedByOutput) ParentOrgName() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccountsResultManagedBy) string { return v.ParentOrgName }).(pulumi.StringOutput)
+}
+
+// ID of the root Organization, if one exists
+func (o GetAccountsResultManagedByOutput) RootOrgId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAccountsResultManagedBy) string { return v.RootOrgId }).(pulumi.StringOutput)
+}
+
+// Indicates whether the parent Organization hierarchy should be displayed
+func (o GetAccountsResultManagedByOutput) ShouldDisplayParentOrgs() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAccountsResultManagedBy) bool { return v.ShouldDisplayParentOrgs }).(pulumi.BoolOutput)
 }
 
 type GetAccountsResultSettings struct {
@@ -3315,6 +3956,10 @@ func (o GetAccountsResultSettingsOutput) EnforceTwofactor() pulumi.BoolOutput {
 }
 
 func init() {
+	pulumi.RegisterInputType(reflect.TypeOf((*AccountLegacyFlagsInput)(nil)).Elem(), AccountLegacyFlagsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccountLegacyFlagsPtrInput)(nil)).Elem(), AccountLegacyFlagsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccountLegacyFlagsEnterpriseZoneQuotaInput)(nil)).Elem(), AccountLegacyFlagsEnterpriseZoneQuotaArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccountLegacyFlagsEnterpriseZoneQuotaPtrInput)(nil)).Elem(), AccountLegacyFlagsEnterpriseZoneQuotaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccountManagedByInput)(nil)).Elem(), AccountManagedByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccountManagedByPtrInput)(nil)).Elem(), AccountManagedByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccountSettingsInput)(nil)).Elem(), AccountSettingsArgs{})
@@ -3327,6 +3972,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountApiTokenPermissionGroupsPermissionGroupArrayInput)(nil)).Elem(), GetAccountApiTokenPermissionGroupsPermissionGroupArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountFilterInput)(nil)).Elem(), GetAccountFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountFilterPtrInput)(nil)).Elem(), GetAccountFilterArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountLegacyFlagsInput)(nil)).Elem(), GetAccountLegacyFlagsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountLegacyFlagsEnterpriseZoneQuotaInput)(nil)).Elem(), GetAccountLegacyFlagsEnterpriseZoneQuotaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountManagedByInput)(nil)).Elem(), GetAccountManagedByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountPermissionGroupMetaInput)(nil)).Elem(), GetAccountPermissionGroupMetaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountPermissionGroupsResultInput)(nil)).Elem(), GetAccountPermissionGroupsResultArgs{})
@@ -3363,8 +4010,14 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountSettingsInput)(nil)).Elem(), GetAccountSettingsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultInput)(nil)).Elem(), GetAccountsResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultArrayInput)(nil)).Elem(), GetAccountsResultArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultLegacyFlagsInput)(nil)).Elem(), GetAccountsResultLegacyFlagsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultLegacyFlagsEnterpriseZoneQuotaInput)(nil)).Elem(), GetAccountsResultLegacyFlagsEnterpriseZoneQuotaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultManagedByInput)(nil)).Elem(), GetAccountsResultManagedByArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAccountsResultSettingsInput)(nil)).Elem(), GetAccountsResultSettingsArgs{})
+	pulumi.RegisterOutputType(AccountLegacyFlagsOutput{})
+	pulumi.RegisterOutputType(AccountLegacyFlagsPtrOutput{})
+	pulumi.RegisterOutputType(AccountLegacyFlagsEnterpriseZoneQuotaOutput{})
+	pulumi.RegisterOutputType(AccountLegacyFlagsEnterpriseZoneQuotaPtrOutput{})
 	pulumi.RegisterOutputType(AccountManagedByOutput{})
 	pulumi.RegisterOutputType(AccountManagedByPtrOutput{})
 	pulumi.RegisterOutputType(AccountSettingsOutput{})
@@ -3377,6 +4030,8 @@ func init() {
 	pulumi.RegisterOutputType(GetAccountApiTokenPermissionGroupsPermissionGroupArrayOutput{})
 	pulumi.RegisterOutputType(GetAccountFilterOutput{})
 	pulumi.RegisterOutputType(GetAccountFilterPtrOutput{})
+	pulumi.RegisterOutputType(GetAccountLegacyFlagsOutput{})
+	pulumi.RegisterOutputType(GetAccountLegacyFlagsEnterpriseZoneQuotaOutput{})
 	pulumi.RegisterOutputType(GetAccountManagedByOutput{})
 	pulumi.RegisterOutputType(GetAccountPermissionGroupMetaOutput{})
 	pulumi.RegisterOutputType(GetAccountPermissionGroupsResultOutput{})
@@ -3413,6 +4068,8 @@ func init() {
 	pulumi.RegisterOutputType(GetAccountSettingsOutput{})
 	pulumi.RegisterOutputType(GetAccountsResultOutput{})
 	pulumi.RegisterOutputType(GetAccountsResultArrayOutput{})
+	pulumi.RegisterOutputType(GetAccountsResultLegacyFlagsOutput{})
+	pulumi.RegisterOutputType(GetAccountsResultLegacyFlagsEnterpriseZoneQuotaOutput{})
 	pulumi.RegisterOutputType(GetAccountsResultManagedByOutput{})
 	pulumi.RegisterOutputType(GetAccountsResultSettingsOutput{})
 }

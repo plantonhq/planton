@@ -86,7 +86,7 @@ locals {
     [for b in var.spec.ai : merge(local.null_attrs, { name = b.name, type = "ai" })],
     [for b in var.spec.version_metadata : merge(local.null_attrs, { name = b.name, type = "version_metadata" })],
     [for b in try(var.spec.mtls_certificates, []) : merge(local.null_attrs, { name = b.name, type = "mtls_certificate", certificate_id = b.certificate_id })],
-    [for b in try(var.spec.dispatch_namespaces, []) : merge(local.null_attrs, { name = b.name, type = "dispatch_namespace", namespace = b.namespace, outbound = try(b.outbound, null) != null ? { params = try(b.outbound.params, []), worker = try(b.outbound.worker, null) != null ? { service = try(b.outbound.worker.service, null), environment = try(b.outbound.worker.environment, "") != "" ? b.outbound.worker.environment : null } : null } : null })],
+    [for b in try(var.spec.dispatch_namespaces, []) : merge(local.null_attrs, { name = b.name, type = "dispatch_namespace", namespace = b.namespace, outbound = try(b.outbound, null) != null ? { params = length(try(b.outbound.params, [])) > 0 ? [for p in b.outbound.params : { name = p }] : null, worker = try(b.outbound.worker, null) != null ? { service = try(b.outbound.worker.service, null), environment = try(b.outbound.worker.environment, "") != "" ? b.outbound.worker.environment : null } : null } : null })],
     [for b in try(var.spec.rate_limits, []) : merge(local.null_attrs, { name = b.name, type = "ratelimit", namespace = b.namespace, simple = { limit = b.simple.limit, period = b.simple.period, mitigation_timeout = try(b.simple.mitigation_timeout, 0) > 0 ? b.simple.mitigation_timeout : null } })],
     [for b in try(var.spec.send_email, []) : merge(local.null_attrs, { name = b.name, type = "send_email", destination_address = try(b.destination_address, "") != "" ? b.destination_address : null, allowed_destination_addresses = length(try(b.allowed_destination_addresses, [])) > 0 ? b.allowed_destination_addresses : null, allowed_sender_addresses = length(try(b.allowed_sender_addresses, [])) > 0 ? b.allowed_sender_addresses : null })],
     [for b in try(var.spec.secrets_store_secrets, []) : merge(local.null_attrs, { name = b.name, type = "secrets_store_secret", store_id = b.store_id, secret_name = b.secret_name })],
@@ -159,7 +159,15 @@ locals {
     } : null
   } : null
 
-  placement = (try(var.spec.placement.mode, "") != "") ? { mode = var.spec.placement.mode } : null
+  # A targeted Worker carries its one target as the provider's one-item list.
+  placement = (try(var.spec.placement.mode, "") != "") ? {
+    mode = var.spec.placement.mode
+    target = try(var.spec.placement.target, null) != null ? [{
+      region   = var.spec.placement.target.region != "" ? var.spec.placement.target.region : null
+      hostname = var.spec.placement.target.hostname != "" ? var.spec.placement.target.hostname : null
+      host     = var.spec.placement.target.host != "" ? var.spec.placement.target.host : null
+    }] : null
+  } : null
 
   limits = (try(var.spec.limits.cpu_ms, 0) > 0 || try(var.spec.limits.subrequests, 0) > 0) ? {
     cpu_ms      = try(var.spec.limits.cpu_ms, 0) > 0 ? var.spec.limits.cpu_ms : null

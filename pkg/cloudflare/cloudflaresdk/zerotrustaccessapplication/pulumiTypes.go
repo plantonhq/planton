@@ -293,6 +293,8 @@ type ZeroTrustAccessApplicationDestination struct {
 	L4Protocol *string `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId *string `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides []ZeroTrustAccessApplicationDestinationOverride `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange *string `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -326,6 +328,8 @@ type ZeroTrustAccessApplicationDestinationArgs struct {
 	L4Protocol pulumi.StringPtrInput `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId pulumi.StringPtrInput `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides ZeroTrustAccessApplicationDestinationOverrideArrayInput `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange pulumi.StringPtrInput `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -410,6 +414,13 @@ func (o ZeroTrustAccessApplicationDestinationOutput) McpServerId() pulumi.String
 	return o.ApplyT(func(v ZeroTrustAccessApplicationDestination) *string { return v.McpServerId }).(pulumi.StringPtrOutput)
 }
 
+// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+func (o ZeroTrustAccessApplicationDestinationOutput) Overrides() ZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o.ApplyT(func(v ZeroTrustAccessApplicationDestination) []ZeroTrustAccessApplicationDestinationOverride {
+		return v.Overrides
+	}).(ZeroTrustAccessApplicationDestinationOverrideArrayOutput)
+}
+
 // The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 func (o ZeroTrustAccessApplicationDestinationOutput) PortRange() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessApplicationDestination) *string { return v.PortRange }).(pulumi.StringPtrOutput)
@@ -453,6 +464,115 @@ func (o ZeroTrustAccessApplicationDestinationArrayOutput) Index(i pulumi.IntInpu
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) ZeroTrustAccessApplicationDestination {
 		return vs[0].([]ZeroTrustAccessApplicationDestination)[vs[1].(int)]
 	}).(ZeroTrustAccessApplicationDestinationOutput)
+}
+
+type ZeroTrustAccessApplicationDestinationOverride struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior string `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern string `pulumi:"pathPattern"`
+}
+
+// ZeroTrustAccessApplicationDestinationOverrideInput is an input type that accepts ZeroTrustAccessApplicationDestinationOverrideArgs and ZeroTrustAccessApplicationDestinationOverrideOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessApplicationDestinationOverrideInput` via:
+//
+//	ZeroTrustAccessApplicationDestinationOverrideArgs{...}
+type ZeroTrustAccessApplicationDestinationOverrideInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessApplicationDestinationOverrideOutput() ZeroTrustAccessApplicationDestinationOverrideOutput
+	ToZeroTrustAccessApplicationDestinationOverrideOutputWithContext(context.Context) ZeroTrustAccessApplicationDestinationOverrideOutput
+}
+
+type ZeroTrustAccessApplicationDestinationOverrideArgs struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior pulumi.StringInput `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern pulumi.StringInput `pulumi:"pathPattern"`
+}
+
+func (ZeroTrustAccessApplicationDestinationOverrideArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (i ZeroTrustAccessApplicationDestinationOverrideArgs) ToZeroTrustAccessApplicationDestinationOverrideOutput() ZeroTrustAccessApplicationDestinationOverrideOutput {
+	return i.ToZeroTrustAccessApplicationDestinationOverrideOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessApplicationDestinationOverrideArgs) ToZeroTrustAccessApplicationDestinationOverrideOutputWithContext(ctx context.Context) ZeroTrustAccessApplicationDestinationOverrideOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessApplicationDestinationOverrideOutput)
+}
+
+// ZeroTrustAccessApplicationDestinationOverrideArrayInput is an input type that accepts ZeroTrustAccessApplicationDestinationOverrideArray and ZeroTrustAccessApplicationDestinationOverrideArrayOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessApplicationDestinationOverrideArrayInput` via:
+//
+//	ZeroTrustAccessApplicationDestinationOverrideArray{ ZeroTrustAccessApplicationDestinationOverrideArgs{...} }
+type ZeroTrustAccessApplicationDestinationOverrideArrayInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessApplicationDestinationOverrideArrayOutput() ZeroTrustAccessApplicationDestinationOverrideArrayOutput
+	ToZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(context.Context) ZeroTrustAccessApplicationDestinationOverrideArrayOutput
+}
+
+type ZeroTrustAccessApplicationDestinationOverrideArray []ZeroTrustAccessApplicationDestinationOverrideInput
+
+func (ZeroTrustAccessApplicationDestinationOverrideArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]ZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (i ZeroTrustAccessApplicationDestinationOverrideArray) ToZeroTrustAccessApplicationDestinationOverrideArrayOutput() ZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return i.ToZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessApplicationDestinationOverrideArray) ToZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(ctx context.Context) ZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessApplicationDestinationOverrideArrayOutput)
+}
+
+type ZeroTrustAccessApplicationDestinationOverrideOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessApplicationDestinationOverrideOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessApplicationDestinationOverrideOutput) ToZeroTrustAccessApplicationDestinationOverrideOutput() ZeroTrustAccessApplicationDestinationOverrideOutput {
+	return o
+}
+
+func (o ZeroTrustAccessApplicationDestinationOverrideOutput) ToZeroTrustAccessApplicationDestinationOverrideOutputWithContext(ctx context.Context) ZeroTrustAccessApplicationDestinationOverrideOutput {
+	return o
+}
+
+// The behavior to apply to matching requests.
+// Available value: "public".
+func (o ZeroTrustAccessApplicationDestinationOverrideOutput) Behavior() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessApplicationDestinationOverride) string { return v.Behavior }).(pulumi.StringOutput)
+}
+
+// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+func (o ZeroTrustAccessApplicationDestinationOverrideOutput) PathPattern() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessApplicationDestinationOverride) string { return v.PathPattern }).(pulumi.StringOutput)
+}
+
+type ZeroTrustAccessApplicationDestinationOverrideArrayOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessApplicationDestinationOverrideArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]ZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessApplicationDestinationOverrideArrayOutput) ToZeroTrustAccessApplicationDestinationOverrideArrayOutput() ZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o ZeroTrustAccessApplicationDestinationOverrideArrayOutput) ToZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(ctx context.Context) ZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o ZeroTrustAccessApplicationDestinationOverrideArrayOutput) Index(i pulumi.IntInput) ZeroTrustAccessApplicationDestinationOverrideOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) ZeroTrustAccessApplicationDestinationOverride {
+		return vs[0].([]ZeroTrustAccessApplicationDestinationOverride)[vs[1].(int)]
+	}).(ZeroTrustAccessApplicationDestinationOverrideOutput)
 }
 
 type ZeroTrustAccessApplicationFooterLink struct {
@@ -776,7 +896,7 @@ func (o ZeroTrustAccessApplicationLandingPageDesignPtrOutput) Title() pulumi.Str
 
 type ZeroTrustAccessApplicationMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled *bool `pulumi:"mfaDisabled"`
@@ -797,7 +917,7 @@ type ZeroTrustAccessApplicationMfaConfigInput interface {
 
 type ZeroTrustAccessApplicationMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled pulumi.BoolPtrInput `pulumi:"mfaDisabled"`
@@ -883,7 +1003,7 @@ func (o ZeroTrustAccessApplicationMfaConfigOutput) ToZeroTrustAccessApplicationM
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o ZeroTrustAccessApplicationMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v ZeroTrustAccessApplicationMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -923,7 +1043,7 @@ func (o ZeroTrustAccessApplicationMfaConfigPtrOutput) Elem() ZeroTrustAccessAppl
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o ZeroTrustAccessApplicationMfaConfigPtrOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessApplicationMfaConfig) []string {
 		if v == nil {
@@ -1500,7 +1620,7 @@ type ZeroTrustAccessApplicationPolicy struct {
 	Id *string `pulumi:"id"`
 	// Rules evaluated with an OR logical operator. A user needs to meet only one of the Include rules.
 	Includes []ZeroTrustAccessApplicationPolicyInclude `pulumi:"includes"`
-	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications only <span pulumi-lang-nodejs="`sshPivKey`" pulumi-lang-dotnet="`SshPivKey`" pulumi-lang-go="`sshPivKey`" pulumi-lang-python="`ssh_piv_key`" pulumi-lang-yaml="`sshPivKey`" pulumi-lang-java="`sshPivKey`" pulumi-lang-hcl="`ssh_piv_key`">`sshPivKey`</span> is a supported authenticator; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig *ZeroTrustAccessApplicationPolicyMfaConfig `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name *string `pulumi:"name"`
@@ -1508,6 +1628,8 @@ type ZeroTrustAccessApplicationPolicy struct {
 	Precedence *int `pulumi:"precedence"`
 	// Rules evaluated with an AND logical operator. To match the policy, a user must meet all of the Require rules.
 	Requires []ZeroTrustAccessApplicationPolicyRequire `pulumi:"requires"`
+	// The amount of time that tokens issued for the application will be valid. Must be in the format <span pulumi-lang-nodejs="`300ms`" pulumi-lang-dotnet="`300ms`" pulumi-lang-go="`300ms`" pulumi-lang-python="`300ms`" pulumi-lang-yaml="`300ms`" pulumi-lang-java="`300ms`" pulumi-lang-hcl="`300ms`">`300ms`</span> or <span pulumi-lang-nodejs="`2h45m`" pulumi-lang-dotnet="`2h45m`" pulumi-lang-go="`2h45m`" pulumi-lang-python="`2h45m`" pulumi-lang-yaml="`2h45m`" pulumi-lang-java="`2h45m`" pulumi-lang-hcl="`2h45m`">`2h45m`</span>. Valid time units are: ns, us (or µs), ms, s, m, h. Takes precedence over the application's <span pulumi-lang-nodejs="`sessionDuration`" pulumi-lang-dotnet="`SessionDuration`" pulumi-lang-go="`sessionDuration`" pulumi-lang-python="`session_duration`" pulumi-lang-yaml="`sessionDuration`" pulumi-lang-java="`sessionDuration`" pulumi-lang-hcl="`session_duration`">`sessionDuration`</span>. Only for policies created in the application (with <span pulumi-lang-nodejs="`include`" pulumi-lang-dotnet="`Include`" pulumi-lang-go="`include`" pulumi-lang-python="`include`" pulumi-lang-yaml="`include`" pulumi-lang-java="`include`" pulumi-lang-hcl="`include`">`include`</span>), and not supported by infrastructure applications.
+	SessionDuration *string `pulumi:"sessionDuration"`
 }
 
 // ZeroTrustAccessApplicationPolicyInput is an input type that accepts ZeroTrustAccessApplicationPolicyArgs and ZeroTrustAccessApplicationPolicyOutput values.
@@ -1533,7 +1655,7 @@ type ZeroTrustAccessApplicationPolicyArgs struct {
 	Id pulumi.StringPtrInput `pulumi:"id"`
 	// Rules evaluated with an OR logical operator. A user needs to meet only one of the Include rules.
 	Includes ZeroTrustAccessApplicationPolicyIncludeArrayInput `pulumi:"includes"`
-	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications only <span pulumi-lang-nodejs="`sshPivKey`" pulumi-lang-dotnet="`SshPivKey`" pulumi-lang-go="`sshPivKey`" pulumi-lang-python="`ssh_piv_key`" pulumi-lang-yaml="`sshPivKey`" pulumi-lang-java="`sshPivKey`" pulumi-lang-hcl="`ssh_piv_key`">`sshPivKey`</span> is a supported authenticator; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig ZeroTrustAccessApplicationPolicyMfaConfigPtrInput `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name pulumi.StringPtrInput `pulumi:"name"`
@@ -1541,6 +1663,8 @@ type ZeroTrustAccessApplicationPolicyArgs struct {
 	Precedence pulumi.IntPtrInput `pulumi:"precedence"`
 	// Rules evaluated with an AND logical operator. To match the policy, a user must meet all of the Require rules.
 	Requires ZeroTrustAccessApplicationPolicyRequireArrayInput `pulumi:"requires"`
+	// The amount of time that tokens issued for the application will be valid. Must be in the format <span pulumi-lang-nodejs="`300ms`" pulumi-lang-dotnet="`300ms`" pulumi-lang-go="`300ms`" pulumi-lang-python="`300ms`" pulumi-lang-yaml="`300ms`" pulumi-lang-java="`300ms`" pulumi-lang-hcl="`300ms`">`300ms`</span> or <span pulumi-lang-nodejs="`2h45m`" pulumi-lang-dotnet="`2h45m`" pulumi-lang-go="`2h45m`" pulumi-lang-python="`2h45m`" pulumi-lang-yaml="`2h45m`" pulumi-lang-java="`2h45m`" pulumi-lang-hcl="`2h45m`">`2h45m`</span>. Valid time units are: ns, us (or µs), ms, s, m, h. Takes precedence over the application's <span pulumi-lang-nodejs="`sessionDuration`" pulumi-lang-dotnet="`SessionDuration`" pulumi-lang-go="`sessionDuration`" pulumi-lang-python="`session_duration`" pulumi-lang-yaml="`sessionDuration`" pulumi-lang-java="`sessionDuration`" pulumi-lang-hcl="`session_duration`">`sessionDuration`</span>. Only for policies created in the application (with <span pulumi-lang-nodejs="`include`" pulumi-lang-dotnet="`Include`" pulumi-lang-go="`include`" pulumi-lang-python="`include`" pulumi-lang-yaml="`include`" pulumi-lang-java="`include`" pulumi-lang-hcl="`include`">`include`</span>), and not supported by infrastructure applications.
+	SessionDuration pulumi.StringPtrInput `pulumi:"sessionDuration"`
 }
 
 func (ZeroTrustAccessApplicationPolicyArgs) ElementType() reflect.Type {
@@ -1622,7 +1746,7 @@ func (o ZeroTrustAccessApplicationPolicyOutput) Includes() ZeroTrustAccessApplic
 	return o.ApplyT(func(v ZeroTrustAccessApplicationPolicy) []ZeroTrustAccessApplicationPolicyInclude { return v.Includes }).(ZeroTrustAccessApplicationPolicyIncludeArrayOutput)
 }
 
-// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications only <span pulumi-lang-nodejs="`sshPivKey`" pulumi-lang-dotnet="`SshPivKey`" pulumi-lang-go="`sshPivKey`" pulumi-lang-python="`ssh_piv_key`" pulumi-lang-yaml="`sshPivKey`" pulumi-lang-java="`sshPivKey`" pulumi-lang-hcl="`ssh_piv_key`">`sshPivKey`</span> is a supported authenticator; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
+// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 func (o ZeroTrustAccessApplicationPolicyOutput) MfaConfig() ZeroTrustAccessApplicationPolicyMfaConfigPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessApplicationPolicy) *ZeroTrustAccessApplicationPolicyMfaConfig {
 		return v.MfaConfig
@@ -1642,6 +1766,11 @@ func (o ZeroTrustAccessApplicationPolicyOutput) Precedence() pulumi.IntPtrOutput
 // Rules evaluated with an AND logical operator. To match the policy, a user must meet all of the Require rules.
 func (o ZeroTrustAccessApplicationPolicyOutput) Requires() ZeroTrustAccessApplicationPolicyRequireArrayOutput {
 	return o.ApplyT(func(v ZeroTrustAccessApplicationPolicy) []ZeroTrustAccessApplicationPolicyRequire { return v.Requires }).(ZeroTrustAccessApplicationPolicyRequireArrayOutput)
+}
+
+// The amount of time that tokens issued for the application will be valid. Must be in the format <span pulumi-lang-nodejs="`300ms`" pulumi-lang-dotnet="`300ms`" pulumi-lang-go="`300ms`" pulumi-lang-python="`300ms`" pulumi-lang-yaml="`300ms`" pulumi-lang-java="`300ms`" pulumi-lang-hcl="`300ms`">`300ms`</span> or <span pulumi-lang-nodejs="`2h45m`" pulumi-lang-dotnet="`2h45m`" pulumi-lang-go="`2h45m`" pulumi-lang-python="`2h45m`" pulumi-lang-yaml="`2h45m`" pulumi-lang-java="`2h45m`" pulumi-lang-hcl="`2h45m`">`2h45m`</span>. Valid time units are: ns, us (or µs), ms, s, m, h. Takes precedence over the application's <span pulumi-lang-nodejs="`sessionDuration`" pulumi-lang-dotnet="`SessionDuration`" pulumi-lang-go="`sessionDuration`" pulumi-lang-python="`session_duration`" pulumi-lang-yaml="`sessionDuration`" pulumi-lang-java="`sessionDuration`" pulumi-lang-hcl="`session_duration`">`sessionDuration`</span>. Only for policies created in the application (with <span pulumi-lang-nodejs="`include`" pulumi-lang-dotnet="`Include`" pulumi-lang-go="`include`" pulumi-lang-python="`include`" pulumi-lang-yaml="`include`" pulumi-lang-java="`include`" pulumi-lang-hcl="`include`">`include`</span>), and not supported by infrastructure applications.
+func (o ZeroTrustAccessApplicationPolicyOutput) SessionDuration() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ZeroTrustAccessApplicationPolicy) *string { return v.SessionDuration }).(pulumi.StringPtrOutput)
 }
 
 type ZeroTrustAccessApplicationPolicyArrayOutput struct{ *pulumi.OutputState }
@@ -9632,7 +9761,7 @@ func (o ZeroTrustAccessApplicationPolicyIncludeServiceTokenPtrOutput) TokenId() 
 
 type ZeroTrustAccessApplicationPolicyMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled *bool `pulumi:"mfaDisabled"`
@@ -9653,7 +9782,7 @@ type ZeroTrustAccessApplicationPolicyMfaConfigInput interface {
 
 type ZeroTrustAccessApplicationPolicyMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled pulumi.BoolPtrInput `pulumi:"mfaDisabled"`
@@ -9739,7 +9868,7 @@ func (o ZeroTrustAccessApplicationPolicyMfaConfigOutput) ToZeroTrustAccessApplic
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o ZeroTrustAccessApplicationPolicyMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v ZeroTrustAccessApplicationPolicyMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -9779,7 +9908,7 @@ func (o ZeroTrustAccessApplicationPolicyMfaConfigPtrOutput) Elem() ZeroTrustAcce
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o ZeroTrustAccessApplicationPolicyMfaConfigPtrOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessApplicationPolicyMfaConfig) []string {
 		if v == nil {
@@ -17087,6 +17216,8 @@ type GetZeroTrustAccessApplicationDestination struct {
 	L4Protocol string `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId *string `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides []GetZeroTrustAccessApplicationDestinationOverride `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange string `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -17120,6 +17251,8 @@ type GetZeroTrustAccessApplicationDestinationArgs struct {
 	L4Protocol pulumi.StringInput `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId pulumi.StringPtrInput `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides GetZeroTrustAccessApplicationDestinationOverrideArrayInput `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange pulumi.StringInput `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -17204,6 +17337,13 @@ func (o GetZeroTrustAccessApplicationDestinationOutput) McpServerId() pulumi.Str
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationDestination) *string { return v.McpServerId }).(pulumi.StringPtrOutput)
 }
 
+// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+func (o GetZeroTrustAccessApplicationDestinationOutput) Overrides() GetZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationDestination) []GetZeroTrustAccessApplicationDestinationOverride {
+		return v.Overrides
+	}).(GetZeroTrustAccessApplicationDestinationOverrideArrayOutput)
+}
+
 // The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 func (o GetZeroTrustAccessApplicationDestinationOutput) PortRange() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationDestination) string { return v.PortRange }).(pulumi.StringOutput)
@@ -17247,6 +17387,115 @@ func (o GetZeroTrustAccessApplicationDestinationArrayOutput) Index(i pulumi.IntI
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustAccessApplicationDestination {
 		return vs[0].([]GetZeroTrustAccessApplicationDestination)[vs[1].(int)]
 	}).(GetZeroTrustAccessApplicationDestinationOutput)
+}
+
+type GetZeroTrustAccessApplicationDestinationOverride struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior string `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern string `pulumi:"pathPattern"`
+}
+
+// GetZeroTrustAccessApplicationDestinationOverrideInput is an input type that accepts GetZeroTrustAccessApplicationDestinationOverrideArgs and GetZeroTrustAccessApplicationDestinationOverrideOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessApplicationDestinationOverrideInput` via:
+//
+//	GetZeroTrustAccessApplicationDestinationOverrideArgs{...}
+type GetZeroTrustAccessApplicationDestinationOverrideInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessApplicationDestinationOverrideOutput() GetZeroTrustAccessApplicationDestinationOverrideOutput
+	ToGetZeroTrustAccessApplicationDestinationOverrideOutputWithContext(context.Context) GetZeroTrustAccessApplicationDestinationOverrideOutput
+}
+
+type GetZeroTrustAccessApplicationDestinationOverrideArgs struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior pulumi.StringInput `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern pulumi.StringInput `pulumi:"pathPattern"`
+}
+
+func (GetZeroTrustAccessApplicationDestinationOverrideArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessApplicationDestinationOverrideArgs) ToGetZeroTrustAccessApplicationDestinationOverrideOutput() GetZeroTrustAccessApplicationDestinationOverrideOutput {
+	return i.ToGetZeroTrustAccessApplicationDestinationOverrideOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessApplicationDestinationOverrideArgs) ToGetZeroTrustAccessApplicationDestinationOverrideOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationDestinationOverrideOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessApplicationDestinationOverrideOutput)
+}
+
+// GetZeroTrustAccessApplicationDestinationOverrideArrayInput is an input type that accepts GetZeroTrustAccessApplicationDestinationOverrideArray and GetZeroTrustAccessApplicationDestinationOverrideArrayOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessApplicationDestinationOverrideArrayInput` via:
+//
+//	GetZeroTrustAccessApplicationDestinationOverrideArray{ GetZeroTrustAccessApplicationDestinationOverrideArgs{...} }
+type GetZeroTrustAccessApplicationDestinationOverrideArrayInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationDestinationOverrideArrayOutput
+	ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(context.Context) GetZeroTrustAccessApplicationDestinationOverrideArrayOutput
+}
+
+type GetZeroTrustAccessApplicationDestinationOverrideArray []GetZeroTrustAccessApplicationDestinationOverrideInput
+
+func (GetZeroTrustAccessApplicationDestinationOverrideArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessApplicationDestinationOverrideArray) ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return i.ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessApplicationDestinationOverrideArray) ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessApplicationDestinationOverrideArrayOutput)
+}
+
+type GetZeroTrustAccessApplicationDestinationOverrideOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessApplicationDestinationOverrideOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessApplicationDestinationOverrideOutput) ToGetZeroTrustAccessApplicationDestinationOverrideOutput() GetZeroTrustAccessApplicationDestinationOverrideOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationDestinationOverrideOutput) ToGetZeroTrustAccessApplicationDestinationOverrideOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationDestinationOverrideOutput {
+	return o
+}
+
+// The behavior to apply to matching requests.
+// Available value: "public".
+func (o GetZeroTrustAccessApplicationDestinationOverrideOutput) Behavior() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationDestinationOverride) string { return v.Behavior }).(pulumi.StringOutput)
+}
+
+// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+func (o GetZeroTrustAccessApplicationDestinationOverrideOutput) PathPattern() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationDestinationOverride) string { return v.PathPattern }).(pulumi.StringOutput)
+}
+
+type GetZeroTrustAccessApplicationDestinationOverrideArrayOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessApplicationDestinationOverrideArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustAccessApplicationDestinationOverride)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessApplicationDestinationOverrideArrayOutput) ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationDestinationOverrideArrayOutput) ToGetZeroTrustAccessApplicationDestinationOverrideArrayOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationDestinationOverrideArrayOutput) Index(i pulumi.IntInput) GetZeroTrustAccessApplicationDestinationOverrideOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustAccessApplicationDestinationOverride {
+		return vs[0].([]GetZeroTrustAccessApplicationDestinationOverride)[vs[1].(int)]
+	}).(GetZeroTrustAccessApplicationDestinationOverrideOutput)
 }
 
 type GetZeroTrustAccessApplicationFilter struct {
@@ -17658,7 +17907,7 @@ func (o GetZeroTrustAccessApplicationLandingPageDesignOutput) Title() pulumi.Str
 
 type GetZeroTrustAccessApplicationMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled bool `pulumi:"mfaDisabled"`
@@ -17679,7 +17928,7 @@ type GetZeroTrustAccessApplicationMfaConfigInput interface {
 
 type GetZeroTrustAccessApplicationMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled pulumi.BoolInput `pulumi:"mfaDisabled"`
@@ -17714,7 +17963,7 @@ func (o GetZeroTrustAccessApplicationMfaConfigOutput) ToGetZeroTrustAccessApplic
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o GetZeroTrustAccessApplicationMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -17748,7 +17997,7 @@ type GetZeroTrustAccessApplicationPolicy struct {
 	Includes []GetZeroTrustAccessApplicationPolicyInclude `pulumi:"includes"`
 	// Require this application to be served in an isolated browser for users matching this policy. 'Client Web Isolation' must be on for the account in order to use this feature.
 	IsolationRequired bool `pulumi:"isolationRequired"`
-	// Configures multi-factor authentication (MFA) settings for this policy.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationPolicyMfaConfig `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name string `pulumi:"name"`
@@ -17795,7 +18044,7 @@ type GetZeroTrustAccessApplicationPolicyArgs struct {
 	Includes GetZeroTrustAccessApplicationPolicyIncludeArrayInput `pulumi:"includes"`
 	// Require this application to be served in an isolated browser for users matching this policy. 'Client Web Isolation' must be on for the account in order to use this feature.
 	IsolationRequired pulumi.BoolInput `pulumi:"isolationRequired"`
-	// Configures multi-factor authentication (MFA) settings for this policy.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationPolicyMfaConfigInput `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name pulumi.StringInput `pulumi:"name"`
@@ -17916,7 +18165,7 @@ func (o GetZeroTrustAccessApplicationPolicyOutput) IsolationRequired() pulumi.Bo
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationPolicy) bool { return v.IsolationRequired }).(pulumi.BoolOutput)
 }
 
-// Configures multi-factor authentication (MFA) settings for this policy.
+// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 func (o GetZeroTrustAccessApplicationPolicyOutput) MfaConfig() GetZeroTrustAccessApplicationPolicyMfaConfigOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationPolicy) GetZeroTrustAccessApplicationPolicyMfaConfig {
 		return v.MfaConfig
@@ -21445,7 +21694,7 @@ func (o GetZeroTrustAccessApplicationPolicyIncludeServiceTokenOutput) TokenId() 
 
 type GetZeroTrustAccessApplicationPolicyMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled bool `pulumi:"mfaDisabled"`
@@ -21466,7 +21715,7 @@ type GetZeroTrustAccessApplicationPolicyMfaConfigInput interface {
 
 type GetZeroTrustAccessApplicationPolicyMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled pulumi.BoolInput `pulumi:"mfaDisabled"`
@@ -21501,7 +21750,7 @@ func (o GetZeroTrustAccessApplicationPolicyMfaConfigOutput) ToGetZeroTrustAccess
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o GetZeroTrustAccessApplicationPolicyMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationPolicyMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -24975,7 +25224,7 @@ type GetZeroTrustAccessApplicationsResult struct {
 	LandingPageDesign GetZeroTrustAccessApplicationsResultLandingPageDesign `pulumi:"landingPageDesign"`
 	// The image URL for the logo shown in the App Launcher dashboard.
 	LogoUrl string `pulumi:"logoUrl"`
-	// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, and rdp application types.
+	// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, rdp, and infrastructure application types. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationsResultMfaConfig `pulumi:"mfaConfig"`
 	// The name of the application.
 	Name string `pulumi:"name"`
@@ -25072,7 +25321,7 @@ type GetZeroTrustAccessApplicationsResultArgs struct {
 	LandingPageDesign GetZeroTrustAccessApplicationsResultLandingPageDesignInput `pulumi:"landingPageDesign"`
 	// The image URL for the logo shown in the App Launcher dashboard.
 	LogoUrl pulumi.StringInput `pulumi:"logoUrl"`
-	// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, and rdp application types.
+	// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, rdp, and infrastructure application types. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationsResultMfaConfigInput `pulumi:"mfaConfig"`
 	// The name of the application.
 	Name pulumi.StringInput `pulumi:"name"`
@@ -25282,7 +25531,7 @@ func (o GetZeroTrustAccessApplicationsResultOutput) LogoUrl() pulumi.StringOutpu
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResult) string { return v.LogoUrl }).(pulumi.StringOutput)
 }
 
-// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, and rdp application types.
+// Configures multi-factor authentication (MFA) settings for the application. Only valid for self*hosted, ssh, vnc, rdp, and infrastructure application types. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 func (o GetZeroTrustAccessApplicationsResultOutput) MfaConfig() GetZeroTrustAccessApplicationsResultMfaConfigOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResult) GetZeroTrustAccessApplicationsResultMfaConfig {
 		return v.MfaConfig
@@ -25528,6 +25777,8 @@ type GetZeroTrustAccessApplicationsResultDestination struct {
 	L4Protocol string `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId *string `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides []GetZeroTrustAccessApplicationsResultDestinationOverride `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange string `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -25561,6 +25812,8 @@ type GetZeroTrustAccessApplicationsResultDestinationArgs struct {
 	L4Protocol pulumi.StringInput `pulumi:"l4Protocol"`
 	// A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
 	McpServerId pulumi.StringPtrInput `pulumi:"mcpServerId"`
+	// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+	Overrides GetZeroTrustAccessApplicationsResultDestinationOverrideArrayInput `pulumi:"overrides"`
 	// The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 	PortRange pulumi.StringInput `pulumi:"portRange"`
 	// Available values: "public", "private", "via*mcp*server*portal", "worker", "preview*worker", "all*workers", "all*preview_workers".
@@ -25645,6 +25898,13 @@ func (o GetZeroTrustAccessApplicationsResultDestinationOutput) McpServerId() pul
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultDestination) *string { return v.McpServerId }).(pulumi.StringPtrOutput)
 }
 
+// Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.
+func (o GetZeroTrustAccessApplicationsResultDestinationOutput) Overrides() GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultDestination) []GetZeroTrustAccessApplicationsResultDestinationOverride {
+		return v.Overrides
+	}).(GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput)
+}
+
 // The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 func (o GetZeroTrustAccessApplicationsResultDestinationOutput) PortRange() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultDestination) string { return v.PortRange }).(pulumi.StringOutput)
@@ -25688,6 +25948,115 @@ func (o GetZeroTrustAccessApplicationsResultDestinationArrayOutput) Index(i pulu
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustAccessApplicationsResultDestination {
 		return vs[0].([]GetZeroTrustAccessApplicationsResultDestination)[vs[1].(int)]
 	}).(GetZeroTrustAccessApplicationsResultDestinationOutput)
+}
+
+type GetZeroTrustAccessApplicationsResultDestinationOverride struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior string `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern string `pulumi:"pathPattern"`
+}
+
+// GetZeroTrustAccessApplicationsResultDestinationOverrideInput is an input type that accepts GetZeroTrustAccessApplicationsResultDestinationOverrideArgs and GetZeroTrustAccessApplicationsResultDestinationOverrideOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessApplicationsResultDestinationOverrideInput` via:
+//
+//	GetZeroTrustAccessApplicationsResultDestinationOverrideArgs{...}
+type GetZeroTrustAccessApplicationsResultDestinationOverrideInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideOutput
+	ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutputWithContext(context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideOutput
+}
+
+type GetZeroTrustAccessApplicationsResultDestinationOverrideArgs struct {
+	// The behavior to apply to matching requests.
+	// Available value: "public".
+	Behavior pulumi.StringInput `pulumi:"behavior"`
+	// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+	PathPattern pulumi.StringInput `pulumi:"pathPattern"`
+}
+
+func (GetZeroTrustAccessApplicationsResultDestinationOverrideArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationOverride)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessApplicationsResultDestinationOverrideArgs) ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideOutput {
+	return i.ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessApplicationsResultDestinationOverrideArgs) ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessApplicationsResultDestinationOverrideOutput)
+}
+
+// GetZeroTrustAccessApplicationsResultDestinationOverrideArrayInput is an input type that accepts GetZeroTrustAccessApplicationsResultDestinationOverrideArray and GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessApplicationsResultDestinationOverrideArrayInput` via:
+//
+//	GetZeroTrustAccessApplicationsResultDestinationOverrideArray{ GetZeroTrustAccessApplicationsResultDestinationOverrideArgs{...} }
+type GetZeroTrustAccessApplicationsResultDestinationOverrideArrayInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput
+	ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutputWithContext(context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput
+}
+
+type GetZeroTrustAccessApplicationsResultDestinationOverrideArray []GetZeroTrustAccessApplicationsResultDestinationOverrideInput
+
+func (GetZeroTrustAccessApplicationsResultDestinationOverrideArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustAccessApplicationsResultDestinationOverride)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessApplicationsResultDestinationOverrideArray) ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput {
+	return i.ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessApplicationsResultDestinationOverrideArray) ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput)
+}
+
+type GetZeroTrustAccessApplicationsResultDestinationOverrideOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessApplicationsResultDestinationOverrideOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationOverride)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideOutput) ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideOutput) ToGetZeroTrustAccessApplicationsResultDestinationOverrideOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideOutput {
+	return o
+}
+
+// The behavior to apply to matching requests.
+// Available value: "public".
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideOutput) Behavior() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultDestinationOverride) string { return v.Behavior }).(pulumi.StringOutput)
+}
+
+// The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the <span pulumi-lang-nodejs="`uri`" pulumi-lang-dotnet="`Uri`" pulumi-lang-go="`uri`" pulumi-lang-python="`uri`" pulumi-lang-yaml="`uri`" pulumi-lang-java="`uri`" pulumi-lang-hcl="`uri`">`uri`</span> in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideOutput) PathPattern() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultDestinationOverride) string { return v.PathPattern }).(pulumi.StringOutput)
+}
+
+type GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetZeroTrustAccessApplicationsResultDestinationOverride)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput) ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput() GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput) ToGetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutputWithContext(ctx context.Context) GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput) Index(i pulumi.IntInput) GetZeroTrustAccessApplicationsResultDestinationOverrideOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetZeroTrustAccessApplicationsResultDestinationOverride {
+		return vs[0].([]GetZeroTrustAccessApplicationsResultDestinationOverride)[vs[1].(int)]
+	}).(GetZeroTrustAccessApplicationsResultDestinationOverrideOutput)
 }
 
 type GetZeroTrustAccessApplicationsResultFooterLink struct {
@@ -25886,7 +26255,7 @@ func (o GetZeroTrustAccessApplicationsResultLandingPageDesignOutput) Title() pul
 
 type GetZeroTrustAccessApplicationsResultMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled bool `pulumi:"mfaDisabled"`
@@ -25907,7 +26276,7 @@ type GetZeroTrustAccessApplicationsResultMfaConfigInput interface {
 
 type GetZeroTrustAccessApplicationsResultMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this application.
 	MfaDisabled pulumi.BoolInput `pulumi:"mfaDisabled"`
@@ -25942,7 +26311,7 @@ func (o GetZeroTrustAccessApplicationsResultMfaConfigOutput) ToGetZeroTrustAcces
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", <span pulumi-lang-nodejs=""securityKey"" pulumi-lang-dotnet=""SecurityKey"" pulumi-lang-go=""securityKey"" pulumi-lang-python=""security_key"" pulumi-lang-yaml=""securityKey"" pulumi-lang-java=""securityKey"" pulumi-lang-hcl=""security_key"">"securityKey"</span>.
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o GetZeroTrustAccessApplicationsResultMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -25976,7 +26345,7 @@ type GetZeroTrustAccessApplicationsResultPolicy struct {
 	Includes []GetZeroTrustAccessApplicationsResultPolicyInclude `pulumi:"includes"`
 	// Require this application to be served in an isolated browser for users matching this policy. 'Client Web Isolation' must be on for the account in order to use this feature.
 	IsolationRequired bool `pulumi:"isolationRequired"`
-	// Configures multi-factor authentication (MFA) settings for this policy.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationsResultPolicyMfaConfig `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name string `pulumi:"name"`
@@ -26023,7 +26392,7 @@ type GetZeroTrustAccessApplicationsResultPolicyArgs struct {
 	Includes GetZeroTrustAccessApplicationsResultPolicyIncludeArrayInput `pulumi:"includes"`
 	// Require this application to be served in an isolated browser for users matching this policy. 'Client Web Isolation' must be on for the account in order to use this feature.
 	IsolationRequired pulumi.BoolInput `pulumi:"isolationRequired"`
-	// Configures multi-factor authentication (MFA) settings for this policy.
+	// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 	MfaConfig GetZeroTrustAccessApplicationsResultPolicyMfaConfigInput `pulumi:"mfaConfig"`
 	// The name of the Access policy.
 	Name pulumi.StringInput `pulumi:"name"`
@@ -26144,7 +26513,7 @@ func (o GetZeroTrustAccessApplicationsResultPolicyOutput) IsolationRequired() pu
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultPolicy) bool { return v.IsolationRequired }).(pulumi.BoolOutput)
 }
 
-// Configures multi-factor authentication (MFA) settings for this policy.
+// Configures multi-factor authentication (MFA) settings for this policy. For infrastructure applications, supported authenticators are <span pulumi-lang-nodejs="`pivKey`" pulumi-lang-dotnet="`PivKey`" pulumi-lang-go="`pivKey`" pulumi-lang-python="`piv_key`" pulumi-lang-yaml="`pivKey`" pulumi-lang-java="`pivKey`" pulumi-lang-hcl="`piv_key`">`pivKey`</span> and <span pulumi-lang-nodejs="`sshFido2Key`" pulumi-lang-dotnet="`SshFido2Key`" pulumi-lang-go="`sshFido2Key`" pulumi-lang-python="`ssh_fido2_key`" pulumi-lang-yaml="`sshFido2Key`" pulumi-lang-java="`sshFido2Key`" pulumi-lang-hcl="`ssh_fido2_key`">`sshFido2Key`</span>; for other application types use <span pulumi-lang-nodejs="`totp`" pulumi-lang-dotnet="`Totp`" pulumi-lang-go="`totp`" pulumi-lang-python="`totp`" pulumi-lang-yaml="`totp`" pulumi-lang-java="`totp`" pulumi-lang-hcl="`totp`">`totp`</span>, <span pulumi-lang-nodejs="`biometrics`" pulumi-lang-dotnet="`Biometrics`" pulumi-lang-go="`biometrics`" pulumi-lang-python="`biometrics`" pulumi-lang-yaml="`biometrics`" pulumi-lang-java="`biometrics`" pulumi-lang-hcl="`biometrics`">`biometrics`</span>, or <span pulumi-lang-nodejs="`securityKey`" pulumi-lang-dotnet="`SecurityKey`" pulumi-lang-go="`securityKey`" pulumi-lang-python="`security_key`" pulumi-lang-yaml="`securityKey`" pulumi-lang-java="`securityKey`" pulumi-lang-hcl="`security_key`">`securityKey`</span>.
 func (o GetZeroTrustAccessApplicationsResultPolicyOutput) MfaConfig() GetZeroTrustAccessApplicationsResultPolicyMfaConfigOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultPolicy) GetZeroTrustAccessApplicationsResultPolicyMfaConfig {
 		return v.MfaConfig
@@ -29681,7 +30050,7 @@ func (o GetZeroTrustAccessApplicationsResultPolicyIncludeServiceTokenOutput) Tok
 
 type GetZeroTrustAccessApplicationsResultPolicyMfaConfig struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators []string `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled bool `pulumi:"mfaDisabled"`
@@ -29702,7 +30071,7 @@ type GetZeroTrustAccessApplicationsResultPolicyMfaConfigInput interface {
 
 type GetZeroTrustAccessApplicationsResultPolicyMfaConfigArgs struct {
 	// The authenticators allowed for MFA.
-	// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+	// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 	AllowedAuthenticators pulumi.StringArrayInput `pulumi:"allowedAuthenticators"`
 	// Whether MFA is disabled for this policy.
 	MfaDisabled pulumi.BoolInput `pulumi:"mfaDisabled"`
@@ -29737,7 +30106,7 @@ func (o GetZeroTrustAccessApplicationsResultPolicyMfaConfigOutput) ToGetZeroTrus
 }
 
 // The authenticators allowed for MFA.
-// Available values: "totp", "biometrics", "security*key", "ssh*piv_key".
+// Available values: "totp", "biometrics", "security*key", "piv*key", "ssh*fido2*key".
 func (o GetZeroTrustAccessApplicationsResultPolicyMfaConfigOutput) AllowedAuthenticators() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessApplicationsResultPolicyMfaConfig) []string { return v.AllowedAuthenticators }).(pulumi.StringArrayOutput)
 }
@@ -33184,6 +33553,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationCorsHeadersPtrInput)(nil)).Elem(), ZeroTrustAccessApplicationCorsHeadersArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationDestinationInput)(nil)).Elem(), ZeroTrustAccessApplicationDestinationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationDestinationArrayInput)(nil)).Elem(), ZeroTrustAccessApplicationDestinationArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationDestinationOverrideInput)(nil)).Elem(), ZeroTrustAccessApplicationDestinationOverrideArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationDestinationOverrideArrayInput)(nil)).Elem(), ZeroTrustAccessApplicationDestinationOverrideArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationFooterLinkInput)(nil)).Elem(), ZeroTrustAccessApplicationFooterLinkArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationFooterLinkArrayInput)(nil)).Elem(), ZeroTrustAccessApplicationFooterLinkArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessApplicationLandingPageDesignInput)(nil)).Elem(), ZeroTrustAccessApplicationLandingPageDesignArgs{})
@@ -33397,6 +33768,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationCorsHeadersInput)(nil)).Elem(), GetZeroTrustAccessApplicationCorsHeadersArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationInput)(nil)).Elem(), GetZeroTrustAccessApplicationDestinationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationArrayInput)(nil)).Elem(), GetZeroTrustAccessApplicationDestinationArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationOverrideInput)(nil)).Elem(), GetZeroTrustAccessApplicationDestinationOverrideArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationDestinationOverrideArrayInput)(nil)).Elem(), GetZeroTrustAccessApplicationDestinationOverrideArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationFilterInput)(nil)).Elem(), GetZeroTrustAccessApplicationFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationFilterPtrInput)(nil)).Elem(), GetZeroTrustAccessApplicationFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationFooterLinkInput)(nil)).Elem(), GetZeroTrustAccessApplicationFooterLinkArgs{})
@@ -33517,6 +33890,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultCorsHeadersInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultCorsHeadersArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultDestinationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationArrayInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultDestinationArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationOverrideInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultDestinationOverrideArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultDestinationOverrideArrayInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultDestinationOverrideArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultFooterLinkInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultFooterLinkArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultFooterLinkArrayInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultFooterLinkArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessApplicationsResultLandingPageDesignInput)(nil)).Elem(), GetZeroTrustAccessApplicationsResultLandingPageDesignArgs{})
@@ -33634,6 +34009,8 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationCorsHeadersPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationDestinationOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationDestinationArrayOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessApplicationDestinationOverrideOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessApplicationDestinationOverrideArrayOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationFooterLinkOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationFooterLinkArrayOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessApplicationLandingPageDesignOutput{})
@@ -33847,6 +34224,8 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationCorsHeadersOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationDestinationOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationDestinationArrayOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationDestinationOverrideOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationDestinationOverrideArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationFilterOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationFooterLinkOutput{})
@@ -33967,6 +34346,8 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultCorsHeadersOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultDestinationOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultDestinationArrayOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultDestinationOverrideOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultDestinationOverrideArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultFooterLinkOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultFooterLinkArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessApplicationsResultLandingPageDesignOutput{})

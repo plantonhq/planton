@@ -48,6 +48,7 @@ spec:
 | `spec.catchAll.name` | `string` |  |  |  |
 | `spec.lockDnsRecords` | `bool` |  |  |  |
 | `spec.dnsName` | `string` |  |  |  |
+| `spec.supportSubaddress` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -144,6 +145,16 @@ for the zone apex (the common case). Set a subdomain of the zone (e.g.
 "mail.example.com" on zone "example.com") to route email addressed to that
 subdomain. Applies only when lock_dns_records is true (that is what
 instantiates the managed DNS records).
+
+### spec.supportSubaddress
+
+`bool` · optional (explicit presence)
+
+Subaddressing: deliver mail sent to user+tag@ to the rule for user@, so a
+person can hand out tagged addresses ("ops+billing@example.com") without
+a rule for each. Leave unset to keep whatever the zone holds at
+Cloudflare (off on a zone nobody changed), which is how an adopted zone
+imports with no change. Set true to turn it on, false to turn it off.
 
 ## Validation Rules
 

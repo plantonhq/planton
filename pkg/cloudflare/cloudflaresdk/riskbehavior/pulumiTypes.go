@@ -14,9 +14,13 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type RiskBehaviorBehaviors struct {
+	// Whether the behavior counts toward the risk score.
 	Enabled bool `pulumi:"enabled"`
-	// Available values: "low", "medium", "high".
-	RiskLevel string `pulumi:"riskLevel"`
+	// Risk score points of the behavior. A null value is the same as an omitted value.
+	Points *int `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
+	RiskLevel *string `pulumi:"riskLevel"`
 }
 
 // RiskBehaviorBehaviorsInput is an input type that accepts RiskBehaviorBehaviorsArgs and RiskBehaviorBehaviorsOutput values.
@@ -31,9 +35,13 @@ type RiskBehaviorBehaviorsInput interface {
 }
 
 type RiskBehaviorBehaviorsArgs struct {
+	// Whether the behavior counts toward the risk score.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
-	// Available values: "low", "medium", "high".
-	RiskLevel pulumi.StringInput `pulumi:"riskLevel"`
+	// Risk score points of the behavior. A null value is the same as an omitted value.
+	Points pulumi.IntPtrInput `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
+	RiskLevel pulumi.StringPtrInput `pulumi:"riskLevel"`
 }
 
 func (RiskBehaviorBehaviorsArgs) ElementType() reflect.Type {
@@ -87,13 +95,20 @@ func (o RiskBehaviorBehaviorsOutput) ToRiskBehaviorBehaviorsOutputWithContext(ct
 	return o
 }
 
+// Whether the behavior counts toward the risk score.
 func (o RiskBehaviorBehaviorsOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v RiskBehaviorBehaviors) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Available values: "low", "medium", "high".
-func (o RiskBehaviorBehaviorsOutput) RiskLevel() pulumi.StringOutput {
-	return o.ApplyT(func(v RiskBehaviorBehaviors) string { return v.RiskLevel }).(pulumi.StringOutput)
+// Risk score points of the behavior. A null value is the same as an omitted value.
+func (o RiskBehaviorBehaviorsOutput) Points() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v RiskBehaviorBehaviors) *int { return v.Points }).(pulumi.IntPtrOutput)
+}
+
+// Risk level of a behavior or an event.
+// Available values: "info", "low", "medium", "high".
+func (o RiskBehaviorBehaviorsOutput) RiskLevel() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RiskBehaviorBehaviors) *string { return v.RiskLevel }).(pulumi.StringPtrOutput)
 }
 
 type RiskBehaviorBehaviorsMapOutput struct{ *pulumi.OutputState }

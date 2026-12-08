@@ -86,16 +86,11 @@ func dnsSettings(
 		}
 	}
 
-	// foundationDns is a retired switch the module never sends (Advanced
-	// Nameservers are nameservers.type). The API still reports it, and the
-	// provider marks it Optional and not Computed, so a refreshing update would
-	// otherwise plan to null the reported value.
 	if _, err := zonednssettings.NewZoneDnsSettings(
 		ctx,
 		resourceName+"-dns-settings",
 		args,
 		pulumi.Provider(cloudflareProvider),
-		pulumi.IgnoreChanges([]string{"foundationDns"}),
 	); err != nil {
 		return errors.Wrap(err, "failed to apply zone dns settings")
 	}

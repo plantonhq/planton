@@ -449,6 +449,7 @@ type AccessPolicyExclude struct {
 	Okta               *AccessPolicyExcludeOkta               `pulumi:"okta"`
 	Saml               *AccessPolicyExcludeSaml               `pulumi:"saml"`
 	ServiceToken       *AccessPolicyExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessPolicyExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessPolicyExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -491,6 +492,7 @@ type AccessPolicyExcludeArgs struct {
 	Okta               AccessPolicyExcludeOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessPolicyExcludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessPolicyExcludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessPolicyExcludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessPolicyExcludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -647,6 +649,10 @@ func (o AccessPolicyExcludeOutput) Saml() AccessPolicyExcludeSamlPtrOutput {
 
 func (o AccessPolicyExcludeOutput) ServiceToken() AccessPolicyExcludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessPolicyExclude) *AccessPolicyExcludeServiceToken { return v.ServiceToken }).(AccessPolicyExcludeServiceTokenPtrOutput)
+}
+
+func (o AccessPolicyExcludeOutput) ServiceTokenTag() AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessPolicyExclude) *AccessPolicyExcludeServiceTokenTag { return v.ServiceTokenTag }).(AccessPolicyExcludeServiceTokenTagPtrOutput)
 }
 
 func (o AccessPolicyExcludeOutput) UserRiskScore() AccessPolicyExcludeUserRiskScorePtrOutput {
@@ -4288,6 +4294,162 @@ func (o AccessPolicyExcludeServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutp
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessPolicyExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessPolicyExcludeServiceTokenTagInput is an input type that accepts AccessPolicyExcludeServiceTokenTagArgs and AccessPolicyExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessPolicyExcludeServiceTokenTagInput` via:
+//
+//	AccessPolicyExcludeServiceTokenTagArgs{...}
+type AccessPolicyExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessPolicyExcludeServiceTokenTagOutput() AccessPolicyExcludeServiceTokenTagOutput
+	ToAccessPolicyExcludeServiceTokenTagOutputWithContext(context.Context) AccessPolicyExcludeServiceTokenTagOutput
+}
+
+type AccessPolicyExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessPolicyExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessPolicyExcludeServiceTokenTagArgs) ToAccessPolicyExcludeServiceTokenTagOutput() AccessPolicyExcludeServiceTokenTagOutput {
+	return i.ToAccessPolicyExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyExcludeServiceTokenTagArgs) ToAccessPolicyExcludeServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyExcludeServiceTokenTagOutput)
+}
+
+func (i AccessPolicyExcludeServiceTokenTagArgs) ToAccessPolicyExcludeServiceTokenTagPtrOutput() AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyExcludeServiceTokenTagArgs) ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyExcludeServiceTokenTagOutput).ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessPolicyExcludeServiceTokenTagPtrInput is an input type that accepts AccessPolicyExcludeServiceTokenTagArgs, AccessPolicyExcludeServiceTokenTagPtr and AccessPolicyExcludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessPolicyExcludeServiceTokenTagPtrInput` via:
+//
+//	        AccessPolicyExcludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessPolicyExcludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessPolicyExcludeServiceTokenTagPtrOutput() AccessPolicyExcludeServiceTokenTagPtrOutput
+	ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(context.Context) AccessPolicyExcludeServiceTokenTagPtrOutput
+}
+
+type accessPolicyExcludeServiceTokenTagPtrType AccessPolicyExcludeServiceTokenTagArgs
+
+func AccessPolicyExcludeServiceTokenTagPtr(v *AccessPolicyExcludeServiceTokenTagArgs) AccessPolicyExcludeServiceTokenTagPtrInput {
+	return (*accessPolicyExcludeServiceTokenTagPtrType)(v)
+}
+
+func (*accessPolicyExcludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessPolicyExcludeServiceTokenTagPtrType) ToAccessPolicyExcludeServiceTokenTagPtrOutput() AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessPolicyExcludeServiceTokenTagPtrType) ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyExcludeServiceTokenTagPtrOutput)
+}
+
+type AccessPolicyExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyExcludeServiceTokenTagOutput) ToAccessPolicyExcludeServiceTokenTagOutput() AccessPolicyExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyExcludeServiceTokenTagOutput) ToAccessPolicyExcludeServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyExcludeServiceTokenTagOutput) ToAccessPolicyExcludeServiceTokenTagPtrOutput() AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return o.ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessPolicyExcludeServiceTokenTagOutput) ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessPolicyExcludeServiceTokenTag) *AccessPolicyExcludeServiceTokenTag {
+		return &v
+	}).(AccessPolicyExcludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessPolicyExcludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyExcludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyExcludeServiceTokenTagPtrOutput) ToAccessPolicyExcludeServiceTokenTagPtrOutput() AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyExcludeServiceTokenTagPtrOutput) ToAccessPolicyExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyExcludeServiceTokenTagPtrOutput) Elem() AccessPolicyExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessPolicyExcludeServiceTokenTag) AccessPolicyExcludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessPolicyExcludeServiceTokenTag
+		return ret
+	}).(AccessPolicyExcludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyExcludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyExcludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessPolicyExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -4453,6 +4615,7 @@ type AccessPolicyInclude struct {
 	Okta               *AccessPolicyIncludeOkta               `pulumi:"okta"`
 	Saml               *AccessPolicyIncludeSaml               `pulumi:"saml"`
 	ServiceToken       *AccessPolicyIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessPolicyIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessPolicyIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -4495,6 +4658,7 @@ type AccessPolicyIncludeArgs struct {
 	Okta               AccessPolicyIncludeOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessPolicyIncludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessPolicyIncludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessPolicyIncludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessPolicyIncludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -4651,6 +4815,10 @@ func (o AccessPolicyIncludeOutput) Saml() AccessPolicyIncludeSamlPtrOutput {
 
 func (o AccessPolicyIncludeOutput) ServiceToken() AccessPolicyIncludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessPolicyInclude) *AccessPolicyIncludeServiceToken { return v.ServiceToken }).(AccessPolicyIncludeServiceTokenPtrOutput)
+}
+
+func (o AccessPolicyIncludeOutput) ServiceTokenTag() AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessPolicyInclude) *AccessPolicyIncludeServiceTokenTag { return v.ServiceTokenTag }).(AccessPolicyIncludeServiceTokenTagPtrOutput)
 }
 
 func (o AccessPolicyIncludeOutput) UserRiskScore() AccessPolicyIncludeUserRiskScorePtrOutput {
@@ -8292,6 +8460,162 @@ func (o AccessPolicyIncludeServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutp
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessPolicyIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessPolicyIncludeServiceTokenTagInput is an input type that accepts AccessPolicyIncludeServiceTokenTagArgs and AccessPolicyIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessPolicyIncludeServiceTokenTagInput` via:
+//
+//	AccessPolicyIncludeServiceTokenTagArgs{...}
+type AccessPolicyIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessPolicyIncludeServiceTokenTagOutput() AccessPolicyIncludeServiceTokenTagOutput
+	ToAccessPolicyIncludeServiceTokenTagOutputWithContext(context.Context) AccessPolicyIncludeServiceTokenTagOutput
+}
+
+type AccessPolicyIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessPolicyIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessPolicyIncludeServiceTokenTagArgs) ToAccessPolicyIncludeServiceTokenTagOutput() AccessPolicyIncludeServiceTokenTagOutput {
+	return i.ToAccessPolicyIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyIncludeServiceTokenTagArgs) ToAccessPolicyIncludeServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyIncludeServiceTokenTagOutput)
+}
+
+func (i AccessPolicyIncludeServiceTokenTagArgs) ToAccessPolicyIncludeServiceTokenTagPtrOutput() AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyIncludeServiceTokenTagArgs) ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyIncludeServiceTokenTagOutput).ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessPolicyIncludeServiceTokenTagPtrInput is an input type that accepts AccessPolicyIncludeServiceTokenTagArgs, AccessPolicyIncludeServiceTokenTagPtr and AccessPolicyIncludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessPolicyIncludeServiceTokenTagPtrInput` via:
+//
+//	        AccessPolicyIncludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessPolicyIncludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessPolicyIncludeServiceTokenTagPtrOutput() AccessPolicyIncludeServiceTokenTagPtrOutput
+	ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(context.Context) AccessPolicyIncludeServiceTokenTagPtrOutput
+}
+
+type accessPolicyIncludeServiceTokenTagPtrType AccessPolicyIncludeServiceTokenTagArgs
+
+func AccessPolicyIncludeServiceTokenTagPtr(v *AccessPolicyIncludeServiceTokenTagArgs) AccessPolicyIncludeServiceTokenTagPtrInput {
+	return (*accessPolicyIncludeServiceTokenTagPtrType)(v)
+}
+
+func (*accessPolicyIncludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessPolicyIncludeServiceTokenTagPtrType) ToAccessPolicyIncludeServiceTokenTagPtrOutput() AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessPolicyIncludeServiceTokenTagPtrType) ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyIncludeServiceTokenTagPtrOutput)
+}
+
+type AccessPolicyIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyIncludeServiceTokenTagOutput) ToAccessPolicyIncludeServiceTokenTagOutput() AccessPolicyIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyIncludeServiceTokenTagOutput) ToAccessPolicyIncludeServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyIncludeServiceTokenTagOutput) ToAccessPolicyIncludeServiceTokenTagPtrOutput() AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return o.ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessPolicyIncludeServiceTokenTagOutput) ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessPolicyIncludeServiceTokenTag) *AccessPolicyIncludeServiceTokenTag {
+		return &v
+	}).(AccessPolicyIncludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessPolicyIncludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyIncludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyIncludeServiceTokenTagPtrOutput) ToAccessPolicyIncludeServiceTokenTagPtrOutput() AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyIncludeServiceTokenTagPtrOutput) ToAccessPolicyIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyIncludeServiceTokenTagPtrOutput) Elem() AccessPolicyIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessPolicyIncludeServiceTokenTag) AccessPolicyIncludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessPolicyIncludeServiceTokenTag
+		return ret
+	}).(AccessPolicyIncludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyIncludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyIncludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessPolicyIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -8632,6 +8956,7 @@ type AccessPolicyRequire struct {
 	Okta               *AccessPolicyRequireOkta               `pulumi:"okta"`
 	Saml               *AccessPolicyRequireSaml               `pulumi:"saml"`
 	ServiceToken       *AccessPolicyRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessPolicyRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessPolicyRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -8674,6 +8999,7 @@ type AccessPolicyRequireArgs struct {
 	Okta               AccessPolicyRequireOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessPolicyRequireSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessPolicyRequireServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessPolicyRequireServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessPolicyRequireUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -8830,6 +9156,10 @@ func (o AccessPolicyRequireOutput) Saml() AccessPolicyRequireSamlPtrOutput {
 
 func (o AccessPolicyRequireOutput) ServiceToken() AccessPolicyRequireServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessPolicyRequire) *AccessPolicyRequireServiceToken { return v.ServiceToken }).(AccessPolicyRequireServiceTokenPtrOutput)
+}
+
+func (o AccessPolicyRequireOutput) ServiceTokenTag() AccessPolicyRequireServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessPolicyRequire) *AccessPolicyRequireServiceTokenTag { return v.ServiceTokenTag }).(AccessPolicyRequireServiceTokenTagPtrOutput)
 }
 
 func (o AccessPolicyRequireOutput) UserRiskScore() AccessPolicyRequireUserRiskScorePtrOutput {
@@ -12471,6 +12801,162 @@ func (o AccessPolicyRequireServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutp
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessPolicyRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessPolicyRequireServiceTokenTagInput is an input type that accepts AccessPolicyRequireServiceTokenTagArgs and AccessPolicyRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessPolicyRequireServiceTokenTagInput` via:
+//
+//	AccessPolicyRequireServiceTokenTagArgs{...}
+type AccessPolicyRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessPolicyRequireServiceTokenTagOutput() AccessPolicyRequireServiceTokenTagOutput
+	ToAccessPolicyRequireServiceTokenTagOutputWithContext(context.Context) AccessPolicyRequireServiceTokenTagOutput
+}
+
+type AccessPolicyRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessPolicyRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessPolicyRequireServiceTokenTagArgs) ToAccessPolicyRequireServiceTokenTagOutput() AccessPolicyRequireServiceTokenTagOutput {
+	return i.ToAccessPolicyRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyRequireServiceTokenTagArgs) ToAccessPolicyRequireServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyRequireServiceTokenTagOutput)
+}
+
+func (i AccessPolicyRequireServiceTokenTagArgs) ToAccessPolicyRequireServiceTokenTagPtrOutput() AccessPolicyRequireServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessPolicyRequireServiceTokenTagArgs) ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyRequireServiceTokenTagOutput).ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessPolicyRequireServiceTokenTagPtrInput is an input type that accepts AccessPolicyRequireServiceTokenTagArgs, AccessPolicyRequireServiceTokenTagPtr and AccessPolicyRequireServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessPolicyRequireServiceTokenTagPtrInput` via:
+//
+//	        AccessPolicyRequireServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessPolicyRequireServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessPolicyRequireServiceTokenTagPtrOutput() AccessPolicyRequireServiceTokenTagPtrOutput
+	ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(context.Context) AccessPolicyRequireServiceTokenTagPtrOutput
+}
+
+type accessPolicyRequireServiceTokenTagPtrType AccessPolicyRequireServiceTokenTagArgs
+
+func AccessPolicyRequireServiceTokenTagPtr(v *AccessPolicyRequireServiceTokenTagArgs) AccessPolicyRequireServiceTokenTagPtrInput {
+	return (*accessPolicyRequireServiceTokenTagPtrType)(v)
+}
+
+func (*accessPolicyRequireServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessPolicyRequireServiceTokenTagPtrType) ToAccessPolicyRequireServiceTokenTagPtrOutput() AccessPolicyRequireServiceTokenTagPtrOutput {
+	return i.ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessPolicyRequireServiceTokenTagPtrType) ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessPolicyRequireServiceTokenTagPtrOutput)
+}
+
+type AccessPolicyRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessPolicyRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyRequireServiceTokenTagOutput) ToAccessPolicyRequireServiceTokenTagOutput() AccessPolicyRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyRequireServiceTokenTagOutput) ToAccessPolicyRequireServiceTokenTagOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessPolicyRequireServiceTokenTagOutput) ToAccessPolicyRequireServiceTokenTagPtrOutput() AccessPolicyRequireServiceTokenTagPtrOutput {
+	return o.ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessPolicyRequireServiceTokenTagOutput) ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessPolicyRequireServiceTokenTag) *AccessPolicyRequireServiceTokenTag {
+		return &v
+	}).(AccessPolicyRequireServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessPolicyRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessPolicyRequireServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessPolicyRequireServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessPolicyRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessPolicyRequireServiceTokenTagPtrOutput) ToAccessPolicyRequireServiceTokenTagPtrOutput() AccessPolicyRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyRequireServiceTokenTagPtrOutput) ToAccessPolicyRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessPolicyRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessPolicyRequireServiceTokenTagPtrOutput) Elem() AccessPolicyRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessPolicyRequireServiceTokenTag) AccessPolicyRequireServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessPolicyRequireServiceTokenTag
+		return ret
+	}).(AccessPolicyRequireServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessPolicyRequireServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessPolicyRequireServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessPolicyRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessPolicyRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -12667,6 +13153,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeSamlPtrInput)(nil)).Elem(), AccessPolicyExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeServiceTokenInput)(nil)).Elem(), AccessPolicyExcludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeServiceTokenPtrInput)(nil)).Elem(), AccessPolicyExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeServiceTokenTagInput)(nil)).Elem(), AccessPolicyExcludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeServiceTokenTagPtrInput)(nil)).Elem(), AccessPolicyExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeUserRiskScoreInput)(nil)).Elem(), AccessPolicyExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyExcludeUserRiskScorePtrInput)(nil)).Elem(), AccessPolicyExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeInput)(nil)).Elem(), AccessPolicyIncludeArgs{})
@@ -12721,6 +13209,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeSamlPtrInput)(nil)).Elem(), AccessPolicyIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeServiceTokenInput)(nil)).Elem(), AccessPolicyIncludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeServiceTokenPtrInput)(nil)).Elem(), AccessPolicyIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeServiceTokenTagInput)(nil)).Elem(), AccessPolicyIncludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeServiceTokenTagPtrInput)(nil)).Elem(), AccessPolicyIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeUserRiskScoreInput)(nil)).Elem(), AccessPolicyIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyIncludeUserRiskScorePtrInput)(nil)).Elem(), AccessPolicyIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyMfaConfigInput)(nil)).Elem(), AccessPolicyMfaConfigArgs{})
@@ -12777,6 +13267,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireSamlPtrInput)(nil)).Elem(), AccessPolicyRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireServiceTokenInput)(nil)).Elem(), AccessPolicyRequireServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireServiceTokenPtrInput)(nil)).Elem(), AccessPolicyRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireServiceTokenTagInput)(nil)).Elem(), AccessPolicyRequireServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireServiceTokenTagPtrInput)(nil)).Elem(), AccessPolicyRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireUserRiskScoreInput)(nil)).Elem(), AccessPolicyRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessPolicyRequireUserRiskScorePtrInput)(nil)).Elem(), AccessPolicyRequireUserRiskScoreArgs{})
 	pulumi.RegisterOutputType(AccessPolicyApprovalGroupOutput{})
@@ -12837,6 +13329,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessPolicyExcludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyExcludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessPolicyExcludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessPolicyExcludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessPolicyExcludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessPolicyExcludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyIncludeOutput{})
@@ -12891,6 +13385,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessPolicyIncludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyIncludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessPolicyIncludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessPolicyIncludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessPolicyIncludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessPolicyIncludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyMfaConfigOutput{})
@@ -12947,6 +13443,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessPolicyRequireSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyRequireServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessPolicyRequireServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessPolicyRequireServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessPolicyRequireServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessPolicyRequireUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessPolicyRequireUserRiskScorePtrOutput{})
 }

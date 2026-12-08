@@ -1,13 +1,13 @@
 variable "metadata" {
   description = "Catalog object metadata"
   type = object({
-    name = string
-    id = optional(string, "")
-    org = optional(string, "")
-    env = optional(string, "")
-    labels = optional(map(string), {})
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
     annotations = optional(map(string), {})
-    tags = optional(list(string), [])
+    tags        = optional(list(string), [])
   })
 }
 
@@ -15,12 +15,12 @@ variable "spec" {
   description = "CloudflareAccountApiToken specification"
   type = object({
     account_id = string
-    name = string
+    name       = string
     policies = list(object({
-      effect = string
+      effect               = string
       permission_group_ids = list(string)
       resources = optional(map(object({
-        permission = optional(string, "")
+        permission   = optional(string, "")
         subresources = optional(map(string), {})
       })), {})
     }))
@@ -28,7 +28,7 @@ variable "spec" {
     not_before = optional(string, "")
     condition = optional(object({
       request_ip = optional(object({
-        in_cidrs = optional(list(string), [])
+        in_cidrs     = optional(list(string), [])
         not_in_cidrs = optional(list(string), [])
       }))
     }))

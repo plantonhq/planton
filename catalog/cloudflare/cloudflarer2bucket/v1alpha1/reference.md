@@ -126,6 +126,7 @@ spec:
 | `spec.eventNotifications[].rules[].description` | `string` |  |  |  |
 | `spec.eventNotifications[].rules[].prefix` | `string` |  |  |  |
 | `spec.eventNotifications[].rules[].suffix` | `string` |  |  |  |
+| `spec.forceDestroy` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -610,6 +611,18 @@ Only notify for objects whose key starts with this prefix. Empty = all keys.
 `string`
 
 Only notify for objects whose key ends with this suffix. Empty = all keys.
+
+### spec.forceDestroy
+
+`bool`
+
+Let a destroy empty the bucket first. Off (the default), destroying a
+bucket that still holds objects fails, which protects its data. On, the
+destroy deletes every object permanently through an R2 job, then the
+bucket. The switch lives in IaC state, not at Cloudflare, so turn it on
+and apply BEFORE the destroy. A bucket with event notifications cannot be
+emptied, and objects held by lock rules or in-progress multipart uploads
+still block the delete.
 
 ## Outputs
 

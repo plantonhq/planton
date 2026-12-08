@@ -22,11 +22,11 @@ variable "spec" {
 
     # (Required) Origin database connection details.
     origin = object({
-      database  = string
-      scheme    = string
-      user      = string
-      host      = optional(string)
-      port      = optional(number, 0)
+      database = string
+      scheme   = string
+      user     = string
+      host     = optional(string)
+      port     = optional(number, 0)
       # StringValueOrRef secrets are flattened to plain strings by the tfvars converter.
       password             = string
       access_client_id     = optional(string, "")

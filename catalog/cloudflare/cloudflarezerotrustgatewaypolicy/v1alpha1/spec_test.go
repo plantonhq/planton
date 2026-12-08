@@ -120,7 +120,6 @@ var _ = ginkgo.Describe("CloudflareZeroTrustGatewayPolicySpec Custom Validation 
 				Enabled:   boolPtr(true),
 				Traffic:   "http.request.uri matches \".*example.com.*\"",
 				RuleSettings: &CloudflareZeroTrustGatewayPolicyRuleSettings{
-					AuditSsh:     &CloudflareZeroTrustGatewayPolicyAuditSsh{CommandLogging: boolPtr(false)},
 					ForensicCopy: &CloudflareZeroTrustGatewayPolicyForensicCopy{Enabled: boolPtr(false)},
 					PayloadLog:   &CloudflareZeroTrustGatewayPolicyPayloadLog{Enabled: boolPtr(false)},
 				},
@@ -133,7 +132,6 @@ var _ = ginkgo.Describe("CloudflareZeroTrustGatewayPolicySpec Custom Validation 
 
 		ginkgo.It("should reject a logging block that does not say on or off", func() {
 			for _, settings := range []*CloudflareZeroTrustGatewayPolicyRuleSettings{
-				{AuditSsh: &CloudflareZeroTrustGatewayPolicyAuditSsh{}},
 				{ForensicCopy: &CloudflareZeroTrustGatewayPolicyForensicCopy{}},
 				{PayloadLog: &CloudflareZeroTrustGatewayPolicyPayloadLog{}},
 			} {

@@ -56,7 +56,7 @@ canonical_pins=(
   # by recorded decision) and pins EXACT -- a floating raw-API provider would
   # move the ARM client under every admitted kind at once.
   "azure|azapi|2.11.0"
-  "cloudflare|cloudflare|~> 5.28"
+  "cloudflare|cloudflare|~> 5.30"
   "digitalocean|digitalocean|~> 2.99"
   "gcp|google|~> 8.3"
   # google-beta enters a module only under a recorded admission

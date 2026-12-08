@@ -19,6 +19,30 @@ import (
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
+// ```go
+// package main
+//
+// import (
+//
+//	"github.com/pulumi/pulumi-cloudflare/sdk/v6/go/cloudflare"
+//	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+//
+// )
+//
+//	func main() {
+//		pulumi.Run(func(ctx *pulumi.Context) error {
+//			_, err := cloudflare.GetLoadBalancers(ctx, &cloudflare.LookupLoadBalancersArgs{
+//				AccountId: "account_id",
+//				ZoneId:    pulumi.StringRef("zone_id"),
+//			}, nil)
+//			if err != nil {
+//				return err
+//			}
+//			return nil
+//		})
+//	}
+//
+// ```
 // <!--End PulumiCodeChooser -->
 func LookupLoadBalancers(ctx *pulumi.Context, args *LookupLoadBalancersArgs, opts ...pulumi.InvokeOption) (*LookupLoadBalancersResult, error) {
 	opts = internal.PkgInvokeDefaultOpts(opts)

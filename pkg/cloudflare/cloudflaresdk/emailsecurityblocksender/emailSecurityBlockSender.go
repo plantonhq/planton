@@ -38,6 +38,7 @@ import (
 //				Pattern:     pulumi.String("test@example.com"),
 //				PatternType: pulumi.String("EMAIL"),
 //				Comments:    pulumi.String("Block sender with email test@example.com"),
+//				ExpiresAt:   pulumi.String("2027-01-01T00:00:00Z"),
 //			})
 //			if err != nil {
 //				return err
@@ -61,6 +62,8 @@ type EmailSecurityBlockSender struct {
 	AccountId pulumi.StringOutput    `pulumi:"accountId"`
 	Comments  pulumi.StringPtrOutput `pulumi:"comments"`
 	CreatedAt pulumi.StringOutput    `pulumi:"createdAt"`
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt pulumi.StringPtrOutput `pulumi:"expiresAt"`
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
 	IsRegex pulumi.BoolOutput `pulumi:"isRegex"`
 	// Deprecated, use <span pulumi-lang-nodejs="`modifiedAt`" pulumi-lang-dotnet="`ModifiedAt`" pulumi-lang-go="`modifiedAt`" pulumi-lang-python="`modified_at`" pulumi-lang-yaml="`modifiedAt`" pulumi-lang-java="`modifiedAt`" pulumi-lang-hcl="`modified_at`">`modifiedAt`</span> instead. End of life: November 1, 2026.
@@ -125,6 +128,8 @@ type emailSecurityBlockSenderState struct {
 	AccountId *string `pulumi:"accountId"`
 	Comments  *string `pulumi:"comments"`
 	CreatedAt *string `pulumi:"createdAt"`
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt *string `pulumi:"expiresAt"`
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
 	IsRegex *bool `pulumi:"isRegex"`
 	// Deprecated, use <span pulumi-lang-nodejs="`modifiedAt`" pulumi-lang-dotnet="`ModifiedAt`" pulumi-lang-go="`modifiedAt`" pulumi-lang-python="`modified_at`" pulumi-lang-yaml="`modifiedAt`" pulumi-lang-java="`modifiedAt`" pulumi-lang-hcl="`modified_at`">`modifiedAt`</span> instead. End of life: November 1, 2026.
@@ -148,6 +153,8 @@ type EmailSecurityBlockSenderState struct {
 	AccountId pulumi.StringPtrInput
 	Comments  pulumi.StringPtrInput
 	CreatedAt pulumi.StringPtrInput
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt pulumi.StringPtrInput
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
 	IsRegex pulumi.BoolPtrInput
 	// Deprecated, use <span pulumi-lang-nodejs="`modifiedAt`" pulumi-lang-dotnet="`ModifiedAt`" pulumi-lang-go="`modifiedAt`" pulumi-lang-python="`modified_at`" pulumi-lang-yaml="`modifiedAt`" pulumi-lang-java="`modifiedAt`" pulumi-lang-hcl="`modified_at`">`modifiedAt`</span> instead. End of life: November 1, 2026.
@@ -174,6 +181,8 @@ type emailSecurityBlockSenderArgs struct {
 	// Identifier.
 	AccountId string  `pulumi:"accountId"`
 	Comments  *string `pulumi:"comments"`
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt *string `pulumi:"expiresAt"`
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
 	IsRegex bool `pulumi:"isRegex"`
 	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
@@ -192,6 +201,8 @@ type EmailSecurityBlockSenderArgs struct {
 	// Identifier.
 	AccountId pulumi.StringInput
 	Comments  pulumi.StringPtrInput
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt pulumi.StringPtrInput
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
 	IsRegex pulumi.BoolInput
 	// The pattern value to match. The format depends on <span pulumi-lang-nodejs="`patternType`" pulumi-lang-dotnet="`PatternType`" pulumi-lang-go="`patternType`" pulumi-lang-python="`pattern_type`" pulumi-lang-yaml="`patternType`" pulumi-lang-java="`patternType`" pulumi-lang-hcl="`pattern_type`">`patternType`</span>: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. `1.2.3.4`, `1.2.3.0/24`, `2606:4700:4700::1111`, or `2606:4700:4700::/48`); the API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
@@ -303,6 +314,11 @@ func (o EmailSecurityBlockSenderOutput) Comments() pulumi.StringPtrOutput {
 
 func (o EmailSecurityBlockSenderOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v *EmailSecurityBlockSender) pulumi.StringOutput { return v.CreatedAt }).(pulumi.StringOutput)
+}
+
+// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+func (o EmailSecurityBlockSenderOutput) ExpiresAt() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *EmailSecurityBlockSender) pulumi.StringPtrOutput { return v.ExpiresAt }).(pulumi.StringPtrOutput)
 }
 
 // Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.

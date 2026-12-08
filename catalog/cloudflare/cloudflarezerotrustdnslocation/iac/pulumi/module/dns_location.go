@@ -36,6 +36,8 @@ func dnsLocation(
 	args := &zerotrustdnslocation.ZeroTrustDnsLocationArgs{
 		AccountId: pulumi.String(spec.AccountId),
 		Name:      pulumi.String(spec.Name),
+		// Always sent: an update that leaves it out turns DNS64 off.
+		Dns64Enabled: pulumi.Bool(spec.Dns64Enabled),
 	}
 
 	if spec.ClientDefault != nil {

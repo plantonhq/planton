@@ -8,5 +8,5 @@ output "type" {
   # From the read-after-create data source, never the resource: the create
   # response omits type, so the resource attribute is empty until the first
   # refresh (see main.tf).
-  value       = data.cloudflare_notification_policy_webhooks.main.type
+  value = data.cloudflare_notification_policy_webhooks.main.type
 }

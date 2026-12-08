@@ -10,6 +10,7 @@
 - **Source-network allowlists** -- per endpoint, plus the IPv4 endpoint's top-level networks (CIDRs to /24)
 - **TTL capping** -- inherit the account setting, override per location (60-36000s), or disable
 - **EDNS Client Subnet** -- optional ECS support for better geo-answers
+- **DNS64** -- IPv6 answers for IPv4-only destinations, for IPv6-only client networks
 
 ## Use Cases
 
@@ -41,6 +42,7 @@
 | `max_ttl` | object | mode inherit/override/disabled; `ttl_secs` (60-36000) required exactly with override. |
 | `dns_destination_ips_id` | string | Leave unset for the shared pool auto-assign. |
 | `client_default` | bool | Make this the account's default location. |
+| `dns64_enabled` | bool | Synthesize IPv6 answers for IPv4-only destinations (DNS64). Default false, always sent. |
 
 ### Outputs
 

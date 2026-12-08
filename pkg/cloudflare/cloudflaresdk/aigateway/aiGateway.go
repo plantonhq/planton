@@ -14,8 +14,11 @@ import (
 
 // Accepted Permissions
 //
+// - `AI Gateway Metadata Read`
 // - `AI Gateway Read`
 // - `AI Gateway Write`
+// - `AI Search Index Engine`
+// - `Auto Rag Write Run Engine`
 //
 // ## Example Usage
 //
@@ -57,6 +60,7 @@ import (
 //						S11: pulumi.String("FLAG"),
 //						S12: pulumi.String("FLAG"),
 //						S13: pulumi.String("FLAG"),
+//						S14: pulumi.String("FLAG"),
 //						S2:  pulumi.String("FLAG"),
 //						S3:  pulumi.String("FLAG"),
 //						S4:  pulumi.String("FLAG"),
@@ -73,6 +77,7 @@ import (
 //						S11: pulumi.String("FLAG"),
 //						S12: pulumi.String("FLAG"),
 //						S13: pulumi.String("FLAG"),
+//						S14: pulumi.String("FLAG"),
 //						S2:  pulumi.String("FLAG"),
 //						S3:  pulumi.String("FLAG"),
 //						S4:  pulumi.String("FLAG"),
@@ -88,6 +93,7 @@ import (
 //				LogManagementStrategy: pulumi.String("STOP_INSERTING"),
 //				Logpush:               pulumi.Bool(true),
 //				LogpushPublicKey:      pulumi.String("xxxxxxxxxxxxxxxx"),
+//				MultiproviderEnabled:  pulumi.Bool(true),
 //				Otels: cloudflare.AiGatewayOtelArray{
 //					&cloudflare.AiGatewayOtelArgs{
 //						Headers: pulumi.StringMap{
@@ -164,27 +170,38 @@ type AiGateway struct {
 
 	AccountId pulumi.StringOutput `pulumi:"accountId"`
 	// Unique identifier of the AI Gateway within the account.
-	AiGatewayId    pulumi.StringOutput `pulumi:"aiGatewayId"`
-	Authentication pulumi.BoolOutput   `pulumi:"authentication"`
+	AiGatewayId pulumi.StringOutput `pulumi:"aiGatewayId"`
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
+	Authentication pulumi.BoolOutput `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
-	ByokOnly                pulumi.BoolOutput            `pulumi:"byokOnly"`
-	CacheInvalidateOnUpdate pulumi.BoolOutput            `pulumi:"cacheInvalidateOnUpdate"`
-	CacheTtl                pulumi.IntOutput             `pulumi:"cacheTtl"`
-	CollectLogs             pulumi.BoolOutput            `pulumi:"collectLogs"`
-	CreatedAt               pulumi.StringOutput          `pulumi:"createdAt"`
-	Dlp                     AiGatewayDlpPtrOutput        `pulumi:"dlp"`
-	Guardrails              AiGatewayGuardrailsPtrOutput `pulumi:"guardrails"`
-	IsDefault               pulumi.BoolOutput            `pulumi:"isDefault"`
-	LogClassification       pulumi.BoolOutput            `pulumi:"logClassification"`
-	LogManagement           pulumi.IntOutput             `pulumi:"logManagement"`
+	ByokOnly                pulumi.BoolOutput     `pulumi:"byokOnly"`
+	CacheInvalidateOnUpdate pulumi.BoolOutput     `pulumi:"cacheInvalidateOnUpdate"`
+	CacheTtl                pulumi.IntOutput      `pulumi:"cacheTtl"`
+	CollectLogs             pulumi.BoolOutput     `pulumi:"collectLogs"`
+	CreatedAt               pulumi.StringOutput   `pulumi:"createdAt"`
+	Dlp                     AiGatewayDlpPtrOutput `pulumi:"dlp"`
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel pulumi.StringOutput `pulumi:"fedrampLevel"`
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode pulumi.StringOutput          `pulumi:"fedrampMode"`
+	Guardrails  AiGatewayGuardrailsPtrOutput `pulumi:"guardrails"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        pulumi.StringOutput `pulumi:"internalId"`
+	IsDefault         pulumi.BoolOutput   `pulumi:"isDefault"`
+	LogClassification pulumi.BoolOutput   `pulumi:"logClassification"`
+	LogManagement     pulumi.IntOutput    `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy pulumi.StringOutput      `pulumi:"logManagementStrategy"`
-	Logpush               pulumi.BoolOutput        `pulumi:"logpush"`
-	LogpushPublicKey      pulumi.StringPtrOutput   `pulumi:"logpushPublicKey"`
-	ModifiedAt            pulumi.StringOutput      `pulumi:"modifiedAt"`
-	Otels                 AiGatewayOtelArrayOutput `pulumi:"otels"`
-	RateLimitingInterval  pulumi.IntOutput         `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     pulumi.IntOutput         `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy pulumi.StringOutput    `pulumi:"logManagementStrategy"`
+	Logpush               pulumi.BoolOutput      `pulumi:"logpush"`
+	LogpushPublicKey      pulumi.StringPtrOutput `pulumi:"logpushPublicKey"`
+	ModifiedAt            pulumi.StringOutput    `pulumi:"modifiedAt"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled pulumi.BoolOutput        `pulumi:"multiproviderEnabled"`
+	Otels                AiGatewayOtelArrayOutput `pulumi:"otels"`
+	RateLimitingInterval pulumi.IntOutput         `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    pulumi.IntOutput         `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique pulumi.StringPtrOutput `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -195,8 +212,9 @@ type AiGateway struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts pulumi.IntPtrOutput        `pulumi:"retryMaxAttempts"`
 	SpendLimits      AiGatewaySpendLimitsOutput `pulumi:"spendLimits"`
-	StoreId          pulumi.StringOutput        `pulumi:"storeId"`
-	Stripe           AiGatewayStripePtrOutput   `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId pulumi.StringOutput      `pulumi:"storeId"`
+	Stripe  AiGatewayStripePtrOutput `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode pulumi.StringOutput `pulumi:"workersAiBillingMode"`
@@ -256,27 +274,38 @@ func GetAiGateway(ctx *pulumi.Context,
 type aiGatewayState struct {
 	AccountId *string `pulumi:"accountId"`
 	// Unique identifier of the AI Gateway within the account.
-	AiGatewayId    *string `pulumi:"aiGatewayId"`
-	Authentication *bool   `pulumi:"authentication"`
+	AiGatewayId *string `pulumi:"aiGatewayId"`
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
+	Authentication *bool `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
-	ByokOnly                *bool                `pulumi:"byokOnly"`
-	CacheInvalidateOnUpdate *bool                `pulumi:"cacheInvalidateOnUpdate"`
-	CacheTtl                *int                 `pulumi:"cacheTtl"`
-	CollectLogs             *bool                `pulumi:"collectLogs"`
-	CreatedAt               *string              `pulumi:"createdAt"`
-	Dlp                     *AiGatewayDlp        `pulumi:"dlp"`
-	Guardrails              *AiGatewayGuardrails `pulumi:"guardrails"`
-	IsDefault               *bool                `pulumi:"isDefault"`
-	LogClassification       *bool                `pulumi:"logClassification"`
-	LogManagement           *int                 `pulumi:"logManagement"`
+	ByokOnly                *bool         `pulumi:"byokOnly"`
+	CacheInvalidateOnUpdate *bool         `pulumi:"cacheInvalidateOnUpdate"`
+	CacheTtl                *int          `pulumi:"cacheTtl"`
+	CollectLogs             *bool         `pulumi:"collectLogs"`
+	CreatedAt               *string       `pulumi:"createdAt"`
+	Dlp                     *AiGatewayDlp `pulumi:"dlp"`
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel *string `pulumi:"fedrampLevel"`
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode *string              `pulumi:"fedrampMode"`
+	Guardrails  *AiGatewayGuardrails `pulumi:"guardrails"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        *string `pulumi:"internalId"`
+	IsDefault         *bool   `pulumi:"isDefault"`
+	LogClassification *bool   `pulumi:"logClassification"`
+	LogManagement     *int    `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy *string         `pulumi:"logManagementStrategy"`
-	Logpush               *bool           `pulumi:"logpush"`
-	LogpushPublicKey      *string         `pulumi:"logpushPublicKey"`
-	ModifiedAt            *string         `pulumi:"modifiedAt"`
-	Otels                 []AiGatewayOtel `pulumi:"otels"`
-	RateLimitingInterval  *int            `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     *int            `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy *string `pulumi:"logManagementStrategy"`
+	Logpush               *bool   `pulumi:"logpush"`
+	LogpushPublicKey      *string `pulumi:"logpushPublicKey"`
+	ModifiedAt            *string `pulumi:"modifiedAt"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled *bool           `pulumi:"multiproviderEnabled"`
+	Otels                []AiGatewayOtel `pulumi:"otels"`
+	RateLimitingInterval *int            `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    *int            `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique *string `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -287,8 +316,9 @@ type aiGatewayState struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts *int                  `pulumi:"retryMaxAttempts"`
 	SpendLimits      *AiGatewaySpendLimits `pulumi:"spendLimits"`
-	StoreId          *string               `pulumi:"storeId"`
-	Stripe           *AiGatewayStripe      `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId *string          `pulumi:"storeId"`
+	Stripe  *AiGatewayStripe `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode *string `pulumi:"workersAiBillingMode"`
@@ -298,7 +328,8 @@ type aiGatewayState struct {
 type AiGatewayState struct {
 	AccountId pulumi.StringPtrInput
 	// Unique identifier of the AI Gateway within the account.
-	AiGatewayId    pulumi.StringPtrInput
+	AiGatewayId pulumi.StringPtrInput
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 	Authentication pulumi.BoolPtrInput
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
 	ByokOnly                pulumi.BoolPtrInput
@@ -307,18 +338,28 @@ type AiGatewayState struct {
 	CollectLogs             pulumi.BoolPtrInput
 	CreatedAt               pulumi.StringPtrInput
 	Dlp                     AiGatewayDlpPtrInput
-	Guardrails              AiGatewayGuardrailsPtrInput
-	IsDefault               pulumi.BoolPtrInput
-	LogClassification       pulumi.BoolPtrInput
-	LogManagement           pulumi.IntPtrInput
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel pulumi.StringPtrInput
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode pulumi.StringPtrInput
+	Guardrails  AiGatewayGuardrailsPtrInput
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        pulumi.StringPtrInput
+	IsDefault         pulumi.BoolPtrInput
+	LogClassification pulumi.BoolPtrInput
+	LogManagement     pulumi.IntPtrInput
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
 	LogManagementStrategy pulumi.StringPtrInput
 	Logpush               pulumi.BoolPtrInput
 	LogpushPublicKey      pulumi.StringPtrInput
 	ModifiedAt            pulumi.StringPtrInput
-	Otels                 AiGatewayOtelArrayInput
-	RateLimitingInterval  pulumi.IntPtrInput
-	RateLimitingLimit     pulumi.IntPtrInput
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled pulumi.BoolPtrInput
+	Otels                AiGatewayOtelArrayInput
+	RateLimitingInterval pulumi.IntPtrInput
+	RateLimitingLimit    pulumi.IntPtrInput
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique pulumi.StringPtrInput
 	// Backoff strategy for retry delays
@@ -329,8 +370,9 @@ type AiGatewayState struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts pulumi.IntPtrInput
 	SpendLimits      AiGatewaySpendLimitsPtrInput
-	StoreId          pulumi.StringPtrInput
-	Stripe           AiGatewayStripePtrInput
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId pulumi.StringPtrInput
+	Stripe  AiGatewayStripePtrInput
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode pulumi.StringPtrInput
@@ -344,8 +386,9 @@ func (AiGatewayState) ElementType() reflect.Type {
 type aiGatewayArgs struct {
 	AccountId string `pulumi:"accountId"`
 	// Unique identifier of the AI Gateway within the account.
-	AiGatewayId    string `pulumi:"aiGatewayId"`
-	Authentication *bool  `pulumi:"authentication"`
+	AiGatewayId string `pulumi:"aiGatewayId"`
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
+	Authentication *bool `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
 	ByokOnly                *bool                `pulumi:"byokOnly"`
 	CacheInvalidateOnUpdate bool                 `pulumi:"cacheInvalidateOnUpdate"`
@@ -356,12 +399,14 @@ type aiGatewayArgs struct {
 	LogClassification       *bool                `pulumi:"logClassification"`
 	LogManagement           *int                 `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy *string         `pulumi:"logManagementStrategy"`
-	Logpush               *bool           `pulumi:"logpush"`
-	LogpushPublicKey      *string         `pulumi:"logpushPublicKey"`
-	Otels                 []AiGatewayOtel `pulumi:"otels"`
-	RateLimitingInterval  int             `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     int             `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy *string `pulumi:"logManagementStrategy"`
+	Logpush               *bool   `pulumi:"logpush"`
+	LogpushPublicKey      *string `pulumi:"logpushPublicKey"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled *bool           `pulumi:"multiproviderEnabled"`
+	Otels                []AiGatewayOtel `pulumi:"otels"`
+	RateLimitingInterval int             `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    int             `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique *string `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -372,8 +417,9 @@ type aiGatewayArgs struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts *int                  `pulumi:"retryMaxAttempts"`
 	SpendLimits      *AiGatewaySpendLimits `pulumi:"spendLimits"`
-	StoreId          *string               `pulumi:"storeId"`
-	Stripe           *AiGatewayStripe      `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId *string          `pulumi:"storeId"`
+	Stripe  *AiGatewayStripe `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode *string `pulumi:"workersAiBillingMode"`
@@ -384,7 +430,8 @@ type aiGatewayArgs struct {
 type AiGatewayArgs struct {
 	AccountId pulumi.StringInput
 	// Unique identifier of the AI Gateway within the account.
-	AiGatewayId    pulumi.StringInput
+	AiGatewayId pulumi.StringInput
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 	Authentication pulumi.BoolPtrInput
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
 	ByokOnly                pulumi.BoolPtrInput
@@ -399,9 +446,11 @@ type AiGatewayArgs struct {
 	LogManagementStrategy pulumi.StringPtrInput
 	Logpush               pulumi.BoolPtrInput
 	LogpushPublicKey      pulumi.StringPtrInput
-	Otels                 AiGatewayOtelArrayInput
-	RateLimitingInterval  pulumi.IntInput
-	RateLimitingLimit     pulumi.IntInput
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled pulumi.BoolPtrInput
+	Otels                AiGatewayOtelArrayInput
+	RateLimitingInterval pulumi.IntInput
+	RateLimitingLimit    pulumi.IntInput
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique pulumi.StringPtrInput
 	// Backoff strategy for retry delays
@@ -412,8 +461,9 @@ type AiGatewayArgs struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts pulumi.IntPtrInput
 	SpendLimits      AiGatewaySpendLimitsPtrInput
-	StoreId          pulumi.StringPtrInput
-	Stripe           AiGatewayStripePtrInput
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId pulumi.StringPtrInput
+	Stripe  AiGatewayStripePtrInput
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode pulumi.StringPtrInput
@@ -516,6 +566,7 @@ func (o AiGatewayOutput) AiGatewayId() pulumi.StringOutput {
 	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.AiGatewayId }).(pulumi.StringOutput)
 }
 
+// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 func (o AiGatewayOutput) Authentication() pulumi.BoolOutput {
 	return o.ApplyT(func(v *AiGateway) pulumi.BoolOutput { return v.Authentication }).(pulumi.BoolOutput)
 }
@@ -545,8 +596,25 @@ func (o AiGatewayOutput) Dlp() AiGatewayDlpPtrOutput {
 	return o.ApplyT(func(v *AiGateway) AiGatewayDlpPtrOutput { return v.Dlp }).(AiGatewayDlpPtrOutput)
 }
 
+// FedRAMP compliance level: fedramp-medium or fedramp-high.
+// Available values: "fedramp-medium", "fedramp-high".
+func (o AiGatewayOutput) FedrampLevel() pulumi.StringOutput {
+	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.FedrampLevel }).(pulumi.StringOutput)
+}
+
+// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+// Available values: "prefer", "require".
+func (o AiGatewayOutput) FedrampMode() pulumi.StringOutput {
+	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.FedrampMode }).(pulumi.StringOutput)
+}
+
 func (o AiGatewayOutput) Guardrails() AiGatewayGuardrailsPtrOutput {
 	return o.ApplyT(func(v *AiGateway) AiGatewayGuardrailsPtrOutput { return v.Guardrails }).(AiGatewayGuardrailsPtrOutput)
+}
+
+// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+func (o AiGatewayOutput) InternalId() pulumi.StringOutput {
+	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.InternalId }).(pulumi.StringOutput)
 }
 
 func (o AiGatewayOutput) IsDefault() pulumi.BoolOutput {
@@ -576,6 +644,11 @@ func (o AiGatewayOutput) LogpushPublicKey() pulumi.StringPtrOutput {
 
 func (o AiGatewayOutput) ModifiedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.ModifiedAt }).(pulumi.StringOutput)
+}
+
+// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+func (o AiGatewayOutput) MultiproviderEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v *AiGateway) pulumi.BoolOutput { return v.MultiproviderEnabled }).(pulumi.BoolOutput)
 }
 
 func (o AiGatewayOutput) Otels() AiGatewayOtelArrayOutput {
@@ -615,6 +688,7 @@ func (o AiGatewayOutput) SpendLimits() AiGatewaySpendLimitsOutput {
 	return o.ApplyT(func(v *AiGateway) AiGatewaySpendLimitsOutput { return v.SpendLimits }).(AiGatewaySpendLimitsOutput)
 }
 
+// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
 func (o AiGatewayOutput) StoreId() pulumi.StringOutput {
 	return o.ApplyT(func(v *AiGateway) pulumi.StringOutput { return v.StoreId }).(pulumi.StringOutput)
 }

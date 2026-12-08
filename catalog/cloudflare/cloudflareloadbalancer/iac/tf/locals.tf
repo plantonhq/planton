@@ -112,4 +112,34 @@ locals {
       }
     }
   ]
+
+  # Pool sets: the spec's typed list -> the provider's pool_sets[] shape.
+  # match_all is the provider's match.default.
+  pool_sets = [
+    for ps in try(var.spec.pool_sets, []) : {
+      name     = try(ps.name, "") != "" ? ps.name : null
+      disabled = try(ps.disabled, false)
+      match = try(ps.match, null) == null ? null : {
+        default = try(ps.match.match_all, false)
+        topology = try(ps.match.topology, null) == null ? null : {
+          countries = length(try(ps.match.topology.countries, [])) > 0 ? ps.match.topology.countries : null
+          pops      = length(try(ps.match.topology.pops, [])) > 0 ? ps.match.topology.pops : null
+          regions   = length(try(ps.match.topology.regions, [])) > 0 ? ps.match.topology.regions : null
+        }
+      }
+      fixed_response = try(ps.fixed_response, null) == null ? null : {
+        content_type = try(ps.fixed_response.content_type, "") != "" ? ps.fixed_response.content_type : null
+        location     = try(ps.fixed_response.location, "") != "" ? ps.fixed_response.location : null
+        message_body = try(ps.fixed_response.message_body, "") != "" ? ps.fixed_response.message_body : null
+        status_code  = try(ps.fixed_response.status_code, 0) != 0 ? ps.fixed_response.status_code : null
+      }
+      overrides = try(ps.overrides, null) == null ? null : {
+        pools               = length(try(ps.overrides.pools, [])) > 0 ? ps.overrides.pools : null
+        fallback_pool       = try(ps.overrides.fallback_pool, "") != "" ? ps.overrides.fallback_pool : null
+        steering_policy     = try(ps.overrides.steering_policy, null)
+        pool_weights        = length(try(ps.overrides.pool_weights, {})) > 0 ? ps.overrides.pool_weights : null
+        pool_default_weight = try(ps.overrides.pool_default_weight, null)
+      }
+    }
+  ]
 }

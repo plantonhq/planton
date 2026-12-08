@@ -72,7 +72,7 @@ type LookupEmailRoutingRuleResult struct {
 	Filter  *GetEmailRoutingRuleFilter `pulumi:"filter"`
 	// Routing rule identifier.
 	Id string `pulumi:"id"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.
 	Matchers []GetEmailRoutingRuleMatcher `pulumi:"matchers"`
 	// Routing rule name.
 	Name string `pulumi:"name"`
@@ -145,7 +145,7 @@ func (o LookupEmailRoutingRuleResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupEmailRoutingRuleResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Matching patterns to forward to your actions.
+// Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.
 func (o LookupEmailRoutingRuleResultOutput) Matchers() GetEmailRoutingRuleMatcherArrayOutput {
 	return o.ApplyT(func(v LookupEmailRoutingRuleResult) []GetEmailRoutingRuleMatcher { return v.Matchers }).(GetEmailRoutingRuleMatcherArrayOutput)
 }

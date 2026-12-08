@@ -39,7 +39,13 @@ spec:
   # managing the retired foundation_dns the API still reports.
   # The portfolio's root-dot NS record (content `...googledomains.com.`, which
   # the terraform module now sends without the dot, as the record kind's does)
-  # joined after that run; its live proof on both engines is still owed.
+  # joined after that run.
+  # Proven live 2026-12-09 on cloudflare/cloudflare 5.30.0 (pulumi-cloudflare
+  # v6.25.0), with the retired foundation_dns no longer in the provider and
+  # the modules' ignore of it removed: minimal, dns-settings and
+  # records-portfolio (the root-dot NS record included) ran the full
+  # lifecycle on both engines with the apply-idempotency gate green, and the
+  # Terraform lane's import round-trip re-imported each at zero change.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15

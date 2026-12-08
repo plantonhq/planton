@@ -28,7 +28,10 @@ resource "cloudflare_zero_trust_organization" "main" {
   auto_redirect_to_identity   = try(var.spec.auto_redirect_to_identity, null)
   mfa_required_for_all_apps   = try(var.spec.mfa_required_for_all_apps, null)
   is_ui_read_only             = try(var.spec.is_ui_read_only, null)
-  ui_read_only_toggle_reason  = try(var.spec.ui_read_only_toggle_reason, "") != "" ? var.spec.ui_read_only_toggle_reason : null
+
+  # Always sent: the provider defaults it to false when left out.
+  disable_end_user_app_creation = var.spec.disable_end_user_app_creation
+  ui_read_only_toggle_reason    = try(var.spec.ui_read_only_toggle_reason, "") != "" ? var.spec.ui_read_only_toggle_reason : null
 
   custom_pages = try(var.spec.custom_pages, null) != null ? {
     forbidden       = try(var.spec.custom_pages.forbidden, "") != "" ? var.spec.custom_pages.forbidden : null

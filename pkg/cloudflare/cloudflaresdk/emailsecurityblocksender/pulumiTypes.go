@@ -17,6 +17,8 @@ type GetEmailSecurityBlockSenderFilter struct {
 	// The sorting direction.
 	// Available values: "asc", "desc".
 	Direction *string `pulumi:"direction"`
+	// Filter to return only expired patterns (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only patterns that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+	Expired *bool `pulumi:"expired"`
 	// Field to sort by.
 	// Available values: "pattern", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 	Order *string `pulumi:"order"`
@@ -44,6 +46,8 @@ type GetEmailSecurityBlockSenderFilterArgs struct {
 	// The sorting direction.
 	// Available values: "asc", "desc".
 	Direction pulumi.StringPtrInput `pulumi:"direction"`
+	// Filter to return only expired patterns (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only patterns that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+	Expired pulumi.BoolPtrInput `pulumi:"expired"`
 	// Field to sort by.
 	// Available values: "pattern", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 	Order pulumi.StringPtrInput `pulumi:"order"`
@@ -139,6 +143,11 @@ func (o GetEmailSecurityBlockSenderFilterOutput) Direction() pulumi.StringPtrOut
 	return o.ApplyT(func(v GetEmailSecurityBlockSenderFilter) *string { return v.Direction }).(pulumi.StringPtrOutput)
 }
 
+// Filter to return only expired patterns (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only patterns that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+func (o GetEmailSecurityBlockSenderFilterOutput) Expired() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v GetEmailSecurityBlockSenderFilter) *bool { return v.Expired }).(pulumi.BoolPtrOutput)
+}
+
 // Field to sort by.
 // Available values: "pattern", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 func (o GetEmailSecurityBlockSenderFilterOutput) Order() pulumi.StringPtrOutput {
@@ -196,6 +205,16 @@ func (o GetEmailSecurityBlockSenderFilterPtrOutput) Direction() pulumi.StringPtr
 	}).(pulumi.StringPtrOutput)
 }
 
+// Filter to return only expired patterns (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only patterns that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+func (o GetEmailSecurityBlockSenderFilterPtrOutput) Expired() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *GetEmailSecurityBlockSenderFilter) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Expired
+	}).(pulumi.BoolPtrOutput)
+}
+
 // Field to sort by.
 // Available values: "pattern", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 func (o GetEmailSecurityBlockSenderFilterPtrOutput) Order() pulumi.StringPtrOutput {
@@ -241,6 +260,8 @@ func (o GetEmailSecurityBlockSenderFilterPtrOutput) Search() pulumi.StringPtrOut
 type GetEmailSecurityBlockSendersResult struct {
 	Comments  string `pulumi:"comments"`
 	CreatedAt string `pulumi:"createdAt"`
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt string `pulumi:"expiresAt"`
 	// Blocked sender pattern identifier.
 	Id string `pulumi:"id"`
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
@@ -275,6 +296,8 @@ type GetEmailSecurityBlockSendersResultInput interface {
 type GetEmailSecurityBlockSendersResultArgs struct {
 	Comments  pulumi.StringInput `pulumi:"comments"`
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
+	// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 	// Blocked sender pattern identifier.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Whether <span pulumi-lang-nodejs="`pattern`" pulumi-lang-dotnet="`Pattern`" pulumi-lang-go="`pattern`" pulumi-lang-python="`pattern`" pulumi-lang-yaml="`pattern`" pulumi-lang-java="`pattern`" pulumi-lang-hcl="`pattern`">`pattern`</span> is a regular expression instead of a literal value.
@@ -352,6 +375,11 @@ func (o GetEmailSecurityBlockSendersResultOutput) Comments() pulumi.StringOutput
 
 func (o GetEmailSecurityBlockSendersResultOutput) CreatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailSecurityBlockSendersResult) string { return v.CreatedAt }).(pulumi.StringOutput)
+}
+
+// Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> to clear the expiration.
+func (o GetEmailSecurityBlockSendersResultOutput) ExpiresAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetEmailSecurityBlockSendersResult) string { return v.ExpiresAt }).(pulumi.StringOutput)
 }
 
 // Blocked sender pattern identifier.

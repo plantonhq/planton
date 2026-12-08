@@ -250,9 +250,14 @@ type CloudflareZeroTrustAccessPolicySpec struct {
 	// Connection rules for infrastructure / RDP targets this policy guards.
 	ConnectionRules *CloudflareZeroTrustAccessPolicyConnectionRules `protobuf:"bytes,13,opt,name=connection_rules,json=connectionRules,proto3" json:"connection_rules,omitempty"`
 	// Per-policy multi-factor requirements layered on top of the matched identity.
-	MfaConfig     *CloudflareZeroTrustAccessPolicyMfaConfig `protobuf:"bytes,14,opt,name=mfa_config,json=mfaConfig,proto3" json:"mfa_config,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MfaConfig *CloudflareZeroTrustAccessPolicyMfaConfig `protobuf:"bytes,14,opt,name=mfa_config,json=mfaConfig,proto3" json:"mfa_config,omitempty"`
+	// For cross-account WARP authentication: the account whose policy resources
+	// and identities resolve this policy. That account must already trust the
+	// account that owns the policy. Leave empty to resolve in the owning
+	// account (the common case).
+	PolicyResolutionAccountId string `protobuf:"bytes,15,opt,name=policy_resolution_account_id,json=policyResolutionAccountId,proto3" json:"policy_resolution_account_id,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustAccessPolicySpec) Reset() {
@@ -381,6 +386,13 @@ func (x *CloudflareZeroTrustAccessPolicySpec) GetMfaConfig() *CloudflareZeroTrus
 		return x.MfaConfig
 	}
 	return nil
+}
+
+func (x *CloudflareZeroTrustAccessPolicySpec) GetPolicyResolutionAccountId() string {
+	if x != nil {
+		return x.PolicyResolutionAccountId
+	}
+	return ""
 }
 
 // CloudflareZeroTrustAccessPolicyApprovalGroup is one approver group in an
@@ -2285,7 +2297,7 @@ var File_catalog_cloudflare_cloudflarezerotrustaccesspolicy_v1alpha1_spec_proto 
 
 const file_catalog_cloudflare_cloudflarezerotrustaccesspolicy_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Fcatalog/cloudflare/cloudflarezerotrustaccesspolicy/v1alpha1/spec.proto\x12?dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdf\f\n" +
+	"Fcatalog/cloudflare/cloudflarezerotrustaccesspolicy/v1alpha1/spec.proto\x12?dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc5\x0e\n" +
 	"#CloudflareZeroTrustAccessPolicySpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12\x1b\n" +
@@ -2305,7 +2317,9 @@ const file_catalog_cloudflare_cloudflarezerotrustaccesspolicy_v1alpha1_spec_prot
 	"\x1cpurpose_justification_prompt\x18\f \x01(\tR\x1apurposeJustificationPrompt\x12\x9a\x01\n" +
 	"\x10connection_rules\x18\r \x01(\v2o.dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1.CloudflareZeroTrustAccessPolicyConnectionRulesR\x0fconnectionRules\x12\x88\x01\n" +
 	"\n" +
-	"mfa_config\x18\x0e \x01(\v2i.dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1.CloudflareZeroTrustAccessPolicyMfaConfigR\tmfaConfigB\x13\n" +
+	"mfa_config\x18\x0e \x01(\v2i.dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1.CloudflareZeroTrustAccessPolicyMfaConfigR\tmfaConfig\x12\xe3\x01\n" +
+	"\x1cpolicy_resolution_account_id\x18\x0f \x01(\tB\xa1\x01\xbaH\x9d\x01\xba\x01\x99\x01\n" +
+	"\"policy_resolution_account_id.hex32\x12Bpolicy_resolution_account_id must be a 32-character hex account ID\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\x19policyResolutionAccountIdB\x13\n" +
 	"\x11_session_duration\"\xe7\x01\n" +
 	",CloudflareZeroTrustAccessPolicyApprovalGroup\x122\n" +
 	"\x10approvals_needed\x18\x01 \x01(\rB\a\xbaH\x04*\x02(\x01R\x0fapprovalsNeeded\x12'\n" +

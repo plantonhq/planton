@@ -10,6 +10,14 @@ exclusions:
     reason: the Origin CA service key authorizes only origin-certificate issuance -- a separate credential no catalog kind consumes; demand-driven with the first origin-CA kind
   - arg: base_url
     reason: API endpoint override for Cloudflare-API-compatible gateways is demand-driven; no adopter posture fronts the Cloudflare API today
+  - arg: max_backoff
+    reason: client request pacing and retry tuning is engine plumbing with provider-recommended defaults (4 requests a second, 4 retries, 1 to 30 seconds of backoff), not deployment configuration; the provider also reads it from its CLOUDFLARE_V5_* environment variables
+  - arg: min_backoff
+    reason: client request pacing and retry tuning is engine plumbing with provider-recommended defaults (4 requests a second, 4 retries, 1 to 30 seconds of backoff), not deployment configuration; the provider also reads it from its CLOUDFLARE_V5_* environment variables
+  - arg: retries
+    reason: client request pacing and retry tuning is engine plumbing with provider-recommended defaults (4 requests a second, 4 retries, 1 to 30 seconds of backoff), not deployment configuration; the provider also reads it from its CLOUDFLARE_V5_* environment variables
+  - arg: rps
+    reason: client request pacing and retry tuning is engine plumbing with provider-recommended defaults (4 requests a second, 4 retries, 1 to 30 seconds of backoff), not deployment configuration; the provider also reads it from its CLOUDFLARE_V5_* environment variables
   - arg: user_agent_operator_suffix
     reason: SDK user-agent decoration is client plumbing, not deployment configuration
 

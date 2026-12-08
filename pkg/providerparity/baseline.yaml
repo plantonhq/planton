@@ -48,7 +48,6 @@ entries:
   - kind:CloudflareLogpushJob
   - kind:CloudflareQueue
   - kind:CloudflareSecretsStore
-  - kind:CloudflareTurnstileWidget
   - kind:CloudflareWorker
   - kind:CloudflareWorkersKvPair
   - kind:CloudflareWorkflow

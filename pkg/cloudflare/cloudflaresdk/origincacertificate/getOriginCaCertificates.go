@@ -28,8 +28,6 @@ import (
 //		pulumi.Run(func(ctx *pulumi.Context) error {
 //			_, err := cloudflare.GetOriginCaCertificates(ctx, &cloudflare.LookupOriginCaCertificatesArgs{
 //				ZoneId: "023e105f4ecef8ad9ca31a8372d0c353",
-//				Limit:  pulumi.IntRef(10),
-//				Offset: pulumi.IntRef(10),
 //			}, nil)
 //			if err != nil {
 //				return err
@@ -52,24 +50,16 @@ func LookupOriginCaCertificates(ctx *pulumi.Context, args *LookupOriginCaCertifi
 
 // A collection of arguments for invoking getOriginCaCertificates.
 type LookupOriginCaCertificatesArgs struct {
-	// Limit to the number of records returned.
-	Limit *int `pulumi:"limit"`
 	// Max items to fetch, default: 1000
 	MaxItems *int `pulumi:"maxItems"`
-	// Offset the results.
-	Offset *int `pulumi:"offset"`
 	// Identifier.
 	ZoneId string `pulumi:"zoneId"`
 }
 
 // A collection of values returned by getOriginCaCertificates.
 type LookupOriginCaCertificatesResult struct {
-	// Limit to the number of records returned.
-	Limit *int `pulumi:"limit"`
 	// Max items to fetch, default: 1000
 	MaxItems *int `pulumi:"maxItems"`
-	// Offset the results.
-	Offset *int `pulumi:"offset"`
 	// The items returned by the data source
 	Results []GetOriginCaCertificatesResult `pulumi:"results"`
 	// Identifier.
@@ -83,12 +73,8 @@ func LookupOriginCaCertificatesOutput(ctx *pulumi.Context, args LookupOriginCaCe
 
 // A collection of arguments for invoking getOriginCaCertificates.
 type LookupOriginCaCertificatesOutputArgs struct {
-	// Limit to the number of records returned.
-	Limit pulumi.IntPtrInput `pulumi:"limit"`
 	// Max items to fetch, default: 1000
 	MaxItems pulumi.IntPtrInput `pulumi:"maxItems"`
-	// Offset the results.
-	Offset pulumi.IntPtrInput `pulumi:"offset"`
 	// Identifier.
 	ZoneId pulumi.StringInput `pulumi:"zoneId"`
 }
@@ -112,19 +98,9 @@ func (o LookupOriginCaCertificatesResultOutput) ToLookupOriginCaCertificatesResu
 	return o
 }
 
-// Limit to the number of records returned.
-func (o LookupOriginCaCertificatesResultOutput) Limit() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v LookupOriginCaCertificatesResult) *int { return v.Limit }).(pulumi.IntPtrOutput)
-}
-
 // Max items to fetch, default: 1000
 func (o LookupOriginCaCertificatesResultOutput) MaxItems() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v LookupOriginCaCertificatesResult) *int { return v.MaxItems }).(pulumi.IntPtrOutput)
-}
-
-// Offset the results.
-func (o LookupOriginCaCertificatesResultOutput) Offset() pulumi.IntPtrOutput {
-	return o.ApplyT(func(v LookupOriginCaCertificatesResult) *int { return v.Offset }).(pulumi.IntPtrOutput)
 }
 
 // The items returned by the data source

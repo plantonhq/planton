@@ -14,7 +14,7 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type ApiShieldAuthIdCharacteristic struct {
-	// The name of the characteristic field, i.e., the header or cookie name.
+	// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 	Name string `pulumi:"name"`
 	// The type of characteristic.
 	// Available values: "header", "cookie", "jwt".
@@ -33,7 +33,7 @@ type ApiShieldAuthIdCharacteristicInput interface {
 }
 
 type ApiShieldAuthIdCharacteristicArgs struct {
-	// The name of the characteristic field, i.e., the header or cookie name.
+	// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 	Name pulumi.StringInput `pulumi:"name"`
 	// The type of characteristic.
 	// Available values: "header", "cookie", "jwt".
@@ -91,7 +91,7 @@ func (o ApiShieldAuthIdCharacteristicOutput) ToApiShieldAuthIdCharacteristicOutp
 	return o
 }
 
-// The name of the characteristic field, i.e., the header or cookie name.
+// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 func (o ApiShieldAuthIdCharacteristicOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v ApiShieldAuthIdCharacteristic) string { return v.Name }).(pulumi.StringOutput)
 }
@@ -123,7 +123,7 @@ func (o ApiShieldAuthIdCharacteristicArrayOutput) Index(i pulumi.IntInput) ApiSh
 }
 
 type GetApiShieldAuthIdCharacteristic struct {
-	// The name of the characteristic field, i.e., the header or cookie name.
+	// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 	Name string `pulumi:"name"`
 	// The type of characteristic.
 	// Available values: "header", "cookie", "jwt".
@@ -142,7 +142,7 @@ type GetApiShieldAuthIdCharacteristicInput interface {
 }
 
 type GetApiShieldAuthIdCharacteristicArgs struct {
-	// The name of the characteristic field, i.e., the header or cookie name.
+	// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 	Name pulumi.StringInput `pulumi:"name"`
 	// The type of characteristic.
 	// Available values: "header", "cookie", "jwt".
@@ -200,7 +200,7 @@ func (o GetApiShieldAuthIdCharacteristicOutput) ToGetApiShieldAuthIdCharacterist
 	return o
 }
 
-// The name of the characteristic field, i.e., the header or cookie name.
+// For `type: header` or `type: cookie`: The name of the characteristic field, i.e., the header or cookie name.
 func (o GetApiShieldAuthIdCharacteristicOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetApiShieldAuthIdCharacteristic) string { return v.Name }).(pulumi.StringOutput)
 }

@@ -33,6 +33,8 @@ type ZeroTrustAccessIdentityProviderConfig struct {
 	// Your OAuth Client ID
 	ClientId *string `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret *string `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled *bool `pulumi:"conditionalAccessEnabled"`
@@ -44,13 +46,22 @@ type ZeroTrustAccessIdentityProviderConfig struct {
 	EmailClaimName *string `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption *bool `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn *bool `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes []ZeroTrustAccessIdentityProviderConfigHeaderAttribute `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts []string `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl *string `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -60,6 +71,8 @@ type ZeroTrustAccessIdentityProviderConfig struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength *int `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl *string `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount *string `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -69,6 +82,8 @@ type ZeroTrustAccessIdentityProviderConfig struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled *bool `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      *string `pulumi:"prompt"`
 	RedirectUrl *string `pulumi:"redirectUrl"`
@@ -82,7 +97,7 @@ type ZeroTrustAccessIdentityProviderConfig struct {
 	SsoTargetUrl *string `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups *bool `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl *string `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint *bool `pulumi:"useLoginHint"`
@@ -119,6 +134,8 @@ type ZeroTrustAccessIdentityProviderConfigArgs struct {
 	// Your OAuth Client ID
 	ClientId pulumi.StringPtrInput `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret pulumi.StringPtrInput `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled pulumi.BoolPtrInput `pulumi:"conditionalAccessEnabled"`
@@ -130,13 +147,22 @@ type ZeroTrustAccessIdentityProviderConfigArgs struct {
 	EmailClaimName pulumi.StringPtrInput `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption pulumi.BoolPtrInput `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn pulumi.BoolPtrInput `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes ZeroTrustAccessIdentityProviderConfigHeaderAttributeArrayInput `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts pulumi.StringArrayInput `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl pulumi.StringPtrInput `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -146,6 +172,8 @@ type ZeroTrustAccessIdentityProviderConfigArgs struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength pulumi.IntPtrInput `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl pulumi.StringPtrInput `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount pulumi.StringPtrInput `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -155,6 +183,8 @@ type ZeroTrustAccessIdentityProviderConfigArgs struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled pulumi.BoolPtrInput `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      pulumi.StringPtrInput `pulumi:"prompt"`
 	RedirectUrl pulumi.StringPtrInput `pulumi:"redirectUrl"`
@@ -168,7 +198,7 @@ type ZeroTrustAccessIdentityProviderConfigArgs struct {
 	SsoTargetUrl pulumi.StringPtrInput `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups pulumi.BoolPtrInput `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl pulumi.StringPtrInput `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint pulumi.BoolPtrInput `pulumi:"useLoginHint"`
@@ -297,6 +327,8 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) ClientId() pulumi.StringPtr
 }
 
 // Your OAuth Client Secret
+//
+// The client secret from the Duo Generic OIDC Relying Party metadata.
 func (o ZeroTrustAccessIdentityProviderConfigOutput) ClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *string { return v.ClientSecret }).(pulumi.StringPtrOutput)
 }
@@ -323,6 +355,13 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) EmailClaimName() pulumi.Str
 
 // Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 // SAML assertions using the certificate from the assigned certificate set.
+//
+// To enable encryption:
+// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+// 3. Configure the public certificate in your external Identity Provider
+//
+// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 func (o ZeroTrustAccessIdentityProviderConfigOutput) EnableEncryption() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *bool { return v.EnableEncryption }).(pulumi.BoolPtrOutput)
 }
@@ -339,11 +378,13 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) HeaderAttributes() ZeroTrus
 	}).(ZeroTrustAccessIdentityProviderConfigHeaderAttributeArrayOutput)
 }
 
-// X509 certificate to verify the signature in the SAML authentication response
+// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 func (o ZeroTrustAccessIdentityProviderConfigOutput) IdpPublicCerts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) []string { return v.IdpPublicCerts }).(pulumi.StringArrayOutput)
 }
 
+// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+//
 // IdP Entity ID or Issuer URL
 func (o ZeroTrustAccessIdentityProviderConfigOutput) IssuerUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *string { return v.IssuerUrl }).(pulumi.StringPtrOutput)
@@ -360,6 +401,11 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) LoginPageAutoPrompt() pulum
 // Set this if your IdP enforces a URL length limit.
 func (o ZeroTrustAccessIdentityProviderConfigOutput) MaxSsoUrlLength() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *int { return v.MaxSsoUrlLength }).(pulumi.IntPtrOutput)
+}
+
+// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+func (o ZeroTrustAccessIdentityProviderConfigOutput) MetadataUrl() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *string { return v.MetadataUrl }).(pulumi.StringPtrOutput)
 }
 
 // Your okta account url
@@ -383,6 +429,8 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) PkceEnabled() pulumi.BoolPt
 }
 
 // Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+//
+// Configures the prompt behavior for Google authentication.
 // Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 func (o ZeroTrustAccessIdentityProviderConfigOutput) Prompt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *string { return v.Prompt }).(pulumi.StringPtrOutput)
@@ -417,7 +465,7 @@ func (o ZeroTrustAccessIdentityProviderConfigOutput) SupportGroups() pulumi.Bool
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *bool { return v.SupportGroups }).(pulumi.BoolPtrOutput)
 }
 
-// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 func (o ZeroTrustAccessIdentityProviderConfigOutput) TokenUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessIdentityProviderConfig) *string { return v.TokenUrl }).(pulumi.StringPtrOutput)
 }
@@ -542,6 +590,8 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) ClientId() pulumi.String
 }
 
 // Your OAuth Client Secret
+//
+// The client secret from the Duo Generic OIDC Relying Party metadata.
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) ClientSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *string {
 		if v == nil {
@@ -593,6 +643,13 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) EmailClaimName() pulumi.
 
 // Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 // SAML assertions using the certificate from the assigned certificate set.
+//
+// To enable encryption:
+// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+// 3. Configure the public certificate in your external Identity Provider
+//
+// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) EnableEncryption() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *bool {
 		if v == nil {
@@ -622,7 +679,7 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) HeaderAttributes() ZeroT
 	}).(ZeroTrustAccessIdentityProviderConfigHeaderAttributeArrayOutput)
 }
 
-// X509 certificate to verify the signature in the SAML authentication response
+// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) IdpPublicCerts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) []string {
 		if v == nil {
@@ -632,6 +689,8 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) IdpPublicCerts() pulumi.
 	}).(pulumi.StringArrayOutput)
 }
 
+// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+//
 // IdP Entity ID or Issuer URL
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) IssuerUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *string {
@@ -663,6 +722,16 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) MaxSsoUrlLength() pulumi
 		}
 		return v.MaxSsoUrlLength
 	}).(pulumi.IntPtrOutput)
+}
+
+// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) MetadataUrl() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *string {
+		if v == nil {
+			return nil
+		}
+		return v.MetadataUrl
+	}).(pulumi.StringPtrOutput)
 }
 
 // Your okta account url
@@ -706,6 +775,8 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) PkceEnabled() pulumi.Boo
 }
 
 // Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+//
+// Configures the prompt behavior for Google authentication.
 // Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) Prompt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *string {
@@ -775,7 +846,7 @@ func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) SupportGroups() pulumi.B
 	}).(pulumi.BoolPtrOutput)
 }
 
-// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 func (o ZeroTrustAccessIdentityProviderConfigPtrOutput) TokenUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustAccessIdentityProviderConfig) *string {
 		if v == nil {
@@ -1572,6 +1643,8 @@ type GetZeroTrustAccessIdentityProviderConfig struct {
 	// Your OAuth Client ID
 	ClientId string `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret string `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled bool `pulumi:"conditionalAccessEnabled"`
@@ -1583,13 +1656,22 @@ type GetZeroTrustAccessIdentityProviderConfig struct {
 	EmailClaimName string `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption bool `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn bool `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes []GetZeroTrustAccessIdentityProviderConfigHeaderAttribute `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts []string `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl string `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -1599,6 +1681,8 @@ type GetZeroTrustAccessIdentityProviderConfig struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength int `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl string `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount string `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -1608,6 +1692,8 @@ type GetZeroTrustAccessIdentityProviderConfig struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled bool `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      string `pulumi:"prompt"`
 	RedirectUrl string `pulumi:"redirectUrl"`
@@ -1621,7 +1707,7 @@ type GetZeroTrustAccessIdentityProviderConfig struct {
 	SsoTargetUrl string `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups bool `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl string `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint bool `pulumi:"useLoginHint"`
@@ -1658,6 +1744,8 @@ type GetZeroTrustAccessIdentityProviderConfigArgs struct {
 	// Your OAuth Client ID
 	ClientId pulumi.StringInput `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret pulumi.StringInput `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled pulumi.BoolInput `pulumi:"conditionalAccessEnabled"`
@@ -1669,13 +1757,22 @@ type GetZeroTrustAccessIdentityProviderConfigArgs struct {
 	EmailClaimName pulumi.StringInput `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption pulumi.BoolInput `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn pulumi.BoolInput `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes GetZeroTrustAccessIdentityProviderConfigHeaderAttributeArrayInput `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts pulumi.StringArrayInput `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl pulumi.StringInput `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -1685,6 +1782,8 @@ type GetZeroTrustAccessIdentityProviderConfigArgs struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength pulumi.IntInput `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl pulumi.StringInput `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount pulumi.StringInput `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -1694,6 +1793,8 @@ type GetZeroTrustAccessIdentityProviderConfigArgs struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled pulumi.BoolInput `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      pulumi.StringInput `pulumi:"prompt"`
 	RedirectUrl pulumi.StringInput `pulumi:"redirectUrl"`
@@ -1707,7 +1808,7 @@ type GetZeroTrustAccessIdentityProviderConfigArgs struct {
 	SsoTargetUrl pulumi.StringInput `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups pulumi.BoolInput `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl pulumi.StringInput `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint pulumi.BoolInput `pulumi:"useLoginHint"`
@@ -1785,6 +1886,8 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) ClientId() pulumi.String
 }
 
 // Your OAuth Client Secret
+//
+// The client secret from the Duo Generic OIDC Relying Party metadata.
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) ClientSecret() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) string { return v.ClientSecret }).(pulumi.StringOutput)
 }
@@ -1811,6 +1914,13 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) EmailClaimName() pulumi.
 
 // Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 // SAML assertions using the certificate from the assigned certificate set.
+//
+// To enable encryption:
+// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+// 3. Configure the public certificate in your external Identity Provider
+//
+// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) EnableEncryption() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) bool { return v.EnableEncryption }).(pulumi.BoolOutput)
 }
@@ -1827,11 +1937,13 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) HeaderAttributes() GetZe
 	}).(GetZeroTrustAccessIdentityProviderConfigHeaderAttributeArrayOutput)
 }
 
-// X509 certificate to verify the signature in the SAML authentication response
+// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) IdpPublicCerts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) []string { return v.IdpPublicCerts }).(pulumi.StringArrayOutput)
 }
 
+// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+//
 // IdP Entity ID or Issuer URL
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) IssuerUrl() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) string { return v.IssuerUrl }).(pulumi.StringOutput)
@@ -1848,6 +1960,11 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) LoginPageAutoPrompt() pu
 // Set this if your IdP enforces a URL length limit.
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) MaxSsoUrlLength() pulumi.IntOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) int { return v.MaxSsoUrlLength }).(pulumi.IntOutput)
+}
+
+// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+func (o GetZeroTrustAccessIdentityProviderConfigOutput) MetadataUrl() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) string { return v.MetadataUrl }).(pulumi.StringOutput)
 }
 
 // Your okta account url
@@ -1871,6 +1988,8 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) PkceEnabled() pulumi.Boo
 }
 
 // Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+//
+// Configures the prompt behavior for Google authentication.
 // Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) Prompt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) string { return v.Prompt }).(pulumi.StringOutput)
@@ -1905,7 +2024,7 @@ func (o GetZeroTrustAccessIdentityProviderConfigOutput) SupportGroups() pulumi.B
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) bool { return v.SupportGroups }).(pulumi.BoolOutput)
 }
 
-// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 func (o GetZeroTrustAccessIdentityProviderConfigOutput) TokenUrl() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProviderConfig) string { return v.TokenUrl }).(pulumi.StringOutput)
 }
@@ -2455,7 +2574,7 @@ type GetZeroTrustAccessIdentityProvidersResult struct {
 	// The configuration settings for enabling a System for Cross-Domain Identity Management (SCIM) with the identity provider.
 	ScimConfig GetZeroTrustAccessIdentityProvidersResultScimConfig `pulumi:"scimConfig"`
 	// The type of identity provider. To determine the value for a specific provider, refer to our [developer documentation](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/).
-	// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
+	// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "duo", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
 	Type string `pulumi:"type"`
 }
 
@@ -2489,7 +2608,7 @@ type GetZeroTrustAccessIdentityProvidersResultArgs struct {
 	// The configuration settings for enabling a System for Cross-Domain Identity Management (SCIM) with the identity provider.
 	ScimConfig GetZeroTrustAccessIdentityProvidersResultScimConfigInput `pulumi:"scimConfig"`
 	// The type of identity provider. To determine the value for a specific provider, refer to our [developer documentation](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/).
-	// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
+	// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "duo", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
 	Type pulumi.StringInput `pulumi:"type"`
 }
 
@@ -2589,7 +2708,7 @@ func (o GetZeroTrustAccessIdentityProvidersResultOutput) ScimConfig() GetZeroTru
 }
 
 // The type of identity provider. To determine the value for a specific provider, refer to our [developer documentation](https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/).
-// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
+// Available values: "onetimepin", "azureAD", "saml", "centrify", "facebook", "github", "google-apps", "google", "linkedin", "oidc", "duo", "okta", "onelogin", "pingone", "yandex", "cloudflare", "passkeys".
 func (o GetZeroTrustAccessIdentityProvidersResultOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResult) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -2634,6 +2753,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfig struct {
 	// Your OAuth Client ID
 	ClientId string `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret string `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled bool `pulumi:"conditionalAccessEnabled"`
@@ -2645,13 +2766,22 @@ type GetZeroTrustAccessIdentityProvidersResultConfig struct {
 	EmailClaimName string `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption bool `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn bool `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes []GetZeroTrustAccessIdentityProvidersResultConfigHeaderAttribute `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts []string `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl string `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -2661,6 +2791,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfig struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength int `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl string `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount string `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -2670,6 +2802,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfig struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled bool `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      string `pulumi:"prompt"`
 	RedirectUrl string `pulumi:"redirectUrl"`
@@ -2683,7 +2817,7 @@ type GetZeroTrustAccessIdentityProvidersResultConfig struct {
 	SsoTargetUrl string `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups bool `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl string `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint bool `pulumi:"useLoginHint"`
@@ -2720,6 +2854,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfigArgs struct {
 	// Your OAuth Client ID
 	ClientId pulumi.StringInput `pulumi:"clientId"`
 	// Your OAuth Client Secret
+	//
+	// The client secret from the Duo Generic OIDC Relying Party metadata.
 	ClientSecret pulumi.StringInput `pulumi:"clientSecret"`
 	// Should Cloudflare try to load authentication contexts from your account
 	ConditionalAccessEnabled pulumi.BoolInput `pulumi:"conditionalAccessEnabled"`
@@ -2731,13 +2867,22 @@ type GetZeroTrustAccessIdentityProvidersResultConfigArgs struct {
 	EmailClaimName pulumi.StringInput `pulumi:"emailClaimName"`
 	// Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 	// SAML assertions using the certificate from the assigned certificate set.
+	//
+	// To enable encryption:
+	// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+	// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+	// 3. Configure the public certificate in your external Identity Provider
+	//
+	// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	EnableEncryption pulumi.BoolInput `pulumi:"enableEncryption"`
 	// Asks the IdP to reauthenticate the user for each SAML authentication request.
 	ForceAuthn pulumi.BoolInput `pulumi:"forceAuthn"`
 	// Add a list of attribute names that will be returned in the response header from the Access callback.
 	HeaderAttributes GetZeroTrustAccessIdentityProvidersResultConfigHeaderAttributeArrayInput `pulumi:"headerAttributes"`
-	// X509 certificate to verify the signature in the SAML authentication response
+	// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 	IdpPublicCerts pulumi.StringArrayInput `pulumi:"idpPublicCerts"`
+	// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+	//
 	// IdP Entity ID or Issuer URL
 	IssuerUrl pulumi.StringInput `pulumi:"issuerUrl"`
 	// When enabled, the Access login page automatically prompts the user to authenticate with a passkey.
@@ -2747,6 +2892,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfigArgs struct {
 	// is stored server-side and a short nonce is passed to the IdP instead.
 	// Set this if your IdP enforces a URL length limit.
 	MaxSsoUrlLength pulumi.IntInput `pulumi:"maxSsoUrlLength"`
+	// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+	MetadataUrl pulumi.StringInput `pulumi:"metadataUrl"`
 	// Your okta account url
 	OktaAccount pulumi.StringInput `pulumi:"oktaAccount"`
 	// Your OneLogin account url
@@ -2756,6 +2903,8 @@ type GetZeroTrustAccessIdentityProvidersResultConfigArgs struct {
 	// Enable Proof Key for Code Exchange (PKCE)
 	PkceEnabled pulumi.BoolInput `pulumi:"pkceEnabled"`
 	// Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+	//
+	// Configures the prompt behavior for Google authentication.
 	// Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 	Prompt      pulumi.StringInput `pulumi:"prompt"`
 	RedirectUrl pulumi.StringInput `pulumi:"redirectUrl"`
@@ -2769,7 +2918,7 @@ type GetZeroTrustAccessIdentityProvidersResultConfigArgs struct {
 	SsoTargetUrl pulumi.StringInput `pulumi:"ssoTargetUrl"`
 	// Should Cloudflare try to load groups from your account
 	SupportGroups pulumi.BoolInput `pulumi:"supportGroups"`
-	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+	// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 	TokenUrl pulumi.StringInput `pulumi:"tokenUrl"`
 	// Whether to use a previously authenticated Access email as a Google login hint when exactly one email matches the Workspace domain.
 	UseLoginHint pulumi.BoolInput `pulumi:"useLoginHint"`
@@ -2847,6 +2996,8 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) ClientId() pulumi
 }
 
 // Your OAuth Client Secret
+//
+// The client secret from the Duo Generic OIDC Relying Party metadata.
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) ClientSecret() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) string { return v.ClientSecret }).(pulumi.StringOutput)
 }
@@ -2873,6 +3024,13 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) EmailClaimName() 
 
 // Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt
 // SAML assertions using the certificate from the assigned certificate set.
+//
+// To enable encryption:
+// 1. Create a certificate set via POST to `/identity_providers/{id}/saml_certificate`
+// 2. Set this field to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span> and include <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> in the PUT request
+// 3. Configure the public certificate in your external Identity Provider
+//
+// Note: Requires <span pulumi-lang-nodejs="`samlCertificateSetId`" pulumi-lang-dotnet="`SamlCertificateSetId`" pulumi-lang-go="`samlCertificateSetId`" pulumi-lang-python="`saml_certificate_set_id`" pulumi-lang-yaml="`samlCertificateSetId`" pulumi-lang-java="`samlCertificateSetId`" pulumi-lang-hcl="`saml_certificate_set_id`">`samlCertificateSetId`</span> to be set when <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) EnableEncryption() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) bool { return v.EnableEncryption }).(pulumi.BoolOutput)
 }
@@ -2889,11 +3047,13 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) HeaderAttributes(
 	}).(GetZeroTrustAccessIdentityProvidersResultConfigHeaderAttributeArrayOutput)
 }
 
-// X509 certificate to verify the signature in the SAML authentication response
+// X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with <span pulumi-lang-nodejs="`metadataUrl`" pulumi-lang-dotnet="`MetadataUrl`" pulumi-lang-go="`metadataUrl`" pulumi-lang-python="`metadata_url`" pulumi-lang-yaml="`metadataUrl`" pulumi-lang-java="`metadataUrl`" pulumi-lang-hcl="`metadata_url`">`metadataUrl`</span>.
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) IdpPublicCerts() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) []string { return v.IdpPublicCerts }).(pulumi.StringArrayOutput)
 }
 
+// The issuer URL from the Duo Generic OIDC Relying Party metadata.
+//
 // IdP Entity ID or Issuer URL
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) IssuerUrl() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) string { return v.IssuerUrl }).(pulumi.StringOutput)
@@ -2910,6 +3070,11 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) LoginPageAutoProm
 // Set this if your IdP enforces a URL length limit.
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) MaxSsoUrlLength() pulumi.IntOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) int { return v.MaxSsoUrlLength }).(pulumi.IntOutput)
+}
+
+// HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with <span pulumi-lang-nodejs="`idpPublicCerts`" pulumi-lang-dotnet="`IdpPublicCerts`" pulumi-lang-go="`idpPublicCerts`" pulumi-lang-python="`idp_public_certs`" pulumi-lang-yaml="`idpPublicCerts`" pulumi-lang-java="`idpPublicCerts`" pulumi-lang-hcl="`idp_public_certs`">`idpPublicCerts`</span>.
+func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) MetadataUrl() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) string { return v.MetadataUrl }).(pulumi.StringOutput)
 }
 
 // Your okta account url
@@ -2933,6 +3098,8 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) PkceEnabled() pul
 }
 
 // Indicates the type of user interaction that is required. prompt=login forces the user to enter their credentials on that request, negating single-sign on. prompt=none is the opposite. It ensures that the user isn't presented with any interactive prompt. If the request can't be completed silently by using single-sign on, the Microsoft identity platform returns an<span pulumi-lang-nodejs=" interactionRequired " pulumi-lang-dotnet=" InteractionRequired " pulumi-lang-go=" interactionRequired " pulumi-lang-python=" interaction_required " pulumi-lang-yaml=" interactionRequired " pulumi-lang-java=" interactionRequired " pulumi-lang-hcl=" interaction_required "> interactionRequired </span>error. prompt=select_account interrupts single sign-on providing account selection experience listing all the accounts either in session or any remembered account or an option to choose to use a different account altogether.
+//
+// Configures the prompt behavior for Google authentication.
 // Available values: "login", <span pulumi-lang-nodejs=""selectAccount"" pulumi-lang-dotnet=""SelectAccount"" pulumi-lang-go=""selectAccount"" pulumi-lang-python=""select_account"" pulumi-lang-yaml=""selectAccount"" pulumi-lang-java=""selectAccount"" pulumi-lang-hcl=""select_account"">"selectAccount"</span>, "none", "consent".
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) Prompt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) string { return v.Prompt }).(pulumi.StringOutput)
@@ -2967,7 +3134,7 @@ func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) SupportGroups() p
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) bool { return v.SupportGroups }).(pulumi.BoolOutput)
 }
 
-// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP
+// The<span pulumi-lang-nodejs=" tokenEndpoint " pulumi-lang-dotnet=" TokenEndpoint " pulumi-lang-go=" tokenEndpoint " pulumi-lang-python=" token_endpoint " pulumi-lang-yaml=" tokenEndpoint " pulumi-lang-java=" tokenEndpoint " pulumi-lang-hcl=" token_endpoint "> tokenEndpoint </span>URL of your IdP. Updates that change its origin (scheme, host, or port) require<span pulumi-lang-nodejs=" clientSecret " pulumi-lang-dotnet=" ClientSecret " pulumi-lang-go=" clientSecret " pulumi-lang-python=" client_secret " pulumi-lang-yaml=" clientSecret " pulumi-lang-java=" clientSecret " pulumi-lang-hcl=" client_secret "> clientSecret </span>in the request. Path-only changes do not require client_secret.
 func (o GetZeroTrustAccessIdentityProvidersResultConfigOutput) TokenUrl() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessIdentityProvidersResultConfig) string { return v.TokenUrl }).(pulumi.StringOutput)
 }

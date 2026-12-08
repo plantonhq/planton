@@ -236,9 +236,15 @@ type CloudflareEmailRoutingZoneSpec struct {
 	// "mail.example.com" on zone "example.com") to route email addressed to that
 	// subdomain. Applies only when lock_dns_records is true (that is what
 	// instantiates the managed DNS records).
-	DnsName       string `protobuf:"bytes,4,opt,name=dns_name,json=dnsName,proto3" json:"dns_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DnsName string `protobuf:"bytes,4,opt,name=dns_name,json=dnsName,proto3" json:"dns_name,omitempty"`
+	// Subaddressing: deliver mail sent to user+tag@ to the rule for user@, so a
+	// person can hand out tagged addresses ("ops+billing@example.com") without
+	// a rule for each. Leave unset to keep whatever the zone holds at
+	// Cloudflare (off on a zone nobody changed), which is how an adopted zone
+	// imports with no change. Set true to turn it on, false to turn it off.
+	SupportSubaddress *bool `protobuf:"varint,5,opt,name=support_subaddress,json=supportSubaddress,proto3,oneof" json:"support_subaddress,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CloudflareEmailRoutingZoneSpec) Reset() {
@@ -299,6 +305,13 @@ func (x *CloudflareEmailRoutingZoneSpec) GetDnsName() string {
 	return ""
 }
 
+func (x *CloudflareEmailRoutingZoneSpec) GetSupportSubaddress() bool {
+	if x != nil && x.SupportSubaddress != nil {
+		return *x.SupportSubaddress
+	}
+	return false
+}
+
 var File_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto_rawDesc = "" +
@@ -315,13 +328,15 @@ const file_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto_raw
 	"\"CloudflareEmailRoutingZoneCatchAll\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x84\x01\n" +
 	"\aactions\x18\x02 \x03(\v2`.dev.planton.cloudflare.cloudflareemailroutingzone.v1alpha1.CloudflareEmailRoutingCatchAllActionB\b\xbaH\x05\x92\x01\x02\b\x01R\aactions\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"\xd7\x03\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"\xa2\x04\n" +
 	"\x1eCloudflareEmailRoutingZoneSpec\x12r\n" +
 	"\azone_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\xbaH\x03\xc8\x01\x01\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12{\n" +
 	"\tcatch_all\x18\x02 \x01(\v2^.dev.planton.cloudflare.cloudflareemailroutingzone.v1alpha1.CloudflareEmailRoutingZoneCatchAllR\bcatchAll\x12(\n" +
 	"\x10lock_dns_records\x18\x03 \x01(\bR\x0elockDnsRecords\x12\x19\n" +
-	"\bdns_name\x18\x04 \x01(\tR\adnsName:\x7f\xbaH|\x1az\n" +
-	"\x1bspec.dns_name_requires_lock\x12-dns_name requires lock_dns_records to be true\x1a,this.dns_name == '' || this.lock_dns_records*t\n" +
+	"\bdns_name\x18\x04 \x01(\tR\adnsName\x122\n" +
+	"\x12support_subaddress\x18\x05 \x01(\bH\x00R\x11supportSubaddress\x88\x01\x01:\x7f\xbaH|\x1az\n" +
+	"\x1bspec.dns_name_requires_lock\x12-dns_name requires lock_dns_records to be true\x1a,this.dns_name == '' || this.lock_dns_recordsB\x15\n" +
+	"\x13_support_subaddress*t\n" +
 	"(CloudflareEmailRoutingCatchAllActionType\x12%\n" +
 	"!catch_all_action_type_unspecified\x10\x00\x12\b\n" +
 	"\x04drop\x10\x01\x12\v\n" +
@@ -370,6 +385,7 @@ func file_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto_init
 	if File_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto != nil {
 		return
 	}
+	file_catalog_cloudflare_cloudflareemailroutingzone_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

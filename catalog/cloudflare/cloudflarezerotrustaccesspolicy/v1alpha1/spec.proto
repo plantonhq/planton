@@ -85,6 +85,16 @@ message CloudflareZeroTrustAccessPolicySpec {
 
   // Per-policy multi-factor requirements layered on top of the matched identity.
   CloudflareZeroTrustAccessPolicyMfaConfig mfa_config = 14;
+
+  // For cross-account WARP authentication: the account whose policy resources
+  // and identities resolve this policy. That account must already trust the
+  // account that owns the policy. Leave empty to resolve in the owning
+  // account (the common case).
+  string policy_resolution_account_id = 15 [(buf.validate.field).cel = {
+    id: "policy_resolution_account_id.hex32"
+    message: "policy_resolution_account_id must be a 32-character hex account ID"
+    expression: "this == '' || this.matches('^[0-9a-fA-F]{32}$')"
+  }];
 }
 
 // Decisions an Access policy can apply.

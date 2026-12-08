@@ -987,9 +987,14 @@ type GetStreamsResult struct {
 	Created string `pulumi:"created"`
 	// A user-defined identifier for the media creator.
 	Creator string `pulumi:"creator"`
+	// The account's unique customer code.
+	CustomerCode string `pulumi:"customerCode"`
 	// The duration of the video in seconds. A value of `-1` means the duration is unknown. The duration becomes available after the upload and before the video is ready.
-	Duration float64                   `pulumi:"duration"`
-	Input    GetStreamsResultInputType `pulumi:"input"`
+	Duration float64 `pulumi:"duration"`
+	// Specifies whether to generate a preview rendition before the standard encoding ladder. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> generates only the standard encoding ladder. `previewFirst` generates a preview rendition first.
+	// Available values: "default", "previewFirst".
+	EncodingMode string                    `pulumi:"encodingMode"`
+	Input        GetStreamsResultInputType `pulumi:"input"`
 	// The live input ID used to upload a video with Stream Live.
 	LiveInput string `pulumi:"liveInput"`
 	// The maximum duration in seconds for a video upload. Can be set for a video that is not yet uploaded to limit its duration. Uploads that exceed the specified duration will fail during processing. A value of `-1` means the value is unknown.
@@ -1003,6 +1008,9 @@ type GetStreamsResult struct {
 	Playback GetStreamsResultPlayback `pulumi:"playback"`
 	// The video's preview page URI. This field is omitted until encoding is complete.
 	Preview string `pulumi:"preview"`
+	// Reports the current status of preview generation. This value is <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> when `encodingMode` is <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span>.
+	// Available values: "pending", "ready", "error", "not-eligible-container", "not-eligible-video-codec", "not-eligible-audio-codec", "not-eligible-resolution", "not-eligible-bitrate", "not-eligible-gop", "not-eligible-pixel-format", "not-eligible-edit-list".
+	PreviewStatus string `pulumi:"previewStatus"`
 	// Public details for the video including title, share link, channel link, and logo.
 	PublicDetails GetStreamsResultPublicDetails `pulumi:"publicDetails"`
 	// Indicates whether the video is playable. The field is empty if the video is not ready for viewing or the live stream is still in progress.
@@ -1050,9 +1058,14 @@ type GetStreamsResultArgs struct {
 	Created pulumi.StringInput `pulumi:"created"`
 	// A user-defined identifier for the media creator.
 	Creator pulumi.StringInput `pulumi:"creator"`
+	// The account's unique customer code.
+	CustomerCode pulumi.StringInput `pulumi:"customerCode"`
 	// The duration of the video in seconds. A value of `-1` means the duration is unknown. The duration becomes available after the upload and before the video is ready.
-	Duration pulumi.Float64Input            `pulumi:"duration"`
-	Input    GetStreamsResultInputTypeInput `pulumi:"input"`
+	Duration pulumi.Float64Input `pulumi:"duration"`
+	// Specifies whether to generate a preview rendition before the standard encoding ladder. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> generates only the standard encoding ladder. `previewFirst` generates a preview rendition first.
+	// Available values: "default", "previewFirst".
+	EncodingMode pulumi.StringInput             `pulumi:"encodingMode"`
+	Input        GetStreamsResultInputTypeInput `pulumi:"input"`
 	// The live input ID used to upload a video with Stream Live.
 	LiveInput pulumi.StringInput `pulumi:"liveInput"`
 	// The maximum duration in seconds for a video upload. Can be set for a video that is not yet uploaded to limit its duration. Uploads that exceed the specified duration will fail during processing. A value of `-1` means the value is unknown.
@@ -1066,6 +1079,9 @@ type GetStreamsResultArgs struct {
 	Playback GetStreamsResultPlaybackInput `pulumi:"playback"`
 	// The video's preview page URI. This field is omitted until encoding is complete.
 	Preview pulumi.StringInput `pulumi:"preview"`
+	// Reports the current status of preview generation. This value is <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> when `encodingMode` is <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span>.
+	// Available values: "pending", "ready", "error", "not-eligible-container", "not-eligible-video-codec", "not-eligible-audio-codec", "not-eligible-resolution", "not-eligible-bitrate", "not-eligible-gop", "not-eligible-pixel-format", "not-eligible-edit-list".
+	PreviewStatus pulumi.StringInput `pulumi:"previewStatus"`
 	// Public details for the video including title, share link, channel link, and logo.
 	PublicDetails GetStreamsResultPublicDetailsInput `pulumi:"publicDetails"`
 	// Indicates whether the video is playable. The field is empty if the video is not ready for viewing or the live stream is still in progress.
@@ -1164,9 +1180,20 @@ func (o GetStreamsResultOutput) Creator() pulumi.StringOutput {
 	return o.ApplyT(func(v GetStreamsResult) string { return v.Creator }).(pulumi.StringOutput)
 }
 
+// The account's unique customer code.
+func (o GetStreamsResultOutput) CustomerCode() pulumi.StringOutput {
+	return o.ApplyT(func(v GetStreamsResult) string { return v.CustomerCode }).(pulumi.StringOutput)
+}
+
 // The duration of the video in seconds. A value of `-1` means the duration is unknown. The duration becomes available after the upload and before the video is ready.
 func (o GetStreamsResultOutput) Duration() pulumi.Float64Output {
 	return o.ApplyT(func(v GetStreamsResult) float64 { return v.Duration }).(pulumi.Float64Output)
+}
+
+// Specifies whether to generate a preview rendition before the standard encoding ladder. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> generates only the standard encoding ladder. `previewFirst` generates a preview rendition first.
+// Available values: "default", "previewFirst".
+func (o GetStreamsResultOutput) EncodingMode() pulumi.StringOutput {
+	return o.ApplyT(func(v GetStreamsResult) string { return v.EncodingMode }).(pulumi.StringOutput)
 }
 
 func (o GetStreamsResultOutput) Input() GetStreamsResultInputTypeOutput {
@@ -1205,6 +1232,12 @@ func (o GetStreamsResultOutput) Playback() GetStreamsResultPlaybackOutput {
 // The video's preview page URI. This field is omitted until encoding is complete.
 func (o GetStreamsResultOutput) Preview() pulumi.StringOutput {
 	return o.ApplyT(func(v GetStreamsResult) string { return v.Preview }).(pulumi.StringOutput)
+}
+
+// Reports the current status of preview generation. This value is <span pulumi-lang-nodejs="`null`" pulumi-lang-dotnet="`Null`" pulumi-lang-go="`null`" pulumi-lang-python="`null`" pulumi-lang-yaml="`null`" pulumi-lang-java="`null`" pulumi-lang-hcl="`null`">`null`</span> when `encodingMode` is <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span>.
+// Available values: "pending", "ready", "error", "not-eligible-container", "not-eligible-video-codec", "not-eligible-audio-codec", "not-eligible-resolution", "not-eligible-bitrate", "not-eligible-gop", "not-eligible-pixel-format", "not-eligible-edit-list".
+func (o GetStreamsResultOutput) PreviewStatus() pulumi.StringOutput {
+	return o.ApplyT(func(v GetStreamsResult) string { return v.PreviewStatus }).(pulumi.StringOutput)
 }
 
 // Public details for the video including title, share link, channel link, and logo.

@@ -27,13 +27,13 @@ how far that has progressed.
 
 | | |
 |---|---|
-| Provider schema (parity baseline) | `cloudflare@5.28.0` |
+| Provider schema (parity baseline) | `cloudflare@5.30.0` |
 | Supporting schema (pinned by this catalog's modules) | `aws@6.69.1` |
 | Kinds in the catalog | 66 |
 | Distinct provider resources consumed | 113 |
-| Spec fields authored across all kinds | 2101 |
+| Spec fields authored across all kinds | 2124 |
 | Module pins on `aws` | `~> 6.58` × 1 |
-| Module pins on `cloudflare` | `~> 5.28` × 66 |
+| Module pins on `cloudflare` | `~> 5.30` × 66 |
 | Module pins on `tls` | `~> 4.0` × 1 |
 
 The GA provider is the parity baseline. Capability that exists only in a
@@ -57,7 +57,7 @@ catalog modules' own provider blocks must carry that judgment too.
 
 | Provider-block args | Matched | Mapped | Module-owned | Excluded | Open gaps | Accounted |
 |---|---|---|---|---|---|---|
-| 6 | 3 | 0 | 0 | 3 | 0 | ✅ |
+| 10 | 3 | 0 | 0 | 7 | 0 | ✅ |
 
 ## Depth: per-kind accounting
 
@@ -67,15 +67,15 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**48 of 66 kinds are at total accounting; 59 proven live.**
+**49 of 66 kinds are at total accounting; 59 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
 | CloudflareAccountApiToken | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareAiGateway | 29 | 15 | 12 | 0 | 2 | ❌ | — |
+| CloudflareAiGateway | 30 | 15 | 12 | 0 | 3 | ❌ | — |
 | CloudflareAuthenticatedOriginPulls | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareAuthenticatedOriginPullsCertificate | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareBotManagement | 22 | 16 | 0 | 0 | 6 | ❌ | ✅ pulumi, terraform |
+| CloudflareBotManagement | 23 | 16 | 0 | 0 | 7 | ❌ | ✅ pulumi, terraform |
 | CloudflareCacheSettings | 12 | 6 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCertificatePack | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCustomHostname | 6 | 5 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -86,52 +86,52 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareDnsZone | 38 | 21 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingAddress | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingRule | 8 | 4 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareEmailRoutingZone | 12 | 3 | 4 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareEmailRoutingZone | 12 | 4 | 4 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareHealthcheck | 14 | 11 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareHyperdriveConfig | 7 | 3 | 3 | 0 | 1 | ❌ | — |
 | CloudflareIpAccessRule | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareKvNamespace | 4 | 1 | 1 | 0 | 2 | ❌ | ✅ pulumi, terraform |
 | CloudflareList | 5 | 4 | 0 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareListItem | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareLoadBalancer | 20 | 11 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareLoadBalancer | 21 | 11 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareLoadBalancerMonitor | 17 | 16 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareLoadBalancerPool | 16 | 9 | 4 | 2 | 1 | ❌ | ✅ pulumi, terraform |
 | CloudflareLogpushJob | 17 | 12 | 4 | 0 | 1 | ❌ | — |
 | CloudflareMtlsCertificate | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareNotificationPolicy | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareNotificationWebhook | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareOriginCaCertificate | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareOriginCaCertificate | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflarePagesProject | 9 | 4 | 5 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareQueue | 10 | 5 | 2 | 2 | 1 | ❌ | ✅ pulumi, terraform |
-| CloudflareR2Bucket | 34 | 22 | 12 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareR2Bucket | 35 | 23 | 12 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareRuleset | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSecretsStore | 3 | 2 | 0 | 0 | 1 | ❌ | ✅ pulumi, terraform |
 | CloudflareSecretsStoreSecret | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSnippet | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSnippetRules | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareTurnstileWidget | 14 | 9 | 0 | 0 | 5 | ❌ | ✅ pulumi, terraform |
+| CloudflareTurnstileWidget | 9 | 9 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareWaitingRoom | 25 | 21 | 3 | 1 | 0 | ✅ | — |
 | CloudflareWaitingRoomEvent | 17 | 17 | 0 | 0 | 0 | ✅ | — |
 | CloudflareWebAnalyticsSite | 12 | 6 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareWorker | 43 | 10 | 20 | 10 | 3 | ❌ | ✅ pulumi, terraform |
+| CloudflareWorker | 46 | 10 | 20 | 10 | 6 | ❌ | ✅ pulumi, terraform |
 | CloudflareWorkersKvPair | 7 | 5 | 0 | 0 | 2 | ❌ | ✅ pulumi, terraform |
-| CloudflareWorkflow | 8 | 4 | 3 | 0 | 1 | ❌ | ✅ pulumi, terraform |
+| CloudflareWorkflow | 9 | 4 | 3 | 0 | 2 | ❌ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessApplication | 39 | 29 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessGroup | 7 | 4 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessIdentityProvider | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessInfrastructureTarget | 4 | 2 | 1 | 0 | 1 | ❌ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessPolicy | 14 | 8 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessServiceToken | 7 | 6 | 0 | 0 | 1 | ❌ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDeviceCustomProfile | 32 | 21 | 6 | 2 | 3 | ❌ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDeviceDefaultProfile | 26 | 16 | 8 | 1 | 1 | ❌ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessPolicy | 15 | 9 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessServiceToken | 8 | 6 | 0 | 0 | 2 | ❌ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDeviceCustomProfile | 34 | 21 | 6 | 2 | 5 | ❌ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDeviceDefaultProfile | 29 | 16 | 8 | 1 | 4 | ❌ | ✅ pulumi, terraform |
 | CloudflareZeroTrustDevicePostureRule | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDnsLocation | 8 | 5 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDnsLocation | 9 | 6 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustGatewayPolicy | 13 | 9 | 4 | 0 | 0 | ✅ | — |
 | CloudflareZeroTrustGatewaySettings | 10 | 3 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustList | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustMcpPortal | 7 | 5 | 1 | 0 | 2 | ❌ | ✅ pulumi, terraform |
 | CloudflareZeroTrustMcpServer | 11 | 9 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustOrganization | 24 | 18 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustOrganization | 25 | 19 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustTunnel | 8 | 5 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustTunnelRoute | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustTunnelVirtualNetwork | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -140,7 +140,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 
 ## Breadth: every GA resource, one disposition
 
-All resources of `cloudflare@5.28.0` land in exactly one class:
+All resources of `cloudflare@5.30.0` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
@@ -148,11 +148,11 @@ All resources of `cloudflare@5.28.0` land in exactly one class:
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
 | Composed | 0 | capability covered through an existing kind's surface rather than a kind of its own |
-| Planned | 94 | judged to be covered by a planned kind or planned composition, not built yet |
+| Planned | 114 | judged to be covered by a planned kind or planned composition, not built yet |
 | Deferred | 44 | deliberately not offered, each with the recorded reason |
 | Excluded as deprecated | 7 | deprecated or superseded provider surface |
 | UNDISPOSITIONED | 16 | awaiting recorded judgment -- carried loudly in the CI baseline |
-| **Total** | **272** | |
+| **Total** | **292** | |
 
 ## The enumerated record
 
@@ -275,7 +275,7 @@ rather than trusted.
 | `cloudflare_zone_setting` | consumed by CloudflareZoneSettings |
 | `cloudflare_zone_subscription` | consumed by CloudflareDnsZone |
 
-### Planned (94)
+### Planned (114)
 
 | Resource | Recorded reason |
 |---|---|
@@ -286,6 +286,8 @@ rather than trusted.
 | `cloudflare_ai_search_instance` | judged as a planned CloudflareAiSearchInstance kind (managed retrieval-augmented search instance) |
 | `cloudflare_ai_search_namespace` | judged as a planned CloudflareAiSearchNamespace kind (grouping namespace referenced by search instances) |
 | `cloudflare_ai_search_token` | folds into the planned CloudflareAiSearchInstance kind (endpoint access token of the instance) |
+| `cloudflare_ai_security` | judged as a planned CloudflareAiSecurity kind (the zone switch for AI Security for Apps) |
+| `cloudflare_ai_security_custom_topics` | folds into the planned CloudflareAiSecurity kind (custom topics are rows of the zone's AI Security configuration) |
 | `cloudflare_api_shield` | judged as a planned CloudflareApiShield kind (the zone's API Shield configuration umbrella: auth characteristics, validation defaults) |
 | `cloudflare_api_shield_operation` | folds into the planned CloudflareApiShield kind (endpoint registrations are per-zone configuration rows meaningless outside the shield) |
 | `cloudflare_api_shield_schema_validation_settings` | folds into the planned CloudflareApiShield kind (zone validation defaults) |
@@ -309,6 +311,7 @@ rather than trusted.
 | `cloudflare_leaked_credential_check` | judged as a planned CloudflareLeakedCredentialCheck kind (enablement plus custom detection rules in one kind) |
 | `cloudflare_leaked_credential_check_rule` | folds into the planned CloudflareLeakedCredentialCheck kind (detection rows are meaningless without the check) |
 | `cloudflare_load_balancer_monitor_group` | judged as a planned CloudflareLoadBalancerMonitorGroup kind (monitor groups referenced by pools) |
+| `cloudflare_log_explorer_dataset` | judged as a planned CloudflareLogExplorerDataset kind (which datasets Log Explorer ingests for an account or zone) |
 | `cloudflare_oauth_client` | judged as a planned CloudflareOauthClient kind (OAuth clients against Cloudflare as identity provider) |
 | `cloudflare_observatory_scheduled_test` | judged as a planned CloudflareObservatoryScheduledTest kind (scheduled speed tests per page) |
 | `cloudflare_organization` | judged as a planned CloudflareOrganization kind (organization hierarchy container) |
@@ -321,6 +324,8 @@ rather than trusted.
 | `cloudflare_schema_validation_operation_settings` | folds into the planned CloudflareApiShield kind (per-operation validation overrides) |
 | `cloudflare_schema_validation_schemas` | judged as a planned CloudflareSchemaValidationSchema kind (uploaded OpenAPI schema with its own upload and activation lifecycle) |
 | `cloudflare_schema_validation_settings` | folds into the planned CloudflareApiShield kind (v2 zone validation defaults) |
+| `cloudflare_security_insights_configuration` | judged as a planned CloudflareSecurityInsightsConfiguration kind (the account singleton switching scheduled Security Insights scans) |
+| `cloudflare_security_txt` | judged as a planned CloudflareSecurityTxt kind (the zone singleton serving /.well-known/security.txt: contacts, expiry, encryption keys, policies) |
 | `cloudflare_share` | judged as a planned CloudflareShare kind (cross-account resource sharing) |
 | `cloudflare_share_recipient` | folds into the planned CloudflareShare kind (recipient rows of the share) |
 | `cloudflare_share_resource` | folds into the planned CloudflareShare kind (resource rows of the share) |
@@ -334,6 +339,7 @@ rather than trusted.
 | `cloudflare_user_agent_blocking_rule` | judged as a planned CloudflareUserAgentBlockingRule kind (standalone user-agent blocking rule object) |
 | `cloudflare_user_group` | judged as a planned CloudflareUserGroup kind (permission groups referenced by policies) |
 | `cloudflare_user_group_members` | folds into the planned CloudflareUserGroup kind (membership rows of the group) |
+| `cloudflare_waf_payload_logging_key` | judged as a planned CloudflareWafPayloadLoggingKey kind (the account or zone public key WAF encrypts matched payloads with) |
 | `cloudflare_worker` | folds into the existing CloudflareWorker kind's planned depth expansion (the modern script-settings surface of the worker the kind already owns) |
 | `cloudflare_worker_version` | folds into the existing CloudflareWorker kind's planned depth expansion (versions are deployment artifacts of the worker, not independent objects) |
 | `cloudflare_workers_deployment` | folds into the existing CloudflareWorker kind's planned depth expansion (gradual-deployment configuration of the worker) |
@@ -343,6 +349,18 @@ rather than trusted.
 | `cloudflare_zero_trust_access_mtls_hostname_settings` | folds into the planned CloudflareZeroTrustAccessMtlsCertificate kind (hostname settings exist in service of the mTLS certificates) |
 | `cloudflare_zero_trust_access_short_lived_certificate` | folds into the existing CloudflareZeroTrustAccessApplication kind's planned depth expansion (SSH short-lived certificate issuance is a per-application toggle) |
 | `cloudflare_zero_trust_access_tag` | judged as a planned CloudflareZeroTrustAccessTag kind (label referenced by name across applications) |
+| `cloudflare_zero_trust_casb_finding_type` | judged as a planned CloudflareZeroTrustCasbFindingType kind (custom CASB finding types: a Rego expression over a vendor's asset class) |
+| `cloudflare_zero_trust_cws_basic_auth_credential` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_basic_auth_secret` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_deployment` | judged as a planned CloudflareZeroTrustCwsDeployment kind (a deployment attaching policy sets, a domain ACL and basic-auth credentials, with its default and on-error actions) |
+| `cloudflare_zero_trust_cws_domain_acl` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_policy` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_policy_set` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_rego_metadata` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_rego_module` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_tenant_structure` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_tenant_structure_node` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
+| `cloudflare_zero_trust_cws_workload` | folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads) |
 | `cloudflare_zero_trust_device_deployment_groups` | judged as a planned CloudflareZeroTrustDeviceDeploymentGroup kind (WARP client rollout rings with independent membership lifecycle) |
 | `cloudflare_zero_trust_device_ip_profile` | judged as a planned CloudflareZeroTrustDeviceIpProfile kind (IP-scoped WARP profile variant) |
 | `cloudflare_zero_trust_device_managed_networks` | judged as a planned CloudflareZeroTrustDeviceManagedNetwork kind (network fingerprints referenced by profile targeting) |
@@ -361,6 +379,7 @@ rather than trusted.
 | `cloudflare_zero_trust_dlp_integration_entry` | folds into the planned CloudflareZeroTrustDlpSettings kind (integration-sourced entries managed at account level) |
 | `cloudflare_zero_trust_dlp_predefined_entry` | folds into the planned CloudflareZeroTrustDlpPredefinedProfile kind (enablement rows of predefined entries) |
 | `cloudflare_zero_trust_dlp_predefined_profile` | judged as a planned CloudflareZeroTrustDlpPredefinedProfile kind (enablement and configuration of predefined profiles) |
+| `cloudflare_zero_trust_dlp_proximity_validator` | folds into the planned CloudflareZeroTrustDlpCustomProfile kind (proximity validators qualify a custom profile's detections) |
 | `cloudflare_zero_trust_dlp_sensitivity_group` | folds into the planned CloudflareZeroTrustDlpSettings kind (sensitivity taxonomy row) |
 | `cloudflare_zero_trust_dlp_sensitivity_level` | folds into the planned CloudflareZeroTrustDlpSettings kind (sensitivity taxonomy row) |
 | `cloudflare_zero_trust_dlp_sensitivity_level_order` | folds into the planned CloudflareZeroTrustDlpSettings kind (ordering of the sensitivity taxonomy) |
@@ -368,6 +387,7 @@ rather than trusted.
 | `cloudflare_zero_trust_gateway_certificate` | judged as a planned CloudflareZeroTrustGatewayCertificate kind (TLS inspection certificates with activation lifecycle) |
 | `cloudflare_zero_trust_gateway_proxy_endpoint` | judged as a planned CloudflareZeroTrustGatewayProxyEndpoint kind (proxy endpoints with allowed-IP configuration) |
 | `cloudflare_zero_trust_network_hostname_route` | judged as a planned CloudflareZeroTrustNetworkHostnameRoute kind (hostname-based private network routes referencing tunnels and virtual networks) |
+| `cloudflare_zero_trust_organization_trust_settings` | folds into the existing CloudflareZeroTrustOrganization kind's planned depth expansion (the account's cross-account trust, the counterpart of an access policy's policy_resolution_account_id) |
 | `cloudflare_zero_trust_risk_behavior` | judged as a planned CloudflareZeroTrustRiskScoring kind (account risk-behavior configuration) |
 | `cloudflare_zero_trust_risk_scoring_integration` | folds into the planned CloudflareZeroTrustRiskScoring kind (SIEM/IdP integration exists in service of risk scoring) |
 | `cloudflare_zero_trust_tunnel_warp_connector` | judged as a planned CloudflareZeroTrustWarpConnector kind (site-to-site WARP connector tunnels) |

@@ -4,7 +4,7 @@ The judgment this guide protects you from: the secret never comes back, the type
 
 ## The secret is write-only, forever
 
-Cloudflare's own schema says it outright: "Secrets are not returned in any API response body." You send the secret on create or update and no read ever shows it again -- so drift on it cannot be detected, an imported destination arrives with an empty secret, and re-applying is what puts your configured value back. Keep it in a managed secret and let the platform resolve it at deploy; treat rotation as "set the new value and apply," never as "check what's there."
+Cloudflare's own schema says it outright: "Secrets are not returned in any API response body." You send the secret when the destination is created and no read ever shows it again, so drift on it cannot be detected. Cloudflare's update applies only the name, so adding, changing or removing the secret (or changing the URL) replaces the destination: the apply creates a new one with a new id, and every policy that references it follows in place. Rotation is "set the new value and apply," never "check what's there." An imported destination whose manifest sets a secret is replaced once on its first apply, which is what puts your configured value in place. Keep it in a managed secret and let the platform resolve it at deploy.
 
 ## The type is a server-side echo
 

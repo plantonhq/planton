@@ -24,6 +24,7 @@ resource "cloudflare_zero_trust_dns_location" "main" {
 
   client_default         = try(var.spec.client_default, null)
   ecs_support            = try(var.spec.ecs_support, null)
+  dns64_enabled          = var.spec.dns64_enabled
   dns_destination_ips_id = try(var.spec.dns_destination_ips_id, "") != "" ? var.spec.dns_destination_ips_id : null
 
   # The endpoints tree declares ALL FOUR types at once (spec validation

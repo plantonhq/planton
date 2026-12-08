@@ -123,6 +123,14 @@ type AccountToken struct {
 	// Status of the token.
 	// Available values: "active", "disabled", "expired".
 	Status pulumi.StringOutput `pulumi:"status"`
+	// The prefix of the token value, before the first underscore. Use it with
+	// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+	// rolled after this field was added.
+	TokenPrefix pulumi.StringOutput `pulumi:"tokenPrefix"`
+	// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+	// identify a token. It is not unique. Only present for tokens created or
+	// rolled after this field was added.
+	TokenSuffix pulumi.StringOutput `pulumi:"tokenSuffix"`
 	// The token value.
 	Value pulumi.StringOutput `pulumi:"value"`
 }
@@ -202,6 +210,14 @@ type accountTokenState struct {
 	// Status of the token.
 	// Available values: "active", "disabled", "expired".
 	Status *string `pulumi:"status"`
+	// The prefix of the token value, before the first underscore. Use it with
+	// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+	// rolled after this field was added.
+	TokenPrefix *string `pulumi:"tokenPrefix"`
+	// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+	// identify a token. It is not unique. Only present for tokens created or
+	// rolled after this field was added.
+	TokenSuffix *string `pulumi:"tokenSuffix"`
 	// The token value.
 	Value *string `pulumi:"value"`
 }
@@ -239,6 +255,14 @@ type AccountTokenState struct {
 	// Status of the token.
 	// Available values: "active", "disabled", "expired".
 	Status pulumi.StringPtrInput
+	// The prefix of the token value, before the first underscore. Use it with
+	// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+	// rolled after this field was added.
+	TokenPrefix pulumi.StringPtrInput
+	// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+	// identify a token. It is not unique. Only present for tokens created or
+	// rolled after this field was added.
+	TokenSuffix pulumi.StringPtrInput
 	// The token value.
 	Value pulumi.StringPtrInput
 }
@@ -438,6 +462,20 @@ func (o AccountTokenOutput) ProvisionerType() pulumi.StringOutput {
 // Available values: "active", "disabled", "expired".
 func (o AccountTokenOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v *AccountToken) pulumi.StringOutput { return v.Status }).(pulumi.StringOutput)
+}
+
+// The prefix of the token value, before the first underscore. Use it with
+// <span pulumi-lang-nodejs="`tokenSuffix`" pulumi-lang-dotnet="`TokenSuffix`" pulumi-lang-go="`tokenSuffix`" pulumi-lang-python="`token_suffix`" pulumi-lang-yaml="`tokenSuffix`" pulumi-lang-java="`tokenSuffix`" pulumi-lang-hcl="`token_suffix`">`tokenSuffix`</span> to identify a token. Only present for tokens created or
+// rolled after this field was added.
+func (o AccountTokenOutput) TokenPrefix() pulumi.StringOutput {
+	return o.ApplyT(func(v *AccountToken) pulumi.StringOutput { return v.TokenPrefix }).(pulumi.StringOutput)
+}
+
+// The last 4 characters of the token value. Use it with <span pulumi-lang-nodejs="`tokenPrefix`" pulumi-lang-dotnet="`TokenPrefix`" pulumi-lang-go="`tokenPrefix`" pulumi-lang-python="`token_prefix`" pulumi-lang-yaml="`tokenPrefix`" pulumi-lang-java="`tokenPrefix`" pulumi-lang-hcl="`token_prefix`">`tokenPrefix`</span> to
+// identify a token. It is not unique. Only present for tokens created or
+// rolled after this field was added.
+func (o AccountTokenOutput) TokenSuffix() pulumi.StringOutput {
+	return o.ApplyT(func(v *AccountToken) pulumi.StringOutput { return v.TokenSuffix }).(pulumi.StringOutput)
 }
 
 // The token value.

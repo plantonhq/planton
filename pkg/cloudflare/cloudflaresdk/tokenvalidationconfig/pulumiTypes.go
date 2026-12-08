@@ -150,23 +150,23 @@ type TokenValidationConfigCredentialsKey struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg string `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv *string `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E *string `pulumi:"e"`
-	// Symmetric key material. Required for create and PUT update requests.
+	// For `alg: HS256` or `alg: HS384` or `alg: HS512`: Symmetric key material. Required for create and PUT update requests.
 	K *string `pulumi:"k"`
 	// Key ID
 	Kid string `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty string `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N *string `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X *string `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y *string `pulumi:"y"`
 }
 
@@ -185,23 +185,23 @@ type TokenValidationConfigCredentialsKeyArgs struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg pulumi.StringInput `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv pulumi.StringPtrInput `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E pulumi.StringPtrInput `pulumi:"e"`
-	// Symmetric key material. Required for create and PUT update requests.
+	// For `alg: HS256` or `alg: HS384` or `alg: HS512`: Symmetric key material. Required for create and PUT update requests.
 	K pulumi.StringPtrInput `pulumi:"k"`
 	// Key ID
 	Kid pulumi.StringInput `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty pulumi.StringInput `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N pulumi.StringPtrInput `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X pulumi.StringPtrInput `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y pulumi.StringPtrInput `pulumi:"y"`
 }
 
@@ -262,18 +262,18 @@ func (o TokenValidationConfigCredentialsKeyOutput) Alg() pulumi.StringOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) string { return v.Alg }).(pulumi.StringOutput)
 }
 
-// Curve
+// For `alg: ES256` or `alg: ES384`: Curve
 // Available values: "P-256", "P-384".
 func (o TokenValidationConfigCredentialsKeyOutput) Crv() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.Crv }).(pulumi.StringPtrOutput)
 }
 
-// RSA exponent
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 func (o TokenValidationConfigCredentialsKeyOutput) E() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.E }).(pulumi.StringPtrOutput)
 }
 
-// Symmetric key material. Required for create and PUT update requests.
+// For `alg: HS256` or `alg: HS384` or `alg: HS512`: Symmetric key material. Required for create and PUT update requests.
 func (o TokenValidationConfigCredentialsKeyOutput) K() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.K }).(pulumi.StringPtrOutput)
 }
@@ -289,17 +289,17 @@ func (o TokenValidationConfigCredentialsKeyOutput) Kty() pulumi.StringOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) string { return v.Kty }).(pulumi.StringOutput)
 }
 
-// RSA modulus
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 func (o TokenValidationConfigCredentialsKeyOutput) N() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.N }).(pulumi.StringPtrOutput)
 }
 
-// X EC coordinate
+// For `alg: ES256` or `alg: ES384`: X EC coordinate
 func (o TokenValidationConfigCredentialsKeyOutput) X() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.X }).(pulumi.StringPtrOutput)
 }
 
-// Y EC coordinate
+// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 func (o TokenValidationConfigCredentialsKeyOutput) Y() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TokenValidationConfigCredentialsKey) *string { return v.Y }).(pulumi.StringPtrOutput)
 }
@@ -377,21 +377,21 @@ type GetTokenValidationConfigCredentialsKey struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg string `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv string `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E string `pulumi:"e"`
 	// Key ID
 	Kid string `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty string `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N string `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X string `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y string `pulumi:"y"`
 }
 
@@ -410,21 +410,21 @@ type GetTokenValidationConfigCredentialsKeyArgs struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg pulumi.StringInput `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv pulumi.StringInput `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E pulumi.StringInput `pulumi:"e"`
 	// Key ID
 	Kid pulumi.StringInput `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty pulumi.StringInput `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N pulumi.StringInput `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X pulumi.StringInput `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y pulumi.StringInput `pulumi:"y"`
 }
 
@@ -485,13 +485,13 @@ func (o GetTokenValidationConfigCredentialsKeyOutput) Alg() pulumi.StringOutput 
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.Alg }).(pulumi.StringOutput)
 }
 
-// Curve
+// For `alg: ES256` or `alg: ES384`: Curve
 // Available values: "P-256", "P-384".
 func (o GetTokenValidationConfigCredentialsKeyOutput) Crv() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.Crv }).(pulumi.StringOutput)
 }
 
-// RSA exponent
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 func (o GetTokenValidationConfigCredentialsKeyOutput) E() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.E }).(pulumi.StringOutput)
 }
@@ -507,17 +507,17 @@ func (o GetTokenValidationConfigCredentialsKeyOutput) Kty() pulumi.StringOutput 
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.Kty }).(pulumi.StringOutput)
 }
 
-// RSA modulus
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 func (o GetTokenValidationConfigCredentialsKeyOutput) N() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.N }).(pulumi.StringOutput)
 }
 
-// X EC coordinate
+// For `alg: ES256` or `alg: ES384`: X EC coordinate
 func (o GetTokenValidationConfigCredentialsKeyOutput) X() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.X }).(pulumi.StringOutput)
 }
 
-// Y EC coordinate
+// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 func (o GetTokenValidationConfigCredentialsKeyOutput) Y() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigCredentialsKey) string { return v.Y }).(pulumi.StringOutput)
 }
@@ -741,21 +741,21 @@ type GetTokenValidationConfigsResultCredentialsKey struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg string `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv string `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E string `pulumi:"e"`
 	// Key ID
 	Kid string `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty string `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N string `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X string `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y string `pulumi:"y"`
 }
 
@@ -774,21 +774,21 @@ type GetTokenValidationConfigsResultCredentialsKeyArgs struct {
 	// Algorithm
 	// Available values: "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "HS256", "HS384", "HS512".
 	Alg pulumi.StringInput `pulumi:"alg"`
-	// Curve
+	// For `alg: ES256` or `alg: ES384`: Curve
 	// Available values: "P-256", "P-384".
 	Crv pulumi.StringInput `pulumi:"crv"`
-	// RSA exponent
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 	E pulumi.StringInput `pulumi:"e"`
 	// Key ID
 	Kid pulumi.StringInput `pulumi:"kid"`
 	// Key Type
 	// Available values: "RSA", "EC", "oct".
 	Kty pulumi.StringInput `pulumi:"kty"`
-	// RSA modulus
+	// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 	N pulumi.StringInput `pulumi:"n"`
-	// X EC coordinate
+	// For `alg: ES256` or `alg: ES384`: X EC coordinate
 	X pulumi.StringInput `pulumi:"x"`
-	// Y EC coordinate
+	// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 	Y pulumi.StringInput `pulumi:"y"`
 }
 
@@ -849,13 +849,13 @@ func (o GetTokenValidationConfigsResultCredentialsKeyOutput) Alg() pulumi.String
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.Alg }).(pulumi.StringOutput)
 }
 
-// Curve
+// For `alg: ES256` or `alg: ES384`: Curve
 // Available values: "P-256", "P-384".
 func (o GetTokenValidationConfigsResultCredentialsKeyOutput) Crv() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.Crv }).(pulumi.StringOutput)
 }
 
-// RSA exponent
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA exponent
 func (o GetTokenValidationConfigsResultCredentialsKeyOutput) E() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.E }).(pulumi.StringOutput)
 }
@@ -871,17 +871,17 @@ func (o GetTokenValidationConfigsResultCredentialsKeyOutput) Kty() pulumi.String
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.Kty }).(pulumi.StringOutput)
 }
 
-// RSA modulus
+// For `alg: RS256` or `alg: RS384` or `alg: RS512` or `alg: PS256` or `alg: PS384` or `alg: PS512`: RSA modulus
 func (o GetTokenValidationConfigsResultCredentialsKeyOutput) N() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.N }).(pulumi.StringOutput)
 }
 
-// X EC coordinate
+// For `alg: ES256` or `alg: ES384`: X EC coordinate
 func (o GetTokenValidationConfigsResultCredentialsKeyOutput) X() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.X }).(pulumi.StringOutput)
 }
 
-// Y EC coordinate
+// For `alg: ES256` or `alg: ES384`: Y EC coordinate
 func (o GetTokenValidationConfigsResultCredentialsKeyOutput) Y() pulumi.StringOutput {
 	return o.ApplyT(func(v GetTokenValidationConfigsResultCredentialsKey) string { return v.Y }).(pulumi.StringOutput)
 }

@@ -26,8 +26,18 @@ type NotificationPolicyFilters struct {
 	AirportCodes []string `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences []string `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows []string `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds []string `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators []string `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows []string `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues []string `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds []string `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds []string `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -38,6 +48,8 @@ type NotificationPolicyFilters struct {
 	EventTypes []string `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events []string `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum. Removing it from the configuration while nothing else changes keeps the stored value.
+	ExecutionIntervals []string `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies []string `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -70,6 +82,8 @@ type NotificationPolicyFilters struct {
 	ProjectIds []string `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols []string `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds []string `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags []string `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -80,6 +94,8 @@ type NotificationPolicyFilters struct {
 	Services []string `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos []string `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources []string `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses []string `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -90,6 +106,8 @@ type NotificationPolicyFilters struct {
 	TargetZoneNames []string `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds []string `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars []string `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions []string `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -128,8 +146,18 @@ type NotificationPolicyFiltersArgs struct {
 	AirportCodes pulumi.StringArrayInput `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences pulumi.StringArrayInput `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds pulumi.StringArrayInput `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds pulumi.StringArrayInput `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -140,6 +168,8 @@ type NotificationPolicyFiltersArgs struct {
 	EventTypes pulumi.StringArrayInput `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events pulumi.StringArrayInput `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum. Removing it from the configuration while nothing else changes keeps the stored value.
+	ExecutionIntervals pulumi.StringArrayInput `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies pulumi.StringArrayInput `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -172,6 +202,8 @@ type NotificationPolicyFiltersArgs struct {
 	ProjectIds pulumi.StringArrayInput `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols pulumi.StringArrayInput `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds pulumi.StringArrayInput `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags pulumi.StringArrayInput `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -182,6 +214,8 @@ type NotificationPolicyFiltersArgs struct {
 	Services pulumi.StringArrayInput `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos pulumi.StringArrayInput `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources pulumi.StringArrayInput `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses pulumi.StringArrayInput `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -192,6 +226,8 @@ type NotificationPolicyFiltersArgs struct {
 	TargetZoneNames pulumi.StringArrayInput `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds pulumi.StringArrayInput `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars pulumi.StringArrayInput `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions pulumi.StringArrayInput `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -313,9 +349,34 @@ func (o NotificationPolicyFiltersOutput) AlertTriggerPreferences() pulumi.String
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferences }).(pulumi.StringArrayOutput)
 }
 
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+func (o NotificationPolicyFiltersOutput) AlertTriggerPreferencesLongWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferencesLongWindows }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a number as a string.
+func (o NotificationPolicyFiltersOutput) AlertTriggerPreferencesMinimumThresholds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferencesMinimumThresholds }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+func (o NotificationPolicyFiltersOutput) AlertTriggerPreferencesOperators() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferencesOperators }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+func (o NotificationPolicyFiltersOutput) AlertTriggerPreferencesShortWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferencesShortWindows }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o NotificationPolicyFiltersOutput) AlertTriggerPreferencesValues() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.AlertTriggerPreferencesValues }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+func (o NotificationPolicyFiltersOutput) CheckIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.CheckIds }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring load*balancing*pool*enablement*alert
@@ -341,6 +402,11 @@ func (o NotificationPolicyFiltersOutput) EventTypes() pulumi.StringArrayOutput {
 // Used for configuring pages*event*alert
 func (o NotificationPolicyFiltersOutput) Events() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.Events }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum. Removing it from the configuration while nothing else changes keeps the stored value.
+func (o NotificationPolicyFiltersOutput) ExecutionIntervals() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.ExecutionIntervals }).(pulumi.StringArrayOutput)
 }
 
 // Usage depends on specific alert type
@@ -423,6 +489,11 @@ func (o NotificationPolicyFiltersOutput) Protocols() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.Protocols }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+func (o NotificationPolicyFiltersOutput) QueryIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.QueryIds }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o NotificationPolicyFiltersOutput) QueryTags() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.QueryTags }).(pulumi.StringArrayOutput)
@@ -448,6 +519,11 @@ func (o NotificationPolicyFiltersOutput) Slos() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.Slos }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+func (o NotificationPolicyFiltersOutput) Sources() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.Sources }).(pulumi.StringArrayOutput)
+}
+
 // Used for configuring health*check*status_notification
 func (o NotificationPolicyFiltersOutput) Statuses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.Statuses }).(pulumi.StringArrayOutput)
@@ -471,6 +547,11 @@ func (o NotificationPolicyFiltersOutput) TargetZoneNames() pulumi.StringArrayOut
 // Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 func (o NotificationPolicyFiltersOutput) TokenIds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.TokenIds }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+func (o NotificationPolicyFiltersOutput) TotalSpendDollars() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v NotificationPolicyFilters) []string { return v.TotalSpendDollars }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring traffic*anomalies*alert
@@ -587,6 +668,46 @@ func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferences() pulumi.Str
 	}).(pulumi.StringArrayOutput)
 }
 
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesLongWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.AlertTriggerPreferencesLongWindows
+	}).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a number as a string.
+func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesMinimumThresholds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.AlertTriggerPreferencesMinimumThresholds
+	}).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesOperators() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.AlertTriggerPreferencesOperators
+	}).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesShortWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.AlertTriggerPreferencesShortWindows
+	}).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesValues() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
@@ -594,6 +715,16 @@ func (o NotificationPolicyFiltersPtrOutput) AlertTriggerPreferencesValues() pulu
 			return nil
 		}
 		return v.AlertTriggerPreferencesValues
+	}).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+func (o NotificationPolicyFiltersPtrOutput) CheckIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.CheckIds
 	}).(pulumi.StringArrayOutput)
 }
 
@@ -644,6 +775,16 @@ func (o NotificationPolicyFiltersPtrOutput) Events() pulumi.StringArrayOutput {
 			return nil
 		}
 		return v.Events
+	}).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum. Removing it from the configuration while nothing else changes keeps the stored value.
+func (o NotificationPolicyFiltersPtrOutput) ExecutionIntervals() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.ExecutionIntervals
 	}).(pulumi.StringArrayOutput)
 }
 
@@ -807,6 +948,16 @@ func (o NotificationPolicyFiltersPtrOutput) Protocols() pulumi.StringArrayOutput
 	}).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+func (o NotificationPolicyFiltersPtrOutput) QueryIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.QueryIds
+	}).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o NotificationPolicyFiltersPtrOutput) QueryTags() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
@@ -857,6 +1008,16 @@ func (o NotificationPolicyFiltersPtrOutput) Slos() pulumi.StringArrayOutput {
 	}).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+func (o NotificationPolicyFiltersPtrOutput) Sources() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Sources
+	}).(pulumi.StringArrayOutput)
+}
+
 // Used for configuring health*check*status_notification
 func (o NotificationPolicyFiltersPtrOutput) Statuses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
@@ -904,6 +1065,16 @@ func (o NotificationPolicyFiltersPtrOutput) TokenIds() pulumi.StringArrayOutput 
 			return nil
 		}
 		return v.TokenIds
+	}).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+func (o NotificationPolicyFiltersPtrOutput) TotalSpendDollars() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *NotificationPolicyFilters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.TotalSpendDollars
 	}).(pulumi.StringArrayOutput)
 }
 
@@ -1434,8 +1605,18 @@ type GetNotificationPolicyFilters struct {
 	AirportCodes []string `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences []string `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows []string `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds []string `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators []string `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows []string `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues []string `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds []string `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds []string `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -1446,6 +1627,8 @@ type GetNotificationPolicyFilters struct {
 	EventTypes []string `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events []string `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+	ExecutionIntervals []string `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies []string `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -1478,6 +1661,8 @@ type GetNotificationPolicyFilters struct {
 	ProjectIds []string `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols []string `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds []string `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags []string `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1488,6 +1673,8 @@ type GetNotificationPolicyFilters struct {
 	Services []string `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos []string `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources []string `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses []string `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1498,6 +1685,8 @@ type GetNotificationPolicyFilters struct {
 	TargetZoneNames []string `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds []string `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars []string `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions []string `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -1536,8 +1725,18 @@ type GetNotificationPolicyFiltersArgs struct {
 	AirportCodes pulumi.StringArrayInput `pulumi:"airportCodes"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferences pulumi.StringArrayInput `pulumi:"alertTriggerPreferences"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+	AlertTriggerPreferencesLongWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesLongWindows"`
+	// Usage depends on specific alert type. Takes at most one value, a number as a string.
+	AlertTriggerPreferencesMinimumThresholds pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesMinimumThresholds"`
+	// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+	AlertTriggerPreferencesOperators pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesOperators"`
+	// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+	AlertTriggerPreferencesShortWindows pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesShortWindows"`
 	// Usage depends on specific alert type
 	AlertTriggerPreferencesValues pulumi.StringArrayInput `pulumi:"alertTriggerPreferencesValues"`
+	// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+	CheckIds pulumi.StringArrayInput `pulumi:"checkIds"`
 	// Used for configuring load*balancing*pool*enablement*alert
 	Enableds pulumi.StringArrayInput `pulumi:"enableds"`
 	// Used for configuring pages*event*alert
@@ -1548,6 +1747,8 @@ type GetNotificationPolicyFiltersArgs struct {
 	EventTypes pulumi.StringArrayInput `pulumi:"eventTypes"`
 	// Used for configuring pages*event*alert
 	Events pulumi.StringArrayInput `pulumi:"events"`
+	// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+	ExecutionIntervals pulumi.StringArrayInput `pulumi:"executionIntervals"`
 	// Usage depends on specific alert type
 	GroupBies pulumi.StringArrayInput `pulumi:"groupBies"`
 	// Used for configuring health*check*status_notification
@@ -1580,6 +1781,8 @@ type GetNotificationPolicyFiltersArgs struct {
 	ProjectIds pulumi.StringArrayInput `pulumi:"projectIds"`
 	// Used for configuring advanced*ddos*attack*l4*alert
 	Protocols pulumi.StringArrayInput `pulumi:"protocols"`
+	// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+	QueryIds pulumi.StringArrayInput `pulumi:"queryIds"`
 	// Usage depends on specific alert type
 	QueryTags pulumi.StringArrayInput `pulumi:"queryTags"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1590,6 +1793,8 @@ type GetNotificationPolicyFiltersArgs struct {
 	Services pulumi.StringArrayInput `pulumi:"services"`
 	// Usage depends on specific alert type
 	Slos pulumi.StringArrayInput `pulumi:"slos"`
+	// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+	Sources pulumi.StringArrayInput `pulumi:"sources"`
 	// Used for configuring health*check*status_notification
 	Statuses pulumi.StringArrayInput `pulumi:"statuses"`
 	// Used for configuring advanced*ddos*attack*l7*alert
@@ -1600,6 +1805,8 @@ type GetNotificationPolicyFiltersArgs struct {
 	TargetZoneNames pulumi.StringArrayInput `pulumi:"targetZoneNames"`
 	// Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 	TokenIds pulumi.StringArrayInput `pulumi:"tokenIds"`
+	// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+	TotalSpendDollars pulumi.StringArrayInput `pulumi:"totalSpendDollars"`
 	// Used for configuring traffic*anomalies*alert
 	TrafficExclusions pulumi.StringArrayInput `pulumi:"trafficExclusions"`
 	// Used for configuring tunnel*health*event
@@ -1670,9 +1877,34 @@ func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferences() pulumi.Str
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferences }).(pulumi.StringArrayOutput)
 }
 
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`4h`" pulumi-lang-dotnet="`4h`" pulumi-lang-go="`4h`" pulumi-lang-python="`4h`" pulumi-lang-yaml="`4h`" pulumi-lang-java="`4h`" pulumi-lang-hcl="`4h`">`4h`</span>. custom*analytics requires it when alert*trigger*preferences is slo, zscore*spike, zscore*drop or zscore*spike*and*drop. There it must be at most 24h, and for the z-score types at least six times alert*trigger*preferences*short*window.
+func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferencesLongWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferencesLongWindows }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a number as a string.
+func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferencesMinimumThresholds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferencesMinimumThresholds }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics, which requires it. Takes exactly one value, the operator that compares the result with alert*trigger*preferences*value. It must be `<` unless alert*trigger*preferences is threshold.
+func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferencesOperators() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferencesOperators }).(pulumi.StringArrayOutput)
+}
+
+// Usage depends on specific alert type. Takes at most one value, a duration such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. custom*analytics requires it, and it must be at least 1m there. queues*lag_alert requires it, at least 5m.
+func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferencesShortWindows() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferencesShortWindows }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o GetNotificationPolicyFiltersOutput) AlertTriggerPreferencesValues() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.AlertTriggerPreferencesValues }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring magic*endpoint*healthcheck*alert. Takes one or more health check IDs, each a UUID. That alert type requires check*id together with alert*trigger*preferences set to slo, a numeric alert*trigger*preferences_value, and selectors set to failures.
+func (o GetNotificationPolicyFiltersOutput) CheckIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.CheckIds }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring load*balancing*pool*enablement*alert
@@ -1698,6 +1930,11 @@ func (o GetNotificationPolicyFiltersOutput) EventTypes() pulumi.StringArrayOutpu
 // Used for configuring pages*event*alert
 func (o GetNotificationPolicyFiltersOutput) Events() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.Events }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring custom*analytics when source is sql*api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as <span pulumi-lang-nodejs="`5m`" pulumi-lang-dotnet="`5m`" pulumi-lang-go="`5m`" pulumi-lang-python="`5m`" pulumi-lang-yaml="`5m`" pulumi-lang-java="`5m`" pulumi-lang-hcl="`5m`">`5m`</span>. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
+func (o GetNotificationPolicyFiltersOutput) ExecutionIntervals() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.ExecutionIntervals }).(pulumi.StringArrayOutput)
 }
 
 // Usage depends on specific alert type
@@ -1780,6 +2017,11 @@ func (o GetNotificationPolicyFiltersOutput) Protocols() pulumi.StringArrayOutput
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.Protocols }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring stakeout*saved*query*daily*digest*alert and stakeout*saved*query*immediate_alert, which require it. Takes exactly one value, the saved query ID.
+func (o GetNotificationPolicyFiltersOutput) QueryIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.QueryIds }).(pulumi.StringArrayOutput)
+}
+
 // Usage depends on specific alert type
 func (o GetNotificationPolicyFiltersOutput) QueryTags() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.QueryTags }).(pulumi.StringArrayOutput)
@@ -1805,6 +2047,11 @@ func (o GetNotificationPolicyFiltersOutput) Slos() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.Slos }).(pulumi.StringArrayOutput)
 }
 
+// Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
+func (o GetNotificationPolicyFiltersOutput) Sources() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.Sources }).(pulumi.StringArrayOutput)
+}
+
 // Used for configuring health*check*status_notification
 func (o GetNotificationPolicyFiltersOutput) Statuses() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.Statuses }).(pulumi.StringArrayOutput)
@@ -1828,6 +2075,11 @@ func (o GetNotificationPolicyFiltersOutput) TargetZoneNames() pulumi.StringArray
 // Access service token IDs to include for expiring*service*token_alert. Omit this property to include all current and future service tokens.
 func (o GetNotificationPolicyFiltersOutput) TokenIds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.TokenIds }).(pulumi.StringArrayOutput)
+}
+
+// Used for configuring billing*budget*alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
+func (o GetNotificationPolicyFiltersOutput) TotalSpendDollars() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetNotificationPolicyFilters) []string { return v.TotalSpendDollars }).(pulumi.StringArrayOutput)
 }
 
 // Used for configuring traffic*anomalies*alert

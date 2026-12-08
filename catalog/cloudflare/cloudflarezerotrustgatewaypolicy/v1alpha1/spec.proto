@@ -34,9 +34,10 @@ message CloudflareZeroTrustGatewayPolicySpec {
   // The action performed when the traffic, identity, and device-posture
   // expressions match (absent expressions count as matching). Which actions are
   // valid depends on the filter: dns takes allow/block/override/safesearch/
-  // ytrestricted, http takes allow/block/isolate/redirect/quarantine/scan,
-  // l4 takes allow/block/audit_ssh (via "on")/l4_override, egress rules take
-  // egress, dns_resolver rules take resolve.
+  // ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/
+  // scan/noscan plus on and off (Do Inspect and Do Not Inspect: whether
+  // Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override,
+  // egress rules take egress, dns_resolver rules take resolve.
   string action = 3 [
     (buf.validate.field).required = true,
     (buf.validate.field).string = {
@@ -170,9 +171,9 @@ message CloudflareZeroTrustGatewayPolicySchedule {
 
 // CloudflareZeroTrustGatewayPolicyRuleSettings carries the action-specific
 // knobs. Every field is optional; each applies only to the filter/action
-// combinations named in its comment. When no settings are configured the
-// module still sends Cloudflare the empty settings object it expects (the
-// provider's own workaround for API drift).
+// combinations named in its comment. The modules send exactly the settings
+// declared here: a policy without rule_settings sends none, and removing a
+// setting from the manifest removes it from the policy on the next apply.
 message CloudflareZeroTrustGatewayPolicyRuleSettings {
   // At most one DNS resolution mechanism applies to a resolve policy: custom
   // upstream resolvers, the internal DNS service, or Cloudflare's public
@@ -194,110 +195,107 @@ message CloudflareZeroTrustGatewayPolicyRuleSettings {
   // accounts). Applies to all rule types.
   optional bool allow_child_bypass = 2;
 
-  // Audit SSH settings. Only for l4 rules with the audit_ssh action.
-  CloudflareZeroTrustGatewayPolicyAuditSsh audit_ssh = 3;
-
   // Browser-isolation behavior controls. Only for http rules with action
   // isolate.
-  CloudflareZeroTrustGatewayPolicyBisoAdminControls biso_admin_controls = 4;
+  CloudflareZeroTrustGatewayPolicyBisoAdminControls biso_admin_controls = 3;
 
   // Custom block page (overriding the account-level page). Only for http
   // rules with action block.
-  CloudflareZeroTrustGatewayPolicyBlockPage block_page = 5;
+  CloudflareZeroTrustGatewayPolicyBlockPage block_page = 4;
 
   // Show the custom block page for blocked DNS queries. Only for dns rules
   // with action block.
-  optional bool block_page_enabled = 6;
+  optional bool block_page_enabled = 5;
 
   // Why the rule blocks the request; shown on the block page when enabled.
   // For dns, l4, and http rules with action block.
-  string block_reason = 7;
+  string block_reason = 6;
 
   // Let this MSP child account bypass its parent's rules (settable only by
   // child accounts). Applies to all rule types.
-  optional bool bypass_parent_rule = 8;
+  optional bool bypass_parent_rule = 7;
 
   // Session-freshness enforcement. Only for l4 and http rules with action
   // allow. The API normalizes duration strings (e.g. "24h" becomes "24h0m0s").
-  CloudflareZeroTrustGatewayPolicyCheckSession check_session = 9;
+  CloudflareZeroTrustGatewayPolicyCheckSession check_session = 8;
 
   // Remove headers from allowed requests, by name. Counts toward the 20
   // header-operation budget. Only for http rules with action allow.
-  repeated string delete_headers = 10;
+  repeated string delete_headers = 9;
 
   // Custom upstream resolvers for matched queries (routed to the resolver
   // closest to the query's origin). Only for dns_resolver rules with action
   // resolve; mutually exclusive with the other resolution mechanisms.
-  CloudflareZeroTrustGatewayPolicyDnsResolvers dns_resolvers = 11;
+  CloudflareZeroTrustGatewayPolicyDnsResolvers dns_resolvers = 10;
 
   // Dedicated egress IPs for matched proxy traffic; omit for local egress via
   // WARP IPs. Only for egress rules.
-  CloudflareZeroTrustGatewayPolicyEgress egress = 12;
+  CloudflareZeroTrustGatewayPolicyEgress egress = 11;
 
   // Send a copy of the matched HTTP request to storage. Only for http rules.
-  CloudflareZeroTrustGatewayPolicyForensicCopy forensic_copy = 13;
+  CloudflareZeroTrustGatewayPolicyForensicCopy forensic_copy = 12;
 
   // Ignore category matches on CNAME domains in the response (evaluate only
   // the queried domain's categories). Only for dns and dns_resolver rules.
-  optional bool ignore_cname_category_matches = 14;
+  optional bool ignore_cname_category_matches = 13;
 
   // Disable DNSSEC validation for allowed queries. INSECURE. Only for dns
   // rules.
-  optional bool insecure_disable_dnssec_validation = 15;
+  optional bool insecure_disable_dnssec_validation = 14;
 
   // Block IPs in DNS category blocks, not just domain names. Only for dns and
   // dns_resolver rules.
-  optional bool ip_categories = 16;
+  optional bool ip_categories = 15;
 
   // Include IPs in DNS indicator-feed blocks, not just domain names. Only for
   // dns and dns_resolver rules.
-  optional bool ip_indicator_feeds = 17;
+  optional bool ip_indicator_feeds = 16;
 
   // Destination override for matched traffic. Only for l4 rules with action
   // l4_override.
-  CloudflareZeroTrustGatewayPolicyL4Override l4override = 18;
+  CloudflareZeroTrustGatewayPolicyL4Override l4override = 17;
 
   // Device notification shown when the rule matches. For any rule type with
   // action block.
-  CloudflareZeroTrustGatewayPolicyNotificationSettings notification_settings = 19;
+  CloudflareZeroTrustGatewayPolicyNotificationSettings notification_settings = 18;
 
   // Hostname answered for matched DNS queries. Only for dns rules with action
   // override.
-  string override_host = 20;
+  string override_host = 19;
 
   // IP(s) answered for matched DNS queries. Only for dns rules with action
   // override. KNOWN UPSTREAM DRIFT: the v5 provider shows computed-field
   // drift on policies carrying override_ips even on first apply.
-  repeated string override_ips = 21;
+  repeated string override_ips = 20;
 
   // DLP payload logging. Only for http rules.
-  CloudflareZeroTrustGatewayPolicyPayloadLog payload_log = 22;
+  CloudflareZeroTrustGatewayPolicyPayloadLog payload_log = 21;
 
   // Quarantine (sandbox) settings. Only for http rules with action quarantine.
-  CloudflareZeroTrustGatewayPolicyQuarantine quarantine = 23;
+  CloudflareZeroTrustGatewayPolicyQuarantine quarantine = 22;
 
   // Redirect settings. Only for http rules with action redirect.
-  CloudflareZeroTrustGatewayPolicyRedirect redirect = 24;
+  CloudflareZeroTrustGatewayPolicyRedirect redirect = 23;
 
   // Forward matched queries to the internal DNS service. Only for
   // dns_resolver rules with action resolve; mutually exclusive with the other
   // resolution mechanisms.
-  CloudflareZeroTrustGatewayPolicyResolveDnsInternally resolve_dns_internally = 25;
+  CloudflareZeroTrustGatewayPolicyResolveDnsInternally resolve_dns_internally = 24;
 
   // Send matched queries to Cloudflare's public 1.1.1.1 resolver. Only for
   // dns_resolver rules with action resolve; mutually exclusive with the other
   // resolution mechanisms.
-  optional bool resolve_dns_through_cloudflare = 26;
+  optional bool resolve_dns_through_cloudflare = 25;
 
   // Replace (or add) headers on allowed requests: header name -> list of
   // values. Values may interpolate `@{selector.name}` variables at the edge
   // (escape a literal `@{` as `@@{`). Counts toward the 20 header-operation
   // budget; values up to 4 KB. Only for http rules with action allow.
-  map<string, CloudflareZeroTrustGatewayPolicyStringList> set_headers = 27;
+  map<string, CloudflareZeroTrustGatewayPolicyStringList> set_headers = 26;
 
   // Behavior when the upstream certificate is invalid or an SSL error occurs.
   // Only for http rules with action allow.
-  CloudflareZeroTrustGatewayPolicyUntrustedCert untrusted_cert = 28;
+  CloudflareZeroTrustGatewayPolicyUntrustedCert untrusted_cert = 27;
 }
 
 // CloudflareZeroTrustGatewayPolicyStringList wraps a list of strings so it can
@@ -308,24 +306,15 @@ message CloudflareZeroTrustGatewayPolicyStringList {
   repeated string values = 1 [(buf.validate.field).repeated.min_items = 1];
 }
 
-// CloudflareZeroTrustGatewayPolicyAuditSsh configures the Audit SSH action.
-// Declaring the block takes command logging under management, and the switch
-// says which way; it is required inside the block because a block that does
-// not say on or off manages nothing.
-message CloudflareZeroTrustGatewayPolicyAuditSsh {
-  // Log the SSH commands executed in the session. Required inside audit_ssh.
-  optional bool command_logging = 1 [(buf.validate.field).required = true];
-}
-
 // CloudflareZeroTrustGatewayPolicyBisoAdminControls tunes what users can do
 // inside an isolated browser session. Two generations coexist: the v2 string
 // controls (copy/download/paste/keyboard/printing/upload) apply when version is
-// v2; the v1 booleans (dcp/dd/dk/dp/du) apply when version is v1 (Cloudflare's
-// default). An absent v2 control leaves that capability ENABLED.
+// v2; the v1 booleans (dcp/dd/dk/dp/du) apply when version is v1. An absent v2
+// control leaves that capability ENABLED.
 message CloudflareZeroTrustGatewayPolicyBisoAdminControls {
-  // Which control generation applies. Leave empty for Cloudflare's default
-  // (v1). The v2 string controls below require "v2"; the v1 booleans require
-  // "v1".
+  // Which control generation applies: the v2 string controls below require
+  // "v2", the v1 booleans require "v1". Empty sends no version, so declare it
+  // whenever the block sets controls.
   string version = 1 [(buf.validate.field).cel = {
     id: "biso.version_enum"
     message: "version must be v1 or v2"

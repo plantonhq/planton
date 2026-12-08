@@ -156,6 +156,112 @@ message CloudflareLoadBalancerSpec {
   // networking (e.g. Magic WAN / WARP connector networks); leave empty for
   // ordinary public load balancers.
   repeated string networks = 22;
+
+  // Ordered pool sets, evaluated top to bottom, first match wins. A pool set
+  // matches requests by location (or matches all of them) and routes them to
+  // a flat list of pools of its own, or answers them directly. Pool sets are
+  // independent of the steering fields above (default_pools, the geo pools,
+  // steering_policy, random_steering, fallback_pool, rules). The list is
+  // always sent whole, so removing a pool set from the manifest removes it
+  // from the load balancer.
+  repeated CloudflareLoadBalancerPoolSet pool_sets = 23;
+}
+
+// CloudflareLoadBalancerPoolSet routes the requests it matches to its own
+// pools, or answers them with a fixed response.
+message CloudflareLoadBalancerPoolSet {
+  // A pool set routes to pools or answers directly, never both.
+  option (buf.validate.message).cel = {
+    id: "pool_set.pools_or_fixed_response"
+    message: "a pool set takes either overrides.pools or fixed_response, not both"
+    expression: "!(has(this.fixed_response) && has(this.overrides) && size(this.overrides.pools) > 0)"
+  };
+
+  // A human-readable name for this pool set.
+  string name = 1;
+
+  // Skip this pool set: it is no longer evaluated.
+  bool disabled = 2;
+
+  // Which requests this pool set applies to. Leave it out to match every
+  // request.
+  CloudflareLoadBalancerPoolSetMatch match = 3;
+
+  // Answer matched requests directly at the edge instead of routing them.
+  CloudflareLoadBalancerRuleFixedResponse fixed_response = 4;
+
+  // How matched requests are routed. Every field is optional.
+  CloudflareLoadBalancerPoolSetOverrides overrides = 5;
+}
+
+// CloudflareLoadBalancerPoolSetMatch chooses the requests a pool set applies
+// to: by location (topology), or all of them (match_all).
+message CloudflareLoadBalancerPoolSetMatch {
+  option (buf.validate.message).cel = {
+    id: "pool_set.match_all_or_topology"
+    message: "a pool set matches all requests (match_all) or by topology, not both"
+    expression: "!(this.match_all && has(this.topology))"
+  };
+
+  // Match every request (the provider's `default`).
+  bool match_all = 1;
+
+  // Match requests by where they come from.
+  CloudflareLoadBalancerPoolSetTopology topology = 2;
+}
+
+// CloudflareLoadBalancerPoolSetTopology matches a request when its value
+// appears in any populated list: regions ["WNAM"] with countries ["US"]
+// matches a request from either.
+message CloudflareLoadBalancerPoolSetTopology {
+  option (buf.validate.message).cel = {
+    id: "pool_set.topology_not_empty"
+    message: "a topology needs at least one of countries, pops, or regions"
+    expression: "size(this.countries) + size(this.pops) + size(this.regions) > 0"
+  };
+
+  // ISO 3166-1 alpha-2 country codes, such as "US" or "DE".
+  repeated string countries = 1;
+
+  // Cloudflare data-center (PoP) codes, such as "LAX" or "FRA".
+  repeated string pops = 2;
+
+  // Cloudflare region codes, such as "WNAM", "ENAM" or "WEU".
+  repeated string regions = 3;
+}
+
+// CloudflareLoadBalancerPoolSetOverrides routes a pool set's matched
+// requests. It replaces the load balancer's resolved pools wholesale with a
+// flat, ordered pool list.
+message CloudflareLoadBalancerPoolSetOverrides {
+  // The ordered pools to route matched requests to. Each is a literal pool ID
+  // or a reference to a CloudflareLoadBalancerPool.
+  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef pools = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareLoadBalancerPool,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.pool_id"
+  ];
+
+  // The pool to use when every other pool is unhealthy. A literal pool ID or a
+  // reference to a CloudflareLoadBalancerPool.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef fallback_pool = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareLoadBalancerPool,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.pool_id"
+  ];
+
+  // How to choose among pools. Leave unset to keep Cloudflare's choice.
+  optional CloudflareLoadBalancerSteeringPolicy steering_policy = 3 [(buf.validate.field).enum.defined_only = true];
+
+  // Per-pool weights, keyed by pool ID, relative to the other pools (for
+  // random and least-* steering).
+  map<string, double> pool_weights = 4;
+
+  // The weight of pools not listed in pool_weights (0.0 to 1.0). Leave unset
+  // to keep Cloudflare's default.
+  optional double pool_default_weight = 5 [(buf.validate.field).cel = {
+    id: "pool_set.pool_default_weight_range"
+    message: "pool_default_weight must be between 0 and 1"
+    expression: "this >= 0.0 && this <= 1.0"
+  }];
 }
 
 // CloudflareLoadBalancerRule is one entry in the load balancer's ordered rules

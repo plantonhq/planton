@@ -17,6 +17,8 @@ type PipelineSinkConfig struct {
 	// Cloudflare Account ID for the bucket
 	AccountId string `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket      string                         `pulumi:"bucket"`
 	Credentials *PipelineSinkConfigCredentials `pulumi:"credentials"`
 	// Controls filename prefix/suffix and strategy.
@@ -52,6 +54,8 @@ type PipelineSinkConfigArgs struct {
 	// Cloudflare Account ID for the bucket
 	AccountId pulumi.StringInput `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket      pulumi.StringInput                    `pulumi:"bucket"`
 	Credentials PipelineSinkConfigCredentialsPtrInput `pulumi:"credentials"`
 	// Controls filename prefix/suffix and strategy.
@@ -155,6 +159,8 @@ func (o PipelineSinkConfigOutput) AccountId() pulumi.StringOutput {
 }
 
 // R2 Bucket to write to
+//
+// The R2 Bucket that hosts this catalog
 func (o PipelineSinkConfigOutput) Bucket() pulumi.StringOutput {
 	return o.ApplyT(func(v PipelineSinkConfig) string { return v.Bucket }).(pulumi.StringOutput)
 }
@@ -238,6 +244,8 @@ func (o PipelineSinkConfigPtrOutput) AccountId() pulumi.StringPtrOutput {
 }
 
 // R2 Bucket to write to
+//
+// The R2 Bucket that hosts this catalog
 func (o PipelineSinkConfigPtrOutput) Bucket() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *PipelineSinkConfig) *string {
 		if v == nil {
@@ -984,7 +992,7 @@ func (o PipelineSinkConfigRollingPolicyPtrOutput) IntervalSeconds() pulumi.IntPt
 }
 
 type PipelineSinkFormat struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression *string `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -1009,7 +1017,7 @@ type PipelineSinkFormatInput interface {
 }
 
 type PipelineSinkFormatArgs struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression pulumi.StringPtrInput `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -1099,7 +1107,7 @@ func (o PipelineSinkFormatOutput) ToPipelineSinkFormatPtrOutputWithContext(ctx c
 	}).(PipelineSinkFormatPtrOutput)
 }
 
-// Specifies the compression applied to JSON sink output.
+// For `type: json`: Specifies the compression applied to JSON sink output.
 // Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 func (o PipelineSinkFormatOutput) Compression() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v PipelineSinkFormat) *string { return v.Compression }).(pulumi.StringPtrOutput)
@@ -1152,7 +1160,7 @@ func (o PipelineSinkFormatPtrOutput) Elem() PipelineSinkFormatOutput {
 	}).(PipelineSinkFormatOutput)
 }
 
-// Specifies the compression applied to JSON sink output.
+// For `type: json`: Specifies the compression applied to JSON sink output.
 // Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 func (o PipelineSinkFormatPtrOutput) Compression() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *PipelineSinkFormat) *string {
@@ -1489,10 +1497,130 @@ func (o PipelineSinkSchemaFieldArrayOutput) Index(i pulumi.IntInput) PipelineSin
 	}).(PipelineSinkSchemaFieldOutput)
 }
 
+type PipelineSinkUsedBy struct {
+	// Indicates the API URL of the pipeline.
+	Href *string `pulumi:"href"`
+	// Indicates the unique identifier of the pipeline.
+	Id *string `pulumi:"id"`
+	// Indicates the type of resource using this sink.
+	// Available values: "pipeline".
+	Type *string `pulumi:"type"`
+}
+
+// PipelineSinkUsedByInput is an input type that accepts PipelineSinkUsedByArgs and PipelineSinkUsedByOutput values.
+// You can construct a concrete instance of `PipelineSinkUsedByInput` via:
+//
+//	PipelineSinkUsedByArgs{...}
+type PipelineSinkUsedByInput interface {
+	pulumi.Input
+
+	ToPipelineSinkUsedByOutput() PipelineSinkUsedByOutput
+	ToPipelineSinkUsedByOutputWithContext(context.Context) PipelineSinkUsedByOutput
+}
+
+type PipelineSinkUsedByArgs struct {
+	// Indicates the API URL of the pipeline.
+	Href pulumi.StringPtrInput `pulumi:"href"`
+	// Indicates the unique identifier of the pipeline.
+	Id pulumi.StringPtrInput `pulumi:"id"`
+	// Indicates the type of resource using this sink.
+	// Available values: "pipeline".
+	Type pulumi.StringPtrInput `pulumi:"type"`
+}
+
+func (PipelineSinkUsedByArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*PipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (i PipelineSinkUsedByArgs) ToPipelineSinkUsedByOutput() PipelineSinkUsedByOutput {
+	return i.ToPipelineSinkUsedByOutputWithContext(context.Background())
+}
+
+func (i PipelineSinkUsedByArgs) ToPipelineSinkUsedByOutputWithContext(ctx context.Context) PipelineSinkUsedByOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(PipelineSinkUsedByOutput)
+}
+
+// PipelineSinkUsedByArrayInput is an input type that accepts PipelineSinkUsedByArray and PipelineSinkUsedByArrayOutput values.
+// You can construct a concrete instance of `PipelineSinkUsedByArrayInput` via:
+//
+//	PipelineSinkUsedByArray{ PipelineSinkUsedByArgs{...} }
+type PipelineSinkUsedByArrayInput interface {
+	pulumi.Input
+
+	ToPipelineSinkUsedByArrayOutput() PipelineSinkUsedByArrayOutput
+	ToPipelineSinkUsedByArrayOutputWithContext(context.Context) PipelineSinkUsedByArrayOutput
+}
+
+type PipelineSinkUsedByArray []PipelineSinkUsedByInput
+
+func (PipelineSinkUsedByArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]PipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (i PipelineSinkUsedByArray) ToPipelineSinkUsedByArrayOutput() PipelineSinkUsedByArrayOutput {
+	return i.ToPipelineSinkUsedByArrayOutputWithContext(context.Background())
+}
+
+func (i PipelineSinkUsedByArray) ToPipelineSinkUsedByArrayOutputWithContext(ctx context.Context) PipelineSinkUsedByArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(PipelineSinkUsedByArrayOutput)
+}
+
+type PipelineSinkUsedByOutput struct{ *pulumi.OutputState }
+
+func (PipelineSinkUsedByOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*PipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (o PipelineSinkUsedByOutput) ToPipelineSinkUsedByOutput() PipelineSinkUsedByOutput {
+	return o
+}
+
+func (o PipelineSinkUsedByOutput) ToPipelineSinkUsedByOutputWithContext(ctx context.Context) PipelineSinkUsedByOutput {
+	return o
+}
+
+// Indicates the API URL of the pipeline.
+func (o PipelineSinkUsedByOutput) Href() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PipelineSinkUsedBy) *string { return v.Href }).(pulumi.StringPtrOutput)
+}
+
+// Indicates the unique identifier of the pipeline.
+func (o PipelineSinkUsedByOutput) Id() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PipelineSinkUsedBy) *string { return v.Id }).(pulumi.StringPtrOutput)
+}
+
+// Indicates the type of resource using this sink.
+// Available values: "pipeline".
+func (o PipelineSinkUsedByOutput) Type() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PipelineSinkUsedBy) *string { return v.Type }).(pulumi.StringPtrOutput)
+}
+
+type PipelineSinkUsedByArrayOutput struct{ *pulumi.OutputState }
+
+func (PipelineSinkUsedByArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]PipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (o PipelineSinkUsedByArrayOutput) ToPipelineSinkUsedByArrayOutput() PipelineSinkUsedByArrayOutput {
+	return o
+}
+
+func (o PipelineSinkUsedByArrayOutput) ToPipelineSinkUsedByArrayOutputWithContext(ctx context.Context) PipelineSinkUsedByArrayOutput {
+	return o
+}
+
+func (o PipelineSinkUsedByArrayOutput) Index(i pulumi.IntInput) PipelineSinkUsedByOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) PipelineSinkUsedBy {
+		return vs[0].([]PipelineSinkUsedBy)[vs[1].(int)]
+	}).(PipelineSinkUsedByOutput)
+}
+
 type GetPipelineSinkConfig struct {
 	// Cloudflare Account ID for the bucket
 	AccountId string `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket string `pulumi:"bucket"`
 	// Controls filename prefix/suffix and strategy.
 	FileNaming GetPipelineSinkConfigFileNaming `pulumi:"fileNaming"`
@@ -1525,6 +1653,8 @@ type GetPipelineSinkConfigArgs struct {
 	// Cloudflare Account ID for the bucket
 	AccountId pulumi.StringInput `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket pulumi.StringInput `pulumi:"bucket"`
 	// Controls filename prefix/suffix and strategy.
 	FileNaming GetPipelineSinkConfigFileNamingInput `pulumi:"fileNaming"`
@@ -1574,6 +1704,8 @@ func (o GetPipelineSinkConfigOutput) AccountId() pulumi.StringOutput {
 }
 
 // R2 Bucket to write to
+//
+// The R2 Bucket that hosts this catalog
 func (o GetPipelineSinkConfigOutput) Bucket() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPipelineSinkConfig) string { return v.Bucket }).(pulumi.StringOutput)
 }
@@ -1809,8 +1941,14 @@ func (o GetPipelineSinkConfigRollingPolicyOutput) IntervalSeconds() pulumi.IntOu
 }
 
 type GetPipelineSinkFilter struct {
+	// Sort direction.
+	// Available values: "asc", "desc".
+	Direction string `pulumi:"direction"`
 	// Filters sinks by name (case-insensitive substring).
-	Name       *string `pulumi:"name"`
+	Name *string `pulumi:"name"`
+	// Sorts sinks by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+	// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+	OrderBy    *string `pulumi:"orderBy"`
 	PipelineId *string `pulumi:"pipelineId"`
 }
 
@@ -1826,8 +1964,14 @@ type GetPipelineSinkFilterInput interface {
 }
 
 type GetPipelineSinkFilterArgs struct {
+	// Sort direction.
+	// Available values: "asc", "desc".
+	Direction pulumi.StringInput `pulumi:"direction"`
 	// Filters sinks by name (case-insensitive substring).
-	Name       pulumi.StringPtrInput `pulumi:"name"`
+	Name pulumi.StringPtrInput `pulumi:"name"`
+	// Sorts sinks by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+	// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+	OrderBy    pulumi.StringPtrInput `pulumi:"orderBy"`
 	PipelineId pulumi.StringPtrInput `pulumi:"pipelineId"`
 }
 
@@ -1908,9 +2052,21 @@ func (o GetPipelineSinkFilterOutput) ToGetPipelineSinkFilterPtrOutputWithContext
 	}).(GetPipelineSinkFilterPtrOutput)
 }
 
+// Sort direction.
+// Available values: "asc", "desc".
+func (o GetPipelineSinkFilterOutput) Direction() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPipelineSinkFilter) string { return v.Direction }).(pulumi.StringOutput)
+}
+
 // Filters sinks by name (case-insensitive substring).
 func (o GetPipelineSinkFilterOutput) Name() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v GetPipelineSinkFilter) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// Sorts sinks by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+func (o GetPipelineSinkFilterOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetPipelineSinkFilter) *string { return v.OrderBy }).(pulumi.StringPtrOutput)
 }
 
 func (o GetPipelineSinkFilterOutput) PipelineId() pulumi.StringPtrOutput {
@@ -1941,6 +2097,17 @@ func (o GetPipelineSinkFilterPtrOutput) Elem() GetPipelineSinkFilterOutput {
 	}).(GetPipelineSinkFilterOutput)
 }
 
+// Sort direction.
+// Available values: "asc", "desc".
+func (o GetPipelineSinkFilterPtrOutput) Direction() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetPipelineSinkFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Direction
+	}).(pulumi.StringPtrOutput)
+}
+
 // Filters sinks by name (case-insensitive substring).
 func (o GetPipelineSinkFilterPtrOutput) Name() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetPipelineSinkFilter) *string {
@@ -1948,6 +2115,17 @@ func (o GetPipelineSinkFilterPtrOutput) Name() pulumi.StringPtrOutput {
 			return nil
 		}
 		return v.Name
+	}).(pulumi.StringPtrOutput)
+}
+
+// Sorts sinks by this field. Defaults to <span pulumi-lang-nodejs="`createdAt`" pulumi-lang-dotnet="`CreatedAt`" pulumi-lang-go="`createdAt`" pulumi-lang-python="`created_at`" pulumi-lang-yaml="`createdAt`" pulumi-lang-java="`createdAt`" pulumi-lang-hcl="`created_at`">`createdAt`</span>.
+// Available values: "name", <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
+func (o GetPipelineSinkFilterPtrOutput) OrderBy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetPipelineSinkFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.OrderBy
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -1961,7 +2139,7 @@ func (o GetPipelineSinkFilterPtrOutput) PipelineId() pulumi.StringPtrOutput {
 }
 
 type GetPipelineSinkFormat struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression string `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -1986,7 +2164,7 @@ type GetPipelineSinkFormatInput interface {
 }
 
 type GetPipelineSinkFormatArgs struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression pulumi.StringInput `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -2025,7 +2203,7 @@ func (o GetPipelineSinkFormatOutput) ToGetPipelineSinkFormatOutputWithContext(ct
 	return o
 }
 
-// Specifies the compression applied to JSON sink output.
+// For `type: json`: Specifies the compression applied to JSON sink output.
 // Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 func (o GetPipelineSinkFormatOutput) Compression() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPipelineSinkFormat) string { return v.Compression }).(pulumi.StringOutput)
@@ -2239,6 +2417,124 @@ func (o GetPipelineSinkSchemaFieldArrayOutput) Index(i pulumi.IntInput) GetPipel
 	}).(GetPipelineSinkSchemaFieldOutput)
 }
 
+type GetPipelineSinkUsedBy struct {
+	// Indicates the API URL of the pipeline.
+	Href string `pulumi:"href"`
+	// Indicates the unique identifier of the pipeline.
+	Id string `pulumi:"id"`
+	// Indicates the type of resource using this sink.
+	// Available values: "pipeline".
+	Type string `pulumi:"type"`
+}
+
+// GetPipelineSinkUsedByInput is an input type that accepts GetPipelineSinkUsedByArgs and GetPipelineSinkUsedByOutput values.
+// You can construct a concrete instance of `GetPipelineSinkUsedByInput` via:
+//
+//	GetPipelineSinkUsedByArgs{...}
+type GetPipelineSinkUsedByInput interface {
+	pulumi.Input
+
+	ToGetPipelineSinkUsedByOutput() GetPipelineSinkUsedByOutput
+	ToGetPipelineSinkUsedByOutputWithContext(context.Context) GetPipelineSinkUsedByOutput
+}
+
+type GetPipelineSinkUsedByArgs struct {
+	// Indicates the API URL of the pipeline.
+	Href pulumi.StringInput `pulumi:"href"`
+	// Indicates the unique identifier of the pipeline.
+	Id pulumi.StringInput `pulumi:"id"`
+	// Indicates the type of resource using this sink.
+	// Available values: "pipeline".
+	Type pulumi.StringInput `pulumi:"type"`
+}
+
+func (GetPipelineSinkUsedByArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetPipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (i GetPipelineSinkUsedByArgs) ToGetPipelineSinkUsedByOutput() GetPipelineSinkUsedByOutput {
+	return i.ToGetPipelineSinkUsedByOutputWithContext(context.Background())
+}
+
+func (i GetPipelineSinkUsedByArgs) ToGetPipelineSinkUsedByOutputWithContext(ctx context.Context) GetPipelineSinkUsedByOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetPipelineSinkUsedByOutput)
+}
+
+// GetPipelineSinkUsedByArrayInput is an input type that accepts GetPipelineSinkUsedByArray and GetPipelineSinkUsedByArrayOutput values.
+// You can construct a concrete instance of `GetPipelineSinkUsedByArrayInput` via:
+//
+//	GetPipelineSinkUsedByArray{ GetPipelineSinkUsedByArgs{...} }
+type GetPipelineSinkUsedByArrayInput interface {
+	pulumi.Input
+
+	ToGetPipelineSinkUsedByArrayOutput() GetPipelineSinkUsedByArrayOutput
+	ToGetPipelineSinkUsedByArrayOutputWithContext(context.Context) GetPipelineSinkUsedByArrayOutput
+}
+
+type GetPipelineSinkUsedByArray []GetPipelineSinkUsedByInput
+
+func (GetPipelineSinkUsedByArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetPipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (i GetPipelineSinkUsedByArray) ToGetPipelineSinkUsedByArrayOutput() GetPipelineSinkUsedByArrayOutput {
+	return i.ToGetPipelineSinkUsedByArrayOutputWithContext(context.Background())
+}
+
+func (i GetPipelineSinkUsedByArray) ToGetPipelineSinkUsedByArrayOutputWithContext(ctx context.Context) GetPipelineSinkUsedByArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetPipelineSinkUsedByArrayOutput)
+}
+
+type GetPipelineSinkUsedByOutput struct{ *pulumi.OutputState }
+
+func (GetPipelineSinkUsedByOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetPipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (o GetPipelineSinkUsedByOutput) ToGetPipelineSinkUsedByOutput() GetPipelineSinkUsedByOutput {
+	return o
+}
+
+func (o GetPipelineSinkUsedByOutput) ToGetPipelineSinkUsedByOutputWithContext(ctx context.Context) GetPipelineSinkUsedByOutput {
+	return o
+}
+
+// Indicates the API URL of the pipeline.
+func (o GetPipelineSinkUsedByOutput) Href() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPipelineSinkUsedBy) string { return v.Href }).(pulumi.StringOutput)
+}
+
+// Indicates the unique identifier of the pipeline.
+func (o GetPipelineSinkUsedByOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPipelineSinkUsedBy) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Indicates the type of resource using this sink.
+// Available values: "pipeline".
+func (o GetPipelineSinkUsedByOutput) Type() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPipelineSinkUsedBy) string { return v.Type }).(pulumi.StringOutput)
+}
+
+type GetPipelineSinkUsedByArrayOutput struct{ *pulumi.OutputState }
+
+func (GetPipelineSinkUsedByArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetPipelineSinkUsedBy)(nil)).Elem()
+}
+
+func (o GetPipelineSinkUsedByArrayOutput) ToGetPipelineSinkUsedByArrayOutput() GetPipelineSinkUsedByArrayOutput {
+	return o
+}
+
+func (o GetPipelineSinkUsedByArrayOutput) ToGetPipelineSinkUsedByArrayOutputWithContext(ctx context.Context) GetPipelineSinkUsedByArrayOutput {
+	return o
+}
+
+func (o GetPipelineSinkUsedByArrayOutput) Index(i pulumi.IntInput) GetPipelineSinkUsedByOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetPipelineSinkUsedBy {
+		return vs[0].([]GetPipelineSinkUsedBy)[vs[1].(int)]
+	}).(GetPipelineSinkUsedByOutput)
+}
+
 type GetPipelineSinksResult struct {
 	// Defines the configuration of the R2 Sink.
 	Config    GetPipelineSinksResultConfig `pulumi:"config"`
@@ -2400,6 +2696,8 @@ type GetPipelineSinksResultConfig struct {
 	// Cloudflare Account ID for the bucket
 	AccountId string `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket string `pulumi:"bucket"`
 	// Controls filename prefix/suffix and strategy.
 	FileNaming GetPipelineSinksResultConfigFileNaming `pulumi:"fileNaming"`
@@ -2432,6 +2730,8 @@ type GetPipelineSinksResultConfigArgs struct {
 	// Cloudflare Account ID for the bucket
 	AccountId pulumi.StringInput `pulumi:"accountId"`
 	// R2 Bucket to write to
+	//
+	// The R2 Bucket that hosts this catalog
 	Bucket pulumi.StringInput `pulumi:"bucket"`
 	// Controls filename prefix/suffix and strategy.
 	FileNaming GetPipelineSinksResultConfigFileNamingInput `pulumi:"fileNaming"`
@@ -2481,6 +2781,8 @@ func (o GetPipelineSinksResultConfigOutput) AccountId() pulumi.StringOutput {
 }
 
 // R2 Bucket to write to
+//
+// The R2 Bucket that hosts this catalog
 func (o GetPipelineSinksResultConfigOutput) Bucket() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPipelineSinksResultConfig) string { return v.Bucket }).(pulumi.StringOutput)
 }
@@ -2716,7 +3018,7 @@ func (o GetPipelineSinksResultConfigRollingPolicyOutput) IntervalSeconds() pulum
 }
 
 type GetPipelineSinksResultFormat struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression string `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -2741,7 +3043,7 @@ type GetPipelineSinksResultFormatInput interface {
 }
 
 type GetPipelineSinksResultFormatArgs struct {
-	// Specifies the compression applied to JSON sink output.
+	// For `type: json`: Specifies the compression applied to JSON sink output.
 	// Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 	Compression pulumi.StringInput `pulumi:"compression"`
 	// Available values: "number", "string", "bytes".
@@ -2780,7 +3082,7 @@ func (o GetPipelineSinksResultFormatOutput) ToGetPipelineSinksResultFormatOutput
 	return o
 }
 
-// Specifies the compression applied to JSON sink output.
+// For `type: json`: Specifies the compression applied to JSON sink output.
 // Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 func (o GetPipelineSinksResultFormatOutput) Compression() pulumi.StringOutput {
 	return o.ApplyT(func(v GetPipelineSinksResultFormat) string { return v.Compression }).(pulumi.StringOutput)
@@ -3011,6 +3313,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*PipelineSinkSchemaPtrInput)(nil)).Elem(), PipelineSinkSchemaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*PipelineSinkSchemaFieldInput)(nil)).Elem(), PipelineSinkSchemaFieldArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*PipelineSinkSchemaFieldArrayInput)(nil)).Elem(), PipelineSinkSchemaFieldArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*PipelineSinkUsedByInput)(nil)).Elem(), PipelineSinkUsedByArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*PipelineSinkUsedByArrayInput)(nil)).Elem(), PipelineSinkUsedByArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkConfigInput)(nil)).Elem(), GetPipelineSinkConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkConfigFileNamingInput)(nil)).Elem(), GetPipelineSinkConfigFileNamingArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkConfigPartitioningInput)(nil)).Elem(), GetPipelineSinkConfigPartitioningArgs{})
@@ -3021,6 +3325,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkSchemaInput)(nil)).Elem(), GetPipelineSinkSchemaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkSchemaFieldInput)(nil)).Elem(), GetPipelineSinkSchemaFieldArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkSchemaFieldArrayInput)(nil)).Elem(), GetPipelineSinkSchemaFieldArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkUsedByInput)(nil)).Elem(), GetPipelineSinkUsedByArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinkUsedByArrayInput)(nil)).Elem(), GetPipelineSinkUsedByArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinksResultInput)(nil)).Elem(), GetPipelineSinksResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinksResultArrayInput)(nil)).Elem(), GetPipelineSinksResultArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetPipelineSinksResultConfigInput)(nil)).Elem(), GetPipelineSinksResultConfigArgs{})
@@ -3047,6 +3353,8 @@ func init() {
 	pulumi.RegisterOutputType(PipelineSinkSchemaPtrOutput{})
 	pulumi.RegisterOutputType(PipelineSinkSchemaFieldOutput{})
 	pulumi.RegisterOutputType(PipelineSinkSchemaFieldArrayOutput{})
+	pulumi.RegisterOutputType(PipelineSinkUsedByOutput{})
+	pulumi.RegisterOutputType(PipelineSinkUsedByArrayOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinkConfigOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinkConfigFileNamingOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinkConfigPartitioningOutput{})
@@ -3057,6 +3365,8 @@ func init() {
 	pulumi.RegisterOutputType(GetPipelineSinkSchemaOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinkSchemaFieldOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinkSchemaFieldArrayOutput{})
+	pulumi.RegisterOutputType(GetPipelineSinkUsedByOutput{})
+	pulumi.RegisterOutputType(GetPipelineSinkUsedByArrayOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinksResultOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinksResultArrayOutput{})
 	pulumi.RegisterOutputType(GetPipelineSinksResultConfigOutput{})

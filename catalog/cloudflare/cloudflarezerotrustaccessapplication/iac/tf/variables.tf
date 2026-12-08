@@ -80,14 +80,14 @@ variable "spec" {
     custom_non_identity_deny_url    = optional(string, "")
 
     cors_headers = optional(object({
-      allow_all_headers  = optional(bool)
-      allow_all_methods  = optional(bool)
-      allow_all_origins  = optional(bool)
-      allow_credentials  = optional(bool)
-      allowed_headers    = optional(list(string))
-      allowed_methods    = optional(list(string))
-      allowed_origins    = optional(list(string))
-      max_age            = optional(number)
+      allow_all_headers = optional(bool)
+      allow_all_methods = optional(bool)
+      allow_all_origins = optional(bool)
+      allow_credentials = optional(bool)
+      allowed_headers   = optional(list(string))
+      allowed_methods   = optional(list(string))
+      allowed_origins   = optional(list(string))
+      max_age           = optional(number)
     }))
 
     mfa_config = optional(object({
@@ -99,10 +99,10 @@ variable "spec" {
     oauth_configuration = optional(object({
       enabled = optional(bool)
       dynamic_client_registration = optional(object({
-        enabled               = optional(bool)
+        enabled                = optional(bool)
         allow_any_on_localhost = optional(bool)
         allow_any_on_loopback  = optional(bool)
-        allowed_uris          = optional(list(string))
+        allowed_uris           = optional(list(string))
       }))
       grant = optional(object({
         access_token_lifetime = optional(string)

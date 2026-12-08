@@ -109,5 +109,30 @@ variable "spec" {
       }))
     })), [])
     networks = optional(list(string), [])
+    pool_sets = optional(list(object({
+      name     = optional(string, "")
+      disabled = optional(bool, false)
+      match = optional(object({
+        match_all = optional(bool, false)
+        topology = optional(object({
+          countries = optional(list(string), [])
+          pops      = optional(list(string), [])
+          regions   = optional(list(string), [])
+        }))
+      }))
+      fixed_response = optional(object({
+        content_type = optional(string, "")
+        location     = optional(string, "")
+        message_body = optional(string, "")
+        status_code  = optional(number, 0)
+      }))
+      overrides = optional(object({
+        pools               = optional(list(string), [])
+        fallback_pool       = optional(string, "")
+        steering_policy     = optional(string)
+        pool_weights        = optional(map(number), {})
+        pool_default_weight = optional(number)
+      }))
+    })), [])
   })
 }

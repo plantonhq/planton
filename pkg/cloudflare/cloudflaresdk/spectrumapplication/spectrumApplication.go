@@ -41,6 +41,9 @@ import (
 //				Protocol:         pulumi.String("tcp/22"),
 //				TrafficType:      pulumi.String("direct"),
 //				ArgoSmartRouting: pulumi.Bool(true),
+//				EdgeAlpnProtocols: pulumi.StringArray{
+//					pulumi.String("h2"),
+//				},
 //				EdgeIps: &cloudflare.SpectrumApplicationEdgeIpsArgs{
 //					Connectivity: pulumi.String("all"),
 //					Type:         pulumi.String("dynamic"),
@@ -85,6 +88,9 @@ type SpectrumApplication struct {
 	CreatedOn pulumi.StringOutput `pulumi:"createdOn"`
 	// The name and type of DNS record for the Spectrum application.
 	Dns SpectrumApplicationDnsOutput `pulumi:"dns"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+	// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+	EdgeAlpnProtocols pulumi.StringArrayOutput `pulumi:"edgeAlpnProtocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIps SpectrumApplicationEdgeIpsOutput `pulumi:"edgeIps"`
 	// Enables IP Access Rules for this application.
@@ -99,8 +105,13 @@ type SpectrumApplication struct {
 	// The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example <span pulumi-lang-nodejs="`1000`" pulumi-lang-dotnet="`1000`" pulumi-lang-go="`1000`" pulumi-lang-python="`1000`" pulumi-lang-yaml="`1000`" pulumi-lang-java="`1000`" pulumi-lang-hcl="`1000`">`1000`</span>, or a string to specify a range of origin ports, for example `"1000-2000"`.
 	// Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
 	OriginPort pulumi.AnyOutput `pulumi:"originPort"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 	OriginWorkerId pulumi.StringPtrOutput `pulumi:"originWorkerId"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name cannot be resolved.
+	OriginWorkerName pulumi.StringOutput `pulumi:"originWorkerName"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be resolved. Only returned for Worker origins.
+	// Available values: "available", <span pulumi-lang-nodejs=""notFound"" pulumi-lang-dotnet=""NotFound"" pulumi-lang-go=""notFound"" pulumi-lang-python=""not_found"" pulumi-lang-yaml=""notFound"" pulumi-lang-java=""notFound"" pulumi-lang-hcl=""not_found"">"notFound"</span>, "unknown".
+	OriginWorkerStatus pulumi.StringOutput `pulumi:"originWorkerStatus"`
 	// The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
 	Protocol pulumi.StringOutput `pulumi:"protocol"`
 	// Enables Proxy Protocol to the origin. Refer to [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/) for implementation details on PROXY Protocol V1, PROXY Protocol V2, and Simple Proxy Protocol.
@@ -110,7 +121,6 @@ type SpectrumApplication struct {
 	// Available values: "off", "flexible", "full", "strict".
 	Tls pulumi.StringOutput `pulumi:"tls"`
 	// Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-	// Available values: "direct", "http", "https", "worker".
 	TrafficType pulumi.StringOutput `pulumi:"trafficType"`
 	// Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 	VirtualNetworkId pulumi.StringPtrOutput `pulumi:"virtualNetworkId"`
@@ -164,6 +174,9 @@ type spectrumApplicationState struct {
 	CreatedOn *string `pulumi:"createdOn"`
 	// The name and type of DNS record for the Spectrum application.
 	Dns *SpectrumApplicationDns `pulumi:"dns"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+	// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `pulumi:"edgeAlpnProtocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIps *SpectrumApplicationEdgeIps `pulumi:"edgeIps"`
 	// Enables IP Access Rules for this application.
@@ -178,8 +191,13 @@ type spectrumApplicationState struct {
 	// The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example <span pulumi-lang-nodejs="`1000`" pulumi-lang-dotnet="`1000`" pulumi-lang-go="`1000`" pulumi-lang-python="`1000`" pulumi-lang-yaml="`1000`" pulumi-lang-java="`1000`" pulumi-lang-hcl="`1000`">`1000`</span>, or a string to specify a range of origin ports, for example `"1000-2000"`.
 	// Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
 	OriginPort interface{} `pulumi:"originPort"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 	OriginWorkerId *string `pulumi:"originWorkerId"`
+	// Name of the Worker origin. Omitted when the Worker is not found or its name cannot be resolved.
+	OriginWorkerName *string `pulumi:"originWorkerName"`
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be resolved. Only returned for Worker origins.
+	// Available values: "available", <span pulumi-lang-nodejs=""notFound"" pulumi-lang-dotnet=""NotFound"" pulumi-lang-go=""notFound"" pulumi-lang-python=""not_found"" pulumi-lang-yaml=""notFound"" pulumi-lang-java=""notFound"" pulumi-lang-hcl=""not_found"">"notFound"</span>, "unknown".
+	OriginWorkerStatus *string `pulumi:"originWorkerStatus"`
 	// The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
 	Protocol *string `pulumi:"protocol"`
 	// Enables Proxy Protocol to the origin. Refer to [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/) for implementation details on PROXY Protocol V1, PROXY Protocol V2, and Simple Proxy Protocol.
@@ -189,7 +207,6 @@ type spectrumApplicationState struct {
 	// Available values: "off", "flexible", "full", "strict".
 	Tls *string `pulumi:"tls"`
 	// Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-	// Available values: "direct", "http", "https", "worker".
 	TrafficType *string `pulumi:"trafficType"`
 	// Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 	VirtualNetworkId *string `pulumi:"virtualNetworkId"`
@@ -205,6 +222,9 @@ type SpectrumApplicationState struct {
 	CreatedOn pulumi.StringPtrInput
 	// The name and type of DNS record for the Spectrum application.
 	Dns SpectrumApplicationDnsPtrInput
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+	// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+	EdgeAlpnProtocols pulumi.StringArrayInput
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIps SpectrumApplicationEdgeIpsPtrInput
 	// Enables IP Access Rules for this application.
@@ -219,8 +239,13 @@ type SpectrumApplicationState struct {
 	// The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example <span pulumi-lang-nodejs="`1000`" pulumi-lang-dotnet="`1000`" pulumi-lang-go="`1000`" pulumi-lang-python="`1000`" pulumi-lang-yaml="`1000`" pulumi-lang-java="`1000`" pulumi-lang-hcl="`1000`">`1000`</span>, or a string to specify a range of origin ports, for example `"1000-2000"`.
 	// Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
 	OriginPort pulumi.Input
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 	OriginWorkerId pulumi.StringPtrInput
+	// Name of the Worker origin. Omitted when the Worker is not found or its name cannot be resolved.
+	OriginWorkerName pulumi.StringPtrInput
+	// Lookup status of the Worker origin. Unknown indicates that its name could not be resolved. Only returned for Worker origins.
+	// Available values: "available", <span pulumi-lang-nodejs=""notFound"" pulumi-lang-dotnet=""NotFound"" pulumi-lang-go=""notFound"" pulumi-lang-python=""not_found"" pulumi-lang-yaml=""notFound"" pulumi-lang-java=""notFound"" pulumi-lang-hcl=""not_found"">"notFound"</span>, "unknown".
+	OriginWorkerStatus pulumi.StringPtrInput
 	// The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
 	Protocol pulumi.StringPtrInput
 	// Enables Proxy Protocol to the origin. Refer to [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/) for implementation details on PROXY Protocol V1, PROXY Protocol V2, and Simple Proxy Protocol.
@@ -230,7 +255,6 @@ type SpectrumApplicationState struct {
 	// Available values: "off", "flexible", "full", "strict".
 	Tls pulumi.StringPtrInput
 	// Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-	// Available values: "direct", "http", "https", "worker".
 	TrafficType pulumi.StringPtrInput
 	// Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 	VirtualNetworkId pulumi.StringPtrInput
@@ -248,6 +272,9 @@ type spectrumApplicationArgs struct {
 	ArgoSmartRouting *bool `pulumi:"argoSmartRouting"`
 	// The name and type of DNS record for the Spectrum application.
 	Dns SpectrumApplicationDns `pulumi:"dns"`
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+	// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+	EdgeAlpnProtocols []string `pulumi:"edgeAlpnProtocols"`
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIps *SpectrumApplicationEdgeIps `pulumi:"edgeIps"`
 	// Enables IP Access Rules for this application.
@@ -260,7 +287,7 @@ type spectrumApplicationArgs struct {
 	// The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example <span pulumi-lang-nodejs="`1000`" pulumi-lang-dotnet="`1000`" pulumi-lang-go="`1000`" pulumi-lang-python="`1000`" pulumi-lang-yaml="`1000`" pulumi-lang-java="`1000`" pulumi-lang-hcl="`1000`">`1000`</span>, or a string to specify a range of origin ports, for example `"1000-2000"`.
 	// Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
 	OriginPort interface{} `pulumi:"originPort"`
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 	OriginWorkerId *string `pulumi:"originWorkerId"`
 	// The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
 	Protocol string `pulumi:"protocol"`
@@ -271,7 +298,6 @@ type spectrumApplicationArgs struct {
 	// Available values: "off", "flexible", "full", "strict".
 	Tls *string `pulumi:"tls"`
 	// Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-	// Available values: "direct", "http", "https", "worker".
 	TrafficType *string `pulumi:"trafficType"`
 	// Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 	VirtualNetworkId *string `pulumi:"virtualNetworkId"`
@@ -286,6 +312,9 @@ type SpectrumApplicationArgs struct {
 	ArgoSmartRouting pulumi.BoolPtrInput
 	// The name and type of DNS record for the Spectrum application.
 	Dns SpectrumApplicationDnsInput
+	// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+	// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+	EdgeAlpnProtocols pulumi.StringArrayInput
 	// The anycast edge IP configuration for the hostname of this application.
 	EdgeIps SpectrumApplicationEdgeIpsPtrInput
 	// Enables IP Access Rules for this application.
@@ -298,7 +327,7 @@ type SpectrumApplicationArgs struct {
 	// The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example <span pulumi-lang-nodejs="`1000`" pulumi-lang-dotnet="`1000`" pulumi-lang-go="`1000`" pulumi-lang-python="`1000`" pulumi-lang-yaml="`1000`" pulumi-lang-java="`1000`" pulumi-lang-hcl="`1000`">`1000`</span>, or a string to specify a range of origin ports, for example `"1000-2000"`.
 	// Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
 	OriginPort pulumi.Input
-	// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+	// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 	OriginWorkerId pulumi.StringPtrInput
 	// The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
 	Protocol pulumi.StringInput
@@ -309,7 +338,6 @@ type SpectrumApplicationArgs struct {
 	// Available values: "off", "flexible", "full", "strict".
 	Tls pulumi.StringPtrInput
 	// Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-	// Available values: "direct", "http", "https", "worker".
 	TrafficType pulumi.StringPtrInput
 	// Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 	VirtualNetworkId pulumi.StringPtrInput
@@ -420,6 +448,12 @@ func (o SpectrumApplicationOutput) Dns() SpectrumApplicationDnsOutput {
 	return o.ApplyT(func(v *SpectrumApplication) SpectrumApplicationDnsOutput { return v.Dns }).(SpectrumApplicationDnsOutput)
 }
 
+// ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+// Notes: Requires tls "flexible", "full" or "strict", and is not available with<span pulumi-lang-nodejs=" trafficType " pulumi-lang-dotnet=" TrafficType " pulumi-lang-go=" trafficType " pulumi-lang-python=" traffic_type " pulumi-lang-yaml=" trafficType " pulumi-lang-java=" trafficType " pulumi-lang-hcl=" traffic_type "> trafficType </span>"ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
+func (o SpectrumApplicationOutput) EdgeAlpnProtocols() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *SpectrumApplication) pulumi.StringArrayOutput { return v.EdgeAlpnProtocols }).(pulumi.StringArrayOutput)
+}
+
 // The anycast edge IP configuration for the hostname of this application.
 func (o SpectrumApplicationOutput) EdgeIps() SpectrumApplicationEdgeIpsOutput {
 	return o.ApplyT(func(v *SpectrumApplication) SpectrumApplicationEdgeIpsOutput { return v.EdgeIps }).(SpectrumApplicationEdgeIpsOutput)
@@ -452,9 +486,20 @@ func (o SpectrumApplicationOutput) OriginPort() pulumi.AnyOutput {
 	return o.ApplyT(func(v *SpectrumApplication) pulumi.AnyOutput { return v.OriginPort }).(pulumi.AnyOutput)
 }
 
-// Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. tls may only be "off" or "flexible".
+// Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic*type "worker"; mutually exclusive with origin*direct, origin*dns, origin*port, proxy*protocol, and argo*smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 func (o SpectrumApplicationOutput) OriginWorkerId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SpectrumApplication) pulumi.StringPtrOutput { return v.OriginWorkerId }).(pulumi.StringPtrOutput)
+}
+
+// Name of the Worker origin. Omitted when the Worker is not found or its name cannot be resolved.
+func (o SpectrumApplicationOutput) OriginWorkerName() pulumi.StringOutput {
+	return o.ApplyT(func(v *SpectrumApplication) pulumi.StringOutput { return v.OriginWorkerName }).(pulumi.StringOutput)
+}
+
+// Lookup status of the Worker origin. Unknown indicates that its name could not be resolved. Only returned for Worker origins.
+// Available values: "available", <span pulumi-lang-nodejs=""notFound"" pulumi-lang-dotnet=""NotFound"" pulumi-lang-go=""notFound"" pulumi-lang-python=""not_found"" pulumi-lang-yaml=""notFound"" pulumi-lang-java=""notFound"" pulumi-lang-hcl=""not_found"">"notFound"</span>, "unknown".
+func (o SpectrumApplicationOutput) OriginWorkerStatus() pulumi.StringOutput {
+	return o.ApplyT(func(v *SpectrumApplication) pulumi.StringOutput { return v.OriginWorkerStatus }).(pulumi.StringOutput)
 }
 
 // The port configuration at Cloudflare's edge. May specify a single port, for example `"tcp/1000"`, or a range of ports, for example `"tcp/1000-2000"`.
@@ -475,7 +520,6 @@ func (o SpectrumApplicationOutput) Tls() pulumi.StringOutput {
 }
 
 // Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the <span pulumi-lang-nodejs="`protocol`" pulumi-lang-dotnet="`Protocol`" pulumi-lang-go="`protocol`" pulumi-lang-python="`protocol`" pulumi-lang-yaml="`protocol`" pulumi-lang-java="`protocol`" pulumi-lang-hcl="`protocol`">`protocol`</span>. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by <span pulumi-lang-nodejs="`originWorkerId`" pulumi-lang-dotnet="`OriginWorkerId`" pulumi-lang-go="`originWorkerId`" pulumi-lang-python="`origin_worker_id`" pulumi-lang-yaml="`originWorkerId`" pulumi-lang-java="`originWorkerId`" pulumi-lang-hcl="`origin_worker_id`">`originWorkerId`</span>.
-// Available values: "direct", "http", "https", "worker".
 func (o SpectrumApplicationOutput) TrafficType() pulumi.StringOutput {
 	return o.ApplyT(func(v *SpectrumApplication) pulumi.StringOutput { return v.TrafficType }).(pulumi.StringOutput)
 }

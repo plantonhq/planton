@@ -32,9 +32,9 @@ const (
 // its hostname.
 //
 // The portal's id is user-supplied and IMMUTABLE (it keys the portal);
-// hostname and name update in place. Cloudflare returns the servers
-// collection in its own canonical order, so rows are declared as an
-// unordered set -- reordering them is never a change.
+// hostname and name update in place. The servers rows are an ordered list:
+// they are applied in declaration order, and reordering them is an in-place
+// update.
 type CloudflareZeroTrustMcpPortalSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account the portal belongs to.
@@ -60,8 +60,8 @@ type CloudflareZeroTrustMcpPortalSpec struct {
 	// When true, portal traffic is additionally filtered by Secure Web
 	// Gateway policies.
 	SecureWebGateway *bool `protobuf:"varint,7,opt,name=secure_web_gateway,json=secureWebGateway,proto3,oneof" json:"secure_web_gateway,omitempty"`
-	// The MCP servers published through this portal. An UNORDERED set: the
-	// backend ignores declaration order and returns its own canonical order.
+	// The MCP servers published through this portal, in the order declared.
+	// Reordering them is an in-place update.
 	Servers       []*CloudflareZeroTrustMcpPortalServer `protobuf:"bytes,8,rep,name=servers,proto3" json:"servers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

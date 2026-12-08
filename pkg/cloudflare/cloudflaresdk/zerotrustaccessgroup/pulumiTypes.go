@@ -41,6 +41,7 @@ type ZeroTrustAccessGroupExclude struct {
 	Okta               *ZeroTrustAccessGroupExcludeOkta               `pulumi:"okta"`
 	Saml               *ZeroTrustAccessGroupExcludeSaml               `pulumi:"saml"`
 	ServiceToken       *ZeroTrustAccessGroupExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *ZeroTrustAccessGroupExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *ZeroTrustAccessGroupExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -83,6 +84,7 @@ type ZeroTrustAccessGroupExcludeArgs struct {
 	Okta               ZeroTrustAccessGroupExcludeOktaPtrInput               `pulumi:"okta"`
 	Saml               ZeroTrustAccessGroupExcludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       ZeroTrustAccessGroupExcludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      ZeroTrustAccessGroupExcludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -247,6 +249,12 @@ func (o ZeroTrustAccessGroupExcludeOutput) Saml() ZeroTrustAccessGroupExcludeSam
 
 func (o ZeroTrustAccessGroupExcludeOutput) ServiceToken() ZeroTrustAccessGroupExcludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessGroupExclude) *ZeroTrustAccessGroupExcludeServiceToken { return v.ServiceToken }).(ZeroTrustAccessGroupExcludeServiceTokenPtrOutput)
+}
+
+func (o ZeroTrustAccessGroupExcludeOutput) ServiceTokenTag() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupExclude) *ZeroTrustAccessGroupExcludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput)
 }
 
 func (o ZeroTrustAccessGroupExcludeOutput) UserRiskScore() ZeroTrustAccessGroupExcludeUserRiskScorePtrOutput {
@@ -3888,6 +3896,162 @@ func (o ZeroTrustAccessGroupExcludeServiceTokenPtrOutput) TokenId() pulumi.Strin
 	}).(pulumi.StringPtrOutput)
 }
 
+type ZeroTrustAccessGroupExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// ZeroTrustAccessGroupExcludeServiceTokenTagInput is an input type that accepts ZeroTrustAccessGroupExcludeServiceTokenTagArgs and ZeroTrustAccessGroupExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupExcludeServiceTokenTagInput` via:
+//
+//	ZeroTrustAccessGroupExcludeServiceTokenTagArgs{...}
+type ZeroTrustAccessGroupExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupExcludeServiceTokenTagOutput() ZeroTrustAccessGroupExcludeServiceTokenTagOutput
+	ToZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagOutput
+}
+
+type ZeroTrustAccessGroupExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToZeroTrustAccessGroupExcludeServiceTokenTagOutput() ZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return i.ToZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupExcludeServiceTokenTagOutput)
+}
+
+func (i ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupExcludeServiceTokenTagOutput).ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput is an input type that accepts ZeroTrustAccessGroupExcludeServiceTokenTagArgs, ZeroTrustAccessGroupExcludeServiceTokenTagPtr and ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput` via:
+//
+//	        ZeroTrustAccessGroupExcludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput
+	ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput
+}
+
+type zeroTrustAccessGroupExcludeServiceTokenTagPtrType ZeroTrustAccessGroupExcludeServiceTokenTagArgs
+
+func ZeroTrustAccessGroupExcludeServiceTokenTagPtr(v *ZeroTrustAccessGroupExcludeServiceTokenTagArgs) ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput {
+	return (*zeroTrustAccessGroupExcludeServiceTokenTagPtrType)(v)
+}
+
+func (*zeroTrustAccessGroupExcludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *zeroTrustAccessGroupExcludeServiceTokenTagPtrType) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustAccessGroupExcludeServiceTokenTagPtrType) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput)
+}
+
+type ZeroTrustAccessGroupExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagOutput() ZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustAccessGroupExcludeServiceTokenTag) *ZeroTrustAccessGroupExcludeServiceTokenTag {
+		return &v
+	}).(ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) ToZeroTrustAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) Elem() ZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupExcludeServiceTokenTag) ZeroTrustAccessGroupExcludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustAccessGroupExcludeServiceTokenTag
+		return ret
+	}).(ZeroTrustAccessGroupExcludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type ZeroTrustAccessGroupExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -4053,6 +4217,7 @@ type ZeroTrustAccessGroupInclude struct {
 	Okta               *ZeroTrustAccessGroupIncludeOkta               `pulumi:"okta"`
 	Saml               *ZeroTrustAccessGroupIncludeSaml               `pulumi:"saml"`
 	ServiceToken       *ZeroTrustAccessGroupIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *ZeroTrustAccessGroupIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *ZeroTrustAccessGroupIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -4095,6 +4260,7 @@ type ZeroTrustAccessGroupIncludeArgs struct {
 	Okta               ZeroTrustAccessGroupIncludeOktaPtrInput               `pulumi:"okta"`
 	Saml               ZeroTrustAccessGroupIncludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       ZeroTrustAccessGroupIncludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      ZeroTrustAccessGroupIncludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -4259,6 +4425,12 @@ func (o ZeroTrustAccessGroupIncludeOutput) Saml() ZeroTrustAccessGroupIncludeSam
 
 func (o ZeroTrustAccessGroupIncludeOutput) ServiceToken() ZeroTrustAccessGroupIncludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessGroupInclude) *ZeroTrustAccessGroupIncludeServiceToken { return v.ServiceToken }).(ZeroTrustAccessGroupIncludeServiceTokenPtrOutput)
+}
+
+func (o ZeroTrustAccessGroupIncludeOutput) ServiceTokenTag() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupInclude) *ZeroTrustAccessGroupIncludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput)
 }
 
 func (o ZeroTrustAccessGroupIncludeOutput) UserRiskScore() ZeroTrustAccessGroupIncludeUserRiskScorePtrOutput {
@@ -7900,6 +8072,162 @@ func (o ZeroTrustAccessGroupIncludeServiceTokenPtrOutput) TokenId() pulumi.Strin
 	}).(pulumi.StringPtrOutput)
 }
 
+type ZeroTrustAccessGroupIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// ZeroTrustAccessGroupIncludeServiceTokenTagInput is an input type that accepts ZeroTrustAccessGroupIncludeServiceTokenTagArgs and ZeroTrustAccessGroupIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupIncludeServiceTokenTagInput` via:
+//
+//	ZeroTrustAccessGroupIncludeServiceTokenTagArgs{...}
+type ZeroTrustAccessGroupIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupIncludeServiceTokenTagOutput() ZeroTrustAccessGroupIncludeServiceTokenTagOutput
+	ToZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagOutput
+}
+
+type ZeroTrustAccessGroupIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToZeroTrustAccessGroupIncludeServiceTokenTagOutput() ZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return i.ToZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupIncludeServiceTokenTagOutput)
+}
+
+func (i ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupIncludeServiceTokenTagOutput).ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput is an input type that accepts ZeroTrustAccessGroupIncludeServiceTokenTagArgs, ZeroTrustAccessGroupIncludeServiceTokenTagPtr and ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput` via:
+//
+//	        ZeroTrustAccessGroupIncludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput
+	ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput
+}
+
+type zeroTrustAccessGroupIncludeServiceTokenTagPtrType ZeroTrustAccessGroupIncludeServiceTokenTagArgs
+
+func ZeroTrustAccessGroupIncludeServiceTokenTagPtr(v *ZeroTrustAccessGroupIncludeServiceTokenTagArgs) ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput {
+	return (*zeroTrustAccessGroupIncludeServiceTokenTagPtrType)(v)
+}
+
+func (*zeroTrustAccessGroupIncludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *zeroTrustAccessGroupIncludeServiceTokenTagPtrType) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustAccessGroupIncludeServiceTokenTagPtrType) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput)
+}
+
+type ZeroTrustAccessGroupIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagOutput() ZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustAccessGroupIncludeServiceTokenTag) *ZeroTrustAccessGroupIncludeServiceTokenTag {
+		return &v
+	}).(ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput() ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) ToZeroTrustAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) Elem() ZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupIncludeServiceTokenTag) ZeroTrustAccessGroupIncludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustAccessGroupIncludeServiceTokenTag
+		return ret
+	}).(ZeroTrustAccessGroupIncludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type ZeroTrustAccessGroupIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -8065,6 +8393,7 @@ type ZeroTrustAccessGroupRequire struct {
 	Okta               *ZeroTrustAccessGroupRequireOkta               `pulumi:"okta"`
 	Saml               *ZeroTrustAccessGroupRequireSaml               `pulumi:"saml"`
 	ServiceToken       *ZeroTrustAccessGroupRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *ZeroTrustAccessGroupRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *ZeroTrustAccessGroupRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -8107,6 +8436,7 @@ type ZeroTrustAccessGroupRequireArgs struct {
 	Okta               ZeroTrustAccessGroupRequireOktaPtrInput               `pulumi:"okta"`
 	Saml               ZeroTrustAccessGroupRequireSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       ZeroTrustAccessGroupRequireServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    ZeroTrustAccessGroupRequireServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      ZeroTrustAccessGroupRequireUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -8271,6 +8601,12 @@ func (o ZeroTrustAccessGroupRequireOutput) Saml() ZeroTrustAccessGroupRequireSam
 
 func (o ZeroTrustAccessGroupRequireOutput) ServiceToken() ZeroTrustAccessGroupRequireServiceTokenPtrOutput {
 	return o.ApplyT(func(v ZeroTrustAccessGroupRequire) *ZeroTrustAccessGroupRequireServiceToken { return v.ServiceToken }).(ZeroTrustAccessGroupRequireServiceTokenPtrOutput)
+}
+
+func (o ZeroTrustAccessGroupRequireOutput) ServiceTokenTag() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupRequire) *ZeroTrustAccessGroupRequireServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput)
 }
 
 func (o ZeroTrustAccessGroupRequireOutput) UserRiskScore() ZeroTrustAccessGroupRequireUserRiskScorePtrOutput {
@@ -11912,6 +12248,162 @@ func (o ZeroTrustAccessGroupRequireServiceTokenPtrOutput) TokenId() pulumi.Strin
 	}).(pulumi.StringPtrOutput)
 }
 
+type ZeroTrustAccessGroupRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// ZeroTrustAccessGroupRequireServiceTokenTagInput is an input type that accepts ZeroTrustAccessGroupRequireServiceTokenTagArgs and ZeroTrustAccessGroupRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupRequireServiceTokenTagInput` via:
+//
+//	ZeroTrustAccessGroupRequireServiceTokenTagArgs{...}
+type ZeroTrustAccessGroupRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupRequireServiceTokenTagOutput() ZeroTrustAccessGroupRequireServiceTokenTagOutput
+	ToZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(context.Context) ZeroTrustAccessGroupRequireServiceTokenTagOutput
+}
+
+type ZeroTrustAccessGroupRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (ZeroTrustAccessGroupRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i ZeroTrustAccessGroupRequireServiceTokenTagArgs) ToZeroTrustAccessGroupRequireServiceTokenTagOutput() ZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return i.ToZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupRequireServiceTokenTagArgs) ToZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupRequireServiceTokenTagOutput)
+}
+
+func (i ZeroTrustAccessGroupRequireServiceTokenTagArgs) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutput() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustAccessGroupRequireServiceTokenTagArgs) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupRequireServiceTokenTagOutput).ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// ZeroTrustAccessGroupRequireServiceTokenTagPtrInput is an input type that accepts ZeroTrustAccessGroupRequireServiceTokenTagArgs, ZeroTrustAccessGroupRequireServiceTokenTagPtr and ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `ZeroTrustAccessGroupRequireServiceTokenTagPtrInput` via:
+//
+//	        ZeroTrustAccessGroupRequireServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustAccessGroupRequireServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutput() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput
+	ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Context) ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput
+}
+
+type zeroTrustAccessGroupRequireServiceTokenTagPtrType ZeroTrustAccessGroupRequireServiceTokenTagArgs
+
+func ZeroTrustAccessGroupRequireServiceTokenTagPtr(v *ZeroTrustAccessGroupRequireServiceTokenTagArgs) ZeroTrustAccessGroupRequireServiceTokenTagPtrInput {
+	return (*zeroTrustAccessGroupRequireServiceTokenTagPtrType)(v)
+}
+
+func (*zeroTrustAccessGroupRequireServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i *zeroTrustAccessGroupRequireServiceTokenTagPtrType) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutput() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return i.ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustAccessGroupRequireServiceTokenTagPtrType) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput)
+}
+
+type ZeroTrustAccessGroupRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) ToZeroTrustAccessGroupRequireServiceTokenTagOutput() ZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) ToZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutput() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustAccessGroupRequireServiceTokenTag) *ZeroTrustAccessGroupRequireServiceTokenTag {
+		return &v
+	}).(ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustAccessGroupRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutput() ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) ToZeroTrustAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) Elem() ZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupRequireServiceTokenTag) ZeroTrustAccessGroupRequireServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustAccessGroupRequireServiceTokenTag
+		return ret
+	}).(ZeroTrustAccessGroupRequireServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustAccessGroupRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type ZeroTrustAccessGroupRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -12077,6 +12569,7 @@ type GetZeroTrustAccessGroupExclude struct {
 	Okta               GetZeroTrustAccessGroupExcludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupExcludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -12119,6 +12612,7 @@ type GetZeroTrustAccessGroupExcludeArgs struct {
 	Okta               GetZeroTrustAccessGroupExcludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupExcludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupExcludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupExcludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupExcludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -12287,6 +12781,12 @@ func (o GetZeroTrustAccessGroupExcludeOutput) ServiceToken() GetZeroTrustAccessG
 	return o.ApplyT(func(v GetZeroTrustAccessGroupExclude) GetZeroTrustAccessGroupExcludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupExcludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupExcludeOutput) ServiceTokenTag() GetZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupExclude) GetZeroTrustAccessGroupExcludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupExcludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupExcludeOutput) UserRiskScore() GetZeroTrustAccessGroupExcludeUserRiskScoreOutput {
@@ -13705,6 +14205,67 @@ func (o GetZeroTrustAccessGroupExcludeServiceTokenOutput) TokenId() pulumi.Strin
 	return o.ApplyT(func(v GetZeroTrustAccessGroupExcludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupExcludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupExcludeServiceTokenTagArgs and GetZeroTrustAccessGroupExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupExcludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupExcludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupExcludeServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupExcludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupExcludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupExcludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupExcludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -13941,6 +14502,7 @@ type GetZeroTrustAccessGroupInclude struct {
 	Okta               GetZeroTrustAccessGroupIncludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupIncludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -13983,6 +14545,7 @@ type GetZeroTrustAccessGroupIncludeArgs struct {
 	Okta               GetZeroTrustAccessGroupIncludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupIncludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupIncludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupIncludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupIncludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -14151,6 +14714,12 @@ func (o GetZeroTrustAccessGroupIncludeOutput) ServiceToken() GetZeroTrustAccessG
 	return o.ApplyT(func(v GetZeroTrustAccessGroupInclude) GetZeroTrustAccessGroupIncludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupIncludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupIncludeOutput) ServiceTokenTag() GetZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupInclude) GetZeroTrustAccessGroupIncludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupIncludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupIncludeOutput) UserRiskScore() GetZeroTrustAccessGroupIncludeUserRiskScoreOutput {
@@ -15569,6 +16138,67 @@ func (o GetZeroTrustAccessGroupIncludeServiceTokenOutput) TokenId() pulumi.Strin
 	return o.ApplyT(func(v GetZeroTrustAccessGroupIncludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupIncludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupIncludeServiceTokenTagArgs and GetZeroTrustAccessGroupIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupIncludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupIncludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupIncludeServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupIncludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupIncludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupIncludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupIncludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -15649,6 +16279,7 @@ type GetZeroTrustAccessGroupIsDefault struct {
 	Okta               GetZeroTrustAccessGroupIsDefaultOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupIsDefaultSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupIsDefaultServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupIsDefaultServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupIsDefaultUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -15691,6 +16322,7 @@ type GetZeroTrustAccessGroupIsDefaultArgs struct {
 	Okta               GetZeroTrustAccessGroupIsDefaultOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupIsDefaultSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupIsDefaultServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupIsDefaultServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupIsDefaultUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -15871,6 +16503,12 @@ func (o GetZeroTrustAccessGroupIsDefaultOutput) ServiceToken() GetZeroTrustAcces
 	return o.ApplyT(func(v GetZeroTrustAccessGroupIsDefault) GetZeroTrustAccessGroupIsDefaultServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupIsDefaultServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupIsDefaultOutput) ServiceTokenTag() GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupIsDefault) GetZeroTrustAccessGroupIsDefaultServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupIsDefaultOutput) UserRiskScore() GetZeroTrustAccessGroupIsDefaultUserRiskScoreOutput {
@@ -17289,6 +17927,67 @@ func (o GetZeroTrustAccessGroupIsDefaultServiceTokenOutput) TokenId() pulumi.Str
 	return o.ApplyT(func(v GetZeroTrustAccessGroupIsDefaultServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupIsDefaultServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupIsDefaultServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs and GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupIsDefaultServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupIsDefaultServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs) ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs) ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput) ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput) ToGetZeroTrustAccessGroupIsDefaultServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupIsDefaultServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupIsDefaultServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupIsDefaultUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -17369,6 +18068,7 @@ type GetZeroTrustAccessGroupRequire struct {
 	Okta               GetZeroTrustAccessGroupRequireOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupRequireSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -17411,6 +18111,7 @@ type GetZeroTrustAccessGroupRequireArgs struct {
 	Okta               GetZeroTrustAccessGroupRequireOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupRequireSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupRequireServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupRequireServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupRequireUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -17579,6 +18280,12 @@ func (o GetZeroTrustAccessGroupRequireOutput) ServiceToken() GetZeroTrustAccessG
 	return o.ApplyT(func(v GetZeroTrustAccessGroupRequire) GetZeroTrustAccessGroupRequireServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupRequireServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupRequireOutput) ServiceTokenTag() GetZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupRequire) GetZeroTrustAccessGroupRequireServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupRequireServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupRequireOutput) UserRiskScore() GetZeroTrustAccessGroupRequireUserRiskScoreOutput {
@@ -18997,6 +19704,67 @@ func (o GetZeroTrustAccessGroupRequireServiceTokenOutput) TokenId() pulumi.Strin
 	return o.ApplyT(func(v GetZeroTrustAccessGroupRequireServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupRequireServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupRequireServiceTokenTagArgs and GetZeroTrustAccessGroupRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupRequireServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupRequireServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupRequireServiceTokenTagOutput() GetZeroTrustAccessGroupRequireServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupRequireServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupRequireServiceTokenTagArgs) ToGetZeroTrustAccessGroupRequireServiceTokenTagOutput() GetZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupRequireServiceTokenTagArgs) ToGetZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupRequireServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupRequireServiceTokenTagOutput) ToGetZeroTrustAccessGroupRequireServiceTokenTagOutput() GetZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupRequireServiceTokenTagOutput) ToGetZeroTrustAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -19219,6 +19987,7 @@ type GetZeroTrustAccessGroupsResultExclude struct {
 	Okta               GetZeroTrustAccessGroupsResultExcludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultExcludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -19261,6 +20030,7 @@ type GetZeroTrustAccessGroupsResultExcludeArgs struct {
 	Okta               GetZeroTrustAccessGroupsResultExcludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultExcludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultExcludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultExcludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultExcludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -19455,6 +20225,12 @@ func (o GetZeroTrustAccessGroupsResultExcludeOutput) ServiceToken() GetZeroTrust
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultExclude) GetZeroTrustAccessGroupsResultExcludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupsResultExcludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupsResultExcludeOutput) ServiceTokenTag() GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultExclude) GetZeroTrustAccessGroupsResultExcludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupsResultExcludeOutput) UserRiskScore() GetZeroTrustAccessGroupsResultExcludeUserRiskScoreOutput {
@@ -20873,6 +21649,67 @@ func (o GetZeroTrustAccessGroupsResultExcludeServiceTokenOutput) TokenId() pulum
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultExcludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupsResultExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupsResultExcludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs and GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupsResultExcludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupsResultExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupsResultExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -20953,6 +21790,7 @@ type GetZeroTrustAccessGroupsResultInclude struct {
 	Okta               GetZeroTrustAccessGroupsResultIncludeOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultIncludeSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -20995,6 +21833,7 @@ type GetZeroTrustAccessGroupsResultIncludeArgs struct {
 	Okta               GetZeroTrustAccessGroupsResultIncludeOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultIncludeSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultIncludeServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultIncludeServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultIncludeUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -21189,6 +22028,12 @@ func (o GetZeroTrustAccessGroupsResultIncludeOutput) ServiceToken() GetZeroTrust
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultInclude) GetZeroTrustAccessGroupsResultIncludeServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupsResultIncludeServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupsResultIncludeOutput) ServiceTokenTag() GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultInclude) GetZeroTrustAccessGroupsResultIncludeServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupsResultIncludeOutput) UserRiskScore() GetZeroTrustAccessGroupsResultIncludeUserRiskScoreOutput {
@@ -22607,6 +23452,67 @@ func (o GetZeroTrustAccessGroupsResultIncludeServiceTokenOutput) TokenId() pulum
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIncludeServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupsResultIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupsResultIncludeServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs and GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupsResultIncludeServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupsResultIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupsResultIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -22687,6 +23593,7 @@ type GetZeroTrustAccessGroupsResultIsDefault struct {
 	Okta               GetZeroTrustAccessGroupsResultIsDefaultOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultIsDefaultSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultIsDefaultServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultIsDefaultUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -22729,6 +23636,7 @@ type GetZeroTrustAccessGroupsResultIsDefaultArgs struct {
 	Okta               GetZeroTrustAccessGroupsResultIsDefaultOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultIsDefaultSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultIsDefaultServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultIsDefaultUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -22931,6 +23839,12 @@ func (o GetZeroTrustAccessGroupsResultIsDefaultOutput) ServiceToken() GetZeroTru
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIsDefault) GetZeroTrustAccessGroupsResultIsDefaultServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupsResultIsDefaultServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupsResultIsDefaultOutput) ServiceTokenTag() GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIsDefault) GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupsResultIsDefaultOutput) UserRiskScore() GetZeroTrustAccessGroupsResultIsDefaultUserRiskScoreOutput {
@@ -24349,6 +25263,67 @@ func (o GetZeroTrustAccessGroupsResultIsDefaultServiceTokenOutput) TokenId() pul
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIsDefaultServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs and GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput() GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupsResultIsDefaultUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -24429,6 +25404,7 @@ type GetZeroTrustAccessGroupsResultRequire struct {
 	Okta               GetZeroTrustAccessGroupsResultRequireOkta               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultRequireSaml               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -24471,6 +25447,7 @@ type GetZeroTrustAccessGroupsResultRequireArgs struct {
 	Okta               GetZeroTrustAccessGroupsResultRequireOktaInput               `pulumi:"okta"`
 	Saml               GetZeroTrustAccessGroupsResultRequireSamlInput               `pulumi:"saml"`
 	ServiceToken       GetZeroTrustAccessGroupsResultRequireServiceTokenInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    GetZeroTrustAccessGroupsResultRequireServiceTokenTagInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      GetZeroTrustAccessGroupsResultRequireUserRiskScoreInput      `pulumi:"userRiskScore"`
 }
 
@@ -24665,6 +25642,12 @@ func (o GetZeroTrustAccessGroupsResultRequireOutput) ServiceToken() GetZeroTrust
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultRequire) GetZeroTrustAccessGroupsResultRequireServiceToken {
 		return v.ServiceToken
 	}).(GetZeroTrustAccessGroupsResultRequireServiceTokenOutput)
+}
+
+func (o GetZeroTrustAccessGroupsResultRequireOutput) ServiceTokenTag() GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultRequire) GetZeroTrustAccessGroupsResultRequireServiceTokenTag {
+		return v.ServiceTokenTag
+	}).(GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput)
 }
 
 func (o GetZeroTrustAccessGroupsResultRequireOutput) UserRiskScore() GetZeroTrustAccessGroupsResultRequireUserRiskScoreOutput {
@@ -26083,6 +27066,67 @@ func (o GetZeroTrustAccessGroupsResultRequireServiceTokenOutput) TokenId() pulum
 	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultRequireServiceToken) string { return v.TokenId }).(pulumi.StringOutput)
 }
 
+type GetZeroTrustAccessGroupsResultRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// GetZeroTrustAccessGroupsResultRequireServiceTokenTagInput is an input type that accepts GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs and GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `GetZeroTrustAccessGroupsResultRequireServiceTokenTagInput` via:
+//
+//	GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs{...}
+type GetZeroTrustAccessGroupsResultRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput() GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput
+	ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutputWithContext(context.Context) GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput
+}
+
+type GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput() GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput {
+	return i.ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs) ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput)
+}
+
+type GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput() GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput) ToGetZeroTrustAccessGroupsResultRequireServiceTokenTagOutputWithContext(ctx context.Context) GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput {
+	return o
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessGroupsResultRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustAccessGroupsResultRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -26188,6 +27232,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeSamlPtrInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenPtrInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenTagInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeServiceTokenTagPtrInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeUserRiskScoreInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupExcludeUserRiskScorePtrInput)(nil)).Elem(), ZeroTrustAccessGroupExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeArgs{})
@@ -26242,6 +27288,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeSamlPtrInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenPtrInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenTagInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeServiceTokenTagPtrInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeUserRiskScoreInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupIncludeUserRiskScorePtrInput)(nil)).Elem(), ZeroTrustAccessGroupIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireInput)(nil)).Elem(), ZeroTrustAccessGroupRequireArgs{})
@@ -26296,6 +27344,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireSamlPtrInput)(nil)).Elem(), ZeroTrustAccessGroupRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenInput)(nil)).Elem(), ZeroTrustAccessGroupRequireServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenPtrInput)(nil)).Elem(), ZeroTrustAccessGroupRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenTagInput)(nil)).Elem(), ZeroTrustAccessGroupRequireServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireServiceTokenTagPtrInput)(nil)).Elem(), ZeroTrustAccessGroupRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireUserRiskScoreInput)(nil)).Elem(), ZeroTrustAccessGroupRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustAccessGroupRequireUserRiskScorePtrInput)(nil)).Elem(), ZeroTrustAccessGroupRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeArgs{})
@@ -26325,6 +27375,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupExcludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupFilterInput)(nil)).Elem(), GetZeroTrustAccessGroupFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupFilterPtrInput)(nil)).Elem(), GetZeroTrustAccessGroupFilterArgs{})
@@ -26355,6 +27406,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIncludeOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupIncludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIncludeSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIncludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIncludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIncludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultArray{})
@@ -26383,6 +27435,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupIsDefaultUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupIsDefaultUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireArray{})
@@ -26411,6 +27464,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupRequireUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultArray{})
@@ -26441,6 +27495,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultExcludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultExcludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeArray{})
@@ -26469,6 +27524,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIncludeUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultArray{})
@@ -26497,6 +27553,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultIsDefaultUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultIsDefaultUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireArrayInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireArray{})
@@ -26525,6 +27582,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireOktaInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireOktaArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireSamlInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireServiceTokenInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireServiceTokenTagInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustAccessGroupsResultRequireUserRiskScoreInput)(nil)).Elem(), GetZeroTrustAccessGroupsResultRequireUserRiskScoreArgs{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeArrayOutput{})
@@ -26578,6 +27636,8 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupExcludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeOutput{})
@@ -26632,6 +27692,8 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupIncludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireOutput{})
@@ -26686,6 +27748,8 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireSamlPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireServiceTokenOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(ZeroTrustAccessGroupRequireUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeOutput{})
@@ -26715,6 +27779,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupFilterOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupFilterPtrOutput{})
@@ -26745,6 +27810,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIncludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIncludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIncludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIncludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultArrayOutput{})
@@ -26773,6 +27839,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupIsDefaultUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireArrayOutput{})
@@ -26801,6 +27868,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupRequireUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultArrayOutput{})
@@ -26831,6 +27899,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultExcludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultExcludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultExcludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultExcludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeArrayOutput{})
@@ -26859,6 +27928,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultArrayOutput{})
@@ -26887,6 +27957,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultIsDefaultUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireArrayOutput{})
@@ -26915,5 +27986,6 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireOktaOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireSamlOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireServiceTokenOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireServiceTokenTagOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustAccessGroupsResultRequireUserRiskScoreOutput{})
 }

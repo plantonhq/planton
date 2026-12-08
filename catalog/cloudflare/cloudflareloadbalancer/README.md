@@ -115,6 +115,7 @@ spec:
 | `randomSteering` | no | Pool weights for random/least-* policies |
 | `rules[]` | no | Traffic rules: condition -> steering overrides or a fixed response (rule count is capped by the Load Balancing subscription tier — Basic allows 1) |
 | `networks` | no | Private networks the load balancer is enabled on |
+| `poolSets[]` | no | Ordered pool sets, first match wins: match requests by location (or all of them) and route them to a flat pool list of their own, or answer with a fixed response |
 
 ## Traffic rules
 
@@ -147,6 +148,41 @@ spec:
       overrides:
         sessionAffinity: none
         steeringPolicy: "off"
+```
+
+## Pool sets
+
+A pool set is a simpler alternative to a rule when the only question is
+*where* a request comes from. Each one matches by topology (`countries`,
+`pops`, `regions`; a request matches when it appears in any populated list) or
+matches everything (`matchAll`), and then routes to its own ordered `pools`
+(with an optional `fallbackPool`, `steeringPolicy` and weights), or answers
+with a `fixedResponse`. Pool sets are evaluated top to bottom and the first
+match wins; they are independent of the steering fields above. The list is
+sent whole, so removing a pool set from the manifest removes it.
+
+```yaml
+spec:
+  poolSets:
+    - name: europe
+      match:
+        topology:
+          regions: [WEU, EEU]
+      overrides:
+        pools:
+          - valueFrom:
+              kind: CloudflareLoadBalancerPool
+              name: eu-pool
+              fieldPath: status.outputs.pool_id
+    - name: everyone-else
+      match:
+        matchAll: true
+      overrides:
+        pools:
+          - valueFrom:
+              kind: CloudflareLoadBalancerPool
+              name: us-pool
+              fieldPath: status.outputs.pool_id
 ```
 
 ## Steering policies

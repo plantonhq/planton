@@ -20,6 +20,8 @@ type MagicTransitSiteWanStaticAddressing struct {
 	GatewayAddress string `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress *string `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress *string `pulumi:"secondaryGatewayAddress"`
 }
 
 // MagicTransitSiteWanStaticAddressingInput is an input type that accepts MagicTransitSiteWanStaticAddressingArgs and MagicTransitSiteWanStaticAddressingOutput values.
@@ -40,6 +42,8 @@ type MagicTransitSiteWanStaticAddressingArgs struct {
 	GatewayAddress pulumi.StringInput `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress pulumi.StringPtrInput `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress pulumi.StringPtrInput `pulumi:"secondaryGatewayAddress"`
 }
 
 func (MagicTransitSiteWanStaticAddressingArgs) ElementType() reflect.Type {
@@ -134,6 +138,11 @@ func (o MagicTransitSiteWanStaticAddressingOutput) SecondaryAddress() pulumi.Str
 	return o.ApplyT(func(v MagicTransitSiteWanStaticAddressing) *string { return v.SecondaryAddress }).(pulumi.StringPtrOutput)
 }
 
+// Gateway address for the secondary connector of a high availability site.
+func (o MagicTransitSiteWanStaticAddressingOutput) SecondaryGatewayAddress() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v MagicTransitSiteWanStaticAddressing) *string { return v.SecondaryGatewayAddress }).(pulumi.StringPtrOutput)
+}
+
 type MagicTransitSiteWanStaticAddressingPtrOutput struct{ *pulumi.OutputState }
 
 func (MagicTransitSiteWanStaticAddressingPtrOutput) ElementType() reflect.Type {
@@ -188,6 +197,16 @@ func (o MagicTransitSiteWanStaticAddressingPtrOutput) SecondaryAddress() pulumi.
 	}).(pulumi.StringPtrOutput)
 }
 
+// Gateway address for the secondary connector of a high availability site.
+func (o MagicTransitSiteWanStaticAddressingPtrOutput) SecondaryGatewayAddress() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *MagicTransitSiteWanStaticAddressing) *string {
+		if v == nil {
+			return nil
+		}
+		return v.SecondaryGatewayAddress
+	}).(pulumi.StringPtrOutput)
+}
+
 type GetMagicTransitSiteWanStaticAddressing struct {
 	// A valid CIDR notation representing an IP range.
 	Address string `pulumi:"address"`
@@ -195,6 +214,8 @@ type GetMagicTransitSiteWanStaticAddressing struct {
 	GatewayAddress string `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress string `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress string `pulumi:"secondaryGatewayAddress"`
 }
 
 // GetMagicTransitSiteWanStaticAddressingInput is an input type that accepts GetMagicTransitSiteWanStaticAddressingArgs and GetMagicTransitSiteWanStaticAddressingOutput values.
@@ -215,6 +236,8 @@ type GetMagicTransitSiteWanStaticAddressingArgs struct {
 	GatewayAddress pulumi.StringInput `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress pulumi.StringInput `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress pulumi.StringInput `pulumi:"secondaryGatewayAddress"`
 }
 
 func (GetMagicTransitSiteWanStaticAddressingArgs) ElementType() reflect.Type {
@@ -258,6 +281,11 @@ func (o GetMagicTransitSiteWanStaticAddressingOutput) SecondaryAddress() pulumi.
 	return o.ApplyT(func(v GetMagicTransitSiteWanStaticAddressing) string { return v.SecondaryAddress }).(pulumi.StringOutput)
 }
 
+// Gateway address for the secondary connector of a high availability site.
+func (o GetMagicTransitSiteWanStaticAddressingOutput) SecondaryGatewayAddress() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteWanStaticAddressing) string { return v.SecondaryGatewayAddress }).(pulumi.StringOutput)
+}
+
 type GetMagicTransitSiteWansResult struct {
 	// Magic WAN health check rate for tunnels created on this link. The default value is <span pulumi-lang-nodejs="`mid`" pulumi-lang-dotnet="`Mid`" pulumi-lang-go="`mid`" pulumi-lang-python="`mid`" pulumi-lang-yaml="`mid`" pulumi-lang-java="`mid`" pulumi-lang-hcl="`mid`">`mid`</span>.
 	// Available values: "low", "mid", "high".
@@ -269,6 +297,10 @@ type GetMagicTransitSiteWansResult struct {
 	Physport              int    `pulumi:"physport"`
 	// Priority of WAN for traffic loadbalancing.
 	Priority int `pulumi:"priority"`
+	// Provisioned download rate of the WAN circuit in kilobits per second.
+	ProvisionedDownloadKbps int `pulumi:"provisionedDownloadKbps"`
+	// Provisioned upload rate of the WAN circuit in kilobits per second.
+	ProvisionedUploadKbps int `pulumi:"provisionedUploadKbps"`
 	// Identifier
 	SiteId string `pulumi:"siteId"`
 	// (optional) if omitted, use DHCP. Submit secondary*address when site is in high availability mode.
@@ -299,6 +331,10 @@ type GetMagicTransitSiteWansResultArgs struct {
 	Physport              pulumi.IntInput    `pulumi:"physport"`
 	// Priority of WAN for traffic loadbalancing.
 	Priority pulumi.IntInput `pulumi:"priority"`
+	// Provisioned download rate of the WAN circuit in kilobits per second.
+	ProvisionedDownloadKbps pulumi.IntInput `pulumi:"provisionedDownloadKbps"`
+	// Provisioned upload rate of the WAN circuit in kilobits per second.
+	ProvisionedUploadKbps pulumi.IntInput `pulumi:"provisionedUploadKbps"`
 	// Identifier
 	SiteId pulumi.StringInput `pulumi:"siteId"`
 	// (optional) if omitted, use DHCP. Submit secondary*address when site is in high availability mode.
@@ -386,6 +422,16 @@ func (o GetMagicTransitSiteWansResultOutput) Priority() pulumi.IntOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteWansResult) int { return v.Priority }).(pulumi.IntOutput)
 }
 
+// Provisioned download rate of the WAN circuit in kilobits per second.
+func (o GetMagicTransitSiteWansResultOutput) ProvisionedDownloadKbps() pulumi.IntOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteWansResult) int { return v.ProvisionedDownloadKbps }).(pulumi.IntOutput)
+}
+
+// Provisioned upload rate of the WAN circuit in kilobits per second.
+func (o GetMagicTransitSiteWansResultOutput) ProvisionedUploadKbps() pulumi.IntOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteWansResult) int { return v.ProvisionedUploadKbps }).(pulumi.IntOutput)
+}
+
 // Identifier
 func (o GetMagicTransitSiteWansResultOutput) SiteId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteWansResult) string { return v.SiteId }).(pulumi.StringOutput)
@@ -430,6 +476,8 @@ type GetMagicTransitSiteWansResultStaticAddressing struct {
 	GatewayAddress string `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress string `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress string `pulumi:"secondaryGatewayAddress"`
 }
 
 // GetMagicTransitSiteWansResultStaticAddressingInput is an input type that accepts GetMagicTransitSiteWansResultStaticAddressingArgs and GetMagicTransitSiteWansResultStaticAddressingOutput values.
@@ -450,6 +498,8 @@ type GetMagicTransitSiteWansResultStaticAddressingArgs struct {
 	GatewayAddress pulumi.StringInput `pulumi:"gatewayAddress"`
 	// A valid CIDR notation representing an IP range.
 	SecondaryAddress pulumi.StringInput `pulumi:"secondaryAddress"`
+	// Gateway address for the secondary connector of a high availability site.
+	SecondaryGatewayAddress pulumi.StringInput `pulumi:"secondaryGatewayAddress"`
 }
 
 func (GetMagicTransitSiteWansResultStaticAddressingArgs) ElementType() reflect.Type {
@@ -491,6 +541,11 @@ func (o GetMagicTransitSiteWansResultStaticAddressingOutput) GatewayAddress() pu
 // A valid CIDR notation representing an IP range.
 func (o GetMagicTransitSiteWansResultStaticAddressingOutput) SecondaryAddress() pulumi.StringOutput {
 	return o.ApplyT(func(v GetMagicTransitSiteWansResultStaticAddressing) string { return v.SecondaryAddress }).(pulumi.StringOutput)
+}
+
+// Gateway address for the secondary connector of a high availability site.
+func (o GetMagicTransitSiteWansResultStaticAddressingOutput) SecondaryGatewayAddress() pulumi.StringOutput {
+	return o.ApplyT(func(v GetMagicTransitSiteWansResultStaticAddressing) string { return v.SecondaryGatewayAddress }).(pulumi.StringOutput)
 }
 
 func init() {

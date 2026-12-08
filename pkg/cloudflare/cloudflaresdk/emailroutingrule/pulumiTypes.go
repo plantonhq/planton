@@ -123,7 +123,7 @@ func (o EmailRoutingRuleActionArrayOutput) Index(i pulumi.IntInput) EmailRouting
 }
 
 type EmailRoutingRuleMatcher struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field *string `pulumi:"field"`
 	// Type of matcher.
@@ -145,7 +145,7 @@ type EmailRoutingRuleMatcherInput interface {
 }
 
 type EmailRoutingRuleMatcherArgs struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field pulumi.StringPtrInput `pulumi:"field"`
 	// Type of matcher.
@@ -206,7 +206,7 @@ func (o EmailRoutingRuleMatcherOutput) ToEmailRoutingRuleMatcherOutputWithContex
 	return o
 }
 
-// Field for type matcher.
+// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 // Available values: "to".
 func (o EmailRoutingRuleMatcherOutput) Field() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v EmailRoutingRuleMatcher) *string { return v.Field }).(pulumi.StringPtrOutput)
@@ -490,7 +490,7 @@ func (o GetEmailRoutingRuleFilterPtrOutput) Enabled() pulumi.BoolPtrOutput {
 }
 
 type GetEmailRoutingRuleMatcher struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field string `pulumi:"field"`
 	// Type of matcher.
@@ -512,7 +512,7 @@ type GetEmailRoutingRuleMatcherInput interface {
 }
 
 type GetEmailRoutingRuleMatcherArgs struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field pulumi.StringInput `pulumi:"field"`
 	// Type of matcher.
@@ -573,7 +573,7 @@ func (o GetEmailRoutingRuleMatcherOutput) ToGetEmailRoutingRuleMatcherOutputWith
 	return o
 }
 
-// Field for type matcher.
+// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 // Available values: "to".
 func (o GetEmailRoutingRuleMatcherOutput) Field() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailRoutingRuleMatcher) string { return v.Field }).(pulumi.StringOutput)
@@ -617,7 +617,7 @@ type GetEmailRoutingRulesResult struct {
 	Enabled bool `pulumi:"enabled"`
 	// Routing rule identifier.
 	Id string `pulumi:"id"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.
 	Matchers []GetEmailRoutingRulesResultMatcher `pulumi:"matchers"`
 	// Routing rule name.
 	Name string `pulumi:"name"`
@@ -647,7 +647,7 @@ type GetEmailRoutingRulesResultArgs struct {
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// Routing rule identifier.
 	Id pulumi.StringInput `pulumi:"id"`
-	// Matching patterns to forward to your actions.
+	// Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.
 	Matchers GetEmailRoutingRulesResultMatcherArrayInput `pulumi:"matchers"`
 	// Routing rule name.
 	Name pulumi.StringInput `pulumi:"name"`
@@ -725,7 +725,7 @@ func (o GetEmailRoutingRulesResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailRoutingRulesResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// Matching patterns to forward to your actions.
+// Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.
 func (o GetEmailRoutingRulesResultOutput) Matchers() GetEmailRoutingRulesResultMatcherArrayOutput {
 	return o.ApplyT(func(v GetEmailRoutingRulesResult) []GetEmailRoutingRulesResultMatcher { return v.Matchers }).(GetEmailRoutingRulesResultMatcherArrayOutput)
 }
@@ -877,7 +877,7 @@ func (o GetEmailRoutingRulesResultActionArrayOutput) Index(i pulumi.IntInput) Ge
 }
 
 type GetEmailRoutingRulesResultMatcher struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field string `pulumi:"field"`
 	// Type of matcher.
@@ -899,7 +899,7 @@ type GetEmailRoutingRulesResultMatcherInput interface {
 }
 
 type GetEmailRoutingRulesResultMatcherArgs struct {
-	// Field for type matcher.
+	// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 	// Available values: "to".
 	Field pulumi.StringInput `pulumi:"field"`
 	// Type of matcher.
@@ -960,7 +960,7 @@ func (o GetEmailRoutingRulesResultMatcherOutput) ToGetEmailRoutingRulesResultMat
 	return o
 }
 
-// Field for type matcher.
+// Field for type matcher. Required for <span pulumi-lang-nodejs="`literal`" pulumi-lang-dotnet="`Literal`" pulumi-lang-go="`literal`" pulumi-lang-python="`literal`" pulumi-lang-yaml="`literal`" pulumi-lang-java="`literal`" pulumi-lang-hcl="`literal`">`literal`</span> matchers, and must be <span pulumi-lang-nodejs="`to`" pulumi-lang-dotnet="`To`" pulumi-lang-go="`to`" pulumi-lang-python="`to`" pulumi-lang-yaml="`to`" pulumi-lang-java="`to`" pulumi-lang-hcl="`to`">`to`</span>.
 // Available values: "to".
 func (o GetEmailRoutingRulesResultMatcherOutput) Field() pulumi.StringOutput {
 	return o.ApplyT(func(v GetEmailRoutingRulesResultMatcher) string { return v.Field }).(pulumi.StringOutput)

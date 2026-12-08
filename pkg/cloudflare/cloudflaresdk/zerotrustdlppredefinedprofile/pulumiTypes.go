@@ -114,26 +114,35 @@ func (o ZeroTrustDlpPredefinedProfileEntryArrayOutput) Index(i pulumi.IntInput) 
 }
 
 type GetZeroTrustDlpPredefinedProfileEntry struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive bool                                            `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpPredefinedProfileEntryConfidence `pulumi:"confidence"`
 	CreatedAt     string                                          `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  bool                                         `pulumi:"deprecated"`
-	Description string                                       `pulumi:"description"`
-	Enabled     bool                                         `pulumi:"enabled"`
-	Id          string                                       `pulumi:"id"`
-	Name        string                                       `pulumi:"name"`
-	Pattern     GetZeroTrustDlpPredefinedProfileEntryPattern `pulumi:"pattern"`
-	ProfileId   string                                       `pulumi:"profileId"`
-	Secret      bool                                         `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	Deprecated bool `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
+	Description string `pulumi:"description"`
+	Enabled     bool   `pulumi:"enabled"`
+	// The ID of this resource.
+	Id string `pulumi:"id"`
+	// The name of the predefined profile.
+	Name      string                                       `pulumi:"name"`
+	Pattern   GetZeroTrustDlpPredefinedProfileEntryPattern `pulumi:"pattern"`
+	ProfileId string                                       `pulumi:"profileId"`
+	Secret    bool                                         `pulumi:"secret"`
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      string `pulumi:"type"`
 	UpdatedAt string `pulumi:"updatedAt"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds []string `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpPredefinedProfileEntryVariant `pulumi:"variant"`
 	WordLists []string                                     `pulumi:"wordLists"`
 }
@@ -150,26 +159,35 @@ type GetZeroTrustDlpPredefinedProfileEntryInput interface {
 }
 
 type GetZeroTrustDlpPredefinedProfileEntryArgs struct {
-	// Only applies to custom word lists.
+	// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 	// Determines if the words should be matched in a case-sensitive manner
 	// Cannot be set to false if secret is true
 	CaseSensitive pulumi.BoolInput                                     `pulumi:"caseSensitive"`
 	Confidence    GetZeroTrustDlpPredefinedProfileEntryConfidenceInput `pulumi:"confidence"`
 	CreatedAt     pulumi.StringInput                                   `pulumi:"createdAt"`
-	// Whether this entry is deprecated for new use. This is computed from the static catalog and
+	// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 	// emitted only when true.
-	Deprecated  pulumi.BoolInput                                  `pulumi:"deprecated"`
-	Description pulumi.StringInput                                `pulumi:"description"`
-	Enabled     pulumi.BoolInput                                  `pulumi:"enabled"`
-	Id          pulumi.StringInput                                `pulumi:"id"`
-	Name        pulumi.StringInput                                `pulumi:"name"`
-	Pattern     GetZeroTrustDlpPredefinedProfileEntryPatternInput `pulumi:"pattern"`
-	ProfileId   pulumi.StringInput                                `pulumi:"profileId"`
-	Secret      pulumi.BoolInput                                  `pulumi:"secret"`
-	// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+	Deprecated pulumi.BoolInput `pulumi:"deprecated"`
+	// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
+	Description pulumi.StringInput `pulumi:"description"`
+	Enabled     pulumi.BoolInput   `pulumi:"enabled"`
+	// The ID of this resource.
+	Id pulumi.StringInput `pulumi:"id"`
+	// The name of the predefined profile.
+	Name      pulumi.StringInput                                `pulumi:"name"`
+	Pattern   GetZeroTrustDlpPredefinedProfileEntryPatternInput `pulumi:"pattern"`
+	ProfileId pulumi.StringInput                                `pulumi:"profileId"`
+	Secret    pulumi.BoolInput                                  `pulumi:"secret"`
+	// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 	Type      pulumi.StringInput `pulumi:"type"`
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
-	// A Predefined AI prompt classification topic entry.
+	// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+	// references none.
+	//
+	// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+	// as profiles.
+	ValidatorIds pulumi.StringArrayInput `pulumi:"validatorIds"`
+	// For `type: predefined`: A Predefined AI prompt classification topic entry.
 	Variant   GetZeroTrustDlpPredefinedProfileEntryVariantInput `pulumi:"variant"`
 	WordLists pulumi.StringArrayInput                           `pulumi:"wordLists"`
 }
@@ -225,7 +243,7 @@ func (o GetZeroTrustDlpPredefinedProfileEntryOutput) ToGetZeroTrustDlpPredefined
 	return o
 }
 
-// Only applies to custom word lists.
+// For `type:<span pulumi-lang-nodejs=" exactData`" pulumi-lang-dotnet=" ExactData`" pulumi-lang-go=" exactData`" pulumi-lang-python=" exact_data`" pulumi-lang-yaml=" exactData`" pulumi-lang-java=" exactData`" pulumi-lang-hcl=" exact_data`"> exactData`</span>: Only applies to custom word lists.
 // Determines if the words should be matched in a case-sensitive manner
 // Cannot be set to false if secret is true
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) CaseSensitive() pulumi.BoolOutput {
@@ -242,12 +260,13 @@ func (o GetZeroTrustDlpPredefinedProfileEntryOutput) CreatedAt() pulumi.StringOu
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.CreatedAt }).(pulumi.StringOutput)
 }
 
-// Whether this entry is deprecated for new use. This is computed from the static catalog and
+// For `type: predefined`: Whether this entry is deprecated for new use. This is computed from the static catalog and
 // emitted only when true.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Deprecated() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) bool { return v.Deprecated }).(pulumi.BoolOutput)
 }
 
+// For `type:<span pulumi-lang-nodejs=" customPromptTopic`" pulumi-lang-dotnet=" CustomPromptTopic`" pulumi-lang-go=" customPromptTopic`" pulumi-lang-python=" custom_prompt_topic`" pulumi-lang-yaml=" customPromptTopic`" pulumi-lang-java=" customPromptTopic`" pulumi-lang-hcl=" custom_prompt_topic`"> customPromptTopic`</span>: The optional description of the custom prompt topic entry.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -256,10 +275,12 @@ func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Enabled() pulumi.BoolOutput
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
+// The ID of this resource.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.Id }).(pulumi.StringOutput)
 }
 
+// The name of the predefined profile.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.Name }).(pulumi.StringOutput)
 }
@@ -278,7 +299,7 @@ func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Secret() pulumi.BoolOutput 
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) bool { return v.Secret }).(pulumi.BoolOutput)
 }
 
-// Available values: "custom", "custom*prompt*topic", "predefined", "integration", "exact*data", "document*fingerprint", <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
+// Available values: "custom", <span pulumi-lang-nodejs=""customPromptTopic"" pulumi-lang-dotnet=""CustomPromptTopic"" pulumi-lang-go=""customPromptTopic"" pulumi-lang-python=""custom_prompt_topic"" pulumi-lang-yaml=""customPromptTopic"" pulumi-lang-java=""customPromptTopic"" pulumi-lang-hcl=""custom_prompt_topic"">"customPromptTopic"</span>, "predefined", "integration", <span pulumi-lang-nodejs=""exactData"" pulumi-lang-dotnet=""ExactData"" pulumi-lang-go=""exactData"" pulumi-lang-python=""exact_data"" pulumi-lang-yaml=""exactData"" pulumi-lang-java=""exactData"" pulumi-lang-hcl=""exact_data"">"exactData"</span>, <span pulumi-lang-nodejs=""documentFingerprint"" pulumi-lang-dotnet=""DocumentFingerprint"" pulumi-lang-go=""documentFingerprint"" pulumi-lang-python=""document_fingerprint"" pulumi-lang-yaml=""documentFingerprint"" pulumi-lang-java=""documentFingerprint"" pulumi-lang-hcl=""document_fingerprint"">"documentFingerprint"</span>, <span pulumi-lang-nodejs=""wordList"" pulumi-lang-dotnet=""WordList"" pulumi-lang-go=""wordList"" pulumi-lang-python=""word_list"" pulumi-lang-yaml=""wordList"" pulumi-lang-java=""wordList"" pulumi-lang-hcl=""word_list"">"wordList"</span>.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.Type }).(pulumi.StringOutput)
 }
@@ -287,7 +308,16 @@ func (o GetZeroTrustDlpPredefinedProfileEntryOutput) UpdatedAt() pulumi.StringOu
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) string { return v.UpdatedAt }).(pulumi.StringOutput)
 }
 
-// A Predefined AI prompt classification topic entry.
+// For `type: custom`: Validators this entry references, by id, at most 10. An empty list means the entry
+// references none.
+//
+// Returned by the entry endpoints. Not returned on entries embedded in other responses, such
+// as profiles.
+func (o GetZeroTrustDlpPredefinedProfileEntryOutput) ValidatorIds() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) []string { return v.ValidatorIds }).(pulumi.StringArrayOutput)
+}
+
+// For `type: predefined`: A Predefined AI prompt classification topic entry.
 func (o GetZeroTrustDlpPredefinedProfileEntryOutput) Variant() GetZeroTrustDlpPredefinedProfileEntryVariantOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntry) GetZeroTrustDlpPredefinedProfileEntryVariant {
 		return v.Variant
@@ -444,7 +474,7 @@ func (o GetZeroTrustDlpPredefinedProfileEntryPatternOutput) Validation() pulumi.
 }
 
 type GetZeroTrustDlpPredefinedProfileEntryVariant struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description string `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType string `pulumi:"topicType"`
@@ -464,7 +494,7 @@ type GetZeroTrustDlpPredefinedProfileEntryVariantInput interface {
 }
 
 type GetZeroTrustDlpPredefinedProfileEntryVariantArgs struct {
-	// A customer-facing explanation of what this predefined AI prompt topic represents.
+	// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Available values: "Intent", "Content".
 	TopicType pulumi.StringInput `pulumi:"topicType"`
@@ -498,7 +528,7 @@ func (o GetZeroTrustDlpPredefinedProfileEntryVariantOutput) ToGetZeroTrustDlpPre
 	return o
 }
 
-// A customer-facing explanation of what this predefined AI prompt topic represents.
+// For `type: PromptTopic`: A customer-facing explanation of what this predefined AI prompt topic represents.
 func (o GetZeroTrustDlpPredefinedProfileEntryVariantOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDlpPredefinedProfileEntryVariant) string { return v.Description }).(pulumi.StringOutput)
 }

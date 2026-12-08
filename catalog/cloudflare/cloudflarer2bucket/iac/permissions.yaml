@@ -27,6 +27,13 @@ spec:
         scope: com.cloudflare.api.account
         provenance: derived
         notes: "Covers the Terraform module's cloudflare_r2_bucket, cloudflare_r2_managed_domain, cloudflare_r2_custom_domain, cloudflare_r2_bucket_cors, cloudflare_r2_bucket_lifecycle, cloudflare_r2_bucket_lock, and cloudflare_r2_bucket_event_notification resources, mirrored by the Pulumi module -- the modules drive seven bucket-scoped resources, all under the account R2 API at /accounts/{account_id}/r2/buckets...: the bucket itself (create/delete), the managed r2.dev public domain (.../domains/managed), custom domains (.../domains/custom[/{domain}]), CORS (.../cors), lifecycle (.../lifecycle), object lock (.../lock), and event notifications (.../event_notifications/configuration/queues/{queue_id}) (derived from the modules' API surface; neither engine performs secondary lookups or data-source reads). Group name verbatim from the Cloudflare API token permissions reference (https://developers.cloudflare.com/fundamentals/api/reference/permissions/, retrieved 2026-08-22; the page lists this account-scoped group in two naming variants -- \"Workers R2 Storage Edit\" and \"Workers R2 Storage Write\" -- both verbatim on the page; the Write form is used here)."
+      - purpose: EmptyBucketOnDestroy
+        name: Workers R2 Storage Write
+        scope: com.cloudflare.api.account
+        provenance: derived
+        condition:
+          spec_field_set: force_destroy
+        notes: "With force_destroy on, the destroy first starts an R2 prefix-delete job on the bucket (/accounts/{account_id}/r2/buckets/{bucket}/jobs, then polls it), and lists any objects left (/accounts/{account_id}/r2/buckets/{bucket}/objects) before deleting the bucket (derived from the provider's internal/services/r2_bucket/force_destroy.go at v5.30.0, whose client calls are R2.Buckets.Jobs.New, R2.Buckets.Jobs.Get and R2.Buckets.Objects.List). The same account R2 write group as the bucket itself; listed apart so the destroy-time object deletion is visible."
       - purpose: ReadBucket
         name: Workers R2 Storage Read
         scope: com.cloudflare.api.account

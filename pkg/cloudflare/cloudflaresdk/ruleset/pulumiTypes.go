@@ -365,6 +365,10 @@ type RulesetRuleActionParameters struct {
 	Values []string `pulumi:"values"`
 	// Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 	Vary *RulesetRuleActionParametersVary `pulumi:"vary"`
+	// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+	WebmcpEnabled *bool `pulumi:"webmcpEnabled"`
+	// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+	WebmcpPacks []string `pulumi:"webmcpPacks"`
 }
 
 // RulesetRuleActionParametersInput is an input type that accepts RulesetRuleActionParametersArgs and RulesetRuleActionParametersOutput values.
@@ -549,6 +553,10 @@ type RulesetRuleActionParametersArgs struct {
 	Values pulumi.StringArrayInput `pulumi:"values"`
 	// Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 	Vary RulesetRuleActionParametersVaryPtrInput `pulumi:"vary"`
+	// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+	WebmcpEnabled pulumi.BoolPtrInput `pulumi:"webmcpEnabled"`
+	// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+	WebmcpPacks pulumi.StringArrayInput `pulumi:"webmcpPacks"`
 }
 
 func (RulesetRuleActionParametersArgs) ElementType() reflect.Type {
@@ -1052,6 +1060,16 @@ func (o RulesetRuleActionParametersOutput) Values() pulumi.StringArrayOutput {
 // Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 func (o RulesetRuleActionParametersOutput) Vary() RulesetRuleActionParametersVaryPtrOutput {
 	return o.ApplyT(func(v RulesetRuleActionParameters) *RulesetRuleActionParametersVary { return v.Vary }).(RulesetRuleActionParametersVaryPtrOutput)
+}
+
+// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+func (o RulesetRuleActionParametersOutput) WebmcpEnabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v RulesetRuleActionParameters) *bool { return v.WebmcpEnabled }).(pulumi.BoolPtrOutput)
+}
+
+// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+func (o RulesetRuleActionParametersOutput) WebmcpPacks() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RulesetRuleActionParameters) []string { return v.WebmcpPacks }).(pulumi.StringArrayOutput)
 }
 
 type RulesetRuleActionParametersPtrOutput struct{ *pulumi.OutputState }
@@ -1886,6 +1904,26 @@ func (o RulesetRuleActionParametersPtrOutput) Vary() RulesetRuleActionParameters
 		}
 		return v.Vary
 	}).(RulesetRuleActionParametersVaryPtrOutput)
+}
+
+// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+func (o RulesetRuleActionParametersPtrOutput) WebmcpEnabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *RulesetRuleActionParameters) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.WebmcpEnabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+func (o RulesetRuleActionParametersPtrOutput) WebmcpPacks() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *RulesetRuleActionParameters) []string {
+		if v == nil {
+			return nil
+		}
+		return v.WebmcpPacks
+	}).(pulumi.StringArrayOutput)
 }
 
 type RulesetRuleActionParametersAlgorithm struct {
@@ -10966,6 +11004,10 @@ type GetRulesetRuleActionParameters struct {
 	Values []string `pulumi:"values"`
 	// Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 	Vary GetRulesetRuleActionParametersVary `pulumi:"vary"`
+	// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+	WebmcpEnabled bool `pulumi:"webmcpEnabled"`
+	// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+	WebmcpPacks []string `pulumi:"webmcpPacks"`
 }
 
 // GetRulesetRuleActionParametersInput is an input type that accepts GetRulesetRuleActionParametersArgs and GetRulesetRuleActionParametersOutput values.
@@ -11150,6 +11192,10 @@ type GetRulesetRuleActionParametersArgs struct {
 	Values pulumi.StringArrayInput `pulumi:"values"`
 	// Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 	Vary GetRulesetRuleActionParametersVaryInput `pulumi:"vary"`
+	// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+	WebmcpEnabled pulumi.BoolInput `pulumi:"webmcpEnabled"`
+	// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+	WebmcpPacks pulumi.StringArrayInput `pulumi:"webmcpPacks"`
 }
 
 func (GetRulesetRuleActionParametersArgs) ElementType() reflect.Type {
@@ -11612,6 +11658,16 @@ func (o GetRulesetRuleActionParametersOutput) Values() pulumi.StringArrayOutput 
 // Controls how cached responses vary based on request headers. <span pulumi-lang-nodejs="`default`" pulumi-lang-dotnet="`Default`" pulumi-lang-go="`default`" pulumi-lang-python="`default`" pulumi-lang-yaml="`default`" pulumi-lang-java="`default`" pulumi-lang-hcl="`default`">`default`</span> is required and applies to any Vary response header that does not have a per-header override.
 func (o GetRulesetRuleActionParametersOutput) Vary() GetRulesetRuleActionParametersVaryOutput {
 	return o.ApplyT(func(v GetRulesetRuleActionParameters) GetRulesetRuleActionParametersVary { return v.Vary }).(GetRulesetRuleActionParametersVaryOutput)
+}
+
+// Whether to serve the WebMCP bridge script, which exposes the page's tools to browser AI agents.
+func (o GetRulesetRuleActionParametersOutput) WebmcpEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetRulesetRuleActionParameters) bool { return v.WebmcpEnabled }).(pulumi.BoolOutput)
+}
+
+// Bundled WebMCP tool packs to activate for matching requests. An empty list disables all packs. Omitting this parameter leaves the pack selection unchanged. Does not enable the WebMCP bridge itself.
+func (o GetRulesetRuleActionParametersOutput) WebmcpPacks() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v GetRulesetRuleActionParameters) []string { return v.WebmcpPacks }).(pulumi.StringArrayOutput)
 }
 
 type GetRulesetRuleActionParametersAlgorithm struct {

@@ -176,7 +176,22 @@ func worker(
 	}
 
 	if p := spec.Placement; p != nil && p.Mode != "" {
-		scriptArgs.Placement = &workersscript.WorkersScriptPlacementArgs{Mode: pulumi.String(p.Mode)}
+		placementArgs := &workersscript.WorkersScriptPlacementArgs{Mode: pulumi.String(p.Mode)}
+		// A targeted Worker carries its one target as the provider's one-item list.
+		if t := p.Target; t != nil {
+			targetArgs := workersscript.WorkersScriptPlacementTargetArgs{}
+			if t.Region != "" {
+				targetArgs.Region = pulumi.String(t.Region)
+			}
+			if t.Hostname != "" {
+				targetArgs.Hostname = pulumi.String(t.Hostname)
+			}
+			if t.Host != "" {
+				targetArgs.Host = pulumi.String(t.Host)
+			}
+			placementArgs.Targets = workersscript.WorkersScriptPlacementTargetArray{targetArgs}
+		}
+		scriptArgs.Placement = placementArgs
 	}
 
 	if l := spec.Limits; l != nil && (l.CpuMs > 0 || l.Subrequests > 0) {

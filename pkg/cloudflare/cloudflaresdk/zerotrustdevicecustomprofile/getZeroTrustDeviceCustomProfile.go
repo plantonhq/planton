@@ -11,6 +11,11 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// Accepted Permissions
+//
+// - `Zero Trust Read`
+// - `Zero Trust Write`
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
@@ -73,12 +78,16 @@ type LookupZeroTrustDeviceCustomProfileResult struct {
 	CaptivePortal float64 `pulumi:"captivePortal"`
 	// Whether the policy is the account default. WARP group profiles cannot set this field.
 	Default bool `pulumi:"default"`
-	// A description of the policy.
+	// A description of the profile.
 	Description string `pulumi:"description"`
 	// If the <span pulumi-lang-nodejs="`dnsServer`" pulumi-lang-dotnet="`DnsServer`" pulumi-lang-go="`dnsServer`" pulumi-lang-python="`dns_server`" pulumi-lang-yaml="`dnsServer`" pulumi-lang-java="`dnsServer`" pulumi-lang-hcl="`dns_server`">`dnsServer`</span> field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
 	DisableAutoFallback bool `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes []GetZeroTrustDeviceCustomProfileDnsSearchSuffix `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication bool `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt bool `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled bool `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -103,7 +112,7 @@ type LookupZeroTrustDeviceCustomProfileResult struct {
 	PolicyId string `pulumi:"policyId"`
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence float64 `pulumi:"precedence"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType string `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -197,7 +206,7 @@ func (o LookupZeroTrustDeviceCustomProfileResultOutput) Default() pulumi.BoolOut
 	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) bool { return v.Default }).(pulumi.BoolOutput)
 }
 
-// A description of the policy.
+// A description of the profile.
 func (o LookupZeroTrustDeviceCustomProfileResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) string { return v.Description }).(pulumi.StringOutput)
 }
@@ -212,6 +221,16 @@ func (o LookupZeroTrustDeviceCustomProfileResultOutput) DnsSearchSuffixes() GetZ
 	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) []GetZeroTrustDeviceCustomProfileDnsSearchSuffix {
 		return v.DnsSearchSuffixes
 	}).(GetZeroTrustDeviceCustomProfileDnsSearchSuffixArrayOutput)
+}
+
+// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+func (o LookupZeroTrustDeviceCustomProfileResultOutput) EnableDeviceCredentialAuthentication() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) bool { return v.EnableDeviceCredentialAuthentication }).(pulumi.BoolOutput)
+}
+
+// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+func (o LookupZeroTrustDeviceCustomProfileResultOutput) EnableNetbt() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) bool { return v.EnableNetbt }).(pulumi.BoolOutput)
 }
 
 // Whether the policy will be applied to matching devices.
@@ -288,7 +307,7 @@ func (o LookupZeroTrustDeviceCustomProfileResultOutput) Precedence() pulumi.Floa
 	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) float64 { return v.Precedence }).(pulumi.Float64Output)
 }
 
-// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 // Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 func (o LookupZeroTrustDeviceCustomProfileResultOutput) ProfileType() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupZeroTrustDeviceCustomProfileResult) string { return v.ProfileType }).(pulumi.StringOutput)

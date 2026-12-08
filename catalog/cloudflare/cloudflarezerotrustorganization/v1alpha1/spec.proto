@@ -168,6 +168,11 @@ message CloudflareZeroTrustOrganizationSpec {
   // application within the threshold, is disabled or deleted. Applies to
   // every service token on the account.
   CloudflareZeroTrustOrganizationServiceTokenInactivity service_token_inactivity = 22;
+
+  // Stop end users of the organization from creating applications of their
+  // own. Off by default, and leaving it out turns it off, so the spec always
+  // sends its value.
+  bool disable_end_user_app_creation = 23;
 }
 
 // CloudflareZeroTrustOrganizationCustomPages selects custom Access pages by

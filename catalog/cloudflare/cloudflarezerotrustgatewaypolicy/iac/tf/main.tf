@@ -1,25 +1,11 @@
 # Cloudflare Gateway policy: a filter over employee traffic (DNS, HTTP, or
 # network) plus the action taken when it matches.
 #
-# Two provider truths this module encodes:
-#   - `enabled` DEFAULTS TO FALSE at Cloudflare; the spec models it explicitly
-#     so a policy is never silently inert.
-#   - `rule_settings` is ALWAYS sent (empty object when the spec configures
-#     nothing) -- the provider's own fixtures do the same to prevent API drift.
-#
-# KNOWN UPSTREAM DEFECT at v5.23.0 (unfixed through v5.24.0 and provider
-# main; upstream issue #7106): the resource's Computed attributes ship no
-# UseStateForUnknown plan modifiers, so refresh-inclusive plans NEVER
-# converge -- measured live 2026-08-26 on every configuration shape
-# (rule_settings absent, empty object, and populated all re-plan an
-# in-place update forever; the visible driver is
-# rule_settings.ignore_cname_category_matches, which Cloudflare's API never
-# echoes back). Module-side remedies were measured non-fixing: an explicit
-# send is accepted-and-dropped by the API, and lifecycle ignore_changes
-# cannot suppress a provider-planned unknown. Applies succeed and the
-# repeated update is a no-op write; the perpetual pending plan is upstream's
-# to fix. The earlier-known add_headers/override_ips first-apply drift is
-# the same family.
+# `enabled` DEFAULTS TO FALSE at Cloudflare; the spec models it explicitly so a
+# policy is never silently inert. Every optional block (expiration, schedule,
+# rule_settings) is sent exactly as the spec declares it: the provider manages
+# only what the configuration sets, so leaving a block out removes it from the
+# policy on the next apply.
 resource "cloudflare_zero_trust_gateway_policy" "main" {
   account_id = var.spec.account_id
 

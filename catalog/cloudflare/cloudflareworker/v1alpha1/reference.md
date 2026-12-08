@@ -56,6 +56,21 @@ spec:
     - name: hono
       installedVersion: 4.6.3
       packageJsonVersion: ^4.6.0
+  # Offline-only arms: a targeted placement (one target) and a Workers for
+  # Platforms dispatch-namespace binding whose outbound Worker receives named
+  # params. Dispatch namespaces are a paid add-on the test account lacks.
+  placement:
+    mode: targeted
+    target:
+      region: aws:us-east-1
+  dispatchNamespaces:
+    - name: DISPATCHER
+      namespace: tenants
+      outbound:
+        params: [customer_id, plan]
+        worker:
+          service:
+            value: outbound-filter
 ```
 
 ## Spec Fields
@@ -140,6 +155,10 @@ spec:
 | `spec.observability.traces.propagationPolicy` | `string` |  |  |  |
 | `spec.placement` | `CloudflareWorkerPlacement` |  |  |  |
 | `spec.placement.mode` | `string` |  |  |  |
+| `spec.placement.target` | `CloudflareWorkerPlacementTarget` |  |  |  |
+| `spec.placement.target.region` | `string` |  |  |  |
+| `spec.placement.target.hostname` | `string` |  |  |  |
+| `spec.placement.target.host` | `string` |  |  |  |
 | `spec.limits` | `CloudflareWorkerLimits` |  |  |  |
 | `spec.limits.cpuMs` | `int64` |  |  |  |
 | `spec.limits.subrequests` | `int64` |  |  |  |
@@ -870,16 +889,52 @@ Leave unset unless the account carries the feature.
 Smart Placement: let Cloudflare run the Worker closer to backend services it
 calls, instead of closest to the user.
 
+- rule: placement mode "targeted" requires a target, and a target requires mode "targeted"
+
 ### spec.placement.mode
 
 `string`
 
 Placement mode. "smart" lets Cloudflare run the Worker near the backends it
-calls. "targeted" pins it (region/hostname/host are computed-only on the
-provider and are not authorable here). Leave empty to keep the default
-(run near the user).
+calls (Smart Placement). "targeted" runs it near the one backend named in
+target. Leave empty to keep the default (run near the user).
 
 - rule: placement mode must be "smart" or "targeted"
+
+### spec.placement.target
+
+`CloudflareWorkerPlacementTarget`
+
+The backend a targeted Worker runs near. Required when mode is "targeted",
+and refused otherwise.
+
+- rule: set exactly one of region, hostname, or host
+
+### spec.placement.target.region
+
+`string`
+
+A cloud region written provider:region, such as "aws:us-east-1" or
+"gcp:us-central1": the Worker runs in the Cloudflare location closest to
+that region.
+
+- rule: region must be written provider:region, such as aws:us-east-1
+
+### spec.placement.target.hostname
+
+`string`
+
+An HTTP hostname the Worker calls, such as "api.example.com": the Worker
+runs near where that hostname is served from.
+
+### spec.placement.target.host
+
+`string`
+
+A TCP host the Worker connects to, written host:port, such as
+"db.example.com:5432".
+
+- rule: host must be written host:port, such as db.example.com:5432
 
 ### spec.limits
 
@@ -1348,6 +1403,9 @@ service is a CloudflareWorker FK when set.
 ### spec.dispatchNamespaces[].outbound.params
 
 `[]string`
+
+Names of the parameters the dispatch namespace passes to the outbound
+Worker. The modules send each as the provider's {name} object.
 
 ### spec.dispatchNamespaces[].outbound.worker
 

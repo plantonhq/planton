@@ -14,9 +14,9 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type ZeroTrustDeviceCustomProfileLocalDomainFallbackDomain struct {
-	// A description of the fallback domain, displayed in the client UI.
+	// A description of the fallback domain, displayed in the client UI. Null is treated as an empty description.
 	Description *string `pulumi:"description"`
-	// A list of IP addresses to handle domain resolution.
+	// A list of IP addresses to handle domain resolution. Null is treated as an empty list.
 	DnsServers []string `pulumi:"dnsServers"`
 	// The domain suffix to match when resolving locally.
 	Suffix string `pulumi:"suffix"`
@@ -34,9 +34,9 @@ type ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainInput interface {
 }
 
 type ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainArgs struct {
-	// A description of the fallback domain, displayed in the client UI.
+	// A description of the fallback domain, displayed in the client UI. Null is treated as an empty description.
 	Description pulumi.StringPtrInput `pulumi:"description"`
-	// A list of IP addresses to handle domain resolution.
+	// A list of IP addresses to handle domain resolution. Null is treated as an empty list.
 	DnsServers pulumi.StringArrayInput `pulumi:"dnsServers"`
 	// The domain suffix to match when resolving locally.
 	Suffix pulumi.StringInput `pulumi:"suffix"`
@@ -93,12 +93,12 @@ func (o ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainOutput) ToZeroTrust
 	return o
 }
 
-// A description of the fallback domain, displayed in the client UI.
+// A description of the fallback domain, displayed in the client UI. Null is treated as an empty description.
 func (o ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDeviceCustomProfileLocalDomainFallbackDomain) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
-// A list of IP addresses to handle domain resolution.
+// A list of IP addresses to handle domain resolution. Null is treated as an empty list.
 func (o ZeroTrustDeviceCustomProfileLocalDomainFallbackDomainOutput) DnsServers() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v ZeroTrustDeviceCustomProfileLocalDomainFallbackDomain) []string { return v.DnsServers }).(pulumi.StringArrayOutput)
 }

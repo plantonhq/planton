@@ -151,7 +151,11 @@ func buildBindings(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) workerss
 		if o := b.Outbound; o != nil {
 			out := &workersscript.WorkersScriptBindingOutboundArgs{}
 			if len(o.Params) > 0 {
-				out.Params = pulumi.ToStringArray(o.Params)
+				params := workersscript.WorkersScriptBindingOutboundParamArray{}
+				for _, name := range o.Params {
+					params = append(params, workersscript.WorkersScriptBindingOutboundParamArgs{Name: pulumi.String(name)})
+				}
+				out.Params = params
 			}
 			if w := o.Worker; w != nil {
 				wa := &workersscript.WorkersScriptBindingOutboundWorkerArgs{}

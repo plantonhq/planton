@@ -13,7 +13,7 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
-type PrecursorEnforcementRule struct {
+type PrecursorRule struct {
 	// An informative description of the rule.
 	Description *string `pulumi:"description"`
 	// Whether the rule is active.
@@ -22,24 +22,23 @@ type PrecursorEnforcementRule struct {
 	Expression string `pulumi:"expression"`
 	// The read-only identifier that Cloudflare assigns to the rule.
 	Id *string `pulumi:"id"`
-	// The override mode Precursor applies to requests matching an enforcement
-	// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-	// Available values: "min-friction", "max-security".
-	Mode string `pulumi:"mode"`
+	// Whether Precursor shows an interstitial when it takes action on a
+	// request.
+	ShowInterstitial bool `pulumi:"showInterstitial"`
 }
 
-// PrecursorEnforcementRuleInput is an input type that accepts PrecursorEnforcementRuleArgs and PrecursorEnforcementRuleOutput values.
-// You can construct a concrete instance of `PrecursorEnforcementRuleInput` via:
+// PrecursorRuleInput is an input type that accepts PrecursorRuleArgs and PrecursorRuleOutput values.
+// You can construct a concrete instance of `PrecursorRuleInput` via:
 //
-//	PrecursorEnforcementRuleArgs{...}
-type PrecursorEnforcementRuleInput interface {
+//	PrecursorRuleArgs{...}
+type PrecursorRuleInput interface {
 	pulumi.Input
 
-	ToPrecursorEnforcementRuleOutput() PrecursorEnforcementRuleOutput
-	ToPrecursorEnforcementRuleOutputWithContext(context.Context) PrecursorEnforcementRuleOutput
+	ToPrecursorRuleOutput() PrecursorRuleOutput
+	ToPrecursorRuleOutputWithContext(context.Context) PrecursorRuleOutput
 }
 
-type PrecursorEnforcementRuleArgs struct {
+type PrecursorRuleArgs struct {
 	// An informative description of the rule.
 	Description pulumi.StringPtrInput `pulumi:"description"`
 	// Whether the rule is active.
@@ -48,111 +47,109 @@ type PrecursorEnforcementRuleArgs struct {
 	Expression pulumi.StringInput `pulumi:"expression"`
 	// The read-only identifier that Cloudflare assigns to the rule.
 	Id pulumi.StringPtrInput `pulumi:"id"`
-	// The override mode Precursor applies to requests matching an enforcement
-	// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-	// Available values: "min-friction", "max-security".
-	Mode pulumi.StringInput `pulumi:"mode"`
+	// Whether Precursor shows an interstitial when it takes action on a
+	// request.
+	ShowInterstitial pulumi.BoolInput `pulumi:"showInterstitial"`
 }
 
-func (PrecursorEnforcementRuleArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*PrecursorEnforcementRule)(nil)).Elem()
+func (PrecursorRuleArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*PrecursorRule)(nil)).Elem()
 }
 
-func (i PrecursorEnforcementRuleArgs) ToPrecursorEnforcementRuleOutput() PrecursorEnforcementRuleOutput {
-	return i.ToPrecursorEnforcementRuleOutputWithContext(context.Background())
+func (i PrecursorRuleArgs) ToPrecursorRuleOutput() PrecursorRuleOutput {
+	return i.ToPrecursorRuleOutputWithContext(context.Background())
 }
 
-func (i PrecursorEnforcementRuleArgs) ToPrecursorEnforcementRuleOutputWithContext(ctx context.Context) PrecursorEnforcementRuleOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(PrecursorEnforcementRuleOutput)
+func (i PrecursorRuleArgs) ToPrecursorRuleOutputWithContext(ctx context.Context) PrecursorRuleOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(PrecursorRuleOutput)
 }
 
-// PrecursorEnforcementRuleArrayInput is an input type that accepts PrecursorEnforcementRuleArray and PrecursorEnforcementRuleArrayOutput values.
-// You can construct a concrete instance of `PrecursorEnforcementRuleArrayInput` via:
+// PrecursorRuleArrayInput is an input type that accepts PrecursorRuleArray and PrecursorRuleArrayOutput values.
+// You can construct a concrete instance of `PrecursorRuleArrayInput` via:
 //
-//	PrecursorEnforcementRuleArray{ PrecursorEnforcementRuleArgs{...} }
-type PrecursorEnforcementRuleArrayInput interface {
+//	PrecursorRuleArray{ PrecursorRuleArgs{...} }
+type PrecursorRuleArrayInput interface {
 	pulumi.Input
 
-	ToPrecursorEnforcementRuleArrayOutput() PrecursorEnforcementRuleArrayOutput
-	ToPrecursorEnforcementRuleArrayOutputWithContext(context.Context) PrecursorEnforcementRuleArrayOutput
+	ToPrecursorRuleArrayOutput() PrecursorRuleArrayOutput
+	ToPrecursorRuleArrayOutputWithContext(context.Context) PrecursorRuleArrayOutput
 }
 
-type PrecursorEnforcementRuleArray []PrecursorEnforcementRuleInput
+type PrecursorRuleArray []PrecursorRuleInput
 
-func (PrecursorEnforcementRuleArray) ElementType() reflect.Type {
-	return reflect.TypeOf((*[]PrecursorEnforcementRule)(nil)).Elem()
+func (PrecursorRuleArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]PrecursorRule)(nil)).Elem()
 }
 
-func (i PrecursorEnforcementRuleArray) ToPrecursorEnforcementRuleArrayOutput() PrecursorEnforcementRuleArrayOutput {
-	return i.ToPrecursorEnforcementRuleArrayOutputWithContext(context.Background())
+func (i PrecursorRuleArray) ToPrecursorRuleArrayOutput() PrecursorRuleArrayOutput {
+	return i.ToPrecursorRuleArrayOutputWithContext(context.Background())
 }
 
-func (i PrecursorEnforcementRuleArray) ToPrecursorEnforcementRuleArrayOutputWithContext(ctx context.Context) PrecursorEnforcementRuleArrayOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(PrecursorEnforcementRuleArrayOutput)
+func (i PrecursorRuleArray) ToPrecursorRuleArrayOutputWithContext(ctx context.Context) PrecursorRuleArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(PrecursorRuleArrayOutput)
 }
 
-type PrecursorEnforcementRuleOutput struct{ *pulumi.OutputState }
+type PrecursorRuleOutput struct{ *pulumi.OutputState }
 
-func (PrecursorEnforcementRuleOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*PrecursorEnforcementRule)(nil)).Elem()
+func (PrecursorRuleOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*PrecursorRule)(nil)).Elem()
 }
 
-func (o PrecursorEnforcementRuleOutput) ToPrecursorEnforcementRuleOutput() PrecursorEnforcementRuleOutput {
+func (o PrecursorRuleOutput) ToPrecursorRuleOutput() PrecursorRuleOutput {
 	return o
 }
 
-func (o PrecursorEnforcementRuleOutput) ToPrecursorEnforcementRuleOutputWithContext(ctx context.Context) PrecursorEnforcementRuleOutput {
+func (o PrecursorRuleOutput) ToPrecursorRuleOutputWithContext(ctx context.Context) PrecursorRuleOutput {
 	return o
 }
 
 // An informative description of the rule.
-func (o PrecursorEnforcementRuleOutput) Description() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v PrecursorEnforcementRule) *string { return v.Description }).(pulumi.StringPtrOutput)
+func (o PrecursorRuleOutput) Description() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PrecursorRule) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
 // Whether the rule is active.
-func (o PrecursorEnforcementRuleOutput) Enabled() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v PrecursorEnforcementRule) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+func (o PrecursorRuleOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v PrecursorRule) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
 }
 
 // The filter expression that determines which requests the rule matches.
-func (o PrecursorEnforcementRuleOutput) Expression() pulumi.StringOutput {
-	return o.ApplyT(func(v PrecursorEnforcementRule) string { return v.Expression }).(pulumi.StringOutput)
+func (o PrecursorRuleOutput) Expression() pulumi.StringOutput {
+	return o.ApplyT(func(v PrecursorRule) string { return v.Expression }).(pulumi.StringOutput)
 }
 
 // The read-only identifier that Cloudflare assigns to the rule.
-func (o PrecursorEnforcementRuleOutput) Id() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v PrecursorEnforcementRule) *string { return v.Id }).(pulumi.StringPtrOutput)
+func (o PrecursorRuleOutput) Id() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v PrecursorRule) *string { return v.Id }).(pulumi.StringPtrOutput)
 }
 
-// The override mode Precursor applies to requests matching an enforcement
-// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-// Available values: "min-friction", "max-security".
-func (o PrecursorEnforcementRuleOutput) Mode() pulumi.StringOutput {
-	return o.ApplyT(func(v PrecursorEnforcementRule) string { return v.Mode }).(pulumi.StringOutput)
+// Whether Precursor shows an interstitial when it takes action on a
+// request.
+func (o PrecursorRuleOutput) ShowInterstitial() pulumi.BoolOutput {
+	return o.ApplyT(func(v PrecursorRule) bool { return v.ShowInterstitial }).(pulumi.BoolOutput)
 }
 
-type PrecursorEnforcementRuleArrayOutput struct{ *pulumi.OutputState }
+type PrecursorRuleArrayOutput struct{ *pulumi.OutputState }
 
-func (PrecursorEnforcementRuleArrayOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*[]PrecursorEnforcementRule)(nil)).Elem()
+func (PrecursorRuleArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]PrecursorRule)(nil)).Elem()
 }
 
-func (o PrecursorEnforcementRuleArrayOutput) ToPrecursorEnforcementRuleArrayOutput() PrecursorEnforcementRuleArrayOutput {
+func (o PrecursorRuleArrayOutput) ToPrecursorRuleArrayOutput() PrecursorRuleArrayOutput {
 	return o
 }
 
-func (o PrecursorEnforcementRuleArrayOutput) ToPrecursorEnforcementRuleArrayOutputWithContext(ctx context.Context) PrecursorEnforcementRuleArrayOutput {
+func (o PrecursorRuleArrayOutput) ToPrecursorRuleArrayOutputWithContext(ctx context.Context) PrecursorRuleArrayOutput {
 	return o
 }
 
-func (o PrecursorEnforcementRuleArrayOutput) Index(i pulumi.IntInput) PrecursorEnforcementRuleOutput {
-	return pulumi.All(o, i).ApplyT(func(vs []interface{}) PrecursorEnforcementRule {
-		return vs[0].([]PrecursorEnforcementRule)[vs[1].(int)]
-	}).(PrecursorEnforcementRuleOutput)
+func (o PrecursorRuleArrayOutput) Index(i pulumi.IntInput) PrecursorRuleOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) PrecursorRule {
+		return vs[0].([]PrecursorRule)[vs[1].(int)]
+	}).(PrecursorRuleOutput)
 }
 
-type GetPrecursorEnforcementRule struct {
+type GetPrecursorRule struct {
 	// An informative description of the rule.
 	Description string `pulumi:"description"`
 	// Whether the rule is active.
@@ -161,24 +158,23 @@ type GetPrecursorEnforcementRule struct {
 	Expression string `pulumi:"expression"`
 	// The read-only identifier that Cloudflare assigns to the rule.
 	Id string `pulumi:"id"`
-	// The override mode Precursor applies to requests matching an enforcement
-	// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-	// Available values: "min-friction", "max-security".
-	Mode string `pulumi:"mode"`
+	// Whether Precursor shows an interstitial when it takes action on a
+	// request.
+	ShowInterstitial bool `pulumi:"showInterstitial"`
 }
 
-// GetPrecursorEnforcementRuleInput is an input type that accepts GetPrecursorEnforcementRuleArgs and GetPrecursorEnforcementRuleOutput values.
-// You can construct a concrete instance of `GetPrecursorEnforcementRuleInput` via:
+// GetPrecursorRuleInput is an input type that accepts GetPrecursorRuleArgs and GetPrecursorRuleOutput values.
+// You can construct a concrete instance of `GetPrecursorRuleInput` via:
 //
-//	GetPrecursorEnforcementRuleArgs{...}
-type GetPrecursorEnforcementRuleInput interface {
+//	GetPrecursorRuleArgs{...}
+type GetPrecursorRuleInput interface {
 	pulumi.Input
 
-	ToGetPrecursorEnforcementRuleOutput() GetPrecursorEnforcementRuleOutput
-	ToGetPrecursorEnforcementRuleOutputWithContext(context.Context) GetPrecursorEnforcementRuleOutput
+	ToGetPrecursorRuleOutput() GetPrecursorRuleOutput
+	ToGetPrecursorRuleOutputWithContext(context.Context) GetPrecursorRuleOutput
 }
 
-type GetPrecursorEnforcementRuleArgs struct {
+type GetPrecursorRuleArgs struct {
 	// An informative description of the rule.
 	Description pulumi.StringInput `pulumi:"description"`
 	// Whether the rule is active.
@@ -187,117 +183,115 @@ type GetPrecursorEnforcementRuleArgs struct {
 	Expression pulumi.StringInput `pulumi:"expression"`
 	// The read-only identifier that Cloudflare assigns to the rule.
 	Id pulumi.StringInput `pulumi:"id"`
-	// The override mode Precursor applies to requests matching an enforcement
-	// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-	// Available values: "min-friction", "max-security".
-	Mode pulumi.StringInput `pulumi:"mode"`
+	// Whether Precursor shows an interstitial when it takes action on a
+	// request.
+	ShowInterstitial pulumi.BoolInput `pulumi:"showInterstitial"`
 }
 
-func (GetPrecursorEnforcementRuleArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetPrecursorEnforcementRule)(nil)).Elem()
+func (GetPrecursorRuleArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetPrecursorRule)(nil)).Elem()
 }
 
-func (i GetPrecursorEnforcementRuleArgs) ToGetPrecursorEnforcementRuleOutput() GetPrecursorEnforcementRuleOutput {
-	return i.ToGetPrecursorEnforcementRuleOutputWithContext(context.Background())
+func (i GetPrecursorRuleArgs) ToGetPrecursorRuleOutput() GetPrecursorRuleOutput {
+	return i.ToGetPrecursorRuleOutputWithContext(context.Background())
 }
 
-func (i GetPrecursorEnforcementRuleArgs) ToGetPrecursorEnforcementRuleOutputWithContext(ctx context.Context) GetPrecursorEnforcementRuleOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetPrecursorEnforcementRuleOutput)
+func (i GetPrecursorRuleArgs) ToGetPrecursorRuleOutputWithContext(ctx context.Context) GetPrecursorRuleOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetPrecursorRuleOutput)
 }
 
-// GetPrecursorEnforcementRuleArrayInput is an input type that accepts GetPrecursorEnforcementRuleArray and GetPrecursorEnforcementRuleArrayOutput values.
-// You can construct a concrete instance of `GetPrecursorEnforcementRuleArrayInput` via:
+// GetPrecursorRuleArrayInput is an input type that accepts GetPrecursorRuleArray and GetPrecursorRuleArrayOutput values.
+// You can construct a concrete instance of `GetPrecursorRuleArrayInput` via:
 //
-//	GetPrecursorEnforcementRuleArray{ GetPrecursorEnforcementRuleArgs{...} }
-type GetPrecursorEnforcementRuleArrayInput interface {
+//	GetPrecursorRuleArray{ GetPrecursorRuleArgs{...} }
+type GetPrecursorRuleArrayInput interface {
 	pulumi.Input
 
-	ToGetPrecursorEnforcementRuleArrayOutput() GetPrecursorEnforcementRuleArrayOutput
-	ToGetPrecursorEnforcementRuleArrayOutputWithContext(context.Context) GetPrecursorEnforcementRuleArrayOutput
+	ToGetPrecursorRuleArrayOutput() GetPrecursorRuleArrayOutput
+	ToGetPrecursorRuleArrayOutputWithContext(context.Context) GetPrecursorRuleArrayOutput
 }
 
-type GetPrecursorEnforcementRuleArray []GetPrecursorEnforcementRuleInput
+type GetPrecursorRuleArray []GetPrecursorRuleInput
 
-func (GetPrecursorEnforcementRuleArray) ElementType() reflect.Type {
-	return reflect.TypeOf((*[]GetPrecursorEnforcementRule)(nil)).Elem()
+func (GetPrecursorRuleArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetPrecursorRule)(nil)).Elem()
 }
 
-func (i GetPrecursorEnforcementRuleArray) ToGetPrecursorEnforcementRuleArrayOutput() GetPrecursorEnforcementRuleArrayOutput {
-	return i.ToGetPrecursorEnforcementRuleArrayOutputWithContext(context.Background())
+func (i GetPrecursorRuleArray) ToGetPrecursorRuleArrayOutput() GetPrecursorRuleArrayOutput {
+	return i.ToGetPrecursorRuleArrayOutputWithContext(context.Background())
 }
 
-func (i GetPrecursorEnforcementRuleArray) ToGetPrecursorEnforcementRuleArrayOutputWithContext(ctx context.Context) GetPrecursorEnforcementRuleArrayOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetPrecursorEnforcementRuleArrayOutput)
+func (i GetPrecursorRuleArray) ToGetPrecursorRuleArrayOutputWithContext(ctx context.Context) GetPrecursorRuleArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetPrecursorRuleArrayOutput)
 }
 
-type GetPrecursorEnforcementRuleOutput struct{ *pulumi.OutputState }
+type GetPrecursorRuleOutput struct{ *pulumi.OutputState }
 
-func (GetPrecursorEnforcementRuleOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetPrecursorEnforcementRule)(nil)).Elem()
+func (GetPrecursorRuleOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetPrecursorRule)(nil)).Elem()
 }
 
-func (o GetPrecursorEnforcementRuleOutput) ToGetPrecursorEnforcementRuleOutput() GetPrecursorEnforcementRuleOutput {
+func (o GetPrecursorRuleOutput) ToGetPrecursorRuleOutput() GetPrecursorRuleOutput {
 	return o
 }
 
-func (o GetPrecursorEnforcementRuleOutput) ToGetPrecursorEnforcementRuleOutputWithContext(ctx context.Context) GetPrecursorEnforcementRuleOutput {
+func (o GetPrecursorRuleOutput) ToGetPrecursorRuleOutputWithContext(ctx context.Context) GetPrecursorRuleOutput {
 	return o
 }
 
 // An informative description of the rule.
-func (o GetPrecursorEnforcementRuleOutput) Description() pulumi.StringOutput {
-	return o.ApplyT(func(v GetPrecursorEnforcementRule) string { return v.Description }).(pulumi.StringOutput)
+func (o GetPrecursorRuleOutput) Description() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPrecursorRule) string { return v.Description }).(pulumi.StringOutput)
 }
 
 // Whether the rule is active.
-func (o GetPrecursorEnforcementRuleOutput) Enabled() pulumi.BoolOutput {
-	return o.ApplyT(func(v GetPrecursorEnforcementRule) bool { return v.Enabled }).(pulumi.BoolOutput)
+func (o GetPrecursorRuleOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetPrecursorRule) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
 // The filter expression that determines which requests the rule matches.
-func (o GetPrecursorEnforcementRuleOutput) Expression() pulumi.StringOutput {
-	return o.ApplyT(func(v GetPrecursorEnforcementRule) string { return v.Expression }).(pulumi.StringOutput)
+func (o GetPrecursorRuleOutput) Expression() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPrecursorRule) string { return v.Expression }).(pulumi.StringOutput)
 }
 
 // The read-only identifier that Cloudflare assigns to the rule.
-func (o GetPrecursorEnforcementRuleOutput) Id() pulumi.StringOutput {
-	return o.ApplyT(func(v GetPrecursorEnforcementRule) string { return v.Id }).(pulumi.StringOutput)
+func (o GetPrecursorRuleOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetPrecursorRule) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// The override mode Precursor applies to requests matching an enforcement
-// rule. Unlike <span pulumi-lang-nodejs="`defaultMode`" pulumi-lang-dotnet="`DefaultMode`" pulumi-lang-go="`defaultMode`" pulumi-lang-python="`default_mode`" pulumi-lang-yaml="`defaultMode`" pulumi-lang-java="`defaultMode`" pulumi-lang-hcl="`default_mode`">`defaultMode`</span>, this cannot be <span pulumi-lang-nodejs="`off`" pulumi-lang-dotnet="`Off`" pulumi-lang-go="`off`" pulumi-lang-python="`off`" pulumi-lang-yaml="`off`" pulumi-lang-java="`off`" pulumi-lang-hcl="`off`">`off`</span>.
-// Available values: "min-friction", "max-security".
-func (o GetPrecursorEnforcementRuleOutput) Mode() pulumi.StringOutput {
-	return o.ApplyT(func(v GetPrecursorEnforcementRule) string { return v.Mode }).(pulumi.StringOutput)
+// Whether Precursor shows an interstitial when it takes action on a
+// request.
+func (o GetPrecursorRuleOutput) ShowInterstitial() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetPrecursorRule) bool { return v.ShowInterstitial }).(pulumi.BoolOutput)
 }
 
-type GetPrecursorEnforcementRuleArrayOutput struct{ *pulumi.OutputState }
+type GetPrecursorRuleArrayOutput struct{ *pulumi.OutputState }
 
-func (GetPrecursorEnforcementRuleArrayOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*[]GetPrecursorEnforcementRule)(nil)).Elem()
+func (GetPrecursorRuleArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]GetPrecursorRule)(nil)).Elem()
 }
 
-func (o GetPrecursorEnforcementRuleArrayOutput) ToGetPrecursorEnforcementRuleArrayOutput() GetPrecursorEnforcementRuleArrayOutput {
+func (o GetPrecursorRuleArrayOutput) ToGetPrecursorRuleArrayOutput() GetPrecursorRuleArrayOutput {
 	return o
 }
 
-func (o GetPrecursorEnforcementRuleArrayOutput) ToGetPrecursorEnforcementRuleArrayOutputWithContext(ctx context.Context) GetPrecursorEnforcementRuleArrayOutput {
+func (o GetPrecursorRuleArrayOutput) ToGetPrecursorRuleArrayOutputWithContext(ctx context.Context) GetPrecursorRuleArrayOutput {
 	return o
 }
 
-func (o GetPrecursorEnforcementRuleArrayOutput) Index(i pulumi.IntInput) GetPrecursorEnforcementRuleOutput {
-	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetPrecursorEnforcementRule {
-		return vs[0].([]GetPrecursorEnforcementRule)[vs[1].(int)]
-	}).(GetPrecursorEnforcementRuleOutput)
+func (o GetPrecursorRuleArrayOutput) Index(i pulumi.IntInput) GetPrecursorRuleOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) GetPrecursorRule {
+		return vs[0].([]GetPrecursorRule)[vs[1].(int)]
+	}).(GetPrecursorRuleOutput)
 }
 
 func init() {
-	pulumi.RegisterInputType(reflect.TypeOf((*PrecursorEnforcementRuleInput)(nil)).Elem(), PrecursorEnforcementRuleArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*PrecursorEnforcementRuleArrayInput)(nil)).Elem(), PrecursorEnforcementRuleArray{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetPrecursorEnforcementRuleInput)(nil)).Elem(), GetPrecursorEnforcementRuleArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetPrecursorEnforcementRuleArrayInput)(nil)).Elem(), GetPrecursorEnforcementRuleArray{})
-	pulumi.RegisterOutputType(PrecursorEnforcementRuleOutput{})
-	pulumi.RegisterOutputType(PrecursorEnforcementRuleArrayOutput{})
-	pulumi.RegisterOutputType(GetPrecursorEnforcementRuleOutput{})
-	pulumi.RegisterOutputType(GetPrecursorEnforcementRuleArrayOutput{})
+	pulumi.RegisterInputType(reflect.TypeOf((*PrecursorRuleInput)(nil)).Elem(), PrecursorRuleArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*PrecursorRuleArrayInput)(nil)).Elem(), PrecursorRuleArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetPrecursorRuleInput)(nil)).Elem(), GetPrecursorRuleArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetPrecursorRuleArrayInput)(nil)).Elem(), GetPrecursorRuleArray{})
+	pulumi.RegisterOutputType(PrecursorRuleOutput{})
+	pulumi.RegisterOutputType(PrecursorRuleArrayOutput{})
+	pulumi.RegisterOutputType(GetPrecursorRuleOutput{})
+	pulumi.RegisterOutputType(GetPrecursorRuleArrayOutput{})
 }

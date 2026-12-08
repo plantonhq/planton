@@ -16,6 +16,12 @@ import (
 //
 // - `Workers Scripts Read`
 // - `Workers Scripts Write`
+// - `Individual Workers Admin`
+// - `Individual Workers Content Read-Only`
+// - `Individual Workers Editor`
+// - `Workers Admin`
+// - `Workers Content Read-Only`
+// - `Workers Editor`
 // - `Workers Tail Read`
 //
 // > For more direct control over Workers resources, we recommend the beta <span pulumi-lang-nodejs="`cloudflare.Worker`" pulumi-lang-dotnet="`cloudflare.Worker`" pulumi-lang-go="`Worker`" pulumi-lang-python="`Worker`" pulumi-lang-yaml="`cloudflare.Worker`" pulumi-lang-java="`cloudflare.Worker`" pulumi-lang-hcl="`cloudflare_worker`">`cloudflare.Worker`</span>, <span pulumi-lang-nodejs="`cloudflare.WorkerVersion`" pulumi-lang-dotnet="`cloudflare.WorkerVersion`" pulumi-lang-go="`WorkerVersion`" pulumi-lang-python="`WorkerVersion`" pulumi-lang-yaml="`cloudflare.WorkerVersion`" pulumi-lang-java="`cloudflare.WorkerVersion`" pulumi-lang-hcl="`cloudflare_worker_version`">`cloudflare.WorkerVersion`</span>, and <span pulumi-lang-nodejs="`cloudflare.WorkersDeployment`" pulumi-lang-dotnet="`cloudflare.WorkersDeployment`" pulumi-lang-go="`WorkersDeployment`" pulumi-lang-python="`WorkersDeployment`" pulumi-lang-yaml="`cloudflare.WorkersDeployment`" pulumi-lang-java="`cloudflare.WorkersDeployment`" pulumi-lang-hcl="`cloudflare_workers_deployment`">`cloudflare.WorkersDeployment`</span> resources. See how to use them in the [developer documentation](https://developers.cloudflare.com/workers/platform/infrastructure-as-code/).
@@ -67,6 +73,9 @@ import (
 //				CacheOptions: &cloudflare.WorkersScriptCacheOptionsArgs{
 //					Enabled:           pulumi.Bool(true),
 //					CrossVersionCache: pulumi.Bool(true),
+//				},
+//				CodeUpdateStrategy: &cloudflare.WorkersScriptCodeUpdateStrategyArgs{
+//					Mode: pulumi.String("immediate"),
 //				},
 //				CompatibilityDate: pulumi.String("2021-01-01T00:00:00Z"),
 //				CompatibilityFlags: pulumi.StringArray{
@@ -133,7 +142,12 @@ import (
 //					},
 //				},
 //				Observability: &cloudflare.WorkersScriptObservabilityArgs{
-//					Enabled:          pulumi.Bool(true),
+//					Enabled: pulumi.Bool(true),
+//					Agents: &cloudflare.WorkersScriptObservabilityAgentsArgs{
+//						Enabled:          pulumi.Bool(true),
+//						HeadSamplingRate: pulumi.Float64(0.1),
+//						Persist:          pulumi.Bool(true),
+//					},
 //					HeadSamplingRate: pulumi.Float64(0.1),
 //					Issues: &cloudflare.WorkersScriptObservabilityIssuesArgs{
 //						Enabled: pulumi.Bool(true),
@@ -147,7 +161,7 @@ import (
 //						HeadSamplingRate: pulumi.Float64(0.1),
 //						Persist:          pulumi.Bool(true),
 //					},
-//					RedactQueryString: false,
+//					RedactQueryString: pulumi.Bool(false),
 //					Traces: &cloudflare.WorkersScriptObservabilityTracesArgs{
 //						Destinations: pulumi.StringArray{
 //							pulumi.String("cloudflare"),
@@ -211,7 +225,7 @@ type WorkersScript struct {
 	Assets WorkersScriptAssetsPtrOutput `pulumi:"assets"`
 	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
 	Bindings WorkersScriptBindingArrayOutput `pulumi:"bindings"`
-	// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+	// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 	// Available values: "strict".
 	BindingsInherit pulumi.StringPtrOutput `pulumi:"bindingsInherit"`
 	// Name of the uploaded file that contains the script (e.g. the file adding a listener to the <span pulumi-lang-nodejs="`fetch`" pulumi-lang-dotnet="`Fetch`" pulumi-lang-go="`fetch`" pulumi-lang-python="`fetch`" pulumi-lang-yaml="`fetch`" pulumi-lang-java="`fetch`" pulumi-lang-hcl="`fetch`">`fetch`</span> event). Indicates a `service worker syntax` Worker.
@@ -221,6 +235,8 @@ type WorkersScript struct {
 	// A `type: worker` entry in the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map can override this
 	// value for a single entrypoint.
 	CacheOptions WorkersScriptCacheOptionsPtrOutput `pulumi:"cacheOptions"`
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy WorkersScriptCodeUpdateStrategyPtrOutput `pulumi:"codeUpdateStrategy"`
 	// Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 	CompatibilityDate pulumi.StringOutput `pulumi:"compatibilityDate"`
 	// Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a <span pulumi-lang-nodejs="`compatibilityDate`" pulumi-lang-dotnet="`CompatibilityDate`" pulumi-lang-go="`compatibilityDate`" pulumi-lang-python="`compatibility_date`" pulumi-lang-yaml="`compatibilityDate`" pulumi-lang-java="`compatibilityDate`" pulumi-lang-hcl="`compatibility_date`">`compatibilityDate`</span>.
@@ -273,7 +289,7 @@ type WorkersScript struct {
 	Observability WorkersScriptObservabilityPtrOutput `pulumi:"observability"`
 	// The list of npm packages that were installed and used when this Worker was built.
 	PackageDependencies WorkersScriptPackageDependencyArrayOutput `pulumi:"packageDependencies"`
-	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 	Placement WorkersScriptPlacementOutput `pulumi:"placement"`
 	// Available values: "smart", "targeted".
 	//
@@ -343,7 +359,7 @@ type workersScriptState struct {
 	Assets *WorkersScriptAssets `pulumi:"assets"`
 	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
 	Bindings []WorkersScriptBinding `pulumi:"bindings"`
-	// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+	// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 	// Available values: "strict".
 	BindingsInherit *string `pulumi:"bindingsInherit"`
 	// Name of the uploaded file that contains the script (e.g. the file adding a listener to the <span pulumi-lang-nodejs="`fetch`" pulumi-lang-dotnet="`Fetch`" pulumi-lang-go="`fetch`" pulumi-lang-python="`fetch`" pulumi-lang-yaml="`fetch`" pulumi-lang-java="`fetch`" pulumi-lang-hcl="`fetch`">`fetch`</span> event). Indicates a `service worker syntax` Worker.
@@ -353,6 +369,8 @@ type workersScriptState struct {
 	// A `type: worker` entry in the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map can override this
 	// value for a single entrypoint.
 	CacheOptions *WorkersScriptCacheOptions `pulumi:"cacheOptions"`
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy *WorkersScriptCodeUpdateStrategy `pulumi:"codeUpdateStrategy"`
 	// Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 	CompatibilityDate *string `pulumi:"compatibilityDate"`
 	// Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a <span pulumi-lang-nodejs="`compatibilityDate`" pulumi-lang-dotnet="`CompatibilityDate`" pulumi-lang-go="`compatibilityDate`" pulumi-lang-python="`compatibility_date`" pulumi-lang-yaml="`compatibilityDate`" pulumi-lang-java="`compatibilityDate`" pulumi-lang-hcl="`compatibility_date`">`compatibilityDate`</span>.
@@ -405,7 +423,7 @@ type workersScriptState struct {
 	Observability *WorkersScriptObservability `pulumi:"observability"`
 	// The list of npm packages that were installed and used when this Worker was built.
 	PackageDependencies []WorkersScriptPackageDependency `pulumi:"packageDependencies"`
-	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 	Placement *WorkersScriptPlacement `pulumi:"placement"`
 	// Available values: "smart", "targeted".
 	//
@@ -434,7 +452,7 @@ type WorkersScriptState struct {
 	Assets WorkersScriptAssetsPtrInput
 	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
 	Bindings WorkersScriptBindingArrayInput
-	// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+	// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 	// Available values: "strict".
 	BindingsInherit pulumi.StringPtrInput
 	// Name of the uploaded file that contains the script (e.g. the file adding a listener to the <span pulumi-lang-nodejs="`fetch`" pulumi-lang-dotnet="`Fetch`" pulumi-lang-go="`fetch`" pulumi-lang-python="`fetch`" pulumi-lang-yaml="`fetch`" pulumi-lang-java="`fetch`" pulumi-lang-hcl="`fetch`">`fetch`</span> event). Indicates a `service worker syntax` Worker.
@@ -444,6 +462,8 @@ type WorkersScriptState struct {
 	// A `type: worker` entry in the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map can override this
 	// value for a single entrypoint.
 	CacheOptions WorkersScriptCacheOptionsPtrInput
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy WorkersScriptCodeUpdateStrategyPtrInput
 	// Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 	CompatibilityDate pulumi.StringPtrInput
 	// Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a <span pulumi-lang-nodejs="`compatibilityDate`" pulumi-lang-dotnet="`CompatibilityDate`" pulumi-lang-go="`compatibilityDate`" pulumi-lang-python="`compatibility_date`" pulumi-lang-yaml="`compatibilityDate`" pulumi-lang-java="`compatibilityDate`" pulumi-lang-hcl="`compatibility_date`">`compatibilityDate`</span>.
@@ -496,7 +516,7 @@ type WorkersScriptState struct {
 	Observability WorkersScriptObservabilityPtrInput
 	// The list of npm packages that were installed and used when this Worker was built.
 	PackageDependencies WorkersScriptPackageDependencyArrayInput
-	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 	Placement WorkersScriptPlacementPtrInput
 	// Available values: "smart", "targeted".
 	//
@@ -529,7 +549,7 @@ type workersScriptArgs struct {
 	Assets *WorkersScriptAssets `pulumi:"assets"`
 	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
 	Bindings []WorkersScriptBinding `pulumi:"bindings"`
-	// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+	// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 	// Available values: "strict".
 	BindingsInherit *string `pulumi:"bindingsInherit"`
 	// Name of the uploaded file that contains the script (e.g. the file adding a listener to the <span pulumi-lang-nodejs="`fetch`" pulumi-lang-dotnet="`Fetch`" pulumi-lang-go="`fetch`" pulumi-lang-python="`fetch`" pulumi-lang-yaml="`fetch`" pulumi-lang-java="`fetch`" pulumi-lang-hcl="`fetch`">`fetch`</span> event). Indicates a `service worker syntax` Worker.
@@ -539,6 +559,8 @@ type workersScriptArgs struct {
 	// A `type: worker` entry in the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map can override this
 	// value for a single entrypoint.
 	CacheOptions *WorkersScriptCacheOptions `pulumi:"cacheOptions"`
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy *WorkersScriptCodeUpdateStrategy `pulumi:"codeUpdateStrategy"`
 	// Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 	CompatibilityDate *string `pulumi:"compatibilityDate"`
 	// Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a <span pulumi-lang-nodejs="`compatibilityDate`" pulumi-lang-dotnet="`CompatibilityDate`" pulumi-lang-go="`compatibilityDate`" pulumi-lang-python="`compatibility_date`" pulumi-lang-yaml="`compatibilityDate`" pulumi-lang-java="`compatibilityDate`" pulumi-lang-hcl="`compatibility_date`">`compatibilityDate`</span>.
@@ -573,7 +595,7 @@ type workersScriptArgs struct {
 	Observability *WorkersScriptObservability `pulumi:"observability"`
 	// The list of npm packages that were installed and used when this Worker was built.
 	PackageDependencies []WorkersScriptPackageDependency `pulumi:"packageDependencies"`
-	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 	Placement *WorkersScriptPlacement `pulumi:"placement"`
 	// Name of the script, used in URLs and route configuration.
 	ScriptName string `pulumi:"scriptName"`
@@ -594,7 +616,7 @@ type WorkersScriptArgs struct {
 	Assets WorkersScriptAssetsPtrInput
 	// List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.
 	Bindings WorkersScriptBindingArrayInput
-	// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+	// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 	// Available values: "strict".
 	BindingsInherit pulumi.StringPtrInput
 	// Name of the uploaded file that contains the script (e.g. the file adding a listener to the <span pulumi-lang-nodejs="`fetch`" pulumi-lang-dotnet="`Fetch`" pulumi-lang-go="`fetch`" pulumi-lang-python="`fetch`" pulumi-lang-yaml="`fetch`" pulumi-lang-java="`fetch`" pulumi-lang-hcl="`fetch`">`fetch`</span> event). Indicates a `service worker syntax` Worker.
@@ -604,6 +626,8 @@ type WorkersScriptArgs struct {
 	// A `type: worker` entry in the <span pulumi-lang-nodejs="`exports`" pulumi-lang-dotnet="`Exports`" pulumi-lang-go="`exports`" pulumi-lang-python="`exports`" pulumi-lang-yaml="`exports`" pulumi-lang-java="`exports`" pulumi-lang-hcl="`exports`">`exports`</span> map can override this
 	// value for a single entrypoint.
 	CacheOptions WorkersScriptCacheOptionsPtrInput
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy WorkersScriptCodeUpdateStrategyPtrInput
 	// Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 	CompatibilityDate pulumi.StringPtrInput
 	// Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a <span pulumi-lang-nodejs="`compatibilityDate`" pulumi-lang-dotnet="`CompatibilityDate`" pulumi-lang-go="`compatibilityDate`" pulumi-lang-python="`compatibility_date`" pulumi-lang-yaml="`compatibilityDate`" pulumi-lang-java="`compatibilityDate`" pulumi-lang-hcl="`compatibility_date`">`compatibilityDate`</span>.
@@ -638,7 +662,7 @@ type WorkersScriptArgs struct {
 	Observability WorkersScriptObservabilityPtrInput
 	// The list of npm packages that were installed and used when this Worker was built.
 	PackageDependencies WorkersScriptPackageDependencyArrayInput
-	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+	// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 	Placement WorkersScriptPlacementPtrInput
 	// Name of the script, used in URLs and route configuration.
 	ScriptName pulumi.StringInput
@@ -756,7 +780,7 @@ func (o WorkersScriptOutput) Bindings() WorkersScriptBindingArrayOutput {
 	return o.ApplyT(func(v *WorkersScript) WorkersScriptBindingArrayOutput { return v.Bindings }).(WorkersScriptBindingArrayOutput)
 }
 
-// When set to "strict", the upload will fail if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
+// When set to "strict", the upload will fail with error 10057 if any <span pulumi-lang-nodejs="`inherit`" pulumi-lang-dotnet="`Inherit`" pulumi-lang-go="`inherit`" pulumi-lang-python="`inherit`" pulumi-lang-yaml="`inherit`" pulumi-lang-java="`inherit`" pulumi-lang-hcl="`inherit`">`inherit`</span> type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
 // Available values: "strict".
 func (o WorkersScriptOutput) BindingsInherit() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *WorkersScript) pulumi.StringPtrOutput { return v.BindingsInherit }).(pulumi.StringPtrOutput)
@@ -773,6 +797,11 @@ func (o WorkersScriptOutput) BodyPart() pulumi.StringOutput {
 // value for a single entrypoint.
 func (o WorkersScriptOutput) CacheOptions() WorkersScriptCacheOptionsPtrOutput {
 	return o.ApplyT(func(v *WorkersScript) WorkersScriptCacheOptionsPtrOutput { return v.CacheOptions }).(WorkersScriptCacheOptionsPtrOutput)
+}
+
+// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+func (o WorkersScriptOutput) CodeUpdateStrategy() WorkersScriptCodeUpdateStrategyPtrOutput {
+	return o.ApplyT(func(v *WorkersScript) WorkersScriptCodeUpdateStrategyPtrOutput { return v.CodeUpdateStrategy }).(WorkersScriptCodeUpdateStrategyPtrOutput)
 }
 
 // Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
@@ -905,7 +934,7 @@ func (o WorkersScriptOutput) PackageDependencies() WorkersScriptPackageDependenc
 	return o.ApplyT(func(v *WorkersScript) WorkersScriptPackageDependencyArrayOutput { return v.PackageDependencies }).(WorkersScriptPackageDependencyArrayOutput)
 }
 
-// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.
+// Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.
 func (o WorkersScriptOutput) Placement() WorkersScriptPlacementOutput {
 	return o.ApplyT(func(v *WorkersScript) WorkersScriptPlacementOutput { return v.Placement }).(WorkersScriptPlacementOutput)
 }

@@ -183,7 +183,7 @@ type GetCustomOriginTrustStoresResult struct {
 	// Status of the zone's custom SSL.
 	// Available values: "initializing", "pending*deployment", "active", "pending*deletion", "deleted", "expired".
 	Status string `pulumi:"status"`
-	// When the certificate was last modified.
+	// When the certificate was last modified. Only returned when uploading a certificate.
 	UpdatedAt string `pulumi:"updatedAt"`
 	// When the certificate was uploaded to Cloudflare.
 	UploadedOn string `pulumi:"uploadedOn"`
@@ -214,7 +214,7 @@ type GetCustomOriginTrustStoresResultArgs struct {
 	// Status of the zone's custom SSL.
 	// Available values: "initializing", "pending*deployment", "active", "pending*deletion", "deleted", "expired".
 	Status pulumi.StringInput `pulumi:"status"`
-	// When the certificate was last modified.
+	// When the certificate was last modified. Only returned when uploading a certificate.
 	UpdatedAt pulumi.StringInput `pulumi:"updatedAt"`
 	// When the certificate was uploaded to Cloudflare.
 	UploadedOn pulumi.StringInput `pulumi:"uploadedOn"`
@@ -302,7 +302,7 @@ func (o GetCustomOriginTrustStoresResultOutput) Status() pulumi.StringOutput {
 	return o.ApplyT(func(v GetCustomOriginTrustStoresResult) string { return v.Status }).(pulumi.StringOutput)
 }
 
-// When the certificate was last modified.
+// When the certificate was last modified. Only returned when uploading a certificate.
 func (o GetCustomOriginTrustStoresResultOutput) UpdatedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetCustomOriginTrustStoresResult) string { return v.UpdatedAt }).(pulumi.StringOutput)
 }

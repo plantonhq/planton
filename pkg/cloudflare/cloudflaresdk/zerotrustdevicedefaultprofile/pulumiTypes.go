@@ -350,8 +350,12 @@ func (o ZeroTrustDeviceDefaultProfileFallbackDomainArrayOutput) Index(i pulumi.I
 }
 
 type ZeroTrustDeviceDefaultProfileGlobalAcceleration struct {
+	// Whether WARP users may manually override the automatic Global Acceleration decision. Defaults to true when not provided.
+	AllowManualOverride *bool `pulumi:"allowManualOverride"`
 	// IP:port entries for the API endpoints.
 	ApiEndpoints []string `pulumi:"apiEndpoints"`
+	// Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided.
+	Autoswitch *bool `pulumi:"autoswitch"`
 	// Global acceleration settings are used only when "enabled".
 	Enabled bool `pulumi:"enabled"`
 	// IP:port entries for the MASQUE tunnel endpoints. Either wireguard*endpoints or masque*endpoints must be provided.
@@ -372,8 +376,12 @@ type ZeroTrustDeviceDefaultProfileGlobalAccelerationInput interface {
 }
 
 type ZeroTrustDeviceDefaultProfileGlobalAccelerationArgs struct {
+	// Whether WARP users may manually override the automatic Global Acceleration decision. Defaults to true when not provided.
+	AllowManualOverride pulumi.BoolPtrInput `pulumi:"allowManualOverride"`
 	// IP:port entries for the API endpoints.
 	ApiEndpoints pulumi.StringArrayInput `pulumi:"apiEndpoints"`
+	// Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided.
+	Autoswitch pulumi.BoolPtrInput `pulumi:"autoswitch"`
 	// Global acceleration settings are used only when "enabled".
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// IP:port entries for the MASQUE tunnel endpoints. Either wireguard*endpoints or masque*endpoints must be provided.
@@ -459,9 +467,19 @@ func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationOutput) ToZeroTrustDevice
 	}).(ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput)
 }
 
+// Whether WARP users may manually override the automatic Global Acceleration decision. Defaults to true when not provided.
+func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationOutput) AllowManualOverride() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v ZeroTrustDeviceDefaultProfileGlobalAcceleration) *bool { return v.AllowManualOverride }).(pulumi.BoolPtrOutput)
+}
+
 // IP:port entries for the API endpoints.
 func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationOutput) ApiEndpoints() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v ZeroTrustDeviceDefaultProfileGlobalAcceleration) []string { return v.ApiEndpoints }).(pulumi.StringArrayOutput)
+}
+
+// Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided.
+func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationOutput) Autoswitch() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v ZeroTrustDeviceDefaultProfileGlobalAcceleration) *bool { return v.Autoswitch }).(pulumi.BoolPtrOutput)
 }
 
 // Global acceleration settings are used only when "enabled".
@@ -503,6 +521,16 @@ func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput) Elem() ZeroTru
 	}).(ZeroTrustDeviceDefaultProfileGlobalAccelerationOutput)
 }
 
+// Whether WARP users may manually override the automatic Global Acceleration decision. Defaults to true when not provided.
+func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput) AllowManualOverride() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfileGlobalAcceleration) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.AllowManualOverride
+	}).(pulumi.BoolPtrOutput)
+}
+
 // IP:port entries for the API endpoints.
 func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput) ApiEndpoints() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfileGlobalAcceleration) []string {
@@ -511,6 +539,16 @@ func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput) ApiEndpoints()
 		}
 		return v.ApiEndpoints
 	}).(pulumi.StringArrayOutput)
+}
+
+// Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided.
+func (o ZeroTrustDeviceDefaultProfileGlobalAccelerationPtrOutput) Autoswitch() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceDefaultProfileGlobalAcceleration) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Autoswitch
+	}).(pulumi.BoolPtrOutput)
 }
 
 // Global acceleration settings are used only when "enabled".
@@ -818,7 +856,7 @@ type ZeroTrustDeviceDefaultProfileVirtualNetworks struct {
 	// List of virtual network IDs the device is allowed to access. When<span pulumi-lang-nodejs=" virtualNetworks " pulumi-lang-dotnet=" VirtualNetworks " pulumi-lang-go=" virtualNetworks " pulumi-lang-python=" virtual_networks " pulumi-lang-yaml=" virtualNetworks " pulumi-lang-java=" virtualNetworks " pulumi-lang-hcl=" virtual_networks "> virtualNetworks </span>is set, at least one entry is required.
 	Alloweds []string `pulumi:"alloweds"`
 	// The default virtual network ID. Must be included in the <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> list.
-	Default string `pulumi:"default"`
+	Default *string `pulumi:"default"`
 }
 
 // ZeroTrustDeviceDefaultProfileVirtualNetworksInput is an input type that accepts ZeroTrustDeviceDefaultProfileVirtualNetworksArgs and ZeroTrustDeviceDefaultProfileVirtualNetworksOutput values.
@@ -836,7 +874,7 @@ type ZeroTrustDeviceDefaultProfileVirtualNetworksArgs struct {
 	// List of virtual network IDs the device is allowed to access. When<span pulumi-lang-nodejs=" virtualNetworks " pulumi-lang-dotnet=" VirtualNetworks " pulumi-lang-go=" virtualNetworks " pulumi-lang-python=" virtual_networks " pulumi-lang-yaml=" virtualNetworks " pulumi-lang-java=" virtualNetworks " pulumi-lang-hcl=" virtual_networks "> virtualNetworks </span>is set, at least one entry is required.
 	Alloweds pulumi.StringArrayInput `pulumi:"alloweds"`
 	// The default virtual network ID. Must be included in the <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> list.
-	Default pulumi.StringInput `pulumi:"default"`
+	Default pulumi.StringPtrInput `pulumi:"default"`
 }
 
 func (ZeroTrustDeviceDefaultProfileVirtualNetworksArgs) ElementType() reflect.Type {
@@ -922,8 +960,8 @@ func (o ZeroTrustDeviceDefaultProfileVirtualNetworksOutput) Alloweds() pulumi.St
 }
 
 // The default virtual network ID. Must be included in the <span pulumi-lang-nodejs="`allowed`" pulumi-lang-dotnet="`Allowed`" pulumi-lang-go="`allowed`" pulumi-lang-python="`allowed`" pulumi-lang-yaml="`allowed`" pulumi-lang-java="`allowed`" pulumi-lang-hcl="`allowed`">`allowed`</span> list.
-func (o ZeroTrustDeviceDefaultProfileVirtualNetworksOutput) Default() pulumi.StringOutput {
-	return o.ApplyT(func(v ZeroTrustDeviceDefaultProfileVirtualNetworks) string { return v.Default }).(pulumi.StringOutput)
+func (o ZeroTrustDeviceDefaultProfileVirtualNetworksOutput) Default() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ZeroTrustDeviceDefaultProfileVirtualNetworks) *string { return v.Default }).(pulumi.StringPtrOutput)
 }
 
 type ZeroTrustDeviceDefaultProfileVirtualNetworksPtrOutput struct{ *pulumi.OutputState }
@@ -966,7 +1004,7 @@ func (o ZeroTrustDeviceDefaultProfileVirtualNetworksPtrOutput) Default() pulumi.
 		if v == nil {
 			return nil
 		}
-		return &v.Default
+		return v.Default
 	}).(pulumi.StringPtrOutput)
 }
 

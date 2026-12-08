@@ -16,9 +16,9 @@ var _ = internal.GetEnvOrDefault
 type ShareResourceType struct {
 	// Resource Metadata.
 	Meta string `pulumi:"meta"`
-	// Account identifier.
+	// The account that owns the resource. Must match the <span pulumi-lang-nodejs="`accountId`" pulumi-lang-dotnet="`AccountId`" pulumi-lang-go="`accountId`" pulumi-lang-python="`account_id`" pulumi-lang-yaml="`accountId`" pulumi-lang-java="`accountId`" pulumi-lang-hcl="`account_id`">`accountId`</span> in the path.
 	ResourceAccountId string `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -39,9 +39,9 @@ type ShareResourceTypeInput interface {
 type ShareResourceTypeArgs struct {
 	// Resource Metadata.
 	Meta pulumi.StringInput `pulumi:"meta"`
-	// Account identifier.
+	// The account that owns the resource. Must match the <span pulumi-lang-nodejs="`accountId`" pulumi-lang-dotnet="`AccountId`" pulumi-lang-go="`accountId`" pulumi-lang-python="`account_id`" pulumi-lang-yaml="`accountId`" pulumi-lang-java="`accountId`" pulumi-lang-hcl="`account_id`">`accountId`</span> in the path.
 	ResourceAccountId pulumi.StringInput `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -104,12 +104,12 @@ func (o ShareResourceTypeOutput) Meta() pulumi.StringOutput {
 	return o.ApplyT(func(v ShareResourceType) string { return v.Meta }).(pulumi.StringOutput)
 }
 
-// Account identifier.
+// The account that owns the resource. Must match the <span pulumi-lang-nodejs="`accountId`" pulumi-lang-dotnet="`AccountId`" pulumi-lang-go="`accountId`" pulumi-lang-python="`account_id`" pulumi-lang-yaml="`accountId`" pulumi-lang-java="`accountId`" pulumi-lang-hcl="`account_id`">`accountId`</span> in the path.
 func (o ShareResourceTypeOutput) ResourceAccountId() pulumi.StringOutput {
 	return o.ApplyT(func(v ShareResourceType) string { return v.ResourceAccountId }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o ShareResourceTypeOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v ShareResourceType) string { return v.ResourceId }).(pulumi.StringOutput)
 }
@@ -141,17 +141,17 @@ func (o ShareResourceTypeArrayOutput) Index(i pulumi.IntInput) ShareResourceType
 }
 
 type GetShareResourceType struct {
-	// When the share was created.
+	// When the object was created.
 	Created string `pulumi:"created"`
 	// Share Resource identifier.
 	Id string `pulumi:"id"`
 	// Resource Metadata.
 	Meta string `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified string `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId string `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -175,17 +175,17 @@ type GetShareResourceTypeInput interface {
 }
 
 type GetShareResourceTypeArgs struct {
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringInput `pulumi:"created"`
 	// Share Resource identifier.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Resource Metadata.
 	Meta pulumi.StringInput `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringInput `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId pulumi.StringInput `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -248,7 +248,7 @@ func (o GetShareResourceTypeOutput) ToGetShareResourceTypeOutputWithContext(ctx 
 	return o
 }
 
-// When the share was created.
+// When the object was created.
 func (o GetShareResourceTypeOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourceType) string { return v.Created }).(pulumi.StringOutput)
 }
@@ -263,7 +263,7 @@ func (o GetShareResourceTypeOutput) Meta() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourceType) string { return v.Meta }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o GetShareResourceTypeOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourceType) string { return v.Modified }).(pulumi.StringOutput)
 }
@@ -273,7 +273,7 @@ func (o GetShareResourceTypeOutput) ResourceAccountId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourceType) string { return v.ResourceAccountId }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o GetShareResourceTypeOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourceType) string { return v.ResourceId }).(pulumi.StringOutput)
 }
@@ -480,17 +480,17 @@ func (o GetShareResourceFilterPtrOutput) Status() pulumi.StringPtrOutput {
 }
 
 type GetShareResourcesResult struct {
-	// When the share was created.
+	// When the object was created.
 	Created string `pulumi:"created"`
 	// Share Resource identifier.
 	Id string `pulumi:"id"`
 	// Resource Metadata.
 	Meta string `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified string `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId string `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -514,17 +514,17 @@ type GetShareResourcesResultInput interface {
 }
 
 type GetShareResourcesResultArgs struct {
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringInput `pulumi:"created"`
 	// Share Resource identifier.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Resource Metadata.
 	Meta pulumi.StringInput `pulumi:"meta"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified pulumi.StringInput `pulumi:"modified"`
 	// Account identifier.
 	ResourceAccountId pulumi.StringInput `pulumi:"resourceAccountId"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
 	// Resource Type.
 	// Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
@@ -587,7 +587,7 @@ func (o GetShareResourcesResultOutput) ToGetShareResourcesResultOutputWithContex
 	return o
 }
 
-// When the share was created.
+// When the object was created.
 func (o GetShareResourcesResultOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourcesResult) string { return v.Created }).(pulumi.StringOutput)
 }
@@ -602,7 +602,7 @@ func (o GetShareResourcesResultOutput) Meta() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourcesResult) string { return v.Meta }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o GetShareResourcesResultOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourcesResult) string { return v.Modified }).(pulumi.StringOutput)
 }
@@ -612,7 +612,7 @@ func (o GetShareResourcesResultOutput) ResourceAccountId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourcesResult) string { return v.ResourceAccountId }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o GetShareResourcesResultOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareResourcesResult) string { return v.ResourceId }).(pulumi.StringOutput)
 }

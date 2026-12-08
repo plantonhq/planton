@@ -122,6 +122,15 @@ message CloudflareR2BucketSpec {
   // multiple queues; each entry filters the events it forwards by action and by an
   // optional key prefix/suffix.
   repeated CloudflareR2BucketEventNotification event_notifications = 11 [(buf.validate.field).repeated.max_items = 100];
+
+  // Let a destroy empty the bucket first. Off (the default), destroying a
+  // bucket that still holds objects fails, which protects its data. On, the
+  // destroy deletes every object permanently through an R2 job, then the
+  // bucket. The switch lives in IaC state, not at Cloudflare, so turn it on
+  // and apply BEFORE the destroy. A bucket with event notifications cannot be
+  // emptied, and objects held by lock rules or in-progress multipart uploads
+  // still block the delete.
+  bool force_destroy = 12;
 }
 
 // CloudflareR2BucketEventNotification forwards matching object events to a queue.

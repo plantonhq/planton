@@ -217,29 +217,29 @@ func (o R2BucketSippyDestinationPtrOutput) SecretAccessKey() pulumi.StringPtrOut
 }
 
 type R2BucketSippySource struct {
-	// Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
+	// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
 	AccessKeyId *string `pulumi:"accessKeyId"`
-	// Access key for the Azure Storage account. Mutually exclusive with sasToken.
+	// For `r2_bucket_sippy_provider: azure`: Access key for the Azure Storage account. Mutually exclusive with sasToken.
 	AccountKey *string `pulumi:"accountKey"`
-	// Name of the Azure Storage account.
+	// For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account.
 	AccountName *string `pulumi:"accountName"`
-	// Name of the AWS S3 bucket.
+	// For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket.
 	Bucket *string `pulumi:"bucket"`
-	// URL to the S3-compatible API of the bucket.
+	// For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.
 	BucketUrl *string `pulumi:"bucketUrl"`
-	// Client email of an IAM credential (ideally scoped to a single GCS bucket).
+	// For `r2_bucket_sippy_provider: gcs`: Client email of an IAM credential (ideally scoped to a single GCS bucket).
 	ClientEmail *string `pulumi:"clientEmail"`
 	// Available values: "aws", "gcs", "s3", "azure".
 	CloudProvider *string `pulumi:"cloudProvider"`
-	// Name of the Azure Blob Storage container.
+	// For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container.
 	Container *string `pulumi:"container"`
-	// Private Key of an IAM credential (ideally scoped to a single GCS bucket).
+	// For `r2_bucket_sippy_provider: gcs`: Private Key of an IAM credential (ideally scoped to a single GCS bucket).
 	PrivateKey *string `pulumi:"privateKey"`
-	// AWS region containing the source S3 bucket.
+	// For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket.
 	Region *string `pulumi:"region"`
-	// Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
+	// For `r2_bucket_sippy_provider: azure`: Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
 	SasToken *string `pulumi:"sasToken"`
-	// Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
+	// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
 	SecretAccessKey *string `pulumi:"secretAccessKey"`
 }
 
@@ -255,29 +255,29 @@ type R2BucketSippySourceInput interface {
 }
 
 type R2BucketSippySourceArgs struct {
-	// Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
+	// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
 	AccessKeyId pulumi.StringPtrInput `pulumi:"accessKeyId"`
-	// Access key for the Azure Storage account. Mutually exclusive with sasToken.
+	// For `r2_bucket_sippy_provider: azure`: Access key for the Azure Storage account. Mutually exclusive with sasToken.
 	AccountKey pulumi.StringPtrInput `pulumi:"accountKey"`
-	// Name of the Azure Storage account.
+	// For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account.
 	AccountName pulumi.StringPtrInput `pulumi:"accountName"`
-	// Name of the AWS S3 bucket.
+	// For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket.
 	Bucket pulumi.StringPtrInput `pulumi:"bucket"`
-	// URL to the S3-compatible API of the bucket.
+	// For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.
 	BucketUrl pulumi.StringPtrInput `pulumi:"bucketUrl"`
-	// Client email of an IAM credential (ideally scoped to a single GCS bucket).
+	// For `r2_bucket_sippy_provider: gcs`: Client email of an IAM credential (ideally scoped to a single GCS bucket).
 	ClientEmail pulumi.StringPtrInput `pulumi:"clientEmail"`
 	// Available values: "aws", "gcs", "s3", "azure".
 	CloudProvider pulumi.StringPtrInput `pulumi:"cloudProvider"`
-	// Name of the Azure Blob Storage container.
+	// For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container.
 	Container pulumi.StringPtrInput `pulumi:"container"`
-	// Private Key of an IAM credential (ideally scoped to a single GCS bucket).
+	// For `r2_bucket_sippy_provider: gcs`: Private Key of an IAM credential (ideally scoped to a single GCS bucket).
 	PrivateKey pulumi.StringPtrInput `pulumi:"privateKey"`
-	// AWS region containing the source S3 bucket.
+	// For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket.
 	Region pulumi.StringPtrInput `pulumi:"region"`
-	// Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
+	// For `r2_bucket_sippy_provider: azure`: Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
 	SasToken pulumi.StringPtrInput `pulumi:"sasToken"`
-	// Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
+	// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
 	SecretAccessKey pulumi.StringPtrInput `pulumi:"secretAccessKey"`
 }
 
@@ -358,32 +358,32 @@ func (o R2BucketSippySourceOutput) ToR2BucketSippySourcePtrOutputWithContext(ctx
 	}).(R2BucketSippySourcePtrOutput)
 }
 
-// Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
+// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
 func (o R2BucketSippySourceOutput) AccessKeyId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.AccessKeyId }).(pulumi.StringPtrOutput)
 }
 
-// Access key for the Azure Storage account. Mutually exclusive with sasToken.
+// For `r2_bucket_sippy_provider: azure`: Access key for the Azure Storage account. Mutually exclusive with sasToken.
 func (o R2BucketSippySourceOutput) AccountKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.AccountKey }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Azure Storage account.
+// For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account.
 func (o R2BucketSippySourceOutput) AccountName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.AccountName }).(pulumi.StringPtrOutput)
 }
 
-// Name of the AWS S3 bucket.
+// For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket.
 func (o R2BucketSippySourceOutput) Bucket() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.Bucket }).(pulumi.StringPtrOutput)
 }
 
-// URL to the S3-compatible API of the bucket.
+// For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.
 func (o R2BucketSippySourceOutput) BucketUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.BucketUrl }).(pulumi.StringPtrOutput)
 }
 
-// Client email of an IAM credential (ideally scoped to a single GCS bucket).
+// For `r2_bucket_sippy_provider: gcs`: Client email of an IAM credential (ideally scoped to a single GCS bucket).
 func (o R2BucketSippySourceOutput) ClientEmail() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.ClientEmail }).(pulumi.StringPtrOutput)
 }
@@ -393,27 +393,27 @@ func (o R2BucketSippySourceOutput) CloudProvider() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.CloudProvider }).(pulumi.StringPtrOutput)
 }
 
-// Name of the Azure Blob Storage container.
+// For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container.
 func (o R2BucketSippySourceOutput) Container() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.Container }).(pulumi.StringPtrOutput)
 }
 
-// Private Key of an IAM credential (ideally scoped to a single GCS bucket).
+// For `r2_bucket_sippy_provider: gcs`: Private Key of an IAM credential (ideally scoped to a single GCS bucket).
 func (o R2BucketSippySourceOutput) PrivateKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.PrivateKey }).(pulumi.StringPtrOutput)
 }
 
-// AWS region containing the source S3 bucket.
+// For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket.
 func (o R2BucketSippySourceOutput) Region() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.Region }).(pulumi.StringPtrOutput)
 }
 
-// Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
+// For `r2_bucket_sippy_provider: azure`: Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
 func (o R2BucketSippySourceOutput) SasToken() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.SasToken }).(pulumi.StringPtrOutput)
 }
 
-// Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
+// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
 func (o R2BucketSippySourceOutput) SecretAccessKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v R2BucketSippySource) *string { return v.SecretAccessKey }).(pulumi.StringPtrOutput)
 }
@@ -442,7 +442,7 @@ func (o R2BucketSippySourcePtrOutput) Elem() R2BucketSippySourceOutput {
 	}).(R2BucketSippySourceOutput)
 }
 
-// Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
+// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Access Key ID of an IAM credential (ideally scoped to a single S3 bucket).
 func (o R2BucketSippySourcePtrOutput) AccessKeyId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -452,7 +452,7 @@ func (o R2BucketSippySourcePtrOutput) AccessKeyId() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Access key for the Azure Storage account. Mutually exclusive with sasToken.
+// For `r2_bucket_sippy_provider: azure`: Access key for the Azure Storage account. Mutually exclusive with sasToken.
 func (o R2BucketSippySourcePtrOutput) AccountKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -462,7 +462,7 @@ func (o R2BucketSippySourcePtrOutput) AccountKey() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Name of the Azure Storage account.
+// For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account.
 func (o R2BucketSippySourcePtrOutput) AccountName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -472,7 +472,7 @@ func (o R2BucketSippySourcePtrOutput) AccountName() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Name of the AWS S3 bucket.
+// For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket.
 func (o R2BucketSippySourcePtrOutput) Bucket() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -482,7 +482,7 @@ func (o R2BucketSippySourcePtrOutput) Bucket() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// URL to the S3-compatible API of the bucket.
+// For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.
 func (o R2BucketSippySourcePtrOutput) BucketUrl() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -492,7 +492,7 @@ func (o R2BucketSippySourcePtrOutput) BucketUrl() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Client email of an IAM credential (ideally scoped to a single GCS bucket).
+// For `r2_bucket_sippy_provider: gcs`: Client email of an IAM credential (ideally scoped to a single GCS bucket).
 func (o R2BucketSippySourcePtrOutput) ClientEmail() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -512,7 +512,7 @@ func (o R2BucketSippySourcePtrOutput) CloudProvider() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Name of the Azure Blob Storage container.
+// For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container.
 func (o R2BucketSippySourcePtrOutput) Container() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -522,7 +522,7 @@ func (o R2BucketSippySourcePtrOutput) Container() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Private Key of an IAM credential (ideally scoped to a single GCS bucket).
+// For `r2_bucket_sippy_provider: gcs`: Private Key of an IAM credential (ideally scoped to a single GCS bucket).
 func (o R2BucketSippySourcePtrOutput) PrivateKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -532,7 +532,7 @@ func (o R2BucketSippySourcePtrOutput) PrivateKey() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// AWS region containing the source S3 bucket.
+// For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket.
 func (o R2BucketSippySourcePtrOutput) Region() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -542,7 +542,7 @@ func (o R2BucketSippySourcePtrOutput) Region() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
+// For `r2_bucket_sippy_provider: azure`: Shared Access Signature token for the Azure Storage account. Mutually exclusive with accountKey.
 func (o R2BucketSippySourcePtrOutput) SasToken() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {
@@ -552,7 +552,7 @@ func (o R2BucketSippySourcePtrOutput) SasToken() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
+// For `r2_bucket_sippy_provider: aws` or `r2_bucket_sippy_provider: s3`: Secret Access Key of an IAM credential (ideally scoped to a single S3 bucket).
 func (o R2BucketSippySourcePtrOutput) SecretAccessKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *R2BucketSippySource) *string {
 		if v == nil {

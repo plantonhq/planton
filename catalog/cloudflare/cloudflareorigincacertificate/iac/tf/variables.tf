@@ -25,5 +25,9 @@ variable "spec" {
 
     # (Optional) A user-supplied CSR (PEM). When set, no key is generated.
     csr = optional(string, "")
+
+    # The zone of a keyless certificate's Keyless SSL servers (StringValueOrRef
+    # flattened to a plain string); only for request_type keyless-certificate.
+    zone_id = optional(string)
   })
 }

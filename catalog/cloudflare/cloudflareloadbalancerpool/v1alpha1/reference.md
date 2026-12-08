@@ -399,6 +399,8 @@ Fields on other kinds that can point at this resource:
 | CloudflareLoadBalancer | `spec.rules[].overrides.fallbackPool` | `status.outputs.pool_id` |
 | CloudflareLoadBalancer | `spec.rules[].overrides.popPools[].poolIds` | `status.outputs.pool_id` |
 | CloudflareLoadBalancer | `spec.rules[].overrides.regionPools[].poolIds` | `status.outputs.pool_id` |
+| CloudflareLoadBalancer | `spec.poolSets[].overrides.pools` | `status.outputs.pool_id` |
+| CloudflareLoadBalancer | `spec.poolSets[].overrides.fallbackPool` | `status.outputs.pool_id` |
 
 ## See Also
 

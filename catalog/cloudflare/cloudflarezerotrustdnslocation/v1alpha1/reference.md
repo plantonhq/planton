@@ -83,6 +83,7 @@ spec:
 | `spec.maxTtl` | `CloudflareZeroTrustDnsLocationMaxTtl` |  |  |  |
 | `spec.maxTtl.mode` | `string` | yes |  |  |
 | `spec.maxTtl.ttlSecs` | `int64` |  |  |  |
+| `spec.dns64Enabled` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -308,6 +309,15 @@ location's ttl_secs; disabled returns TTLs unchanged.
 The TTL cap in seconds (60-36000). Only with mode override.
 
 - rule: {"int64":{"lte":"36000","gte":"60"}}
+
+### spec.dns64Enabled
+
+`bool`
+
+DNS64: synthesize IPv6 (AAAA) answers for IPv4-only destinations, so
+clients on an IPv6-only network matched to this location can still reach
+them through NAT64. Off by default, and an update that leaves it out
+turns it off, so the spec always sends its value.
 
 ## Outputs
 

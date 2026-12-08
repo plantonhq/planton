@@ -771,13 +771,16 @@ func (o GetWorkflowScheduleArrayOutput) Index(i pulumi.IntInput) GetWorkflowSche
 }
 
 type GetWorkflowsResult struct {
-	ClassName  string                       `pulumi:"className"`
-	CreatedOn  string                       `pulumi:"createdOn"`
-	Id         string                       `pulumi:"id"`
-	Instances  map[string]float64           `pulumi:"instances"`
-	ModifiedOn string                       `pulumi:"modifiedOn"`
-	Name       string                       `pulumi:"name"`
-	Schedules  []GetWorkflowsResultSchedule `pulumi:"schedules"`
+	ClassName string             `pulumi:"className"`
+	CreatedOn string             `pulumi:"createdOn"`
+	Id        string             `pulumi:"id"`
+	Instances map[string]float64 `pulumi:"instances"`
+	// Jurisdiction where instances of this workflow run and store data. Set when the workflow is created and cannot be changed.
+	// Available values: "eu", "fedramp", "us".
+	Jurisdiction string                       `pulumi:"jurisdiction"`
+	ModifiedOn   string                       `pulumi:"modifiedOn"`
+	Name         string                       `pulumi:"name"`
+	Schedules    []GetWorkflowsResultSchedule `pulumi:"schedules"`
 	// Whether the bound Worker was deleted, leaving this Workflow inactive.
 	ScriptDeleted bool   `pulumi:"scriptDeleted"`
 	ScriptName    string `pulumi:"scriptName"`
@@ -796,13 +799,16 @@ type GetWorkflowsResultInput interface {
 }
 
 type GetWorkflowsResultArgs struct {
-	ClassName  pulumi.StringInput                   `pulumi:"className"`
-	CreatedOn  pulumi.StringInput                   `pulumi:"createdOn"`
-	Id         pulumi.StringInput                   `pulumi:"id"`
-	Instances  pulumi.Float64MapInput               `pulumi:"instances"`
-	ModifiedOn pulumi.StringInput                   `pulumi:"modifiedOn"`
-	Name       pulumi.StringInput                   `pulumi:"name"`
-	Schedules  GetWorkflowsResultScheduleArrayInput `pulumi:"schedules"`
+	ClassName pulumi.StringInput     `pulumi:"className"`
+	CreatedOn pulumi.StringInput     `pulumi:"createdOn"`
+	Id        pulumi.StringInput     `pulumi:"id"`
+	Instances pulumi.Float64MapInput `pulumi:"instances"`
+	// Jurisdiction where instances of this workflow run and store data. Set when the workflow is created and cannot be changed.
+	// Available values: "eu", "fedramp", "us".
+	Jurisdiction pulumi.StringInput                   `pulumi:"jurisdiction"`
+	ModifiedOn   pulumi.StringInput                   `pulumi:"modifiedOn"`
+	Name         pulumi.StringInput                   `pulumi:"name"`
+	Schedules    GetWorkflowsResultScheduleArrayInput `pulumi:"schedules"`
 	// Whether the bound Worker was deleted, leaving this Workflow inactive.
 	ScriptDeleted pulumi.BoolInput   `pulumi:"scriptDeleted"`
 	ScriptName    pulumi.StringInput `pulumi:"scriptName"`
@@ -874,6 +880,12 @@ func (o GetWorkflowsResultOutput) Id() pulumi.StringOutput {
 
 func (o GetWorkflowsResultOutput) Instances() pulumi.Float64MapOutput {
 	return o.ApplyT(func(v GetWorkflowsResult) map[string]float64 { return v.Instances }).(pulumi.Float64MapOutput)
+}
+
+// Jurisdiction where instances of this workflow run and store data. Set when the workflow is created and cannot be changed.
+// Available values: "eu", "fedramp", "us".
+func (o GetWorkflowsResultOutput) Jurisdiction() pulumi.StringOutput {
+	return o.ApplyT(func(v GetWorkflowsResult) string { return v.Jurisdiction }).(pulumi.StringOutput)
 }
 
 func (o GetWorkflowsResultOutput) ModifiedOn() pulumi.StringOutput {

@@ -13,6 +13,143 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
+type R2DataCatalogCredential struct {
+	// Provides the Cloudflare API token for accessing R2.
+	Token string `pulumi:"token"`
+}
+
+// R2DataCatalogCredentialInput is an input type that accepts R2DataCatalogCredentialArgs and R2DataCatalogCredentialOutput values.
+// You can construct a concrete instance of `R2DataCatalogCredentialInput` via:
+//
+//	R2DataCatalogCredentialArgs{...}
+type R2DataCatalogCredentialInput interface {
+	pulumi.Input
+
+	ToR2DataCatalogCredentialOutput() R2DataCatalogCredentialOutput
+	ToR2DataCatalogCredentialOutputWithContext(context.Context) R2DataCatalogCredentialOutput
+}
+
+type R2DataCatalogCredentialArgs struct {
+	// Provides the Cloudflare API token for accessing R2.
+	Token pulumi.StringInput `pulumi:"token"`
+}
+
+func (R2DataCatalogCredentialArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*R2DataCatalogCredential)(nil)).Elem()
+}
+
+func (i R2DataCatalogCredentialArgs) ToR2DataCatalogCredentialOutput() R2DataCatalogCredentialOutput {
+	return i.ToR2DataCatalogCredentialOutputWithContext(context.Background())
+}
+
+func (i R2DataCatalogCredentialArgs) ToR2DataCatalogCredentialOutputWithContext(ctx context.Context) R2DataCatalogCredentialOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(R2DataCatalogCredentialOutput)
+}
+
+func (i R2DataCatalogCredentialArgs) ToR2DataCatalogCredentialPtrOutput() R2DataCatalogCredentialPtrOutput {
+	return i.ToR2DataCatalogCredentialPtrOutputWithContext(context.Background())
+}
+
+func (i R2DataCatalogCredentialArgs) ToR2DataCatalogCredentialPtrOutputWithContext(ctx context.Context) R2DataCatalogCredentialPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(R2DataCatalogCredentialOutput).ToR2DataCatalogCredentialPtrOutputWithContext(ctx)
+}
+
+// R2DataCatalogCredentialPtrInput is an input type that accepts R2DataCatalogCredentialArgs, R2DataCatalogCredentialPtr and R2DataCatalogCredentialPtrOutput values.
+// You can construct a concrete instance of `R2DataCatalogCredentialPtrInput` via:
+//
+//	        R2DataCatalogCredentialArgs{...}
+//
+//	or:
+//
+//	        nil
+type R2DataCatalogCredentialPtrInput interface {
+	pulumi.Input
+
+	ToR2DataCatalogCredentialPtrOutput() R2DataCatalogCredentialPtrOutput
+	ToR2DataCatalogCredentialPtrOutputWithContext(context.Context) R2DataCatalogCredentialPtrOutput
+}
+
+type r2dataCatalogCredentialPtrType R2DataCatalogCredentialArgs
+
+func R2DataCatalogCredentialPtr(v *R2DataCatalogCredentialArgs) R2DataCatalogCredentialPtrInput {
+	return (*r2dataCatalogCredentialPtrType)(v)
+}
+
+func (*r2dataCatalogCredentialPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**R2DataCatalogCredential)(nil)).Elem()
+}
+
+func (i *r2dataCatalogCredentialPtrType) ToR2DataCatalogCredentialPtrOutput() R2DataCatalogCredentialPtrOutput {
+	return i.ToR2DataCatalogCredentialPtrOutputWithContext(context.Background())
+}
+
+func (i *r2dataCatalogCredentialPtrType) ToR2DataCatalogCredentialPtrOutputWithContext(ctx context.Context) R2DataCatalogCredentialPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(R2DataCatalogCredentialPtrOutput)
+}
+
+type R2DataCatalogCredentialOutput struct{ *pulumi.OutputState }
+
+func (R2DataCatalogCredentialOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*R2DataCatalogCredential)(nil)).Elem()
+}
+
+func (o R2DataCatalogCredentialOutput) ToR2DataCatalogCredentialOutput() R2DataCatalogCredentialOutput {
+	return o
+}
+
+func (o R2DataCatalogCredentialOutput) ToR2DataCatalogCredentialOutputWithContext(ctx context.Context) R2DataCatalogCredentialOutput {
+	return o
+}
+
+func (o R2DataCatalogCredentialOutput) ToR2DataCatalogCredentialPtrOutput() R2DataCatalogCredentialPtrOutput {
+	return o.ToR2DataCatalogCredentialPtrOutputWithContext(context.Background())
+}
+
+func (o R2DataCatalogCredentialOutput) ToR2DataCatalogCredentialPtrOutputWithContext(ctx context.Context) R2DataCatalogCredentialPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v R2DataCatalogCredential) *R2DataCatalogCredential {
+		return &v
+	}).(R2DataCatalogCredentialPtrOutput)
+}
+
+// Provides the Cloudflare API token for accessing R2.
+func (o R2DataCatalogCredentialOutput) Token() pulumi.StringOutput {
+	return o.ApplyT(func(v R2DataCatalogCredential) string { return v.Token }).(pulumi.StringOutput)
+}
+
+type R2DataCatalogCredentialPtrOutput struct{ *pulumi.OutputState }
+
+func (R2DataCatalogCredentialPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**R2DataCatalogCredential)(nil)).Elem()
+}
+
+func (o R2DataCatalogCredentialPtrOutput) ToR2DataCatalogCredentialPtrOutput() R2DataCatalogCredentialPtrOutput {
+	return o
+}
+
+func (o R2DataCatalogCredentialPtrOutput) ToR2DataCatalogCredentialPtrOutputWithContext(ctx context.Context) R2DataCatalogCredentialPtrOutput {
+	return o
+}
+
+func (o R2DataCatalogCredentialPtrOutput) Elem() R2DataCatalogCredentialOutput {
+	return o.ApplyT(func(v *R2DataCatalogCredential) R2DataCatalogCredential {
+		if v != nil {
+			return *v
+		}
+		var ret R2DataCatalogCredential
+		return ret
+	}).(R2DataCatalogCredentialOutput)
+}
+
+// Provides the Cloudflare API token for accessing R2.
+func (o R2DataCatalogCredentialPtrOutput) Token() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *R2DataCatalogCredential) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Token
+	}).(pulumi.StringPtrOutput)
+}
+
 type R2DataCatalogMaintenanceConfig struct {
 	// Configures compaction for catalog maintenance.
 	Compaction *R2DataCatalogMaintenanceConfigCompaction `pulumi:"compaction"`
@@ -769,6 +906,8 @@ func (o GetR2DataCatalogMaintenanceConfigSnapshotExpirationOutput) State() pulum
 }
 
 func init() {
+	pulumi.RegisterInputType(reflect.TypeOf((*R2DataCatalogCredentialInput)(nil)).Elem(), R2DataCatalogCredentialArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*R2DataCatalogCredentialPtrInput)(nil)).Elem(), R2DataCatalogCredentialArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*R2DataCatalogMaintenanceConfigInput)(nil)).Elem(), R2DataCatalogMaintenanceConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*R2DataCatalogMaintenanceConfigPtrInput)(nil)).Elem(), R2DataCatalogMaintenanceConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*R2DataCatalogMaintenanceConfigCompactionInput)(nil)).Elem(), R2DataCatalogMaintenanceConfigCompactionArgs{})
@@ -778,6 +917,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetR2DataCatalogMaintenanceConfigInput)(nil)).Elem(), GetR2DataCatalogMaintenanceConfigArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetR2DataCatalogMaintenanceConfigCompactionInput)(nil)).Elem(), GetR2DataCatalogMaintenanceConfigCompactionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetR2DataCatalogMaintenanceConfigSnapshotExpirationInput)(nil)).Elem(), GetR2DataCatalogMaintenanceConfigSnapshotExpirationArgs{})
+	pulumi.RegisterOutputType(R2DataCatalogCredentialOutput{})
+	pulumi.RegisterOutputType(R2DataCatalogCredentialPtrOutput{})
 	pulumi.RegisterOutputType(R2DataCatalogMaintenanceConfigOutput{})
 	pulumi.RegisterOutputType(R2DataCatalogMaintenanceConfigPtrOutput{})
 	pulumi.RegisterOutputType(R2DataCatalogMaintenanceConfigCompactionOutput{})

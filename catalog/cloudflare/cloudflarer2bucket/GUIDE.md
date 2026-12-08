@@ -4,7 +4,7 @@ Operational judgment for R2 buckets. The README covers what each field is; this 
 
 ## Destroy requires an empty bucket
 
-R2 refuses to delete a bucket holding objects, and the provider does no draining — a teardown of a non-empty bucket fails at the API with a raw error. Empty the bucket first (a lifecycle rule with a short expiry, or an explicit purge) and treat "who empties the bucket" as part of every decommission plan.
+R2 refuses to delete a bucket holding objects, so by default a teardown of a non-empty bucket fails, which protects its data. `forceDestroy: true` makes the destroy empty the bucket first: an R2 job deletes every object permanently, then the bucket goes. The switch lives in IaC state, not at Cloudflare, so it works only when it was applied before the destroy: turn it on, apply, then destroy. Three things still block the delete with it on: event notifications (a bucket that notifies a queue can't be emptied), objects held by lock rules, and in-progress multipart uploads. Without it, empty the bucket yourself (a lifecycle rule with a short expiry, or an explicit purge), and treat "who empties the bucket" as part of every decommission plan.
 
 ## Jurisdiction is identity, not configuration
 

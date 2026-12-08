@@ -11,6 +11,13 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// Accepted Permissions
+//
+// - `AI Search Metadata Read`
+// - `AI Search Read`
+// - `AI Search Write`
+// - `Auto Rag Read`
+// - `Auto Rag Write`
 func LookupAiSearchInstances(ctx *pulumi.Context, args *LookupAiSearchInstancesArgs, opts ...pulumi.InvokeOption) (*LookupAiSearchInstancesResult, error) {
 	opts = internal.PkgInvokeDefaultOpts(opts)
 	var rv LookupAiSearchInstancesResult
@@ -24,11 +31,10 @@ func LookupAiSearchInstances(ctx *pulumi.Context, args *LookupAiSearchInstancesA
 // A collection of arguments for invoking getAiSearchInstances.
 type LookupAiSearchInstancesArgs struct {
 	AccountId *string `pulumi:"accountId"`
-	// Filter by exact Search for Agents hostname (case-insensitive).
+	// Return only instances with this exact Search for Agents hostname (case-insensitive).
 	Hostname *string `pulumi:"hostname"`
 	// Max items to fetch, default: 1000
-	MaxItems *int `pulumi:"maxItems"`
-	// Filter by namespace.
+	MaxItems  *int    `pulumi:"maxItems"`
 	Namespace *string `pulumi:"namespace"`
 	// Field to order results by.
 	// Available values: <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
@@ -43,12 +49,11 @@ type LookupAiSearchInstancesArgs struct {
 // A collection of values returned by getAiSearchInstances.
 type LookupAiSearchInstancesResult struct {
 	AccountId *string `pulumi:"accountId"`
-	// Filter by exact Search for Agents hostname (case-insensitive).
+	// Return only instances with this exact Search for Agents hostname (case-insensitive).
 	Hostname *string `pulumi:"hostname"`
 	// Max items to fetch, default: 1000
-	MaxItems *int `pulumi:"maxItems"`
-	// Filter by namespace.
-	Namespace *string `pulumi:"namespace"`
+	MaxItems  *int   `pulumi:"maxItems"`
+	Namespace string `pulumi:"namespace"`
 	// Field to order results by.
 	// Available values: <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
 	OrderBy string `pulumi:"orderBy"`
@@ -69,11 +74,10 @@ func LookupAiSearchInstancesOutput(ctx *pulumi.Context, args LookupAiSearchInsta
 // A collection of arguments for invoking getAiSearchInstances.
 type LookupAiSearchInstancesOutputArgs struct {
 	AccountId pulumi.StringPtrInput `pulumi:"accountId"`
-	// Filter by exact Search for Agents hostname (case-insensitive).
+	// Return only instances with this exact Search for Agents hostname (case-insensitive).
 	Hostname pulumi.StringPtrInput `pulumi:"hostname"`
 	// Max items to fetch, default: 1000
-	MaxItems pulumi.IntPtrInput `pulumi:"maxItems"`
-	// Filter by namespace.
+	MaxItems  pulumi.IntPtrInput    `pulumi:"maxItems"`
 	Namespace pulumi.StringPtrInput `pulumi:"namespace"`
 	// Field to order results by.
 	// Available values: <span pulumi-lang-nodejs=""createdAt"" pulumi-lang-dotnet=""CreatedAt"" pulumi-lang-go=""createdAt"" pulumi-lang-python=""created_at"" pulumi-lang-yaml=""createdAt"" pulumi-lang-java=""createdAt"" pulumi-lang-hcl=""created_at"">"createdAt"</span>.
@@ -108,7 +112,7 @@ func (o LookupAiSearchInstancesResultOutput) AccountId() pulumi.StringPtrOutput 
 	return o.ApplyT(func(v LookupAiSearchInstancesResult) *string { return v.AccountId }).(pulumi.StringPtrOutput)
 }
 
-// Filter by exact Search for Agents hostname (case-insensitive).
+// Return only instances with this exact Search for Agents hostname (case-insensitive).
 func (o LookupAiSearchInstancesResultOutput) Hostname() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v LookupAiSearchInstancesResult) *string { return v.Hostname }).(pulumi.StringPtrOutput)
 }
@@ -118,9 +122,8 @@ func (o LookupAiSearchInstancesResultOutput) MaxItems() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v LookupAiSearchInstancesResult) *int { return v.MaxItems }).(pulumi.IntPtrOutput)
 }
 
-// Filter by namespace.
-func (o LookupAiSearchInstancesResultOutput) Namespace() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v LookupAiSearchInstancesResult) *string { return v.Namespace }).(pulumi.StringPtrOutput)
+func (o LookupAiSearchInstancesResultOutput) Namespace() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupAiSearchInstancesResult) string { return v.Namespace }).(pulumi.StringOutput)
 }
 
 // Field to order results by.

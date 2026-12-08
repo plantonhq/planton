@@ -37,6 +37,7 @@ spec:
 |---|---|---|
 | `hostnames` | yes | SANs the certificate is valid for (≥1) |
 | `requestType` | no | `origin-rsa` (default), `origin-ecc`, or `keyless-certificate` |
+| `zoneId` | for keyless only | The zone whose Keyless SSL servers a `keyless-certificate` is for (a literal id or a `CloudflareDnsZone` reference). Required for keyless, refused otherwise; never read back |
 | `requestedValidity` | no | Days: 7, 30, 90, 365, 730, 1095, or 5475 (default) |
 | `csr` | no | A user-supplied CSR (PEM). When set, no key is generated |
 

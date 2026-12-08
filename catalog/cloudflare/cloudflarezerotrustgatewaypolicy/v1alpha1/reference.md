@@ -71,8 +71,6 @@ spec:
 | `spec.ruleSettings.addHeaders` | `map<string, CloudflareZeroTrustGatewayPolicyStringList>` |  |  |  |
 | `spec.ruleSettings.addHeaders.*.values` | `[]string` | yes |  |  |
 | `spec.ruleSettings.allowChildBypass` | `bool` |  |  |  |
-| `spec.ruleSettings.auditSsh` | `CloudflareZeroTrustGatewayPolicyAuditSsh` |  |  |  |
-| `spec.ruleSettings.auditSsh.commandLogging` | `bool` | yes |  |  |
 | `spec.ruleSettings.bisoAdminControls` | `CloudflareZeroTrustGatewayPolicyBisoAdminControls` |  |  |  |
 | `spec.ruleSettings.bisoAdminControls.version` | `string` |  |  |  |
 | `spec.ruleSettings.bisoAdminControls.copy` | `string` |  |  |  |
@@ -172,9 +170,10 @@ The display name of the policy.
 The action performed when the traffic, identity, and device-posture
 expressions match (absent expressions count as matching). Which actions are
 valid depends on the filter: dns takes allow/block/override/safesearch/
-ytrestricted, http takes allow/block/isolate/redirect/quarantine/scan,
-l4 takes allow/block/audit_ssh (via "on")/l4_override, egress rules take
-egress, dns_resolver rules take resolve.
+ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/
+scan/noscan plus on and off (Do Inspect and Do Not Inspect: whether
+Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override,
+egress rules take egress, dns_resolver rules take resolve.
 
 - rule: {"required":true,"string":{"in":["on","off","allow","block","scan","noscan","safesearch","ytrestricted","isolate","noisolate","override","l4_override","egress","resolve","quarantine","redirect"]}}
 
@@ -358,20 +357,6 @@ The values for this key.
 Let MSP child accounts bypass this rule (settable only by parent MSP
 accounts). Applies to all rule types.
 
-### spec.ruleSettings.auditSsh
-
-`CloudflareZeroTrustGatewayPolicyAuditSsh`
-
-Audit SSH settings. Only for l4 rules with the audit_ssh action.
-
-### spec.ruleSettings.auditSsh.commandLogging
-
-`bool` · required · optional (explicit presence)
-
-Log the SSH commands executed in the session. Required inside audit_ssh.
-
-- rule: {"required":true}
-
 ### spec.ruleSettings.bisoAdminControls
 
 `CloudflareZeroTrustGatewayPolicyBisoAdminControls`
@@ -383,9 +368,9 @@ isolate.
 
 `string`
 
-Which control generation applies. Leave empty for Cloudflare's default
-(v1). The v2 string controls below require "v2"; the v1 booleans require
-"v1".
+Which control generation applies: the v2 string controls below require
+"v2", the v1 booleans require "v1". Empty sends no version, so declare it
+whenever the block sets controls.
 
 - rule: version must be v1 or v2
 

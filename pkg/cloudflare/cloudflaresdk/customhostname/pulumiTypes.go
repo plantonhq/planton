@@ -1670,12 +1670,8 @@ type GetCustomHostnameSsl struct {
 	// The Certificate Authority that will issue the certificate.
 	// Available values: "digicert", "google", "lets*encrypt", "ssl*com".
 	CertificateAuthority string `pulumi:"certificateAuthority"`
-	// If a custom uploaded certificate is used.
-	CustomCertificate string `pulumi:"customCertificate"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrId string `pulumi:"customCsrId"`
-	// The key for a custom uploaded certificate.
-	CustomKey string `pulumi:"customKey"`
 	// DCV Delegation records for domain validation.
 	DcvDelegationRecords []GetCustomHostnameSslDcvDelegationRecord `pulumi:"dcvDelegationRecords"`
 	// The time the custom certificate expires on.
@@ -1727,12 +1723,8 @@ type GetCustomHostnameSslArgs struct {
 	// The Certificate Authority that will issue the certificate.
 	// Available values: "digicert", "google", "lets*encrypt", "ssl*com".
 	CertificateAuthority pulumi.StringInput `pulumi:"certificateAuthority"`
-	// If a custom uploaded certificate is used.
-	CustomCertificate pulumi.StringInput `pulumi:"customCertificate"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrId pulumi.StringInput `pulumi:"customCsrId"`
-	// The key for a custom uploaded certificate.
-	CustomKey pulumi.StringInput `pulumi:"customKey"`
 	// DCV Delegation records for domain validation.
 	DcvDelegationRecords GetCustomHostnameSslDcvDelegationRecordArrayInput `pulumi:"dcvDelegationRecords"`
 	// The time the custom certificate expires on.
@@ -1804,19 +1796,9 @@ func (o GetCustomHostnameSslOutput) CertificateAuthority() pulumi.StringOutput {
 	return o.ApplyT(func(v GetCustomHostnameSsl) string { return v.CertificateAuthority }).(pulumi.StringOutput)
 }
 
-// If a custom uploaded certificate is used.
-func (o GetCustomHostnameSslOutput) CustomCertificate() pulumi.StringOutput {
-	return o.ApplyT(func(v GetCustomHostnameSsl) string { return v.CustomCertificate }).(pulumi.StringOutput)
-}
-
 // The identifier for the Custom CSR that was used.
 func (o GetCustomHostnameSslOutput) CustomCsrId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetCustomHostnameSsl) string { return v.CustomCsrId }).(pulumi.StringOutput)
-}
-
-// The key for a custom uploaded certificate.
-func (o GetCustomHostnameSslOutput) CustomKey() pulumi.StringOutput {
-	return o.ApplyT(func(v GetCustomHostnameSsl) string { return v.CustomKey }).(pulumi.StringOutput)
 }
 
 // DCV Delegation records for domain validation.
@@ -2919,12 +2901,8 @@ type GetCustomHostnamesResultSsl struct {
 	// The Certificate Authority that will issue the certificate.
 	// Available values: "digicert", "google", "lets*encrypt", "ssl*com".
 	CertificateAuthority string `pulumi:"certificateAuthority"`
-	// If a custom uploaded certificate is used.
-	CustomCertificate string `pulumi:"customCertificate"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrId string `pulumi:"customCsrId"`
-	// The key for a custom uploaded certificate.
-	CustomKey string `pulumi:"customKey"`
 	// DCV Delegation records for domain validation.
 	DcvDelegationRecords []GetCustomHostnamesResultSslDcvDelegationRecord `pulumi:"dcvDelegationRecords"`
 	// The time the custom certificate expires on.
@@ -2976,12 +2954,8 @@ type GetCustomHostnamesResultSslArgs struct {
 	// The Certificate Authority that will issue the certificate.
 	// Available values: "digicert", "google", "lets*encrypt", "ssl*com".
 	CertificateAuthority pulumi.StringInput `pulumi:"certificateAuthority"`
-	// If a custom uploaded certificate is used.
-	CustomCertificate pulumi.StringInput `pulumi:"customCertificate"`
 	// The identifier for the Custom CSR that was used.
 	CustomCsrId pulumi.StringInput `pulumi:"customCsrId"`
-	// The key for a custom uploaded certificate.
-	CustomKey pulumi.StringInput `pulumi:"customKey"`
 	// DCV Delegation records for domain validation.
 	DcvDelegationRecords GetCustomHostnamesResultSslDcvDelegationRecordArrayInput `pulumi:"dcvDelegationRecords"`
 	// The time the custom certificate expires on.
@@ -3053,19 +3027,9 @@ func (o GetCustomHostnamesResultSslOutput) CertificateAuthority() pulumi.StringO
 	return o.ApplyT(func(v GetCustomHostnamesResultSsl) string { return v.CertificateAuthority }).(pulumi.StringOutput)
 }
 
-// If a custom uploaded certificate is used.
-func (o GetCustomHostnamesResultSslOutput) CustomCertificate() pulumi.StringOutput {
-	return o.ApplyT(func(v GetCustomHostnamesResultSsl) string { return v.CustomCertificate }).(pulumi.StringOutput)
-}
-
 // The identifier for the Custom CSR that was used.
 func (o GetCustomHostnamesResultSslOutput) CustomCsrId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetCustomHostnamesResultSsl) string { return v.CustomCsrId }).(pulumi.StringOutput)
-}
-
-// The key for a custom uploaded certificate.
-func (o GetCustomHostnamesResultSslOutput) CustomKey() pulumi.StringOutput {
-	return o.ApplyT(func(v GetCustomHostnamesResultSsl) string { return v.CustomKey }).(pulumi.StringOutput)
 }
 
 // DCV Delegation records for domain validation.

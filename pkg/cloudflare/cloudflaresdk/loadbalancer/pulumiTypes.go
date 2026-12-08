@@ -306,6 +306,877 @@ func (o LoadBalancerLocationStrategyPtrOutput) PreferEcs() pulumi.StringPtrOutpu
 	}).(pulumi.StringPtrOutput)
 }
 
+type LoadBalancerPoolSet struct {
+	// Disable this specific pool set. It will no longer be evaluated.
+	Disabled *bool `pulumi:"disabled"`
+	// A collection of fields used to directly respond to the client instead of routing to a pool. When supplied on a rule, that rule stops further rule evaluation.
+	FixedResponse *LoadBalancerPoolSetFixedResponse `pulumi:"fixedResponse"`
+	// Determines which requests a pool set applies to. Set <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span> to match by location or `default: true` to match all requests; the two are mutually exclusive. A pool set with no <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> matches all requests.
+	Match *LoadBalancerPoolSetMatch `pulumi:"match"`
+	// A human-readable name for this pool set.
+	Name *string `pulumi:"name"`
+	// The behavior a pool set applies when its <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> succeeds. A strict subset of a rule's <span pulumi-lang-nodejs="`overrides`" pulumi-lang-dotnet="`Overrides`" pulumi-lang-go="`overrides`" pulumi-lang-python="`overrides`" pulumi-lang-yaml="`overrides`" pulumi-lang-java="`overrides`" pulumi-lang-hcl="`overrides`">`overrides`</span>: a pool set replaces the topology wholesale with a flat pool list (<span pulumi-lang-nodejs="`pools`" pulumi-lang-dotnet="`Pools`" pulumi-lang-go="`pools`" pulumi-lang-python="`pools`" pulumi-lang-yaml="`pools`" pulumi-lang-java="`pools`" pulumi-lang-hcl="`pools`">`pools`</span>), so only the declarative pool-routing fields plus <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> and <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> are settable. All fields are optional.
+	Overrides *LoadBalancerPoolSetOverrides `pulumi:"overrides"`
+}
+
+// LoadBalancerPoolSetInput is an input type that accepts LoadBalancerPoolSetArgs and LoadBalancerPoolSetOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetInput` via:
+//
+//	LoadBalancerPoolSetArgs{...}
+type LoadBalancerPoolSetInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetOutput() LoadBalancerPoolSetOutput
+	ToLoadBalancerPoolSetOutputWithContext(context.Context) LoadBalancerPoolSetOutput
+}
+
+type LoadBalancerPoolSetArgs struct {
+	// Disable this specific pool set. It will no longer be evaluated.
+	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
+	// A collection of fields used to directly respond to the client instead of routing to a pool. When supplied on a rule, that rule stops further rule evaluation.
+	FixedResponse LoadBalancerPoolSetFixedResponsePtrInput `pulumi:"fixedResponse"`
+	// Determines which requests a pool set applies to. Set <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span> to match by location or `default: true` to match all requests; the two are mutually exclusive. A pool set with no <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> matches all requests.
+	Match LoadBalancerPoolSetMatchPtrInput `pulumi:"match"`
+	// A human-readable name for this pool set.
+	Name pulumi.StringPtrInput `pulumi:"name"`
+	// The behavior a pool set applies when its <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> succeeds. A strict subset of a rule's <span pulumi-lang-nodejs="`overrides`" pulumi-lang-dotnet="`Overrides`" pulumi-lang-go="`overrides`" pulumi-lang-python="`overrides`" pulumi-lang-yaml="`overrides`" pulumi-lang-java="`overrides`" pulumi-lang-hcl="`overrides`">`overrides`</span>: a pool set replaces the topology wholesale with a flat pool list (<span pulumi-lang-nodejs="`pools`" pulumi-lang-dotnet="`Pools`" pulumi-lang-go="`pools`" pulumi-lang-python="`pools`" pulumi-lang-yaml="`pools`" pulumi-lang-java="`pools`" pulumi-lang-hcl="`pools`">`pools`</span>), so only the declarative pool-routing fields plus <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> and <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> are settable. All fields are optional.
+	Overrides LoadBalancerPoolSetOverridesPtrInput `pulumi:"overrides"`
+}
+
+func (LoadBalancerPoolSetArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSet)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetArgs) ToLoadBalancerPoolSetOutput() LoadBalancerPoolSetOutput {
+	return i.ToLoadBalancerPoolSetOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetArgs) ToLoadBalancerPoolSetOutputWithContext(ctx context.Context) LoadBalancerPoolSetOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetOutput)
+}
+
+// LoadBalancerPoolSetArrayInput is an input type that accepts LoadBalancerPoolSetArray and LoadBalancerPoolSetArrayOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetArrayInput` via:
+//
+//	LoadBalancerPoolSetArray{ LoadBalancerPoolSetArgs{...} }
+type LoadBalancerPoolSetArrayInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetArrayOutput() LoadBalancerPoolSetArrayOutput
+	ToLoadBalancerPoolSetArrayOutputWithContext(context.Context) LoadBalancerPoolSetArrayOutput
+}
+
+type LoadBalancerPoolSetArray []LoadBalancerPoolSetInput
+
+func (LoadBalancerPoolSetArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]LoadBalancerPoolSet)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetArray) ToLoadBalancerPoolSetArrayOutput() LoadBalancerPoolSetArrayOutput {
+	return i.ToLoadBalancerPoolSetArrayOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetArray) ToLoadBalancerPoolSetArrayOutputWithContext(ctx context.Context) LoadBalancerPoolSetArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetArrayOutput)
+}
+
+type LoadBalancerPoolSetOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSet)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetOutput) ToLoadBalancerPoolSetOutput() LoadBalancerPoolSetOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetOutput) ToLoadBalancerPoolSetOutputWithContext(ctx context.Context) LoadBalancerPoolSetOutput {
+	return o
+}
+
+// Disable this specific pool set. It will no longer be evaluated.
+func (o LoadBalancerPoolSetOutput) Disabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSet) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
+}
+
+// A collection of fields used to directly respond to the client instead of routing to a pool. When supplied on a rule, that rule stops further rule evaluation.
+func (o LoadBalancerPoolSetOutput) FixedResponse() LoadBalancerPoolSetFixedResponsePtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSet) *LoadBalancerPoolSetFixedResponse { return v.FixedResponse }).(LoadBalancerPoolSetFixedResponsePtrOutput)
+}
+
+// Determines which requests a pool set applies to. Set <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span> to match by location or `default: true` to match all requests; the two are mutually exclusive. A pool set with no <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> matches all requests.
+func (o LoadBalancerPoolSetOutput) Match() LoadBalancerPoolSetMatchPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSet) *LoadBalancerPoolSetMatch { return v.Match }).(LoadBalancerPoolSetMatchPtrOutput)
+}
+
+// A human-readable name for this pool set.
+func (o LoadBalancerPoolSetOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSet) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// The behavior a pool set applies when its <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> succeeds. A strict subset of a rule's <span pulumi-lang-nodejs="`overrides`" pulumi-lang-dotnet="`Overrides`" pulumi-lang-go="`overrides`" pulumi-lang-python="`overrides`" pulumi-lang-yaml="`overrides`" pulumi-lang-java="`overrides`" pulumi-lang-hcl="`overrides`">`overrides`</span>: a pool set replaces the topology wholesale with a flat pool list (<span pulumi-lang-nodejs="`pools`" pulumi-lang-dotnet="`Pools`" pulumi-lang-go="`pools`" pulumi-lang-python="`pools`" pulumi-lang-yaml="`pools`" pulumi-lang-java="`pools`" pulumi-lang-hcl="`pools`">`pools`</span>), so only the declarative pool-routing fields plus <span pulumi-lang-nodejs="`fallbackPool`" pulumi-lang-dotnet="`FallbackPool`" pulumi-lang-go="`fallbackPool`" pulumi-lang-python="`fallback_pool`" pulumi-lang-yaml="`fallbackPool`" pulumi-lang-java="`fallbackPool`" pulumi-lang-hcl="`fallback_pool`">`fallbackPool`</span> and <span pulumi-lang-nodejs="`steeringPolicy`" pulumi-lang-dotnet="`SteeringPolicy`" pulumi-lang-go="`steeringPolicy`" pulumi-lang-python="`steering_policy`" pulumi-lang-yaml="`steeringPolicy`" pulumi-lang-java="`steeringPolicy`" pulumi-lang-hcl="`steering_policy`">`steeringPolicy`</span> are settable. All fields are optional.
+func (o LoadBalancerPoolSetOutput) Overrides() LoadBalancerPoolSetOverridesPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSet) *LoadBalancerPoolSetOverrides { return v.Overrides }).(LoadBalancerPoolSetOverridesPtrOutput)
+}
+
+type LoadBalancerPoolSetArrayOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]LoadBalancerPoolSet)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetArrayOutput) ToLoadBalancerPoolSetArrayOutput() LoadBalancerPoolSetArrayOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetArrayOutput) ToLoadBalancerPoolSetArrayOutputWithContext(ctx context.Context) LoadBalancerPoolSetArrayOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetArrayOutput) Index(i pulumi.IntInput) LoadBalancerPoolSetOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) LoadBalancerPoolSet {
+		return vs[0].([]LoadBalancerPoolSet)[vs[1].(int)]
+	}).(LoadBalancerPoolSetOutput)
+}
+
+type LoadBalancerPoolSetFixedResponse struct {
+	// The http 'Content-Type' header to include in the response.
+	ContentType *string `pulumi:"contentType"`
+	// The http 'Location' header to include in the response.
+	Location *string `pulumi:"location"`
+	// Text to include as the http body.
+	MessageBody *string `pulumi:"messageBody"`
+	// The http status code to respond with.
+	StatusCode *int `pulumi:"statusCode"`
+}
+
+// LoadBalancerPoolSetFixedResponseInput is an input type that accepts LoadBalancerPoolSetFixedResponseArgs and LoadBalancerPoolSetFixedResponseOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetFixedResponseInput` via:
+//
+//	LoadBalancerPoolSetFixedResponseArgs{...}
+type LoadBalancerPoolSetFixedResponseInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetFixedResponseOutput() LoadBalancerPoolSetFixedResponseOutput
+	ToLoadBalancerPoolSetFixedResponseOutputWithContext(context.Context) LoadBalancerPoolSetFixedResponseOutput
+}
+
+type LoadBalancerPoolSetFixedResponseArgs struct {
+	// The http 'Content-Type' header to include in the response.
+	ContentType pulumi.StringPtrInput `pulumi:"contentType"`
+	// The http 'Location' header to include in the response.
+	Location pulumi.StringPtrInput `pulumi:"location"`
+	// Text to include as the http body.
+	MessageBody pulumi.StringPtrInput `pulumi:"messageBody"`
+	// The http status code to respond with.
+	StatusCode pulumi.IntPtrInput `pulumi:"statusCode"`
+}
+
+func (LoadBalancerPoolSetFixedResponseArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetFixedResponse)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetFixedResponseArgs) ToLoadBalancerPoolSetFixedResponseOutput() LoadBalancerPoolSetFixedResponseOutput {
+	return i.ToLoadBalancerPoolSetFixedResponseOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetFixedResponseArgs) ToLoadBalancerPoolSetFixedResponseOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponseOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetFixedResponseOutput)
+}
+
+func (i LoadBalancerPoolSetFixedResponseArgs) ToLoadBalancerPoolSetFixedResponsePtrOutput() LoadBalancerPoolSetFixedResponsePtrOutput {
+	return i.ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetFixedResponseArgs) ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponsePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetFixedResponseOutput).ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(ctx)
+}
+
+// LoadBalancerPoolSetFixedResponsePtrInput is an input type that accepts LoadBalancerPoolSetFixedResponseArgs, LoadBalancerPoolSetFixedResponsePtr and LoadBalancerPoolSetFixedResponsePtrOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetFixedResponsePtrInput` via:
+//
+//	        LoadBalancerPoolSetFixedResponseArgs{...}
+//
+//	or:
+//
+//	        nil
+type LoadBalancerPoolSetFixedResponsePtrInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetFixedResponsePtrOutput() LoadBalancerPoolSetFixedResponsePtrOutput
+	ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(context.Context) LoadBalancerPoolSetFixedResponsePtrOutput
+}
+
+type loadBalancerPoolSetFixedResponsePtrType LoadBalancerPoolSetFixedResponseArgs
+
+func LoadBalancerPoolSetFixedResponsePtr(v *LoadBalancerPoolSetFixedResponseArgs) LoadBalancerPoolSetFixedResponsePtrInput {
+	return (*loadBalancerPoolSetFixedResponsePtrType)(v)
+}
+
+func (*loadBalancerPoolSetFixedResponsePtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetFixedResponse)(nil)).Elem()
+}
+
+func (i *loadBalancerPoolSetFixedResponsePtrType) ToLoadBalancerPoolSetFixedResponsePtrOutput() LoadBalancerPoolSetFixedResponsePtrOutput {
+	return i.ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(context.Background())
+}
+
+func (i *loadBalancerPoolSetFixedResponsePtrType) ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponsePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetFixedResponsePtrOutput)
+}
+
+type LoadBalancerPoolSetFixedResponseOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetFixedResponseOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetFixedResponse)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetFixedResponseOutput) ToLoadBalancerPoolSetFixedResponseOutput() LoadBalancerPoolSetFixedResponseOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetFixedResponseOutput) ToLoadBalancerPoolSetFixedResponseOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponseOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetFixedResponseOutput) ToLoadBalancerPoolSetFixedResponsePtrOutput() LoadBalancerPoolSetFixedResponsePtrOutput {
+	return o.ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(context.Background())
+}
+
+func (o LoadBalancerPoolSetFixedResponseOutput) ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponsePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v LoadBalancerPoolSetFixedResponse) *LoadBalancerPoolSetFixedResponse {
+		return &v
+	}).(LoadBalancerPoolSetFixedResponsePtrOutput)
+}
+
+// The http 'Content-Type' header to include in the response.
+func (o LoadBalancerPoolSetFixedResponseOutput) ContentType() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetFixedResponse) *string { return v.ContentType }).(pulumi.StringPtrOutput)
+}
+
+// The http 'Location' header to include in the response.
+func (o LoadBalancerPoolSetFixedResponseOutput) Location() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetFixedResponse) *string { return v.Location }).(pulumi.StringPtrOutput)
+}
+
+// Text to include as the http body.
+func (o LoadBalancerPoolSetFixedResponseOutput) MessageBody() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetFixedResponse) *string { return v.MessageBody }).(pulumi.StringPtrOutput)
+}
+
+// The http status code to respond with.
+func (o LoadBalancerPoolSetFixedResponseOutput) StatusCode() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetFixedResponse) *int { return v.StatusCode }).(pulumi.IntPtrOutput)
+}
+
+type LoadBalancerPoolSetFixedResponsePtrOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetFixedResponsePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetFixedResponse)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) ToLoadBalancerPoolSetFixedResponsePtrOutput() LoadBalancerPoolSetFixedResponsePtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) ToLoadBalancerPoolSetFixedResponsePtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetFixedResponsePtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) Elem() LoadBalancerPoolSetFixedResponseOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetFixedResponse) LoadBalancerPoolSetFixedResponse {
+		if v != nil {
+			return *v
+		}
+		var ret LoadBalancerPoolSetFixedResponse
+		return ret
+	}).(LoadBalancerPoolSetFixedResponseOutput)
+}
+
+// The http 'Content-Type' header to include in the response.
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) ContentType() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetFixedResponse) *string {
+		if v == nil {
+			return nil
+		}
+		return v.ContentType
+	}).(pulumi.StringPtrOutput)
+}
+
+// The http 'Location' header to include in the response.
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) Location() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetFixedResponse) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Location
+	}).(pulumi.StringPtrOutput)
+}
+
+// Text to include as the http body.
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) MessageBody() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetFixedResponse) *string {
+		if v == nil {
+			return nil
+		}
+		return v.MessageBody
+	}).(pulumi.StringPtrOutput)
+}
+
+// The http status code to respond with.
+func (o LoadBalancerPoolSetFixedResponsePtrOutput) StatusCode() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetFixedResponse) *int {
+		if v == nil {
+			return nil
+		}
+		return v.StatusCode
+	}).(pulumi.IntPtrOutput)
+}
+
+type LoadBalancerPoolSetMatch struct {
+	// When true, matches every request. Cannot be combined with <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span>.
+	Default *bool `pulumi:"default"`
+	// Matches requests by location. Set any combination of <span pulumi-lang-nodejs="`pops`" pulumi-lang-dotnet="`Pops`" pulumi-lang-go="`pops`" pulumi-lang-python="`pops`" pulumi-lang-yaml="`pops`" pulumi-lang-java="`pops`" pulumi-lang-hcl="`pops`">`pops`</span>, <span pulumi-lang-nodejs="`countries`" pulumi-lang-dotnet="`Countries`" pulumi-lang-go="`countries`" pulumi-lang-python="`countries`" pulumi-lang-yaml="`countries`" pulumi-lang-java="`countries`" pulumi-lang-hcl="`countries`">`countries`</span>, and <span pulumi-lang-nodejs="`regions`" pulumi-lang-dotnet="`Regions`" pulumi-lang-go="`regions`" pulumi-lang-python="`regions`" pulumi-lang-yaml="`regions`" pulumi-lang-java="`regions`" pulumi-lang-hcl="`regions`">`regions`</span> (at least one is required); a request matches when its value appears in any populated list (e.g. `regions: ["WNAM"]` with `countries: ["US"]` matches a request in either WNAM or the US).
+	Topology *LoadBalancerPoolSetMatchTopology `pulumi:"topology"`
+}
+
+// LoadBalancerPoolSetMatchInput is an input type that accepts LoadBalancerPoolSetMatchArgs and LoadBalancerPoolSetMatchOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetMatchInput` via:
+//
+//	LoadBalancerPoolSetMatchArgs{...}
+type LoadBalancerPoolSetMatchInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetMatchOutput() LoadBalancerPoolSetMatchOutput
+	ToLoadBalancerPoolSetMatchOutputWithContext(context.Context) LoadBalancerPoolSetMatchOutput
+}
+
+type LoadBalancerPoolSetMatchArgs struct {
+	// When true, matches every request. Cannot be combined with <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span>.
+	Default pulumi.BoolPtrInput `pulumi:"default"`
+	// Matches requests by location. Set any combination of <span pulumi-lang-nodejs="`pops`" pulumi-lang-dotnet="`Pops`" pulumi-lang-go="`pops`" pulumi-lang-python="`pops`" pulumi-lang-yaml="`pops`" pulumi-lang-java="`pops`" pulumi-lang-hcl="`pops`">`pops`</span>, <span pulumi-lang-nodejs="`countries`" pulumi-lang-dotnet="`Countries`" pulumi-lang-go="`countries`" pulumi-lang-python="`countries`" pulumi-lang-yaml="`countries`" pulumi-lang-java="`countries`" pulumi-lang-hcl="`countries`">`countries`</span>, and <span pulumi-lang-nodejs="`regions`" pulumi-lang-dotnet="`Regions`" pulumi-lang-go="`regions`" pulumi-lang-python="`regions`" pulumi-lang-yaml="`regions`" pulumi-lang-java="`regions`" pulumi-lang-hcl="`regions`">`regions`</span> (at least one is required); a request matches when its value appears in any populated list (e.g. `regions: ["WNAM"]` with `countries: ["US"]` matches a request in either WNAM or the US).
+	Topology LoadBalancerPoolSetMatchTopologyPtrInput `pulumi:"topology"`
+}
+
+func (LoadBalancerPoolSetMatchArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetMatch)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetMatchArgs) ToLoadBalancerPoolSetMatchOutput() LoadBalancerPoolSetMatchOutput {
+	return i.ToLoadBalancerPoolSetMatchOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetMatchArgs) ToLoadBalancerPoolSetMatchOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchOutput)
+}
+
+func (i LoadBalancerPoolSetMatchArgs) ToLoadBalancerPoolSetMatchPtrOutput() LoadBalancerPoolSetMatchPtrOutput {
+	return i.ToLoadBalancerPoolSetMatchPtrOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetMatchArgs) ToLoadBalancerPoolSetMatchPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchOutput).ToLoadBalancerPoolSetMatchPtrOutputWithContext(ctx)
+}
+
+// LoadBalancerPoolSetMatchPtrInput is an input type that accepts LoadBalancerPoolSetMatchArgs, LoadBalancerPoolSetMatchPtr and LoadBalancerPoolSetMatchPtrOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetMatchPtrInput` via:
+//
+//	        LoadBalancerPoolSetMatchArgs{...}
+//
+//	or:
+//
+//	        nil
+type LoadBalancerPoolSetMatchPtrInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetMatchPtrOutput() LoadBalancerPoolSetMatchPtrOutput
+	ToLoadBalancerPoolSetMatchPtrOutputWithContext(context.Context) LoadBalancerPoolSetMatchPtrOutput
+}
+
+type loadBalancerPoolSetMatchPtrType LoadBalancerPoolSetMatchArgs
+
+func LoadBalancerPoolSetMatchPtr(v *LoadBalancerPoolSetMatchArgs) LoadBalancerPoolSetMatchPtrInput {
+	return (*loadBalancerPoolSetMatchPtrType)(v)
+}
+
+func (*loadBalancerPoolSetMatchPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetMatch)(nil)).Elem()
+}
+
+func (i *loadBalancerPoolSetMatchPtrType) ToLoadBalancerPoolSetMatchPtrOutput() LoadBalancerPoolSetMatchPtrOutput {
+	return i.ToLoadBalancerPoolSetMatchPtrOutputWithContext(context.Background())
+}
+
+func (i *loadBalancerPoolSetMatchPtrType) ToLoadBalancerPoolSetMatchPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchPtrOutput)
+}
+
+type LoadBalancerPoolSetMatchOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetMatchOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetMatch)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetMatchOutput) ToLoadBalancerPoolSetMatchOutput() LoadBalancerPoolSetMatchOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchOutput) ToLoadBalancerPoolSetMatchOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchOutput) ToLoadBalancerPoolSetMatchPtrOutput() LoadBalancerPoolSetMatchPtrOutput {
+	return o.ToLoadBalancerPoolSetMatchPtrOutputWithContext(context.Background())
+}
+
+func (o LoadBalancerPoolSetMatchOutput) ToLoadBalancerPoolSetMatchPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v LoadBalancerPoolSetMatch) *LoadBalancerPoolSetMatch {
+		return &v
+	}).(LoadBalancerPoolSetMatchPtrOutput)
+}
+
+// When true, matches every request. Cannot be combined with <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span>.
+func (o LoadBalancerPoolSetMatchOutput) Default() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetMatch) *bool { return v.Default }).(pulumi.BoolPtrOutput)
+}
+
+// Matches requests by location. Set any combination of <span pulumi-lang-nodejs="`pops`" pulumi-lang-dotnet="`Pops`" pulumi-lang-go="`pops`" pulumi-lang-python="`pops`" pulumi-lang-yaml="`pops`" pulumi-lang-java="`pops`" pulumi-lang-hcl="`pops`">`pops`</span>, <span pulumi-lang-nodejs="`countries`" pulumi-lang-dotnet="`Countries`" pulumi-lang-go="`countries`" pulumi-lang-python="`countries`" pulumi-lang-yaml="`countries`" pulumi-lang-java="`countries`" pulumi-lang-hcl="`countries`">`countries`</span>, and <span pulumi-lang-nodejs="`regions`" pulumi-lang-dotnet="`Regions`" pulumi-lang-go="`regions`" pulumi-lang-python="`regions`" pulumi-lang-yaml="`regions`" pulumi-lang-java="`regions`" pulumi-lang-hcl="`regions`">`regions`</span> (at least one is required); a request matches when its value appears in any populated list (e.g. `regions: ["WNAM"]` with `countries: ["US"]` matches a request in either WNAM or the US).
+func (o LoadBalancerPoolSetMatchOutput) Topology() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetMatch) *LoadBalancerPoolSetMatchTopology { return v.Topology }).(LoadBalancerPoolSetMatchTopologyPtrOutput)
+}
+
+type LoadBalancerPoolSetMatchPtrOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetMatchPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetMatch)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetMatchPtrOutput) ToLoadBalancerPoolSetMatchPtrOutput() LoadBalancerPoolSetMatchPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchPtrOutput) ToLoadBalancerPoolSetMatchPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchPtrOutput) Elem() LoadBalancerPoolSetMatchOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatch) LoadBalancerPoolSetMatch {
+		if v != nil {
+			return *v
+		}
+		var ret LoadBalancerPoolSetMatch
+		return ret
+	}).(LoadBalancerPoolSetMatchOutput)
+}
+
+// When true, matches every request. Cannot be combined with <span pulumi-lang-nodejs="`topology`" pulumi-lang-dotnet="`Topology`" pulumi-lang-go="`topology`" pulumi-lang-python="`topology`" pulumi-lang-yaml="`topology`" pulumi-lang-java="`topology`" pulumi-lang-hcl="`topology`">`topology`</span>.
+func (o LoadBalancerPoolSetMatchPtrOutput) Default() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatch) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Default
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Matches requests by location. Set any combination of <span pulumi-lang-nodejs="`pops`" pulumi-lang-dotnet="`Pops`" pulumi-lang-go="`pops`" pulumi-lang-python="`pops`" pulumi-lang-yaml="`pops`" pulumi-lang-java="`pops`" pulumi-lang-hcl="`pops`">`pops`</span>, <span pulumi-lang-nodejs="`countries`" pulumi-lang-dotnet="`Countries`" pulumi-lang-go="`countries`" pulumi-lang-python="`countries`" pulumi-lang-yaml="`countries`" pulumi-lang-java="`countries`" pulumi-lang-hcl="`countries`">`countries`</span>, and <span pulumi-lang-nodejs="`regions`" pulumi-lang-dotnet="`Regions`" pulumi-lang-go="`regions`" pulumi-lang-python="`regions`" pulumi-lang-yaml="`regions`" pulumi-lang-java="`regions`" pulumi-lang-hcl="`regions`">`regions`</span> (at least one is required); a request matches when its value appears in any populated list (e.g. `regions: ["WNAM"]` with `countries: ["US"]` matches a request in either WNAM or the US).
+func (o LoadBalancerPoolSetMatchPtrOutput) Topology() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatch) *LoadBalancerPoolSetMatchTopology {
+		if v == nil {
+			return nil
+		}
+		return v.Topology
+	}).(LoadBalancerPoolSetMatchTopologyPtrOutput)
+}
+
+type LoadBalancerPoolSetMatchTopology struct {
+	// A list of ISO 3166-1 alpha-2 country codes. Matches when the request's country is in this list.
+	Countries []string `pulumi:"countries"`
+	// A list of Cloudflare PoP codes. Matches when the request's PoP is in this list.
+	Pops []string `pulumi:"pops"`
+	// A list of Cloudflare region codes (e.g. `WNAM`, `ENAM`, `WEU`). Matches when the request's region is in this list.
+	Regions []string `pulumi:"regions"`
+}
+
+// LoadBalancerPoolSetMatchTopologyInput is an input type that accepts LoadBalancerPoolSetMatchTopologyArgs and LoadBalancerPoolSetMatchTopologyOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetMatchTopologyInput` via:
+//
+//	LoadBalancerPoolSetMatchTopologyArgs{...}
+type LoadBalancerPoolSetMatchTopologyInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetMatchTopologyOutput() LoadBalancerPoolSetMatchTopologyOutput
+	ToLoadBalancerPoolSetMatchTopologyOutputWithContext(context.Context) LoadBalancerPoolSetMatchTopologyOutput
+}
+
+type LoadBalancerPoolSetMatchTopologyArgs struct {
+	// A list of ISO 3166-1 alpha-2 country codes. Matches when the request's country is in this list.
+	Countries pulumi.StringArrayInput `pulumi:"countries"`
+	// A list of Cloudflare PoP codes. Matches when the request's PoP is in this list.
+	Pops pulumi.StringArrayInput `pulumi:"pops"`
+	// A list of Cloudflare region codes (e.g. `WNAM`, `ENAM`, `WEU`). Matches when the request's region is in this list.
+	Regions pulumi.StringArrayInput `pulumi:"regions"`
+}
+
+func (LoadBalancerPoolSetMatchTopologyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetMatchTopology)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetMatchTopologyArgs) ToLoadBalancerPoolSetMatchTopologyOutput() LoadBalancerPoolSetMatchTopologyOutput {
+	return i.ToLoadBalancerPoolSetMatchTopologyOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetMatchTopologyArgs) ToLoadBalancerPoolSetMatchTopologyOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchTopologyOutput)
+}
+
+func (i LoadBalancerPoolSetMatchTopologyArgs) ToLoadBalancerPoolSetMatchTopologyPtrOutput() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return i.ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetMatchTopologyArgs) ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchTopologyOutput).ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(ctx)
+}
+
+// LoadBalancerPoolSetMatchTopologyPtrInput is an input type that accepts LoadBalancerPoolSetMatchTopologyArgs, LoadBalancerPoolSetMatchTopologyPtr and LoadBalancerPoolSetMatchTopologyPtrOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetMatchTopologyPtrInput` via:
+//
+//	        LoadBalancerPoolSetMatchTopologyArgs{...}
+//
+//	or:
+//
+//	        nil
+type LoadBalancerPoolSetMatchTopologyPtrInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetMatchTopologyPtrOutput() LoadBalancerPoolSetMatchTopologyPtrOutput
+	ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(context.Context) LoadBalancerPoolSetMatchTopologyPtrOutput
+}
+
+type loadBalancerPoolSetMatchTopologyPtrType LoadBalancerPoolSetMatchTopologyArgs
+
+func LoadBalancerPoolSetMatchTopologyPtr(v *LoadBalancerPoolSetMatchTopologyArgs) LoadBalancerPoolSetMatchTopologyPtrInput {
+	return (*loadBalancerPoolSetMatchTopologyPtrType)(v)
+}
+
+func (*loadBalancerPoolSetMatchTopologyPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetMatchTopology)(nil)).Elem()
+}
+
+func (i *loadBalancerPoolSetMatchTopologyPtrType) ToLoadBalancerPoolSetMatchTopologyPtrOutput() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return i.ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(context.Background())
+}
+
+func (i *loadBalancerPoolSetMatchTopologyPtrType) ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetMatchTopologyPtrOutput)
+}
+
+type LoadBalancerPoolSetMatchTopologyOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetMatchTopologyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetMatchTopology)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetMatchTopologyOutput) ToLoadBalancerPoolSetMatchTopologyOutput() LoadBalancerPoolSetMatchTopologyOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchTopologyOutput) ToLoadBalancerPoolSetMatchTopologyOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchTopologyOutput) ToLoadBalancerPoolSetMatchTopologyPtrOutput() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o.ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(context.Background())
+}
+
+func (o LoadBalancerPoolSetMatchTopologyOutput) ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v LoadBalancerPoolSetMatchTopology) *LoadBalancerPoolSetMatchTopology {
+		return &v
+	}).(LoadBalancerPoolSetMatchTopologyPtrOutput)
+}
+
+// A list of ISO 3166-1 alpha-2 country codes. Matches when the request's country is in this list.
+func (o LoadBalancerPoolSetMatchTopologyOutput) Countries() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetMatchTopology) []string { return v.Countries }).(pulumi.StringArrayOutput)
+}
+
+// A list of Cloudflare PoP codes. Matches when the request's PoP is in this list.
+func (o LoadBalancerPoolSetMatchTopologyOutput) Pops() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetMatchTopology) []string { return v.Pops }).(pulumi.StringArrayOutput)
+}
+
+// A list of Cloudflare region codes (e.g. `WNAM`, `ENAM`, `WEU`). Matches when the request's region is in this list.
+func (o LoadBalancerPoolSetMatchTopologyOutput) Regions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetMatchTopology) []string { return v.Regions }).(pulumi.StringArrayOutput)
+}
+
+type LoadBalancerPoolSetMatchTopologyPtrOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetMatchTopologyPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetMatchTopology)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) ToLoadBalancerPoolSetMatchTopologyPtrOutput() LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) ToLoadBalancerPoolSetMatchTopologyPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetMatchTopologyPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) Elem() LoadBalancerPoolSetMatchTopologyOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatchTopology) LoadBalancerPoolSetMatchTopology {
+		if v != nil {
+			return *v
+		}
+		var ret LoadBalancerPoolSetMatchTopology
+		return ret
+	}).(LoadBalancerPoolSetMatchTopologyOutput)
+}
+
+// A list of ISO 3166-1 alpha-2 country codes. Matches when the request's country is in this list.
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) Countries() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatchTopology) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Countries
+	}).(pulumi.StringArrayOutput)
+}
+
+// A list of Cloudflare PoP codes. Matches when the request's PoP is in this list.
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) Pops() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatchTopology) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Pops
+	}).(pulumi.StringArrayOutput)
+}
+
+// A list of Cloudflare region codes (e.g. `WNAM`, `ENAM`, `WEU`). Matches when the request's region is in this list.
+func (o LoadBalancerPoolSetMatchTopologyPtrOutput) Regions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetMatchTopology) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Regions
+	}).(pulumi.StringArrayOutput)
+}
+
+type LoadBalancerPoolSetOverrides struct {
+	// The pool ID to use when all other pools are detected as unhealthy.
+	FallbackPool *string `pulumi:"fallbackPool"`
+	// The default weight for pools not listed in <span pulumi-lang-nodejs="`poolWeights`" pulumi-lang-dotnet="`PoolWeights`" pulumi-lang-go="`poolWeights`" pulumi-lang-python="`pool_weights`" pulumi-lang-yaml="`poolWeights`" pulumi-lang-java="`poolWeights`" pulumi-lang-hcl="`pool_weights`">`poolWeights`</span>. The declarative alternative to `random_steering.default_weight`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+	PoolDefaultWeight *float64 `pulumi:"poolDefaultWeight"`
+	// A mapping of pool IDs to custom weights, relative to the other pools. The declarative alternative to `random_steering.pool_weights`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+	PoolWeights map[string]float64 `pulumi:"poolWeights"`
+	// A flat, ordered list of pool IDs to route the matched audience to. Replaces the resolved topology with exactly these pools. Mutually exclusive with <span pulumi-lang-nodejs="`fixedResponse`" pulumi-lang-dotnet="`FixedResponse`" pulumi-lang-go="`fixedResponse`" pulumi-lang-python="`fixed_response`" pulumi-lang-yaml="`fixedResponse`" pulumi-lang-java="`fixedResponse`" pulumi-lang-hcl="`fixed_response`">`fixedResponse`</span>.
+	Pools []string `pulumi:"pools"`
+	// Steering Policy for this load balancer.
+	SteeringPolicy *string `pulumi:"steeringPolicy"`
+}
+
+// LoadBalancerPoolSetOverridesInput is an input type that accepts LoadBalancerPoolSetOverridesArgs and LoadBalancerPoolSetOverridesOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetOverridesInput` via:
+//
+//	LoadBalancerPoolSetOverridesArgs{...}
+type LoadBalancerPoolSetOverridesInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetOverridesOutput() LoadBalancerPoolSetOverridesOutput
+	ToLoadBalancerPoolSetOverridesOutputWithContext(context.Context) LoadBalancerPoolSetOverridesOutput
+}
+
+type LoadBalancerPoolSetOverridesArgs struct {
+	// The pool ID to use when all other pools are detected as unhealthy.
+	FallbackPool pulumi.StringPtrInput `pulumi:"fallbackPool"`
+	// The default weight for pools not listed in <span pulumi-lang-nodejs="`poolWeights`" pulumi-lang-dotnet="`PoolWeights`" pulumi-lang-go="`poolWeights`" pulumi-lang-python="`pool_weights`" pulumi-lang-yaml="`poolWeights`" pulumi-lang-java="`poolWeights`" pulumi-lang-hcl="`pool_weights`">`poolWeights`</span>. The declarative alternative to `random_steering.default_weight`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+	PoolDefaultWeight pulumi.Float64PtrInput `pulumi:"poolDefaultWeight"`
+	// A mapping of pool IDs to custom weights, relative to the other pools. The declarative alternative to `random_steering.pool_weights`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+	PoolWeights pulumi.Float64MapInput `pulumi:"poolWeights"`
+	// A flat, ordered list of pool IDs to route the matched audience to. Replaces the resolved topology with exactly these pools. Mutually exclusive with <span pulumi-lang-nodejs="`fixedResponse`" pulumi-lang-dotnet="`FixedResponse`" pulumi-lang-go="`fixedResponse`" pulumi-lang-python="`fixed_response`" pulumi-lang-yaml="`fixedResponse`" pulumi-lang-java="`fixedResponse`" pulumi-lang-hcl="`fixed_response`">`fixedResponse`</span>.
+	Pools pulumi.StringArrayInput `pulumi:"pools"`
+	// Steering Policy for this load balancer.
+	SteeringPolicy pulumi.StringPtrInput `pulumi:"steeringPolicy"`
+}
+
+func (LoadBalancerPoolSetOverridesArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetOverrides)(nil)).Elem()
+}
+
+func (i LoadBalancerPoolSetOverridesArgs) ToLoadBalancerPoolSetOverridesOutput() LoadBalancerPoolSetOverridesOutput {
+	return i.ToLoadBalancerPoolSetOverridesOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetOverridesArgs) ToLoadBalancerPoolSetOverridesOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetOverridesOutput)
+}
+
+func (i LoadBalancerPoolSetOverridesArgs) ToLoadBalancerPoolSetOverridesPtrOutput() LoadBalancerPoolSetOverridesPtrOutput {
+	return i.ToLoadBalancerPoolSetOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i LoadBalancerPoolSetOverridesArgs) ToLoadBalancerPoolSetOverridesPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetOverridesOutput).ToLoadBalancerPoolSetOverridesPtrOutputWithContext(ctx)
+}
+
+// LoadBalancerPoolSetOverridesPtrInput is an input type that accepts LoadBalancerPoolSetOverridesArgs, LoadBalancerPoolSetOverridesPtr and LoadBalancerPoolSetOverridesPtrOutput values.
+// You can construct a concrete instance of `LoadBalancerPoolSetOverridesPtrInput` via:
+//
+//	        LoadBalancerPoolSetOverridesArgs{...}
+//
+//	or:
+//
+//	        nil
+type LoadBalancerPoolSetOverridesPtrInput interface {
+	pulumi.Input
+
+	ToLoadBalancerPoolSetOverridesPtrOutput() LoadBalancerPoolSetOverridesPtrOutput
+	ToLoadBalancerPoolSetOverridesPtrOutputWithContext(context.Context) LoadBalancerPoolSetOverridesPtrOutput
+}
+
+type loadBalancerPoolSetOverridesPtrType LoadBalancerPoolSetOverridesArgs
+
+func LoadBalancerPoolSetOverridesPtr(v *LoadBalancerPoolSetOverridesArgs) LoadBalancerPoolSetOverridesPtrInput {
+	return (*loadBalancerPoolSetOverridesPtrType)(v)
+}
+
+func (*loadBalancerPoolSetOverridesPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetOverrides)(nil)).Elem()
+}
+
+func (i *loadBalancerPoolSetOverridesPtrType) ToLoadBalancerPoolSetOverridesPtrOutput() LoadBalancerPoolSetOverridesPtrOutput {
+	return i.ToLoadBalancerPoolSetOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i *loadBalancerPoolSetOverridesPtrType) ToLoadBalancerPoolSetOverridesPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(LoadBalancerPoolSetOverridesPtrOutput)
+}
+
+type LoadBalancerPoolSetOverridesOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetOverridesOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*LoadBalancerPoolSetOverrides)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetOverridesOutput) ToLoadBalancerPoolSetOverridesOutput() LoadBalancerPoolSetOverridesOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetOverridesOutput) ToLoadBalancerPoolSetOverridesOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetOverridesOutput) ToLoadBalancerPoolSetOverridesPtrOutput() LoadBalancerPoolSetOverridesPtrOutput {
+	return o.ToLoadBalancerPoolSetOverridesPtrOutputWithContext(context.Background())
+}
+
+func (o LoadBalancerPoolSetOverridesOutput) ToLoadBalancerPoolSetOverridesPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v LoadBalancerPoolSetOverrides) *LoadBalancerPoolSetOverrides {
+		return &v
+	}).(LoadBalancerPoolSetOverridesPtrOutput)
+}
+
+// The pool ID to use when all other pools are detected as unhealthy.
+func (o LoadBalancerPoolSetOverridesOutput) FallbackPool() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetOverrides) *string { return v.FallbackPool }).(pulumi.StringPtrOutput)
+}
+
+// The default weight for pools not listed in <span pulumi-lang-nodejs="`poolWeights`" pulumi-lang-dotnet="`PoolWeights`" pulumi-lang-go="`poolWeights`" pulumi-lang-python="`pool_weights`" pulumi-lang-yaml="`poolWeights`" pulumi-lang-java="`poolWeights`" pulumi-lang-hcl="`pool_weights`">`poolWeights`</span>. The declarative alternative to `random_steering.default_weight`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+func (o LoadBalancerPoolSetOverridesOutput) PoolDefaultWeight() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetOverrides) *float64 { return v.PoolDefaultWeight }).(pulumi.Float64PtrOutput)
+}
+
+// A mapping of pool IDs to custom weights, relative to the other pools. The declarative alternative to `random_steering.pool_weights`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+func (o LoadBalancerPoolSetOverridesOutput) PoolWeights() pulumi.Float64MapOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetOverrides) map[string]float64 { return v.PoolWeights }).(pulumi.Float64MapOutput)
+}
+
+// A flat, ordered list of pool IDs to route the matched audience to. Replaces the resolved topology with exactly these pools. Mutually exclusive with <span pulumi-lang-nodejs="`fixedResponse`" pulumi-lang-dotnet="`FixedResponse`" pulumi-lang-go="`fixedResponse`" pulumi-lang-python="`fixed_response`" pulumi-lang-yaml="`fixedResponse`" pulumi-lang-java="`fixedResponse`" pulumi-lang-hcl="`fixed_response`">`fixedResponse`</span>.
+func (o LoadBalancerPoolSetOverridesOutput) Pools() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetOverrides) []string { return v.Pools }).(pulumi.StringArrayOutput)
+}
+
+// Steering Policy for this load balancer.
+func (o LoadBalancerPoolSetOverridesOutput) SteeringPolicy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v LoadBalancerPoolSetOverrides) *string { return v.SteeringPolicy }).(pulumi.StringPtrOutput)
+}
+
+type LoadBalancerPoolSetOverridesPtrOutput struct{ *pulumi.OutputState }
+
+func (LoadBalancerPoolSetOverridesPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**LoadBalancerPoolSetOverrides)(nil)).Elem()
+}
+
+func (o LoadBalancerPoolSetOverridesPtrOutput) ToLoadBalancerPoolSetOverridesPtrOutput() LoadBalancerPoolSetOverridesPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetOverridesPtrOutput) ToLoadBalancerPoolSetOverridesPtrOutputWithContext(ctx context.Context) LoadBalancerPoolSetOverridesPtrOutput {
+	return o
+}
+
+func (o LoadBalancerPoolSetOverridesPtrOutput) Elem() LoadBalancerPoolSetOverridesOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) LoadBalancerPoolSetOverrides {
+		if v != nil {
+			return *v
+		}
+		var ret LoadBalancerPoolSetOverrides
+		return ret
+	}).(LoadBalancerPoolSetOverridesOutput)
+}
+
+// The pool ID to use when all other pools are detected as unhealthy.
+func (o LoadBalancerPoolSetOverridesPtrOutput) FallbackPool() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.FallbackPool
+	}).(pulumi.StringPtrOutput)
+}
+
+// The default weight for pools not listed in <span pulumi-lang-nodejs="`poolWeights`" pulumi-lang-dotnet="`PoolWeights`" pulumi-lang-go="`poolWeights`" pulumi-lang-python="`pool_weights`" pulumi-lang-yaml="`poolWeights`" pulumi-lang-java="`poolWeights`" pulumi-lang-hcl="`pool_weights`">`poolWeights`</span>. The declarative alternative to `random_steering.default_weight`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+func (o LoadBalancerPoolSetOverridesPtrOutput) PoolDefaultWeight() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.PoolDefaultWeight
+	}).(pulumi.Float64PtrOutput)
+}
+
+// A mapping of pool IDs to custom weights, relative to the other pools. The declarative alternative to `random_steering.pool_weights`; mutually exclusive with <span pulumi-lang-nodejs="`randomSteering`" pulumi-lang-dotnet="`RandomSteering`" pulumi-lang-go="`randomSteering`" pulumi-lang-python="`random_steering`" pulumi-lang-yaml="`randomSteering`" pulumi-lang-java="`randomSteering`" pulumi-lang-hcl="`random_steering`">`randomSteering`</span>.
+func (o LoadBalancerPoolSetOverridesPtrOutput) PoolWeights() pulumi.Float64MapOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) map[string]float64 {
+		if v == nil {
+			return nil
+		}
+		return v.PoolWeights
+	}).(pulumi.Float64MapOutput)
+}
+
+// A flat, ordered list of pool IDs to route the matched audience to. Replaces the resolved topology with exactly these pools. Mutually exclusive with <span pulumi-lang-nodejs="`fixedResponse`" pulumi-lang-dotnet="`FixedResponse`" pulumi-lang-go="`fixedResponse`" pulumi-lang-python="`fixed_response`" pulumi-lang-yaml="`fixedResponse`" pulumi-lang-java="`fixedResponse`" pulumi-lang-hcl="`fixed_response`">`fixedResponse`</span>.
+func (o LoadBalancerPoolSetOverridesPtrOutput) Pools() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Pools
+	}).(pulumi.StringArrayOutput)
+}
+
+// Steering Policy for this load balancer.
+func (o LoadBalancerPoolSetOverridesPtrOutput) SteeringPolicy() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *LoadBalancerPoolSetOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.SteeringPolicy
+	}).(pulumi.StringPtrOutput)
+}
+
 type LoadBalancerRandomSteering struct {
 	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
 	DefaultWeight *float64 `pulumi:"defaultWeight"`
@@ -473,7 +1344,7 @@ type LoadBalancerRule struct {
 	Name *string `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides *LoadBalancerRuleOverrides `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority *int `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates *bool `pulumi:"terminates"`
@@ -501,7 +1372,7 @@ type LoadBalancerRuleArgs struct {
 	Name pulumi.StringPtrInput `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides LoadBalancerRuleOverridesPtrInput `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority pulumi.IntPtrInput `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates pulumi.BoolPtrInput `pulumi:"terminates"`
@@ -583,7 +1454,7 @@ func (o LoadBalancerRuleOutput) Overrides() LoadBalancerRuleOverridesPtrOutput {
 	return o.ApplyT(func(v LoadBalancerRule) *LoadBalancerRuleOverrides { return v.Overrides }).(LoadBalancerRuleOverridesPtrOutput)
 }
 
-// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 func (o LoadBalancerRuleOutput) Priority() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v LoadBalancerRule) *int { return v.Priority }).(pulumi.IntPtrOutput)
 }
@@ -820,7 +1691,7 @@ type LoadBalancerRuleOverrides struct {
 	LocationStrategy *LoadBalancerRuleOverridesLocationStrategy `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools map[string][]string `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering *LoadBalancerRuleOverridesRandomSteering `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools map[string][]string `pulumi:"regionPools"`
@@ -861,7 +1732,7 @@ type LoadBalancerRuleOverridesArgs struct {
 	LocationStrategy LoadBalancerRuleOverridesLocationStrategyPtrInput `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapInput `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering LoadBalancerRuleOverridesRandomSteeringPtrInput `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools pulumi.StringArrayMapInput `pulumi:"regionPools"`
@@ -987,7 +1858,7 @@ func (o LoadBalancerRuleOverridesOutput) PopPools() pulumi.StringArrayMapOutput 
 	return o.ApplyT(func(v LoadBalancerRuleOverrides) map[string][]string { return v.PopPools }).(pulumi.StringArrayMapOutput)
 }
 
-// Configures pool weights.
+// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 func (o LoadBalancerRuleOverridesOutput) RandomSteering() LoadBalancerRuleOverridesRandomSteeringPtrOutput {
 	return o.ApplyT(func(v LoadBalancerRuleOverrides) *LoadBalancerRuleOverridesRandomSteering { return v.RandomSteering }).(LoadBalancerRuleOverridesRandomSteeringPtrOutput)
 }
@@ -1109,7 +1980,7 @@ func (o LoadBalancerRuleOverridesPtrOutput) PopPools() pulumi.StringArrayMapOutp
 	}).(pulumi.StringArrayMapOutput)
 }
 
-// Configures pool weights.
+// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 func (o LoadBalancerRuleOverridesPtrOutput) RandomSteering() LoadBalancerRuleOverridesRandomSteeringPtrOutput {
 	return o.ApplyT(func(v *LoadBalancerRuleOverrides) *LoadBalancerRuleOverridesRandomSteering {
 		if v == nil {
@@ -1474,7 +2345,7 @@ func (o LoadBalancerRuleOverridesLocationStrategyPtrOutput) PreferEcs() pulumi.S
 }
 
 type LoadBalancerRuleOverridesRandomSteering struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight *float64 `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights map[string]float64 `pulumi:"poolWeights"`
@@ -1492,7 +2363,7 @@ type LoadBalancerRuleOverridesRandomSteeringInput interface {
 }
 
 type LoadBalancerRuleOverridesRandomSteeringArgs struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight pulumi.Float64PtrInput `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights pulumi.Float64MapInput `pulumi:"poolWeights"`
@@ -1575,7 +2446,7 @@ func (o LoadBalancerRuleOverridesRandomSteeringOutput) ToLoadBalancerRuleOverrid
 	}).(LoadBalancerRuleOverridesRandomSteeringPtrOutput)
 }
 
-// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 func (o LoadBalancerRuleOverridesRandomSteeringOutput) DefaultWeight() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v LoadBalancerRuleOverridesRandomSteering) *float64 { return v.DefaultWeight }).(pulumi.Float64PtrOutput)
 }
@@ -1609,7 +2480,7 @@ func (o LoadBalancerRuleOverridesRandomSteeringPtrOutput) Elem() LoadBalancerRul
 	}).(LoadBalancerRuleOverridesRandomSteeringOutput)
 }
 
-// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 func (o LoadBalancerRuleOverridesRandomSteeringPtrOutput) DefaultWeight() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *LoadBalancerRuleOverridesRandomSteering) *float64 {
 		if v == nil {
@@ -2302,7 +3173,7 @@ type GetLoadBalancerRule struct {
 	Name string `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides GetLoadBalancerRuleOverrides `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority int `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates bool `pulumi:"terminates"`
@@ -2330,7 +3201,7 @@ type GetLoadBalancerRuleArgs struct {
 	Name pulumi.StringInput `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides GetLoadBalancerRuleOverridesInput `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority pulumi.IntInput `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates pulumi.BoolInput `pulumi:"terminates"`
@@ -2412,7 +3283,7 @@ func (o GetLoadBalancerRuleOutput) Overrides() GetLoadBalancerRuleOverridesOutpu
 	return o.ApplyT(func(v GetLoadBalancerRule) GetLoadBalancerRuleOverrides { return v.Overrides }).(GetLoadBalancerRuleOverridesOutput)
 }
 
-// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 func (o GetLoadBalancerRuleOutput) Priority() pulumi.IntOutput {
 	return o.ApplyT(func(v GetLoadBalancerRule) int { return v.Priority }).(pulumi.IntOutput)
 }
@@ -2534,7 +3405,7 @@ type GetLoadBalancerRuleOverrides struct {
 	LocationStrategy GetLoadBalancerRuleOverridesLocationStrategy `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools map[string][]string `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering GetLoadBalancerRuleOverridesRandomSteering `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools map[string][]string `pulumi:"regionPools"`
@@ -2575,7 +3446,7 @@ type GetLoadBalancerRuleOverridesArgs struct {
 	LocationStrategy GetLoadBalancerRuleOverridesLocationStrategyInput `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapInput `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering GetLoadBalancerRuleOverridesRandomSteeringInput `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools pulumi.StringArrayMapInput `pulumi:"regionPools"`
@@ -2652,7 +3523,7 @@ func (o GetLoadBalancerRuleOverridesOutput) PopPools() pulumi.StringArrayMapOutp
 	return o.ApplyT(func(v GetLoadBalancerRuleOverrides) map[string][]string { return v.PopPools }).(pulumi.StringArrayMapOutput)
 }
 
-// Configures pool weights.
+// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 func (o GetLoadBalancerRuleOverridesOutput) RandomSteering() GetLoadBalancerRuleOverridesRandomSteeringOutput {
 	return o.ApplyT(func(v GetLoadBalancerRuleOverrides) GetLoadBalancerRuleOverridesRandomSteering {
 		return v.RandomSteering
@@ -2806,7 +3677,7 @@ func (o GetLoadBalancerRuleOverridesLocationStrategyOutput) PreferEcs() pulumi.S
 }
 
 type GetLoadBalancerRuleOverridesRandomSteering struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight float64 `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights map[string]float64 `pulumi:"poolWeights"`
@@ -2824,7 +3695,7 @@ type GetLoadBalancerRuleOverridesRandomSteeringInput interface {
 }
 
 type GetLoadBalancerRuleOverridesRandomSteeringArgs struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight pulumi.Float64Input `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights pulumi.Float64MapInput `pulumi:"poolWeights"`
@@ -2856,7 +3727,7 @@ func (o GetLoadBalancerRuleOverridesRandomSteeringOutput) ToGetLoadBalancerRuleO
 	return o
 }
 
-// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 func (o GetLoadBalancerRuleOverridesRandomSteeringOutput) DefaultWeight() pulumi.Float64Output {
 	return o.ApplyT(func(v GetLoadBalancerRuleOverridesRandomSteering) float64 { return v.DefaultWeight }).(pulumi.Float64Output)
 }
@@ -3551,7 +4422,7 @@ type GetLoadBalancersResultRule struct {
 	Name string `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides GetLoadBalancersResultRuleOverrides `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority int `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates bool `pulumi:"terminates"`
@@ -3579,7 +4450,7 @@ type GetLoadBalancersResultRuleArgs struct {
 	Name pulumi.StringInput `pulumi:"name"`
 	// A collection of overrides to apply to the load balancer when this rule's condition is true. All fields are optional.
 	Overrides GetLoadBalancersResultRuleOverridesInput `pulumi:"overrides"`
-	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+	// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 	Priority pulumi.IntInput `pulumi:"priority"`
 	// If this rule's condition is true, this causes rule evaluation to stop after processing this rule.
 	Terminates pulumi.BoolInput `pulumi:"terminates"`
@@ -3661,7 +4532,7 @@ func (o GetLoadBalancersResultRuleOutput) Overrides() GetLoadBalancersResultRule
 	return o.ApplyT(func(v GetLoadBalancersResultRule) GetLoadBalancersResultRuleOverrides { return v.Overrides }).(GetLoadBalancersResultRuleOverridesOutput)
 }
 
-// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If no value is provided for any rule the array order of the rules field will be used to assign a priority.
+// The order in which rules should be executed in relation to each other. Lower values are executed first. Values do not need to be sequential. If all priorities are omitted or zero, the API assigns priorities based on the array order of the rules field.
 func (o GetLoadBalancersResultRuleOutput) Priority() pulumi.IntOutput {
 	return o.ApplyT(func(v GetLoadBalancersResultRule) int { return v.Priority }).(pulumi.IntOutput)
 }
@@ -3783,7 +4654,7 @@ type GetLoadBalancersResultRuleOverrides struct {
 	LocationStrategy GetLoadBalancersResultRuleOverridesLocationStrategy `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools map[string][]string `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering GetLoadBalancersResultRuleOverridesRandomSteering `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools map[string][]string `pulumi:"regionPools"`
@@ -3824,7 +4695,7 @@ type GetLoadBalancersResultRuleOverridesArgs struct {
 	LocationStrategy GetLoadBalancersResultRuleOverridesLocationStrategyInput `pulumi:"locationStrategy"`
 	// Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall back to using the corresponding country*pool, then region*pool mapping if it exists else to default_pools.
 	PopPools pulumi.StringArrayMapInput `pulumi:"popPools"`
-	// Configures pool weights.
+	// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 	RandomSteering GetLoadBalancersResultRuleOverridesRandomSteeringInput `pulumi:"randomSteering"`
 	// A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the given region. Any regions not explicitly defined will fall back to using default_pools.
 	RegionPools pulumi.StringArrayMapInput `pulumi:"regionPools"`
@@ -3901,7 +4772,7 @@ func (o GetLoadBalancersResultRuleOverridesOutput) PopPools() pulumi.StringArray
 	return o.ApplyT(func(v GetLoadBalancersResultRuleOverrides) map[string][]string { return v.PopPools }).(pulumi.StringArrayMapOutput)
 }
 
-// Configures pool weights.
+// Configures pool weights for a rule override. An omitted<span pulumi-lang-nodejs=" defaultWeight " pulumi-lang-dotnet=" DefaultWeight " pulumi-lang-go=" defaultWeight " pulumi-lang-python=" default_weight " pulumi-lang-yaml=" defaultWeight " pulumi-lang-java=" defaultWeight " pulumi-lang-hcl=" default_weight "> defaultWeight </span>inherits the load balancer's default weight.
 func (o GetLoadBalancersResultRuleOverridesOutput) RandomSteering() GetLoadBalancersResultRuleOverridesRandomSteeringOutput {
 	return o.ApplyT(func(v GetLoadBalancersResultRuleOverrides) GetLoadBalancersResultRuleOverridesRandomSteering {
 		return v.RandomSteering
@@ -4055,7 +4926,7 @@ func (o GetLoadBalancersResultRuleOverridesLocationStrategyOutput) PreferEcs() p
 }
 
 type GetLoadBalancersResultRuleOverridesRandomSteering struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight float64 `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights map[string]float64 `pulumi:"poolWeights"`
@@ -4073,7 +4944,7 @@ type GetLoadBalancersResultRuleOverridesRandomSteeringInput interface {
 }
 
 type GetLoadBalancersResultRuleOverridesRandomSteeringArgs struct {
-	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+	// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 	DefaultWeight pulumi.Float64Input `pulumi:"defaultWeight"`
 	// A mapping of pool IDs to custom weights. The weight is relative to other pools in the load balancer.
 	PoolWeights pulumi.Float64MapInput `pulumi:"poolWeights"`
@@ -4105,7 +4976,7 @@ func (o GetLoadBalancersResultRuleOverridesRandomSteeringOutput) ToGetLoadBalanc
 	return o
 }
 
-// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map.
+// The default weight for pools in the load balancer that are not specified in the<span pulumi-lang-nodejs=" poolWeights " pulumi-lang-dotnet=" PoolWeights " pulumi-lang-go=" poolWeights " pulumi-lang-python=" pool_weights " pulumi-lang-yaml=" poolWeights " pulumi-lang-java=" poolWeights " pulumi-lang-hcl=" pool_weights "> poolWeights </span>map. An omitted value inherits the load balancer's default weight.
 func (o GetLoadBalancersResultRuleOverridesRandomSteeringOutput) DefaultWeight() pulumi.Float64Output {
 	return o.ApplyT(func(v GetLoadBalancersResultRuleOverridesRandomSteering) float64 { return v.DefaultWeight }).(pulumi.Float64Output)
 }
@@ -4334,6 +5205,16 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerAdaptiveRoutingPtrInput)(nil)).Elem(), LoadBalancerAdaptiveRoutingArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerLocationStrategyInput)(nil)).Elem(), LoadBalancerLocationStrategyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerLocationStrategyPtrInput)(nil)).Elem(), LoadBalancerLocationStrategyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetInput)(nil)).Elem(), LoadBalancerPoolSetArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetArrayInput)(nil)).Elem(), LoadBalancerPoolSetArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetFixedResponseInput)(nil)).Elem(), LoadBalancerPoolSetFixedResponseArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetFixedResponsePtrInput)(nil)).Elem(), LoadBalancerPoolSetFixedResponseArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetMatchInput)(nil)).Elem(), LoadBalancerPoolSetMatchArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetMatchPtrInput)(nil)).Elem(), LoadBalancerPoolSetMatchArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetMatchTopologyInput)(nil)).Elem(), LoadBalancerPoolSetMatchTopologyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetMatchTopologyPtrInput)(nil)).Elem(), LoadBalancerPoolSetMatchTopologyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetOverridesInput)(nil)).Elem(), LoadBalancerPoolSetOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerPoolSetOverridesPtrInput)(nil)).Elem(), LoadBalancerPoolSetOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerRandomSteeringInput)(nil)).Elem(), LoadBalancerRandomSteeringArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerRandomSteeringPtrInput)(nil)).Elem(), LoadBalancerRandomSteeringArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*LoadBalancerRuleInput)(nil)).Elem(), LoadBalancerRuleArgs{})
@@ -4382,6 +5263,16 @@ func init() {
 	pulumi.RegisterOutputType(LoadBalancerAdaptiveRoutingPtrOutput{})
 	pulumi.RegisterOutputType(LoadBalancerLocationStrategyOutput{})
 	pulumi.RegisterOutputType(LoadBalancerLocationStrategyPtrOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetArrayOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetFixedResponseOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetFixedResponsePtrOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetMatchOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetMatchPtrOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetMatchTopologyOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetMatchTopologyPtrOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetOverridesOutput{})
+	pulumi.RegisterOutputType(LoadBalancerPoolSetOverridesPtrOutput{})
 	pulumi.RegisterOutputType(LoadBalancerRandomSteeringOutput{})
 	pulumi.RegisterOutputType(LoadBalancerRandomSteeringPtrOutput{})
 	pulumi.RegisterOutputType(LoadBalancerRuleOutput{})

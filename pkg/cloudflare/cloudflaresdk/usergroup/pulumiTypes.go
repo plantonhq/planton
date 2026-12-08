@@ -1267,7 +1267,7 @@ func (o GetUserGroupPolicyResourceGroupScopeObjectArrayOutput) Index(i pulumi.In
 type GetUserGroupsResult struct {
 	// Timestamp for the creation of the user group
 	CreatedOn string `pulumi:"createdOn"`
-	// User Group identifier tag.
+	// Identifier of the user group.
 	Id string `pulumi:"id"`
 	// Last time the user group was modified.
 	ModifiedOn string `pulumi:"modifiedOn"`
@@ -1291,7 +1291,7 @@ type GetUserGroupsResultInput interface {
 type GetUserGroupsResultArgs struct {
 	// Timestamp for the creation of the user group
 	CreatedOn pulumi.StringInput `pulumi:"createdOn"`
-	// User Group identifier tag.
+	// Identifier of the user group.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Last time the user group was modified.
 	ModifiedOn pulumi.StringInput `pulumi:"modifiedOn"`
@@ -1357,7 +1357,7 @@ func (o GetUserGroupsResultOutput) CreatedOn() pulumi.StringOutput {
 	return o.ApplyT(func(v GetUserGroupsResult) string { return v.CreatedOn }).(pulumi.StringOutput)
 }
 
-// User Group identifier tag.
+// Identifier of the user group.
 func (o GetUserGroupsResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetUserGroupsResult) string { return v.Id }).(pulumi.StringOutput)
 }

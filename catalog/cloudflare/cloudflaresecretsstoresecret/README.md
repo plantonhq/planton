@@ -10,7 +10,7 @@ The `scopes` list is walled to Cloudflare's canonical alphabetical order by this
 
 - **Write-only value** -- the secret never leaves Cloudflare once written; provide it as a managed-secret reference
 - **Rotate in one place** -- consumers reference the name, not the value
-- **Scoped access** -- `workers`, `ai_gateway`, `dex`, `access` decide which surfaces may read it
+- **Scoped access** -- `access`, `agents`, `ai_gateway`, `containers`, `dex`, `websearch` and `workers` decide which services may use it; leave the list empty to inherit the store's scopes
 - **Up to 64 KiB** per value
 
 ## Use Cases
@@ -36,7 +36,7 @@ The `scopes` list is walled to Cloudflare's canonical alphabetical order by this
 | `store_id` | StringValueOrRef | Yes | The Secrets Store holding this secret (references a `CloudflareSecretsStore`'s `store_id` output). |
 | `name` | string | Yes | The secret's name -- what consumers reference. Create-only: renaming replaces the secret under a new ID. |
 | `value` | StringValueOrRef (sensitive) | Yes | The secret value (<= 64 KiB). WRITE-ONLY: never returned, never drift-detected. Provide a managed-secret reference. |
-| `scopes[]` | list | Yes | The surfaces allowed to read it: `access`, `ai_gateway`, `dex`, `workers` -- listed ALPHABETICALLY (the spec enforces the canonical order the API returns). |
+| `scopes[]` | list | No | The services allowed to use it: `access`, `agents`, `ai_gateway`, `containers`, `dex`, `websearch`, `workers` -- listed ALPHABETICALLY (the spec enforces the canonical order the API returns). Empty inherits the store's scopes. |
 
 ### Optional Fields
 

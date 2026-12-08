@@ -174,13 +174,21 @@ type GetZeroTrustAccessServiceTokensResult struct {
 	ClientId string `pulumi:"clientId"`
 	// The duration for how long the service token will be valid. Must be in the format <span pulumi-lang-nodejs="`300ms`" pulumi-lang-dotnet="`300ms`" pulumi-lang-go="`300ms`" pulumi-lang-python="`300ms`" pulumi-lang-yaml="`300ms`" pulumi-lang-java="`300ms`" pulumi-lang-hcl="`300ms`">`300ms`</span> or <span pulumi-lang-nodejs="`2h45m`" pulumi-lang-dotnet="`2h45m`" pulumi-lang-go="`2h45m`" pulumi-lang-python="`2h45m`" pulumi-lang-yaml="`2h45m`" pulumi-lang-java="`2h45m`" pulumi-lang-hcl="`2h45m`">`2h45m`</span>, or the special value <span pulumi-lang-nodejs="`forever`" pulumi-lang-dotnet="`Forever`" pulumi-lang-go="`forever`" pulumi-lang-python="`forever`" pulumi-lang-yaml="`forever`" pulumi-lang-java="`forever`" pulumi-lang-hcl="`forever`">`forever`</span> for non-expiring tokens. Valid time units are: ns, us (or µs), ms, s, m, h. The default is 1 year in hours (8760h).
 	Duration string `pulumi:"duration"`
-	// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled at any time. Defaults to enabled when omitted on create.
+	// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled. A service token reported as leaked is disabled automatically and cannot be re-enabled until its secret is rotated; attempting to do so returns a 409. Defaults to enabled when omitted on create.
 	Enabled   bool   `pulumi:"enabled"`
 	ExpiresAt string `pulumi:"expiresAt"`
 	// The ID of the service token.
 	Id string `pulumi:"id"`
+	// Where the leaked <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> was found, if provided by the reporter. Omitted if the token has not been reported as leaked.
+	LeakReportUrl string `pulumi:"leakReportUrl"`
+	// When a secret scanning partner reported this service token's <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> as leaked. A leaked service token is disabled and must be rotated before it can be re-enabled. Cleared once the secret is rotated. Omitted if the token has not been reported as leaked.
+	LeakReportedAt string `pulumi:"leakReportedAt"`
+	// The secret scanning partner that reported the leak. Omitted if the token has not been reported as leaked.
+	LeakReporter string `pulumi:"leakReporter"`
 	// The name of the service token.
 	Name string `pulumi:"name"`
+	// Tags associated with the service token, as key-value pairs. On update, replaces all existing tags.
+	Tags map[string]string `pulumi:"tags"`
 }
 
 // GetZeroTrustAccessServiceTokensResultInput is an input type that accepts GetZeroTrustAccessServiceTokensResultArgs and GetZeroTrustAccessServiceTokensResultOutput values.
@@ -199,13 +207,21 @@ type GetZeroTrustAccessServiceTokensResultArgs struct {
 	ClientId pulumi.StringInput `pulumi:"clientId"`
 	// The duration for how long the service token will be valid. Must be in the format <span pulumi-lang-nodejs="`300ms`" pulumi-lang-dotnet="`300ms`" pulumi-lang-go="`300ms`" pulumi-lang-python="`300ms`" pulumi-lang-yaml="`300ms`" pulumi-lang-java="`300ms`" pulumi-lang-hcl="`300ms`">`300ms`</span> or <span pulumi-lang-nodejs="`2h45m`" pulumi-lang-dotnet="`2h45m`" pulumi-lang-go="`2h45m`" pulumi-lang-python="`2h45m`" pulumi-lang-yaml="`2h45m`" pulumi-lang-java="`2h45m`" pulumi-lang-hcl="`2h45m`">`2h45m`</span>, or the special value <span pulumi-lang-nodejs="`forever`" pulumi-lang-dotnet="`Forever`" pulumi-lang-go="`forever`" pulumi-lang-python="`forever`" pulumi-lang-yaml="`forever`" pulumi-lang-java="`forever`" pulumi-lang-hcl="`forever`">`forever`</span> for non-expiring tokens. Valid time units are: ns, us (or µs), ms, s, m, h. The default is 1 year in hours (8760h).
 	Duration pulumi.StringInput `pulumi:"duration"`
-	// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled at any time. Defaults to enabled when omitted on create.
+	// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled. A service token reported as leaked is disabled automatically and cannot be re-enabled until its secret is rotated; attempting to do so returns a 409. Defaults to enabled when omitted on create.
 	Enabled   pulumi.BoolInput   `pulumi:"enabled"`
 	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 	// The ID of the service token.
 	Id pulumi.StringInput `pulumi:"id"`
+	// Where the leaked <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> was found, if provided by the reporter. Omitted if the token has not been reported as leaked.
+	LeakReportUrl pulumi.StringInput `pulumi:"leakReportUrl"`
+	// When a secret scanning partner reported this service token's <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> as leaked. A leaked service token is disabled and must be rotated before it can be re-enabled. Cleared once the secret is rotated. Omitted if the token has not been reported as leaked.
+	LeakReportedAt pulumi.StringInput `pulumi:"leakReportedAt"`
+	// The secret scanning partner that reported the leak. Omitted if the token has not been reported as leaked.
+	LeakReporter pulumi.StringInput `pulumi:"leakReporter"`
 	// The name of the service token.
 	Name pulumi.StringInput `pulumi:"name"`
+	// Tags associated with the service token, as key-value pairs. On update, replaces all existing tags.
+	Tags pulumi.StringMapInput `pulumi:"tags"`
 }
 
 func (GetZeroTrustAccessServiceTokensResultArgs) ElementType() reflect.Type {
@@ -269,7 +285,7 @@ func (o GetZeroTrustAccessServiceTokensResultOutput) Duration() pulumi.StringOut
 	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.Duration }).(pulumi.StringOutput)
 }
 
-// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled at any time. Defaults to enabled when omitted on create.
+// Whether the service token is enabled. A disabled service token cannot be used to authenticate; both its current and previous <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> stop being accepted, but the token itself is preserved and can be re-enabled. A service token reported as leaked is disabled automatically and cannot be re-enabled until its secret is rotated; attempting to do so returns a 409. Defaults to enabled when omitted on create.
 func (o GetZeroTrustAccessServiceTokensResultOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -283,9 +299,29 @@ func (o GetZeroTrustAccessServiceTokensResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
+// Where the leaked <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> was found, if provided by the reporter. Omitted if the token has not been reported as leaked.
+func (o GetZeroTrustAccessServiceTokensResultOutput) LeakReportUrl() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.LeakReportUrl }).(pulumi.StringOutput)
+}
+
+// When a secret scanning partner reported this service token's <span pulumi-lang-nodejs="`clientSecret`" pulumi-lang-dotnet="`ClientSecret`" pulumi-lang-go="`clientSecret`" pulumi-lang-python="`client_secret`" pulumi-lang-yaml="`clientSecret`" pulumi-lang-java="`clientSecret`" pulumi-lang-hcl="`client_secret`">`clientSecret`</span> as leaked. A leaked service token is disabled and must be rotated before it can be re-enabled. Cleared once the secret is rotated. Omitted if the token has not been reported as leaked.
+func (o GetZeroTrustAccessServiceTokensResultOutput) LeakReportedAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.LeakReportedAt }).(pulumi.StringOutput)
+}
+
+// The secret scanning partner that reported the leak. Omitted if the token has not been reported as leaked.
+func (o GetZeroTrustAccessServiceTokensResultOutput) LeakReporter() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.LeakReporter }).(pulumi.StringOutput)
+}
+
 // The name of the service token.
 func (o GetZeroTrustAccessServiceTokensResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// Tags associated with the service token, as key-value pairs. On update, replaces all existing tags.
+func (o GetZeroTrustAccessServiceTokensResultOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessServiceTokensResult) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
 }
 
 type GetZeroTrustAccessServiceTokensResultArrayOutput struct{ *pulumi.OutputState }

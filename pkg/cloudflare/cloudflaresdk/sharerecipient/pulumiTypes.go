@@ -120,11 +120,11 @@ func (o ShareRecipientTypeArrayOutput) Index(i pulumi.IntInput) ShareRecipientTy
 }
 
 type ShareRecipientResource struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error *string `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId *string `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion *int `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal *bool `pulumi:"terminal"`
@@ -142,11 +142,11 @@ type ShareRecipientResourceInput interface {
 }
 
 type ShareRecipientResourceArgs struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error pulumi.StringPtrInput `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringPtrInput `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion pulumi.IntPtrInput `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal pulumi.BoolPtrInput `pulumi:"terminal"`
@@ -203,17 +203,17 @@ func (o ShareRecipientResourceOutput) ToShareRecipientResourceOutputWithContext(
 	return o
 }
 
-// Share Recipient error message.
+// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 func (o ShareRecipientResourceOutput) Error() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ShareRecipientResource) *string { return v.Error }).(pulumi.StringPtrOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o ShareRecipientResourceOutput) ResourceId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ShareRecipientResource) *string { return v.ResourceId }).(pulumi.StringPtrOutput)
 }
 
-// Resource Version.
+// Resource version applied to the recipient, if reconciliation has occurred.
 func (o ShareRecipientResourceOutput) ResourceVersion() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ShareRecipientResource) *int { return v.ResourceVersion }).(pulumi.IntPtrOutput)
 }
@@ -244,11 +244,11 @@ func (o ShareRecipientResourceArrayOutput) Index(i pulumi.IntInput) ShareRecipie
 }
 
 type GetShareRecipientResource struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error string `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion int `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal bool `pulumi:"terminal"`
@@ -266,11 +266,11 @@ type GetShareRecipientResourceInput interface {
 }
 
 type GetShareRecipientResourceArgs struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error pulumi.StringInput `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion pulumi.IntInput `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal pulumi.BoolInput `pulumi:"terminal"`
@@ -327,17 +327,17 @@ func (o GetShareRecipientResourceOutput) ToGetShareRecipientResourceOutputWithCo
 	return o
 }
 
-// Share Recipient error message.
+// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 func (o GetShareRecipientResourceOutput) Error() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientResource) string { return v.Error }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o GetShareRecipientResourceOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientResource) string { return v.ResourceId }).(pulumi.StringOutput)
 }
 
-// Resource Version.
+// Resource version applied to the recipient, if reconciliation has occurred.
 func (o GetShareRecipientResourceOutput) ResourceVersion() pulumi.IntOutput {
 	return o.ApplyT(func(v GetShareRecipientResource) int { return v.ResourceVersion }).(pulumi.IntOutput)
 }
@@ -375,11 +375,11 @@ type GetShareRecipientsResult struct {
 	// target state set by the API; the background reconciliation workflow
 	// drives <span pulumi-lang-nodejs="`currentAssociationStatus`" pulumi-lang-dotnet="`CurrentAssociationStatus`" pulumi-lang-go="`currentAssociationStatus`" pulumi-lang-python="`current_association_status`" pulumi-lang-yaml="`currentAssociationStatus`" pulumi-lang-java="`currentAssociationStatus`" pulumi-lang-hcl="`current_association_status`">`currentAssociationStatus`</span> toward it.
 	AssociationStatus string `pulumi:"associationStatus"`
-	// When the share was created.
+	// When the object was created.
 	Created string `pulumi:"created"`
 	// Share Recipient identifier tag.
 	Id string `pulumi:"id"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified  string                             `pulumi:"modified"`
 	Resources []GetShareRecipientsResultResource `pulumi:"resources"`
 }
@@ -403,11 +403,11 @@ type GetShareRecipientsResultArgs struct {
 	// target state set by the API; the background reconciliation workflow
 	// drives <span pulumi-lang-nodejs="`currentAssociationStatus`" pulumi-lang-dotnet="`CurrentAssociationStatus`" pulumi-lang-go="`currentAssociationStatus`" pulumi-lang-python="`current_association_status`" pulumi-lang-yaml="`currentAssociationStatus`" pulumi-lang-java="`currentAssociationStatus`" pulumi-lang-hcl="`current_association_status`">`currentAssociationStatus`</span> toward it.
 	AssociationStatus pulumi.StringInput `pulumi:"associationStatus"`
-	// When the share was created.
+	// When the object was created.
 	Created pulumi.StringInput `pulumi:"created"`
 	// Share Recipient identifier tag.
 	Id pulumi.StringInput `pulumi:"id"`
-	// When the share was modified.
+	// When the object was last modified.
 	Modified  pulumi.StringInput                         `pulumi:"modified"`
 	Resources GetShareRecipientsResultResourceArrayInput `pulumi:"resources"`
 }
@@ -476,7 +476,7 @@ func (o GetShareRecipientsResultOutput) AssociationStatus() pulumi.StringOutput 
 	return o.ApplyT(func(v GetShareRecipientsResult) string { return v.AssociationStatus }).(pulumi.StringOutput)
 }
 
-// When the share was created.
+// When the object was created.
 func (o GetShareRecipientsResultOutput) Created() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientsResult) string { return v.Created }).(pulumi.StringOutput)
 }
@@ -486,7 +486,7 @@ func (o GetShareRecipientsResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientsResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// When the share was modified.
+// When the object was last modified.
 func (o GetShareRecipientsResultOutput) Modified() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientsResult) string { return v.Modified }).(pulumi.StringOutput)
 }
@@ -516,11 +516,11 @@ func (o GetShareRecipientsResultArrayOutput) Index(i pulumi.IntInput) GetShareRe
 }
 
 type GetShareRecipientsResultResource struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error string `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId string `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion int `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal bool `pulumi:"terminal"`
@@ -538,11 +538,11 @@ type GetShareRecipientsResultResourceInput interface {
 }
 
 type GetShareRecipientsResultResourceArgs struct {
-	// Share Recipient error message.
+	// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 	Error pulumi.StringInput `pulumi:"error"`
-	// Share Resource identifier.
+	// Identifier assigned by the service that owns the shared resource.
 	ResourceId pulumi.StringInput `pulumi:"resourceId"`
-	// Resource Version.
+	// Resource version applied to the recipient, if reconciliation has occurred.
 	ResourceVersion pulumi.IntInput `pulumi:"resourceVersion"`
 	// Whether the error is terminal or will be continually retried.
 	Terminal pulumi.BoolInput `pulumi:"terminal"`
@@ -599,17 +599,17 @@ func (o GetShareRecipientsResultResourceOutput) ToGetShareRecipientsResultResour
 	return o
 }
 
-// Share Recipient error message.
+// Error from the most recent attempt to apply the resource to the recipient. Empty string when no error has been recorded.
 func (o GetShareRecipientsResultResourceOutput) Error() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientsResultResource) string { return v.Error }).(pulumi.StringOutput)
 }
 
-// Share Resource identifier.
+// Identifier assigned by the service that owns the shared resource.
 func (o GetShareRecipientsResultResourceOutput) ResourceId() pulumi.StringOutput {
 	return o.ApplyT(func(v GetShareRecipientsResultResource) string { return v.ResourceId }).(pulumi.StringOutput)
 }
 
-// Resource Version.
+// Resource version applied to the recipient, if reconciliation has occurred.
 func (o GetShareRecipientsResultResourceOutput) ResourceVersion() pulumi.IntOutput {
 	return o.ApplyT(func(v GetShareRecipientsResultResource) int { return v.ResourceVersion }).(pulumi.IntOutput)
 }

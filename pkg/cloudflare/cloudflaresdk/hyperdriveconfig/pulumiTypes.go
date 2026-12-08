@@ -14,9 +14,11 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type HyperdriveConfigCaching struct {
-	Disabled             *bool `pulumi:"disabled"`
-	MaxAge               *int  `pulumi:"maxAge"`
-	StaleWhileRevalidate *int  `pulumi:"staleWhileRevalidate"`
+	Disabled *bool `pulumi:"disabled"`
+	// Specify the maximum duration (in seconds) items should persist in the cache. Defaults to 60 seconds if not specified.
+	MaxAge *int `pulumi:"maxAge"`
+	// Specify the number of seconds the cache may serve a stale response. Defaults to 15 seconds if not specified.
+	StaleWhileRevalidate *int `pulumi:"staleWhileRevalidate"`
 }
 
 // HyperdriveConfigCachingInput is an input type that accepts HyperdriveConfigCachingArgs and HyperdriveConfigCachingOutput values.
@@ -31,9 +33,11 @@ type HyperdriveConfigCachingInput interface {
 }
 
 type HyperdriveConfigCachingArgs struct {
-	Disabled             pulumi.BoolPtrInput `pulumi:"disabled"`
-	MaxAge               pulumi.IntPtrInput  `pulumi:"maxAge"`
-	StaleWhileRevalidate pulumi.IntPtrInput  `pulumi:"staleWhileRevalidate"`
+	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
+	// Specify the maximum duration (in seconds) items should persist in the cache. Defaults to 60 seconds if not specified.
+	MaxAge pulumi.IntPtrInput `pulumi:"maxAge"`
+	// Specify the number of seconds the cache may serve a stale response. Defaults to 15 seconds if not specified.
+	StaleWhileRevalidate pulumi.IntPtrInput `pulumi:"staleWhileRevalidate"`
 }
 
 func (HyperdriveConfigCachingArgs) ElementType() reflect.Type {
@@ -117,10 +121,12 @@ func (o HyperdriveConfigCachingOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v HyperdriveConfigCaching) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
 
+// Specify the maximum duration (in seconds) items should persist in the cache. Defaults to 60 seconds if not specified.
 func (o HyperdriveConfigCachingOutput) MaxAge() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v HyperdriveConfigCaching) *int { return v.MaxAge }).(pulumi.IntPtrOutput)
 }
 
+// Specify the number of seconds the cache may serve a stale response. Defaults to 15 seconds if not specified.
 func (o HyperdriveConfigCachingOutput) StaleWhileRevalidate() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v HyperdriveConfigCaching) *int { return v.StaleWhileRevalidate }).(pulumi.IntPtrOutput)
 }
@@ -158,6 +164,7 @@ func (o HyperdriveConfigCachingPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	}).(pulumi.BoolPtrOutput)
 }
 
+// Specify the maximum duration (in seconds) items should persist in the cache. Defaults to 60 seconds if not specified.
 func (o HyperdriveConfigCachingPtrOutput) MaxAge() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *HyperdriveConfigCaching) *int {
 		if v == nil {
@@ -167,6 +174,7 @@ func (o HyperdriveConfigCachingPtrOutput) MaxAge() pulumi.IntPtrOutput {
 	}).(pulumi.IntPtrOutput)
 }
 
+// Specify the number of seconds the cache may serve a stale response. Defaults to 15 seconds if not specified.
 func (o HyperdriveConfigCachingPtrOutput) StaleWhileRevalidate() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v *HyperdriveConfigCaching) *int {
 		if v == nil {

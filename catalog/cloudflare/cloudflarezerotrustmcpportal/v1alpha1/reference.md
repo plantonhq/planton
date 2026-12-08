@@ -16,16 +16,16 @@ per-prompt/tool overrides, and fronts everything with Access policies on
 its hostname.
 
 The portal's id is user-supplied and IMMUTABLE (it keys the portal);
-hostname and name update in place. Cloudflare returns the servers
-collection in its own canonical order, so rows are declared as an
-unordered set -- reordering them is never a change.
+hostname and name update in place. The servers rows are an ordered list:
+they are applied in declaration order, and reordering them is an in-place
+update.
 
 ## Example
 
 ```yaml
 # Complete example manifest for CloudflareZeroTrustMcpPortal. Publishes a
 # curated, Access-protected collection of registered MCP servers on one
-# hostname. portal_id is immutable; server rows are an unordered set.
+# hostname. portal_id is immutable; server rows keep their declared order.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustMcpPortal
 metadata:
@@ -139,8 +139,8 @@ Gateway policies.
 
 `[]CloudflareZeroTrustMcpPortalServer`
 
-The MCP servers published through this portal. An UNORDERED set: the
-backend ignores declaration order and returns its own canonical order.
+The MCP servers published through this portal, in the order declared.
+Reordering them is an in-place update.
 
 ### spec.servers[].serverId
 

@@ -103,8 +103,10 @@ type PipelineSink struct {
 	Config    PipelineSinkConfigPtrOutput `pulumi:"config"`
 	CreatedAt pulumi.StringOutput         `pulumi:"createdAt"`
 	// Defines the output data format of a sink.
-	Format     PipelineSinkFormatPtrOutput `pulumi:"format"`
-	ModifiedAt pulumi.StringOutput         `pulumi:"modifiedAt"`
+	Format PipelineSinkFormatPtrOutput `pulumi:"format"`
+	// Indicates the latest version of this sink.
+	Latest     pulumi.IntOutput    `pulumi:"latest"`
+	ModifiedAt pulumi.StringOutput `pulumi:"modifiedAt"`
 	// Defines the name of the Sink.
 	Name pulumi.StringOutput `pulumi:"name"`
 	// Defines the schema of the events in the data stream.
@@ -112,6 +114,10 @@ type PipelineSink struct {
 	// Specifies the type of sink.
 	// Available values: "r2", "r2*data*catalog", <span pulumi-lang-nodejs=""basinCatalog"" pulumi-lang-dotnet=""BasinCatalog"" pulumi-lang-go=""basinCatalog"" pulumi-lang-python=""basin_catalog"" pulumi-lang-yaml=""basinCatalog"" pulumi-lang-java=""basinCatalog"" pulumi-lang-hcl=""basin_catalog"">"basinCatalog"</span>.
 	Type pulumi.StringOutput `pulumi:"type"`
+	// Lists the pipelines that use this sink. Omitted when no pipeline uses it.
+	UsedBies PipelineSinkUsedByArrayOutput `pulumi:"usedBies"`
+	// Indicates the version of this sink.
+	Version pulumi.IntOutput `pulumi:"version"`
 }
 
 // NewPipelineSink registers a new resource with the given unique name, arguments, and options.
@@ -159,8 +165,10 @@ type pipelineSinkState struct {
 	Config    *PipelineSinkConfig `pulumi:"config"`
 	CreatedAt *string             `pulumi:"createdAt"`
 	// Defines the output data format of a sink.
-	Format     *PipelineSinkFormat `pulumi:"format"`
-	ModifiedAt *string             `pulumi:"modifiedAt"`
+	Format *PipelineSinkFormat `pulumi:"format"`
+	// Indicates the latest version of this sink.
+	Latest     *int    `pulumi:"latest"`
+	ModifiedAt *string `pulumi:"modifiedAt"`
 	// Defines the name of the Sink.
 	Name *string `pulumi:"name"`
 	// Defines the schema of the events in the data stream.
@@ -168,6 +176,10 @@ type pipelineSinkState struct {
 	// Specifies the type of sink.
 	// Available values: "r2", "r2*data*catalog", <span pulumi-lang-nodejs=""basinCatalog"" pulumi-lang-dotnet=""BasinCatalog"" pulumi-lang-go=""basinCatalog"" pulumi-lang-python=""basin_catalog"" pulumi-lang-yaml=""basinCatalog"" pulumi-lang-java=""basinCatalog"" pulumi-lang-hcl=""basin_catalog"">"basinCatalog"</span>.
 	Type *string `pulumi:"type"`
+	// Lists the pipelines that use this sink. Omitted when no pipeline uses it.
+	UsedBies []PipelineSinkUsedBy `pulumi:"usedBies"`
+	// Indicates the version of this sink.
+	Version *int `pulumi:"version"`
 }
 
 type PipelineSinkState struct {
@@ -177,7 +189,9 @@ type PipelineSinkState struct {
 	Config    PipelineSinkConfigPtrInput
 	CreatedAt pulumi.StringPtrInput
 	// Defines the output data format of a sink.
-	Format     PipelineSinkFormatPtrInput
+	Format PipelineSinkFormatPtrInput
+	// Indicates the latest version of this sink.
+	Latest     pulumi.IntPtrInput
 	ModifiedAt pulumi.StringPtrInput
 	// Defines the name of the Sink.
 	Name pulumi.StringPtrInput
@@ -186,6 +200,10 @@ type PipelineSinkState struct {
 	// Specifies the type of sink.
 	// Available values: "r2", "r2*data*catalog", <span pulumi-lang-nodejs=""basinCatalog"" pulumi-lang-dotnet=""BasinCatalog"" pulumi-lang-go=""basinCatalog"" pulumi-lang-python=""basin_catalog"" pulumi-lang-yaml=""basinCatalog"" pulumi-lang-java=""basinCatalog"" pulumi-lang-hcl=""basin_catalog"">"basinCatalog"</span>.
 	Type pulumi.StringPtrInput
+	// Lists the pipelines that use this sink. Omitted when no pipeline uses it.
+	UsedBies PipelineSinkUsedByArrayInput
+	// Indicates the version of this sink.
+	Version pulumi.IntPtrInput
 }
 
 func (PipelineSinkState) ElementType() reflect.Type {
@@ -331,6 +349,11 @@ func (o PipelineSinkOutput) Format() PipelineSinkFormatPtrOutput {
 	return o.ApplyT(func(v *PipelineSink) PipelineSinkFormatPtrOutput { return v.Format }).(PipelineSinkFormatPtrOutput)
 }
 
+// Indicates the latest version of this sink.
+func (o PipelineSinkOutput) Latest() pulumi.IntOutput {
+	return o.ApplyT(func(v *PipelineSink) pulumi.IntOutput { return v.Latest }).(pulumi.IntOutput)
+}
+
 func (o PipelineSinkOutput) ModifiedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v *PipelineSink) pulumi.StringOutput { return v.ModifiedAt }).(pulumi.StringOutput)
 }
@@ -349,6 +372,16 @@ func (o PipelineSinkOutput) Schema() PipelineSinkSchemaPtrOutput {
 // Available values: "r2", "r2*data*catalog", <span pulumi-lang-nodejs=""basinCatalog"" pulumi-lang-dotnet=""BasinCatalog"" pulumi-lang-go=""basinCatalog"" pulumi-lang-python=""basin_catalog"" pulumi-lang-yaml=""basinCatalog"" pulumi-lang-java=""basinCatalog"" pulumi-lang-hcl=""basin_catalog"">"basinCatalog"</span>.
 func (o PipelineSinkOutput) Type() pulumi.StringOutput {
 	return o.ApplyT(func(v *PipelineSink) pulumi.StringOutput { return v.Type }).(pulumi.StringOutput)
+}
+
+// Lists the pipelines that use this sink. Omitted when no pipeline uses it.
+func (o PipelineSinkOutput) UsedBies() PipelineSinkUsedByArrayOutput {
+	return o.ApplyT(func(v *PipelineSink) PipelineSinkUsedByArrayOutput { return v.UsedBies }).(PipelineSinkUsedByArrayOutput)
+}
+
+// Indicates the version of this sink.
+func (o PipelineSinkOutput) Version() pulumi.IntOutput {
+	return o.ApplyT(func(v *PipelineSink) pulumi.IntOutput { return v.Version }).(pulumi.IntOutput)
 }
 
 type PipelineSinkArrayOutput struct{ *pulumi.OutputState }

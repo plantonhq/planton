@@ -13,8 +13,11 @@ import (
 
 // Accepted Permissions
 //
+// - `AI Gateway Metadata Read`
 // - `AI Gateway Read`
 // - `AI Gateway Write`
+// - `AI Search Index Engine`
+// - `Auto Rag Write Run Engine`
 //
 // ## Example Usage
 //
@@ -64,30 +67,41 @@ type LookupAiGatewayArgs struct {
 
 // A collection of values returned by getAiGateway.
 type LookupAiGatewayResult struct {
-	AccountId      *string `pulumi:"accountId"`
-	Authentication bool    `pulumi:"authentication"`
+	AccountId *string `pulumi:"accountId"`
+	// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
+	Authentication bool `pulumi:"authentication"`
 	// Requires customer-provided provider credentials and prevents fallback to Unified Billing.
-	ByokOnly                bool                   `pulumi:"byokOnly"`
-	CacheInvalidateOnUpdate bool                   `pulumi:"cacheInvalidateOnUpdate"`
-	CacheTtl                int                    `pulumi:"cacheTtl"`
-	CollectLogs             bool                   `pulumi:"collectLogs"`
-	CreatedAt               string                 `pulumi:"createdAt"`
-	Dlp                     GetAiGatewayDlp        `pulumi:"dlp"`
-	Filter                  *GetAiGatewayFilter    `pulumi:"filter"`
-	Guardrails              GetAiGatewayGuardrails `pulumi:"guardrails"`
+	ByokOnly                bool            `pulumi:"byokOnly"`
+	CacheInvalidateOnUpdate bool            `pulumi:"cacheInvalidateOnUpdate"`
+	CacheTtl                int             `pulumi:"cacheTtl"`
+	CollectLogs             bool            `pulumi:"collectLogs"`
+	CreatedAt               string          `pulumi:"createdAt"`
+	Dlp                     GetAiGatewayDlp `pulumi:"dlp"`
+	// FedRAMP compliance level: fedramp-medium or fedramp-high.
+	// Available values: "fedramp-medium", "fedramp-high".
+	FedrampLevel string `pulumi:"fedrampLevel"`
+	// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+	// Available values: "prefer", "require".
+	FedrampMode string                 `pulumi:"fedrampMode"`
+	Filter      *GetAiGatewayFilter    `pulumi:"filter"`
+	Guardrails  GetAiGatewayGuardrails `pulumi:"guardrails"`
 	// Unique identifier of the AI Gateway within the account.
-	Id                string `pulumi:"id"`
+	Id string `pulumi:"id"`
+	// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+	InternalId        string `pulumi:"internalId"`
 	IsDefault         bool   `pulumi:"isDefault"`
 	LogClassification bool   `pulumi:"logClassification"`
 	LogManagement     int    `pulumi:"logManagement"`
 	// Available values: "STOP*INSERTING", "DELETE*OLDEST".
-	LogManagementStrategy string             `pulumi:"logManagementStrategy"`
-	Logpush               bool               `pulumi:"logpush"`
-	LogpushPublicKey      string             `pulumi:"logpushPublicKey"`
-	ModifiedAt            string             `pulumi:"modifiedAt"`
-	Otels                 []GetAiGatewayOtel `pulumi:"otels"`
-	RateLimitingInterval  int                `pulumi:"rateLimitingInterval"`
-	RateLimitingLimit     int                `pulumi:"rateLimitingLimit"`
+	LogManagementStrategy string `pulumi:"logManagementStrategy"`
+	Logpush               bool   `pulumi:"logpush"`
+	LogpushPublicKey      string `pulumi:"logpushPublicKey"`
+	ModifiedAt            string `pulumi:"modifiedAt"`
+	// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+	MultiproviderEnabled bool               `pulumi:"multiproviderEnabled"`
+	Otels                []GetAiGatewayOtel `pulumi:"otels"`
+	RateLimitingInterval int                `pulumi:"rateLimitingInterval"`
+	RateLimitingLimit    int                `pulumi:"rateLimitingLimit"`
 	// Available values: "fixed", "sliding".
 	RateLimitingTechnique string `pulumi:"rateLimitingTechnique"`
 	// Backoff strategy for retry delays
@@ -98,8 +112,9 @@ type LookupAiGatewayResult struct {
 	// Maximum number of retry attempts for failed requests (1-5)
 	RetryMaxAttempts int                     `pulumi:"retryMaxAttempts"`
 	SpendLimits      GetAiGatewaySpendLimits `pulumi:"spendLimits"`
-	StoreId          string                  `pulumi:"storeId"`
-	Stripe           GetAiGatewayStripe      `pulumi:"stripe"`
+	// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
+	StoreId string             `pulumi:"storeId"`
+	Stripe  GetAiGatewayStripe `pulumi:"stripe"`
 	// Controls how Workers AI inference calls routed through this gateway are billed. 'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI Gateway using neuron-based pricing and delegates billing to AI Gateway.
 	// Available values: "postpaid", "unified".
 	WorkersAiBillingMode string `pulumi:"workersAiBillingMode"`
@@ -142,6 +157,7 @@ func (o LookupAiGatewayResultOutput) AccountId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) *string { return v.AccountId }).(pulumi.StringPtrOutput)
 }
 
+// Require authentication for gateway access. New gateways must have authentication enabled. Once enabled, authentication cannot be disabled.
 func (o LookupAiGatewayResultOutput) Authentication() pulumi.BoolOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) bool { return v.Authentication }).(pulumi.BoolOutput)
 }
@@ -171,6 +187,18 @@ func (o LookupAiGatewayResultOutput) Dlp() GetAiGatewayDlpOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) GetAiGatewayDlp { return v.Dlp }).(GetAiGatewayDlpOutput)
 }
 
+// FedRAMP compliance level: fedramp-medium or fedramp-high.
+// Available values: "fedramp-medium", "fedramp-high".
+func (o LookupAiGatewayResultOutput) FedrampLevel() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.FedrampLevel }).(pulumi.StringOutput)
+}
+
+// FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
+// Available values: "prefer", "require".
+func (o LookupAiGatewayResultOutput) FedrampMode() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.FedrampMode }).(pulumi.StringOutput)
+}
+
 func (o LookupAiGatewayResultOutput) Filter() GetAiGatewayFilterPtrOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) *GetAiGatewayFilter { return v.Filter }).(GetAiGatewayFilterPtrOutput)
 }
@@ -182,6 +210,11 @@ func (o LookupAiGatewayResultOutput) Guardrails() GetAiGatewayGuardrailsOutput {
 // Unique identifier of the AI Gateway within the account.
 func (o LookupAiGatewayResultOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
+// Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
+func (o LookupAiGatewayResultOutput) InternalId() pulumi.StringOutput {
+	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.InternalId }).(pulumi.StringOutput)
 }
 
 func (o LookupAiGatewayResultOutput) IsDefault() pulumi.BoolOutput {
@@ -211,6 +244,11 @@ func (o LookupAiGatewayResultOutput) LogpushPublicKey() pulumi.StringOutput {
 
 func (o LookupAiGatewayResultOutput) ModifiedAt() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.ModifiedAt }).(pulumi.StringOutput)
+}
+
+// Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
+func (o LookupAiGatewayResultOutput) MultiproviderEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v LookupAiGatewayResult) bool { return v.MultiproviderEnabled }).(pulumi.BoolOutput)
 }
 
 func (o LookupAiGatewayResultOutput) Otels() GetAiGatewayOtelArrayOutput {
@@ -250,6 +288,7 @@ func (o LookupAiGatewayResultOutput) SpendLimits() GetAiGatewaySpendLimitsOutput
 	return o.ApplyT(func(v LookupAiGatewayResult) GetAiGatewaySpendLimits { return v.SpendLimits }).(GetAiGatewaySpendLimitsOutput)
 }
 
+// Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.
 func (o LookupAiGatewayResultOutput) StoreId() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupAiGatewayResult) string { return v.StoreId }).(pulumi.StringOutput)
 }

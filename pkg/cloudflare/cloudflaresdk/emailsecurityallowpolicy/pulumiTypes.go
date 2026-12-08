@@ -17,6 +17,8 @@ type GetEmailSecurityAllowPolicyFilter struct {
 	// The sorting direction.
 	// Available values: "asc", "desc".
 	Direction *string `pulumi:"direction"`
+	// Filter to return only expired policies (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only policies that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+	Expired *bool `pulumi:"expired"`
 	// Filter to show only policies where messages from the sender are exempted from Spam, Spoof, and Bulk dispositions (not Malicious or Suspicious).
 	IsAcceptableSender *bool `pulumi:"isAcceptableSender"`
 	// Filter to show only policies where messages to the recipient bypass all detections.
@@ -52,6 +54,8 @@ type GetEmailSecurityAllowPolicyFilterArgs struct {
 	// The sorting direction.
 	// Available values: "asc", "desc".
 	Direction pulumi.StringPtrInput `pulumi:"direction"`
+	// Filter to return only expired policies (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only policies that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+	Expired pulumi.BoolPtrInput `pulumi:"expired"`
 	// Filter to show only policies where messages from the sender are exempted from Spam, Spoof, and Bulk dispositions (not Malicious or Suspicious).
 	IsAcceptableSender pulumi.BoolPtrInput `pulumi:"isAcceptableSender"`
 	// Filter to show only policies where messages to the recipient bypass all detections.
@@ -155,6 +159,11 @@ func (o GetEmailSecurityAllowPolicyFilterOutput) Direction() pulumi.StringPtrOut
 	return o.ApplyT(func(v GetEmailSecurityAllowPolicyFilter) *string { return v.Direction }).(pulumi.StringPtrOutput)
 }
 
+// Filter to return only expired policies (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only policies that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+func (o GetEmailSecurityAllowPolicyFilterOutput) Expired() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v GetEmailSecurityAllowPolicyFilter) *bool { return v.Expired }).(pulumi.BoolPtrOutput)
+}
+
 // Filter to show only policies where messages from the sender are exempted from Spam, Spoof, and Bulk dispositions (not Malicious or Suspicious).
 func (o GetEmailSecurityAllowPolicyFilterOutput) IsAcceptableSender() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v GetEmailSecurityAllowPolicyFilter) *bool { return v.IsAcceptableSender }).(pulumi.BoolPtrOutput)
@@ -230,6 +239,16 @@ func (o GetEmailSecurityAllowPolicyFilterPtrOutput) Direction() pulumi.StringPtr
 		}
 		return v.Direction
 	}).(pulumi.StringPtrOutput)
+}
+
+// Filter to return only expired policies (<span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>) or only policies that still apply (<span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`" pulumi-lang-hcl="`false`">`false`</span>). Omit to return both.
+func (o GetEmailSecurityAllowPolicyFilterPtrOutput) Expired() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *GetEmailSecurityAllowPolicyFilter) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Expired
+	}).(pulumi.BoolPtrOutput)
 }
 
 // Filter to show only policies where messages from the sender are exempted from Spam, Spoof, and Bulk dispositions (not Malicious or Suspicious).

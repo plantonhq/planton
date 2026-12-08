@@ -7,7 +7,7 @@ Provisions a Cloudflare Tunnel (cloudflared): a secure, outbound-only connection
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Tunnel** — the cloudflared tunnel object and its run token
-- **Ingress configuration** — created only when `configSrc` is `cloudflare`; provisioned as its own provider resource, so editing ingress never recreates the tunnel
+- **Ingress configuration** — created only when `configSrc` is `cloudflare` and the spec holds ingress rules; provisioned as its own provider resource, so editing ingress never recreates the tunnel, and removing the last rule clears the remote configuration at Cloudflare
 
 ## Before You Deploy
 

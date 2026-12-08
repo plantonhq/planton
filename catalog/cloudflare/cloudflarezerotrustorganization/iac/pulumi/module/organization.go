@@ -26,7 +26,10 @@ func organization(
 ) error {
 	spec := locals.CloudflareZeroTrustOrganization.Spec
 
-	args := &zerotrustorganization.ZeroTrustOrganizationArgs{}
+	args := &zerotrustorganization.ZeroTrustOrganizationArgs{
+		// Always sent: the provider defaults it to false when left out.
+		DisableEndUserAppCreation: pulumi.Bool(spec.GetDisableEndUserAppCreation()),
+	}
 
 	// Exactly one scope is set (CEL-enforced). The provider prefers
 	// account_id when both are present -- our spec never produces that.

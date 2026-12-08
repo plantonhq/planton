@@ -1,6 +1,6 @@
 # Cloudflare Notification Webhook
 
-Registers a webhook destination for Cloudflare alerting: the HTTPS endpoint — a Slack, Google Chat, Discord, Feishu, Datadog, Opsgenie, or Splunk integration, or any generic receiver you run — that Cloudflare Notification Policy resources deliver alerts to. Cloudflare inspects the URL, infers the destination type itself, and shapes each alert payload accordingly; the inferred type is reported back as an output. A plain CRUD resource: real create, update, and delete, with only the account forcing replacement.
+Registers a webhook destination for Cloudflare alerting: the HTTPS endpoint — a Slack, Google Chat, Discord, Feishu, Datadog, Opsgenie, or Splunk integration, or any generic receiver you run — that Cloudflare Notification Policy resources deliver alerts to. Cloudflare inspects the URL, infers the destination type itself, and shapes each alert payload accordingly; the inferred type is reported back as an output. The name updates in place; the account, the URL and the secret force replacement, and the policies that reference the destination follow its new id in place.
 
 ## What Gets Created
 
@@ -55,7 +55,7 @@ These are the most important decisions when configuring a notification webhook. 
 
 **The type is a server-side echo, not a choice.** Cloudflare classifies the destination from the URL — Slack, Google Chat, Discord, Feishu, Datadog, Opsgenie, Splunk, or generic — and the classification changes how the payload is shaped. There is no override: if you need Slack-formatted messages, the URL must be a Slack incoming-webhook URL; a generic proxy in front of Slack gets generic payloads.
 
-**The secret is write-only, forever.** Cloudflare never returns `secret` in any API response — drift on it cannot be detected, an imported destination arrives with an empty secret, and re-applying is what puts your configured value back. Provide a managed-secret reference so the platform resolves it just-in-time at deploy, and treat rotation as "set the new value and apply," never as "check what's there."
+**The secret is write-only, forever.** Cloudflare never returns `secret` in any API response, so drift on it cannot be detected. Cloudflare's update applies only the name, so a new secret (or a new URL) replaces the destination: rotation is "set the new value and apply," and the apply makes a new destination with a new id that the referencing policies pick up in place. An imported destination whose manifest sets a secret is replaced once on its first apply, which is what puts your configured value in place. Provide a managed-secret reference so the platform resolves it just-in-time at deploy.
 
 **For Datadog, Splunk, and Opsgenie, `secret` carries the vendor API key.** It is not a verify-the-sender shared secret in those cases — the same field does double duty by Cloudflare's design.
 

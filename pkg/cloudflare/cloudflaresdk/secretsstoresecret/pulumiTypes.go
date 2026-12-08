@@ -226,7 +226,7 @@ type GetSecretsStoreSecretsResult struct {
 	Modified string `pulumi:"modified"`
 	// The name of the secret.
 	Name string `pulumi:"name"`
-	// The list of services that can use this secret.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret.
 	Scopes []string `pulumi:"scopes"`
 	// Available values: "pending", "active", "deleted".
 	Status string `pulumi:"status"`
@@ -256,7 +256,7 @@ type GetSecretsStoreSecretsResultArgs struct {
 	Modified pulumi.StringInput `pulumi:"modified"`
 	// The name of the secret.
 	Name pulumi.StringInput `pulumi:"name"`
-	// The list of services that can use this secret.
+	// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret.
 	Scopes pulumi.StringArrayInput `pulumi:"scopes"`
 	// Available values: "pending", "active", "deleted".
 	Status pulumi.StringInput `pulumi:"status"`
@@ -340,7 +340,7 @@ func (o GetSecretsStoreSecretsResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetSecretsStoreSecretsResult) string { return v.Name }).(pulumi.StringOutput)
 }
 
-// The list of services that can use this secret.
+// The list of services that can use this secret, or null when the secret inherits its store's scopes. Set it to null in a patch to inherit again. An empty list lets no service use the secret.
 func (o GetSecretsStoreSecretsResultOutput) Scopes() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetSecretsStoreSecretsResult) []string { return v.Scopes }).(pulumi.StringArrayOutput)
 }

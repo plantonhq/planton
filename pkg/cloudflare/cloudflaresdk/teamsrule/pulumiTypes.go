@@ -18,7 +18,7 @@ type TeamsRuleExpiration struct {
 	Duration *int `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired *bool `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt string `pulumi:"expiresAt"`
 }
 
@@ -38,7 +38,7 @@ type TeamsRuleExpirationArgs struct {
 	Duration pulumi.IntPtrInput `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired pulumi.BoolPtrInput `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 }
 
@@ -129,7 +129,7 @@ func (o TeamsRuleExpirationOutput) Expired() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v TeamsRuleExpiration) *bool { return v.Expired }).(pulumi.BoolPtrOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o TeamsRuleExpirationOutput) ExpiresAt() pulumi.StringOutput {
 	return o.ApplyT(func(v TeamsRuleExpiration) string { return v.ExpiresAt }).(pulumi.StringOutput)
 }
@@ -178,7 +178,7 @@ func (o TeamsRuleExpirationPtrOutput) Expired() pulumi.BoolPtrOutput {
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o TeamsRuleExpirationPtrOutput) ExpiresAt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *TeamsRuleExpiration) *string {
 		if v == nil {
@@ -193,8 +193,6 @@ type TeamsRuleRuleSettings struct {
 	AddHeaders map[string][]string `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass *bool `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh *TeamsRuleRuleSettingsAuditSsh `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls *TeamsRuleRuleSettingsBisoAdminControls `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -215,6 +213,8 @@ type TeamsRuleRuleSettings struct {
 	Egress *TeamsRuleRuleSettingsEgress `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy *TeamsRuleRuleSettingsForensicCopy `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward *TeamsRuleRuleSettingsForward `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches *bool `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -263,8 +263,6 @@ type TeamsRuleRuleSettingsArgs struct {
 	AddHeaders pulumi.StringArrayMapInput `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass pulumi.BoolPtrInput `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh TeamsRuleRuleSettingsAuditSshPtrInput `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls TeamsRuleRuleSettingsBisoAdminControlsPtrInput `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -285,6 +283,8 @@ type TeamsRuleRuleSettingsArgs struct {
 	Egress TeamsRuleRuleSettingsEgressPtrInput `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy TeamsRuleRuleSettingsForensicCopyPtrInput `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward TeamsRuleRuleSettingsForwardPtrInput `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches pulumi.BoolPtrInput `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -404,11 +404,6 @@ func (o TeamsRuleRuleSettingsOutput) AllowChildBypass() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v TeamsRuleRuleSettings) *bool { return v.AllowChildBypass }).(pulumi.BoolPtrOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o TeamsRuleRuleSettingsOutput) AuditSsh() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o.ApplyT(func(v TeamsRuleRuleSettings) *TeamsRuleRuleSettingsAuditSsh { return v.AuditSsh }).(TeamsRuleRuleSettingsAuditSshPtrOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o TeamsRuleRuleSettingsOutput) BisoAdminControls() TeamsRuleRuleSettingsBisoAdminControlsPtrOutput {
 	return o.ApplyT(func(v TeamsRuleRuleSettings) *TeamsRuleRuleSettingsBisoAdminControls { return v.BisoAdminControls }).(TeamsRuleRuleSettingsBisoAdminControlsPtrOutput)
@@ -457,6 +452,11 @@ func (o TeamsRuleRuleSettingsOutput) Egress() TeamsRuleRuleSettingsEgressPtrOutp
 // Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 func (o TeamsRuleRuleSettingsOutput) ForensicCopy() TeamsRuleRuleSettingsForensicCopyPtrOutput {
 	return o.ApplyT(func(v TeamsRuleRuleSettings) *TeamsRuleRuleSettingsForensicCopy { return v.ForensicCopy }).(TeamsRuleRuleSettingsForensicCopyPtrOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o TeamsRuleRuleSettingsOutput) Forward() TeamsRuleRuleSettingsForwardPtrOutput {
+	return o.ApplyT(func(v TeamsRuleRuleSettings) *TeamsRuleRuleSettingsForward { return v.Forward }).(TeamsRuleRuleSettingsForwardPtrOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -582,16 +582,6 @@ func (o TeamsRuleRuleSettingsPtrOutput) AllowChildBypass() pulumi.BoolPtrOutput 
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o TeamsRuleRuleSettingsPtrOutput) AuditSsh() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o.ApplyT(func(v *TeamsRuleRuleSettings) *TeamsRuleRuleSettingsAuditSsh {
-		if v == nil {
-			return nil
-		}
-		return v.AuditSsh
-	}).(TeamsRuleRuleSettingsAuditSshPtrOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o TeamsRuleRuleSettingsPtrOutput) BisoAdminControls() TeamsRuleRuleSettingsBisoAdminControlsPtrOutput {
 	return o.ApplyT(func(v *TeamsRuleRuleSettings) *TeamsRuleRuleSettingsBisoAdminControls {
@@ -690,6 +680,16 @@ func (o TeamsRuleRuleSettingsPtrOutput) ForensicCopy() TeamsRuleRuleSettingsFore
 		}
 		return v.ForensicCopy
 	}).(TeamsRuleRuleSettingsForensicCopyPtrOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o TeamsRuleRuleSettingsPtrOutput) Forward() TeamsRuleRuleSettingsForwardPtrOutput {
+	return o.ApplyT(func(v *TeamsRuleRuleSettings) *TeamsRuleRuleSettingsForward {
+		if v == nil {
+			return nil
+		}
+		return v.Forward
+	}).(TeamsRuleRuleSettingsForwardPtrOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -842,143 +842,6 @@ func (o TeamsRuleRuleSettingsPtrOutput) UntrustedCert() TeamsRuleRuleSettingsUnt
 	}).(TeamsRuleRuleSettingsUntrustedCertPtrOutput)
 }
 
-type TeamsRuleRuleSettingsAuditSsh struct {
-	// Enable SSH command logging.
-	CommandLogging *bool `pulumi:"commandLogging"`
-}
-
-// TeamsRuleRuleSettingsAuditSshInput is an input type that accepts TeamsRuleRuleSettingsAuditSshArgs and TeamsRuleRuleSettingsAuditSshOutput values.
-// You can construct a concrete instance of `TeamsRuleRuleSettingsAuditSshInput` via:
-//
-//	TeamsRuleRuleSettingsAuditSshArgs{...}
-type TeamsRuleRuleSettingsAuditSshInput interface {
-	pulumi.Input
-
-	ToTeamsRuleRuleSettingsAuditSshOutput() TeamsRuleRuleSettingsAuditSshOutput
-	ToTeamsRuleRuleSettingsAuditSshOutputWithContext(context.Context) TeamsRuleRuleSettingsAuditSshOutput
-}
-
-type TeamsRuleRuleSettingsAuditSshArgs struct {
-	// Enable SSH command logging.
-	CommandLogging pulumi.BoolPtrInput `pulumi:"commandLogging"`
-}
-
-func (TeamsRuleRuleSettingsAuditSshArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*TeamsRuleRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i TeamsRuleRuleSettingsAuditSshArgs) ToTeamsRuleRuleSettingsAuditSshOutput() TeamsRuleRuleSettingsAuditSshOutput {
-	return i.ToTeamsRuleRuleSettingsAuditSshOutputWithContext(context.Background())
-}
-
-func (i TeamsRuleRuleSettingsAuditSshArgs) ToTeamsRuleRuleSettingsAuditSshOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsAuditSshOutput)
-}
-
-func (i TeamsRuleRuleSettingsAuditSshArgs) ToTeamsRuleRuleSettingsAuditSshPtrOutput() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return i.ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (i TeamsRuleRuleSettingsAuditSshArgs) ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsAuditSshOutput).ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(ctx)
-}
-
-// TeamsRuleRuleSettingsAuditSshPtrInput is an input type that accepts TeamsRuleRuleSettingsAuditSshArgs, TeamsRuleRuleSettingsAuditSshPtr and TeamsRuleRuleSettingsAuditSshPtrOutput values.
-// You can construct a concrete instance of `TeamsRuleRuleSettingsAuditSshPtrInput` via:
-//
-//	        TeamsRuleRuleSettingsAuditSshArgs{...}
-//
-//	or:
-//
-//	        nil
-type TeamsRuleRuleSettingsAuditSshPtrInput interface {
-	pulumi.Input
-
-	ToTeamsRuleRuleSettingsAuditSshPtrOutput() TeamsRuleRuleSettingsAuditSshPtrOutput
-	ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(context.Context) TeamsRuleRuleSettingsAuditSshPtrOutput
-}
-
-type teamsRuleRuleSettingsAuditSshPtrType TeamsRuleRuleSettingsAuditSshArgs
-
-func TeamsRuleRuleSettingsAuditSshPtr(v *TeamsRuleRuleSettingsAuditSshArgs) TeamsRuleRuleSettingsAuditSshPtrInput {
-	return (*teamsRuleRuleSettingsAuditSshPtrType)(v)
-}
-
-func (*teamsRuleRuleSettingsAuditSshPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**TeamsRuleRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i *teamsRuleRuleSettingsAuditSshPtrType) ToTeamsRuleRuleSettingsAuditSshPtrOutput() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return i.ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (i *teamsRuleRuleSettingsAuditSshPtrType) ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsAuditSshPtrOutput)
-}
-
-type TeamsRuleRuleSettingsAuditSshOutput struct{ *pulumi.OutputState }
-
-func (TeamsRuleRuleSettingsAuditSshOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*TeamsRuleRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o TeamsRuleRuleSettingsAuditSshOutput) ToTeamsRuleRuleSettingsAuditSshOutput() TeamsRuleRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o TeamsRuleRuleSettingsAuditSshOutput) ToTeamsRuleRuleSettingsAuditSshOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o TeamsRuleRuleSettingsAuditSshOutput) ToTeamsRuleRuleSettingsAuditSshPtrOutput() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o.ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (o TeamsRuleRuleSettingsAuditSshOutput) ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v TeamsRuleRuleSettingsAuditSsh) *TeamsRuleRuleSettingsAuditSsh {
-		return &v
-	}).(TeamsRuleRuleSettingsAuditSshPtrOutput)
-}
-
-// Enable SSH command logging.
-func (o TeamsRuleRuleSettingsAuditSshOutput) CommandLogging() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v TeamsRuleRuleSettingsAuditSsh) *bool { return v.CommandLogging }).(pulumi.BoolPtrOutput)
-}
-
-type TeamsRuleRuleSettingsAuditSshPtrOutput struct{ *pulumi.OutputState }
-
-func (TeamsRuleRuleSettingsAuditSshPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**TeamsRuleRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o TeamsRuleRuleSettingsAuditSshPtrOutput) ToTeamsRuleRuleSettingsAuditSshPtrOutput() TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o
-}
-
-func (o TeamsRuleRuleSettingsAuditSshPtrOutput) ToTeamsRuleRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsAuditSshPtrOutput {
-	return o
-}
-
-func (o TeamsRuleRuleSettingsAuditSshPtrOutput) Elem() TeamsRuleRuleSettingsAuditSshOutput {
-	return o.ApplyT(func(v *TeamsRuleRuleSettingsAuditSsh) TeamsRuleRuleSettingsAuditSsh {
-		if v != nil {
-			return *v
-		}
-		var ret TeamsRuleRuleSettingsAuditSsh
-		return ret
-	}).(TeamsRuleRuleSettingsAuditSshOutput)
-}
-
-// Enable SSH command logging.
-func (o TeamsRuleRuleSettingsAuditSshPtrOutput) CommandLogging() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *TeamsRuleRuleSettingsAuditSsh) *bool {
-		if v == nil {
-			return nil
-		}
-		return v.CommandLogging
-	}).(pulumi.BoolPtrOutput)
-}
-
 type TeamsRuleRuleSettingsBisoAdminControls struct {
 	// Configure copy behavior. If set to remote*only, users cannot copy isolated content from the remote browser to the local clipboard. If this field is absent, copying remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -996,8 +859,8 @@ type TeamsRuleRuleSettingsBisoAdminControls struct {
 	Dp *bool `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du *bool `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard *string `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -1043,8 +906,8 @@ type TeamsRuleRuleSettingsBisoAdminControlsArgs struct {
 	Dp pulumi.BoolPtrInput `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du pulumi.BoolPtrInput `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard pulumi.StringPtrInput `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -1176,8 +1039,8 @@ func (o TeamsRuleRuleSettingsBisoAdminControlsOutput) Du() pulumi.BoolPtrOutput 
 	return o.ApplyT(func(v TeamsRuleRuleSettingsBisoAdminControls) *bool { return v.Du }).(pulumi.BoolPtrOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o TeamsRuleRuleSettingsBisoAdminControlsOutput) Keyboard() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TeamsRuleRuleSettingsBisoAdminControls) *string { return v.Keyboard }).(pulumi.StringPtrOutput)
 }
@@ -1307,8 +1170,8 @@ func (o TeamsRuleRuleSettingsBisoAdminControlsPtrOutput) Du() pulumi.BoolPtrOutp
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o TeamsRuleRuleSettingsBisoAdminControlsPtrOutput) Keyboard() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *TeamsRuleRuleSettingsBisoAdminControls) *string {
 		if v == nil {
@@ -2390,6 +2253,143 @@ func (o TeamsRuleRuleSettingsForensicCopyPtrOutput) Enabled() pulumi.BoolPtrOutp
 		}
 		return v.Enabled
 	}).(pulumi.BoolPtrOutput)
+}
+
+type TeamsRuleRuleSettingsForward struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId string `pulumi:"workerId"`
+}
+
+// TeamsRuleRuleSettingsForwardInput is an input type that accepts TeamsRuleRuleSettingsForwardArgs and TeamsRuleRuleSettingsForwardOutput values.
+// You can construct a concrete instance of `TeamsRuleRuleSettingsForwardInput` via:
+//
+//	TeamsRuleRuleSettingsForwardArgs{...}
+type TeamsRuleRuleSettingsForwardInput interface {
+	pulumi.Input
+
+	ToTeamsRuleRuleSettingsForwardOutput() TeamsRuleRuleSettingsForwardOutput
+	ToTeamsRuleRuleSettingsForwardOutputWithContext(context.Context) TeamsRuleRuleSettingsForwardOutput
+}
+
+type TeamsRuleRuleSettingsForwardArgs struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId pulumi.StringInput `pulumi:"workerId"`
+}
+
+func (TeamsRuleRuleSettingsForwardArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsRuleRuleSettingsForward)(nil)).Elem()
+}
+
+func (i TeamsRuleRuleSettingsForwardArgs) ToTeamsRuleRuleSettingsForwardOutput() TeamsRuleRuleSettingsForwardOutput {
+	return i.ToTeamsRuleRuleSettingsForwardOutputWithContext(context.Background())
+}
+
+func (i TeamsRuleRuleSettingsForwardArgs) ToTeamsRuleRuleSettingsForwardOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsForwardOutput)
+}
+
+func (i TeamsRuleRuleSettingsForwardArgs) ToTeamsRuleRuleSettingsForwardPtrOutput() TeamsRuleRuleSettingsForwardPtrOutput {
+	return i.ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (i TeamsRuleRuleSettingsForwardArgs) ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsForwardOutput).ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(ctx)
+}
+
+// TeamsRuleRuleSettingsForwardPtrInput is an input type that accepts TeamsRuleRuleSettingsForwardArgs, TeamsRuleRuleSettingsForwardPtr and TeamsRuleRuleSettingsForwardPtrOutput values.
+// You can construct a concrete instance of `TeamsRuleRuleSettingsForwardPtrInput` via:
+//
+//	        TeamsRuleRuleSettingsForwardArgs{...}
+//
+//	or:
+//
+//	        nil
+type TeamsRuleRuleSettingsForwardPtrInput interface {
+	pulumi.Input
+
+	ToTeamsRuleRuleSettingsForwardPtrOutput() TeamsRuleRuleSettingsForwardPtrOutput
+	ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(context.Context) TeamsRuleRuleSettingsForwardPtrOutput
+}
+
+type teamsRuleRuleSettingsForwardPtrType TeamsRuleRuleSettingsForwardArgs
+
+func TeamsRuleRuleSettingsForwardPtr(v *TeamsRuleRuleSettingsForwardArgs) TeamsRuleRuleSettingsForwardPtrInput {
+	return (*teamsRuleRuleSettingsForwardPtrType)(v)
+}
+
+func (*teamsRuleRuleSettingsForwardPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsRuleRuleSettingsForward)(nil)).Elem()
+}
+
+func (i *teamsRuleRuleSettingsForwardPtrType) ToTeamsRuleRuleSettingsForwardPtrOutput() TeamsRuleRuleSettingsForwardPtrOutput {
+	return i.ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (i *teamsRuleRuleSettingsForwardPtrType) ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsRuleRuleSettingsForwardPtrOutput)
+}
+
+type TeamsRuleRuleSettingsForwardOutput struct{ *pulumi.OutputState }
+
+func (TeamsRuleRuleSettingsForwardOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsRuleRuleSettingsForward)(nil)).Elem()
+}
+
+func (o TeamsRuleRuleSettingsForwardOutput) ToTeamsRuleRuleSettingsForwardOutput() TeamsRuleRuleSettingsForwardOutput {
+	return o
+}
+
+func (o TeamsRuleRuleSettingsForwardOutput) ToTeamsRuleRuleSettingsForwardOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardOutput {
+	return o
+}
+
+func (o TeamsRuleRuleSettingsForwardOutput) ToTeamsRuleRuleSettingsForwardPtrOutput() TeamsRuleRuleSettingsForwardPtrOutput {
+	return o.ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (o TeamsRuleRuleSettingsForwardOutput) ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v TeamsRuleRuleSettingsForward) *TeamsRuleRuleSettingsForward {
+		return &v
+	}).(TeamsRuleRuleSettingsForwardPtrOutput)
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o TeamsRuleRuleSettingsForwardOutput) WorkerId() pulumi.StringOutput {
+	return o.ApplyT(func(v TeamsRuleRuleSettingsForward) string { return v.WorkerId }).(pulumi.StringOutput)
+}
+
+type TeamsRuleRuleSettingsForwardPtrOutput struct{ *pulumi.OutputState }
+
+func (TeamsRuleRuleSettingsForwardPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsRuleRuleSettingsForward)(nil)).Elem()
+}
+
+func (o TeamsRuleRuleSettingsForwardPtrOutput) ToTeamsRuleRuleSettingsForwardPtrOutput() TeamsRuleRuleSettingsForwardPtrOutput {
+	return o
+}
+
+func (o TeamsRuleRuleSettingsForwardPtrOutput) ToTeamsRuleRuleSettingsForwardPtrOutputWithContext(ctx context.Context) TeamsRuleRuleSettingsForwardPtrOutput {
+	return o
+}
+
+func (o TeamsRuleRuleSettingsForwardPtrOutput) Elem() TeamsRuleRuleSettingsForwardOutput {
+	return o.ApplyT(func(v *TeamsRuleRuleSettingsForward) TeamsRuleRuleSettingsForward {
+		if v != nil {
+			return *v
+		}
+		var ret TeamsRuleRuleSettingsForward
+		return ret
+	}).(TeamsRuleRuleSettingsForwardOutput)
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o TeamsRuleRuleSettingsForwardPtrOutput) WorkerId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *TeamsRuleRuleSettingsForward) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.WorkerId
+	}).(pulumi.StringPtrOutput)
 }
 
 type TeamsRuleRuleSettingsL4override struct {
@@ -3767,8 +3767,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleExpirationPtrInput)(nil)).Elem(), TeamsRuleExpirationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsInput)(nil)).Elem(), TeamsRuleRuleSettingsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsAuditSshInput)(nil)).Elem(), TeamsRuleRuleSettingsAuditSshArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsAuditSshPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsAuditSshArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsBisoAdminControlsInput)(nil)).Elem(), TeamsRuleRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsBisoAdminControlsPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsBlockPageInput)(nil)).Elem(), TeamsRuleRuleSettingsBlockPageArgs{})
@@ -3785,6 +3783,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsEgressPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsEgressArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsForensicCopyInput)(nil)).Elem(), TeamsRuleRuleSettingsForensicCopyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsForensicCopyPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsForensicCopyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsForwardInput)(nil)).Elem(), TeamsRuleRuleSettingsForwardArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsForwardPtrInput)(nil)).Elem(), TeamsRuleRuleSettingsForwardArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsL4overrideInput)(nil)).Elem(), TeamsRuleRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsL4overridePtrInput)(nil)).Elem(), TeamsRuleRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsRuleRuleSettingsNotificationSettingsInput)(nil)).Elem(), TeamsRuleRuleSettingsNotificationSettingsArgs{})
@@ -3805,8 +3805,6 @@ func init() {
 	pulumi.RegisterOutputType(TeamsRuleExpirationPtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsPtrOutput{})
-	pulumi.RegisterOutputType(TeamsRuleRuleSettingsAuditSshOutput{})
-	pulumi.RegisterOutputType(TeamsRuleRuleSettingsAuditSshPtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsBisoAdminControlsOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsBisoAdminControlsPtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsBlockPageOutput{})
@@ -3823,6 +3821,8 @@ func init() {
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsEgressPtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsForensicCopyOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsForensicCopyPtrOutput{})
+	pulumi.RegisterOutputType(TeamsRuleRuleSettingsForwardOutput{})
+	pulumi.RegisterOutputType(TeamsRuleRuleSettingsForwardPtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsL4overrideOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsL4overridePtrOutput{})
 	pulumi.RegisterOutputType(TeamsRuleRuleSettingsNotificationSettingsOutput{})

@@ -84,6 +84,8 @@ type LookupFlagshipFlagResult struct {
 	Id string `pulumi:"id"`
 	// Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 	Key string `pulumi:"key"`
+	// Key-value metadata associated with the flag. Returned only when the flag has metadata.
+	Metadata interface{} `pulumi:"metadata"`
 	// Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.
 	Rules []GetFlagshipFlagRule `pulumi:"rules"`
 	// Value type of the flag's variations. Inferred from the variation values on write, so it may be omitted in requests.
@@ -172,6 +174,11 @@ func (o LookupFlagshipFlagResultOutput) Id() pulumi.StringOutput {
 // Unique identifier for the flag within an app. Used in all evaluation and SDK calls.
 func (o LookupFlagshipFlagResultOutput) Key() pulumi.StringOutput {
 	return o.ApplyT(func(v LookupFlagshipFlagResult) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// Key-value metadata associated with the flag. Returned only when the flag has metadata.
+func (o LookupFlagshipFlagResultOutput) Metadata() pulumi.AnyOutput {
+	return o.ApplyT(func(v LookupFlagshipFlagResult) interface{} { return v.Metadata }).(pulumi.AnyOutput)
 }
 
 // Targeting rules evaluated in ascending <span pulumi-lang-nodejs="`priority`" pulumi-lang-dotnet="`Priority`" pulumi-lang-go="`priority`" pulumi-lang-python="`priority`" pulumi-lang-yaml="`priority`" pulumi-lang-java="`priority`" pulumi-lang-hcl="`priority`">`priority`</span>; the first matching rule wins. An empty array means the flag always serves <span pulumi-lang-nodejs="`defaultVariation`" pulumi-lang-dotnet="`DefaultVariation`" pulumi-lang-go="`defaultVariation`" pulumi-lang-python="`default_variation`" pulumi-lang-yaml="`defaultVariation`" pulumi-lang-java="`defaultVariation`" pulumi-lang-hcl="`default_variation`">`defaultVariation`</span>.

@@ -18,9 +18,9 @@ The portal is HOSTED by Cloudflare on your zone (unlike MCP servers, whose hostn
 
 Cloudflare validates every prompt/tool override against the server's actually-synced inventory: an override naming a tool the server has not synced is rejected at write with error 7001 "Tool 'x' does not exist on server" (live-measured). Register the server, let its background sync succeed, then add overrides -- an override written in the same change as a brand-new server usually races the sync and fails.
 
-## Rows are a set; some overrides are write-only
+## Rows keep their order; some overrides are write-only
 
-Server rows carry no order -- the backend returns its own canonical order, and reordering manifest rows never plans a change. Within a row's prompt/tool overrides, `alias` and `description` are WRITE-ONLY per portal (the API returns them under different names, so the provider never reads them back): they cannot drift, and they land empty on import -- re-assert from configuration.
+Server rows are applied in the order the manifest declares them, and reordering them is an in-place update. When you adopt a portal, declare its rows in the order the import reads them, and the first plan stays at zero change. Within a row's prompt/tool overrides, `alias` and `description` are WRITE-ONLY per portal (the API returns them under different names, so the provider never reads them back): they cannot drift, and they land empty on import -- re-assert from configuration.
 
 ## Adopting an existing portal
 

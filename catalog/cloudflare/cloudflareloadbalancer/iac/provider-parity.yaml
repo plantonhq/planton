@@ -124,3 +124,35 @@ resources:
         arg: rules
       - spec: spec.rules.overrides.ttl
         arg: rules
+      # Pool sets: match_all is the provider's match.default (a bare `default`
+      # is a keyword in several generated languages); every leaf fans in.
+      - spec: spec.pool_sets.name
+        arg: pool_sets
+      - spec: spec.pool_sets.disabled
+        arg: pool_sets
+      - spec: spec.pool_sets.match.match_all
+        arg: pool_sets
+      - spec: spec.pool_sets.match.topology.countries
+        arg: pool_sets
+      - spec: spec.pool_sets.match.topology.pops
+        arg: pool_sets
+      - spec: spec.pool_sets.match.topology.regions
+        arg: pool_sets
+      - spec: spec.pool_sets.fixed_response.content_type
+        arg: pool_sets
+      - spec: spec.pool_sets.fixed_response.location
+        arg: pool_sets
+      - spec: spec.pool_sets.fixed_response.message_body
+        arg: pool_sets
+      - spec: spec.pool_sets.fixed_response.status_code
+        arg: pool_sets
+      - spec: spec.pool_sets.overrides.pools
+        arg: pool_sets
+      - spec: spec.pool_sets.overrides.fallback_pool
+        arg: pool_sets
+      - spec: spec.pool_sets.overrides.steering_policy
+        arg: pool_sets
+      - spec: spec.pool_sets.overrides.pool_weights
+        arg: pool_sets
+      - spec: spec.pool_sets.overrides.pool_default_weight
+        arg: pool_sets

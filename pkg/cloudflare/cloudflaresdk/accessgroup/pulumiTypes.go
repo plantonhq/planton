@@ -41,6 +41,7 @@ type AccessGroupExclude struct {
 	Okta               *AccessGroupExcludeOkta               `pulumi:"okta"`
 	Saml               *AccessGroupExcludeSaml               `pulumi:"saml"`
 	ServiceToken       *AccessGroupExcludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessGroupExcludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessGroupExcludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -83,6 +84,7 @@ type AccessGroupExcludeArgs struct {
 	Okta               AccessGroupExcludeOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessGroupExcludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessGroupExcludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessGroupExcludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessGroupExcludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -239,6 +241,10 @@ func (o AccessGroupExcludeOutput) Saml() AccessGroupExcludeSamlPtrOutput {
 
 func (o AccessGroupExcludeOutput) ServiceToken() AccessGroupExcludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessGroupExclude) *AccessGroupExcludeServiceToken { return v.ServiceToken }).(AccessGroupExcludeServiceTokenPtrOutput)
+}
+
+func (o AccessGroupExcludeOutput) ServiceTokenTag() AccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessGroupExclude) *AccessGroupExcludeServiceTokenTag { return v.ServiceTokenTag }).(AccessGroupExcludeServiceTokenTagPtrOutput)
 }
 
 func (o AccessGroupExcludeOutput) UserRiskScore() AccessGroupExcludeUserRiskScorePtrOutput {
@@ -3880,6 +3886,162 @@ func (o AccessGroupExcludeServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutpu
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessGroupExcludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessGroupExcludeServiceTokenTagInput is an input type that accepts AccessGroupExcludeServiceTokenTagArgs and AccessGroupExcludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessGroupExcludeServiceTokenTagInput` via:
+//
+//	AccessGroupExcludeServiceTokenTagArgs{...}
+type AccessGroupExcludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessGroupExcludeServiceTokenTagOutput() AccessGroupExcludeServiceTokenTagOutput
+	ToAccessGroupExcludeServiceTokenTagOutputWithContext(context.Context) AccessGroupExcludeServiceTokenTagOutput
+}
+
+type AccessGroupExcludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessGroupExcludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessGroupExcludeServiceTokenTagArgs) ToAccessGroupExcludeServiceTokenTagOutput() AccessGroupExcludeServiceTokenTagOutput {
+	return i.ToAccessGroupExcludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessGroupExcludeServiceTokenTagArgs) ToAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupExcludeServiceTokenTagOutput)
+}
+
+func (i AccessGroupExcludeServiceTokenTagArgs) ToAccessGroupExcludeServiceTokenTagPtrOutput() AccessGroupExcludeServiceTokenTagPtrOutput {
+	return i.ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessGroupExcludeServiceTokenTagArgs) ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupExcludeServiceTokenTagOutput).ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessGroupExcludeServiceTokenTagPtrInput is an input type that accepts AccessGroupExcludeServiceTokenTagArgs, AccessGroupExcludeServiceTokenTagPtr and AccessGroupExcludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessGroupExcludeServiceTokenTagPtrInput` via:
+//
+//	        AccessGroupExcludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessGroupExcludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessGroupExcludeServiceTokenTagPtrOutput() AccessGroupExcludeServiceTokenTagPtrOutput
+	ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Context) AccessGroupExcludeServiceTokenTagPtrOutput
+}
+
+type accessGroupExcludeServiceTokenTagPtrType AccessGroupExcludeServiceTokenTagArgs
+
+func AccessGroupExcludeServiceTokenTagPtr(v *AccessGroupExcludeServiceTokenTagArgs) AccessGroupExcludeServiceTokenTagPtrInput {
+	return (*accessGroupExcludeServiceTokenTagPtrType)(v)
+}
+
+func (*accessGroupExcludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessGroupExcludeServiceTokenTagPtrType) ToAccessGroupExcludeServiceTokenTagPtrOutput() AccessGroupExcludeServiceTokenTagPtrOutput {
+	return i.ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessGroupExcludeServiceTokenTagPtrType) ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupExcludeServiceTokenTagPtrOutput)
+}
+
+type AccessGroupExcludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupExcludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupExcludeServiceTokenTagOutput) ToAccessGroupExcludeServiceTokenTagOutput() AccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupExcludeServiceTokenTagOutput) ToAccessGroupExcludeServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupExcludeServiceTokenTagOutput) ToAccessGroupExcludeServiceTokenTagPtrOutput() AccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessGroupExcludeServiceTokenTagOutput) ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessGroupExcludeServiceTokenTag) *AccessGroupExcludeServiceTokenTag {
+		return &v
+	}).(AccessGroupExcludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupExcludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupExcludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupExcludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupExcludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessGroupExcludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupExcludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupExcludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupExcludeServiceTokenTagPtrOutput) ToAccessGroupExcludeServiceTokenTagPtrOutput() AccessGroupExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupExcludeServiceTokenTagPtrOutput) ToAccessGroupExcludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupExcludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupExcludeServiceTokenTagPtrOutput) Elem() AccessGroupExcludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessGroupExcludeServiceTokenTag) AccessGroupExcludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessGroupExcludeServiceTokenTag
+		return ret
+	}).(AccessGroupExcludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupExcludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupExcludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupExcludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessGroupExcludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -4045,6 +4207,7 @@ type AccessGroupInclude struct {
 	Okta               *AccessGroupIncludeOkta               `pulumi:"okta"`
 	Saml               *AccessGroupIncludeSaml               `pulumi:"saml"`
 	ServiceToken       *AccessGroupIncludeServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessGroupIncludeServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessGroupIncludeUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -4087,6 +4250,7 @@ type AccessGroupIncludeArgs struct {
 	Okta               AccessGroupIncludeOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessGroupIncludeSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessGroupIncludeServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessGroupIncludeServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessGroupIncludeUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -4243,6 +4407,10 @@ func (o AccessGroupIncludeOutput) Saml() AccessGroupIncludeSamlPtrOutput {
 
 func (o AccessGroupIncludeOutput) ServiceToken() AccessGroupIncludeServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessGroupInclude) *AccessGroupIncludeServiceToken { return v.ServiceToken }).(AccessGroupIncludeServiceTokenPtrOutput)
+}
+
+func (o AccessGroupIncludeOutput) ServiceTokenTag() AccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessGroupInclude) *AccessGroupIncludeServiceTokenTag { return v.ServiceTokenTag }).(AccessGroupIncludeServiceTokenTagPtrOutput)
 }
 
 func (o AccessGroupIncludeOutput) UserRiskScore() AccessGroupIncludeUserRiskScorePtrOutput {
@@ -7884,6 +8052,162 @@ func (o AccessGroupIncludeServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutpu
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessGroupIncludeServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessGroupIncludeServiceTokenTagInput is an input type that accepts AccessGroupIncludeServiceTokenTagArgs and AccessGroupIncludeServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessGroupIncludeServiceTokenTagInput` via:
+//
+//	AccessGroupIncludeServiceTokenTagArgs{...}
+type AccessGroupIncludeServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessGroupIncludeServiceTokenTagOutput() AccessGroupIncludeServiceTokenTagOutput
+	ToAccessGroupIncludeServiceTokenTagOutputWithContext(context.Context) AccessGroupIncludeServiceTokenTagOutput
+}
+
+type AccessGroupIncludeServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessGroupIncludeServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessGroupIncludeServiceTokenTagArgs) ToAccessGroupIncludeServiceTokenTagOutput() AccessGroupIncludeServiceTokenTagOutput {
+	return i.ToAccessGroupIncludeServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessGroupIncludeServiceTokenTagArgs) ToAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupIncludeServiceTokenTagOutput)
+}
+
+func (i AccessGroupIncludeServiceTokenTagArgs) ToAccessGroupIncludeServiceTokenTagPtrOutput() AccessGroupIncludeServiceTokenTagPtrOutput {
+	return i.ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessGroupIncludeServiceTokenTagArgs) ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupIncludeServiceTokenTagOutput).ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessGroupIncludeServiceTokenTagPtrInput is an input type that accepts AccessGroupIncludeServiceTokenTagArgs, AccessGroupIncludeServiceTokenTagPtr and AccessGroupIncludeServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessGroupIncludeServiceTokenTagPtrInput` via:
+//
+//	        AccessGroupIncludeServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessGroupIncludeServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessGroupIncludeServiceTokenTagPtrOutput() AccessGroupIncludeServiceTokenTagPtrOutput
+	ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Context) AccessGroupIncludeServiceTokenTagPtrOutput
+}
+
+type accessGroupIncludeServiceTokenTagPtrType AccessGroupIncludeServiceTokenTagArgs
+
+func AccessGroupIncludeServiceTokenTagPtr(v *AccessGroupIncludeServiceTokenTagArgs) AccessGroupIncludeServiceTokenTagPtrInput {
+	return (*accessGroupIncludeServiceTokenTagPtrType)(v)
+}
+
+func (*accessGroupIncludeServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessGroupIncludeServiceTokenTagPtrType) ToAccessGroupIncludeServiceTokenTagPtrOutput() AccessGroupIncludeServiceTokenTagPtrOutput {
+	return i.ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessGroupIncludeServiceTokenTagPtrType) ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupIncludeServiceTokenTagPtrOutput)
+}
+
+type AccessGroupIncludeServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupIncludeServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupIncludeServiceTokenTagOutput) ToAccessGroupIncludeServiceTokenTagOutput() AccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupIncludeServiceTokenTagOutput) ToAccessGroupIncludeServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupIncludeServiceTokenTagOutput) ToAccessGroupIncludeServiceTokenTagPtrOutput() AccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessGroupIncludeServiceTokenTagOutput) ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessGroupIncludeServiceTokenTag) *AccessGroupIncludeServiceTokenTag {
+		return &v
+	}).(AccessGroupIncludeServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupIncludeServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupIncludeServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupIncludeServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupIncludeServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessGroupIncludeServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupIncludeServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupIncludeServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupIncludeServiceTokenTagPtrOutput) ToAccessGroupIncludeServiceTokenTagPtrOutput() AccessGroupIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupIncludeServiceTokenTagPtrOutput) ToAccessGroupIncludeServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupIncludeServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupIncludeServiceTokenTagPtrOutput) Elem() AccessGroupIncludeServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessGroupIncludeServiceTokenTag) AccessGroupIncludeServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessGroupIncludeServiceTokenTag
+		return ret
+	}).(AccessGroupIncludeServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupIncludeServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupIncludeServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupIncludeServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessGroupIncludeUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -8049,6 +8373,7 @@ type AccessGroupRequire struct {
 	Okta               *AccessGroupRequireOkta               `pulumi:"okta"`
 	Saml               *AccessGroupRequireSaml               `pulumi:"saml"`
 	ServiceToken       *AccessGroupRequireServiceToken       `pulumi:"serviceToken"`
+	ServiceTokenTag    *AccessGroupRequireServiceTokenTag    `pulumi:"serviceTokenTag"`
 	UserRiskScore      *AccessGroupRequireUserRiskScore      `pulumi:"userRiskScore"`
 }
 
@@ -8091,6 +8416,7 @@ type AccessGroupRequireArgs struct {
 	Okta               AccessGroupRequireOktaPtrInput               `pulumi:"okta"`
 	Saml               AccessGroupRequireSamlPtrInput               `pulumi:"saml"`
 	ServiceToken       AccessGroupRequireServiceTokenPtrInput       `pulumi:"serviceToken"`
+	ServiceTokenTag    AccessGroupRequireServiceTokenTagPtrInput    `pulumi:"serviceTokenTag"`
 	UserRiskScore      AccessGroupRequireUserRiskScorePtrInput      `pulumi:"userRiskScore"`
 }
 
@@ -8247,6 +8573,10 @@ func (o AccessGroupRequireOutput) Saml() AccessGroupRequireSamlPtrOutput {
 
 func (o AccessGroupRequireOutput) ServiceToken() AccessGroupRequireServiceTokenPtrOutput {
 	return o.ApplyT(func(v AccessGroupRequire) *AccessGroupRequireServiceToken { return v.ServiceToken }).(AccessGroupRequireServiceTokenPtrOutput)
+}
+
+func (o AccessGroupRequireOutput) ServiceTokenTag() AccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ApplyT(func(v AccessGroupRequire) *AccessGroupRequireServiceTokenTag { return v.ServiceTokenTag }).(AccessGroupRequireServiceTokenTagPtrOutput)
 }
 
 func (o AccessGroupRequireOutput) UserRiskScore() AccessGroupRequireUserRiskScorePtrOutput {
@@ -11888,6 +12218,162 @@ func (o AccessGroupRequireServiceTokenPtrOutput) TokenId() pulumi.StringPtrOutpu
 	}).(pulumi.StringPtrOutput)
 }
 
+type AccessGroupRequireServiceTokenTag struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key string `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value string `pulumi:"value"`
+}
+
+// AccessGroupRequireServiceTokenTagInput is an input type that accepts AccessGroupRequireServiceTokenTagArgs and AccessGroupRequireServiceTokenTagOutput values.
+// You can construct a concrete instance of `AccessGroupRequireServiceTokenTagInput` via:
+//
+//	AccessGroupRequireServiceTokenTagArgs{...}
+type AccessGroupRequireServiceTokenTagInput interface {
+	pulumi.Input
+
+	ToAccessGroupRequireServiceTokenTagOutput() AccessGroupRequireServiceTokenTagOutput
+	ToAccessGroupRequireServiceTokenTagOutputWithContext(context.Context) AccessGroupRequireServiceTokenTagOutput
+}
+
+type AccessGroupRequireServiceTokenTagArgs struct {
+	// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+	Key pulumi.StringInput `pulumi:"key"`
+	// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+	Value pulumi.StringInput `pulumi:"value"`
+}
+
+func (AccessGroupRequireServiceTokenTagArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i AccessGroupRequireServiceTokenTagArgs) ToAccessGroupRequireServiceTokenTagOutput() AccessGroupRequireServiceTokenTagOutput {
+	return i.ToAccessGroupRequireServiceTokenTagOutputWithContext(context.Background())
+}
+
+func (i AccessGroupRequireServiceTokenTagArgs) ToAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupRequireServiceTokenTagOutput)
+}
+
+func (i AccessGroupRequireServiceTokenTagArgs) ToAccessGroupRequireServiceTokenTagPtrOutput() AccessGroupRequireServiceTokenTagPtrOutput {
+	return i.ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i AccessGroupRequireServiceTokenTagArgs) ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupRequireServiceTokenTagOutput).ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx)
+}
+
+// AccessGroupRequireServiceTokenTagPtrInput is an input type that accepts AccessGroupRequireServiceTokenTagArgs, AccessGroupRequireServiceTokenTagPtr and AccessGroupRequireServiceTokenTagPtrOutput values.
+// You can construct a concrete instance of `AccessGroupRequireServiceTokenTagPtrInput` via:
+//
+//	        AccessGroupRequireServiceTokenTagArgs{...}
+//
+//	or:
+//
+//	        nil
+type AccessGroupRequireServiceTokenTagPtrInput interface {
+	pulumi.Input
+
+	ToAccessGroupRequireServiceTokenTagPtrOutput() AccessGroupRequireServiceTokenTagPtrOutput
+	ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Context) AccessGroupRequireServiceTokenTagPtrOutput
+}
+
+type accessGroupRequireServiceTokenTagPtrType AccessGroupRequireServiceTokenTagArgs
+
+func AccessGroupRequireServiceTokenTagPtr(v *AccessGroupRequireServiceTokenTagArgs) AccessGroupRequireServiceTokenTagPtrInput {
+	return (*accessGroupRequireServiceTokenTagPtrType)(v)
+}
+
+func (*accessGroupRequireServiceTokenTagPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (i *accessGroupRequireServiceTokenTagPtrType) ToAccessGroupRequireServiceTokenTagPtrOutput() AccessGroupRequireServiceTokenTagPtrOutput {
+	return i.ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (i *accessGroupRequireServiceTokenTagPtrType) ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AccessGroupRequireServiceTokenTagPtrOutput)
+}
+
+type AccessGroupRequireServiceTokenTagOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupRequireServiceTokenTagOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupRequireServiceTokenTagOutput) ToAccessGroupRequireServiceTokenTagOutput() AccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupRequireServiceTokenTagOutput) ToAccessGroupRequireServiceTokenTagOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagOutput {
+	return o
+}
+
+func (o AccessGroupRequireServiceTokenTagOutput) ToAccessGroupRequireServiceTokenTagPtrOutput() AccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(context.Background())
+}
+
+func (o AccessGroupRequireServiceTokenTagOutput) ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v AccessGroupRequireServiceTokenTag) *AccessGroupRequireServiceTokenTag {
+		return &v
+	}).(AccessGroupRequireServiceTokenTagPtrOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupRequireServiceTokenTagOutput) Key() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupRequireServiceTokenTag) string { return v.Key }).(pulumi.StringOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupRequireServiceTokenTagOutput) Value() pulumi.StringOutput {
+	return o.ApplyT(func(v AccessGroupRequireServiceTokenTag) string { return v.Value }).(pulumi.StringOutput)
+}
+
+type AccessGroupRequireServiceTokenTagPtrOutput struct{ *pulumi.OutputState }
+
+func (AccessGroupRequireServiceTokenTagPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**AccessGroupRequireServiceTokenTag)(nil)).Elem()
+}
+
+func (o AccessGroupRequireServiceTokenTagPtrOutput) ToAccessGroupRequireServiceTokenTagPtrOutput() AccessGroupRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupRequireServiceTokenTagPtrOutput) ToAccessGroupRequireServiceTokenTagPtrOutputWithContext(ctx context.Context) AccessGroupRequireServiceTokenTagPtrOutput {
+	return o
+}
+
+func (o AccessGroupRequireServiceTokenTagPtrOutput) Elem() AccessGroupRequireServiceTokenTagOutput {
+	return o.ApplyT(func(v *AccessGroupRequireServiceTokenTag) AccessGroupRequireServiceTokenTag {
+		if v != nil {
+			return *v
+		}
+		var ret AccessGroupRequireServiceTokenTag
+		return ret
+	}).(AccessGroupRequireServiceTokenTagOutput)
+}
+
+// The tag key to match. Keys are case-sensitive and may contain Unicode letters and digits, underscores, periods, and hyphens.
+func (o AccessGroupRequireServiceTokenTagPtrOutput) Key() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Key
+	}).(pulumi.StringPtrOutput)
+}
+
+// The tag value to match. Values are case-sensitive, preserve whitespace, and must not contain NUL characters.
+func (o AccessGroupRequireServiceTokenTagPtrOutput) Value() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *AccessGroupRequireServiceTokenTag) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Value
+	}).(pulumi.StringPtrOutput)
+}
+
 type AccessGroupRequireUserRiskScore struct {
 	// A list of risk score levels to match. Values can be low, medium, high, or unscored.
 	UserRiskScores []string `pulumi:"userRiskScores"`
@@ -12078,6 +12564,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeSamlPtrInput)(nil)).Elem(), AccessGroupExcludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeServiceTokenInput)(nil)).Elem(), AccessGroupExcludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeServiceTokenPtrInput)(nil)).Elem(), AccessGroupExcludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeServiceTokenTagInput)(nil)).Elem(), AccessGroupExcludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeServiceTokenTagPtrInput)(nil)).Elem(), AccessGroupExcludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeUserRiskScoreInput)(nil)).Elem(), AccessGroupExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupExcludeUserRiskScorePtrInput)(nil)).Elem(), AccessGroupExcludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeInput)(nil)).Elem(), AccessGroupIncludeArgs{})
@@ -12132,6 +12620,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeSamlPtrInput)(nil)).Elem(), AccessGroupIncludeSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeServiceTokenInput)(nil)).Elem(), AccessGroupIncludeServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeServiceTokenPtrInput)(nil)).Elem(), AccessGroupIncludeServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeServiceTokenTagInput)(nil)).Elem(), AccessGroupIncludeServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeServiceTokenTagPtrInput)(nil)).Elem(), AccessGroupIncludeServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeUserRiskScoreInput)(nil)).Elem(), AccessGroupIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupIncludeUserRiskScorePtrInput)(nil)).Elem(), AccessGroupIncludeUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireInput)(nil)).Elem(), AccessGroupRequireArgs{})
@@ -12186,6 +12676,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireSamlPtrInput)(nil)).Elem(), AccessGroupRequireSamlArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireServiceTokenInput)(nil)).Elem(), AccessGroupRequireServiceTokenArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireServiceTokenPtrInput)(nil)).Elem(), AccessGroupRequireServiceTokenArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireServiceTokenTagInput)(nil)).Elem(), AccessGroupRequireServiceTokenTagArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireServiceTokenTagPtrInput)(nil)).Elem(), AccessGroupRequireServiceTokenTagArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireUserRiskScoreInput)(nil)).Elem(), AccessGroupRequireUserRiskScoreArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AccessGroupRequireUserRiskScorePtrInput)(nil)).Elem(), AccessGroupRequireUserRiskScoreArgs{})
 	pulumi.RegisterOutputType(AccessGroupExcludeOutput{})
@@ -12240,6 +12732,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessGroupExcludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupExcludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessGroupExcludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessGroupExcludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessGroupExcludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupExcludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessGroupExcludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupIncludeOutput{})
@@ -12294,6 +12788,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessGroupIncludeSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupIncludeServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessGroupIncludeServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessGroupIncludeServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessGroupIncludeServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupIncludeUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessGroupIncludeUserRiskScorePtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupRequireOutput{})
@@ -12348,6 +12844,8 @@ func init() {
 	pulumi.RegisterOutputType(AccessGroupRequireSamlPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupRequireServiceTokenOutput{})
 	pulumi.RegisterOutputType(AccessGroupRequireServiceTokenPtrOutput{})
+	pulumi.RegisterOutputType(AccessGroupRequireServiceTokenTagOutput{})
+	pulumi.RegisterOutputType(AccessGroupRequireServiceTokenTagPtrOutput{})
 	pulumi.RegisterOutputType(AccessGroupRequireUserRiskScoreOutput{})
 	pulumi.RegisterOutputType(AccessGroupRequireUserRiskScorePtrOutput{})
 }

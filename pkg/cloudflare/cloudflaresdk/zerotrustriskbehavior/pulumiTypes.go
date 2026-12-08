@@ -14,9 +14,13 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type ZeroTrustRiskBehaviorBehaviors struct {
+	// Whether the behavior counts toward the risk score.
 	Enabled bool `pulumi:"enabled"`
-	// Available values: "low", "medium", "high".
-	RiskLevel string `pulumi:"riskLevel"`
+	// Risk score points of the behavior. A null value is the same as an omitted value.
+	Points *int `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
+	RiskLevel *string `pulumi:"riskLevel"`
 }
 
 // ZeroTrustRiskBehaviorBehaviorsInput is an input type that accepts ZeroTrustRiskBehaviorBehaviorsArgs and ZeroTrustRiskBehaviorBehaviorsOutput values.
@@ -31,9 +35,13 @@ type ZeroTrustRiskBehaviorBehaviorsInput interface {
 }
 
 type ZeroTrustRiskBehaviorBehaviorsArgs struct {
+	// Whether the behavior counts toward the risk score.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
-	// Available values: "low", "medium", "high".
-	RiskLevel pulumi.StringInput `pulumi:"riskLevel"`
+	// Risk score points of the behavior. A null value is the same as an omitted value.
+	Points pulumi.IntPtrInput `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
+	RiskLevel pulumi.StringPtrInput `pulumi:"riskLevel"`
 }
 
 func (ZeroTrustRiskBehaviorBehaviorsArgs) ElementType() reflect.Type {
@@ -87,13 +95,20 @@ func (o ZeroTrustRiskBehaviorBehaviorsOutput) ToZeroTrustRiskBehaviorBehaviorsOu
 	return o
 }
 
+// Whether the behavior counts toward the risk score.
 func (o ZeroTrustRiskBehaviorBehaviorsOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v ZeroTrustRiskBehaviorBehaviors) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Available values: "low", "medium", "high".
-func (o ZeroTrustRiskBehaviorBehaviorsOutput) RiskLevel() pulumi.StringOutput {
-	return o.ApplyT(func(v ZeroTrustRiskBehaviorBehaviors) string { return v.RiskLevel }).(pulumi.StringOutput)
+// Risk score points of the behavior. A null value is the same as an omitted value.
+func (o ZeroTrustRiskBehaviorBehaviorsOutput) Points() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v ZeroTrustRiskBehaviorBehaviors) *int { return v.Points }).(pulumi.IntPtrOutput)
+}
+
+// Risk level of a behavior or an event.
+// Available values: "info", "low", "medium", "high".
+func (o ZeroTrustRiskBehaviorBehaviorsOutput) RiskLevel() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ZeroTrustRiskBehaviorBehaviors) *string { return v.RiskLevel }).(pulumi.StringPtrOutput)
 }
 
 type ZeroTrustRiskBehaviorBehaviorsMapOutput struct{ *pulumi.OutputState }
@@ -117,10 +132,16 @@ func (o ZeroTrustRiskBehaviorBehaviorsMapOutput) MapIndex(k pulumi.StringInput) 
 }
 
 type GetZeroTrustRiskBehaviorBehaviors struct {
+	// Explains what the behavior detects.
 	Description string `pulumi:"description"`
-	Enabled     bool   `pulumi:"enabled"`
-	Name        string `pulumi:"name"`
-	// Available values: "low", "medium", "high".
+	// Whether the behavior counts toward the risk score.
+	Enabled bool `pulumi:"enabled"`
+	// Display name of the behavior.
+	Name string `pulumi:"name"`
+	// Risk score points of a behavior.
+	Points int `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
 	RiskLevel string `pulumi:"riskLevel"`
 }
 
@@ -136,10 +157,16 @@ type GetZeroTrustRiskBehaviorBehaviorsInput interface {
 }
 
 type GetZeroTrustRiskBehaviorBehaviorsArgs struct {
+	// Explains what the behavior detects.
 	Description pulumi.StringInput `pulumi:"description"`
-	Enabled     pulumi.BoolInput   `pulumi:"enabled"`
-	Name        pulumi.StringInput `pulumi:"name"`
-	// Available values: "low", "medium", "high".
+	// Whether the behavior counts toward the risk score.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// Display name of the behavior.
+	Name pulumi.StringInput `pulumi:"name"`
+	// Risk score points of a behavior.
+	Points pulumi.IntInput `pulumi:"points"`
+	// Risk level of a behavior or an event.
+	// Available values: "info", "low", "medium", "high".
 	RiskLevel pulumi.StringInput `pulumi:"riskLevel"`
 }
 
@@ -194,19 +221,28 @@ func (o GetZeroTrustRiskBehaviorBehaviorsOutput) ToGetZeroTrustRiskBehaviorBehav
 	return o
 }
 
+// Explains what the behavior detects.
 func (o GetZeroTrustRiskBehaviorBehaviorsOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustRiskBehaviorBehaviors) string { return v.Description }).(pulumi.StringOutput)
 }
 
+// Whether the behavior counts toward the risk score.
 func (o GetZeroTrustRiskBehaviorBehaviorsOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustRiskBehaviorBehaviors) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
+// Display name of the behavior.
 func (o GetZeroTrustRiskBehaviorBehaviorsOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustRiskBehaviorBehaviors) string { return v.Name }).(pulumi.StringOutput)
 }
 
-// Available values: "low", "medium", "high".
+// Risk score points of a behavior.
+func (o GetZeroTrustRiskBehaviorBehaviorsOutput) Points() pulumi.IntOutput {
+	return o.ApplyT(func(v GetZeroTrustRiskBehaviorBehaviors) int { return v.Points }).(pulumi.IntOutput)
+}
+
+// Risk level of a behavior or an event.
+// Available values: "info", "low", "medium", "high".
 func (o GetZeroTrustRiskBehaviorBehaviorsOutput) RiskLevel() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustRiskBehaviorBehaviors) string { return v.RiskLevel }).(pulumi.StringOutput)
 }

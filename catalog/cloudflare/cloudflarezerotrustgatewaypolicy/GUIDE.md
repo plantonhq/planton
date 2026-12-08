@@ -1,10 +1,6 @@
 # CloudflareZeroTrustGatewayPolicy guide
 
-The judgment this guide protects you from: a policy without `enabled: true` deploys and filters nothing, and the current Terraform provider re-plans every policy forever even when you did everything right.
-
-## Known upstream blocker: the plan never converges
-
-At provider v5.23.0 (and v5.24.0 -- the newest release), every `cloudflare_zero_trust_gateway_policy` shows a pending in-place update on every refreshed plan, forever: the resource's computed attributes ship without state-preserving plan modifiers ([upstream issue #7106](https://github.com/cloudflare/terraform-provider-cloudflare/issues/7106)), and Cloudflare's Gateway API echoes only the `rule_settings` fields you sent, so the provider re-plans the rest as "(known after apply)" on every run. Measured live 2026-08-26 on every configuration shape -- `rule_settings` absent, empty, and populated. Applies succeed and the repeated update is a no-op write, so the policy WORKS; but plan-gated pipelines will see a permanent diff, and no configuration or `ignore_changes` incantation clears it (both measured). Pulumi surfaces the same drift only under `pulumi refresh`. Until a provider release fixes #7106, treat the perpetual diff as upstream noise, not configuration error.
+The judgment this guide protects you from: a policy without `enabled: true` deploys and filters nothing, and a block left out of the manifest is removed from the live policy.
 
 ## Enabled defaults to false
 
@@ -14,9 +10,9 @@ Cloudflare's Gateway policy `enabled` default is false. The spec models it as pr
 
 `precedence` is optional and has no default. Omit it and Cloudflare assigns a number; two policies created that way can evaluate in an order you did not choose. Set it explicitly. Lower runs earlier.
 
-## Always-sent empty rule_settings
+## The manifest is the whole policy
 
-The module always emits `rule_settings` -- an empty object when the spec configures nothing. That is the provider's own workaround (its `teamsruleconfigminimal` fixture comments "Explicitly set empty rule_settings to prevent API drift"). Do not try to omit the block in a forked module; the next plan will fight you.
+The module sends `rule_settings`, `schedule` and `expiration` exactly as the spec declares them, and the provider manages only what it is sent. A block you leave out is removed from the live policy on the next apply, and a setting deleted from the manifest is deleted from Cloudflare. When you adopt a policy someone built in the dashboard, write every setting it carries into the manifest before the first apply.
 
 ## add_headers and override_ips drift on first apply
 

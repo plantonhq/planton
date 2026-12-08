@@ -1,12 +1,12 @@
 # Cloudflare Secrets Store Secret
 
-Deploys one secret inside the account-level Cloudflare Secrets Store, readable by exactly the surfaces its scopes allow — Workers, AI Gateway, DEX, and Access. The value is write-only at Cloudflare: never returned, never drift-detected, so your managed secret store is the real system of record. Consumers reference the secret by store and name, which makes rotation the whole point of this kind — change the value in one place and every Worker binding and gateway picks it up on the next read, no consumer redeploys.
+Deploys one secret inside the account-level Cloudflare Secrets Store, usable by exactly the services its scopes allow — Access, Agents, AI Gateway, Containers, DEX, Web Search and Workers — or by the store's own scopes when it declares none. The value is write-only at Cloudflare: never returned, never drift-detected, so your managed secret store is the real system of record. Consumers reference the secret by store and name, which makes rotation the whole point of this kind — change the value in one place and every Worker binding and gateway picks it up on the next read, no consumer redeploys.
 
 ## What Gets Created
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Store Secret** — one `cloudflare_secrets_store_secret` inside the referenced store, with the value marked sensitive in state and the declared scopes controlling which Cloudflare surfaces may read it
+- **Store Secret** — one `cloudflare_secrets_store_secret` inside the referenced store, with the value marked sensitive in state and the declared scopes (or the store's, when none are declared) controlling which Cloudflare services may use it
 
 ## Before You Deploy
 
@@ -78,7 +78,7 @@ These are the most important decisions when configuring a store secret. Explore 
 
 **The name is the contract with consumers.** Rotate by changing `value` — an in-place update every consumer picks up without redeploying. Renaming, by contrast, replaces the secret under a new ID and breaks every consumer referencing the old name. Treat `name` like an API contract; `accountId` and `storeId` are create-only too.
 
-**Scopes are alphabetical, or they drift forever.** The API returns scopes sorted no matter how you send them, and the provider models the list as ordered — an out-of-order config re-plans a change on every run, forever. The spec walls the order at validation time: `[access, ai_gateway, dex, workers]` is the full canonical sequence, and you list your subset in that order. If validation rejects your list, sort it — the wall exists to keep your plans clean.
+**Scopes are alphabetical, or they drift forever.** The API returns scopes sorted no matter how you send them, and the provider models the list as ordered — an out-of-order config re-plans a change on every run, forever. The spec walls the order at validation time: `[access, agents, ai_gateway, containers, dex, websearch, workers]` is the full canonical sequence, and you list your subset in that order. If validation rejects your list, sort it — the wall exists to keep your plans clean.
 
 **Scope minimally.** `scopes` is an access-control list, not a formality: a secret scoped `[workers]` cannot be read by AI Gateway, and vice versa. Grant the surfaces that actually read it — widening later is a plain in-place update.
 

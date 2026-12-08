@@ -1,6 +1,6 @@
 # Complete example manifest for CloudflareZeroTrustMcpPortal. Publishes a
 # curated, Access-protected collection of registered MCP servers on one
-# hostname. portal_id is immutable; server rows are an unordered set.
+# hostname. portal_id is immutable; server rows keep their declared order.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustMcpPortal
 metadata:

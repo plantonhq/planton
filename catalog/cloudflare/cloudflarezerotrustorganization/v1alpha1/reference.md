@@ -121,6 +121,7 @@ spec:
 | `spec.serviceTokenInactivity.action` | `string` |  |  |  |
 | `spec.serviceTokenInactivity.enabled` | `bool` |  |  |  |
 | `spec.serviceTokenInactivity.inactivityThresholdDays` | `int32` |  |  |  |
+| `spec.disableEndUserAppCreation` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -459,6 +460,14 @@ How many days a token must be inactive before the action applies
 (30-365).
 
 - rule: {"int32":{"lte":365,"gte":30}}
+
+### spec.disableEndUserAppCreation
+
+`bool`
+
+Stop end users of the organization from creating applications of their
+own. Off by default, and leaving it out turns it off, so the spec always
+sends its value.
 
 ## Validation Rules
 

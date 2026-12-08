@@ -10,9 +10,9 @@ Creating this resource is the enable: Cloudflare provisions the zone's MX/SPF/DK
 
 A zone where Email Routing was turned on in the dashboard, with the CLI or by another tool can be adopted: import the settings (and the catch-all, when the manifest declares one) by the zone id. The first plan reads 0 to change on the settings, and every later apply (a new catch-all action, a rule) goes through cleanly.
 
-## Subaddressing is set in the Cloudflare dashboard
+## Subaddressing: leave it, or say on or off
 
-Subaddressing delivers `user+tag@example.com` to the rule or mailbox for `user@example.com`. The Cloudflare provider can't change it: enabling sends only the zone id, and its update does nothing. So this kind leaves it alone. The zone keeps whatever subaddressing it holds, a fresh zone starts with it off, and you turn it on or off in the dashboard (Email, Email Routing, Settings). Planton never plans a change to it and never reverts it.
+Subaddressing delivers `user+tag@example.com` to the rule or mailbox for `user@example.com`, so one address can be handed out with a tag per sender. `supportSubaddress` has three positions. Leave it unset and the zone keeps whatever Cloudflare holds (off on a fresh zone), which is how a zone that already routes mail adopts with no change. Set `true` to turn it on, `false` to turn it off; from then on the manifest owns it, and a change made in the dashboard is reverted on the next apply.
 
 ## Destroy semantics differ per folded resource
 

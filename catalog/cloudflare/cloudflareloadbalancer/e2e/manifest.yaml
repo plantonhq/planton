@@ -78,3 +78,33 @@ spec:
           samesite: Auto
           secure: Auto
           zeroDowntimeFailover: sticky
+  poolSets:
+    - name: europe
+      match:
+        topology:
+          regions: [WEU, EEU]
+          countries: [DE]
+      overrides:
+        pools:
+          - value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"
+        fallbackPool:
+          value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"
+        steeringPolicy: random
+        poolWeights:
+          f1e2d3c4b5a6978869584a3b2c1d0e0f: 0.7
+        poolDefaultWeight: 0.3
+    - name: closed-region
+      disabled: true
+      match:
+        topology:
+          pops: [SIN]
+      fixedResponse:
+        contentType: text/plain
+        messageBody: "not served here"
+        statusCode: 451
+    - name: everyone-else
+      match:
+        matchAll: true
+      overrides:
+        pools:
+          - value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"

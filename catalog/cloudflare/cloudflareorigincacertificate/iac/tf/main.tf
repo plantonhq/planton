@@ -33,4 +33,7 @@ resource "cloudflare_origin_ca_certificate" "main" {
   hostnames          = local.hostnames_canonical
   request_type       = local.request_type
   requested_validity = local.requested_validity
+
+  # Only a keyless certificate names a zone (spec validation pairs them).
+  zone_id = var.spec.zone_id != null && var.spec.zone_id != "" ? var.spec.zone_id : null
 }

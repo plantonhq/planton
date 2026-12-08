@@ -1,10 +1,8 @@
-# The second act of minimal.yaml: the same zone gains its catch-all at
-# Cloudflare's defaults (drop, disabled). This is the update an adopted zone
-# could never make while the module planned support_subaddress: a refresh
-# records Cloudflare's value, the plan proposed reverting it, and the
-# provider's no-op update failed the whole apply, catch-all included. Writing
-# the default leaves the shared zone as it started (the catch-all's provider
-# Delete is a no-op, so whatever is written here stays). Not a scenario of its
+# The second act of minimal.yaml: the same zone turns subaddressing back off
+# (an in-place update of the settings) and gains its catch-all at Cloudflare's
+# defaults (drop, disabled). Both land on the zone's starting values, so the
+# shared zone ends as it started (the catch-all's provider Delete is a no-op,
+# so whatever is written here stays). Not a scenario of its
 # own (the second-act annotation keeps discovery from running it as a lane).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareEmailRoutingZone
@@ -24,6 +22,7 @@ metadata:
 spec:
   zoneId:
     value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}
+  supportSubaddress: false
   catchAll:
     enabled: false
     actions:

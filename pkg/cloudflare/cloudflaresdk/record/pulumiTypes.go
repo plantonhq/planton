@@ -61,6 +61,8 @@ type RecordData struct {
 	// Preference.
 	Preference *float64 `pulumi:"preference"`
 	// Priority.
+	//
+	// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 	Priority *float64 `pulumi:"priority"`
 	// Protocol.
 	Protocol *float64 `pulumi:"protocol"`
@@ -79,12 +81,19 @@ type RecordData struct {
 	// Name of the property controlled by this record (e.g.: issue, issuewild, iodef).
 	Tag *string `pulumi:"tag"`
 	// Target.
+	//
+	// A valid hostname.
+	//
+	// The record content.
 	Target *string `pulumi:"target"`
-	// Type.
+	// Record type.
+	// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 	Type *float64 `pulumi:"type"`
 	// Usage.
 	Usage *float64 `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value *string `pulumi:"value"`
 	// The record weight.
 	Weight *float64 `pulumi:"weight"`
@@ -149,6 +158,8 @@ type RecordDataArgs struct {
 	// Preference.
 	Preference pulumi.Float64PtrInput `pulumi:"preference"`
 	// Priority.
+	//
+	// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 	Priority pulumi.Float64PtrInput `pulumi:"priority"`
 	// Protocol.
 	Protocol pulumi.Float64PtrInput `pulumi:"protocol"`
@@ -167,12 +178,19 @@ type RecordDataArgs struct {
 	// Name of the property controlled by this record (e.g.: issue, issuewild, iodef).
 	Tag pulumi.StringPtrInput `pulumi:"tag"`
 	// Target.
+	//
+	// A valid hostname.
+	//
+	// The record content.
 	Target pulumi.StringPtrInput `pulumi:"target"`
-	// Type.
+	// Record type.
+	// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 	Type pulumi.Float64PtrInput `pulumi:"type"`
 	// Usage.
 	Usage pulumi.Float64PtrInput `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value pulumi.StringPtrInput `pulumi:"value"`
 	// The record weight.
 	Weight pulumi.Float64PtrInput `pulumi:"weight"`
@@ -368,6 +386,8 @@ func (o RecordDataOutput) Preference() pulumi.Float64PtrOutput {
 }
 
 // Priority.
+//
+// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 func (o RecordDataOutput) Priority() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v RecordData) *float64 { return v.Priority }).(pulumi.Float64PtrOutput)
 }
@@ -413,11 +433,16 @@ func (o RecordDataOutput) Tag() pulumi.StringPtrOutput {
 }
 
 // Target.
+//
+// A valid hostname.
+//
+// The record content.
 func (o RecordDataOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v RecordData) *string { return v.Target }).(pulumi.StringPtrOutput)
 }
 
-// Type.
+// Record type.
+// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 func (o RecordDataOutput) Type() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v RecordData) *float64 { return v.Type }).(pulumi.Float64PtrOutput)
 }
@@ -428,6 +453,8 @@ func (o RecordDataOutput) Usage() pulumi.Float64PtrOutput {
 }
 
 // Value of the record. This field's semantics depend on the chosen tag.
+//
+// Value.
 func (o RecordDataOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v RecordData) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -684,6 +711,8 @@ func (o RecordDataPtrOutput) Preference() pulumi.Float64PtrOutput {
 }
 
 // Priority.
+//
+// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 func (o RecordDataPtrOutput) Priority() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *RecordData) *float64 {
 		if v == nil {
@@ -774,6 +803,10 @@ func (o RecordDataPtrOutput) Tag() pulumi.StringPtrOutput {
 }
 
 // Target.
+//
+// A valid hostname.
+//
+// The record content.
 func (o RecordDataPtrOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *RecordData) *string {
 		if v == nil {
@@ -783,7 +816,8 @@ func (o RecordDataPtrOutput) Target() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Type.
+// Record type.
+// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 func (o RecordDataPtrOutput) Type() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *RecordData) *float64 {
 		if v == nil {
@@ -804,6 +838,8 @@ func (o RecordDataPtrOutput) Usage() pulumi.Float64PtrOutput {
 }
 
 // Value of the record. This field's semantics depend on the chosen tag.
+//
+// Value.
 func (o RecordDataPtrOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *RecordData) *string {
 		if v == nil {

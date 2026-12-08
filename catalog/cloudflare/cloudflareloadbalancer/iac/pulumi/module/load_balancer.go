@@ -137,6 +137,10 @@ func load_balancer(
 	if len(spec.Networks) > 0 {
 		args.Networks = pulumi.ToStringArray(spec.Networks)
 	}
+	// Always sent whole, empty included: the provider keeps live pool sets
+	// when the attribute is omitted and clears them on an empty list, so an
+	// empty list is what makes removing the last pool set remove it.
+	args.PoolSets = poolSetArray(spec.PoolSets)
 
 	created, err := loadbalancer.NewLoadBalancer(
 		ctx,
@@ -301,6 +305,84 @@ func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerR
 		args.Ttl = pulumi.Float64Ptr(o.Ttl)
 	}
 	return args
+}
+
+// poolSetArray converts the spec's pool sets into the provider's pool_sets
+// list, in order. match_all is the provider's match.default.
+func poolSetArray(poolSets []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerPoolSet) loadbalancer.LoadBalancerPoolSetArray {
+	out := loadbalancer.LoadBalancerPoolSetArray{}
+	for _, ps := range poolSets {
+		psArgs := &loadbalancer.LoadBalancerPoolSetArgs{
+			Disabled: pulumi.BoolPtr(ps.Disabled),
+		}
+		if ps.Name != "" {
+			psArgs.Name = pulumi.StringPtr(ps.Name)
+		}
+		if m := ps.Match; m != nil {
+			matchArgs := &loadbalancer.LoadBalancerPoolSetMatchArgs{
+				Default: pulumi.BoolPtr(m.MatchAll),
+			}
+			if t := m.Topology; t != nil {
+				topologyArgs := &loadbalancer.LoadBalancerPoolSetMatchTopologyArgs{}
+				if len(t.Countries) > 0 {
+					topologyArgs.Countries = pulumi.ToStringArray(t.Countries)
+				}
+				if len(t.Pops) > 0 {
+					topologyArgs.Pops = pulumi.ToStringArray(t.Pops)
+				}
+				if len(t.Regions) > 0 {
+					topologyArgs.Regions = pulumi.ToStringArray(t.Regions)
+				}
+				matchArgs.Topology = topologyArgs
+			}
+			psArgs.Match = matchArgs
+		}
+		if fr := ps.FixedResponse; fr != nil {
+			frArgs := &loadbalancer.LoadBalancerPoolSetFixedResponseArgs{}
+			if fr.ContentType != "" {
+				frArgs.ContentType = pulumi.StringPtr(fr.ContentType)
+			}
+			if fr.Location != "" {
+				frArgs.Location = pulumi.StringPtr(fr.Location)
+			}
+			if fr.MessageBody != "" {
+				frArgs.MessageBody = pulumi.StringPtr(fr.MessageBody)
+			}
+			if fr.StatusCode != 0 {
+				frArgs.StatusCode = pulumi.IntPtr(int(fr.StatusCode))
+			}
+			psArgs.FixedResponse = frArgs
+		}
+		if o := ps.Overrides; o != nil {
+			overridesArgs := &loadbalancer.LoadBalancerPoolSetOverridesArgs{}
+			if len(o.Pools) > 0 {
+				var pools pulumi.StringArray
+				for _, p := range o.Pools {
+					pools = append(pools, pulumi.String(p.GetValue()))
+				}
+				overridesArgs.Pools = pools
+			}
+			if o.FallbackPool.GetValue() != "" {
+				overridesArgs.FallbackPool = pulumi.StringPtr(o.FallbackPool.GetValue())
+			}
+			if o.SteeringPolicy != nil {
+				overridesArgs.SteeringPolicy = pulumi.StringPtr(o.SteeringPolicy.String())
+			}
+			if len(o.PoolWeights) > 0 {
+				weights := pulumi.Float64Map{}
+				for k, v := range o.PoolWeights {
+					weights[k] = pulumi.Float64(v)
+				}
+				overridesArgs.PoolWeights = weights
+			}
+			if o.PoolDefaultWeight != nil {
+				overridesArgs.PoolDefaultWeight = pulumi.Float64Ptr(*o.PoolDefaultWeight)
+			}
+			psArgs.Overrides = overridesArgs
+		}
+		out = append(out, psArgs)
+	}
+	return out
 }
 
 // geoPoolMap converts a list of geo-pool mappings into the provider's

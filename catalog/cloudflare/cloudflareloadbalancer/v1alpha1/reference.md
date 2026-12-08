@@ -97,6 +97,36 @@ spec:
           samesite: Auto
           secure: Auto
           zeroDowntimeFailover: sticky
+  poolSets:
+    - name: europe
+      match:
+        topology:
+          regions: [WEU, EEU]
+          countries: [DE]
+      overrides:
+        pools:
+          - value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"
+        fallbackPool:
+          value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"
+        steeringPolicy: random
+        poolWeights:
+          f1e2d3c4b5a6978869584a3b2c1d0e0f: 0.7
+        poolDefaultWeight: 0.3
+    - name: closed-region
+      disabled: true
+      match:
+        topology:
+          pops: [SIN]
+      fixedResponse:
+        contentType: text/plain
+        messageBody: "not served here"
+        statusCode: 451
+    - name: everyone-else
+      match:
+        matchAll: true
+      overrides:
+        pools:
+          - value: "f1e2d3c4b5a6978869584a3b2c1d0e0f"
 ```
 
 ## Spec Fields
@@ -181,6 +211,26 @@ spec:
 | `spec.rules[].overrides.steeringPolicy` | `enum` |  |  |  |
 | `spec.rules[].overrides.ttl` | `double` |  |  |  |
 | `spec.networks` | `[]string` |  |  |  |
+| `spec.poolSets` | `[]CloudflareLoadBalancerPoolSet` |  |  |  |
+| `spec.poolSets[].name` | `string` |  |  |  |
+| `spec.poolSets[].disabled` | `bool` |  |  |  |
+| `spec.poolSets[].match` | `CloudflareLoadBalancerPoolSetMatch` |  |  |  |
+| `spec.poolSets[].match.matchAll` | `bool` |  |  |  |
+| `spec.poolSets[].match.topology` | `CloudflareLoadBalancerPoolSetTopology` |  |  |  |
+| `spec.poolSets[].match.topology.countries` | `[]string` |  |  |  |
+| `spec.poolSets[].match.topology.pops` | `[]string` |  |  |  |
+| `spec.poolSets[].match.topology.regions` | `[]string` |  |  |  |
+| `spec.poolSets[].fixedResponse` | `CloudflareLoadBalancerRuleFixedResponse` |  |  |  |
+| `spec.poolSets[].fixedResponse.contentType` | `string` |  |  |  |
+| `spec.poolSets[].fixedResponse.location` | `string` |  |  |  |
+| `spec.poolSets[].fixedResponse.messageBody` | `string` |  |  |  |
+| `spec.poolSets[].fixedResponse.statusCode` | `int32` |  |  |  |
+| `spec.poolSets[].overrides` | `CloudflareLoadBalancerPoolSetOverrides` |  |  |  |
+| `spec.poolSets[].overrides.pools` | `[]string \| valueFrom` |  |  | CloudflareLoadBalancerPool (`status.outputs.pool_id`) |
+| `spec.poolSets[].overrides.fallbackPool` | `string \| valueFrom` |  |  | CloudflareLoadBalancerPool (`status.outputs.pool_id`) |
+| `spec.poolSets[].overrides.steeringPolicy` | `enum` |  |  |  |
+| `spec.poolSets[].overrides.poolWeights` | `map<string, double>` |  |  |  |
+| `spec.poolSets[].overrides.poolDefaultWeight` | `double` |  |  |  |
 
 ## Field Details
 
@@ -882,6 +932,167 @@ Networks where this load balancer is enabled. Used with Cloudflare private
 networking (e.g. Magic WAN / WARP connector networks); leave empty for
 ordinary public load balancers.
 
+### spec.poolSets
+
+`[]CloudflareLoadBalancerPoolSet`
+
+Ordered pool sets, evaluated top to bottom, first match wins. A pool set
+matches requests by location (or matches all of them) and routes them to
+a flat list of pools of its own, or answers them directly. Pool sets are
+independent of the steering fields above (default_pools, the geo pools,
+steering_policy, random_steering, fallback_pool, rules). The list is
+always sent whole, so removing a pool set from the manifest removes it
+from the load balancer.
+
+- rule: a pool set takes either overrides.pools or fixed_response, not both
+
+### spec.poolSets[].name
+
+`string`
+
+A human-readable name for this pool set.
+
+### spec.poolSets[].disabled
+
+`bool`
+
+Skip this pool set: it is no longer evaluated.
+
+### spec.poolSets[].match
+
+`CloudflareLoadBalancerPoolSetMatch`
+
+Which requests this pool set applies to. Leave it out to match every
+request.
+
+- rule: a pool set matches all requests (match_all) or by topology, not both
+
+### spec.poolSets[].match.matchAll
+
+`bool`
+
+Match every request (the provider's `default`).
+
+### spec.poolSets[].match.topology
+
+`CloudflareLoadBalancerPoolSetTopology`
+
+Match requests by where they come from.
+
+- rule: a topology needs at least one of countries, pops, or regions
+
+### spec.poolSets[].match.topology.countries
+
+`[]string`
+
+ISO 3166-1 alpha-2 country codes, such as "US" or "DE".
+
+### spec.poolSets[].match.topology.pops
+
+`[]string`
+
+Cloudflare data-center (PoP) codes, such as "LAX" or "FRA".
+
+### spec.poolSets[].match.topology.regions
+
+`[]string`
+
+Cloudflare region codes, such as "WNAM", "ENAM" or "WEU".
+
+### spec.poolSets[].fixedResponse
+
+`CloudflareLoadBalancerRuleFixedResponse`
+
+Answer matched requests directly at the edge instead of routing them.
+
+### spec.poolSets[].fixedResponse.contentType
+
+`string`
+
+The HTTP Content-Type header to include in the response (e.g.
+"application/json").
+
+### spec.poolSets[].fixedResponse.location
+
+`string`
+
+The HTTP Location header to include in the response (for redirects).
+
+### spec.poolSets[].fixedResponse.messageBody
+
+`string`
+
+Text to include as the HTTP response body.
+
+### spec.poolSets[].fixedResponse.statusCode
+
+`int32`
+
+The HTTP status code to respond with (e.g. 200, 301, 503). Leave 0 to use
+Cloudflare's default.
+
+- rule: status_code must be 0 (default) or a valid HTTP status code (100-599)
+
+### spec.poolSets[].overrides
+
+`CloudflareLoadBalancerPoolSetOverrides`
+
+How matched requests are routed. Every field is optional.
+
+### spec.poolSets[].overrides.pools
+
+`[]string | valueFrom`
+
+The ordered pools to route matched requests to. Each is a literal pool ID
+or a reference to a CloudflareLoadBalancerPool.
+
+- references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+
+### spec.poolSets[].overrides.fallbackPool
+
+`string | valueFrom`
+
+The pool to use when every other pool is unhealthy. A literal pool ID or a
+reference to a CloudflareLoadBalancerPool.
+
+- references: CloudflareLoadBalancerPool (`status.outputs.pool_id`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareLoadBalancerPool, name: <that resource's name>, fieldPath: status.outputs.pool_id}} -- a bare string does not parse
+
+### spec.poolSets[].overrides.steeringPolicy
+
+`enum` · optional (explicit presence)
+
+How to choose among pools. Leave unset to keep Cloudflare's choice.
+
+- rule: {"enum":{"definedOnly":true}}
+
+Allowed values (use exactly as shown):
+
+- `off` -- Use default_pools as a static failover priority list (also the default).
+- `geo` -- Use region_pools / country_pools / pop_pools (geo-routing).
+- `random` -- Select a pool at random, weighted by random_steering.
+- `dynamic_latency` -- Use round-trip time to pick the closest healthy pool in default_pools.
+- `proximity` -- Use pool latitude/longitude to pick the closest pool.
+- `least_outstanding_requests` -- Pick the pool with the fewest outstanding requests (weighted).
+- `least_connections` -- Pick the pool with the fewest open connections (weighted).
+
+### spec.poolSets[].overrides.poolWeights
+
+`map<string, double>`
+
+Per-pool weights, keyed by pool ID, relative to the other pools (for
+random and least-* steering).
+
+### spec.poolSets[].overrides.poolDefaultWeight
+
+`double` · optional (explicit presence)
+
+The weight of pools not listed in pool_weights (0.0 to 1.0). Leave unset
+to keep Cloudflare's default.
+
+- rule: pool_default_weight must be between 0 and 1
+
 ## Outputs
 
 Reference an output from another manifest as `valueFrom: {kind: CloudflareLoadBalancer, name: <resource-name>, fieldPath: status.outputs.<output>}`.
@@ -910,6 +1121,8 @@ Fields that can point at another resource's outputs:
 | `spec.rules[].overrides.fallbackPool` | CloudflareLoadBalancerPool | `status.outputs.pool_id` |
 | `spec.rules[].overrides.popPools[].poolIds` | CloudflareLoadBalancerPool | `status.outputs.pool_id` |
 | `spec.rules[].overrides.regionPools[].poolIds` | CloudflareLoadBalancerPool | `status.outputs.pool_id` |
+| `spec.poolSets[].overrides.pools` | CloudflareLoadBalancerPool | `status.outputs.pool_id` |
+| `spec.poolSets[].overrides.fallbackPool` | CloudflareLoadBalancerPool | `status.outputs.pool_id` |
 
 ## See Also
 

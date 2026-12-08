@@ -50,13 +50,4 @@ resource "cloudflare_zone_dns_settings" "main" {
   soa          = local.dns_settings_soa
   nameservers  = local.dns_settings_nameservers
   internal_dns = local.dns_settings_internal_dns
-
-  # foundation_dns is a retired switch the module never sends (Advanced
-  # Nameservers are nameservers.type). The API still reports it, and the
-  # provider marks it Optional and not Computed, so without this every refresh
-  # would plan to null the reported value. When a provider release drops the
-  # attribute, validation names this line and it goes.
-  lifecycle {
-    ignore_changes = [foundation_dns]
-  }
 }

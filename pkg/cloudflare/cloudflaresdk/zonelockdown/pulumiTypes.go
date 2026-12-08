@@ -14,10 +14,11 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type ZoneLockdownConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target *string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value *string `pulumi:"value"`
 }
 
@@ -33,10 +34,11 @@ type ZoneLockdownConfigurationInput interface {
 }
 
 type ZoneLockdownConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target pulumi.StringPtrInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value pulumi.StringPtrInput `pulumi:"value"`
 }
 
@@ -91,13 +93,14 @@ func (o ZoneLockdownConfigurationOutput) ToZoneLockdownConfigurationOutputWithCo
 	return o
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 func (o ZoneLockdownConfigurationOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZoneLockdownConfiguration) *string { return v.Target }).(pulumi.StringPtrOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 func (o ZoneLockdownConfigurationOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZoneLockdownConfiguration) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -123,10 +126,11 @@ func (o ZoneLockdownConfigurationArrayOutput) Index(i pulumi.IntInput) ZoneLockd
 }
 
 type GetZoneLockdownConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value string `pulumi:"value"`
 }
 
@@ -142,10 +146,11 @@ type GetZoneLockdownConfigurationInput interface {
 }
 
 type GetZoneLockdownConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target pulumi.StringInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -200,13 +205,14 @@ func (o GetZoneLockdownConfigurationOutput) ToGetZoneLockdownConfigurationOutput
 	return o
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 func (o GetZoneLockdownConfigurationOutput) Target() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZoneLockdownConfiguration) string { return v.Target }).(pulumi.StringOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 func (o GetZoneLockdownConfigurationOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZoneLockdownConfiguration) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -672,10 +678,11 @@ func (o GetZoneLockdownsResultArrayOutput) Index(i pulumi.IntInput) GetZoneLockd
 }
 
 type GetZoneLockdownsResultConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value string `pulumi:"value"`
 }
 
@@ -691,10 +698,11 @@ type GetZoneLockdownsResultConfigurationInput interface {
 }
 
 type GetZoneLockdownsResultConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-	// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 	Target pulumi.StringInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -749,13 +757,14 @@ func (o GetZoneLockdownsResultConfigurationOutput) ToGetZoneLockdownsResultConfi
 	return o
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
-// Available values: "ip", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>.
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the Zone Lockdown rule.
 func (o GetZoneLockdownsResultConfigurationOutput) Target() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZoneLockdownsResultConfiguration) string { return v.Target }).(pulumi.StringOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`.
 func (o GetZoneLockdownsResultConfigurationOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZoneLockdownsResultConfiguration) string { return v.Value }).(pulumi.StringOutput)
 }

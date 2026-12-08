@@ -13,6 +13,239 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
+type BotManagementAiAgents struct {
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	AnthropicAgent *string `pulumi:"anthropicAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	GoogleAgent *string `pulumi:"googleAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Instinct *string `pulumi:"instinct"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Muse *string `pulumi:"muse"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	OpenaiAgent *string `pulumi:"openaiAgent"`
+}
+
+// BotManagementAiAgentsInput is an input type that accepts BotManagementAiAgentsArgs and BotManagementAiAgentsOutput values.
+// You can construct a concrete instance of `BotManagementAiAgentsInput` via:
+//
+//	BotManagementAiAgentsArgs{...}
+type BotManagementAiAgentsInput interface {
+	pulumi.Input
+
+	ToBotManagementAiAgentsOutput() BotManagementAiAgentsOutput
+	ToBotManagementAiAgentsOutputWithContext(context.Context) BotManagementAiAgentsOutput
+}
+
+type BotManagementAiAgentsArgs struct {
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	AnthropicAgent pulumi.StringPtrInput `pulumi:"anthropicAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	GoogleAgent pulumi.StringPtrInput `pulumi:"googleAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Instinct pulumi.StringPtrInput `pulumi:"instinct"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Muse pulumi.StringPtrInput `pulumi:"muse"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	OpenaiAgent pulumi.StringPtrInput `pulumi:"openaiAgent"`
+}
+
+func (BotManagementAiAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*BotManagementAiAgents)(nil)).Elem()
+}
+
+func (i BotManagementAiAgentsArgs) ToBotManagementAiAgentsOutput() BotManagementAiAgentsOutput {
+	return i.ToBotManagementAiAgentsOutputWithContext(context.Background())
+}
+
+func (i BotManagementAiAgentsArgs) ToBotManagementAiAgentsOutputWithContext(ctx context.Context) BotManagementAiAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(BotManagementAiAgentsOutput)
+}
+
+func (i BotManagementAiAgentsArgs) ToBotManagementAiAgentsPtrOutput() BotManagementAiAgentsPtrOutput {
+	return i.ToBotManagementAiAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i BotManagementAiAgentsArgs) ToBotManagementAiAgentsPtrOutputWithContext(ctx context.Context) BotManagementAiAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(BotManagementAiAgentsOutput).ToBotManagementAiAgentsPtrOutputWithContext(ctx)
+}
+
+// BotManagementAiAgentsPtrInput is an input type that accepts BotManagementAiAgentsArgs, BotManagementAiAgentsPtr and BotManagementAiAgentsPtrOutput values.
+// You can construct a concrete instance of `BotManagementAiAgentsPtrInput` via:
+//
+//	        BotManagementAiAgentsArgs{...}
+//
+//	or:
+//
+//	        nil
+type BotManagementAiAgentsPtrInput interface {
+	pulumi.Input
+
+	ToBotManagementAiAgentsPtrOutput() BotManagementAiAgentsPtrOutput
+	ToBotManagementAiAgentsPtrOutputWithContext(context.Context) BotManagementAiAgentsPtrOutput
+}
+
+type botManagementAiAgentsPtrType BotManagementAiAgentsArgs
+
+func BotManagementAiAgentsPtr(v *BotManagementAiAgentsArgs) BotManagementAiAgentsPtrInput {
+	return (*botManagementAiAgentsPtrType)(v)
+}
+
+func (*botManagementAiAgentsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**BotManagementAiAgents)(nil)).Elem()
+}
+
+func (i *botManagementAiAgentsPtrType) ToBotManagementAiAgentsPtrOutput() BotManagementAiAgentsPtrOutput {
+	return i.ToBotManagementAiAgentsPtrOutputWithContext(context.Background())
+}
+
+func (i *botManagementAiAgentsPtrType) ToBotManagementAiAgentsPtrOutputWithContext(ctx context.Context) BotManagementAiAgentsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(BotManagementAiAgentsPtrOutput)
+}
+
+type BotManagementAiAgentsOutput struct{ *pulumi.OutputState }
+
+func (BotManagementAiAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*BotManagementAiAgents)(nil)).Elem()
+}
+
+func (o BotManagementAiAgentsOutput) ToBotManagementAiAgentsOutput() BotManagementAiAgentsOutput {
+	return o
+}
+
+func (o BotManagementAiAgentsOutput) ToBotManagementAiAgentsOutputWithContext(ctx context.Context) BotManagementAiAgentsOutput {
+	return o
+}
+
+func (o BotManagementAiAgentsOutput) ToBotManagementAiAgentsPtrOutput() BotManagementAiAgentsPtrOutput {
+	return o.ToBotManagementAiAgentsPtrOutputWithContext(context.Background())
+}
+
+func (o BotManagementAiAgentsOutput) ToBotManagementAiAgentsPtrOutputWithContext(ctx context.Context) BotManagementAiAgentsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v BotManagementAiAgents) *BotManagementAiAgents {
+		return &v
+	}).(BotManagementAiAgentsPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsOutput) AnthropicAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v BotManagementAiAgents) *string { return v.AnthropicAgent }).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsOutput) GoogleAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v BotManagementAiAgents) *string { return v.GoogleAgent }).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsOutput) Instinct() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v BotManagementAiAgents) *string { return v.Instinct }).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsOutput) Muse() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v BotManagementAiAgents) *string { return v.Muse }).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsOutput) OpenaiAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v BotManagementAiAgents) *string { return v.OpenaiAgent }).(pulumi.StringPtrOutput)
+}
+
+type BotManagementAiAgentsPtrOutput struct{ *pulumi.OutputState }
+
+func (BotManagementAiAgentsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**BotManagementAiAgents)(nil)).Elem()
+}
+
+func (o BotManagementAiAgentsPtrOutput) ToBotManagementAiAgentsPtrOutput() BotManagementAiAgentsPtrOutput {
+	return o
+}
+
+func (o BotManagementAiAgentsPtrOutput) ToBotManagementAiAgentsPtrOutputWithContext(ctx context.Context) BotManagementAiAgentsPtrOutput {
+	return o
+}
+
+func (o BotManagementAiAgentsPtrOutput) Elem() BotManagementAiAgentsOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) BotManagementAiAgents {
+		if v != nil {
+			return *v
+		}
+		var ret BotManagementAiAgents
+		return ret
+	}).(BotManagementAiAgentsOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsPtrOutput) AnthropicAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) *string {
+		if v == nil {
+			return nil
+		}
+		return v.AnthropicAgent
+	}).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsPtrOutput) GoogleAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) *string {
+		if v == nil {
+			return nil
+		}
+		return v.GoogleAgent
+	}).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsPtrOutput) Instinct() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Instinct
+	}).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsPtrOutput) Muse() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Muse
+	}).(pulumi.StringPtrOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o BotManagementAiAgentsPtrOutput) OpenaiAgent() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *BotManagementAiAgents) *string {
+		if v == nil {
+			return nil
+		}
+		return v.OpenaiAgent
+	}).(pulumi.StringPtrOutput)
+}
+
 type BotManagementStaleZoneConfiguration struct {
 	// Indicates that the zone's Bot Fight Mode is turned on.
 	FightMode *bool `pulumi:"fightMode"`
@@ -264,6 +497,109 @@ func (o BotManagementStaleZoneConfigurationPtrOutput) SuppressSessionScore() pul
 	}).(pulumi.BoolPtrOutput)
 }
 
+type GetBotManagementAiAgents struct {
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	AnthropicAgent string `pulumi:"anthropicAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	GoogleAgent string `pulumi:"googleAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Instinct string `pulumi:"instinct"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Muse string `pulumi:"muse"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	OpenaiAgent string `pulumi:"openaiAgent"`
+}
+
+// GetBotManagementAiAgentsInput is an input type that accepts GetBotManagementAiAgentsArgs and GetBotManagementAiAgentsOutput values.
+// You can construct a concrete instance of `GetBotManagementAiAgentsInput` via:
+//
+//	GetBotManagementAiAgentsArgs{...}
+type GetBotManagementAiAgentsInput interface {
+	pulumi.Input
+
+	ToGetBotManagementAiAgentsOutput() GetBotManagementAiAgentsOutput
+	ToGetBotManagementAiAgentsOutputWithContext(context.Context) GetBotManagementAiAgentsOutput
+}
+
+type GetBotManagementAiAgentsArgs struct {
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	AnthropicAgent pulumi.StringInput `pulumi:"anthropicAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	GoogleAgent pulumi.StringInput `pulumi:"googleAgent"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Instinct pulumi.StringInput `pulumi:"instinct"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	Muse pulumi.StringInput `pulumi:"muse"`
+	// Action to apply to one supported personal AI agent.
+	// Available values: "disabled", "block", "only*on*ad_pages".
+	OpenaiAgent pulumi.StringInput `pulumi:"openaiAgent"`
+}
+
+func (GetBotManagementAiAgentsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetBotManagementAiAgents)(nil)).Elem()
+}
+
+func (i GetBotManagementAiAgentsArgs) ToGetBotManagementAiAgentsOutput() GetBotManagementAiAgentsOutput {
+	return i.ToGetBotManagementAiAgentsOutputWithContext(context.Background())
+}
+
+func (i GetBotManagementAiAgentsArgs) ToGetBotManagementAiAgentsOutputWithContext(ctx context.Context) GetBotManagementAiAgentsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetBotManagementAiAgentsOutput)
+}
+
+type GetBotManagementAiAgentsOutput struct{ *pulumi.OutputState }
+
+func (GetBotManagementAiAgentsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetBotManagementAiAgents)(nil)).Elem()
+}
+
+func (o GetBotManagementAiAgentsOutput) ToGetBotManagementAiAgentsOutput() GetBotManagementAiAgentsOutput {
+	return o
+}
+
+func (o GetBotManagementAiAgentsOutput) ToGetBotManagementAiAgentsOutputWithContext(ctx context.Context) GetBotManagementAiAgentsOutput {
+	return o
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o GetBotManagementAiAgentsOutput) AnthropicAgent() pulumi.StringOutput {
+	return o.ApplyT(func(v GetBotManagementAiAgents) string { return v.AnthropicAgent }).(pulumi.StringOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o GetBotManagementAiAgentsOutput) GoogleAgent() pulumi.StringOutput {
+	return o.ApplyT(func(v GetBotManagementAiAgents) string { return v.GoogleAgent }).(pulumi.StringOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o GetBotManagementAiAgentsOutput) Instinct() pulumi.StringOutput {
+	return o.ApplyT(func(v GetBotManagementAiAgents) string { return v.Instinct }).(pulumi.StringOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o GetBotManagementAiAgentsOutput) Muse() pulumi.StringOutput {
+	return o.ApplyT(func(v GetBotManagementAiAgents) string { return v.Muse }).(pulumi.StringOutput)
+}
+
+// Action to apply to one supported personal AI agent.
+// Available values: "disabled", "block", "only*on*ad_pages".
+func (o GetBotManagementAiAgentsOutput) OpenaiAgent() pulumi.StringOutput {
+	return o.ApplyT(func(v GetBotManagementAiAgents) string { return v.OpenaiAgent }).(pulumi.StringOutput)
+}
+
 type GetBotManagementStaleZoneConfiguration struct {
 	// Indicates that the zone's Bot Fight Mode is turned on.
 	FightMode bool `pulumi:"fightMode"`
@@ -371,10 +707,16 @@ func (o GetBotManagementStaleZoneConfigurationOutput) SuppressSessionScore() pul
 }
 
 func init() {
+	pulumi.RegisterInputType(reflect.TypeOf((*BotManagementAiAgentsInput)(nil)).Elem(), BotManagementAiAgentsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*BotManagementAiAgentsPtrInput)(nil)).Elem(), BotManagementAiAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*BotManagementStaleZoneConfigurationInput)(nil)).Elem(), BotManagementStaleZoneConfigurationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*BotManagementStaleZoneConfigurationPtrInput)(nil)).Elem(), BotManagementStaleZoneConfigurationArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetBotManagementAiAgentsInput)(nil)).Elem(), GetBotManagementAiAgentsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetBotManagementStaleZoneConfigurationInput)(nil)).Elem(), GetBotManagementStaleZoneConfigurationArgs{})
+	pulumi.RegisterOutputType(BotManagementAiAgentsOutput{})
+	pulumi.RegisterOutputType(BotManagementAiAgentsPtrOutput{})
 	pulumi.RegisterOutputType(BotManagementStaleZoneConfigurationOutput{})
 	pulumi.RegisterOutputType(BotManagementStaleZoneConfigurationPtrOutput{})
+	pulumi.RegisterOutputType(GetBotManagementAiAgentsOutput{})
 	pulumi.RegisterOutputType(GetBotManagementStaleZoneConfigurationOutput{})
 }

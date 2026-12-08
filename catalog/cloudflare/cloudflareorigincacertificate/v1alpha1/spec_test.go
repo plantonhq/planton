@@ -7,7 +7,12 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	"github.com/plantonhq/planton/shared"
+	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
+
+func zoneValue(v string) *foreignkeyv1.StringValueOrRef {
+	return &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: v}}
+}
 
 func validOriginCaCertificate() *CloudflareOriginCaCertificate {
 	return &CloudflareOriginCaCertificate{
@@ -31,10 +36,13 @@ var _ = ginkgo.Describe("CloudflareOriginCaCertificateSpec validations", func() 
 			gomega.Expect(protovalidate.Validate(validOriginCaCertificate())).To(gomega.BeNil())
 		})
 
-		ginkgo.It("accepts each request_type value", func() {
+		ginkgo.It("accepts each request_type value, a keyless certificate with its zone", func() {
 			for _, rt := range []string{"origin-rsa", "origin-ecc", "keyless-certificate"} {
 				in := validOriginCaCertificate()
 				in.Spec.RequestType = &rt
+				if rt == "keyless-certificate" {
+					in.Spec.ZoneId = zoneValue("023e105f4ecef8ad9ca31a8372d0c353")
+				}
 				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 			}
 		})
@@ -55,6 +63,18 @@ var _ = ginkgo.Describe("CloudflareOriginCaCertificateSpec validations", func() 
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+		ginkgo.It("rejects a keyless certificate without a zone, and a zone on any other certificate", func() {
+			keyless, rsa := "keyless-certificate", "origin-rsa"
+			missing := validOriginCaCertificate()
+			missing.Spec.RequestType = &keyless
+			gomega.Expect(protovalidate.Validate(missing)).NotTo(gomega.BeNil())
+
+			stray := validOriginCaCertificate()
+			stray.Spec.RequestType = &rsa
+			stray.Spec.ZoneId = zoneValue("023e105f4ecef8ad9ca31a8372d0c353")
+			gomega.Expect(protovalidate.Validate(stray)).NotTo(gomega.BeNil())
+		})
+
 		ginkgo.It("rejects an empty hostnames list", func() {
 			in := validOriginCaCertificate()
 			in.Spec.Hostnames = nil

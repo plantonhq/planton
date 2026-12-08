@@ -8,25 +8,11 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// gatewayPolicy creates the Gateway policy. Two provider truths this module
-// encodes: `enabled` DEFAULTS TO FALSE at Cloudflare (a policy without
-// enabled: true deploys inert), and `rule_settings` is ALWAYS sent -- an empty
-// object when the spec configures nothing -- because the provider's own test
-// fixtures do exactly that to prevent API drift.
-//
-// KNOWN UPSTREAM DEFECT at v5.23.0 (unfixed through v5.24.0 and provider
-// main; upstream issue #7106): the resource's Computed attributes ship no
-// UseStateForUnknown plan modifiers, so refresh-inclusive plans NEVER
-// converge -- measured live 2026-08-26 on every configuration shape
-// (rule_settings absent, empty object, and populated all re-plan an in-place
-// update forever; the visible driver is
-// rule_settings.ignore_cname_category_matches, which Cloudflare's API never
-// echoes back). Module-side remedies were measured non-fixing: an explicit
-// send is accepted-and-dropped by the API, and IgnoreChanges cannot suppress
-// a provider-planned unknown. Pulumi previews do not refresh, so the drift
-// surfaces only under `pulumi refresh`; applies succeed and the repeated
-// update is a no-op write. The earlier-known add_headers/override_ips
-// first-apply drift is the same family.
+// gatewayPolicy creates the Gateway policy. `enabled` DEFAULTS TO FALSE at
+// Cloudflare (a policy without enabled: true deploys inert), so the spec models
+// it explicitly. Every optional block (expiration, schedule, rule_settings) is
+// sent exactly as the spec declares it: the provider manages only what the
+// program sets, so leaving a block out removes it from the policy.
 func gatewayPolicy(
 	ctx *pulumi.Context,
 	locals *Locals,
@@ -35,10 +21,13 @@ func gatewayPolicy(
 	spec := locals.CloudflareZeroTrustGatewayPolicy.Spec
 
 	args := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyArgs{
-		AccountId:    pulumi.String(spec.AccountId),
-		Name:         pulumi.String(spec.Name),
-		Action:       pulumi.String(spec.Action),
-		RuleSettings: buildRuleSettingsArgs(spec.RuleSettings),
+		AccountId: pulumi.String(spec.AccountId),
+		Name:      pulumi.String(spec.Name),
+		Action:    pulumi.String(spec.Action),
+	}
+
+	if spec.RuleSettings != nil {
+		args.RuleSettings = buildRuleSettingsArgs(spec.RuleSettings)
 	}
 
 	if spec.Description != "" {
@@ -118,15 +107,12 @@ func gatewayPolicy(
 }
 
 // buildRuleSettingsArgs maps the spec's rule settings onto the SDK's args,
-// sending only what the manifest set. It always returns a non-nil args object:
-// the empty settings object is the provider's own drift workaround.
+// sending only what the manifest set. The caller sends no settings at all when
+// the spec declares none.
 func buildRuleSettingsArgs(
 	ruleSettings *cloudflarezerotrustgatewaypolicyv1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings,
 ) *zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsArgs {
 	settingsArgs := &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsArgs{}
-	if ruleSettings == nil {
-		return settingsArgs
-	}
 
 	// The spec's wrapper map values ({values: [...]}) unwrap to the provider's
 	// plain map-of-lists shape.
@@ -139,11 +125,6 @@ func buildRuleSettingsArgs(
 	}
 	if ruleSettings.AllowChildBypass != nil {
 		settingsArgs.AllowChildBypass = pulumi.BoolPtr(*ruleSettings.AllowChildBypass)
-	}
-	if ruleSettings.AuditSsh != nil {
-		settingsArgs.AuditSsh = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{
-			CommandLogging: pulumi.BoolPtr(ruleSettings.AuditSsh.GetCommandLogging()),
-		}
 	}
 	if ruleSettings.BisoAdminControls != nil {
 		settingsArgs.BisoAdminControls = buildBisoAdminControlsArgs(ruleSettings.BisoAdminControls)

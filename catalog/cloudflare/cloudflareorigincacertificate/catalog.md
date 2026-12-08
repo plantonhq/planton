@@ -53,7 +53,7 @@ These are the most important decisions when configuring an Origin CA certificate
 
 **Hostnames (`hostnames`)** — The Subject Alternative Names the certificate covers. Wildcards like `*.example.com` are allowed, and hostnames may belong to any zone your account controls. Immutable — changing them re-issues the certificate.
 
-**Key Algorithm (`requestType`)** — `origin-rsa` (default, broadest compatibility), `origin-ecc` (smaller/faster), or `keyless-certificate`. Applies when Cloudflare generates the key. Immutable.
+**Key Algorithm (`requestType`)** — `origin-rsa` (default, broadest compatibility), `origin-ecc` (smaller/faster), or `keyless-certificate`. Applies when Cloudflare generates the key. Immutable. A `keyless-certificate` also names `zoneId`, the zone whose Keyless SSL servers it is for (Keyless SSL is an Enterprise feature); no other type takes a zone.
 
 **Validity (`requestedValidity`)** — 7, 30, 90, 365, 730, 1095, or 5475 days. Because these certificates are not browser-trusted, the 15-year default is safe and avoids renewal churn. Immutable.
 

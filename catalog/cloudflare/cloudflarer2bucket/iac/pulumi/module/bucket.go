@@ -47,6 +47,11 @@ func bucket(
 	if spec.GetStorageClass() != 0 {
 		bucketArgs.StorageClass = pulumi.String(spec.GetStorageClass().String())
 	}
+	// Held in state, never sent to Cloudflare: a destroy empties the bucket
+	// first only when the switch was applied before it.
+	if spec.GetForceDestroy() {
+		bucketArgs.ForceDestroy = pulumi.Bool(true)
+	}
 
 	// 2. Create the bucket.
 	createdBucket, err := r2bucket.NewR2Bucket(

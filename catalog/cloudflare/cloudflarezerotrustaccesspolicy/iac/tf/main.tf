@@ -17,6 +17,7 @@ resource "cloudflare_zero_trust_access_policy" "main" {
   isolation_required             = var.spec.isolation_required
   purpose_justification_required = var.spec.purpose_justification_required
   purpose_justification_prompt   = var.spec.purpose_justification_prompt != "" ? var.spec.purpose_justification_prompt : null
+  policy_resolution_account_id   = var.spec.policy_resolution_account_id != "" ? var.spec.policy_resolution_account_id : null
 
   connection_rules = local.connection_rules
   mfa_config       = local.mfa_config

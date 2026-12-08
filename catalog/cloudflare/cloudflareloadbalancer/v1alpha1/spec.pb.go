@@ -225,7 +225,15 @@ type CloudflareLoadBalancerSpec struct {
 	// Networks where this load balancer is enabled. Used with Cloudflare private
 	// networking (e.g. Magic WAN / WARP connector networks); leave empty for
 	// ordinary public load balancers.
-	Networks      []string `protobuf:"bytes,22,rep,name=networks,proto3" json:"networks,omitempty"`
+	Networks []string `protobuf:"bytes,22,rep,name=networks,proto3" json:"networks,omitempty"`
+	// Ordered pool sets, evaluated top to bottom, first match wins. A pool set
+	// matches requests by location (or matches all of them) and routes them to
+	// a flat list of pools of its own, or answers them directly. Pool sets are
+	// independent of the steering fields above (default_pools, the geo pools,
+	// steering_policy, random_steering, fallback_pool, rules). The list is
+	// always sent whole, so removing a pool set from the manifest removes it
+	// from the load balancer.
+	PoolSets      []*CloudflareLoadBalancerPoolSet `protobuf:"bytes,23,rep,name=pool_sets,json=poolSets,proto3" json:"pool_sets,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -400,6 +408,307 @@ func (x *CloudflareLoadBalancerSpec) GetNetworks() []string {
 	return nil
 }
 
+func (x *CloudflareLoadBalancerSpec) GetPoolSets() []*CloudflareLoadBalancerPoolSet {
+	if x != nil {
+		return x.PoolSets
+	}
+	return nil
+}
+
+// CloudflareLoadBalancerPoolSet routes the requests it matches to its own
+// pools, or answers them with a fixed response.
+type CloudflareLoadBalancerPoolSet struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A human-readable name for this pool set.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Skip this pool set: it is no longer evaluated.
+	Disabled bool `protobuf:"varint,2,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	// Which requests this pool set applies to. Leave it out to match every
+	// request.
+	Match *CloudflareLoadBalancerPoolSetMatch `protobuf:"bytes,3,opt,name=match,proto3" json:"match,omitempty"`
+	// Answer matched requests directly at the edge instead of routing them.
+	FixedResponse *CloudflareLoadBalancerRuleFixedResponse `protobuf:"bytes,4,opt,name=fixed_response,json=fixedResponse,proto3" json:"fixed_response,omitempty"`
+	// How matched requests are routed. Every field is optional.
+	Overrides     *CloudflareLoadBalancerPoolSetOverrides `protobuf:"bytes,5,opt,name=overrides,proto3" json:"overrides,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareLoadBalancerPoolSet) Reset() {
+	*x = CloudflareLoadBalancerPoolSet{}
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareLoadBalancerPoolSet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareLoadBalancerPoolSet) ProtoMessage() {}
+
+func (x *CloudflareLoadBalancerPoolSet) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareLoadBalancerPoolSet.ProtoReflect.Descriptor instead.
+func (*CloudflareLoadBalancerPoolSet) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CloudflareLoadBalancerPoolSet) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CloudflareLoadBalancerPoolSet) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+func (x *CloudflareLoadBalancerPoolSet) GetMatch() *CloudflareLoadBalancerPoolSetMatch {
+	if x != nil {
+		return x.Match
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSet) GetFixedResponse() *CloudflareLoadBalancerRuleFixedResponse {
+	if x != nil {
+		return x.FixedResponse
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSet) GetOverrides() *CloudflareLoadBalancerPoolSetOverrides {
+	if x != nil {
+		return x.Overrides
+	}
+	return nil
+}
+
+// CloudflareLoadBalancerPoolSetMatch chooses the requests a pool set applies
+// to: by location (topology), or all of them (match_all).
+type CloudflareLoadBalancerPoolSetMatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Match every request (the provider's `default`).
+	MatchAll bool `protobuf:"varint,1,opt,name=match_all,json=matchAll,proto3" json:"match_all,omitempty"`
+	// Match requests by where they come from.
+	Topology      *CloudflareLoadBalancerPoolSetTopology `protobuf:"bytes,2,opt,name=topology,proto3" json:"topology,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareLoadBalancerPoolSetMatch) Reset() {
+	*x = CloudflareLoadBalancerPoolSetMatch{}
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareLoadBalancerPoolSetMatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareLoadBalancerPoolSetMatch) ProtoMessage() {}
+
+func (x *CloudflareLoadBalancerPoolSetMatch) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareLoadBalancerPoolSetMatch.ProtoReflect.Descriptor instead.
+func (*CloudflareLoadBalancerPoolSetMatch) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CloudflareLoadBalancerPoolSetMatch) GetMatchAll() bool {
+	if x != nil {
+		return x.MatchAll
+	}
+	return false
+}
+
+func (x *CloudflareLoadBalancerPoolSetMatch) GetTopology() *CloudflareLoadBalancerPoolSetTopology {
+	if x != nil {
+		return x.Topology
+	}
+	return nil
+}
+
+// CloudflareLoadBalancerPoolSetTopology matches a request when its value
+// appears in any populated list: regions ["WNAM"] with countries ["US"]
+// matches a request from either.
+type CloudflareLoadBalancerPoolSetTopology struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ISO 3166-1 alpha-2 country codes, such as "US" or "DE".
+	Countries []string `protobuf:"bytes,1,rep,name=countries,proto3" json:"countries,omitempty"`
+	// Cloudflare data-center (PoP) codes, such as "LAX" or "FRA".
+	Pops []string `protobuf:"bytes,2,rep,name=pops,proto3" json:"pops,omitempty"`
+	// Cloudflare region codes, such as "WNAM", "ENAM" or "WEU".
+	Regions       []string `protobuf:"bytes,3,rep,name=regions,proto3" json:"regions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) Reset() {
+	*x = CloudflareLoadBalancerPoolSetTopology{}
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareLoadBalancerPoolSetTopology) ProtoMessage() {}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareLoadBalancerPoolSetTopology.ProtoReflect.Descriptor instead.
+func (*CloudflareLoadBalancerPoolSetTopology) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) GetCountries() []string {
+	if x != nil {
+		return x.Countries
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) GetPops() []string {
+	if x != nil {
+		return x.Pops
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSetTopology) GetRegions() []string {
+	if x != nil {
+		return x.Regions
+	}
+	return nil
+}
+
+// CloudflareLoadBalancerPoolSetOverrides routes a pool set's matched
+// requests. It replaces the load balancer's resolved pools wholesale with a
+// flat, ordered pool list.
+type CloudflareLoadBalancerPoolSetOverrides struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The ordered pools to route matched requests to. Each is a literal pool ID
+	// or a reference to a CloudflareLoadBalancerPool.
+	Pools []*v1.StringValueOrRef `protobuf:"bytes,1,rep,name=pools,proto3" json:"pools,omitempty"`
+	// The pool to use when every other pool is unhealthy. A literal pool ID or a
+	// reference to a CloudflareLoadBalancerPool.
+	FallbackPool *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=fallback_pool,json=fallbackPool,proto3" json:"fallback_pool,omitempty"`
+	// How to choose among pools. Leave unset to keep Cloudflare's choice.
+	SteeringPolicy *CloudflareLoadBalancerSteeringPolicy `protobuf:"varint,3,opt,name=steering_policy,json=steeringPolicy,proto3,enum=dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy,oneof" json:"steering_policy,omitempty"`
+	// Per-pool weights, keyed by pool ID, relative to the other pools (for
+	// random and least-* steering).
+	PoolWeights map[string]float64 `protobuf:"bytes,4,rep,name=pool_weights,json=poolWeights,proto3" json:"pool_weights,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
+	// The weight of pools not listed in pool_weights (0.0 to 1.0). Leave unset
+	// to keep Cloudflare's default.
+	PoolDefaultWeight *float64 `protobuf:"fixed64,5,opt,name=pool_default_weight,json=poolDefaultWeight,proto3,oneof" json:"pool_default_weight,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) Reset() {
+	*x = CloudflareLoadBalancerPoolSetOverrides{}
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareLoadBalancerPoolSetOverrides) ProtoMessage() {}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareLoadBalancerPoolSetOverrides.ProtoReflect.Descriptor instead.
+func (*CloudflareLoadBalancerPoolSetOverrides) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) GetPools() []*v1.StringValueOrRef {
+	if x != nil {
+		return x.Pools
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) GetFallbackPool() *v1.StringValueOrRef {
+	if x != nil {
+		return x.FallbackPool
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) GetSteeringPolicy() CloudflareLoadBalancerSteeringPolicy {
+	if x != nil && x.SteeringPolicy != nil {
+		return *x.SteeringPolicy
+	}
+	return CloudflareLoadBalancerSteeringPolicy_off
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) GetPoolWeights() map[string]float64 {
+	if x != nil {
+		return x.PoolWeights
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSetOverrides) GetPoolDefaultWeight() float64 {
+	if x != nil && x.PoolDefaultWeight != nil {
+		return *x.PoolDefaultWeight
+	}
+	return 0
+}
+
 // CloudflareLoadBalancerRule is one entry in the load balancer's ordered rules
 // list. A rule matches requests with a condition expression
 // (https://developers.cloudflare.com/load-balancing/understand-basics/load-balancing-rules/expressions)
@@ -434,7 +743,7 @@ type CloudflareLoadBalancerRule struct {
 
 func (x *CloudflareLoadBalancerRule) Reset() {
 	*x = CloudflareLoadBalancerRule{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -446,7 +755,7 @@ func (x *CloudflareLoadBalancerRule) String() string {
 func (*CloudflareLoadBalancerRule) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -459,7 +768,7 @@ func (x *CloudflareLoadBalancerRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareLoadBalancerRule.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerRule) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CloudflareLoadBalancerRule) GetName() string {
@@ -531,7 +840,7 @@ type CloudflareLoadBalancerRuleFixedResponse struct {
 
 func (x *CloudflareLoadBalancerRuleFixedResponse) Reset() {
 	*x = CloudflareLoadBalancerRuleFixedResponse{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -543,7 +852,7 @@ func (x *CloudflareLoadBalancerRuleFixedResponse) String() string {
 func (*CloudflareLoadBalancerRuleFixedResponse) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerRuleFixedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -556,7 +865,7 @@ func (x *CloudflareLoadBalancerRuleFixedResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use CloudflareLoadBalancerRuleFixedResponse.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerRuleFixedResponse) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CloudflareLoadBalancerRuleFixedResponse) GetContentType() string {
@@ -634,7 +943,7 @@ type CloudflareLoadBalancerRuleOverrides struct {
 
 func (x *CloudflareLoadBalancerRuleOverrides) Reset() {
 	*x = CloudflareLoadBalancerRuleOverrides{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -646,7 +955,7 @@ func (x *CloudflareLoadBalancerRuleOverrides) String() string {
 func (*CloudflareLoadBalancerRuleOverrides) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerRuleOverrides) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,7 +968,7 @@ func (x *CloudflareLoadBalancerRuleOverrides) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareLoadBalancerRuleOverrides.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerRuleOverrides) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CloudflareLoadBalancerRuleOverrides) GetAdaptiveRouting() *CloudflareLoadBalancerAdaptiveRouting {
@@ -770,7 +1079,7 @@ type CloudflareLoadBalancerGeoPools struct {
 
 func (x *CloudflareLoadBalancerGeoPools) Reset() {
 	*x = CloudflareLoadBalancerGeoPools{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -782,7 +1091,7 @@ func (x *CloudflareLoadBalancerGeoPools) String() string {
 func (*CloudflareLoadBalancerGeoPools) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerGeoPools) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -795,7 +1104,7 @@ func (x *CloudflareLoadBalancerGeoPools) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareLoadBalancerGeoPools.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerGeoPools) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CloudflareLoadBalancerGeoPools) GetCode() string {
@@ -838,7 +1147,7 @@ type CloudflareLoadBalancerSessionAffinityAttributes struct {
 
 func (x *CloudflareLoadBalancerSessionAffinityAttributes) Reset() {
 	*x = CloudflareLoadBalancerSessionAffinityAttributes{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -850,7 +1159,7 @@ func (x *CloudflareLoadBalancerSessionAffinityAttributes) String() string {
 func (*CloudflareLoadBalancerSessionAffinityAttributes) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerSessionAffinityAttributes) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -863,7 +1172,7 @@ func (x *CloudflareLoadBalancerSessionAffinityAttributes) ProtoReflect() protore
 
 // Deprecated: Use CloudflareLoadBalancerSessionAffinityAttributes.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerSessionAffinityAttributes) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CloudflareLoadBalancerSessionAffinityAttributes) GetDrainDuration() float64 {
@@ -920,7 +1229,7 @@ type CloudflareLoadBalancerAdaptiveRouting struct {
 
 func (x *CloudflareLoadBalancerAdaptiveRouting) Reset() {
 	*x = CloudflareLoadBalancerAdaptiveRouting{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -932,7 +1241,7 @@ func (x *CloudflareLoadBalancerAdaptiveRouting) String() string {
 func (*CloudflareLoadBalancerAdaptiveRouting) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerAdaptiveRouting) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -945,7 +1254,7 @@ func (x *CloudflareLoadBalancerAdaptiveRouting) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use CloudflareLoadBalancerAdaptiveRouting.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerAdaptiveRouting) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CloudflareLoadBalancerAdaptiveRouting) GetFailoverAcrossPools() bool {
@@ -971,7 +1280,7 @@ type CloudflareLoadBalancerLocationStrategy struct {
 
 func (x *CloudflareLoadBalancerLocationStrategy) Reset() {
 	*x = CloudflareLoadBalancerLocationStrategy{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1292,7 @@ func (x *CloudflareLoadBalancerLocationStrategy) String() string {
 func (*CloudflareLoadBalancerLocationStrategy) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerLocationStrategy) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1305,7 @@ func (x *CloudflareLoadBalancerLocationStrategy) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CloudflareLoadBalancerLocationStrategy.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerLocationStrategy) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CloudflareLoadBalancerLocationStrategy) GetMode() string {
@@ -1029,7 +1338,7 @@ type CloudflareLoadBalancerRandomSteering struct {
 
 func (x *CloudflareLoadBalancerRandomSteering) Reset() {
 	*x = CloudflareLoadBalancerRandomSteering{}
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1350,7 @@ func (x *CloudflareLoadBalancerRandomSteering) String() string {
 func (*CloudflareLoadBalancerRandomSteering) ProtoMessage() {}
 
 func (x *CloudflareLoadBalancerRandomSteering) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1363,7 @@ func (x *CloudflareLoadBalancerRandomSteering) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CloudflareLoadBalancerRandomSteering.ProtoReflect.Descriptor instead.
 func (*CloudflareLoadBalancerRandomSteering) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CloudflareLoadBalancerRandomSteering) GetDefaultWeight() float64 {
@@ -1075,7 +1384,7 @@ var File_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto protorefl
 
 const file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/cloudflare/cloudflareloadbalancer/v1alpha1/spec.proto\x126dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xff\x11\n" +
+	"=catalog/cloudflare/cloudflareloadbalancer/v1alpha1/spec.proto\x126dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf3\x12\n" +
 	"\x1aCloudflareLoadBalancerSpec\x12\"\n" +
 	"\bhostname\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bhostname\x12r\n" +
 	"\azone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\xbaH\x03\xc8\x01\x01\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12'\n" +
@@ -1099,11 +1408,40 @@ const file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDesc
 	"\x11location_strategy\x18\x13 \x01(\v2^.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategyR\x10locationStrategy\x12\x85\x01\n" +
 	"\x0frandom_steering\x18\x14 \x01(\v2\\.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteeringR\x0erandomSteering\x12h\n" +
 	"\x05rules\x18\x15 \x03(\v2R.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleR\x05rules\x12\x1a\n" +
-	"\bnetworks\x18\x16 \x03(\tR\bnetworksB\n" +
+	"\bnetworks\x18\x16 \x03(\tR\bnetworks\x12r\n" +
+	"\tpool_sets\x18\x17 \x03(\v2U.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetR\bpoolSetsB\n" +
 	"\n" +
 	"\b_proxiedB\n" +
 	"\n" +
-	"\b_enabledJ\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\aoriginsR\x11health_probe_path\"\xc5\x03\n" +
+	"\b_enabledJ\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\aoriginsR\x11health_probe_path\"\x8f\x05\n" +
+	"\x1dCloudflareLoadBalancerPoolSet\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
+	"\bdisabled\x18\x02 \x01(\bR\bdisabled\x12p\n" +
+	"\x05match\x18\x03 \x01(\v2Z.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetMatchR\x05match\x12\x86\x01\n" +
+	"\x0efixed_response\x18\x04 \x01(\v2_.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponseR\rfixedResponse\x12|\n" +
+	"\toverrides\x18\x05 \x01(\v2^.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverridesR\toverrides:\xc4\x01\xbaH\xc0\x01\x1a\xbd\x01\n" +
+	" pool_set.pools_or_fixed_response\x12Ca pool set takes either overrides.pools or fixed_response, not both\x1aT!(has(this.fixed_response) && has(this.overrides) && size(this.overrides.pools) > 0)\"\xd5\x02\n" +
+	"\"CloudflareLoadBalancerPoolSetMatch\x12\x1b\n" +
+	"\tmatch_all\x18\x01 \x01(\bR\bmatchAll\x12y\n" +
+	"\btopology\x18\x02 \x01(\v2].dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetTopologyR\btopology:\x96\x01\xbaH\x92\x01\x1a\x8f\x01\n" +
+	"\x1epool_set.match_all_or_topology\x12Da pool set matches all requests (match_all) or by topology, not both\x1a'!(this.match_all && has(this.topology))\"\x99\x02\n" +
+	"%CloudflareLoadBalancerPoolSetTopology\x12\x1c\n" +
+	"\tcountries\x18\x01 \x03(\tR\tcountries\x12\x12\n" +
+	"\x04pops\x18\x02 \x03(\tR\x04pops\x12\x18\n" +
+	"\aregions\x18\x03 \x03(\tR\aregions:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
+	"\x1bpool_set.topology_not_empty\x12<a topology needs at least one of countries, pops, or regions\x1a?size(this.countries) + size(this.pops) + size(this.regions) > 0\"\xd0\x06\n" +
+	"&CloudflareLoadBalancerPoolSetOverrides\x12i\n" +
+	"\x05pools\x18\x01 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xe36\x92\xd4a\x16status.outputs.pool_idR\x05pools\x12x\n" +
+	"\rfallback_pool\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xe36\x92\xd4a\x16status.outputs.pool_idR\ffallbackPool\x12\x94\x01\n" +
+	"\x0fsteering_policy\x18\x03 \x01(\x0e2\\.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicyB\b\xbaH\x05\x82\x01\x02\x10\x01H\x00R\x0esteeringPolicy\x88\x01\x01\x12\x92\x01\n" +
+	"\fpool_weights\x18\x04 \x03(\v2o.dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.PoolWeightsEntryR\vpoolWeights\x12\xa8\x01\n" +
+	"\x13pool_default_weight\x18\x05 \x01(\x01Bs\xbaHp\xba\x01m\n" +
+	"\"pool_set.pool_default_weight_range\x12+pool_default_weight must be between 0 and 1\x1a\x1athis >= 0.0 && this <= 1.0H\x01R\x11poolDefaultWeight\x88\x01\x01\x1a>\n" +
+	"\x10PoolWeightsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01B\x12\n" +
+	"\x10_steering_policyB\x16\n" +
+	"\x14_pool_default_weight\"\xc5\x03\n" +
 	"\x1aCloudflareLoadBalancerRule\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tcondition\x18\x02 \x01(\tR\tcondition\x12(\n" +
@@ -1202,56 +1540,70 @@ func file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDescG
 }
 
 var file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_goTypes = []any{
 	(CloudflareLoadBalancerSteeringPolicy)(0),               // 0: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy
 	(CloudflareLoadBalancerSessionAffinity)(0),              // 1: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinity
 	(*CloudflareLoadBalancerSpec)(nil),                      // 2: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec
-	(*CloudflareLoadBalancerRule)(nil),                      // 3: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule
-	(*CloudflareLoadBalancerRuleFixedResponse)(nil),         // 4: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponse
-	(*CloudflareLoadBalancerRuleOverrides)(nil),             // 5: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides
-	(*CloudflareLoadBalancerGeoPools)(nil),                  // 6: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	(*CloudflareLoadBalancerSessionAffinityAttributes)(nil), // 7: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
-	(*CloudflareLoadBalancerAdaptiveRouting)(nil),           // 8: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
-	(*CloudflareLoadBalancerLocationStrategy)(nil),          // 9: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
-	(*CloudflareLoadBalancerRandomSteering)(nil),            // 10: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
-	nil,                         // 11: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.PoolWeightsEntry
-	(*v1.StringValueOrRef)(nil), // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareLoadBalancerPoolSet)(nil),                   // 3: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSet
+	(*CloudflareLoadBalancerPoolSetMatch)(nil),              // 4: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetMatch
+	(*CloudflareLoadBalancerPoolSetTopology)(nil),           // 5: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetTopology
+	(*CloudflareLoadBalancerPoolSetOverrides)(nil),          // 6: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides
+	(*CloudflareLoadBalancerRule)(nil),                      // 7: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule
+	(*CloudflareLoadBalancerRuleFixedResponse)(nil),         // 8: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponse
+	(*CloudflareLoadBalancerRuleOverrides)(nil),             // 9: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides
+	(*CloudflareLoadBalancerGeoPools)(nil),                  // 10: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	(*CloudflareLoadBalancerSessionAffinityAttributes)(nil), // 11: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
+	(*CloudflareLoadBalancerAdaptiveRouting)(nil),           // 12: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
+	(*CloudflareLoadBalancerLocationStrategy)(nil),          // 13: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
+	(*CloudflareLoadBalancerRandomSteering)(nil),            // 14: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
+	nil,                         // 15: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.PoolWeightsEntry
+	nil,                         // 16: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.PoolWeightsEntry
+	(*v1.StringValueOrRef)(nil), // 17: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_depIdxs = []int32{
-	12, // 0: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 0: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1,  // 1: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.session_affinity:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinity
 	0,  // 2: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.steering_policy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy
-	12, // 3: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.default_pools:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	12, // 4: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.fallback_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	7,  // 5: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.session_affinity_attributes:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
-	6,  // 6: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.region_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	6,  // 7: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.country_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	6,  // 8: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.pop_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	8,  // 9: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.adaptive_routing:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
-	9,  // 10: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.location_strategy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
-	10, // 11: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.random_steering:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
-	3,  // 12: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.rules:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule
-	4,  // 13: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule.fixed_response:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponse
-	5,  // 14: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule.overrides:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides
-	8,  // 15: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.adaptive_routing:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
-	6,  // 16: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.country_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	12, // 17: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.default_pools:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	12, // 18: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.fallback_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	9,  // 19: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.location_strategy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
-	6,  // 20: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.pop_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	10, // 21: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.random_steering:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
-	6,  // 22: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.region_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
-	1,  // 23: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.session_affinity:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinity
-	7,  // 24: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.session_affinity_attributes:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
-	0,  // 25: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.steering_policy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy
-	12, // 26: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools.pool_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	11, // 27: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.pool_weights:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.PoolWeightsEntry
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	17, // 3: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.default_pools:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 4: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.fallback_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	11, // 5: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.session_affinity_attributes:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
+	10, // 6: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.region_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	10, // 7: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.country_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	10, // 8: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.pop_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	12, // 9: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.adaptive_routing:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
+	13, // 10: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.location_strategy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
+	14, // 11: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.random_steering:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
+	7,  // 12: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.rules:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule
+	3,  // 13: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.pool_sets:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSet
+	4,  // 14: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSet.match:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetMatch
+	8,  // 15: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSet.fixed_response:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponse
+	6,  // 16: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSet.overrides:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides
+	5,  // 17: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetMatch.topology:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetTopology
+	17, // 18: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.pools:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 19: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.fallback_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	0,  // 20: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.steering_policy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy
+	15, // 21: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.pool_weights:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerPoolSetOverrides.PoolWeightsEntry
+	8,  // 22: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule.fixed_response:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleFixedResponse
+	9,  // 23: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRule.overrides:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides
+	12, // 24: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.adaptive_routing:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerAdaptiveRouting
+	10, // 25: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.country_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	17, // 26: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.default_pools:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 27: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.fallback_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	13, // 28: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.location_strategy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerLocationStrategy
+	10, // 29: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.pop_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	14, // 30: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.random_steering:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering
+	10, // 31: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.region_pools:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools
+	1,  // 32: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.session_affinity:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinity
+	11, // 33: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.session_affinity_attributes:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSessionAffinityAttributes
+	0,  // 34: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRuleOverrides.steering_policy:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSteeringPolicy
+	17, // 35: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerGeoPools.pool_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	16, // 36: dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.pool_weights:type_name -> dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerRandomSteering.PoolWeightsEntry
+	37, // [37:37] is the sub-list for method output_type
+	37, // [37:37] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_init() }
@@ -1260,15 +1612,16 @@ func file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_init() {
 		return
 	}
 	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflareloadbalancer_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   10,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

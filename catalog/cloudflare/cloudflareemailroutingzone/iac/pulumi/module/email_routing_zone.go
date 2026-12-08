@@ -27,23 +27,20 @@ func emailRoutingZone(
 
 	// Creating the settings enables Email Routing (Cloudflare provisions the
 	// zone's MX/SPF/DKIM records); destroying them disables it.
-	// Subaddressing (user+tag@ delivered to user@) is left to Cloudflare. The
-	// provider cannot write it: Create enables routing with the zone id
-	// alone, Update is a no-op that hands back the prior state, and Read
-	// records whatever Cloudflare holds (false on a zone nobody changed).
-	// Diffing it would propose an update on every zone whose value differs
-	// -- every adopted zone included -- and that update always fails
-	// "inconsistent result after apply". Ignoring it keeps adoption at zero
-	// change and every later update clean; the zone's value is set in the
-	// Cloudflare dashboard (provider-parity.yaml records the exclusion).
+	// Subaddressing (user+tag@ delivered to user@) is sent only when the spec
+	// sets it: left out, the provider keeps the value the zone holds at
+	// Cloudflare, so an adopted zone imports with no change.
+	settingsArgs := &emailroutingsettings.EmailRoutingSettingsArgs{
+		ZoneId: pulumi.String(zoneId),
+	}
+	if spec.SupportSubaddress != nil {
+		settingsArgs.SupportSubaddress = pulumi.BoolPtr(*spec.SupportSubaddress)
+	}
 	settings, err := emailroutingsettings.NewEmailRoutingSettings(
 		ctx,
 		"email-routing-settings",
-		&emailroutingsettings.EmailRoutingSettingsArgs{
-			ZoneId: pulumi.String(zoneId),
-		},
+		settingsArgs,
 		pulumi.Provider(cloudflareProvider),
-		pulumi.IgnoreChanges([]string{"supportSubaddress"}),
 	)
 	if err != nil {
 		return errors.Wrap(err, "failed to enable email routing settings")
@@ -124,7 +121,14 @@ func emailRoutingZone(
 
 	ctx.Export(OpZoneId, pulumi.String(zoneId))
 	ctx.Export(OpEnabled, settings.Enabled)
-	ctx.Export(OpStatus, settings.Status)
+	// The zone's routing status, read after the settings apply. The settings
+	// resource keeps whatever its last write answered, and the write that sets
+	// subaddressing answers without the status, so the status is read from
+	// Cloudflare rather than from that answer.
+	current := emailroutingsettings.LookupEmailRoutingSettingsOutput(ctx,
+		emailroutingsettings.LookupEmailRoutingSettingsOutputArgs{ZoneId: settings.ZoneId},
+		pulumi.Provider(cloudflareProvider))
+	ctx.Export(OpStatus, current.Status())
 	ctx.Export(OpName, settings.Name)
 
 	return nil

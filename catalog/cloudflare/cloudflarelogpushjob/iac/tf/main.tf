@@ -30,17 +30,17 @@ resource "cloudflare_logpush_job" "main" {
   ownership_challenge = try(var.spec.ownership_challenge, "") != "" ? var.spec.ownership_challenge : null
 
   output_options = try(var.spec.output_options, null) != null ? {
-    output_type      = try(var.spec.output_options.output_type, "") != "" ? var.spec.output_options.output_type : null
-    field_names      = length(try(var.spec.output_options.field_names, [])) > 0 ? var.spec.output_options.field_names : null
-    timestamp_format = try(var.spec.output_options.timestamp_format, "") != "" ? var.spec.output_options.timestamp_format : null
-    sample_rate      = try(var.spec.output_options.sample_rate, null)
-    batch_prefix     = try(var.spec.output_options.batch_prefix, "") != "" ? var.spec.output_options.batch_prefix : null
-    batch_suffix     = try(var.spec.output_options.batch_suffix, "") != "" ? var.spec.output_options.batch_suffix : null
-    record_prefix    = try(var.spec.output_options.record_prefix, "") != "" ? var.spec.output_options.record_prefix : null
-    record_suffix    = try(var.spec.output_options.record_suffix, "") != "" ? var.spec.output_options.record_suffix : null
-    record_delimiter = try(var.spec.output_options.record_delimiter, "") != "" ? var.spec.output_options.record_delimiter : null
-    record_template  = try(var.spec.output_options.record_template, "") != "" ? var.spec.output_options.record_template : null
-    field_delimiter  = try(var.spec.output_options.field_delimiter, "") != "" ? var.spec.output_options.field_delimiter : null
+    output_type       = try(var.spec.output_options.output_type, "") != "" ? var.spec.output_options.output_type : null
+    field_names       = length(try(var.spec.output_options.field_names, [])) > 0 ? var.spec.output_options.field_names : null
+    timestamp_format  = try(var.spec.output_options.timestamp_format, "") != "" ? var.spec.output_options.timestamp_format : null
+    sample_rate       = try(var.spec.output_options.sample_rate, null)
+    batch_prefix      = try(var.spec.output_options.batch_prefix, "") != "" ? var.spec.output_options.batch_prefix : null
+    batch_suffix      = try(var.spec.output_options.batch_suffix, "") != "" ? var.spec.output_options.batch_suffix : null
+    record_prefix     = try(var.spec.output_options.record_prefix, "") != "" ? var.spec.output_options.record_prefix : null
+    record_suffix     = try(var.spec.output_options.record_suffix, "") != "" ? var.spec.output_options.record_suffix : null
+    record_delimiter  = try(var.spec.output_options.record_delimiter, "") != "" ? var.spec.output_options.record_delimiter : null
+    record_template   = try(var.spec.output_options.record_template, "") != "" ? var.spec.output_options.record_template : null
+    field_delimiter   = try(var.spec.output_options.field_delimiter, "") != "" ? var.spec.output_options.field_delimiter : null
     merge_subrequests = try(var.spec.output_options.merge_subrequests, null)
     cve_2021_44228    = try(var.spec.output_options.cve_2021_44228, null)
   } : null

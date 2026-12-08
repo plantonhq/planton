@@ -18,7 +18,7 @@ type ZeroTrustGatewayPolicyExpiration struct {
 	Duration *int `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired *bool `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt string `pulumi:"expiresAt"`
 }
 
@@ -38,7 +38,7 @@ type ZeroTrustGatewayPolicyExpirationArgs struct {
 	Duration pulumi.IntPtrInput `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired pulumi.BoolPtrInput `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 }
 
@@ -129,7 +129,7 @@ func (o ZeroTrustGatewayPolicyExpirationOutput) Expired() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyExpiration) *bool { return v.Expired }).(pulumi.BoolPtrOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o ZeroTrustGatewayPolicyExpirationOutput) ExpiresAt() pulumi.StringOutput {
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyExpiration) string { return v.ExpiresAt }).(pulumi.StringOutput)
 }
@@ -178,7 +178,7 @@ func (o ZeroTrustGatewayPolicyExpirationPtrOutput) Expired() pulumi.BoolPtrOutpu
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o ZeroTrustGatewayPolicyExpirationPtrOutput) ExpiresAt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewayPolicyExpiration) *string {
 		if v == nil {
@@ -193,8 +193,6 @@ type ZeroTrustGatewayPolicyRuleSettings struct {
 	AddHeaders map[string][]string `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass *bool `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh *ZeroTrustGatewayPolicyRuleSettingsAuditSsh `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls *ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -215,6 +213,8 @@ type ZeroTrustGatewayPolicyRuleSettings struct {
 	Egress *ZeroTrustGatewayPolicyRuleSettingsEgress `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy *ZeroTrustGatewayPolicyRuleSettingsForensicCopy `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward *ZeroTrustGatewayPolicyRuleSettingsForward `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches *bool `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -263,8 +263,6 @@ type ZeroTrustGatewayPolicyRuleSettingsArgs struct {
 	AddHeaders pulumi.StringArrayMapInput `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass pulumi.BoolPtrInput `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrInput `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -285,6 +283,8 @@ type ZeroTrustGatewayPolicyRuleSettingsArgs struct {
 	Egress ZeroTrustGatewayPolicyRuleSettingsEgressPtrInput `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrInput `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches pulumi.BoolPtrInput `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -404,13 +404,6 @@ func (o ZeroTrustGatewayPolicyRuleSettingsOutput) AllowChildBypass() pulumi.Bool
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettings) *bool { return v.AllowChildBypass }).(pulumi.BoolPtrOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o ZeroTrustGatewayPolicyRuleSettingsOutput) AuditSsh() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsAuditSsh {
-		return v.AuditSsh
-	}).(ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o ZeroTrustGatewayPolicyRuleSettingsOutput) BisoAdminControls() ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrOutput {
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls {
@@ -469,6 +462,13 @@ func (o ZeroTrustGatewayPolicyRuleSettingsOutput) ForensicCopy() ZeroTrustGatewa
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsForensicCopy {
 		return v.ForensicCopy
 	}).(ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o ZeroTrustGatewayPolicyRuleSettingsOutput) Forward() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsForward {
+		return v.Forward
+	}).(ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -604,16 +604,6 @@ func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) AllowChildBypass() pulumi.B
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) AuditSsh() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsAuditSsh {
-		if v == nil {
-			return nil
-		}
-		return v.AuditSsh
-	}).(ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) BisoAdminControls() ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls {
@@ -712,6 +702,16 @@ func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) ForensicCopy() ZeroTrustGat
 		}
 		return v.ForensicCopy
 	}).(ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) Forward() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettings) *ZeroTrustGatewayPolicyRuleSettingsForward {
+		if v == nil {
+			return nil
+		}
+		return v.Forward
+	}).(ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -864,143 +864,6 @@ func (o ZeroTrustGatewayPolicyRuleSettingsPtrOutput) UntrustedCert() ZeroTrustGa
 	}).(ZeroTrustGatewayPolicyRuleSettingsUntrustedCertPtrOutput)
 }
 
-type ZeroTrustGatewayPolicyRuleSettingsAuditSsh struct {
-	// Enable SSH command logging.
-	CommandLogging *bool `pulumi:"commandLogging"`
-}
-
-// ZeroTrustGatewayPolicyRuleSettingsAuditSshInput is an input type that accepts ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs and ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput values.
-// You can construct a concrete instance of `ZeroTrustGatewayPolicyRuleSettingsAuditSshInput` via:
-//
-//	ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{...}
-type ZeroTrustGatewayPolicyRuleSettingsAuditSshInput interface {
-	pulumi.Input
-
-	ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput
-	ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput
-}
-
-type ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs struct {
-	// Enable SSH command logging.
-	CommandLogging pulumi.BoolPtrInput `pulumi:"commandLogging"`
-}
-
-func (ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return i.ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(context.Background())
-}
-
-func (i ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput)
-}
-
-func (i ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return i.ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (i ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput).ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(ctx)
-}
-
-// ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput is an input type that accepts ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs, ZeroTrustGatewayPolicyRuleSettingsAuditSshPtr and ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput values.
-// You can construct a concrete instance of `ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput` via:
-//
-//	        ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{...}
-//
-//	or:
-//
-//	        nil
-type ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput interface {
-	pulumi.Input
-
-	ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput
-	ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput
-}
-
-type zeroTrustGatewayPolicyRuleSettingsAuditSshPtrType ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs
-
-func ZeroTrustGatewayPolicyRuleSettingsAuditSshPtr(v *ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput {
-	return (*zeroTrustGatewayPolicyRuleSettingsAuditSshPtrType)(v)
-}
-
-func (*zeroTrustGatewayPolicyRuleSettingsAuditSshPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**ZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i *zeroTrustGatewayPolicyRuleSettingsAuditSshPtrType) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return i.ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (i *zeroTrustGatewayPolicyRuleSettingsAuditSshPtrType) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput)
-}
-
-type ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput struct{ *pulumi.OutputState }
-
-func (ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o.ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(context.Background())
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustGatewayPolicyRuleSettingsAuditSsh) *ZeroTrustGatewayPolicyRuleSettingsAuditSsh {
-		return &v
-	}).(ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput)
-}
-
-// Enable SSH command logging.
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) CommandLogging() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettingsAuditSsh) *bool { return v.CommandLogging }).(pulumi.BoolPtrOutput)
-}
-
-type ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput struct{ *pulumi.OutputState }
-
-func (ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**ZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput() ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput) ToZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput {
-	return o
-}
-
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput) Elem() ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettingsAuditSsh) ZeroTrustGatewayPolicyRuleSettingsAuditSsh {
-		if v != nil {
-			return *v
-		}
-		var ret ZeroTrustGatewayPolicyRuleSettingsAuditSsh
-		return ret
-	}).(ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput)
-}
-
-// Enable SSH command logging.
-func (o ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput) CommandLogging() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettingsAuditSsh) *bool {
-		if v == nil {
-			return nil
-		}
-		return v.CommandLogging
-	}).(pulumi.BoolPtrOutput)
-}
-
 type ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls struct {
 	// Configure copy behavior. If set to remote*only, users cannot copy isolated content from the remote browser to the local clipboard. If this field is absent, copying remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -1018,8 +881,8 @@ type ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls struct {
 	Dp *bool `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du *bool `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard *string `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -1065,8 +928,8 @@ type ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs struct {
 	Dp pulumi.BoolPtrInput `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du pulumi.BoolPtrInput `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard pulumi.StringPtrInput `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -1198,8 +1061,8 @@ func (o ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput) Du() pulumi.B
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls) *bool { return v.Du }).(pulumi.BoolPtrOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput) Keyboard() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls) *string { return v.Keyboard }).(pulumi.StringPtrOutput)
 }
@@ -1329,8 +1192,8 @@ func (o ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrOutput) Du() pulum
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrOutput) Keyboard() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettingsBisoAdminControls) *string {
 		if v == nil {
@@ -2416,6 +2279,143 @@ func (o ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrOutput) Enabled() pulum
 		}
 		return v.Enabled
 	}).(pulumi.BoolPtrOutput)
+}
+
+type ZeroTrustGatewayPolicyRuleSettingsForward struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId string `pulumi:"workerId"`
+}
+
+// ZeroTrustGatewayPolicyRuleSettingsForwardInput is an input type that accepts ZeroTrustGatewayPolicyRuleSettingsForwardArgs and ZeroTrustGatewayPolicyRuleSettingsForwardOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewayPolicyRuleSettingsForwardInput` via:
+//
+//	ZeroTrustGatewayPolicyRuleSettingsForwardArgs{...}
+type ZeroTrustGatewayPolicyRuleSettingsForwardInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewayPolicyRuleSettingsForwardOutput() ZeroTrustGatewayPolicyRuleSettingsForwardOutput
+	ToZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardOutput
+}
+
+type ZeroTrustGatewayPolicyRuleSettingsForwardArgs struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId pulumi.StringInput `pulumi:"workerId"`
+}
+
+func (ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (i ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToZeroTrustGatewayPolicyRuleSettingsForwardOutput() ZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return i.ToZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsForwardOutput)
+}
+
+func (i ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return i.ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (i ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsForwardOutput).ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(ctx)
+}
+
+// ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput is an input type that accepts ZeroTrustGatewayPolicyRuleSettingsForwardArgs, ZeroTrustGatewayPolicyRuleSettingsForwardPtr and ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput values.
+// You can construct a concrete instance of `ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput` via:
+//
+//	        ZeroTrustGatewayPolicyRuleSettingsForwardArgs{...}
+//
+//	or:
+//
+//	        nil
+type ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput interface {
+	pulumi.Input
+
+	ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput
+	ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput
+}
+
+type zeroTrustGatewayPolicyRuleSettingsForwardPtrType ZeroTrustGatewayPolicyRuleSettingsForwardArgs
+
+func ZeroTrustGatewayPolicyRuleSettingsForwardPtr(v *ZeroTrustGatewayPolicyRuleSettingsForwardArgs) ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput {
+	return (*zeroTrustGatewayPolicyRuleSettingsForwardPtrType)(v)
+}
+
+func (*zeroTrustGatewayPolicyRuleSettingsForwardPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (i *zeroTrustGatewayPolicyRuleSettingsForwardPtrType) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return i.ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (i *zeroTrustGatewayPolicyRuleSettingsForwardPtrType) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput)
+}
+
+type ZeroTrustGatewayPolicyRuleSettingsForwardOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewayPolicyRuleSettingsForwardOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardOutput() ZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o.ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(context.Background())
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v ZeroTrustGatewayPolicyRuleSettingsForward) *ZeroTrustGatewayPolicyRuleSettingsForward {
+		return &v
+	}).(ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput)
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardOutput) WorkerId() pulumi.StringOutput {
+	return o.ApplyT(func(v ZeroTrustGatewayPolicyRuleSettingsForward) string { return v.WorkerId }).(pulumi.StringOutput)
+}
+
+type ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput struct{ *pulumi.OutputState }
+
+func (ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**ZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput() ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput) ToZeroTrustGatewayPolicyRuleSettingsForwardPtrOutputWithContext(ctx context.Context) ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput {
+	return o
+}
+
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput) Elem() ZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettingsForward) ZeroTrustGatewayPolicyRuleSettingsForward {
+		if v != nil {
+			return *v
+		}
+		var ret ZeroTrustGatewayPolicyRuleSettingsForward
+		return ret
+	}).(ZeroTrustGatewayPolicyRuleSettingsForwardOutput)
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput) WorkerId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicyRuleSettingsForward) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.WorkerId
+	}).(pulumi.StringPtrOutput)
 }
 
 type ZeroTrustGatewayPolicyRuleSettingsL4override struct {
@@ -3793,7 +3793,7 @@ type GetZeroTrustGatewayPolicyExpiration struct {
 	Duration int `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired bool `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt string `pulumi:"expiresAt"`
 }
 
@@ -3813,7 +3813,7 @@ type GetZeroTrustGatewayPolicyExpirationArgs struct {
 	Duration pulumi.IntInput `pulumi:"duration"`
 	// Indicates whether the policy is expired.
 	Expired pulumi.BoolInput `pulumi:"expired"`
-	// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+	// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 	ExpiresAt pulumi.StringInput `pulumi:"expiresAt"`
 }
 
@@ -3853,7 +3853,7 @@ func (o GetZeroTrustGatewayPolicyExpirationOutput) Expired() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyExpiration) bool { return v.Expired }).(pulumi.BoolOutput)
 }
 
-// Show the timestamp when the policy expires and stops applying.  The value must follow RFC 3339 and include a UTC offset.  The system accepts non-zero offsets but converts them to the equivalent UTC+00:00  value and returns timestamps with a trailing Z. Expiration policies ignore client  timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
+// Show the timestamp when the policy expires and stops applying. The value must follow RFC 3339 and include a UTC offset. The system accepts non-zero offsets but converts them to the equivalent UTC+00:00 value and returns timestamps with a trailing Z. Expiration policies ignore client timezones and expire globally at the specified<span pulumi-lang-nodejs=" expiresAt " pulumi-lang-dotnet=" ExpiresAt " pulumi-lang-go=" expiresAt " pulumi-lang-python=" expires_at " pulumi-lang-yaml=" expiresAt " pulumi-lang-java=" expiresAt " pulumi-lang-hcl=" expires_at "> expiresAt </span>time.
 func (o GetZeroTrustGatewayPolicyExpirationOutput) ExpiresAt() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyExpiration) string { return v.ExpiresAt }).(pulumi.StringOutput)
 }
@@ -4081,8 +4081,6 @@ type GetZeroTrustGatewayPolicyRuleSettings struct {
 	AddHeaders map[string][]string `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass bool `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh GetZeroTrustGatewayPolicyRuleSettingsAuditSsh `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -4103,6 +4101,8 @@ type GetZeroTrustGatewayPolicyRuleSettings struct {
 	Egress GetZeroTrustGatewayPolicyRuleSettingsEgress `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy GetZeroTrustGatewayPolicyRuleSettingsForensicCopy `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward GetZeroTrustGatewayPolicyRuleSettingsForward `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches bool `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -4151,8 +4151,6 @@ type GetZeroTrustGatewayPolicyRuleSettingsArgs struct {
 	AddHeaders pulumi.StringArrayMapInput `pulumi:"addHeaders"`
 	// Set to enable MSP children to bypass this rule. Only parent MSP accounts can set this. this rule. Settable for all types of rules.
 	AllowChildBypass pulumi.BoolInput `pulumi:"allowChildBypass"`
-	// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-	AuditSsh GetZeroTrustGatewayPolicyRuleSettingsAuditSshInput `pulumi:"auditSsh"`
 	// Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 	BisoAdminControls GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsInput `pulumi:"bisoAdminControls"`
 	// Configure custom block page settings. If missing or null, use the account settings. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`block`" pulumi-lang-dotnet="`Block`" pulumi-lang-go="`block`" pulumi-lang-python="`block`" pulumi-lang-yaml="`block`" pulumi-lang-java="`block`" pulumi-lang-hcl="`block`">`block`</span>.
@@ -4173,6 +4171,8 @@ type GetZeroTrustGatewayPolicyRuleSettingsArgs struct {
 	Egress GetZeroTrustGatewayPolicyRuleSettingsEgressInput `pulumi:"egress"`
 	// Configure whether a copy of the HTTP request will be sent to storage when the rule matches.
 	ForensicCopy GetZeroTrustGatewayPolicyRuleSettingsForensicCopyInput `pulumi:"forensicCopy"`
+	// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+	Forward GetZeroTrustGatewayPolicyRuleSettingsForwardInput `pulumi:"forward"`
 	// Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
 	IgnoreCnameCategoryMatches pulumi.BoolInput `pulumi:"ignoreCnameCategoryMatches"`
 	// Specify whether to disable DNSSEC validation (for Allow actions) [INSECURE]. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
@@ -4241,13 +4241,6 @@ func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) AllowChildBypass() pulumi.B
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettings) bool { return v.AllowChildBypass }).(pulumi.BoolOutput)
 }
 
-// Define the settings for the Audit SSH action. Settable only for <span pulumi-lang-nodejs="`l4`" pulumi-lang-dotnet="`L4`" pulumi-lang-go="`l4`" pulumi-lang-python="`l4`" pulumi-lang-yaml="`l4`" pulumi-lang-java="`l4`" pulumi-lang-hcl="`l4`">`l4`</span> rules with <span pulumi-lang-nodejs="`auditSsh`" pulumi-lang-dotnet="`AuditSsh`" pulumi-lang-go="`auditSsh`" pulumi-lang-python="`audit_ssh`" pulumi-lang-yaml="`auditSsh`" pulumi-lang-java="`auditSsh`" pulumi-lang-hcl="`audit_ssh`">`auditSsh`</span> action.
-func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) AuditSsh() GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettings) GetZeroTrustGatewayPolicyRuleSettingsAuditSsh {
-		return v.AuditSsh
-	}).(GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput)
-}
-
 // Configure browser isolation behavior. Settable only for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`isolate`" pulumi-lang-dotnet="`Isolate`" pulumi-lang-go="`isolate`" pulumi-lang-python="`isolate`" pulumi-lang-yaml="`isolate`" pulumi-lang-java="`isolate`" pulumi-lang-hcl="`isolate`">`isolate`</span>.
 func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) BisoAdminControls() GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettings) GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls {
@@ -4308,6 +4301,13 @@ func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) ForensicCopy() GetZeroTrust
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettings) GetZeroTrustGatewayPolicyRuleSettingsForensicCopy {
 		return v.ForensicCopy
 	}).(GetZeroTrustGatewayPolicyRuleSettingsForensicCopyOutput)
+}
+
+// Forward matching HTTP requests to a Worker. Required for <span pulumi-lang-nodejs="`http`" pulumi-lang-dotnet="`Http`" pulumi-lang-go="`http`" pulumi-lang-python="`http`" pulumi-lang-yaml="`http`" pulumi-lang-java="`http`" pulumi-lang-hcl="`http`">`http`</span> rules with the action set to <span pulumi-lang-nodejs="`forward`" pulumi-lang-dotnet="`Forward`" pulumi-lang-go="`forward`" pulumi-lang-python="`forward`" pulumi-lang-yaml="`forward`" pulumi-lang-java="`forward`" pulumi-lang-hcl="`forward`">`forward`</span>.
+func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) Forward() GetZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettings) GetZeroTrustGatewayPolicyRuleSettingsForward {
+		return v.Forward
+	}).(GetZeroTrustGatewayPolicyRuleSettingsForwardOutput)
 }
 
 // Ignore category matches at CNAME domains in a response. When off, evaluate categories in this rule against all CNAME domain categories in the response. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
@@ -4399,58 +4399,6 @@ func (o GetZeroTrustGatewayPolicyRuleSettingsOutput) UntrustedCert() GetZeroTrus
 	}).(GetZeroTrustGatewayPolicyRuleSettingsUntrustedCertOutput)
 }
 
-type GetZeroTrustGatewayPolicyRuleSettingsAuditSsh struct {
-	// Enable SSH command logging.
-	CommandLogging bool `pulumi:"commandLogging"`
-}
-
-// GetZeroTrustGatewayPolicyRuleSettingsAuditSshInput is an input type that accepts GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs and GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput values.
-// You can construct a concrete instance of `GetZeroTrustGatewayPolicyRuleSettingsAuditSshInput` via:
-//
-//	GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{...}
-type GetZeroTrustGatewayPolicyRuleSettingsAuditSshInput interface {
-	pulumi.Input
-
-	ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput
-	ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(context.Context) GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput
-}
-
-type GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs struct {
-	// Enable SSH command logging.
-	CommandLogging pulumi.BoolInput `pulumi:"commandLogging"`
-}
-
-func (GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (i GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return i.ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(context.Background())
-}
-
-func (i GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs) ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(ctx context.Context) GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput)
-}
-
-type GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput struct{ *pulumi.OutputState }
-
-func (GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsAuditSsh)(nil)).Elem()
-}
-
-func (o GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput() GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o
-}
-
-func (o GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) ToGetZeroTrustGatewayPolicyRuleSettingsAuditSshOutputWithContext(ctx context.Context) GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput {
-	return o
-}
-
-// Enable SSH command logging.
-func (o GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput) CommandLogging() pulumi.BoolOutput {
-	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettingsAuditSsh) bool { return v.CommandLogging }).(pulumi.BoolOutput)
-}
-
 type GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls struct {
 	// Configure copy behavior. If set to remote*only, users cannot copy isolated content from the remote browser to the local clipboard. If this field is absent, copying remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -4468,8 +4416,8 @@ type GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls struct {
 	Dp bool `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du bool `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard string `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -4515,8 +4463,8 @@ type GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs struct {
 	Dp pulumi.BoolInput `pulumi:"dp"`
 	// Set to false to enable uploading. Only applies when `version == "v1"`.
 	Du pulumi.BoolInput `pulumi:"du"`
-	// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-	// Available values: "enabled", "disabled".
+	// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+	// Available values: "enabled", "disabled", "enable*read*only_actions".
 	Keyboard pulumi.StringInput `pulumi:"keyboard"`
 	// Configure paste behavior. If set to remote*only, users cannot paste content from the local clipboard into isolated pages. If this field is absent, pasting remains enabled. Applies only when version == "v2".
 	// Available values: "enabled", "disabled", "remote*only".
@@ -4597,8 +4545,8 @@ func (o GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput) Du() pulum
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls) bool { return v.Du }).(pulumi.BoolOutput)
 }
 
-// Configure keyboard usage behavior. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2".
-// Available values: "enabled", "disabled".
+// Configure keyboard usage behavior. When set to enable*read*only*actions, only approved browser commands (find, copy, print, zoom, and select-all) may execute; other keyboard input is blocked from reaching the page. Copy and print remain subject to their independent controls. If this field is absent, keyboard usage remains enabled. Applies only when version == "v2". The enable*read*only*actions value requires an explicit version of "v2".
+// Available values: "enabled", "disabled", "enable*read*only_actions".
 func (o GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput) Keyboard() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControls) string { return v.Keyboard }).(pulumi.StringOutput)
 }
@@ -5187,6 +5135,58 @@ func (o GetZeroTrustGatewayPolicyRuleSettingsForensicCopyOutput) Enabled() pulum
 	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettingsForensicCopy) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
+type GetZeroTrustGatewayPolicyRuleSettingsForward struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId string `pulumi:"workerId"`
+}
+
+// GetZeroTrustGatewayPolicyRuleSettingsForwardInput is an input type that accepts GetZeroTrustGatewayPolicyRuleSettingsForwardArgs and GetZeroTrustGatewayPolicyRuleSettingsForwardOutput values.
+// You can construct a concrete instance of `GetZeroTrustGatewayPolicyRuleSettingsForwardInput` via:
+//
+//	GetZeroTrustGatewayPolicyRuleSettingsForwardArgs{...}
+type GetZeroTrustGatewayPolicyRuleSettingsForwardInput interface {
+	pulumi.Input
+
+	ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutput() GetZeroTrustGatewayPolicyRuleSettingsForwardOutput
+	ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(context.Context) GetZeroTrustGatewayPolicyRuleSettingsForwardOutput
+}
+
+type GetZeroTrustGatewayPolicyRuleSettingsForwardArgs struct {
+	// Specify the public Worker ID of the target Worker.
+	WorkerId pulumi.StringInput `pulumi:"workerId"`
+}
+
+func (GetZeroTrustGatewayPolicyRuleSettingsForwardArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (i GetZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutput() GetZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return i.ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(context.Background())
+}
+
+func (i GetZeroTrustGatewayPolicyRuleSettingsForwardArgs) ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(ctx context.Context) GetZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetZeroTrustGatewayPolicyRuleSettingsForwardOutput)
+}
+
+type GetZeroTrustGatewayPolicyRuleSettingsForwardOutput struct{ *pulumi.OutputState }
+
+func (GetZeroTrustGatewayPolicyRuleSettingsForwardOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsForward)(nil)).Elem()
+}
+
+func (o GetZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutput() GetZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o
+}
+
+func (o GetZeroTrustGatewayPolicyRuleSettingsForwardOutput) ToGetZeroTrustGatewayPolicyRuleSettingsForwardOutputWithContext(ctx context.Context) GetZeroTrustGatewayPolicyRuleSettingsForwardOutput {
+	return o
+}
+
+// Specify the public Worker ID of the target Worker.
+func (o GetZeroTrustGatewayPolicyRuleSettingsForwardOutput) WorkerId() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustGatewayPolicyRuleSettingsForward) string { return v.WorkerId }).(pulumi.StringOutput)
+}
+
 type GetZeroTrustGatewayPolicyRuleSettingsL4override struct {
 	// Defines the IPv4 or IPv6 address.
 	Ip string `pulumi:"ip"`
@@ -5740,8 +5740,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyExpirationPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyExpirationArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsAuditSshInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsBlockPageInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsBlockPageArgs{})
@@ -5758,6 +5756,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsEgressPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsEgressArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForensicCopyInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForwardInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsForwardArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsForwardPtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsForwardArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsL4overrideInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsL4overridePtrInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsInput)(nil)).Elem(), ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsArgs{})
@@ -5778,7 +5778,6 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyFilterInput)(nil)).Elem(), GetZeroTrustGatewayPolicyFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyFilterPtrInput)(nil)).Elem(), GetZeroTrustGatewayPolicyFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsAuditSshInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsBlockPageInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsBlockPageArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsCheckSessionInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsCheckSessionArgs{})
@@ -5789,6 +5788,7 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6ArrayInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6Array{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsEgressInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsEgressArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsForensicCopyInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsForwardInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsForwardArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsL4overrideInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsL4overrideArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsNotificationSettingsInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsNotificationSettingsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetZeroTrustGatewayPolicyRuleSettingsPayloadLogInput)(nil)).Elem(), GetZeroTrustGatewayPolicyRuleSettingsPayloadLogArgs{})
@@ -5801,8 +5801,6 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyExpirationPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsPtrOutput{})
-	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsAuditSshOutput{})
-	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsAuditSshPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsBlockPageOutput{})
@@ -5819,6 +5817,8 @@ func init() {
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsEgressPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsForensicCopyOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsForensicCopyPtrOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsForwardOutput{})
+	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsForwardPtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsL4overrideOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsL4overridePtrOutput{})
 	pulumi.RegisterOutputType(ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsOutput{})
@@ -5839,7 +5839,6 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyFilterOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsOutput{})
-	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsAuditSshOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsBlockPageOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsCheckSessionOutput{})
@@ -5850,6 +5849,7 @@ func init() {
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsDnsResolversIpv6ArrayOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsEgressOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsForensicCopyOutput{})
+	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsForwardOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsL4overrideOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsNotificationSettingsOutput{})
 	pulumi.RegisterOutputType(GetZeroTrustGatewayPolicyRuleSettingsPayloadLogOutput{})

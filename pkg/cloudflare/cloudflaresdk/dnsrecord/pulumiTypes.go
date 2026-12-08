@@ -61,6 +61,8 @@ type DnsRecordData struct {
 	// Preference.
 	Preference *float64 `pulumi:"preference"`
 	// Priority.
+	//
+	// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 	Priority *float64 `pulumi:"priority"`
 	// Protocol.
 	Protocol *float64 `pulumi:"protocol"`
@@ -79,12 +81,19 @@ type DnsRecordData struct {
 	// Name of the property controlled by this record (e.g.: issue, issuewild, iodef).
 	Tag *string `pulumi:"tag"`
 	// Target.
+	//
+	// A valid hostname.
+	//
+	// The record content.
 	Target *string `pulumi:"target"`
-	// Type.
+	// Record type.
+	// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 	Type *float64 `pulumi:"type"`
 	// Usage.
 	Usage *float64 `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value *string `pulumi:"value"`
 	// The record weight.
 	Weight *float64 `pulumi:"weight"`
@@ -149,6 +158,8 @@ type DnsRecordDataArgs struct {
 	// Preference.
 	Preference pulumi.Float64PtrInput `pulumi:"preference"`
 	// Priority.
+	//
+	// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 	Priority pulumi.Float64PtrInput `pulumi:"priority"`
 	// Protocol.
 	Protocol pulumi.Float64PtrInput `pulumi:"protocol"`
@@ -167,12 +178,19 @@ type DnsRecordDataArgs struct {
 	// Name of the property controlled by this record (e.g.: issue, issuewild, iodef).
 	Tag pulumi.StringPtrInput `pulumi:"tag"`
 	// Target.
+	//
+	// A valid hostname.
+	//
+	// The record content.
 	Target pulumi.StringPtrInput `pulumi:"target"`
-	// Type.
+	// Record type.
+	// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 	Type pulumi.Float64PtrInput `pulumi:"type"`
 	// Usage.
 	Usage pulumi.Float64PtrInput `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value pulumi.StringPtrInput `pulumi:"value"`
 	// The record weight.
 	Weight pulumi.Float64PtrInput `pulumi:"weight"`
@@ -368,6 +386,8 @@ func (o DnsRecordDataOutput) Preference() pulumi.Float64PtrOutput {
 }
 
 // Priority.
+//
+// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 func (o DnsRecordDataOutput) Priority() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v DnsRecordData) *float64 { return v.Priority }).(pulumi.Float64PtrOutput)
 }
@@ -413,11 +433,16 @@ func (o DnsRecordDataOutput) Tag() pulumi.StringPtrOutput {
 }
 
 // Target.
+//
+// A valid hostname.
+//
+// The record content.
 func (o DnsRecordDataOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v DnsRecordData) *string { return v.Target }).(pulumi.StringPtrOutput)
 }
 
-// Type.
+// Record type.
+// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 func (o DnsRecordDataOutput) Type() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v DnsRecordData) *float64 { return v.Type }).(pulumi.Float64PtrOutput)
 }
@@ -428,6 +453,8 @@ func (o DnsRecordDataOutput) Usage() pulumi.Float64PtrOutput {
 }
 
 // Value of the record. This field's semantics depend on the chosen tag.
+//
+// Value.
 func (o DnsRecordDataOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v DnsRecordData) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -684,6 +711,8 @@ func (o DnsRecordDataPtrOutput) Preference() pulumi.Float64PtrOutput {
 }
 
 // Priority.
+//
+// Required for MX and URI records; ignored for other record types (but may still be returned by the API). Records with lower priorities are preferred. This field is to be deprecated in favor of the priority field within the data map.
 func (o DnsRecordDataPtrOutput) Priority() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *DnsRecordData) *float64 {
 		if v == nil {
@@ -774,6 +803,10 @@ func (o DnsRecordDataPtrOutput) Tag() pulumi.StringPtrOutput {
 }
 
 // Target.
+//
+// A valid hostname.
+//
+// The record content.
 func (o DnsRecordDataPtrOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *DnsRecordData) *string {
 		if v == nil {
@@ -783,7 +816,8 @@ func (o DnsRecordDataPtrOutput) Target() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Type.
+// Record type.
+// Available values: "A", "AAAA", "CNAME", "MX", "NS", "OPENPGPKEY", "PTR", "TXT", "CAA", "CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI".
 func (o DnsRecordDataPtrOutput) Type() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *DnsRecordData) *float64 {
 		if v == nil {
@@ -804,6 +838,8 @@ func (o DnsRecordDataPtrOutput) Usage() pulumi.Float64PtrOutput {
 }
 
 // Value of the record. This field's semantics depend on the chosen tag.
+//
+// Value.
 func (o DnsRecordDataPtrOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *DnsRecordData) *string {
 		if v == nil {
@@ -1070,6 +1106,8 @@ type GetDnsRecordData struct {
 	// Usage.
 	Usage float64 `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value string `pulumi:"value"`
 	// The record weight.
 	Weight float64 `pulumi:"weight"`
@@ -1158,6 +1196,8 @@ type GetDnsRecordDataArgs struct {
 	// Usage.
 	Usage pulumi.Float64Input `pulumi:"usage"`
 	// Value of the record. This field's semantics depend on the chosen tag.
+	//
+	// Value.
 	Value pulumi.StringInput `pulumi:"value"`
 	// The record weight.
 	Weight pulumi.Float64Input `pulumi:"weight"`
@@ -1362,6 +1402,8 @@ func (o GetDnsRecordDataOutput) Usage() pulumi.Float64Output {
 }
 
 // Value of the record. This field's semantics depend on the chosen tag.
+//
+// Value.
 func (o GetDnsRecordDataOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetDnsRecordData) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -1374,6 +1416,8 @@ func (o GetDnsRecordDataOutput) Weight() pulumi.Float64Output {
 type GetDnsRecordFilter struct {
 	Comment *GetDnsRecordFilterComment `pulumi:"comment"`
 	Content *GetDnsRecordFilterContent `pulumi:"content"`
+	// Opaque token for cursor pagination, obtained from `result_info.cursor` of the previous response. An empty value starts cursor pagination. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`prevCursor`" pulumi-lang-dotnet="`PrevCursor`" pulumi-lang-go="`prevCursor`" pulumi-lang-python="`prev_cursor`" pulumi-lang-yaml="`prevCursor`" pulumi-lang-java="`prevCursor`" pulumi-lang-hcl="`prev_cursor`">`prevCursor`</span>.
+	Cursor *string `pulumi:"cursor"`
 	// Direction to order DNS records in.
 	// Available values: "asc", "desc".
 	Direction string `pulumi:"direction"`
@@ -1382,8 +1426,10 @@ type GetDnsRecordFilter struct {
 	Match string                  `pulumi:"match"`
 	Name  *GetDnsRecordFilterName `pulumi:"name"`
 	// Field to order DNS records by.
-	// Available values: "type", "name", "content", "ttl", "proxied".
+	// Available values: "type", "name", "content", "ttl", "proxied", "created*on", "modified*on".
 	Order string `pulumi:"order"`
+	// Opaque token for requesting the previous page in cursor pagination, obtained from `result_info.prev_cursor` of the previous response. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span>.
+	PrevCursor *string `pulumi:"prevCursor"`
 	// Whether the record is receiving the performance and security benefits of Cloudflare.
 	Proxied bool `pulumi:"proxied"`
 	// Allows searching in multiple properties of a DNS record simultaneously. This parameter is intended for human users, not automation. Its exact behavior is intentionally left unspecified and is subject to change in the future. This parameter works independently of the <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> setting. For automated searches, please use the other available parameters.
@@ -1393,7 +1439,7 @@ type GetDnsRecordFilter struct {
 	// Returns NS records that shadow the given name, searching at the name itself and each of its ancestor names within the zone, excluding the zone apex. The value must be a subdomain of the zone; the zone apex is not accepted. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	ShadowingName *string                `pulumi:"shadowingName"`
 	Tag           *GetDnsRecordFilterTag `pulumi:"tag"`
-	// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags.
+	// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags. The legacy `tag-match` parameter is an alias for this parameter.
 	// Available values: "any", "all".
 	TagMatch string `pulumi:"tagMatch"`
 	// Record type.
@@ -1415,6 +1461,8 @@ type GetDnsRecordFilterInput interface {
 type GetDnsRecordFilterArgs struct {
 	Comment GetDnsRecordFilterCommentPtrInput `pulumi:"comment"`
 	Content GetDnsRecordFilterContentPtrInput `pulumi:"content"`
+	// Opaque token for cursor pagination, obtained from `result_info.cursor` of the previous response. An empty value starts cursor pagination. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`prevCursor`" pulumi-lang-dotnet="`PrevCursor`" pulumi-lang-go="`prevCursor`" pulumi-lang-python="`prev_cursor`" pulumi-lang-yaml="`prevCursor`" pulumi-lang-java="`prevCursor`" pulumi-lang-hcl="`prev_cursor`">`prevCursor`</span>.
+	Cursor pulumi.StringPtrInput `pulumi:"cursor"`
 	// Direction to order DNS records in.
 	// Available values: "asc", "desc".
 	Direction pulumi.StringInput `pulumi:"direction"`
@@ -1423,8 +1471,10 @@ type GetDnsRecordFilterArgs struct {
 	Match pulumi.StringInput             `pulumi:"match"`
 	Name  GetDnsRecordFilterNamePtrInput `pulumi:"name"`
 	// Field to order DNS records by.
-	// Available values: "type", "name", "content", "ttl", "proxied".
+	// Available values: "type", "name", "content", "ttl", "proxied", "created*on", "modified*on".
 	Order pulumi.StringInput `pulumi:"order"`
+	// Opaque token for requesting the previous page in cursor pagination, obtained from `result_info.prev_cursor` of the previous response. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span>.
+	PrevCursor pulumi.StringPtrInput `pulumi:"prevCursor"`
 	// Whether the record is receiving the performance and security benefits of Cloudflare.
 	Proxied pulumi.BoolInput `pulumi:"proxied"`
 	// Allows searching in multiple properties of a DNS record simultaneously. This parameter is intended for human users, not automation. Its exact behavior is intentionally left unspecified and is subject to change in the future. This parameter works independently of the <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> setting. For automated searches, please use the other available parameters.
@@ -1434,7 +1484,7 @@ type GetDnsRecordFilterArgs struct {
 	// Returns NS records that shadow the given name, searching at the name itself and each of its ancestor names within the zone, excluding the zone apex. The value must be a subdomain of the zone; the zone apex is not accepted. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 	ShadowingName pulumi.StringPtrInput         `pulumi:"shadowingName"`
 	Tag           GetDnsRecordFilterTagPtrInput `pulumi:"tag"`
-	// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags.
+	// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags. The legacy `tag-match` parameter is an alias for this parameter.
 	// Available values: "any", "all".
 	TagMatch pulumi.StringInput `pulumi:"tagMatch"`
 	// Record type.
@@ -1527,6 +1577,11 @@ func (o GetDnsRecordFilterOutput) Content() GetDnsRecordFilterContentPtrOutput {
 	return o.ApplyT(func(v GetDnsRecordFilter) *GetDnsRecordFilterContent { return v.Content }).(GetDnsRecordFilterContentPtrOutput)
 }
 
+// Opaque token for cursor pagination, obtained from `result_info.cursor` of the previous response. An empty value starts cursor pagination. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`prevCursor`" pulumi-lang-dotnet="`PrevCursor`" pulumi-lang-go="`prevCursor`" pulumi-lang-python="`prev_cursor`" pulumi-lang-yaml="`prevCursor`" pulumi-lang-java="`prevCursor`" pulumi-lang-hcl="`prev_cursor`">`prevCursor`</span>.
+func (o GetDnsRecordFilterOutput) Cursor() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetDnsRecordFilter) *string { return v.Cursor }).(pulumi.StringPtrOutput)
+}
+
 // Direction to order DNS records in.
 // Available values: "asc", "desc".
 func (o GetDnsRecordFilterOutput) Direction() pulumi.StringOutput {
@@ -1544,9 +1599,14 @@ func (o GetDnsRecordFilterOutput) Name() GetDnsRecordFilterNamePtrOutput {
 }
 
 // Field to order DNS records by.
-// Available values: "type", "name", "content", "ttl", "proxied".
+// Available values: "type", "name", "content", "ttl", "proxied", "created*on", "modified*on".
 func (o GetDnsRecordFilterOutput) Order() pulumi.StringOutput {
 	return o.ApplyT(func(v GetDnsRecordFilter) string { return v.Order }).(pulumi.StringOutput)
+}
+
+// Opaque token for requesting the previous page in cursor pagination, obtained from `result_info.prev_cursor` of the previous response. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span>.
+func (o GetDnsRecordFilterOutput) PrevCursor() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetDnsRecordFilter) *string { return v.PrevCursor }).(pulumi.StringPtrOutput)
 }
 
 // Whether the record is receiving the performance and security benefits of Cloudflare.
@@ -1573,7 +1633,7 @@ func (o GetDnsRecordFilterOutput) Tag() GetDnsRecordFilterTagPtrOutput {
 	return o.ApplyT(func(v GetDnsRecordFilter) *GetDnsRecordFilterTag { return v.Tag }).(GetDnsRecordFilterTagPtrOutput)
 }
 
-// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags.
+// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags. The legacy `tag-match` parameter is an alias for this parameter.
 // Available values: "any", "all".
 func (o GetDnsRecordFilterOutput) TagMatch() pulumi.StringOutput {
 	return o.ApplyT(func(v GetDnsRecordFilter) string { return v.TagMatch }).(pulumi.StringOutput)
@@ -1627,6 +1687,16 @@ func (o GetDnsRecordFilterPtrOutput) Content() GetDnsRecordFilterContentPtrOutpu
 	}).(GetDnsRecordFilterContentPtrOutput)
 }
 
+// Opaque token for cursor pagination, obtained from `result_info.cursor` of the previous response. An empty value starts cursor pagination. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`prevCursor`" pulumi-lang-dotnet="`PrevCursor`" pulumi-lang-go="`prevCursor`" pulumi-lang-python="`prev_cursor`" pulumi-lang-yaml="`prevCursor`" pulumi-lang-java="`prevCursor`" pulumi-lang-hcl="`prev_cursor`">`prevCursor`</span>.
+func (o GetDnsRecordFilterPtrOutput) Cursor() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetDnsRecordFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Cursor
+	}).(pulumi.StringPtrOutput)
+}
+
 // Direction to order DNS records in.
 // Available values: "asc", "desc".
 func (o GetDnsRecordFilterPtrOutput) Direction() pulumi.StringPtrOutput {
@@ -1659,13 +1729,23 @@ func (o GetDnsRecordFilterPtrOutput) Name() GetDnsRecordFilterNamePtrOutput {
 }
 
 // Field to order DNS records by.
-// Available values: "type", "name", "content", "ttl", "proxied".
+// Available values: "type", "name", "content", "ttl", "proxied", "created*on", "modified*on".
 func (o GetDnsRecordFilterPtrOutput) Order() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetDnsRecordFilter) *string {
 		if v == nil {
 			return nil
 		}
 		return &v.Order
+	}).(pulumi.StringPtrOutput)
+}
+
+// Opaque token for requesting the previous page in cursor pagination, obtained from `result_info.prev_cursor` of the previous response. Mutually exclusive with <span pulumi-lang-nodejs="`page`" pulumi-lang-dotnet="`Page`" pulumi-lang-go="`page`" pulumi-lang-python="`page`" pulumi-lang-yaml="`page`" pulumi-lang-java="`page`" pulumi-lang-hcl="`page`">`page`</span> and <span pulumi-lang-nodejs="`cursor`" pulumi-lang-dotnet="`Cursor`" pulumi-lang-go="`cursor`" pulumi-lang-python="`cursor`" pulumi-lang-yaml="`cursor`" pulumi-lang-java="`cursor`" pulumi-lang-hcl="`cursor`">`cursor`</span>.
+func (o GetDnsRecordFilterPtrOutput) PrevCursor() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetDnsRecordFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.PrevCursor
 	}).(pulumi.StringPtrOutput)
 }
 
@@ -1718,7 +1798,7 @@ func (o GetDnsRecordFilterPtrOutput) Tag() GetDnsRecordFilterTagPtrOutput {
 	}).(GetDnsRecordFilterTagPtrOutput)
 }
 
-// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags.
+// Whether to match all tag search requirements or at least one (any). If set to <span pulumi-lang-nodejs="`all`" pulumi-lang-dotnet="`All`" pulumi-lang-go="`all`" pulumi-lang-python="`all`" pulumi-lang-yaml="`all`" pulumi-lang-java="`all`" pulumi-lang-hcl="`all`">`all`</span>, acts like a logical AND between tag filters. If set to <span pulumi-lang-nodejs="`any`" pulumi-lang-dotnet="`Any`" pulumi-lang-go="`any`" pulumi-lang-python="`any`" pulumi-lang-yaml="`any`" pulumi-lang-java="`any`" pulumi-lang-hcl="`any`">`any`</span>, acts like a logical OR instead. Note that the regular <span pulumi-lang-nodejs="`match`" pulumi-lang-dotnet="`Match`" pulumi-lang-go="`match`" pulumi-lang-python="`match`" pulumi-lang-yaml="`match`" pulumi-lang-java="`match`" pulumi-lang-hcl="`match`">`match`</span> parameter is still used to combine the resulting condition with other filters that aren't related to tags. The legacy `tag-match` parameter is an alias for this parameter.
 // Available values: "any", "all".
 func (o GetDnsRecordFilterPtrOutput) TagMatch() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *GetDnsRecordFilter) *string {

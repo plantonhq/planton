@@ -1301,6 +1301,7 @@ Fields on other kinds that can point at this resource:
 | CloudflareIpAccessRule | `spec.zoneId` | `status.outputs.zone_id` |
 | CloudflareLoadBalancer | `spec.zoneId` | `status.outputs.zone_id` |
 | CloudflareLogpushJob | `spec.zoneId` | `status.outputs.zone_id` |
+| CloudflareOriginCaCertificate | `spec.zoneId` | `status.outputs.zone_id` |
 | CloudflareR2Bucket | `spec.customDomains[].zoneId` | `status.outputs.zone_id` |
 | CloudflareRuleset | `spec.zoneId` | `status.outputs.zone_id` |
 | CloudflareSnippet | `spec.zoneId` | `status.outputs.zone_id` |

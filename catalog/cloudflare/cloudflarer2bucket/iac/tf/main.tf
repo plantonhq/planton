@@ -8,6 +8,10 @@ resource "cloudflare_r2_bucket" "main" {
   location      = local.location_hint
   jurisdiction  = local.jurisdiction
   storage_class = local.storage_class
+
+  # Held in state, never sent to Cloudflare: a destroy empties the bucket
+  # first only when the switch was applied before it.
+  force_destroy = var.spec.force_destroy
 }
 
 # Managed public access over the Cloudflare r2.dev domain. Created only when

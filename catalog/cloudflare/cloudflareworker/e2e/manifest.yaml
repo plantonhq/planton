@@ -36,3 +36,18 @@ spec:
     - name: hono
       installedVersion: 4.6.3
       packageJsonVersion: ^4.6.0
+  # Offline-only arms: a targeted placement (one target) and a Workers for
+  # Platforms dispatch-namespace binding whose outbound Worker receives named
+  # params. Dispatch namespaces are a paid add-on the test account lacks.
+  placement:
+    mode: targeted
+    target:
+      region: aws:us-east-1
+  dispatchNamespaces:
+    - name: DISPATCHER
+      namespace: tenants
+      outbound:
+        params: [customer_id, plan]
+        worker:
+          service:
+            value: outbound-filter

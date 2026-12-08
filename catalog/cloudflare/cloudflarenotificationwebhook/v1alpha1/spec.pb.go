@@ -29,7 +29,8 @@ const (
 // Discord, Feishu, Opsgenie, Splunk, or any generic receiver) that
 // CloudflareNotificationPolicy resources deliver alerts to. Cloudflare
 // infers the destination's type from the URL and reports it as an output.
-// A plain CRUD object -- real create, update, delete.
+// The name updates in place; a new url or secret replaces the destination
+// with a new id, and the policies that reference it follow in place.
 type CloudflareNotificationWebhookSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account the webhook destination belongs to.
@@ -47,9 +48,10 @@ type CloudflareNotificationWebhookSpec struct {
 	// Optional shared secret sent with each delivery so the receiver can
 	// authenticate Cloudflare (for Datadog/Splunk/Opsgenie this carries the
 	// vendor API key). WRITE-ONLY: Cloudflare never returns it in any API
-	// response -- it cannot be read back, imported, or drift-detected.
-	// Provide a managed-secret reference; the platform resolves it
-	// just-in-time at deploy.
+	// response -- it cannot be read back or drift-detected. Adding, changing,
+	// or removing it replaces the destination with a new id. Provide a
+	// managed-secret reference; the platform resolves it just-in-time at
+	// deploy.
 	Secret        *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=secret,proto3" json:"secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

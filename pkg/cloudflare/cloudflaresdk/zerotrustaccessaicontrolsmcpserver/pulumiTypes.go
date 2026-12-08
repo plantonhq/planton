@@ -1774,7 +1774,7 @@ type GetZeroTrustAccessAiControlsMcpServersResult struct {
 	Hostname string `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id string `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled bool   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           string `pulumi:"lastSuccessfulSync"`
 	LastSynced                   string `pulumi:"lastSynced"`
@@ -1783,6 +1783,8 @@ type GetZeroTrustAccessAiControlsMcpServersResult struct {
 	// Display name for the MCP server.
 	Name    string              `pulumi:"name"`
 	Prompts []map[string]string `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt string `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway bool `pulumi:"secureWebGateway"`
 	// Current sync state of the server
@@ -1825,7 +1827,7 @@ type GetZeroTrustAccessAiControlsMcpServersResultArgs struct {
 	Hostname pulumi.StringInput `pulumi:"hostname"`
 	// Unique identifier for the MCP server.
 	Id pulumi.StringInput `pulumi:"id"`
-	// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+	// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 	IsSharedOauthCallbackEnabled pulumi.BoolInput   `pulumi:"isSharedOauthCallbackEnabled"`
 	LastSuccessfulSync           pulumi.StringInput `pulumi:"lastSuccessfulSync"`
 	LastSynced                   pulumi.StringInput `pulumi:"lastSynced"`
@@ -1834,6 +1836,8 @@ type GetZeroTrustAccessAiControlsMcpServersResultArgs struct {
 	// Display name for the MCP server.
 	Name    pulumi.StringInput         `pulumi:"name"`
 	Prompts pulumi.StringMapArrayInput `pulumi:"prompts"`
+	// Timestamp of the most recent successful admin OAuth registration.
+	RegisteredAt pulumi.StringInput `pulumi:"registeredAt"`
 	// Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
 	SecureWebGateway pulumi.BoolInput `pulumi:"secureWebGateway"`
 	// Current sync state of the server
@@ -1949,7 +1953,7 @@ func (o GetZeroTrustAccessAiControlsMcpServersResultOutput) Id() pulumi.StringOu
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpServersResult) string { return v.Id }).(pulumi.StringOutput)
 }
 
-// When true, the gateway worker uses the shared Cloudflare-owned OAuth callback endpoint as the<span pulumi-lang-nodejs=" redirectUri " pulumi-lang-dotnet=" RedirectUri " pulumi-lang-go=" redirectUri " pulumi-lang-python=" redirect_uri " pulumi-lang-yaml=" redirectUri " pulumi-lang-java=" redirectUri " pulumi-lang-hcl=" redirect_uri "> redirectUri </span>for upstream on-behalf OAuth, instead of the customer portal hostname. New public server creates default to true; existing servers default to false from migration until explicitly updated. Effective behavior is gated by the gateway worker's per-env rollout mode KV key.
+// When true, per-user authorization uses the shared Cloudflare callback URL as the 'redirect*uri' instead of the portal callback URL. The default is false. Set 'is*shared*oauth*callback_enabled' to true to enable the shared Cloudflare callback URL for this MCP server.
 func (o GetZeroTrustAccessAiControlsMcpServersResultOutput) IsSharedOauthCallbackEnabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpServersResult) bool { return v.IsSharedOauthCallbackEnabled }).(pulumi.BoolOutput)
 }
@@ -1977,6 +1981,11 @@ func (o GetZeroTrustAccessAiControlsMcpServersResultOutput) Name() pulumi.String
 
 func (o GetZeroTrustAccessAiControlsMcpServersResultOutput) Prompts() pulumi.StringMapArrayOutput {
 	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpServersResult) []map[string]string { return v.Prompts }).(pulumi.StringMapArrayOutput)
+}
+
+// Timestamp of the most recent successful admin OAuth registration.
+func (o GetZeroTrustAccessAiControlsMcpServersResultOutput) RegisteredAt() pulumi.StringOutput {
+	return o.ApplyT(func(v GetZeroTrustAccessAiControlsMcpServersResult) string { return v.RegisteredAt }).(pulumi.StringOutput)
 }
 
 // Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.

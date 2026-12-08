@@ -40,6 +40,15 @@ var _ = ginkgo.Describe("CloudflareEmailRoutingZoneSpec Custom Validation Tests"
 			gomega.Expect(protovalidate.Validate(validZone())).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts subaddressing turned on, turned off, or left to the zone", func() {
+			on, off := true, false
+			for _, subaddress := range []*bool{&on, &off, nil} {
+				in := validZone()
+				in.Spec.SupportSubaddress = subaddress
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
+		})
+
 		ginkgo.It("accepts a drop catch-all", func() {
 			in := validZone()
 			in.Spec.CatchAll = &CloudflareEmailRoutingZoneCatchAll{

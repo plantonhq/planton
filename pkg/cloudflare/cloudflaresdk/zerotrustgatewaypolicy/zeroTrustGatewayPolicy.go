@@ -12,6 +12,11 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// Accepted Permissions
+//
+// - `Zero Trust Read`
+// - `Zero Trust Write`
+//
 // ## Example Usage
 //
 // <!--Start PulumiCodeChooser -->
@@ -54,9 +59,6 @@ import (
 //						},
 //					},
 //					AllowChildBypass: pulumi.Bool(false),
-//					AuditSsh: &cloudflare.ZeroTrustGatewayPolicyRuleSettingsAuditSshArgs{
-//						CommandLogging: pulumi.Bool(false),
-//					},
 //					BisoAdminControls: &cloudflare.ZeroTrustGatewayPolicyRuleSettingsBisoAdminControlsArgs{
 //						Copy:     pulumi.String("remote_only"),
 //						Dcp:      pulumi.Bool(true),
@@ -112,6 +114,9 @@ import (
 //					},
 //					ForensicCopy: &cloudflare.ZeroTrustGatewayPolicyRuleSettingsForensicCopyArgs{
 //						Enabled: pulumi.Bool(true),
+//					},
+//					Forward: &cloudflare.ZeroTrustGatewayPolicyRuleSettingsForwardArgs{
+//						WorkerId: pulumi.String("0123456789abcdef0123456789abcdef"),
 //					},
 //					IgnoreCnameCategoryMatches:      pulumi.Bool(true),
 //					InsecureDisableDnssecValidation: pulumi.Bool(false),
@@ -192,19 +197,19 @@ type ZeroTrustGatewayPolicy struct {
 	// Specify the Cloudflare account identifier.
 	AccountId pulumi.StringOutput `pulumi:"accountId"`
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action    pulumi.StringOutput `pulumi:"action"`
 	CreatedAt pulumi.StringOutput `pulumi:"createdAt"`
 	// Indicate the date of deletion, if any.
 	DeletedAt pulumi.StringOutput `pulumi:"deletedAt"`
 	// Specify the rule description.
-	Description pulumi.StringPtrOutput `pulumi:"description"`
+	Description pulumi.StringOutput `pulumi:"description"`
 	// Specify the wirefilter expression used for device posture check. The API automatically formats and sanitizes expressions before storing them. To prevent Terraform state drift, use the formatted expression returned in the API response.
 	DevicePosture pulumi.StringOutput `pulumi:"devicePosture"`
 	// Specify whether the rule is enabled.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
-	Expiration ZeroTrustGatewayPolicyExpirationOutput `pulumi:"expiration"`
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	Expiration ZeroTrustGatewayPolicyExpirationPtrOutput `pulumi:"expiration"`
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters pulumi.StringArrayOutput `pulumi:"filters"`
 	// Specify the wirefilter expression used for identity matching. The API automatically formats and sanitizes expressions before storing them. To prevent Terraform state drift, use the formatted expression returned in the API response.
@@ -216,9 +221,9 @@ type ZeroTrustGatewayPolicy struct {
 	// Indicate that this rule is shared via the Orgs API and read only.
 	ReadOnly pulumi.BoolOutput `pulumi:"readOnly"`
 	// Defines settings for this rule. Settings apply only to specific rule types and must use compatible selectors. If Terraform detects drift, confirm the setting supports your rule type and check whether the API modifies the value. Use API-returned values in your configuration to prevent drift.
-	RuleSettings ZeroTrustGatewayPolicyRuleSettingsOutput `pulumi:"ruleSettings"`
+	RuleSettings ZeroTrustGatewayPolicyRuleSettingsPtrOutput `pulumi:"ruleSettings"`
 	// Defines the schedule for activating DNS policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
-	Schedule ZeroTrustGatewayPolicyScheduleOutput `pulumi:"schedule"`
+	Schedule ZeroTrustGatewayPolicySchedulePtrOutput `pulumi:"schedule"`
 	// Indicate that this rule is sharable via the Orgs API.
 	Sharable pulumi.BoolOutput `pulumi:"sharable"`
 	// Provide the account tag of the account that created the rule.
@@ -280,7 +285,7 @@ type zeroTrustGatewayPolicyState struct {
 	// Specify the Cloudflare account identifier.
 	AccountId *string `pulumi:"accountId"`
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action    *string `pulumi:"action"`
 	CreatedAt *string `pulumi:"createdAt"`
 	// Indicate the date of deletion, if any.
@@ -291,7 +296,7 @@ type zeroTrustGatewayPolicyState struct {
 	DevicePosture *string `pulumi:"devicePosture"`
 	// Specify whether the rule is enabled.
 	Enabled *bool `pulumi:"enabled"`
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration *ZeroTrustGatewayPolicyExpiration `pulumi:"expiration"`
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters []string `pulumi:"filters"`
@@ -324,7 +329,7 @@ type ZeroTrustGatewayPolicyState struct {
 	// Specify the Cloudflare account identifier.
 	AccountId pulumi.StringPtrInput
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action    pulumi.StringPtrInput
 	CreatedAt pulumi.StringPtrInput
 	// Indicate the date of deletion, if any.
@@ -335,7 +340,7 @@ type ZeroTrustGatewayPolicyState struct {
 	DevicePosture pulumi.StringPtrInput
 	// Specify whether the rule is enabled.
 	Enabled pulumi.BoolPtrInput
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration ZeroTrustGatewayPolicyExpirationPtrInput
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters pulumi.StringArrayInput
@@ -372,7 +377,7 @@ type zeroTrustGatewayPolicyArgs struct {
 	// Specify the Cloudflare account identifier.
 	AccountId string `pulumi:"accountId"`
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action string `pulumi:"action"`
 	// Specify the rule description.
 	Description *string `pulumi:"description"`
@@ -380,7 +385,7 @@ type zeroTrustGatewayPolicyArgs struct {
 	DevicePosture *string `pulumi:"devicePosture"`
 	// Specify whether the rule is enabled.
 	Enabled *bool `pulumi:"enabled"`
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration *ZeroTrustGatewayPolicyExpiration `pulumi:"expiration"`
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters []string `pulumi:"filters"`
@@ -403,7 +408,7 @@ type ZeroTrustGatewayPolicyArgs struct {
 	// Specify the Cloudflare account identifier.
 	AccountId pulumi.StringInput
 	// Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+	// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 	Action pulumi.StringInput
 	// Specify the rule description.
 	Description pulumi.StringPtrInput
@@ -411,7 +416,7 @@ type ZeroTrustGatewayPolicyArgs struct {
 	DevicePosture pulumi.StringPtrInput
 	// Specify whether the rule is enabled.
 	Enabled pulumi.BoolPtrInput
-	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+	// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
 	Expiration ZeroTrustGatewayPolicyExpirationPtrInput
 	// Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
 	Filters pulumi.StringArrayInput
@@ -522,7 +527,7 @@ func (o ZeroTrustGatewayPolicyOutput) AccountId() pulumi.StringOutput {
 }
 
 // Specify the action to perform when the associated traffic, identity, and device posture expressions either absent or evaluate to <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`" pulumi-lang-hcl="`true`">`true`</span>.
-// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect".
+// Available values: "on", "off", "allow", "block", "scan", "noscan", "safesearch", "ytrestricted", "isolate", "noisolate", "override", <span pulumi-lang-nodejs=""l4Override"" pulumi-lang-dotnet=""L4Override"" pulumi-lang-go=""l4Override"" pulumi-lang-python=""l4_override"" pulumi-lang-yaml=""l4Override"" pulumi-lang-java=""l4Override"" pulumi-lang-hcl=""l4_override"">"l4Override"</span>, "egress", "resolve", "quarantine", "redirect", "forward".
 func (o ZeroTrustGatewayPolicyOutput) Action() pulumi.StringOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) pulumi.StringOutput { return v.Action }).(pulumi.StringOutput)
 }
@@ -537,8 +542,8 @@ func (o ZeroTrustGatewayPolicyOutput) DeletedAt() pulumi.StringOutput {
 }
 
 // Specify the rule description.
-func (o ZeroTrustGatewayPolicyOutput) Description() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) pulumi.StringPtrOutput { return v.Description }).(pulumi.StringPtrOutput)
+func (o ZeroTrustGatewayPolicyOutput) Description() pulumi.StringOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) pulumi.StringOutput { return v.Description }).(pulumi.StringOutput)
 }
 
 // Specify the wirefilter expression used for device posture check. The API automatically formats and sanitizes expressions before storing them. To prevent Terraform state drift, use the formatted expression returned in the API response.
@@ -551,9 +556,9 @@ func (o ZeroTrustGatewayPolicyOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) pulumi.BoolOutput { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This  does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
-func (o ZeroTrustGatewayPolicyOutput) Expiration() ZeroTrustGatewayPolicyExpirationOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicyExpirationOutput { return v.Expiration }).(ZeroTrustGatewayPolicyExpirationOutput)
+// Defines the expiration time stamp and default duration of a DNS policy. Takes precedence over the policy's <span pulumi-lang-nodejs="`schedule`" pulumi-lang-dotnet="`Schedule`" pulumi-lang-go="`schedule`" pulumi-lang-python="`schedule`" pulumi-lang-yaml="`schedule`" pulumi-lang-java="`schedule`" pulumi-lang-hcl="`schedule`">`schedule`</span> configuration, if any. This does not apply to HTTP or network policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> rules.
+func (o ZeroTrustGatewayPolicyOutput) Expiration() ZeroTrustGatewayPolicyExpirationPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicyExpirationPtrOutput { return v.Expiration }).(ZeroTrustGatewayPolicyExpirationPtrOutput)
 }
 
 // Specify the protocol or layer to evaluate the traffic, identity, and device posture expressions. Can only contain a single value.
@@ -582,13 +587,13 @@ func (o ZeroTrustGatewayPolicyOutput) ReadOnly() pulumi.BoolOutput {
 }
 
 // Defines settings for this rule. Settings apply only to specific rule types and must use compatible selectors. If Terraform detects drift, confirm the setting supports your rule type and check whether the API modifies the value. Use API-returned values in your configuration to prevent drift.
-func (o ZeroTrustGatewayPolicyOutput) RuleSettings() ZeroTrustGatewayPolicyRuleSettingsOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicyRuleSettingsOutput { return v.RuleSettings }).(ZeroTrustGatewayPolicyRuleSettingsOutput)
+func (o ZeroTrustGatewayPolicyOutput) RuleSettings() ZeroTrustGatewayPolicyRuleSettingsPtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicyRuleSettingsPtrOutput { return v.RuleSettings }).(ZeroTrustGatewayPolicyRuleSettingsPtrOutput)
 }
 
 // Defines the schedule for activating DNS policies. Settable only for <span pulumi-lang-nodejs="`dns`" pulumi-lang-dotnet="`Dns`" pulumi-lang-go="`dns`" pulumi-lang-python="`dns`" pulumi-lang-yaml="`dns`" pulumi-lang-java="`dns`" pulumi-lang-hcl="`dns`">`dns`</span> and <span pulumi-lang-nodejs="`dnsResolver`" pulumi-lang-dotnet="`DnsResolver`" pulumi-lang-go="`dnsResolver`" pulumi-lang-python="`dns_resolver`" pulumi-lang-yaml="`dnsResolver`" pulumi-lang-java="`dnsResolver`" pulumi-lang-hcl="`dns_resolver`">`dnsResolver`</span> rules.
-func (o ZeroTrustGatewayPolicyOutput) Schedule() ZeroTrustGatewayPolicyScheduleOutput {
-	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicyScheduleOutput { return v.Schedule }).(ZeroTrustGatewayPolicyScheduleOutput)
+func (o ZeroTrustGatewayPolicyOutput) Schedule() ZeroTrustGatewayPolicySchedulePtrOutput {
+	return o.ApplyT(func(v *ZeroTrustGatewayPolicy) ZeroTrustGatewayPolicySchedulePtrOutput { return v.Schedule }).(ZeroTrustGatewayPolicySchedulePtrOutput)
 }
 
 // Indicate that this rule is sharable via the Orgs API.

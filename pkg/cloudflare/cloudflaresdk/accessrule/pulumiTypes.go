@@ -14,10 +14,17 @@ import (
 var _ = internal.GetEnvOrDefault
 
 type AccessRuleConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target *string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target: ip6`: The IPv6 address to match.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+	//
+	// For `target: asn`: The AS number to match.
+	//
+	// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 	Value *string `pulumi:"value"`
 }
 
@@ -33,10 +40,17 @@ type AccessRuleConfigurationInput interface {
 }
 
 type AccessRuleConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target pulumi.StringPtrInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target: ip6`: The IPv6 address to match.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+	//
+	// For `target: asn`: The AS number to match.
+	//
+	// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 	Value pulumi.StringPtrInput `pulumi:"value"`
 }
 
@@ -117,13 +131,20 @@ func (o AccessRuleConfigurationOutput) ToAccessRuleConfigurationPtrOutputWithCon
 	}).(AccessRuleConfigurationPtrOutput)
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 func (o AccessRuleConfigurationOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AccessRuleConfiguration) *string { return v.Target }).(pulumi.StringPtrOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target: ip6`: The IPv6 address to match.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+//
+// For `target: asn`: The AS number to match.
+//
+// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 func (o AccessRuleConfigurationOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AccessRuleConfiguration) *string { return v.Value }).(pulumi.StringPtrOutput)
 }
@@ -152,8 +173,7 @@ func (o AccessRuleConfigurationPtrOutput) Elem() AccessRuleConfigurationOutput {
 	}).(AccessRuleConfigurationOutput)
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 func (o AccessRuleConfigurationPtrOutput) Target() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AccessRuleConfiguration) *string {
 		if v == nil {
@@ -163,7 +183,15 @@ func (o AccessRuleConfigurationPtrOutput) Target() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target: ip6`: The IPv6 address to match.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+//
+// For `target: asn`: The AS number to match.
+//
+// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 func (o AccessRuleConfigurationPtrOutput) Value() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AccessRuleConfiguration) *string {
 		if v == nil {
@@ -353,10 +381,17 @@ func (o AccessRuleScopePtrOutput) Type() pulumi.StringPtrOutput {
 }
 
 type GetAccessRuleConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target: ip6`: The IPv6 address to match.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+	//
+	// For `target: asn`: The AS number to match.
+	//
+	// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 	Value string `pulumi:"value"`
 }
 
@@ -372,10 +407,17 @@ type GetAccessRuleConfigurationInput interface {
 }
 
 type GetAccessRuleConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target pulumi.StringInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+	//
+	// For `target: ip6`: The IPv6 address to match.
+	//
+	// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+	//
+	// For `target: asn`: The AS number to match.
+	//
+	// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -405,13 +447,20 @@ func (o GetAccessRuleConfigurationOutput) ToGetAccessRuleConfigurationOutputWith
 	return o
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 func (o GetAccessRuleConfigurationOutput) Target() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccessRuleConfiguration) string { return v.Target }).(pulumi.StringOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// For `target: ip`: The IP address to match. This address will be compared to the IP address of incoming requests.
+//
+// For `target: ip6`: The IPv6 address to match.
+//
+// For `target:<span pulumi-lang-nodejs=" ipRange`" pulumi-lang-dotnet=" IpRange`" pulumi-lang-go=" ipRange`" pulumi-lang-python=" ip_range`" pulumi-lang-yaml=" ipRange`" pulumi-lang-java=" ipRange`" pulumi-lang-hcl=" ip_range`"> ipRange` </span>: The IP address range to match. You can only use prefix lengths  `/16`and`/24`for IPv4 ranges, and prefix lengths`/32` ,  `/48` , and  `/64` for IPv6 ranges.
+//
+// For `target: asn`: The AS number to match.
+//
+// For `target: country`: The two-letter ISO-3166-1 alpha-2 code to match. For more information, refer to [IP Access rules: Parameters](https://developers.cloudflare.com/waf/tools/ip-access-rules/parameters/#country).
 func (o GetAccessRuleConfigurationOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccessRuleConfiguration) string { return v.Value }).(pulumi.StringOutput)
 }
@@ -1229,10 +1278,10 @@ func (o GetAccessRulesResultArrayOutput) Index(i pulumi.IntInput) GetAccessRules
 }
 
 type GetAccessRulesResultConfiguration struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target string `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// Defines the target value to search for in existing rules: an IP address, an IP address range, or a country code, depending on the provided `configuration.target`.
+	// Notes: You can search for a single IPv4 address, an IP address range with a subnet of '/16' or '/24', or a two-letter ISO-3166-1 alpha-2 country code.
 	Value string `pulumi:"value"`
 }
 
@@ -1248,10 +1297,10 @@ type GetAccessRulesResultConfigurationInput interface {
 }
 
 type GetAccessRulesResultConfigurationArgs struct {
-	// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-	// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+	// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 	Target pulumi.StringInput `pulumi:"target"`
-	// The IP address to match. This address will be compared to the IP address of incoming requests.
+	// Defines the target value to search for in existing rules: an IP address, an IP address range, or a country code, depending on the provided `configuration.target`.
+	// Notes: You can search for a single IPv4 address, an IP address range with a subnet of '/16' or '/24', or a two-letter ISO-3166-1 alpha-2 country code.
 	Value pulumi.StringInput `pulumi:"value"`
 }
 
@@ -1281,13 +1330,13 @@ func (o GetAccessRulesResultConfigurationOutput) ToGetAccessRulesResultConfigura
 	return o
 }
 
-// The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
-// Available values: "ip", "ip6", <span pulumi-lang-nodejs=""ipRange"" pulumi-lang-dotnet=""IpRange"" pulumi-lang-go=""ipRange"" pulumi-lang-python=""ip_range"" pulumi-lang-yaml=""ipRange"" pulumi-lang-java=""ipRange"" pulumi-lang-hcl=""ip_range"">"ipRange"</span>, "asn", "country".
+// For `target: ip`: The configuration target. You must set the target to <span pulumi-lang-nodejs="`ip`" pulumi-lang-dotnet="`Ip`" pulumi-lang-go="`ip`" pulumi-lang-python="`ip`" pulumi-lang-yaml="`ip`" pulumi-lang-java="`ip`" pulumi-lang-hcl="`ip`">`ip`</span> when specifying an IP address in the rule.
 func (o GetAccessRulesResultConfigurationOutput) Target() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccessRulesResultConfiguration) string { return v.Target }).(pulumi.StringOutput)
 }
 
-// The IP address to match. This address will be compared to the IP address of incoming requests.
+// Defines the target value to search for in existing rules: an IP address, an IP address range, or a country code, depending on the provided `configuration.target`.
+// Notes: You can search for a single IPv4 address, an IP address range with a subnet of '/16' or '/24', or a two-letter ISO-3166-1 alpha-2 country code.
 func (o GetAccessRulesResultConfigurationOutput) Value() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAccessRulesResultConfiguration) string { return v.Value }).(pulumi.StringOutput)
 }

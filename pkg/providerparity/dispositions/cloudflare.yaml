@@ -48,6 +48,9 @@ resources:
     disposition: deferred
     reason: "Enterprise-only entitlement: secondary DNS zone transfers"
   # ---- Zone configuration ---------------------------------------------------
+  - resource: cloudflare_security_txt
+    disposition: model-planned
+    reason: "judged as a planned CloudflareSecurityTxt kind (the zone singleton serving /.well-known/security.txt: contacts, expiry, encryption keys, policies)"
   # (cloudflare_zone_setting, cloudflare_managed_transforms,
   # cloudflare_url_normalization_settings, and cloudflare_origin_cloud_region
   # are consumed by CloudflareZoneSettings -- census-proven, so absent here.)
@@ -93,6 +96,18 @@ resources:
     disposition: model-planned
     reason: "judged as a planned CloudflareCustomOriginTrustStore kind (uploaded CA bundle for origin verification)"
   # ---- Rulesets & zone security ----------------------------------------------
+  - resource: cloudflare_ai_security
+    disposition: model-planned
+    reason: "judged as a planned CloudflareAiSecurity kind (the zone switch for AI Security for Apps)"
+  - resource: cloudflare_ai_security_custom_topics
+    disposition: model-planned
+    reason: "folds into the planned CloudflareAiSecurity kind (custom topics are rows of the zone's AI Security configuration)"
+  - resource: cloudflare_waf_payload_logging_key
+    disposition: model-planned
+    reason: "judged as a planned CloudflareWafPayloadLoggingKey kind (the account or zone public key WAF encrypts matched payloads with)"
+  - resource: cloudflare_security_insights_configuration
+    disposition: model-planned
+    reason: "judged as a planned CloudflareSecurityInsightsConfiguration kind (the account singleton switching scheduled Security Insights scans)"
   - resource: cloudflare_zone_lockdown
     disposition: model-planned
     reason: "judged as a planned CloudflareZoneLockdown kind (URL lockdown rules, many per zone with independent lifecycle)"
@@ -214,6 +229,45 @@ resources:
     disposition: deferred
     reason: "Enterprise add-on entitlement: cloud email security"
   # ---- Zero Trust Access ------------------------------------------------------------
+  - resource: cloudflare_zero_trust_cws_deployment
+    disposition: model-planned
+    reason: "judged as a planned CloudflareZeroTrustCwsDeployment kind (a deployment attaching policy sets, a domain ACL and basic-auth credentials, with its default and on-error actions)"
+  - resource: cloudflare_zero_trust_cws_basic_auth_credential
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_basic_auth_secret
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_domain_acl
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_policy
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_policy_set
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_rego_metadata
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_rego_module
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_tenant_structure
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_tenant_structure_node
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_cws_workload
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustCwsDeployment family (a building block a deployment attaches or runs: its policies, policy sets, Rego modules, domain ACL, credentials, tenant structure and workloads)"
+  - resource: cloudflare_zero_trust_organization_trust_settings
+    disposition: model-planned
+    reason: "folds into the existing CloudflareZeroTrustOrganization kind's planned depth expansion (the account's cross-account trust, the counterpart of an access policy's policy_resolution_account_id)"
+  - resource: cloudflare_zero_trust_casb_finding_type
+    disposition: model-planned
+    reason: "judged as a planned CloudflareZeroTrustCasbFindingType kind (custom CASB finding types: a Rego expression over a vendor's asset class)"
   - resource: cloudflare_zero_trust_access_custom_page
     disposition: model-planned
     reason: "judged as a planned CloudflareZeroTrustAccessCustomPage kind (branded block and login pages referenced by applications)"
@@ -262,6 +316,9 @@ resources:
     disposition: model-planned
     reason: "folds into the planned CloudflareZeroTrustDexTest kind (targeting rules exist in service of the tests)"
   # ---- Zero Trust DLP ------------------------------------------------------------
+  - resource: cloudflare_zero_trust_dlp_proximity_validator
+    disposition: model-planned
+    reason: "folds into the planned CloudflareZeroTrustDlpCustomProfile kind (proximity validators qualify a custom profile's detections)"
   - resource: cloudflare_zero_trust_dlp_custom_profile
     disposition: model-planned
     reason: "judged as a planned CloudflareZeroTrustDlpCustomProfile kind (custom detection profile)"
@@ -350,6 +407,9 @@ resources:
     disposition: model-planned
     reason: "folds into the planned CloudflareApiShield kind (zone-level JWT rules spanning multiple credential configs)"
   # ---- Logs ------------------------------------------------------------
+  - resource: cloudflare_log_explorer_dataset
+    disposition: model-planned
+    reason: "judged as a planned CloudflareLogExplorerDataset kind (which datasets Log Explorer ingests for an account or zone)"
   - resource: cloudflare_logpull_retention
     disposition: deferred
     reason: "Enterprise-only entitlement: Logpull API"

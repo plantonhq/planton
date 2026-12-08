@@ -46,8 +46,6 @@ resources:
         arg: rule_settings
       - spec: spec.rule_settings.allow_child_bypass
         arg: rule_settings
-      - spec: spec.rule_settings.audit_ssh.command_logging
-        arg: rule_settings
       - spec: spec.rule_settings.biso_admin_controls.copy
         arg: rule_settings
       - spec: spec.rule_settings.biso_admin_controls.dcp

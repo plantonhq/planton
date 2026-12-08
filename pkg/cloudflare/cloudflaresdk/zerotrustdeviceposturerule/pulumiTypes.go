@@ -27,7 +27,7 @@ type ZeroTrustDevicePostureRuleInputType struct {
 	// Common Name that is protected by the certificate.
 	Cn *string `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus *string `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId *string `pulumi:"connectionId"`
@@ -38,13 +38,13 @@ type ZeroTrustDevicePostureRuleInputType struct {
 	Domain *string `pulumi:"domain"`
 	// For more details on eid last seen, refer to the Tanium documentation.
 	EidLastSeen *string `pulumi:"eidLastSeen"`
-	// Enabled.
+	// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 	Enabled *bool `pulumi:"enabled"`
 	// Whether or not file exists.
 	Exists *bool `pulumi:"exists"`
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages []string `pulumi:"extendedKeyUsages"`
-	// List ID.
+	// API UUID.
 	Id *string `pulumi:"id"`
 	// Whether device is infected.
 	Infected *bool `pulumi:"infected"`
@@ -59,12 +59,16 @@ type ZeroTrustDevicePostureRuleInputType struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus *string `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem *string `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState *string `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator *string `pulumi:"operator"`
 	// Os Version.
@@ -78,6 +82,8 @@ type ZeroTrustDevicePostureRuleInputType struct {
 	// Overall.
 	Overall *string `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path *string `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll *bool `pulumi:"requireAll"`
@@ -105,6 +111,8 @@ type ZeroTrustDevicePostureRuleInputType struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays *float64 `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version *string `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -136,7 +144,7 @@ type ZeroTrustDevicePostureRuleInputTypeArgs struct {
 	// Common Name that is protected by the certificate.
 	Cn pulumi.StringPtrInput `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus pulumi.StringPtrInput `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId pulumi.StringPtrInput `pulumi:"connectionId"`
@@ -147,13 +155,13 @@ type ZeroTrustDevicePostureRuleInputTypeArgs struct {
 	Domain pulumi.StringPtrInput `pulumi:"domain"`
 	// For more details on eid last seen, refer to the Tanium documentation.
 	EidLastSeen pulumi.StringPtrInput `pulumi:"eidLastSeen"`
-	// Enabled.
+	// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
 	// Whether or not file exists.
 	Exists pulumi.BoolPtrInput `pulumi:"exists"`
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages pulumi.StringArrayInput `pulumi:"extendedKeyUsages"`
-	// List ID.
+	// API UUID.
 	Id pulumi.StringPtrInput `pulumi:"id"`
 	// Whether device is infected.
 	Infected pulumi.BoolPtrInput `pulumi:"infected"`
@@ -168,12 +176,16 @@ type ZeroTrustDevicePostureRuleInputTypeArgs struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus pulumi.StringPtrInput `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem pulumi.StringPtrInput `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState pulumi.StringPtrInput `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator pulumi.StringPtrInput `pulumi:"operator"`
 	// Os Version.
@@ -187,6 +199,8 @@ type ZeroTrustDevicePostureRuleInputTypeArgs struct {
 	// Overall.
 	Overall pulumi.StringPtrInput `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path pulumi.StringPtrInput `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll pulumi.BoolPtrInput `pulumi:"requireAll"`
@@ -214,6 +228,8 @@ type ZeroTrustDevicePostureRuleInputTypeArgs struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays pulumi.Float64PtrInput `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version pulumi.StringPtrInput `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -328,7 +344,7 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) Cn() pulumi.StringPtrOutput {
 }
 
 // Compliance Status.
-// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) ComplianceStatus() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.ComplianceStatus }).(pulumi.StringPtrOutput)
 }
@@ -354,7 +370,7 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) EidLastSeen() pulumi.StringPt
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.EidLastSeen }).(pulumi.StringPtrOutput)
 }
 
-// Enabled.
+// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
 }
@@ -369,7 +385,7 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) ExtendedKeyUsages() pulumi.St
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) []string { return v.ExtendedKeyUsages }).(pulumi.StringArrayOutput)
 }
 
-// List ID.
+// API UUID.
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) Id() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.Id }).(pulumi.StringPtrOutput)
 }
@@ -407,18 +423,22 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) NetworkStatus() pulumi.String
 }
 
 // Operating system.
+//
+// Operating System.
 // Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) OperatingSystem() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.OperatingSystem }).(pulumi.StringPtrOutput)
 }
 
 // Agent operational state.
-// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) OperationalState() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.OperationalState }).(pulumi.StringPtrOutput)
 }
 
 // Operator.
+//
+// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 // Available values: "<", "<=", ">", ">=", "==".
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) Operator() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.Operator }).(pulumi.StringPtrOutput)
@@ -450,6 +470,8 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) Overall() pulumi.StringPtrOut
 }
 
 // File path.
+//
+// Path for the application.
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) Path() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.Path }).(pulumi.StringPtrOutput)
 }
@@ -513,6 +535,8 @@ func (o ZeroTrustDevicePostureRuleInputTypeOutput) UpdateWindowDays() pulumi.Flo
 }
 
 // Version of OS.
+//
+// Version.
 func (o ZeroTrustDevicePostureRuleInputTypeOutput) Version() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ZeroTrustDevicePostureRuleInputType) *string { return v.Version }).(pulumi.StringPtrOutput)
 }
@@ -608,7 +632,7 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Cn() pulumi.StringPtrOutpu
 }
 
 // Compliance Status.
-// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) ComplianceStatus() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
 		if v == nil {
@@ -659,7 +683,7 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) EidLastSeen() pulumi.Strin
 	}).(pulumi.StringPtrOutput)
 }
 
-// Enabled.
+// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *bool {
 		if v == nil {
@@ -689,7 +713,7 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) ExtendedKeyUsages() pulumi
 	}).(pulumi.StringArrayOutput)
 }
 
-// List ID.
+// API UUID.
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Id() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
 		if v == nil {
@@ -760,6 +784,8 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) NetworkStatus() pulumi.Str
 }
 
 // Operating system.
+//
+// Operating System.
 // Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) OperatingSystem() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
@@ -771,7 +797,7 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) OperatingSystem() pulumi.S
 }
 
 // Agent operational state.
-// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) OperationalState() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
 		if v == nil {
@@ -782,6 +808,8 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) OperationalState() pulumi.
 }
 
 // Operator.
+//
+// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 // Available values: "<", "<=", ">", ">=", "==".
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Operator() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
@@ -843,6 +871,8 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Overall() pulumi.StringPtr
 }
 
 // File path.
+//
+// Path for the application.
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Path() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
 		if v == nil {
@@ -966,6 +996,8 @@ func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) UpdateWindowDays() pulumi.
 }
 
 // Version of OS.
+//
+// Version.
 func (o ZeroTrustDevicePostureRuleInputTypePtrOutput) Version() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDevicePostureRuleInputType) *string {
 		if v == nil {
@@ -1253,7 +1285,7 @@ type GetZeroTrustDevicePostureRuleInput struct {
 	// Common Name that is protected by the certificate.
 	Cn string `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus string `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId string `pulumi:"connectionId"`
@@ -1264,13 +1296,13 @@ type GetZeroTrustDevicePostureRuleInput struct {
 	Domain string `pulumi:"domain"`
 	// For more details on eid last seen, refer to the Tanium documentation.
 	EidLastSeen string `pulumi:"eidLastSeen"`
-	// Enabled.
+	// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 	Enabled bool `pulumi:"enabled"`
 	// Whether or not file exists.
 	Exists bool `pulumi:"exists"`
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages []string `pulumi:"extendedKeyUsages"`
-	// List ID.
+	// API UUID.
 	Id string `pulumi:"id"`
 	// Whether device is infected.
 	Infected bool `pulumi:"infected"`
@@ -1285,12 +1317,16 @@ type GetZeroTrustDevicePostureRuleInput struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus string `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem string `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState string `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator string `pulumi:"operator"`
 	// Os Version.
@@ -1304,6 +1340,8 @@ type GetZeroTrustDevicePostureRuleInput struct {
 	// Overall.
 	Overall string `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path string `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll bool `pulumi:"requireAll"`
@@ -1331,6 +1369,8 @@ type GetZeroTrustDevicePostureRuleInput struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays float64 `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version string `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -1362,7 +1402,7 @@ type GetZeroTrustDevicePostureRuleInputArgs struct {
 	// Common Name that is protected by the certificate.
 	Cn pulumi.StringInput `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus pulumi.StringInput `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId pulumi.StringInput `pulumi:"connectionId"`
@@ -1373,13 +1413,13 @@ type GetZeroTrustDevicePostureRuleInputArgs struct {
 	Domain pulumi.StringInput `pulumi:"domain"`
 	// For more details on eid last seen, refer to the Tanium documentation.
 	EidLastSeen pulumi.StringInput `pulumi:"eidLastSeen"`
-	// Enabled.
+	// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 	Enabled pulumi.BoolInput `pulumi:"enabled"`
 	// Whether or not file exists.
 	Exists pulumi.BoolInput `pulumi:"exists"`
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages pulumi.StringArrayInput `pulumi:"extendedKeyUsages"`
-	// List ID.
+	// API UUID.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Whether device is infected.
 	Infected pulumi.BoolInput `pulumi:"infected"`
@@ -1394,12 +1434,16 @@ type GetZeroTrustDevicePostureRuleInputArgs struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus pulumi.StringInput `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem pulumi.StringInput `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState pulumi.StringInput `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator pulumi.StringInput `pulumi:"operator"`
 	// Os Version.
@@ -1413,6 +1457,8 @@ type GetZeroTrustDevicePostureRuleInputArgs struct {
 	// Overall.
 	Overall pulumi.StringInput `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path pulumi.StringInput `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll pulumi.BoolInput `pulumi:"requireAll"`
@@ -1440,6 +1486,8 @@ type GetZeroTrustDevicePostureRuleInputArgs struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays pulumi.Float64Input `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version pulumi.StringInput `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -1503,7 +1551,7 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) Cn() pulumi.StringOutput {
 }
 
 // Compliance Status.
-// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 func (o GetZeroTrustDevicePostureRuleInputOutput) ComplianceStatus() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.ComplianceStatus }).(pulumi.StringOutput)
 }
@@ -1529,7 +1577,7 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) EidLastSeen() pulumi.StringOut
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.EidLastSeen }).(pulumi.StringOutput)
 }
 
-// Enabled.
+// Whether the rule is enabled. This is a computed, read-only value. It is false for deprecated Kolide posture rules that still use the<span pulumi-lang-nodejs=" issueCount " pulumi-lang-dotnet=" IssueCount " pulumi-lang-go=" issueCount " pulumi-lang-python=" issue_count " pulumi-lang-yaml=" issueCount " pulumi-lang-java=" issueCount " pulumi-lang-hcl=" issue_count "> issueCount </span>input, and true otherwise.
 func (o GetZeroTrustDevicePostureRuleInputOutput) Enabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
@@ -1544,7 +1592,7 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) ExtendedKeyUsages() pulumi.Str
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) []string { return v.ExtendedKeyUsages }).(pulumi.StringArrayOutput)
 }
 
-// List ID.
+// API UUID.
 func (o GetZeroTrustDevicePostureRuleInputOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.Id }).(pulumi.StringOutput)
 }
@@ -1582,18 +1630,22 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) NetworkStatus() pulumi.StringO
 }
 
 // Operating system.
+//
+// Operating System.
 // Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 func (o GetZeroTrustDevicePostureRuleInputOutput) OperatingSystem() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.OperatingSystem }).(pulumi.StringOutput)
 }
 
 // Agent operational state.
-// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 func (o GetZeroTrustDevicePostureRuleInputOutput) OperationalState() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.OperationalState }).(pulumi.StringOutput)
 }
 
 // Operator.
+//
+// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 // Available values: "<", "<=", ">", ">=", "==".
 func (o GetZeroTrustDevicePostureRuleInputOutput) Operator() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.Operator }).(pulumi.StringOutput)
@@ -1625,6 +1677,8 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) Overall() pulumi.StringOutput 
 }
 
 // File path.
+//
+// Path for the application.
 func (o GetZeroTrustDevicePostureRuleInputOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.Path }).(pulumi.StringOutput)
 }
@@ -1688,6 +1742,8 @@ func (o GetZeroTrustDevicePostureRuleInputOutput) UpdateWindowDays() pulumi.Floa
 }
 
 // Version of OS.
+//
+// Version.
 func (o GetZeroTrustDevicePostureRuleInputOutput) Version() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRuleInput) string { return v.Version }).(pulumi.StringOutput)
 }
@@ -2046,7 +2102,7 @@ type GetZeroTrustDevicePostureRulesResultInputType struct {
 	// Common Name that is protected by the certificate.
 	Cn string `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus string `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId string `pulumi:"connectionId"`
@@ -2064,6 +2120,8 @@ type GetZeroTrustDevicePostureRulesResultInputType struct {
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages []string `pulumi:"extendedKeyUsages"`
 	// List ID.
+	//
+	// UUID of Access List.
 	Id string `pulumi:"id"`
 	// Whether device is infected.
 	Infected bool `pulumi:"infected"`
@@ -2078,12 +2136,16 @@ type GetZeroTrustDevicePostureRulesResultInputType struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus string `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem string `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState string `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator string `pulumi:"operator"`
 	// Os Version.
@@ -2097,6 +2159,8 @@ type GetZeroTrustDevicePostureRulesResultInputType struct {
 	// Overall.
 	Overall string `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path string `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll bool `pulumi:"requireAll"`
@@ -2124,6 +2188,8 @@ type GetZeroTrustDevicePostureRulesResultInputType struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays float64 `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version string `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -2155,7 +2221,7 @@ type GetZeroTrustDevicePostureRulesResultInputTypeArgs struct {
 	// Common Name that is protected by the certificate.
 	Cn pulumi.StringInput `pulumi:"cn"`
 	// Compliance Status.
-	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+	// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 	ComplianceStatus pulumi.StringInput `pulumi:"complianceStatus"`
 	// Posture Integration ID.
 	ConnectionId pulumi.StringInput `pulumi:"connectionId"`
@@ -2173,6 +2239,8 @@ type GetZeroTrustDevicePostureRulesResultInputTypeArgs struct {
 	// List of values indicating purposes for which the certificate public key can be used.
 	ExtendedKeyUsages pulumi.StringArrayInput `pulumi:"extendedKeyUsages"`
 	// List ID.
+	//
+	// UUID of Access List.
 	Id pulumi.StringInput `pulumi:"id"`
 	// Whether device is infected.
 	Infected pulumi.BoolInput `pulumi:"infected"`
@@ -2187,12 +2255,16 @@ type GetZeroTrustDevicePostureRulesResultInputTypeArgs struct {
 	// Available values: "connected", "disconnected", "disconnecting", "connecting".
 	NetworkStatus pulumi.StringInput `pulumi:"networkStatus"`
 	// Operating system.
+	//
+	// Operating System.
 	// Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 	OperatingSystem pulumi.StringInput `pulumi:"operatingSystem"`
 	// Agent operational state.
-	// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+	// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 	OperationalState pulumi.StringInput `pulumi:"operationalState"`
 	// Operator.
+	//
+	// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 	// Available values: "<", "<=", ">", ">=", "==".
 	Operator pulumi.StringInput `pulumi:"operator"`
 	// Os Version.
@@ -2206,6 +2278,8 @@ type GetZeroTrustDevicePostureRulesResultInputTypeArgs struct {
 	// Overall.
 	Overall pulumi.StringInput `pulumi:"overall"`
 	// File path.
+	//
+	// Path for the application.
 	Path pulumi.StringInput `pulumi:"path"`
 	// Whether to check all disks for encryption.
 	RequireAll pulumi.BoolInput `pulumi:"requireAll"`
@@ -2233,6 +2307,8 @@ type GetZeroTrustDevicePostureRulesResultInputTypeArgs struct {
 	// Number of days that the antivirus should be updated within.
 	UpdateWindowDays pulumi.Float64Input `pulumi:"updateWindowDays"`
 	// Version of OS.
+	//
+	// Version.
 	Version pulumi.StringInput `pulumi:"version"`
 	// Version Operator.
 	// Available values: "<", "<=", ">", ">=", "==".
@@ -2296,7 +2372,7 @@ func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Cn() pulumi.StringO
 }
 
 // Compliance Status.
-// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+// Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) ComplianceStatus() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.ComplianceStatus }).(pulumi.StringOutput)
 }
@@ -2338,6 +2414,8 @@ func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) ExtendedKeyUsages()
 }
 
 // List ID.
+//
+// UUID of Access List.
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Id() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.Id }).(pulumi.StringOutput)
 }
@@ -2375,18 +2453,22 @@ func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) NetworkStatus() pul
 }
 
 // Operating system.
+//
+// Operating System.
 // Available values: "windows", "linux", "mac", "android", "ios", "chromeos".
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) OperatingSystem() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.OperatingSystem }).(pulumi.StringOutput)
 }
 
 // Agent operational state.
-// Available values: "na", "partially*disabled", "auto*fully*disabled", "fully*disabled", "auto*partially*disabled", "disabled*error", "db*corruption".
+// Available values: "na", <span pulumi-lang-nodejs=""partiallyDisabled"" pulumi-lang-dotnet=""PartiallyDisabled"" pulumi-lang-go=""partiallyDisabled"" pulumi-lang-python=""partially_disabled"" pulumi-lang-yaml=""partiallyDisabled"" pulumi-lang-java=""partiallyDisabled"" pulumi-lang-hcl=""partially_disabled"">"partiallyDisabled"</span>, <span pulumi-lang-nodejs=""autoFullyDisabled"" pulumi-lang-dotnet=""AutoFullyDisabled"" pulumi-lang-go=""autoFullyDisabled"" pulumi-lang-python=""auto_fully_disabled"" pulumi-lang-yaml=""autoFullyDisabled"" pulumi-lang-java=""autoFullyDisabled"" pulumi-lang-hcl=""auto_fully_disabled"">"autoFullyDisabled"</span>, <span pulumi-lang-nodejs=""fullyDisabled"" pulumi-lang-dotnet=""FullyDisabled"" pulumi-lang-go=""fullyDisabled"" pulumi-lang-python=""fully_disabled"" pulumi-lang-yaml=""fullyDisabled"" pulumi-lang-java=""fullyDisabled"" pulumi-lang-hcl=""fully_disabled"">"fullyDisabled"</span>, <span pulumi-lang-nodejs=""autoPartiallyDisabled"" pulumi-lang-dotnet=""AutoPartiallyDisabled"" pulumi-lang-go=""autoPartiallyDisabled"" pulumi-lang-python=""auto_partially_disabled"" pulumi-lang-yaml=""autoPartiallyDisabled"" pulumi-lang-java=""autoPartiallyDisabled"" pulumi-lang-hcl=""auto_partially_disabled"">"autoPartiallyDisabled"</span>, <span pulumi-lang-nodejs=""disabledError"" pulumi-lang-dotnet=""DisabledError"" pulumi-lang-go=""disabledError"" pulumi-lang-python=""disabled_error"" pulumi-lang-yaml=""disabledError"" pulumi-lang-java=""disabledError"" pulumi-lang-hcl=""disabled_error"">"disabledError"</span>, <span pulumi-lang-nodejs=""dbCorruption"" pulumi-lang-dotnet=""DbCorruption"" pulumi-lang-go=""dbCorruption"" pulumi-lang-python=""db_corruption"" pulumi-lang-yaml=""dbCorruption"" pulumi-lang-java=""dbCorruption"" pulumi-lang-hcl=""db_corruption"">"dbCorruption"</span>.
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) OperationalState() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.OperationalState }).(pulumi.StringOutput)
 }
 
 // Operator.
+//
+// Operator to evaluate<span pulumi-lang-nodejs=" riskLevel " pulumi-lang-dotnet=" RiskLevel " pulumi-lang-go=" riskLevel " pulumi-lang-python=" risk_level " pulumi-lang-yaml=" riskLevel " pulumi-lang-java=" riskLevel " pulumi-lang-hcl=" risk_level "> riskLevel </span>or eid_last_seen.
 // Available values: "<", "<=", ">", ">=", "==".
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Operator() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.Operator }).(pulumi.StringOutput)
@@ -2418,6 +2500,8 @@ func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Overall() pulumi.St
 }
 
 // File path.
+//
+// Path for the application.
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Path() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.Path }).(pulumi.StringOutput)
 }
@@ -2481,6 +2565,8 @@ func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) UpdateWindowDays() 
 }
 
 // Version of OS.
+//
+// Version.
 func (o GetZeroTrustDevicePostureRulesResultInputTypeOutput) Version() pulumi.StringOutput {
 	return o.ApplyT(func(v GetZeroTrustDevicePostureRulesResultInputType) string { return v.Version }).(pulumi.StringOutput)
 }

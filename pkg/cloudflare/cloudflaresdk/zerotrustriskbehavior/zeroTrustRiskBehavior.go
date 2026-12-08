@@ -33,11 +33,12 @@ import (
 //	func main() {
 //		pulumi.Run(func(ctx *pulumi.Context) error {
 //			_, err := cloudflare.NewZeroTrustRiskBehavior(ctx, "example_zero_trust_risk_behavior", &cloudflare.ZeroTrustRiskBehaviorArgs{
-//				AccountId: pulumi.String("account_id"),
+//				AccountId: pulumi.String("0ee7ea44703746e777422a5a11d797b9"),
 //				Behaviors: cloudflare.ZeroTrustRiskBehaviorBehaviorsMap{
 //					"foo": &cloudflare.ZeroTrustRiskBehaviorBehaviorsArgs{
 //						Enabled:   pulumi.Bool(true),
-//						RiskLevel: pulumi.String("low"),
+//						Points:    pulumi.Int(50),
+//						RiskLevel: pulumi.String("info"),
 //					},
 //				},
 //			})
@@ -57,7 +58,8 @@ import (
 type ZeroTrustRiskBehavior struct {
 	pulumi.CustomResourceState
 
-	AccountId pulumi.StringOutput                     `pulumi:"accountId"`
+	AccountId pulumi.StringOutput `pulumi:"accountId"`
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors ZeroTrustRiskBehaviorBehaviorsMapOutput `pulumi:"behaviors"`
 }
 
@@ -103,12 +105,14 @@ func GetZeroTrustRiskBehavior(ctx *pulumi.Context,
 
 // Input properties used for looking up and filtering ZeroTrustRiskBehavior resources.
 type zeroTrustRiskBehaviorState struct {
-	AccountId *string                                   `pulumi:"accountId"`
+	AccountId *string `pulumi:"accountId"`
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors map[string]ZeroTrustRiskBehaviorBehaviors `pulumi:"behaviors"`
 }
 
 type ZeroTrustRiskBehaviorState struct {
 	AccountId pulumi.StringPtrInput
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors ZeroTrustRiskBehaviorBehaviorsMapInput
 }
 
@@ -117,13 +121,15 @@ func (ZeroTrustRiskBehaviorState) ElementType() reflect.Type {
 }
 
 type zeroTrustRiskBehaviorArgs struct {
-	AccountId string                                    `pulumi:"accountId"`
+	AccountId string `pulumi:"accountId"`
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors map[string]ZeroTrustRiskBehaviorBehaviors `pulumi:"behaviors"`
 }
 
 // The set of arguments for constructing a ZeroTrustRiskBehavior resource.
 type ZeroTrustRiskBehaviorArgs struct {
 	AccountId pulumi.StringInput
+	// Settings for each behavior to update, keyed by behavior ID.
 	Behaviors ZeroTrustRiskBehaviorBehaviorsMapInput
 }
 
@@ -218,6 +224,7 @@ func (o ZeroTrustRiskBehaviorOutput) AccountId() pulumi.StringOutput {
 	return o.ApplyT(func(v *ZeroTrustRiskBehavior) pulumi.StringOutput { return v.AccountId }).(pulumi.StringOutput)
 }
 
+// Settings for each behavior to update, keyed by behavior ID.
 func (o ZeroTrustRiskBehaviorOutput) Behaviors() ZeroTrustRiskBehaviorBehaviorsMapOutput {
 	return o.ApplyT(func(v *ZeroTrustRiskBehavior) ZeroTrustRiskBehaviorBehaviorsMapOutput { return v.Behaviors }).(ZeroTrustRiskBehaviorBehaviorsMapOutput)
 }

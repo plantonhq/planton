@@ -1868,14 +1868,16 @@ func (x *CloudflareWorkerObservabilityTraces) GetPropagationPolicy() string {
 	return ""
 }
 
-// CloudflareWorkerPlacement configures Smart Placement.
+// CloudflareWorkerPlacement chooses where the Worker runs.
 type CloudflareWorkerPlacement struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Placement mode. "smart" lets Cloudflare run the Worker near the backends it
-	// calls. "targeted" pins it (region/hostname/host are computed-only on the
-	// provider and are not authorable here). Leave empty to keep the default
-	// (run near the user).
-	Mode          string `protobuf:"bytes,1,opt,name=mode,proto3" json:"mode,omitempty"`
+	// calls (Smart Placement). "targeted" runs it near the one backend named in
+	// target. Leave empty to keep the default (run near the user).
+	Mode string `protobuf:"bytes,1,opt,name=mode,proto3" json:"mode,omitempty"`
+	// The backend a targeted Worker runs near. Required when mode is "targeted",
+	// and refused otherwise.
+	Target        *CloudflareWorkerPlacementTarget `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1917,6 +1919,82 @@ func (x *CloudflareWorkerPlacement) GetMode() string {
 	return ""
 }
 
+func (x *CloudflareWorkerPlacement) GetTarget() *CloudflareWorkerPlacementTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+// CloudflareWorkerPlacementTarget names the backend a targeted Worker runs
+// near, by exactly one of a cloud region, an HTTP hostname or a TCP host.
+type CloudflareWorkerPlacementTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A cloud region written provider:region, such as "aws:us-east-1" or
+	// "gcp:us-central1": the Worker runs in the Cloudflare location closest to
+	// that region.
+	Region string `protobuf:"bytes,1,opt,name=region,proto3" json:"region,omitempty"`
+	// An HTTP hostname the Worker calls, such as "api.example.com": the Worker
+	// runs near where that hostname is served from.
+	Hostname string `protobuf:"bytes,2,opt,name=hostname,proto3" json:"hostname,omitempty"`
+	// A TCP host the Worker connects to, written host:port, such as
+	// "db.example.com:5432".
+	Host          string `protobuf:"bytes,3,opt,name=host,proto3" json:"host,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareWorkerPlacementTarget) Reset() {
+	*x = CloudflareWorkerPlacementTarget{}
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareWorkerPlacementTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareWorkerPlacementTarget) ProtoMessage() {}
+
+func (x *CloudflareWorkerPlacementTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareWorkerPlacementTarget.ProtoReflect.Descriptor instead.
+func (*CloudflareWorkerPlacementTarget) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CloudflareWorkerPlacementTarget) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerPlacementTarget) GetHostname() string {
+	if x != nil {
+		return x.Hostname
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerPlacementTarget) GetHost() string {
+	if x != nil {
+		return x.Host
+	}
+	return ""
+}
+
 // CloudflareWorkerLimits sets per-invocation resource limits.
 type CloudflareWorkerLimits struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1931,7 +2009,7 @@ type CloudflareWorkerLimits struct {
 
 func (x *CloudflareWorkerLimits) Reset() {
 	*x = CloudflareWorkerLimits{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2021,7 @@ func (x *CloudflareWorkerLimits) String() string {
 func (*CloudflareWorkerLimits) ProtoMessage() {}
 
 func (x *CloudflareWorkerLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2034,7 @@ func (x *CloudflareWorkerLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerLimits.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerLimits) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CloudflareWorkerLimits) GetCpuMs() int64 {
@@ -1990,7 +2068,7 @@ type CloudflareWorkerTailConsumer struct {
 
 func (x *CloudflareWorkerTailConsumer) Reset() {
 	*x = CloudflareWorkerTailConsumer{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2002,7 +2080,7 @@ func (x *CloudflareWorkerTailConsumer) String() string {
 func (*CloudflareWorkerTailConsumer) ProtoMessage() {}
 
 func (x *CloudflareWorkerTailConsumer) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2015,7 +2093,7 @@ func (x *CloudflareWorkerTailConsumer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerTailConsumer.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerTailConsumer) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CloudflareWorkerTailConsumer) GetService() *v1.StringValueOrRef {
@@ -2068,7 +2146,7 @@ type CloudflareWorkerAssets struct {
 
 func (x *CloudflareWorkerAssets) Reset() {
 	*x = CloudflareWorkerAssets{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2080,7 +2158,7 @@ func (x *CloudflareWorkerAssets) String() string {
 func (*CloudflareWorkerAssets) ProtoMessage() {}
 
 func (x *CloudflareWorkerAssets) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2093,7 +2171,7 @@ func (x *CloudflareWorkerAssets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerAssets.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAssets) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CloudflareWorkerAssets) GetSource() isCloudflareWorkerAssets_Source {
@@ -2187,7 +2265,7 @@ type CloudflareWorkerAssetsR2Source struct {
 
 func (x *CloudflareWorkerAssetsR2Source) Reset() {
 	*x = CloudflareWorkerAssetsR2Source{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2199,7 +2277,7 @@ func (x *CloudflareWorkerAssetsR2Source) String() string {
 func (*CloudflareWorkerAssetsR2Source) ProtoMessage() {}
 
 func (x *CloudflareWorkerAssetsR2Source) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2212,7 +2290,7 @@ func (x *CloudflareWorkerAssetsR2Source) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerAssetsR2Source.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAssetsR2Source) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CloudflareWorkerAssetsR2Source) GetBucket() *v1.StringValueOrRef {
@@ -2262,7 +2340,7 @@ type CloudflareWorkerAssetsConfig struct {
 
 func (x *CloudflareWorkerAssetsConfig) Reset() {
 	*x = CloudflareWorkerAssetsConfig{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2274,7 +2352,7 @@ func (x *CloudflareWorkerAssetsConfig) String() string {
 func (*CloudflareWorkerAssetsConfig) ProtoMessage() {}
 
 func (x *CloudflareWorkerAssetsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2287,7 +2365,7 @@ func (x *CloudflareWorkerAssetsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerAssetsConfig.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAssetsConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CloudflareWorkerAssetsConfig) GetHtmlHandling() string {
@@ -2352,7 +2430,7 @@ type CloudflareWorkerMigrations struct {
 
 func (x *CloudflareWorkerMigrations) Reset() {
 	*x = CloudflareWorkerMigrations{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2364,7 +2442,7 @@ func (x *CloudflareWorkerMigrations) String() string {
 func (*CloudflareWorkerMigrations) ProtoMessage() {}
 
 func (x *CloudflareWorkerMigrations) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2377,7 +2455,7 @@ func (x *CloudflareWorkerMigrations) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerMigrations.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerMigrations) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CloudflareWorkerMigrations) GetDeletedClasses() []string {
@@ -2446,7 +2524,7 @@ type CloudflareWorkerRenamedClass struct {
 
 func (x *CloudflareWorkerRenamedClass) Reset() {
 	*x = CloudflareWorkerRenamedClass{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2458,7 +2536,7 @@ func (x *CloudflareWorkerRenamedClass) String() string {
 func (*CloudflareWorkerRenamedClass) ProtoMessage() {}
 
 func (x *CloudflareWorkerRenamedClass) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2471,7 +2549,7 @@ func (x *CloudflareWorkerRenamedClass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerRenamedClass.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerRenamedClass) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CloudflareWorkerRenamedClass) GetFrom() string {
@@ -2501,7 +2579,7 @@ type CloudflareWorkerTransferredClass struct {
 
 func (x *CloudflareWorkerTransferredClass) Reset() {
 	*x = CloudflareWorkerTransferredClass{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2513,7 +2591,7 @@ func (x *CloudflareWorkerTransferredClass) String() string {
 func (*CloudflareWorkerTransferredClass) ProtoMessage() {}
 
 func (x *CloudflareWorkerTransferredClass) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2526,7 +2604,7 @@ func (x *CloudflareWorkerTransferredClass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerTransferredClass.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerTransferredClass) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CloudflareWorkerTransferredClass) GetFrom() string {
@@ -2563,7 +2641,7 @@ type CloudflareWorkerMigrationStep struct {
 
 func (x *CloudflareWorkerMigrationStep) Reset() {
 	*x = CloudflareWorkerMigrationStep{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2575,7 +2653,7 @@ func (x *CloudflareWorkerMigrationStep) String() string {
 func (*CloudflareWorkerMigrationStep) ProtoMessage() {}
 
 func (x *CloudflareWorkerMigrationStep) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2588,7 +2666,7 @@ func (x *CloudflareWorkerMigrationStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerMigrationStep.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerMigrationStep) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CloudflareWorkerMigrationStep) GetDeletedClasses() []string {
@@ -2637,7 +2715,7 @@ type CloudflareWorkerCacheOptions struct {
 
 func (x *CloudflareWorkerCacheOptions) Reset() {
 	*x = CloudflareWorkerCacheOptions{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2649,7 +2727,7 @@ func (x *CloudflareWorkerCacheOptions) String() string {
 func (*CloudflareWorkerCacheOptions) ProtoMessage() {}
 
 func (x *CloudflareWorkerCacheOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2662,7 +2740,7 @@ func (x *CloudflareWorkerCacheOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerCacheOptions.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerCacheOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CloudflareWorkerCacheOptions) GetEnabled() bool {
@@ -2689,7 +2767,7 @@ type CloudflareWorkerExport struct {
 
 func (x *CloudflareWorkerExport) Reset() {
 	*x = CloudflareWorkerExport{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2701,7 +2779,7 @@ func (x *CloudflareWorkerExport) String() string {
 func (*CloudflareWorkerExport) ProtoMessage() {}
 
 func (x *CloudflareWorkerExport) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2714,7 +2792,7 @@ func (x *CloudflareWorkerExport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerExport.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerExport) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CloudflareWorkerExport) GetType() string {
@@ -2740,7 +2818,7 @@ type CloudflareWorkerExportCache struct {
 
 func (x *CloudflareWorkerExportCache) Reset() {
 	*x = CloudflareWorkerExportCache{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2752,7 +2830,7 @@ func (x *CloudflareWorkerExportCache) String() string {
 func (*CloudflareWorkerExportCache) ProtoMessage() {}
 
 func (x *CloudflareWorkerExportCache) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2765,7 +2843,7 @@ func (x *CloudflareWorkerExportCache) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerExportCache.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerExportCache) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *CloudflareWorkerExportCache) GetEnabled() bool {
@@ -2786,7 +2864,7 @@ type CloudflareWorkerPackageDependency struct {
 
 func (x *CloudflareWorkerPackageDependency) Reset() {
 	*x = CloudflareWorkerPackageDependency{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2798,7 +2876,7 @@ func (x *CloudflareWorkerPackageDependency) String() string {
 func (*CloudflareWorkerPackageDependency) ProtoMessage() {}
 
 func (x *CloudflareWorkerPackageDependency) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2811,7 +2889,7 @@ func (x *CloudflareWorkerPackageDependency) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareWorkerPackageDependency.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerPackageDependency) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CloudflareWorkerPackageDependency) GetName() string {
@@ -2845,7 +2923,7 @@ type CloudflareWorkerAnnotations struct {
 
 func (x *CloudflareWorkerAnnotations) Reset() {
 	*x = CloudflareWorkerAnnotations{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2857,7 +2935,7 @@ func (x *CloudflareWorkerAnnotations) String() string {
 func (*CloudflareWorkerAnnotations) ProtoMessage() {}
 
 func (x *CloudflareWorkerAnnotations) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2870,7 +2948,7 @@ func (x *CloudflareWorkerAnnotations) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerAnnotations.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAnnotations) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CloudflareWorkerAnnotations) GetWorkersMessage() string {
@@ -2898,7 +2976,7 @@ type CloudflareWorkerMtlsCertificateBinding struct {
 
 func (x *CloudflareWorkerMtlsCertificateBinding) Reset() {
 	*x = CloudflareWorkerMtlsCertificateBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[35]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2910,7 +2988,7 @@ func (x *CloudflareWorkerMtlsCertificateBinding) String() string {
 func (*CloudflareWorkerMtlsCertificateBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerMtlsCertificateBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[35]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2923,7 +3001,7 @@ func (x *CloudflareWorkerMtlsCertificateBinding) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CloudflareWorkerMtlsCertificateBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerMtlsCertificateBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{35}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CloudflareWorkerMtlsCertificateBinding) GetName() string {
@@ -2951,7 +3029,7 @@ type CloudflareWorkerDispatchNamespaceBinding struct {
 
 func (x *CloudflareWorkerDispatchNamespaceBinding) Reset() {
 	*x = CloudflareWorkerDispatchNamespaceBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[36]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2963,7 +3041,7 @@ func (x *CloudflareWorkerDispatchNamespaceBinding) String() string {
 func (*CloudflareWorkerDispatchNamespaceBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerDispatchNamespaceBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[36]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2976,7 +3054,7 @@ func (x *CloudflareWorkerDispatchNamespaceBinding) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CloudflareWorkerDispatchNamespaceBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerDispatchNamespaceBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{36}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CloudflareWorkerDispatchNamespaceBinding) GetName() string {
@@ -3001,7 +3079,9 @@ func (x *CloudflareWorkerDispatchNamespaceBinding) GetOutbound() *CloudflareWork
 }
 
 type CloudflareWorkerDispatchOutbound struct {
-	state         protoimpl.MessageState                  `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Names of the parameters the dispatch namespace passes to the outbound
+	// Worker. The modules send each as the provider's {name} object.
 	Params        []string                                `protobuf:"bytes,1,rep,name=params,proto3" json:"params,omitempty"`
 	Worker        *CloudflareWorkerDispatchOutboundWorker `protobuf:"bytes,2,opt,name=worker,proto3" json:"worker,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -3010,7 +3090,7 @@ type CloudflareWorkerDispatchOutbound struct {
 
 func (x *CloudflareWorkerDispatchOutbound) Reset() {
 	*x = CloudflareWorkerDispatchOutbound{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[37]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3022,7 +3102,7 @@ func (x *CloudflareWorkerDispatchOutbound) String() string {
 func (*CloudflareWorkerDispatchOutbound) ProtoMessage() {}
 
 func (x *CloudflareWorkerDispatchOutbound) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[37]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3035,7 +3115,7 @@ func (x *CloudflareWorkerDispatchOutbound) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerDispatchOutbound.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerDispatchOutbound) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{37}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CloudflareWorkerDispatchOutbound) GetParams() []string {
@@ -3063,7 +3143,7 @@ type CloudflareWorkerDispatchOutboundWorker struct {
 
 func (x *CloudflareWorkerDispatchOutboundWorker) Reset() {
 	*x = CloudflareWorkerDispatchOutboundWorker{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[38]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3075,7 +3155,7 @@ func (x *CloudflareWorkerDispatchOutboundWorker) String() string {
 func (*CloudflareWorkerDispatchOutboundWorker) ProtoMessage() {}
 
 func (x *CloudflareWorkerDispatchOutboundWorker) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[38]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3088,7 +3168,7 @@ func (x *CloudflareWorkerDispatchOutboundWorker) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CloudflareWorkerDispatchOutboundWorker.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerDispatchOutboundWorker) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{38}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CloudflareWorkerDispatchOutboundWorker) GetService() *v1.StringValueOrRef {
@@ -3117,7 +3197,7 @@ type CloudflareWorkerRateLimitBinding struct {
 
 func (x *CloudflareWorkerRateLimitBinding) Reset() {
 	*x = CloudflareWorkerRateLimitBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[39]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3129,7 +3209,7 @@ func (x *CloudflareWorkerRateLimitBinding) String() string {
 func (*CloudflareWorkerRateLimitBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerRateLimitBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[39]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3142,7 +3222,7 @@ func (x *CloudflareWorkerRateLimitBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerRateLimitBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerRateLimitBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{39}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CloudflareWorkerRateLimitBinding) GetName() string {
@@ -3177,7 +3257,7 @@ type CloudflareWorkerRateLimitSimple struct {
 
 func (x *CloudflareWorkerRateLimitSimple) Reset() {
 	*x = CloudflareWorkerRateLimitSimple{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[40]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3189,7 +3269,7 @@ func (x *CloudflareWorkerRateLimitSimple) String() string {
 func (*CloudflareWorkerRateLimitSimple) ProtoMessage() {}
 
 func (x *CloudflareWorkerRateLimitSimple) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[40]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3202,7 +3282,7 @@ func (x *CloudflareWorkerRateLimitSimple) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerRateLimitSimple.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerRateLimitSimple) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{40}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CloudflareWorkerRateLimitSimple) GetLimit() float64 {
@@ -3238,7 +3318,7 @@ type CloudflareWorkerSendEmailBinding struct {
 
 func (x *CloudflareWorkerSendEmailBinding) Reset() {
 	*x = CloudflareWorkerSendEmailBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[41]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3250,7 +3330,7 @@ func (x *CloudflareWorkerSendEmailBinding) String() string {
 func (*CloudflareWorkerSendEmailBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerSendEmailBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[41]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3263,7 +3343,7 @@ func (x *CloudflareWorkerSendEmailBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerSendEmailBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerSendEmailBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{41}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CloudflareWorkerSendEmailBinding) GetName() string {
@@ -3305,7 +3385,7 @@ type CloudflareWorkerSecretsStoreBinding struct {
 
 func (x *CloudflareWorkerSecretsStoreBinding) Reset() {
 	*x = CloudflareWorkerSecretsStoreBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[42]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3317,7 +3397,7 @@ func (x *CloudflareWorkerSecretsStoreBinding) String() string {
 func (*CloudflareWorkerSecretsStoreBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerSecretsStoreBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[42]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3330,7 +3410,7 @@ func (x *CloudflareWorkerSecretsStoreBinding) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareWorkerSecretsStoreBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerSecretsStoreBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{42}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *CloudflareWorkerSecretsStoreBinding) GetName() string {
@@ -3368,7 +3448,7 @@ type CloudflareWorkerSecretKeyBinding struct {
 
 func (x *CloudflareWorkerSecretKeyBinding) Reset() {
 	*x = CloudflareWorkerSecretKeyBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[43]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3380,7 +3460,7 @@ func (x *CloudflareWorkerSecretKeyBinding) String() string {
 func (*CloudflareWorkerSecretKeyBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerSecretKeyBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[43]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3393,7 +3473,7 @@ func (x *CloudflareWorkerSecretKeyBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerSecretKeyBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerSecretKeyBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{43}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CloudflareWorkerSecretKeyBinding) GetName() string {
@@ -3448,7 +3528,7 @@ type CloudflareWorkerWorkflowBinding struct {
 
 func (x *CloudflareWorkerWorkflowBinding) Reset() {
 	*x = CloudflareWorkerWorkflowBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[44]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3460,7 +3540,7 @@ func (x *CloudflareWorkerWorkflowBinding) String() string {
 func (*CloudflareWorkerWorkflowBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerWorkflowBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[44]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3473,7 +3553,7 @@ func (x *CloudflareWorkerWorkflowBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerWorkflowBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerWorkflowBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{44}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *CloudflareWorkerWorkflowBinding) GetName() string {
@@ -3500,7 +3580,7 @@ type CloudflareWorkerPipelineBinding struct {
 
 func (x *CloudflareWorkerPipelineBinding) Reset() {
 	*x = CloudflareWorkerPipelineBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[45]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3512,7 +3592,7 @@ func (x *CloudflareWorkerPipelineBinding) String() string {
 func (*CloudflareWorkerPipelineBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerPipelineBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[45]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3525,7 +3605,7 @@ func (x *CloudflareWorkerPipelineBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerPipelineBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerPipelineBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{45}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *CloudflareWorkerPipelineBinding) GetName() string {
@@ -3552,7 +3632,7 @@ type CloudflareWorkerJsonBinding struct {
 
 func (x *CloudflareWorkerJsonBinding) Reset() {
 	*x = CloudflareWorkerJsonBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[46]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3564,7 +3644,7 @@ func (x *CloudflareWorkerJsonBinding) String() string {
 func (*CloudflareWorkerJsonBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerJsonBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[46]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3577,7 +3657,7 @@ func (x *CloudflareWorkerJsonBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerJsonBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerJsonBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{46}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *CloudflareWorkerJsonBinding) GetName() string {
@@ -3605,7 +3685,7 @@ type CloudflareWorkerInheritBinding struct {
 
 func (x *CloudflareWorkerInheritBinding) Reset() {
 	*x = CloudflareWorkerInheritBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[47]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3617,7 +3697,7 @@ func (x *CloudflareWorkerInheritBinding) String() string {
 func (*CloudflareWorkerInheritBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerInheritBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[47]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3630,7 +3710,7 @@ func (x *CloudflareWorkerInheritBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerInheritBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerInheritBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{47}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *CloudflareWorkerInheritBinding) GetName() string {
@@ -3666,7 +3746,7 @@ type CloudflareWorkerBlobBinding struct {
 
 func (x *CloudflareWorkerBlobBinding) Reset() {
 	*x = CloudflareWorkerBlobBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[48]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3678,7 +3758,7 @@ func (x *CloudflareWorkerBlobBinding) String() string {
 func (*CloudflareWorkerBlobBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerBlobBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[48]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3691,7 +3771,7 @@ func (x *CloudflareWorkerBlobBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerBlobBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerBlobBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{48}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *CloudflareWorkerBlobBinding) GetName() string {
@@ -3719,7 +3799,7 @@ type CloudflareWorkerNamedBinding struct {
 
 func (x *CloudflareWorkerNamedBinding) Reset() {
 	*x = CloudflareWorkerNamedBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[49]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3731,7 +3811,7 @@ func (x *CloudflareWorkerNamedBinding) String() string {
 func (*CloudflareWorkerNamedBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerNamedBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[49]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3744,7 +3824,7 @@ func (x *CloudflareWorkerNamedBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerNamedBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerNamedBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{49}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *CloudflareWorkerNamedBinding) GetName() string {
@@ -3768,7 +3848,7 @@ type CloudflareWorkerAiSearchBinding struct {
 
 func (x *CloudflareWorkerAiSearchBinding) Reset() {
 	*x = CloudflareWorkerAiSearchBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[50]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3780,7 +3860,7 @@ func (x *CloudflareWorkerAiSearchBinding) String() string {
 func (*CloudflareWorkerAiSearchBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerAiSearchBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[50]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3793,7 +3873,7 @@ func (x *CloudflareWorkerAiSearchBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkerAiSearchBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAiSearchBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{50}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *CloudflareWorkerAiSearchBinding) GetName() string {
@@ -3834,7 +3914,7 @@ type CloudflareWorkerAiSearchNamespaceBinding struct {
 
 func (x *CloudflareWorkerAiSearchNamespaceBinding) Reset() {
 	*x = CloudflareWorkerAiSearchNamespaceBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[51]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3846,7 +3926,7 @@ func (x *CloudflareWorkerAiSearchNamespaceBinding) String() string {
 func (*CloudflareWorkerAiSearchNamespaceBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerAiSearchNamespaceBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[51]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3859,7 +3939,7 @@ func (x *CloudflareWorkerAiSearchNamespaceBinding) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CloudflareWorkerAiSearchNamespaceBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerAiSearchNamespaceBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{51}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *CloudflareWorkerAiSearchNamespaceBinding) GetName() string {
@@ -3886,7 +3966,7 @@ type CloudflareWorkerVpcServiceBinding struct {
 
 func (x *CloudflareWorkerVpcServiceBinding) Reset() {
 	*x = CloudflareWorkerVpcServiceBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[52]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3898,7 +3978,7 @@ func (x *CloudflareWorkerVpcServiceBinding) String() string {
 func (*CloudflareWorkerVpcServiceBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerVpcServiceBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[52]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3911,7 +3991,7 @@ func (x *CloudflareWorkerVpcServiceBinding) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareWorkerVpcServiceBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerVpcServiceBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{52}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *CloudflareWorkerVpcServiceBinding) GetName() string {
@@ -3941,7 +4021,7 @@ type CloudflareWorkerVpcNetworkBinding struct {
 
 func (x *CloudflareWorkerVpcNetworkBinding) Reset() {
 	*x = CloudflareWorkerVpcNetworkBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[53]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3953,7 +4033,7 @@ func (x *CloudflareWorkerVpcNetworkBinding) String() string {
 func (*CloudflareWorkerVpcNetworkBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerVpcNetworkBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[53]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3966,7 +4046,7 @@ func (x *CloudflareWorkerVpcNetworkBinding) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareWorkerVpcNetworkBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerVpcNetworkBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{53}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *CloudflareWorkerVpcNetworkBinding) GetName() string {
@@ -4001,7 +4081,7 @@ type CloudflareWorkerTailConsumerBinding struct {
 
 func (x *CloudflareWorkerTailConsumerBinding) Reset() {
 	*x = CloudflareWorkerTailConsumerBinding{}
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[54]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4013,7 +4093,7 @@ func (x *CloudflareWorkerTailConsumerBinding) String() string {
 func (*CloudflareWorkerTailConsumerBinding) ProtoMessage() {}
 
 func (x *CloudflareWorkerTailConsumerBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[54]
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4026,7 +4106,7 @@ func (x *CloudflareWorkerTailConsumerBinding) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareWorkerTailConsumerBinding.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerTailConsumerBinding) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{54}
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *CloudflareWorkerTailConsumerBinding) GetName() string {
@@ -4221,10 +4301,19 @@ const file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDesc = "" 
 	"3observability_traces_head_sampling_rate.valid_range\x12*head_sampling_rate must be between 0 and 1\x1a\x1athis >= 0.0 && this <= 1.0R\x10headSamplingRate\x12\x18\n" +
 	"\apersist\x18\x04 \x01(\bR\apersist\x12\xd2\x01\n" +
 	"\x12propagation_policy\x18\x05 \x01(\tB\xa2\x01\xbaH\x9e\x01\xba\x01\x9a\x01\n" +
-	"-observability_traces_propagation_policy.valid\x126propagation_policy must be \"authenticated\" or \"accept\"\x1a1this == '' || this in ['authenticated', 'accept']R\x11propagationPolicy\"\xb1\x01\n" +
+	"-observability_traces_propagation_policy.valid\x126propagation_policy must be \"authenticated\" or \"accept\"\x1a1this == '' || this in ['authenticated', 'accept']R\x11propagationPolicy\"\xcd\x03\n" +
 	"\x19CloudflareWorkerPlacement\x12\x93\x01\n" +
 	"\x04mode\x18\x01 \x01(\tB\x7f\xbaH|\xba\x01y\n" +
-	"\x14placement_mode.valid\x12,placement mode must be \"smart\" or \"targeted\"\x1a3this == '' || this == 'smart' || this == 'targeted'R\x04mode\"\x8a\x02\n" +
+	"\x14placement_mode.valid\x12,placement mode must be \"smart\" or \"targeted\"\x1a3this == '' || this == 'smart' || this == 'targeted'R\x04mode\x12i\n" +
+	"\x06target\x18\x02 \x01(\v2Q.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacementTargetR\x06target:\xae\x01\xbaH\xaa\x01\x1a\xa7\x01\n" +
+	"\"placement.targeted_requires_target\x12Rplacement mode \"targeted\" requires a target, and a target requires mode \"targeted\"\x1a-(this.mode == 'targeted') == has(this.target)\"\xd9\x04\n" +
+	"\x1fCloudflareWorkerPlacementTarget\x12\xb7\x01\n" +
+	"\x06region\x18\x01 \x01(\tB\x9e\x01\xbaH\x9a\x01\xba\x01\x96\x01\n" +
+	"\x1eplacement_target.region_format\x12=region must be written provider:region, such as aws:us-east-1\x1a5this == '' || this.matches('^[a-z0-9-]+:[a-z0-9-]+$')R\x06region\x12\x1a\n" +
+	"\bhostname\x18\x02 \x01(\tR\bhostname\x12\xab\x01\n" +
+	"\x04host\x18\x03 \x01(\tB\x96\x01\xbaH\x92\x01\xba\x01\x8e\x01\n" +
+	"\x1cplacement_target.host_format\x12;host must be written host:port, such as db.example.com:5432\x1a1this == '' || this.matches('^[^: ]+:[0-9]{1,5}$')R\x04host:\xb1\x01\xbaH\xad\x01\x1a\xaa\x01\n" +
+	"\x1cplacement_target.exactly_one\x12,set exactly one of region, hostname, or host\x1a\\(this.region != '' ? 1 : 0) + (this.hostname != '' ? 1 : 0) + (this.host != '' ? 1 : 0) == 1\"\x8a\x02\n" +
 	"\x16CloudflareWorkerLimits\x12l\n" +
 	"\x06cpu_ms\x18\x01 \x01(\x03BU\xbaHR\xba\x01O\n" +
 	"\x1alimits_cpu_ms.non_negative\x12&cpu_ms must be 0 (default) or positive\x1a\tthis >= 0R\x05cpuMs\x12\x81\x01\n" +
@@ -4389,7 +4478,7 @@ func file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescGZIP() 
 	return file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 58)
 var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareWorkerSpec)(nil),                     // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec
 	(*CloudflareWorkerScriptBundle)(nil),             // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerScriptBundle
@@ -4412,47 +4501,48 @@ var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_goTypes = []any
 	(*CloudflareWorkerObservabilityLogs)(nil),        // 18: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservabilityLogs
 	(*CloudflareWorkerObservabilityTraces)(nil),      // 19: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservabilityTraces
 	(*CloudflareWorkerPlacement)(nil),                // 20: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacement
-	(*CloudflareWorkerLimits)(nil),                   // 21: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerLimits
-	(*CloudflareWorkerTailConsumer)(nil),             // 22: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer
-	(*CloudflareWorkerAssets)(nil),                   // 23: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets
-	(*CloudflareWorkerAssetsR2Source)(nil),           // 24: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source
-	(*CloudflareWorkerAssetsConfig)(nil),             // 25: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsConfig
-	(*CloudflareWorkerMigrations)(nil),               // 26: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations
-	(*CloudflareWorkerRenamedClass)(nil),             // 27: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
-	(*CloudflareWorkerTransferredClass)(nil),         // 28: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
-	(*CloudflareWorkerMigrationStep)(nil),            // 29: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep
-	(*CloudflareWorkerCacheOptions)(nil),             // 30: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCacheOptions
-	(*CloudflareWorkerExport)(nil),                   // 31: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport
-	(*CloudflareWorkerExportCache)(nil),              // 32: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExportCache
-	(*CloudflareWorkerPackageDependency)(nil),        // 33: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPackageDependency
-	(*CloudflareWorkerAnnotations)(nil),              // 34: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAnnotations
-	(*CloudflareWorkerMtlsCertificateBinding)(nil),   // 35: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMtlsCertificateBinding
-	(*CloudflareWorkerDispatchNamespaceBinding)(nil), // 36: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding
-	(*CloudflareWorkerDispatchOutbound)(nil),         // 37: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound
-	(*CloudflareWorkerDispatchOutboundWorker)(nil),   // 38: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker
-	(*CloudflareWorkerRateLimitBinding)(nil),         // 39: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding
-	(*CloudflareWorkerRateLimitSimple)(nil),          // 40: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitSimple
-	(*CloudflareWorkerSendEmailBinding)(nil),         // 41: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSendEmailBinding
-	(*CloudflareWorkerSecretsStoreBinding)(nil),      // 42: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretsStoreBinding
-	(*CloudflareWorkerSecretKeyBinding)(nil),         // 43: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretKeyBinding
-	(*CloudflareWorkerWorkflowBinding)(nil),          // 44: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerWorkflowBinding
-	(*CloudflareWorkerPipelineBinding)(nil),          // 45: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPipelineBinding
-	(*CloudflareWorkerJsonBinding)(nil),              // 46: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerJsonBinding
-	(*CloudflareWorkerInheritBinding)(nil),           // 47: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerInheritBinding
-	(*CloudflareWorkerBlobBinding)(nil),              // 48: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
-	(*CloudflareWorkerNamedBinding)(nil),             // 49: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
-	(*CloudflareWorkerAiSearchBinding)(nil),          // 50: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchBinding
-	(*CloudflareWorkerAiSearchNamespaceBinding)(nil), // 51: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchNamespaceBinding
-	(*CloudflareWorkerVpcServiceBinding)(nil),        // 52: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcServiceBinding
-	(*CloudflareWorkerVpcNetworkBinding)(nil),        // 53: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding
-	(*CloudflareWorkerTailConsumerBinding)(nil),      // 54: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding
-	nil,                         // 55: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.VarsEntry
-	nil,                         // 56: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry
-	(*v1.StringValueOrRef)(nil), // 57: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareWorkerPlacementTarget)(nil),          // 21: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacementTarget
+	(*CloudflareWorkerLimits)(nil),                   // 22: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerLimits
+	(*CloudflareWorkerTailConsumer)(nil),             // 23: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer
+	(*CloudflareWorkerAssets)(nil),                   // 24: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets
+	(*CloudflareWorkerAssetsR2Source)(nil),           // 25: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source
+	(*CloudflareWorkerAssetsConfig)(nil),             // 26: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsConfig
+	(*CloudflareWorkerMigrations)(nil),               // 27: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations
+	(*CloudflareWorkerRenamedClass)(nil),             // 28: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
+	(*CloudflareWorkerTransferredClass)(nil),         // 29: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
+	(*CloudflareWorkerMigrationStep)(nil),            // 30: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep
+	(*CloudflareWorkerCacheOptions)(nil),             // 31: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCacheOptions
+	(*CloudflareWorkerExport)(nil),                   // 32: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport
+	(*CloudflareWorkerExportCache)(nil),              // 33: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExportCache
+	(*CloudflareWorkerPackageDependency)(nil),        // 34: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPackageDependency
+	(*CloudflareWorkerAnnotations)(nil),              // 35: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAnnotations
+	(*CloudflareWorkerMtlsCertificateBinding)(nil),   // 36: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMtlsCertificateBinding
+	(*CloudflareWorkerDispatchNamespaceBinding)(nil), // 37: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding
+	(*CloudflareWorkerDispatchOutbound)(nil),         // 38: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound
+	(*CloudflareWorkerDispatchOutboundWorker)(nil),   // 39: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker
+	(*CloudflareWorkerRateLimitBinding)(nil),         // 40: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding
+	(*CloudflareWorkerRateLimitSimple)(nil),          // 41: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitSimple
+	(*CloudflareWorkerSendEmailBinding)(nil),         // 42: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSendEmailBinding
+	(*CloudflareWorkerSecretsStoreBinding)(nil),      // 43: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretsStoreBinding
+	(*CloudflareWorkerSecretKeyBinding)(nil),         // 44: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretKeyBinding
+	(*CloudflareWorkerWorkflowBinding)(nil),          // 45: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerWorkflowBinding
+	(*CloudflareWorkerPipelineBinding)(nil),          // 46: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPipelineBinding
+	(*CloudflareWorkerJsonBinding)(nil),              // 47: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerJsonBinding
+	(*CloudflareWorkerInheritBinding)(nil),           // 48: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerInheritBinding
+	(*CloudflareWorkerBlobBinding)(nil),              // 49: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
+	(*CloudflareWorkerNamedBinding)(nil),             // 50: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
+	(*CloudflareWorkerAiSearchBinding)(nil),          // 51: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchBinding
+	(*CloudflareWorkerAiSearchNamespaceBinding)(nil), // 52: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchNamespaceBinding
+	(*CloudflareWorkerVpcServiceBinding)(nil),        // 53: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcServiceBinding
+	(*CloudflareWorkerVpcNetworkBinding)(nil),        // 54: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding
+	(*CloudflareWorkerTailConsumerBinding)(nil),      // 55: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding
+	nil,                         // 56: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.VarsEntry
+	nil,                         // 57: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry
+	(*v1.StringValueOrRef)(nil), // 58: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.r2_bundle:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerScriptBundle
-	55, // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vars:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.VarsEntry
+	56, // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vars:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.VarsEntry
 	2,  // 2: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.secrets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretBinding
 	3,  // 3: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.kv_namespaces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerKvBinding
 	4,  // 4: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.r2_buckets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerR2Binding
@@ -4470,71 +4560,72 @@ var file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_depIdxs = []int
 	16, // 16: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.routes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRoute
 	17, // 17: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.observability:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservability
 	20, // 18: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.placement:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacement
-	21, // 19: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.limits:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerLimits
-	22, // 20: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.tail_consumers:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer
-	23, // 21: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.assets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets
-	26, // 22: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.migrations:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations
-	30, // 23: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.cache_options:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCacheOptions
-	56, // 24: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.exports:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry
-	33, // 25: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.package_dependencies:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPackageDependency
-	34, // 26: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.annotations:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAnnotations
-	35, // 27: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.mtls_certificates:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMtlsCertificateBinding
-	36, // 28: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.dispatch_namespaces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding
-	39, // 29: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.rate_limits:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding
-	41, // 30: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.send_email:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSendEmailBinding
-	42, // 31: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.secrets_store_secrets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretsStoreBinding
-	43, // 32: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.secret_keys:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretKeyBinding
-	44, // 33: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.workflows:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerWorkflowBinding
-	45, // 34: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.pipelines:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPipelineBinding
-	46, // 35: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.json_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerJsonBinding
-	47, // 36: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.inherit_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerInheritBinding
-	48, // 37: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.data_blobs:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
-	48, // 38: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.text_blobs:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
-	49, // 39: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.browsers:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
-	50, // 40: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ai_search:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchBinding
-	51, // 41: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ai_search_namespaces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchNamespaceBinding
-	49, // 42: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.images:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
-	49, // 43: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.media:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
-	48, // 44: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.wasm_modules:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
-	52, // 45: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vpc_services:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcServiceBinding
-	53, // 46: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vpc_networks:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding
-	54, // 47: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.tail_consumer_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding
-	57, // 48: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerScriptBundle.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 49: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretBinding.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 50: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerKvBinding.namespace_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 51: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerR2Binding.bucket_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 52: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerD1Binding.database_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 53: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerHyperdriveBinding.config_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 54: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerServiceBinding.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 55: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerQueueBinding.queue_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 56: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDurableObjectBinding.script_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 57: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCustomDomain.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 58: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRoute.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	22, // 19: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.limits:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerLimits
+	23, // 20: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.tail_consumers:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer
+	24, // 21: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.assets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets
+	27, // 22: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.migrations:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations
+	31, // 23: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.cache_options:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCacheOptions
+	57, // 24: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.exports:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry
+	34, // 25: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.package_dependencies:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPackageDependency
+	35, // 26: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.annotations:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAnnotations
+	36, // 27: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.mtls_certificates:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMtlsCertificateBinding
+	37, // 28: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.dispatch_namespaces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding
+	40, // 29: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.rate_limits:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding
+	42, // 30: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.send_email:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSendEmailBinding
+	43, // 31: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.secrets_store_secrets:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretsStoreBinding
+	44, // 32: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.secret_keys:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretKeyBinding
+	45, // 33: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.workflows:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerWorkflowBinding
+	46, // 34: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.pipelines:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPipelineBinding
+	47, // 35: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.json_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerJsonBinding
+	48, // 36: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.inherit_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerInheritBinding
+	49, // 37: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.data_blobs:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
+	49, // 38: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.text_blobs:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
+	50, // 39: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.browsers:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
+	51, // 40: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ai_search:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchBinding
+	52, // 41: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ai_search_namespaces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAiSearchNamespaceBinding
+	50, // 42: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.images:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
+	50, // 43: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.media:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerNamedBinding
+	49, // 44: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.wasm_modules:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerBlobBinding
+	53, // 45: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vpc_services:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcServiceBinding
+	54, // 46: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.vpc_networks:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding
+	55, // 47: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.tail_consumer_bindings:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding
+	58, // 48: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerScriptBundle.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 49: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSecretBinding.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 50: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerKvBinding.namespace_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 51: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerR2Binding.bucket_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 52: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerD1Binding.database_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 53: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerHyperdriveBinding.config_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 54: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerServiceBinding.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 55: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerQueueBinding.queue_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 56: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDurableObjectBinding.script_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 57: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerCustomDomain.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 58: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRoute.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	18, // 59: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservability.logs:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservabilityLogs
 	19, // 60: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservability.traces:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerObservabilityTraces
-	57, // 61: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	24, // 62: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets.r2:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source
-	25, // 63: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets.config:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsConfig
-	57, // 64: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	27, // 65: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.renamed_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
-	28, // 66: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.transferred_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
-	29, // 67: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.steps:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep
-	57, // 68: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass.from_script:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	27, // 69: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep.renamed_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
-	28, // 70: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep.transferred_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
-	32, // 71: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport.cache:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExportCache
-	37, // 72: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding.outbound:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound
-	38, // 73: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound.worker:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker
-	57, // 74: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40, // 75: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding.simple:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitSimple
-	57, // 76: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding.tunnel_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	57, // 77: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	31, // 78: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry.value:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport
-	79, // [79:79] is the sub-list for method output_type
-	79, // [79:79] is the sub-list for method input_type
-	79, // [79:79] is the sub-list for extension type_name
-	79, // [79:79] is the sub-list for extension extendee
-	0,  // [0:79] is the sub-list for field type_name
+	21, // 61: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacement.target:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerPlacementTarget
+	58, // 62: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumer.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	25, // 63: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets.r2:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source
+	26, // 64: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssets.config:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsConfig
+	58, // 65: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerAssetsR2Source.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	28, // 66: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.renamed_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
+	29, // 67: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.transferred_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
+	30, // 68: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrations.steps:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep
+	58, // 69: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass.from_script:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	28, // 70: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep.renamed_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRenamedClass
+	29, // 71: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerMigrationStep.transferred_classes:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTransferredClass
+	33, // 72: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport.cache:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExportCache
+	38, // 73: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchNamespaceBinding.outbound:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound
+	39, // 74: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutbound.worker:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker
+	58, // 75: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDispatchOutboundWorker.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	41, // 76: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitBinding.simple:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerRateLimitSimple
+	58, // 77: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerVpcNetworkBinding.tunnel_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	58, // 78: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerTailConsumerBinding.service:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 79: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerSpec.ExportsEntry.value:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerExport
+	80, // [80:80] is the sub-list for method output_type
+	80, // [80:80] is the sub-list for method input_type
+	80, // [80:80] is the sub-list for extension type_name
+	80, // [80:80] is the sub-list for extension extendee
+	0,  // [0:80] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_init() }
@@ -4546,7 +4637,7 @@ func file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_init() {
 		(*CloudflareWorkerSpec_Content)(nil),
 		(*CloudflareWorkerSpec_R2Bundle)(nil),
 	}
-	file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[23].OneofWrappers = []any{
+	file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_msgTypes[24].OneofWrappers = []any{
 		(*CloudflareWorkerAssets_Directory)(nil),
 		(*CloudflareWorkerAssets_R2)(nil),
 	}
@@ -4556,7 +4647,7 @@ func file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflareworker_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   57,
+			NumMessages:   58,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

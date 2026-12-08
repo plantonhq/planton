@@ -21,7 +21,7 @@ type AiSearchNamespacePublicEndpointParams struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled *bool `pulumi:"defaultDomainEnabled"`
 	Enabled              *bool `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds []string                                             `pulumi:"instancesAlloweds"`
 	Mcp               *AiSearchNamespacePublicEndpointParamsMcp            `pulumi:"mcp"`
 	RateLimit         *AiSearchNamespacePublicEndpointParamsRateLimit      `pulumi:"rateLimit"`
@@ -47,7 +47,7 @@ type AiSearchNamespacePublicEndpointParamsArgs struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled pulumi.BoolPtrInput `pulumi:"defaultDomainEnabled"`
 	Enabled              pulumi.BoolPtrInput `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds pulumi.StringArrayInput                                     `pulumi:"instancesAlloweds"`
 	Mcp               AiSearchNamespacePublicEndpointParamsMcpPtrInput            `pulumi:"mcp"`
 	RateLimit         AiSearchNamespacePublicEndpointParamsRateLimitPtrInput      `pulumi:"rateLimit"`
@@ -155,7 +155,7 @@ func (o AiSearchNamespacePublicEndpointParamsOutput) Enabled() pulumi.BoolPtrOut
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParams) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
 }
 
-// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 func (o AiSearchNamespacePublicEndpointParamsOutput) InstancesAlloweds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParams) []string { return v.InstancesAlloweds }).(pulumi.StringArrayOutput)
 }
@@ -247,7 +247,7 @@ func (o AiSearchNamespacePublicEndpointParamsPtrOutput) Enabled() pulumi.BoolPtr
 	}).(pulumi.BoolPtrOutput)
 }
 
-// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 func (o AiSearchNamespacePublicEndpointParamsPtrOutput) InstancesAlloweds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *AiSearchNamespacePublicEndpointParams) []string {
 		if v == nil {
@@ -285,7 +285,7 @@ func (o AiSearchNamespacePublicEndpointParamsPtrOutput) SearchEndpoint() AiSearc
 }
 
 type AiSearchNamespacePublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -301,7 +301,7 @@ type AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointInput interface
 }
 
 type AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -382,7 +382,7 @@ func (o AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput) ToAi
 	}).(AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointPtrOutput)
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParamsChatCompletionsEndpoint) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -411,7 +411,7 @@ func (o AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointPtrOutput) E
 	}).(AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput)
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchNamespacePublicEndpointParamsChatCompletionsEndpoint) *bool {
 		if v == nil {
@@ -423,7 +423,7 @@ func (o AiSearchNamespacePublicEndpointParamsChatCompletionsEndpointPtrOutput) D
 
 type AiSearchNamespacePublicEndpointParamsMcp struct {
 	Description *string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -440,7 +440,7 @@ type AiSearchNamespacePublicEndpointParamsMcpInput interface {
 
 type AiSearchNamespacePublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringPtrInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -525,7 +525,7 @@ func (o AiSearchNamespacePublicEndpointParamsMcpOutput) Description() pulumi.Str
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParamsMcp) *string { return v.Description }).(pulumi.StringPtrOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsMcpOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParamsMcp) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -563,7 +563,7 @@ func (o AiSearchNamespacePublicEndpointParamsMcpPtrOutput) Description() pulumi.
 	}).(pulumi.StringPtrOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsMcpPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchNamespacePublicEndpointParamsMcp) *bool {
 		if v == nil {
@@ -741,7 +741,7 @@ func (o AiSearchNamespacePublicEndpointParamsRateLimitPtrOutput) Technique() pul
 }
 
 type AiSearchNamespacePublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled *bool `pulumi:"disabled"`
 }
 
@@ -757,7 +757,7 @@ type AiSearchNamespacePublicEndpointParamsSearchEndpointInput interface {
 }
 
 type AiSearchNamespacePublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled pulumi.BoolPtrInput `pulumi:"disabled"`
 }
 
@@ -838,7 +838,7 @@ func (o AiSearchNamespacePublicEndpointParamsSearchEndpointOutput) ToAiSearchNam
 	}).(AiSearchNamespacePublicEndpointParamsSearchEndpointPtrOutput)
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v AiSearchNamespacePublicEndpointParamsSearchEndpoint) *bool { return v.Disabled }).(pulumi.BoolPtrOutput)
 }
@@ -867,7 +867,7 @@ func (o AiSearchNamespacePublicEndpointParamsSearchEndpointPtrOutput) Elem() AiS
 	}).(AiSearchNamespacePublicEndpointParamsSearchEndpointOutput)
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o AiSearchNamespacePublicEndpointParamsSearchEndpointPtrOutput) Disabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *AiSearchNamespacePublicEndpointParamsSearchEndpoint) *bool {
 		if v == nil {
@@ -875,6 +875,143 @@ func (o AiSearchNamespacePublicEndpointParamsSearchEndpointPtrOutput) Disabled()
 		}
 		return v.Disabled
 	}).(pulumi.BoolPtrOutput)
+}
+
+type GetAiSearchNamespaceFilter struct {
+	// Filter namespaces whose name or description contains this string (case-insensitive).
+	Search *string `pulumi:"search"`
+}
+
+// GetAiSearchNamespaceFilterInput is an input type that accepts GetAiSearchNamespaceFilterArgs and GetAiSearchNamespaceFilterOutput values.
+// You can construct a concrete instance of `GetAiSearchNamespaceFilterInput` via:
+//
+//	GetAiSearchNamespaceFilterArgs{...}
+type GetAiSearchNamespaceFilterInput interface {
+	pulumi.Input
+
+	ToGetAiSearchNamespaceFilterOutput() GetAiSearchNamespaceFilterOutput
+	ToGetAiSearchNamespaceFilterOutputWithContext(context.Context) GetAiSearchNamespaceFilterOutput
+}
+
+type GetAiSearchNamespaceFilterArgs struct {
+	// Filter namespaces whose name or description contains this string (case-insensitive).
+	Search pulumi.StringPtrInput `pulumi:"search"`
+}
+
+func (GetAiSearchNamespaceFilterArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchNamespaceFilter)(nil)).Elem()
+}
+
+func (i GetAiSearchNamespaceFilterArgs) ToGetAiSearchNamespaceFilterOutput() GetAiSearchNamespaceFilterOutput {
+	return i.ToGetAiSearchNamespaceFilterOutputWithContext(context.Background())
+}
+
+func (i GetAiSearchNamespaceFilterArgs) ToGetAiSearchNamespaceFilterOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchNamespaceFilterOutput)
+}
+
+func (i GetAiSearchNamespaceFilterArgs) ToGetAiSearchNamespaceFilterPtrOutput() GetAiSearchNamespaceFilterPtrOutput {
+	return i.ToGetAiSearchNamespaceFilterPtrOutputWithContext(context.Background())
+}
+
+func (i GetAiSearchNamespaceFilterArgs) ToGetAiSearchNamespaceFilterPtrOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchNamespaceFilterOutput).ToGetAiSearchNamespaceFilterPtrOutputWithContext(ctx)
+}
+
+// GetAiSearchNamespaceFilterPtrInput is an input type that accepts GetAiSearchNamespaceFilterArgs, GetAiSearchNamespaceFilterPtr and GetAiSearchNamespaceFilterPtrOutput values.
+// You can construct a concrete instance of `GetAiSearchNamespaceFilterPtrInput` via:
+//
+//	        GetAiSearchNamespaceFilterArgs{...}
+//
+//	or:
+//
+//	        nil
+type GetAiSearchNamespaceFilterPtrInput interface {
+	pulumi.Input
+
+	ToGetAiSearchNamespaceFilterPtrOutput() GetAiSearchNamespaceFilterPtrOutput
+	ToGetAiSearchNamespaceFilterPtrOutputWithContext(context.Context) GetAiSearchNamespaceFilterPtrOutput
+}
+
+type getAiSearchNamespaceFilterPtrType GetAiSearchNamespaceFilterArgs
+
+func GetAiSearchNamespaceFilterPtr(v *GetAiSearchNamespaceFilterArgs) GetAiSearchNamespaceFilterPtrInput {
+	return (*getAiSearchNamespaceFilterPtrType)(v)
+}
+
+func (*getAiSearchNamespaceFilterPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetAiSearchNamespaceFilter)(nil)).Elem()
+}
+
+func (i *getAiSearchNamespaceFilterPtrType) ToGetAiSearchNamespaceFilterPtrOutput() GetAiSearchNamespaceFilterPtrOutput {
+	return i.ToGetAiSearchNamespaceFilterPtrOutputWithContext(context.Background())
+}
+
+func (i *getAiSearchNamespaceFilterPtrType) ToGetAiSearchNamespaceFilterPtrOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetAiSearchNamespaceFilterPtrOutput)
+}
+
+type GetAiSearchNamespaceFilterOutput struct{ *pulumi.OutputState }
+
+func (GetAiSearchNamespaceFilterOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetAiSearchNamespaceFilter)(nil)).Elem()
+}
+
+func (o GetAiSearchNamespaceFilterOutput) ToGetAiSearchNamespaceFilterOutput() GetAiSearchNamespaceFilterOutput {
+	return o
+}
+
+func (o GetAiSearchNamespaceFilterOutput) ToGetAiSearchNamespaceFilterOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterOutput {
+	return o
+}
+
+func (o GetAiSearchNamespaceFilterOutput) ToGetAiSearchNamespaceFilterPtrOutput() GetAiSearchNamespaceFilterPtrOutput {
+	return o.ToGetAiSearchNamespaceFilterPtrOutputWithContext(context.Background())
+}
+
+func (o GetAiSearchNamespaceFilterOutput) ToGetAiSearchNamespaceFilterPtrOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v GetAiSearchNamespaceFilter) *GetAiSearchNamespaceFilter {
+		return &v
+	}).(GetAiSearchNamespaceFilterPtrOutput)
+}
+
+// Filter namespaces whose name or description contains this string (case-insensitive).
+func (o GetAiSearchNamespaceFilterOutput) Search() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v GetAiSearchNamespaceFilter) *string { return v.Search }).(pulumi.StringPtrOutput)
+}
+
+type GetAiSearchNamespaceFilterPtrOutput struct{ *pulumi.OutputState }
+
+func (GetAiSearchNamespaceFilterPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**GetAiSearchNamespaceFilter)(nil)).Elem()
+}
+
+func (o GetAiSearchNamespaceFilterPtrOutput) ToGetAiSearchNamespaceFilterPtrOutput() GetAiSearchNamespaceFilterPtrOutput {
+	return o
+}
+
+func (o GetAiSearchNamespaceFilterPtrOutput) ToGetAiSearchNamespaceFilterPtrOutputWithContext(ctx context.Context) GetAiSearchNamespaceFilterPtrOutput {
+	return o
+}
+
+func (o GetAiSearchNamespaceFilterPtrOutput) Elem() GetAiSearchNamespaceFilterOutput {
+	return o.ApplyT(func(v *GetAiSearchNamespaceFilter) GetAiSearchNamespaceFilter {
+		if v != nil {
+			return *v
+		}
+		var ret GetAiSearchNamespaceFilter
+		return ret
+	}).(GetAiSearchNamespaceFilterOutput)
+}
+
+// Filter namespaces whose name or description contains this string (case-insensitive).
+func (o GetAiSearchNamespaceFilterPtrOutput) Search() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *GetAiSearchNamespaceFilter) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Search
+	}).(pulumi.StringPtrOutput)
 }
 
 type GetAiSearchNamespacePublicEndpointParams struct {
@@ -885,7 +1022,7 @@ type GetAiSearchNamespacePublicEndpointParams struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled bool `pulumi:"defaultDomainEnabled"`
 	Enabled              bool `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds []string                                               `pulumi:"instancesAlloweds"`
 	Mcp               GetAiSearchNamespacePublicEndpointParamsMcp            `pulumi:"mcp"`
 	RateLimit         GetAiSearchNamespacePublicEndpointParamsRateLimit      `pulumi:"rateLimit"`
@@ -911,7 +1048,7 @@ type GetAiSearchNamespacePublicEndpointParamsArgs struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled pulumi.BoolInput `pulumi:"defaultDomainEnabled"`
 	Enabled              pulumi.BoolInput `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds pulumi.StringArrayInput                                     `pulumi:"instancesAlloweds"`
 	Mcp               GetAiSearchNamespacePublicEndpointParamsMcpInput            `pulumi:"mcp"`
 	RateLimit         GetAiSearchNamespacePublicEndpointParamsRateLimitInput      `pulumi:"rateLimit"`
@@ -968,7 +1105,7 @@ func (o GetAiSearchNamespacePublicEndpointParamsOutput) Enabled() pulumi.BoolOut
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParams) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 func (o GetAiSearchNamespacePublicEndpointParamsOutput) InstancesAlloweds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParams) []string { return v.InstancesAlloweds }).(pulumi.StringArrayOutput)
 }
@@ -992,7 +1129,7 @@ func (o GetAiSearchNamespacePublicEndpointParamsOutput) SearchEndpoint() GetAiSe
 }
 
 type GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1008,7 +1145,7 @@ type GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointInput interf
 }
 
 type GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1038,14 +1175,14 @@ func (o GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput) T
 	return o
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchNamespacePublicEndpointParamsMcp struct {
 	Description string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1062,7 +1199,7 @@ type GetAiSearchNamespacePublicEndpointParamsMcpInput interface {
 
 type GetAiSearchNamespacePublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1096,7 +1233,7 @@ func (o GetAiSearchNamespacePublicEndpointParamsMcpOutput) Description() pulumi.
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParamsMcp) string { return v.Description }).(pulumi.StringOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o GetAiSearchNamespacePublicEndpointParamsMcpOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParamsMcp) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -1166,7 +1303,7 @@ func (o GetAiSearchNamespacePublicEndpointParamsRateLimitOutput) Technique() pul
 }
 
 type GetAiSearchNamespacePublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1182,7 +1319,7 @@ type GetAiSearchNamespacePublicEndpointParamsSearchEndpointInput interface {
 }
 
 type GetAiSearchNamespacePublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1212,7 +1349,7 @@ func (o GetAiSearchNamespacePublicEndpointParamsSearchEndpointOutput) ToGetAiSea
 	return o
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o GetAiSearchNamespacePublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacePublicEndpointParamsSearchEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -1221,6 +1358,7 @@ type GetAiSearchNamespacesResult struct {
 	CreatedAt string `pulumi:"createdAt"`
 	// Optional description for the namespace. Max 256 characters.
 	Description          string                                          `pulumi:"description"`
+	Id                   string                                          `pulumi:"id"`
 	Name                 string                                          `pulumi:"name"`
 	PublicEndpointId     string                                          `pulumi:"publicEndpointId"`
 	PublicEndpointParams GetAiSearchNamespacesResultPublicEndpointParams `pulumi:"publicEndpointParams"`
@@ -1241,6 +1379,7 @@ type GetAiSearchNamespacesResultArgs struct {
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
 	// Optional description for the namespace. Max 256 characters.
 	Description          pulumi.StringInput                                   `pulumi:"description"`
+	Id                   pulumi.StringInput                                   `pulumi:"id"`
 	Name                 pulumi.StringInput                                   `pulumi:"name"`
 	PublicEndpointId     pulumi.StringInput                                   `pulumi:"publicEndpointId"`
 	PublicEndpointParams GetAiSearchNamespacesResultPublicEndpointParamsInput `pulumi:"publicEndpointParams"`
@@ -1306,6 +1445,10 @@ func (o GetAiSearchNamespacesResultOutput) Description() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResult) string { return v.Description }).(pulumi.StringOutput)
 }
 
+func (o GetAiSearchNamespacesResultOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiSearchNamespacesResult) string { return v.Id }).(pulumi.StringOutput)
+}
+
 func (o GetAiSearchNamespacesResultOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResult) string { return v.Name }).(pulumi.StringOutput)
 }
@@ -1348,7 +1491,7 @@ type GetAiSearchNamespacesResultPublicEndpointParams struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled bool `pulumi:"defaultDomainEnabled"`
 	Enabled              bool `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds []string                                                      `pulumi:"instancesAlloweds"`
 	Mcp               GetAiSearchNamespacesResultPublicEndpointParamsMcp            `pulumi:"mcp"`
 	RateLimit         GetAiSearchNamespacesResultPublicEndpointParamsRateLimit      `pulumi:"rateLimit"`
@@ -1374,7 +1517,7 @@ type GetAiSearchNamespacesResultPublicEndpointParamsArgs struct {
 	// When false, the instance is reachable only via a registered custom domain and the default \n\n.search.ai.cloudflare.com host returns 404. Requires at least one custom domain. Defaults to true. public*endpoint*params is replaced wholesale on update, so resend default*domain*enabled on every update to keep the default host off — omitting it resets to true.
 	DefaultDomainEnabled pulumi.BoolInput `pulumi:"defaultDomainEnabled"`
 	Enabled              pulumi.BoolInput `pulumi:"enabled"`
-	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+	// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 	InstancesAlloweds pulumi.StringArrayInput                                            `pulumi:"instancesAlloweds"`
 	Mcp               GetAiSearchNamespacesResultPublicEndpointParamsMcpInput            `pulumi:"mcp"`
 	RateLimit         GetAiSearchNamespacesResultPublicEndpointParamsRateLimitInput      `pulumi:"rateLimit"`
@@ -1431,7 +1574,7 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsOutput) Enabled() pulumi.
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParams) bool { return v.Enabled }).(pulumi.BoolOutput)
 }
 
-// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must be an existing instance in this namespace, and the list cannot exceed the account's multi-instance search limit.
+// Instance IDs exposed through the namespace public endpoint. Empty means nothing is searchable. Every ID must reference an existing instance in this namespace, and the list must stay within the account's multi-instance search limit.
 func (o GetAiSearchNamespacesResultPublicEndpointParamsOutput) InstancesAlloweds() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParams) []string { return v.InstancesAlloweds }).(pulumi.StringArrayOutput)
 }
@@ -1455,7 +1598,7 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsOutput) SearchEndpoint() 
 }
 
 type GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpoint struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1471,7 +1614,7 @@ type GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpointInput
 }
 
 type GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpointArgs struct {
-	// Disable chat completions endpoint for this public endpoint
+	// Disable chat completions endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1501,14 +1644,14 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpointOu
 	return o
 }
 
-// Disable chat completions endpoint for this public endpoint
+// Disable chat completions endpoint for this public endpoint.
 func (o GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParamsChatCompletionsEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
 
 type GetAiSearchNamespacesResultPublicEndpointParamsMcp struct {
 	Description string `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1525,7 +1668,7 @@ type GetAiSearchNamespacesResultPublicEndpointParamsMcpInput interface {
 
 type GetAiSearchNamespacesResultPublicEndpointParamsMcpArgs struct {
 	Description pulumi.StringInput `pulumi:"description"`
-	// Disable MCP endpoint for this public endpoint
+	// Disable MCP endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1559,7 +1702,7 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsMcpOutput) Description() 
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParamsMcp) string { return v.Description }).(pulumi.StringOutput)
 }
 
-// Disable MCP endpoint for this public endpoint
+// Disable MCP endpoint for this public endpoint.
 func (o GetAiSearchNamespacesResultPublicEndpointParamsMcpOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParamsMcp) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -1629,7 +1772,7 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsRateLimitOutput) Techniqu
 }
 
 type GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpoint struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled bool `pulumi:"disabled"`
 }
 
@@ -1645,7 +1788,7 @@ type GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpointInput interfac
 }
 
 type GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpointArgs struct {
-	// Disable search endpoint for this public endpoint
+	// Disable search endpoint for this public endpoint.
 	Disabled pulumi.BoolInput `pulumi:"disabled"`
 }
 
@@ -1675,7 +1818,7 @@ func (o GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpointOutput) ToG
 	return o
 }
 
-// Disable search endpoint for this public endpoint
+// Disable search endpoint for this public endpoint.
 func (o GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpointOutput) Disabled() pulumi.BoolOutput {
 	return o.ApplyT(func(v GetAiSearchNamespacesResultPublicEndpointParamsSearchEndpoint) bool { return v.Disabled }).(pulumi.BoolOutput)
 }
@@ -1691,6 +1834,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchNamespacePublicEndpointParamsRateLimitPtrInput)(nil)).Elem(), AiSearchNamespacePublicEndpointParamsRateLimitArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchNamespacePublicEndpointParamsSearchEndpointInput)(nil)).Elem(), AiSearchNamespacePublicEndpointParamsSearchEndpointArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AiSearchNamespacePublicEndpointParamsSearchEndpointPtrInput)(nil)).Elem(), AiSearchNamespacePublicEndpointParamsSearchEndpointArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchNamespaceFilterInput)(nil)).Elem(), GetAiSearchNamespaceFilterArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchNamespaceFilterPtrInput)(nil)).Elem(), GetAiSearchNamespaceFilterArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchNamespacePublicEndpointParamsInput)(nil)).Elem(), GetAiSearchNamespacePublicEndpointParamsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointInput)(nil)).Elem(), GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetAiSearchNamespacePublicEndpointParamsMcpInput)(nil)).Elem(), GetAiSearchNamespacePublicEndpointParamsMcpArgs{})
@@ -1713,6 +1858,8 @@ func init() {
 	pulumi.RegisterOutputType(AiSearchNamespacePublicEndpointParamsRateLimitPtrOutput{})
 	pulumi.RegisterOutputType(AiSearchNamespacePublicEndpointParamsSearchEndpointOutput{})
 	pulumi.RegisterOutputType(AiSearchNamespacePublicEndpointParamsSearchEndpointPtrOutput{})
+	pulumi.RegisterOutputType(GetAiSearchNamespaceFilterOutput{})
+	pulumi.RegisterOutputType(GetAiSearchNamespaceFilterPtrOutput{})
 	pulumi.RegisterOutputType(GetAiSearchNamespacePublicEndpointParamsOutput{})
 	pulumi.RegisterOutputType(GetAiSearchNamespacePublicEndpointParamsChatCompletionsEndpointOutput{})
 	pulumi.RegisterOutputType(GetAiSearchNamespacePublicEndpointParamsMcpOutput{})

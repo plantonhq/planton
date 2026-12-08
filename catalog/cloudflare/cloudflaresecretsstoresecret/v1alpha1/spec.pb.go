@@ -48,14 +48,11 @@ type CloudflareSecretsStoreSecretSpec struct {
 	// managed-secret reference; the platform resolves it just-in-time at
 	// deploy and never stores it in plaintext.
 	Value *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=value,proto3" json:"value,omitempty"`
-	// The Cloudflare surfaces allowed to read this secret. Cloudflare accepts
-	// exactly these scopes and always RETURNS them alphabetically sorted --
-	// the provider models the list as ordered, so any other order in
-	// configuration shows as permanent plan drift (a defect documented in the
-	// provider's own tests). This spec therefore requires the canonical
-	// alphabetical order up front, killing the drift class at the source
-	// (live-confirmed 2026-08-27: the refresh-inclusive re-plan is clean
-	// under the CEL-ordered list).
+	// The Cloudflare services allowed to use this secret. Leave it empty and
+	// the secret inherits its store's scopes. Cloudflare always RETURNS scopes
+	// alphabetically sorted and the provider models the list as ordered, so
+	// any other order in configuration would show as permanent plan drift; this
+	// spec therefore requires the canonical alphabetical order up front.
 	Scopes []string `protobuf:"bytes,5,rep,name=scopes,proto3" json:"scopes,omitempty"`
 	// A free-form note about the secret (shown in the dashboard).
 	Comment       string `protobuf:"bytes,6,opt,name=comment,proto3" json:"comment,omitempty"`
@@ -139,7 +136,7 @@ var File_catalog_cloudflare_cloudflaresecretsstoresecret_v1alpha1_spec_proto pro
 
 const file_catalog_cloudflare_cloudflaresecretsstoresecret_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ccatalog/cloudflare/cloudflaresecretsstoresecret/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflaresecretsstoresecret.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x82\x06\n" +
+	"Ccatalog/cloudflare/cloudflaresecretsstoresecret/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflaresecretsstoresecret.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc1\x06\n" +
 	" CloudflareSecretsStoreSecretSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -147,9 +144,9 @@ const file_catalog_cloudflare_cloudflaresecretsstoresecret_v1alpha1_spec_proto_r
 	"\bstore_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xe78\x92\xd4a\x17status.outputs.store_idR\astoreId\x12\x1a\n" +
 	"\x04name\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12T\n" +
 	"\x05value\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\n" +
-	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\x05value\x12\xcc\x02\n" +
-	"\x06scopes\x18\x05 \x03(\tB\xb3\x02\xbaH\xaf\x02\xba\x01\xa6\x02\n" +
-	"\x10scopes.canonical\x12\xc8\x01scopes must be drawn from access, ai_gateway, dex, workers -- listed alphabetically, without duplicates (e.g. [access, workers]); Cloudflare returns them sorted, so any other order would drift forever\x1aGthis == ['access', 'ai_gateway', 'dex', 'workers'].filter(s, s in this)\x92\x01\x02\b\x01R\x06scopes\x12\x18\n" +
+	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\x05value\x12\x8b\x03\n" +
+	"\x06scopes\x18\x05 \x03(\tB\xf2\x02\xbaH\xee\x02\xba\x01\xea\x02\n" +
+	"\x10scopes.canonical\x12\xe7\x01scopes must be drawn from access, agents, ai_gateway, containers, dex, websearch, workers -- listed alphabetically, without duplicates (e.g. [access, workers]); Cloudflare returns them sorted, so any other order would drift forever\x1althis == ['access', 'agents', 'ai_gateway', 'containers', 'dex', 'websearch', 'workers'].filter(s, s in this)R\x06scopes\x12\x18\n" +
 	"\acomment\x18\x06 \x01(\tR\acommentB\xde\x03\n" +
 	"@com.dev.planton.cloudflare.cloudflaresecretsstoresecret.v1alpha1B\tSpecProtoP\x01Zzgithub.com/plantonhq/planton/catalog/cloudflare/cloudflaresecretsstoresecret/v1alpha1;cloudflaresecretsstoresecretv1alpha1\xa2\x02\x04DPCC\xaa\x02<Dev.Planton.Cloudflare.Cloudflaresecretsstoresecret.V1alpha1\xca\x02<Dev\\Planton\\Cloudflare\\Cloudflaresecretsstoresecret\\V1alpha1\xe2\x02HDev\\Planton\\Cloudflare\\Cloudflaresecretsstoresecret\\V1alpha1\\GPBMetadata\xea\x02@Dev::Planton::Cloudflare::Cloudflaresecretsstoresecret::V1alpha1b\x06proto3"
 

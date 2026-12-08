@@ -42,6 +42,8 @@ type TeamsAccountSettings struct {
 	MaxTtlSecs *int `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection *TeamsAccountSettingsProtocolDetection `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions map[string]TeamsAccountSettingsRegions `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox *TeamsAccountSettingsSandbox `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -88,6 +90,8 @@ type TeamsAccountSettingsArgs struct {
 	MaxTtlSecs pulumi.IntPtrInput `pulumi:"maxTtlSecs"`
 	// Specify whether to detect protocols from the initial bytes of client traffic.
 	ProtocolDetection TeamsAccountSettingsProtocolDetectionPtrInput `pulumi:"protocolDetection"`
+	// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+	Regions TeamsAccountSettingsRegionsMapInput `pulumi:"regions"`
 	// Specify whether to enable the sandbox.
 	Sandbox TeamsAccountSettingsSandboxPtrInput `pulumi:"sandbox"`
 	// Specify whether to inspect encrypted HTTP traffic.
@@ -238,6 +242,11 @@ func (o TeamsAccountSettingsOutput) MaxTtlSecs() pulumi.IntPtrOutput {
 // Specify whether to detect protocols from the initial bytes of client traffic.
 func (o TeamsAccountSettingsOutput) ProtocolDetection() TeamsAccountSettingsProtocolDetectionPtrOutput {
 	return o.ApplyT(func(v TeamsAccountSettings) *TeamsAccountSettingsProtocolDetection { return v.ProtocolDetection }).(TeamsAccountSettingsProtocolDetectionPtrOutput)
+}
+
+// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+func (o TeamsAccountSettingsOutput) Regions() TeamsAccountSettingsRegionsMapOutput {
+	return o.ApplyT(func(v TeamsAccountSettings) map[string]TeamsAccountSettingsRegions { return v.Regions }).(TeamsAccountSettingsRegionsMapOutput)
 }
 
 // Specify whether to enable the sandbox.
@@ -404,6 +413,16 @@ func (o TeamsAccountSettingsPtrOutput) ProtocolDetection() TeamsAccountSettingsP
 		}
 		return v.ProtocolDetection
 	}).(TeamsAccountSettingsProtocolDetectionPtrOutput)
+}
+
+// Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it.
+func (o TeamsAccountSettingsPtrOutput) Regions() TeamsAccountSettingsRegionsMapOutput {
+	return o.ApplyT(func(v *TeamsAccountSettings) map[string]TeamsAccountSettingsRegions {
+		if v == nil {
+			return nil
+		}
+		return v.Regions
+	}).(TeamsAccountSettingsRegionsMapOutput)
 }
 
 // Specify whether to enable the sandbox.
@@ -2453,7 +2472,7 @@ func (o TeamsAccountSettingsHostSelectorPtrOutput) Enabled() pulumi.BoolPtrOutpu
 }
 
 type TeamsAccountSettingsInspection struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode *string `pulumi:"mode"`
 }
@@ -2470,7 +2489,7 @@ type TeamsAccountSettingsInspectionInput interface {
 }
 
 type TeamsAccountSettingsInspectionArgs struct {
-	// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+	// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 	// Available values: "static", "dynamic".
 	Mode pulumi.StringPtrInput `pulumi:"mode"`
 }
@@ -2552,7 +2571,7 @@ func (o TeamsAccountSettingsInspectionOutput) ToTeamsAccountSettingsInspectionPt
 	}).(TeamsAccountSettingsInspectionPtrOutput)
 }
 
-// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 // Available values: "static", "dynamic".
 func (o TeamsAccountSettingsInspectionOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v TeamsAccountSettingsInspection) *string { return v.Mode }).(pulumi.StringPtrOutput)
@@ -2582,7 +2601,7 @@ func (o TeamsAccountSettingsInspectionPtrOutput) Elem() TeamsAccountSettingsInsp
 	}).(TeamsAccountSettingsInspectionOutput)
 }
 
-// Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+// Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 // Available values: "static", "dynamic".
 func (o TeamsAccountSettingsInspectionPtrOutput) Mode() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *TeamsAccountSettingsInspection) *string {
@@ -2723,6 +2742,386 @@ func (o TeamsAccountSettingsProtocolDetectionPtrOutput) Elem() TeamsAccountSetti
 // Specify whether to detect protocols from the initial bytes of client traffic.
 func (o TeamsAccountSettingsProtocolDetectionPtrOutput) Enabled() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v *TeamsAccountSettingsProtocolDetection) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+type TeamsAccountSettingsRegions struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate *TeamsAccountSettingsRegionsCertificate `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt *TeamsAccountSettingsRegionsTlsDecrypt `pulumi:"tlsDecrypt"`
+}
+
+// TeamsAccountSettingsRegionsInput is an input type that accepts TeamsAccountSettingsRegionsArgs and TeamsAccountSettingsRegionsOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsInput` via:
+//
+//	TeamsAccountSettingsRegionsArgs{...}
+type TeamsAccountSettingsRegionsInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsOutput() TeamsAccountSettingsRegionsOutput
+	ToTeamsAccountSettingsRegionsOutputWithContext(context.Context) TeamsAccountSettingsRegionsOutput
+}
+
+type TeamsAccountSettingsRegionsArgs struct {
+	// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+	Certificate TeamsAccountSettingsRegionsCertificatePtrInput `pulumi:"certificate"`
+	// Specify whether to inspect encrypted HTTP traffic.
+	TlsDecrypt TeamsAccountSettingsRegionsTlsDecryptPtrInput `pulumi:"tlsDecrypt"`
+}
+
+func (TeamsAccountSettingsRegionsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegions)(nil)).Elem()
+}
+
+func (i TeamsAccountSettingsRegionsArgs) ToTeamsAccountSettingsRegionsOutput() TeamsAccountSettingsRegionsOutput {
+	return i.ToTeamsAccountSettingsRegionsOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsArgs) ToTeamsAccountSettingsRegionsOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsOutput)
+}
+
+// TeamsAccountSettingsRegionsMapInput is an input type that accepts TeamsAccountSettingsRegionsMap and TeamsAccountSettingsRegionsMapOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsMapInput` via:
+//
+//	TeamsAccountSettingsRegionsMap{ "key": TeamsAccountSettingsRegionsArgs{...} }
+type TeamsAccountSettingsRegionsMapInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsMapOutput() TeamsAccountSettingsRegionsMapOutput
+	ToTeamsAccountSettingsRegionsMapOutputWithContext(context.Context) TeamsAccountSettingsRegionsMapOutput
+}
+
+type TeamsAccountSettingsRegionsMap map[string]TeamsAccountSettingsRegionsInput
+
+func (TeamsAccountSettingsRegionsMap) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]TeamsAccountSettingsRegions)(nil)).Elem()
+}
+
+func (i TeamsAccountSettingsRegionsMap) ToTeamsAccountSettingsRegionsMapOutput() TeamsAccountSettingsRegionsMapOutput {
+	return i.ToTeamsAccountSettingsRegionsMapOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsMap) ToTeamsAccountSettingsRegionsMapOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsMapOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsMapOutput)
+}
+
+type TeamsAccountSettingsRegionsOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegions)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsOutput) ToTeamsAccountSettingsRegionsOutput() TeamsAccountSettingsRegionsOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsOutput) ToTeamsAccountSettingsRegionsOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsOutput {
+	return o
+}
+
+// Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception.
+func (o TeamsAccountSettingsRegionsOutput) Certificate() TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return o.ApplyT(func(v TeamsAccountSettingsRegions) *TeamsAccountSettingsRegionsCertificate { return v.Certificate }).(TeamsAccountSettingsRegionsCertificatePtrOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o TeamsAccountSettingsRegionsOutput) TlsDecrypt() TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return o.ApplyT(func(v TeamsAccountSettingsRegions) *TeamsAccountSettingsRegionsTlsDecrypt { return v.TlsDecrypt }).(TeamsAccountSettingsRegionsTlsDecryptPtrOutput)
+}
+
+type TeamsAccountSettingsRegionsMapOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsMapOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*map[string]TeamsAccountSettingsRegions)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsMapOutput) ToTeamsAccountSettingsRegionsMapOutput() TeamsAccountSettingsRegionsMapOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsMapOutput) ToTeamsAccountSettingsRegionsMapOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsMapOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsMapOutput) MapIndex(k pulumi.StringInput) TeamsAccountSettingsRegionsOutput {
+	return pulumi.All(o, k).ApplyT(func(vs []interface{}) TeamsAccountSettingsRegions {
+		return vs[0].(map[string]TeamsAccountSettingsRegions)[vs[1].(string)]
+	}).(TeamsAccountSettingsRegionsOutput)
+}
+
+type TeamsAccountSettingsRegionsCertificate struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id string `pulumi:"id"`
+}
+
+// TeamsAccountSettingsRegionsCertificateInput is an input type that accepts TeamsAccountSettingsRegionsCertificateArgs and TeamsAccountSettingsRegionsCertificateOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsCertificateInput` via:
+//
+//	TeamsAccountSettingsRegionsCertificateArgs{...}
+type TeamsAccountSettingsRegionsCertificateInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsCertificateOutput() TeamsAccountSettingsRegionsCertificateOutput
+	ToTeamsAccountSettingsRegionsCertificateOutputWithContext(context.Context) TeamsAccountSettingsRegionsCertificateOutput
+}
+
+type TeamsAccountSettingsRegionsCertificateArgs struct {
+	// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+	Id pulumi.StringInput `pulumi:"id"`
+}
+
+func (TeamsAccountSettingsRegionsCertificateArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (i TeamsAccountSettingsRegionsCertificateArgs) ToTeamsAccountSettingsRegionsCertificateOutput() TeamsAccountSettingsRegionsCertificateOutput {
+	return i.ToTeamsAccountSettingsRegionsCertificateOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsCertificateArgs) ToTeamsAccountSettingsRegionsCertificateOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificateOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsCertificateOutput)
+}
+
+func (i TeamsAccountSettingsRegionsCertificateArgs) ToTeamsAccountSettingsRegionsCertificatePtrOutput() TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return i.ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsCertificateArgs) ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsCertificateOutput).ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(ctx)
+}
+
+// TeamsAccountSettingsRegionsCertificatePtrInput is an input type that accepts TeamsAccountSettingsRegionsCertificateArgs, TeamsAccountSettingsRegionsCertificatePtr and TeamsAccountSettingsRegionsCertificatePtrOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsCertificatePtrInput` via:
+//
+//	        TeamsAccountSettingsRegionsCertificateArgs{...}
+//
+//	or:
+//
+//	        nil
+type TeamsAccountSettingsRegionsCertificatePtrInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsCertificatePtrOutput() TeamsAccountSettingsRegionsCertificatePtrOutput
+	ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(context.Context) TeamsAccountSettingsRegionsCertificatePtrOutput
+}
+
+type teamsAccountSettingsRegionsCertificatePtrType TeamsAccountSettingsRegionsCertificateArgs
+
+func TeamsAccountSettingsRegionsCertificatePtr(v *TeamsAccountSettingsRegionsCertificateArgs) TeamsAccountSettingsRegionsCertificatePtrInput {
+	return (*teamsAccountSettingsRegionsCertificatePtrType)(v)
+}
+
+func (*teamsAccountSettingsRegionsCertificatePtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsAccountSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (i *teamsAccountSettingsRegionsCertificatePtrType) ToTeamsAccountSettingsRegionsCertificatePtrOutput() TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return i.ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i *teamsAccountSettingsRegionsCertificatePtrType) ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsCertificatePtrOutput)
+}
+
+type TeamsAccountSettingsRegionsCertificateOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsCertificateOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsCertificateOutput) ToTeamsAccountSettingsRegionsCertificateOutput() TeamsAccountSettingsRegionsCertificateOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsCertificateOutput) ToTeamsAccountSettingsRegionsCertificateOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificateOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsCertificateOutput) ToTeamsAccountSettingsRegionsCertificatePtrOutput() TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return o.ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(context.Background())
+}
+
+func (o TeamsAccountSettingsRegionsCertificateOutput) ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v TeamsAccountSettingsRegionsCertificate) *TeamsAccountSettingsRegionsCertificate {
+		return &v
+	}).(TeamsAccountSettingsRegionsCertificatePtrOutput)
+}
+
+// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+func (o TeamsAccountSettingsRegionsCertificateOutput) Id() pulumi.StringOutput {
+	return o.ApplyT(func(v TeamsAccountSettingsRegionsCertificate) string { return v.Id }).(pulumi.StringOutput)
+}
+
+type TeamsAccountSettingsRegionsCertificatePtrOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsCertificatePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsAccountSettingsRegionsCertificate)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsCertificatePtrOutput) ToTeamsAccountSettingsRegionsCertificatePtrOutput() TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsCertificatePtrOutput) ToTeamsAccountSettingsRegionsCertificatePtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsCertificatePtrOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsCertificatePtrOutput) Elem() TeamsAccountSettingsRegionsCertificateOutput {
+	return o.ApplyT(func(v *TeamsAccountSettingsRegionsCertificate) TeamsAccountSettingsRegionsCertificate {
+		if v != nil {
+			return *v
+		}
+		var ret TeamsAccountSettingsRegionsCertificate
+		return ret
+	}).(TeamsAccountSettingsRegionsCertificateOutput)
+}
+
+// Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+func (o TeamsAccountSettingsRegionsCertificatePtrOutput) Id() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *TeamsAccountSettingsRegionsCertificate) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Id
+	}).(pulumi.StringPtrOutput)
+}
+
+type TeamsAccountSettingsRegionsTlsDecrypt struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled *bool `pulumi:"enabled"`
+}
+
+// TeamsAccountSettingsRegionsTlsDecryptInput is an input type that accepts TeamsAccountSettingsRegionsTlsDecryptArgs and TeamsAccountSettingsRegionsTlsDecryptOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsTlsDecryptInput` via:
+//
+//	TeamsAccountSettingsRegionsTlsDecryptArgs{...}
+type TeamsAccountSettingsRegionsTlsDecryptInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsTlsDecryptOutput() TeamsAccountSettingsRegionsTlsDecryptOutput
+	ToTeamsAccountSettingsRegionsTlsDecryptOutputWithContext(context.Context) TeamsAccountSettingsRegionsTlsDecryptOutput
+}
+
+type TeamsAccountSettingsRegionsTlsDecryptArgs struct {
+	// Specify whether to inspect encrypted HTTP traffic.
+	Enabled pulumi.BoolPtrInput `pulumi:"enabled"`
+}
+
+func (TeamsAccountSettingsRegionsTlsDecryptArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (i TeamsAccountSettingsRegionsTlsDecryptArgs) ToTeamsAccountSettingsRegionsTlsDecryptOutput() TeamsAccountSettingsRegionsTlsDecryptOutput {
+	return i.ToTeamsAccountSettingsRegionsTlsDecryptOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsTlsDecryptArgs) ToTeamsAccountSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsTlsDecryptOutput)
+}
+
+func (i TeamsAccountSettingsRegionsTlsDecryptArgs) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutput() TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return i.ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (i TeamsAccountSettingsRegionsTlsDecryptArgs) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsTlsDecryptOutput).ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(ctx)
+}
+
+// TeamsAccountSettingsRegionsTlsDecryptPtrInput is an input type that accepts TeamsAccountSettingsRegionsTlsDecryptArgs, TeamsAccountSettingsRegionsTlsDecryptPtr and TeamsAccountSettingsRegionsTlsDecryptPtrOutput values.
+// You can construct a concrete instance of `TeamsAccountSettingsRegionsTlsDecryptPtrInput` via:
+//
+//	        TeamsAccountSettingsRegionsTlsDecryptArgs{...}
+//
+//	or:
+//
+//	        nil
+type TeamsAccountSettingsRegionsTlsDecryptPtrInput interface {
+	pulumi.Input
+
+	ToTeamsAccountSettingsRegionsTlsDecryptPtrOutput() TeamsAccountSettingsRegionsTlsDecryptPtrOutput
+	ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(context.Context) TeamsAccountSettingsRegionsTlsDecryptPtrOutput
+}
+
+type teamsAccountSettingsRegionsTlsDecryptPtrType TeamsAccountSettingsRegionsTlsDecryptArgs
+
+func TeamsAccountSettingsRegionsTlsDecryptPtr(v *TeamsAccountSettingsRegionsTlsDecryptArgs) TeamsAccountSettingsRegionsTlsDecryptPtrInput {
+	return (*teamsAccountSettingsRegionsTlsDecryptPtrType)(v)
+}
+
+func (*teamsAccountSettingsRegionsTlsDecryptPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsAccountSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (i *teamsAccountSettingsRegionsTlsDecryptPtrType) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutput() TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return i.ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (i *teamsAccountSettingsRegionsTlsDecryptPtrType) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(TeamsAccountSettingsRegionsTlsDecryptPtrOutput)
+}
+
+type TeamsAccountSettingsRegionsTlsDecryptOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsTlsDecryptOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*TeamsAccountSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptOutput) ToTeamsAccountSettingsRegionsTlsDecryptOutput() TeamsAccountSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptOutput) ToTeamsAccountSettingsRegionsTlsDecryptOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptOutput) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutput() TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return o.ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(context.Background())
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptOutput) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v TeamsAccountSettingsRegionsTlsDecrypt) *TeamsAccountSettingsRegionsTlsDecrypt {
+		return &v
+	}).(TeamsAccountSettingsRegionsTlsDecryptPtrOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o TeamsAccountSettingsRegionsTlsDecryptOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v TeamsAccountSettingsRegionsTlsDecrypt) *bool { return v.Enabled }).(pulumi.BoolPtrOutput)
+}
+
+type TeamsAccountSettingsRegionsTlsDecryptPtrOutput struct{ *pulumi.OutputState }
+
+func (TeamsAccountSettingsRegionsTlsDecryptPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**TeamsAccountSettingsRegionsTlsDecrypt)(nil)).Elem()
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptPtrOutput) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutput() TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptPtrOutput) ToTeamsAccountSettingsRegionsTlsDecryptPtrOutputWithContext(ctx context.Context) TeamsAccountSettingsRegionsTlsDecryptPtrOutput {
+	return o
+}
+
+func (o TeamsAccountSettingsRegionsTlsDecryptPtrOutput) Elem() TeamsAccountSettingsRegionsTlsDecryptOutput {
+	return o.ApplyT(func(v *TeamsAccountSettingsRegionsTlsDecrypt) TeamsAccountSettingsRegionsTlsDecrypt {
+		if v != nil {
+			return *v
+		}
+		var ret TeamsAccountSettingsRegionsTlsDecrypt
+		return ret
+	}).(TeamsAccountSettingsRegionsTlsDecryptOutput)
+}
+
+// Specify whether to inspect encrypted HTTP traffic.
+func (o TeamsAccountSettingsRegionsTlsDecryptPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *TeamsAccountSettingsRegionsTlsDecrypt) *bool {
 		if v == nil {
 			return nil
 		}
@@ -3056,6 +3455,12 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsInspectionPtrInput)(nil)).Elem(), TeamsAccountSettingsInspectionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsProtocolDetectionInput)(nil)).Elem(), TeamsAccountSettingsProtocolDetectionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsProtocolDetectionPtrInput)(nil)).Elem(), TeamsAccountSettingsProtocolDetectionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsInput)(nil)).Elem(), TeamsAccountSettingsRegionsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsMapInput)(nil)).Elem(), TeamsAccountSettingsRegionsMap{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsCertificateInput)(nil)).Elem(), TeamsAccountSettingsRegionsCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsCertificatePtrInput)(nil)).Elem(), TeamsAccountSettingsRegionsCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsTlsDecryptInput)(nil)).Elem(), TeamsAccountSettingsRegionsTlsDecryptArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsRegionsTlsDecryptPtrInput)(nil)).Elem(), TeamsAccountSettingsRegionsTlsDecryptArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsSandboxInput)(nil)).Elem(), TeamsAccountSettingsSandboxArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsSandboxPtrInput)(nil)).Elem(), TeamsAccountSettingsSandboxArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*TeamsAccountSettingsTlsDecryptInput)(nil)).Elem(), TeamsAccountSettingsTlsDecryptArgs{})
@@ -3088,6 +3493,12 @@ func init() {
 	pulumi.RegisterOutputType(TeamsAccountSettingsInspectionPtrOutput{})
 	pulumi.RegisterOutputType(TeamsAccountSettingsProtocolDetectionOutput{})
 	pulumi.RegisterOutputType(TeamsAccountSettingsProtocolDetectionPtrOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsMapOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsCertificateOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsCertificatePtrOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsTlsDecryptOutput{})
+	pulumi.RegisterOutputType(TeamsAccountSettingsRegionsTlsDecryptPtrOutput{})
 	pulumi.RegisterOutputType(TeamsAccountSettingsSandboxOutput{})
 	pulumi.RegisterOutputType(TeamsAccountSettingsSandboxPtrOutput{})
 	pulumi.RegisterOutputType(TeamsAccountSettingsTlsDecryptOutput{})

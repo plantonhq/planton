@@ -12,6 +12,7 @@ Two hard provider facts shape this resource: it is a SINGLETON UPSERT (Cloudflar
 - **Organization-wide MFA policy** -- allowed authenticators, MFA sessions, hardware PIV key requirements
 - **Folded key rotation** -- the Access service-key rotation cadence (21-365 days) rides the same resource
 - **Dashboard lock** -- `is_ui_read_only` makes IaC the only write path
+- **End-user app creation** -- `disable_end_user_app_creation` stops users creating applications of their own (always sent, default false)
 
 ## Use Cases
 

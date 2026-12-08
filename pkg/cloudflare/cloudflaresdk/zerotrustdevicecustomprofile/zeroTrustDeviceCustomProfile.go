@@ -37,7 +37,17 @@ import (
 //				AllowModeSwitch: pulumi.Bool(true),
 //				AllowUpdates:    pulumi.Bool(true),
 //				AllowedToLeave:  pulumi.Bool(true),
-//				AutoConnect:     pulumi.Float64(0),
+//				AlwaysExcludes: pulumi.StringMapArray{
+//					pulumi.StringMap{
+//						"foo": pulumi.String("bar"),
+//					},
+//				},
+//				AlwaysIncludes: pulumi.StringMapArray{
+//					pulumi.StringMap{
+//						"foo": pulumi.String("bar"),
+//					},
+//				},
+//				AutoConnect: pulumi.Float64(0),
 //				BrowserExtensionConfig: &cloudflare.ZeroTrustDeviceCustomProfileBrowserExtensionConfigArgs{
 //					ProxyControl: pulumi.String("unlocked"),
 //					ProxyEnabled: pulumi.Bool(true),
@@ -52,7 +62,9 @@ import (
 //						Description: pulumi.String("Example internal domains"),
 //					},
 //				},
-//				Enabled: pulumi.Bool(true),
+//				EnableDeviceCredentialAuthentication: pulumi.Bool(false),
+//				EnableNetbt:                          pulumi.Bool(false),
+//				Enabled:                              pulumi.Bool(true),
 //				Excludes: cloudflare.ZeroTrustDeviceCustomProfileExcludeArray{
 //					&cloudflare.ZeroTrustDeviceCustomProfileExcludeArgs{
 //						Address:     pulumi.String("192.0.2.0/24"),
@@ -60,6 +72,15 @@ import (
 //					},
 //				},
 //				ExcludeOfficeIps: pulumi.Bool(true),
+//				FallbackDomains: []map[string]interface{}{
+//					map[string]interface{}{
+//						"suffix":      "example.com",
+//						"description": "Domain bypass for local development",
+//						"dnsServer": []string{
+//							"1.1.1.1",
+//						},
+//					},
+//				},
 //				GlobalAcceleration: &cloudflare.ZeroTrustDeviceCustomProfileGlobalAccelerationArgs{
 //					ApiEndpoints: pulumi.StringArray{
 //						pulumi.String("198.51.100.1:443"),
@@ -71,6 +92,8 @@ import (
 //					WireguardEndpoints: pulumi.StringArray{
 //						pulumi.String("198.51.100.1:2408"),
 //					},
+//					AllowManualOverride: pulumi.Bool(true),
+//					Autoswitch:          pulumi.Bool(true),
 //				},
 //				Includes: cloudflare.ZeroTrustDeviceCustomProfileIncludeArray{
 //					&cloudflare.ZeroTrustDeviceCustomProfileIncludeArgs{
@@ -88,6 +111,9 @@ import (
 //				ServiceModeV2: &cloudflare.ZeroTrustDeviceCustomProfileServiceModeV2Args{
 //					Mode: pulumi.String("proxy"),
 //					Port: pulumi.Float64(3000),
+//				},
+//				SpeedTestSettings: pulumi.StringMap{
+//					"foo": pulumi.String("bar"),
 //				},
 //				SupportUrl:          pulumi.String("https://1.1.1.1/help"),
 //				SwitchLocked:        pulumi.Bool(true),
@@ -125,6 +151,14 @@ type ZeroTrustDeviceCustomProfile struct {
 	AllowUpdates pulumi.BoolOutput `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolOutput `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayOutput `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayOutput `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64Output `pulumi:"autoConnect"`
 	// Browser extension proxy settings. Required when profile*type is browser*extension and invalid for WARP profiles.
@@ -139,6 +173,10 @@ type ZeroTrustDeviceCustomProfile struct {
 	DisableAutoFallback pulumi.BoolOutput `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceCustomProfileDnsSearchSuffixArrayOutput `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolOutput `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolOutput `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled pulumi.BoolOutput `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -151,9 +189,9 @@ type ZeroTrustDeviceCustomProfile struct {
 	GlobalAcceleration ZeroTrustDeviceCustomProfileGlobalAccelerationPtrOutput `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceCustomProfileIncludeArrayOutput `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrOutput `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrOutput `pulumi:"lanAllowSubnetSize"`
 	// The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service*token*uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 	Match pulumi.StringPtrOutput `pulumi:"match"`
@@ -162,7 +200,7 @@ type ZeroTrustDeviceCustomProfile struct {
 	PolicyId pulumi.StringOutput `pulumi:"policyId"`
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence pulumi.Float64Output `pulumi:"precedence"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType pulumi.StringOutput `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -170,6 +208,10 @@ type ZeroTrustDeviceCustomProfile struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolOutput                               `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          ZeroTrustDeviceCustomProfileServiceModeV2Output `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapOutput `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringOutput `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -236,6 +278,14 @@ type zeroTrustDeviceCustomProfileState struct {
 	AllowUpdates *bool `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave *bool `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes []map[string]string `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes []map[string]string `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect *float64 `pulumi:"autoConnect"`
 	// Browser extension proxy settings. Required when profile*type is browser*extension and invalid for WARP profiles.
@@ -250,6 +300,10 @@ type zeroTrustDeviceCustomProfileState struct {
 	DisableAutoFallback *bool `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes []ZeroTrustDeviceCustomProfileDnsSearchSuffix `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication *bool `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt *bool `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled *bool `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -262,9 +316,9 @@ type zeroTrustDeviceCustomProfileState struct {
 	GlobalAcceleration *ZeroTrustDeviceCustomProfileGlobalAcceleration `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes []ZeroTrustDeviceCustomProfileInclude `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes *float64 `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize *float64 `pulumi:"lanAllowSubnetSize"`
 	// The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service*token*uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 	Match *string `pulumi:"match"`
@@ -273,7 +327,7 @@ type zeroTrustDeviceCustomProfileState struct {
 	PolicyId *string `pulumi:"policyId"`
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence *float64 `pulumi:"precedence"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType *string `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -281,6 +335,10 @@ type zeroTrustDeviceCustomProfileState struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport *bool                                      `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          *ZeroTrustDeviceCustomProfileServiceModeV2 `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings map[string]string `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl *string `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -303,6 +361,14 @@ type ZeroTrustDeviceCustomProfileState struct {
 	AllowUpdates pulumi.BoolPtrInput
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolPtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayInput
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64PtrInput
 	// Browser extension proxy settings. Required when profile*type is browser*extension and invalid for WARP profiles.
@@ -317,6 +383,10 @@ type ZeroTrustDeviceCustomProfileState struct {
 	DisableAutoFallback pulumi.BoolPtrInput
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceCustomProfileDnsSearchSuffixArrayInput
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolPtrInput
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolPtrInput
 	// Whether the policy will be applied to matching devices.
 	Enabled pulumi.BoolPtrInput
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -329,9 +399,9 @@ type ZeroTrustDeviceCustomProfileState struct {
 	GlobalAcceleration ZeroTrustDeviceCustomProfileGlobalAccelerationPtrInput
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceCustomProfileIncludeArrayInput
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrInput
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrInput
 	// The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service*token*uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 	Match pulumi.StringPtrInput
@@ -340,7 +410,7 @@ type ZeroTrustDeviceCustomProfileState struct {
 	PolicyId pulumi.StringPtrInput
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence pulumi.Float64PtrInput
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType pulumi.StringPtrInput
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -348,6 +418,10 @@ type ZeroTrustDeviceCustomProfileState struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolPtrInput
 	ServiceModeV2          ZeroTrustDeviceCustomProfileServiceModeV2PtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapInput
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringPtrInput
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -374,6 +448,14 @@ type zeroTrustDeviceCustomProfileArgs struct {
 	AllowUpdates *bool `pulumi:"allowUpdates"`
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave *bool `pulumi:"allowedToLeave"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes []map[string]string `pulumi:"alwaysExcludes"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes []map[string]string `pulumi:"alwaysIncludes"`
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect *float64 `pulumi:"autoConnect"`
 	// Browser extension proxy settings. Required when profile*type is browser*extension and invalid for WARP profiles.
@@ -386,6 +468,10 @@ type zeroTrustDeviceCustomProfileArgs struct {
 	DisableAutoFallback *bool `pulumi:"disableAutoFallback"`
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes []ZeroTrustDeviceCustomProfileDnsSearchSuffix `pulumi:"dnsSearchSuffixes"`
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication *bool `pulumi:"enableDeviceCredentialAuthentication"`
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt *bool `pulumi:"enableNetbt"`
 	// Whether the policy will be applied to matching devices.
 	Enabled *bool `pulumi:"enabled"`
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -396,9 +482,9 @@ type zeroTrustDeviceCustomProfileArgs struct {
 	GlobalAcceleration *ZeroTrustDeviceCustomProfileGlobalAcceleration `pulumi:"globalAcceleration"`
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes []ZeroTrustDeviceCustomProfileInclude `pulumi:"includes"`
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes *float64 `pulumi:"lanAllowMinutes"`
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize *float64 `pulumi:"lanAllowSubnetSize"`
 	// The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service*token*uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 	Match *string `pulumi:"match"`
@@ -406,7 +492,7 @@ type zeroTrustDeviceCustomProfileArgs struct {
 	Name string `pulumi:"name"`
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence *float64 `pulumi:"precedence"`
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType *string `pulumi:"profileType"`
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -414,6 +500,10 @@ type zeroTrustDeviceCustomProfileArgs struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport *bool                                      `pulumi:"sccmVpnBoundarySupport"`
 	ServiceModeV2          *ZeroTrustDeviceCustomProfileServiceModeV2 `pulumi:"serviceModeV2"`
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings map[string]string `pulumi:"speedTestSettings"`
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl *string `pulumi:"supportUrl"`
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -435,6 +525,14 @@ type ZeroTrustDeviceCustomProfileArgs struct {
 	AllowUpdates pulumi.BoolPtrInput
 	// Whether to allow devices to leave the organization.
 	AllowedToLeave pulumi.BoolPtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysExcludes pulumi.StringMapArrayInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	AlwaysIncludes pulumi.StringMapArrayInput
 	// The amount of time in seconds to reconnect after having been disabled.
 	AutoConnect pulumi.Float64PtrInput
 	// Browser extension proxy settings. Required when profile*type is browser*extension and invalid for WARP profiles.
@@ -447,6 +545,10 @@ type ZeroTrustDeviceCustomProfileArgs struct {
 	DisableAutoFallback pulumi.BoolPtrInput
 	// List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear.
 	DnsSearchSuffixes ZeroTrustDeviceCustomProfileDnsSearchSuffixArrayInput
+	// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+	EnableDeviceCredentialAuthentication pulumi.BoolPtrInput
+	// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+	EnableNetbt pulumi.BoolPtrInput
 	// Whether the policy will be applied to matching devices.
 	Enabled pulumi.BoolPtrInput
 	// Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -457,9 +559,9 @@ type ZeroTrustDeviceCustomProfileArgs struct {
 	GlobalAcceleration ZeroTrustDeviceCustomProfileGlobalAccelerationPtrInput
 	// List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.
 	Includes ZeroTrustDeviceCustomProfileIncludeArrayInput
-	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+	// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 	LanAllowMinutes pulumi.Float64PtrInput
-	// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+	// The size of the subnet for the local access network. Set to null to unset.
 	LanAllowSubnetSize pulumi.Float64PtrInput
 	// The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service*token*uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 	Match pulumi.StringPtrInput
@@ -467,7 +569,7 @@ type ZeroTrustDeviceCustomProfileArgs struct {
 	Name pulumi.StringInput
 	// The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
 	Precedence pulumi.Float64PtrInput
-	// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+	// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 	// Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 	ProfileType pulumi.StringPtrInput
 	// Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
@@ -475,6 +577,10 @@ type ZeroTrustDeviceCustomProfileArgs struct {
 	// Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 	SccmVpnBoundarySupport pulumi.BoolPtrInput
 	ServiceModeV2          ZeroTrustDeviceCustomProfileServiceModeV2PtrInput
+	// Deprecated and unused. This field is ignored by the server.
+	//
+	// Deprecated: This attribute is deprecated.
+	SpeedTestSettings pulumi.StringMapInput
 	// The URL to launch when the Send Feedback button is clicked.
 	SupportUrl pulumi.StringPtrInput
 	// Whether to allow the user to turn off the WARP switch and disconnect the client.
@@ -593,6 +699,20 @@ func (o ZeroTrustDeviceCustomProfileOutput) AllowedToLeave() pulumi.BoolOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.BoolOutput { return v.AllowedToLeave }).(pulumi.BoolOutput)
 }
 
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceCustomProfileOutput) AlwaysExcludes() pulumi.StringMapArrayOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.StringMapArrayOutput { return v.AlwaysExcludes }).(pulumi.StringMapArrayOutput)
+}
+
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceCustomProfileOutput) AlwaysIncludes() pulumi.StringMapArrayOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.StringMapArrayOutput { return v.AlwaysIncludes }).(pulumi.StringMapArrayOutput)
+}
+
 // The amount of time in seconds to reconnect after having been disabled.
 func (o ZeroTrustDeviceCustomProfileOutput) AutoConnect() pulumi.Float64Output {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.Float64Output { return v.AutoConnect }).(pulumi.Float64Output)
@@ -630,6 +750,16 @@ func (o ZeroTrustDeviceCustomProfileOutput) DnsSearchSuffixes() ZeroTrustDeviceC
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) ZeroTrustDeviceCustomProfileDnsSearchSuffixArrayOutput {
 		return v.DnsSearchSuffixes
 	}).(ZeroTrustDeviceCustomProfileDnsSearchSuffixArrayOutput)
+}
+
+// Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+func (o ZeroTrustDeviceCustomProfileOutput) EnableDeviceCredentialAuthentication() pulumi.BoolOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.BoolOutput { return v.EnableDeviceCredentialAuthentication }).(pulumi.BoolOutput)
+}
+
+// Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
+func (o ZeroTrustDeviceCustomProfileOutput) EnableNetbt() pulumi.BoolOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.BoolOutput { return v.EnableNetbt }).(pulumi.BoolOutput)
 }
 
 // Whether the policy will be applied to matching devices.
@@ -673,12 +803,12 @@ func (o ZeroTrustDeviceCustomProfileOutput) Includes() ZeroTrustDeviceCustomProf
 	}).(ZeroTrustDeviceCustomProfileIncludeArrayOutput)
 }
 
-// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+// The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
 func (o ZeroTrustDeviceCustomProfileOutput) LanAllowMinutes() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.Float64PtrOutput { return v.LanAllowMinutes }).(pulumi.Float64PtrOutput)
 }
 
-// The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+// The size of the subnet for the local access network. Set to null to unset.
 func (o ZeroTrustDeviceCustomProfileOutput) LanAllowSubnetSize() pulumi.Float64PtrOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.Float64PtrOutput { return v.LanAllowSubnetSize }).(pulumi.Float64PtrOutput)
 }
@@ -702,7 +832,7 @@ func (o ZeroTrustDeviceCustomProfileOutput) Precedence() pulumi.Float64Output {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.Float64Output { return v.Precedence }).(pulumi.Float64Output)
 }
 
-// The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+// The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 // Available values: "warp", <span pulumi-lang-nodejs=""browserExtension"" pulumi-lang-dotnet=""BrowserExtension"" pulumi-lang-go=""browserExtension"" pulumi-lang-python=""browser_extension"" pulumi-lang-yaml=""browserExtension"" pulumi-lang-java=""browserExtension"" pulumi-lang-hcl=""browser_extension"">"browserExtension"</span>.
 func (o ZeroTrustDeviceCustomProfileOutput) ProfileType() pulumi.StringOutput {
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.StringOutput { return v.ProfileType }).(pulumi.StringOutput)
@@ -722,6 +852,13 @@ func (o ZeroTrustDeviceCustomProfileOutput) ServiceModeV2() ZeroTrustDeviceCusto
 	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) ZeroTrustDeviceCustomProfileServiceModeV2Output {
 		return v.ServiceModeV2
 	}).(ZeroTrustDeviceCustomProfileServiceModeV2Output)
+}
+
+// Deprecated and unused. This field is ignored by the server.
+//
+// Deprecated: This attribute is deprecated.
+func (o ZeroTrustDeviceCustomProfileOutput) SpeedTestSettings() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *ZeroTrustDeviceCustomProfile) pulumi.StringMapOutput { return v.SpeedTestSettings }).(pulumi.StringMapOutput)
 }
 
 // The URL to launch when the Send Feedback button is clicked.

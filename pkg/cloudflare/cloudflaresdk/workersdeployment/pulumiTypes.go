@@ -169,6 +169,162 @@ func (o WorkersDeploymentAnnotationsPtrOutput) WorkersTriggeredBy() pulumi.Strin
 	}).(pulumi.StringPtrOutput)
 }
 
+type WorkersDeploymentCodeUpdateStrategy struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay *float64 `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode string `pulumi:"mode"`
+}
+
+// WorkersDeploymentCodeUpdateStrategyInput is an input type that accepts WorkersDeploymentCodeUpdateStrategyArgs and WorkersDeploymentCodeUpdateStrategyOutput values.
+// You can construct a concrete instance of `WorkersDeploymentCodeUpdateStrategyInput` via:
+//
+//	WorkersDeploymentCodeUpdateStrategyArgs{...}
+type WorkersDeploymentCodeUpdateStrategyInput interface {
+	pulumi.Input
+
+	ToWorkersDeploymentCodeUpdateStrategyOutput() WorkersDeploymentCodeUpdateStrategyOutput
+	ToWorkersDeploymentCodeUpdateStrategyOutputWithContext(context.Context) WorkersDeploymentCodeUpdateStrategyOutput
+}
+
+type WorkersDeploymentCodeUpdateStrategyArgs struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay pulumi.Float64PtrInput `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode pulumi.StringInput `pulumi:"mode"`
+}
+
+func (WorkersDeploymentCodeUpdateStrategyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i WorkersDeploymentCodeUpdateStrategyArgs) ToWorkersDeploymentCodeUpdateStrategyOutput() WorkersDeploymentCodeUpdateStrategyOutput {
+	return i.ToWorkersDeploymentCodeUpdateStrategyOutputWithContext(context.Background())
+}
+
+func (i WorkersDeploymentCodeUpdateStrategyArgs) ToWorkersDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersDeploymentCodeUpdateStrategyOutput)
+}
+
+func (i WorkersDeploymentCodeUpdateStrategyArgs) ToWorkersDeploymentCodeUpdateStrategyPtrOutput() WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return i.ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (i WorkersDeploymentCodeUpdateStrategyArgs) ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersDeploymentCodeUpdateStrategyOutput).ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(ctx)
+}
+
+// WorkersDeploymentCodeUpdateStrategyPtrInput is an input type that accepts WorkersDeploymentCodeUpdateStrategyArgs, WorkersDeploymentCodeUpdateStrategyPtr and WorkersDeploymentCodeUpdateStrategyPtrOutput values.
+// You can construct a concrete instance of `WorkersDeploymentCodeUpdateStrategyPtrInput` via:
+//
+//	        WorkersDeploymentCodeUpdateStrategyArgs{...}
+//
+//	or:
+//
+//	        nil
+type WorkersDeploymentCodeUpdateStrategyPtrInput interface {
+	pulumi.Input
+
+	ToWorkersDeploymentCodeUpdateStrategyPtrOutput() WorkersDeploymentCodeUpdateStrategyPtrOutput
+	ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(context.Context) WorkersDeploymentCodeUpdateStrategyPtrOutput
+}
+
+type workersDeploymentCodeUpdateStrategyPtrType WorkersDeploymentCodeUpdateStrategyArgs
+
+func WorkersDeploymentCodeUpdateStrategyPtr(v *WorkersDeploymentCodeUpdateStrategyArgs) WorkersDeploymentCodeUpdateStrategyPtrInput {
+	return (*workersDeploymentCodeUpdateStrategyPtrType)(v)
+}
+
+func (*workersDeploymentCodeUpdateStrategyPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i *workersDeploymentCodeUpdateStrategyPtrType) ToWorkersDeploymentCodeUpdateStrategyPtrOutput() WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return i.ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (i *workersDeploymentCodeUpdateStrategyPtrType) ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WorkersDeploymentCodeUpdateStrategyPtrOutput)
+}
+
+type WorkersDeploymentCodeUpdateStrategyOutput struct{ *pulumi.OutputState }
+
+func (WorkersDeploymentCodeUpdateStrategyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyOutput) ToWorkersDeploymentCodeUpdateStrategyOutput() WorkersDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyOutput) ToWorkersDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyOutput) ToWorkersDeploymentCodeUpdateStrategyPtrOutput() WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return o.ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(context.Background())
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyOutput) ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WorkersDeploymentCodeUpdateStrategy) *WorkersDeploymentCodeUpdateStrategy {
+		return &v
+	}).(WorkersDeploymentCodeUpdateStrategyPtrOutput)
+}
+
+// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o WorkersDeploymentCodeUpdateStrategyOutput) MaxDelay() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v WorkersDeploymentCodeUpdateStrategy) *float64 { return v.MaxDelay }).(pulumi.Float64PtrOutput)
+}
+
+// For `mode: immediate`: Apply Durable Object code updates immediately.
+func (o WorkersDeploymentCodeUpdateStrategyOutput) Mode() pulumi.StringOutput {
+	return o.ApplyT(func(v WorkersDeploymentCodeUpdateStrategy) string { return v.Mode }).(pulumi.StringOutput)
+}
+
+type WorkersDeploymentCodeUpdateStrategyPtrOutput struct{ *pulumi.OutputState }
+
+func (WorkersDeploymentCodeUpdateStrategyPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyPtrOutput) ToWorkersDeploymentCodeUpdateStrategyPtrOutput() WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return o
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyPtrOutput) ToWorkersDeploymentCodeUpdateStrategyPtrOutputWithContext(ctx context.Context) WorkersDeploymentCodeUpdateStrategyPtrOutput {
+	return o
+}
+
+func (o WorkersDeploymentCodeUpdateStrategyPtrOutput) Elem() WorkersDeploymentCodeUpdateStrategyOutput {
+	return o.ApplyT(func(v *WorkersDeploymentCodeUpdateStrategy) WorkersDeploymentCodeUpdateStrategy {
+		if v != nil {
+			return *v
+		}
+		var ret WorkersDeploymentCodeUpdateStrategy
+		return ret
+	}).(WorkersDeploymentCodeUpdateStrategyOutput)
+}
+
+// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o WorkersDeploymentCodeUpdateStrategyPtrOutput) MaxDelay() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *WorkersDeploymentCodeUpdateStrategy) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.MaxDelay
+	}).(pulumi.Float64PtrOutput)
+}
+
+// For `mode: immediate`: Apply Durable Object code updates immediately.
+func (o WorkersDeploymentCodeUpdateStrategyPtrOutput) Mode() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *WorkersDeploymentCodeUpdateStrategy) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Mode
+	}).(pulumi.StringPtrOutput)
+}
+
 type WorkersDeploymentVersion struct {
 	// Percentage of traffic served by this version.
 	Percentage float64 `pulumi:"percentage"`
@@ -334,6 +490,67 @@ func (o GetWorkersDeploymentAnnotationsOutput) WorkersMessage() pulumi.StringOut
 // Operation that triggered the creation of the deployment.
 func (o GetWorkersDeploymentAnnotationsOutput) WorkersTriggeredBy() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersDeploymentAnnotations) string { return v.WorkersTriggeredBy }).(pulumi.StringOutput)
+}
+
+type GetWorkersDeploymentCodeUpdateStrategy struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay float64 `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode string `pulumi:"mode"`
+}
+
+// GetWorkersDeploymentCodeUpdateStrategyInput is an input type that accepts GetWorkersDeploymentCodeUpdateStrategyArgs and GetWorkersDeploymentCodeUpdateStrategyOutput values.
+// You can construct a concrete instance of `GetWorkersDeploymentCodeUpdateStrategyInput` via:
+//
+//	GetWorkersDeploymentCodeUpdateStrategyArgs{...}
+type GetWorkersDeploymentCodeUpdateStrategyInput interface {
+	pulumi.Input
+
+	ToGetWorkersDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentCodeUpdateStrategyOutput
+	ToGetWorkersDeploymentCodeUpdateStrategyOutputWithContext(context.Context) GetWorkersDeploymentCodeUpdateStrategyOutput
+}
+
+type GetWorkersDeploymentCodeUpdateStrategyArgs struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay pulumi.Float64Input `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode pulumi.StringInput `pulumi:"mode"`
+}
+
+func (GetWorkersDeploymentCodeUpdateStrategyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i GetWorkersDeploymentCodeUpdateStrategyArgs) ToGetWorkersDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentCodeUpdateStrategyOutput {
+	return i.ToGetWorkersDeploymentCodeUpdateStrategyOutputWithContext(context.Background())
+}
+
+func (i GetWorkersDeploymentCodeUpdateStrategyArgs) ToGetWorkersDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) GetWorkersDeploymentCodeUpdateStrategyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkersDeploymentCodeUpdateStrategyOutput)
+}
+
+type GetWorkersDeploymentCodeUpdateStrategyOutput struct{ *pulumi.OutputState }
+
+func (GetWorkersDeploymentCodeUpdateStrategyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o GetWorkersDeploymentCodeUpdateStrategyOutput) ToGetWorkersDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o GetWorkersDeploymentCodeUpdateStrategyOutput) ToGetWorkersDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) GetWorkersDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o GetWorkersDeploymentCodeUpdateStrategyOutput) MaxDelay() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkersDeploymentCodeUpdateStrategy) float64 { return v.MaxDelay }).(pulumi.Float64Output)
+}
+
+// For `mode: immediate`: Apply Durable Object code updates immediately.
+func (o GetWorkersDeploymentCodeUpdateStrategyOutput) Mode() pulumi.StringOutput {
+	return o.ApplyT(func(v GetWorkersDeploymentCodeUpdateStrategy) string { return v.Mode }).(pulumi.StringOutput)
 }
 
 type GetWorkersDeploymentVersion struct {
@@ -537,11 +754,15 @@ func (o GetWorkersDeploymentsResultArrayOutput) Index(i pulumi.IntInput) GetWork
 }
 
 type GetWorkersDeploymentsResultDeployment struct {
+	// Metadata attached to the deployment.
 	Annotations GetWorkersDeploymentsResultDeploymentAnnotations `pulumi:"annotations"`
 	AuthorEmail string                                           `pulumi:"authorEmail"`
-	CreatedOn   string                                           `pulumi:"createdOn"`
-	Id          string                                           `pulumi:"id"`
-	Source      string                                           `pulumi:"source"`
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy `pulumi:"codeUpdateStrategy"`
+	CreatedOn          string                                                  `pulumi:"createdOn"`
+	Id                 string                                                  `pulumi:"id"`
+	Source             string                                                  `pulumi:"source"`
+	// Strategy for routing traffic across the listed versions. <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span> splits traffic according to each version's <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span>.
 	// Available values: "percentage".
 	Strategy string `pulumi:"strategy"`
 	// Worker versions included in this deployment. Each object must contain a <span pulumi-lang-nodejs="`versionId`" pulumi-lang-dotnet="`VersionId`" pulumi-lang-go="`versionId`" pulumi-lang-python="`version_id`" pulumi-lang-yaml="`versionId`" pulumi-lang-java="`versionId`" pulumi-lang-hcl="`version_id`">`versionId`</span> UUID and a <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span>; percentages across all objects must total 100. In the <span pulumi-lang-nodejs="`cf`" pulumi-lang-dotnet="`Cf`" pulumi-lang-go="`cf`" pulumi-lang-python="`cf`" pulumi-lang-yaml="`cf`" pulumi-lang-java="`cf`" pulumi-lang-hcl="`cf`">`cf`</span> CLI, pass the entire array as one JSON value to `--versions`, either inline, for example `--versions '[{<span pulumi-lang-nodejs=""versionId"" pulumi-lang-dotnet=""VersionId"" pulumi-lang-go=""versionId"" pulumi-lang-python=""version_id"" pulumi-lang-yaml=""versionId"" pulumi-lang-java=""versionId"" pulumi-lang-hcl=""version_id"">"versionId"</span>:"023e105f-2a42-4f8b-a1c1-73f6a2a30c0f","percentage":100}]'`, or from a JSON file with `--versions @versions.json`.
@@ -560,11 +781,15 @@ type GetWorkersDeploymentsResultDeploymentInput interface {
 }
 
 type GetWorkersDeploymentsResultDeploymentArgs struct {
+	// Metadata attached to the deployment.
 	Annotations GetWorkersDeploymentsResultDeploymentAnnotationsInput `pulumi:"annotations"`
 	AuthorEmail pulumi.StringInput                                    `pulumi:"authorEmail"`
-	CreatedOn   pulumi.StringInput                                    `pulumi:"createdOn"`
-	Id          pulumi.StringInput                                    `pulumi:"id"`
-	Source      pulumi.StringInput                                    `pulumi:"source"`
+	// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+	CodeUpdateStrategy GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyInput `pulumi:"codeUpdateStrategy"`
+	CreatedOn          pulumi.StringInput                                           `pulumi:"createdOn"`
+	Id                 pulumi.StringInput                                           `pulumi:"id"`
+	Source             pulumi.StringInput                                           `pulumi:"source"`
+	// Strategy for routing traffic across the listed versions. <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span> splits traffic according to each version's <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span>.
 	// Available values: "percentage".
 	Strategy pulumi.StringInput `pulumi:"strategy"`
 	// Worker versions included in this deployment. Each object must contain a <span pulumi-lang-nodejs="`versionId`" pulumi-lang-dotnet="`VersionId`" pulumi-lang-go="`versionId`" pulumi-lang-python="`version_id`" pulumi-lang-yaml="`versionId`" pulumi-lang-java="`versionId`" pulumi-lang-hcl="`version_id`">`versionId`</span> UUID and a <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span>; percentages across all objects must total 100. In the <span pulumi-lang-nodejs="`cf`" pulumi-lang-dotnet="`Cf`" pulumi-lang-go="`cf`" pulumi-lang-python="`cf`" pulumi-lang-yaml="`cf`" pulumi-lang-java="`cf`" pulumi-lang-hcl="`cf`">`cf`</span> CLI, pass the entire array as one JSON value to `--versions`, either inline, for example `--versions '[{<span pulumi-lang-nodejs=""versionId"" pulumi-lang-dotnet=""VersionId"" pulumi-lang-go=""versionId"" pulumi-lang-python=""version_id"" pulumi-lang-yaml=""versionId"" pulumi-lang-java=""versionId"" pulumi-lang-hcl=""version_id"">"versionId"</span>:"023e105f-2a42-4f8b-a1c1-73f6a2a30c0f","percentage":100}]'`, or from a JSON file with `--versions @versions.json`.
@@ -622,6 +847,7 @@ func (o GetWorkersDeploymentsResultDeploymentOutput) ToGetWorkersDeploymentsResu
 	return o
 }
 
+// Metadata attached to the deployment.
 func (o GetWorkersDeploymentsResultDeploymentOutput) Annotations() GetWorkersDeploymentsResultDeploymentAnnotationsOutput {
 	return o.ApplyT(func(v GetWorkersDeploymentsResultDeployment) GetWorkersDeploymentsResultDeploymentAnnotations {
 		return v.Annotations
@@ -630,6 +856,13 @@ func (o GetWorkersDeploymentsResultDeploymentOutput) Annotations() GetWorkersDep
 
 func (o GetWorkersDeploymentsResultDeploymentOutput) AuthorEmail() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersDeploymentsResultDeployment) string { return v.AuthorEmail }).(pulumi.StringOutput)
+}
+
+// Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies.
+func (o GetWorkersDeploymentsResultDeploymentOutput) CodeUpdateStrategy() GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput {
+	return o.ApplyT(func(v GetWorkersDeploymentsResultDeployment) GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy {
+		return v.CodeUpdateStrategy
+	}).(GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput)
 }
 
 func (o GetWorkersDeploymentsResultDeploymentOutput) CreatedOn() pulumi.StringOutput {
@@ -644,6 +877,7 @@ func (o GetWorkersDeploymentsResultDeploymentOutput) Source() pulumi.StringOutpu
 	return o.ApplyT(func(v GetWorkersDeploymentsResultDeployment) string { return v.Source }).(pulumi.StringOutput)
 }
 
+// Strategy for routing traffic across the listed versions. <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span> splits traffic according to each version's <span pulumi-lang-nodejs="`percentage`" pulumi-lang-dotnet="`Percentage`" pulumi-lang-go="`percentage`" pulumi-lang-python="`percentage`" pulumi-lang-yaml="`percentage`" pulumi-lang-java="`percentage`" pulumi-lang-hcl="`percentage`">`percentage`</span>.
 // Available values: "percentage".
 func (o GetWorkersDeploymentsResultDeploymentOutput) Strategy() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersDeploymentsResultDeployment) string { return v.Strategy }).(pulumi.StringOutput)
@@ -735,6 +969,67 @@ func (o GetWorkersDeploymentsResultDeploymentAnnotationsOutput) WorkersMessage()
 // Operation that triggered the creation of the deployment.
 func (o GetWorkersDeploymentsResultDeploymentAnnotationsOutput) WorkersTriggeredBy() pulumi.StringOutput {
 	return o.ApplyT(func(v GetWorkersDeploymentsResultDeploymentAnnotations) string { return v.WorkersTriggeredBy }).(pulumi.StringOutput)
+}
+
+type GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay float64 `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode string `pulumi:"mode"`
+}
+
+// GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyInput is an input type that accepts GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs and GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput values.
+// You can construct a concrete instance of `GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyInput` via:
+//
+//	GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs{...}
+type GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyInput interface {
+	pulumi.Input
+
+	ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput
+	ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutputWithContext(context.Context) GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput
+}
+
+type GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs struct {
+	// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+	MaxDelay pulumi.Float64Input `pulumi:"maxDelay"`
+	// For `mode: immediate`: Apply Durable Object code updates immediately.
+	Mode pulumi.StringInput `pulumi:"mode"`
+}
+
+func (GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (i GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs) ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput {
+	return i.ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutputWithContext(context.Background())
+}
+
+func (i GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs) ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput)
+}
+
+type GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput struct{ *pulumi.OutputState }
+
+func (GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy)(nil)).Elem()
+}
+
+func (o GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput) ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput() GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+func (o GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput) ToGetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutputWithContext(ctx context.Context) GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput {
+	return o
+}
+
+// For `mode: deferred`: Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
+func (o GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput) MaxDelay() pulumi.Float64Output {
+	return o.ApplyT(func(v GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy) float64 { return v.MaxDelay }).(pulumi.Float64Output)
+}
+
+// For `mode: immediate`: Apply Durable Object code updates immediately.
+func (o GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput) Mode() pulumi.StringOutput {
+	return o.ApplyT(func(v GetWorkersDeploymentsResultDeploymentCodeUpdateStrategy) string { return v.Mode }).(pulumi.StringOutput)
 }
 
 type GetWorkersDeploymentsResultDeploymentVersion struct {
@@ -846,9 +1141,12 @@ func (o GetWorkersDeploymentsResultDeploymentVersionArrayOutput) Index(i pulumi.
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentAnnotationsInput)(nil)).Elem(), WorkersDeploymentAnnotationsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentAnnotationsPtrInput)(nil)).Elem(), WorkersDeploymentAnnotationsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentCodeUpdateStrategyInput)(nil)).Elem(), WorkersDeploymentCodeUpdateStrategyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentCodeUpdateStrategyPtrInput)(nil)).Elem(), WorkersDeploymentCodeUpdateStrategyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentVersionInput)(nil)).Elem(), WorkersDeploymentVersionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WorkersDeploymentVersionArrayInput)(nil)).Elem(), WorkersDeploymentVersionArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentAnnotationsInput)(nil)).Elem(), GetWorkersDeploymentAnnotationsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentCodeUpdateStrategyInput)(nil)).Elem(), GetWorkersDeploymentCodeUpdateStrategyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentVersionInput)(nil)).Elem(), GetWorkersDeploymentVersionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentVersionArrayInput)(nil)).Elem(), GetWorkersDeploymentVersionArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultInput)(nil)).Elem(), GetWorkersDeploymentsResultArgs{})
@@ -856,13 +1154,17 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentArrayInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentAnnotationsInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentAnnotationsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentVersionInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentVersionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetWorkersDeploymentsResultDeploymentVersionArrayInput)(nil)).Elem(), GetWorkersDeploymentsResultDeploymentVersionArray{})
 	pulumi.RegisterOutputType(WorkersDeploymentAnnotationsOutput{})
 	pulumi.RegisterOutputType(WorkersDeploymentAnnotationsPtrOutput{})
+	pulumi.RegisterOutputType(WorkersDeploymentCodeUpdateStrategyOutput{})
+	pulumi.RegisterOutputType(WorkersDeploymentCodeUpdateStrategyPtrOutput{})
 	pulumi.RegisterOutputType(WorkersDeploymentVersionOutput{})
 	pulumi.RegisterOutputType(WorkersDeploymentVersionArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentAnnotationsOutput{})
+	pulumi.RegisterOutputType(GetWorkersDeploymentCodeUpdateStrategyOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentVersionOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentVersionArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultOutput{})
@@ -870,6 +1172,7 @@ func init() {
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentArrayOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentAnnotationsOutput{})
+	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentCodeUpdateStrategyOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentVersionOutput{})
 	pulumi.RegisterOutputType(GetWorkersDeploymentsResultDeploymentVersionArrayOutput{})
 }
