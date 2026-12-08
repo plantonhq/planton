@@ -9,7 +9,7 @@ Deleting a service deletes it genuinely: the platform stops the service's in-fli
 
 ## What delete actually does
 
-`planton service delete <service>` confirms, starts the cascade, and follows the narrated timeline by default (`--no-wait` starts it and returns; `--yes` answers the question ahead, and without a terminal the delete refuses and prints itself with `--yes` added). Before anything starts, the delete asks of every resource it would destroy whether it can go (next section), and refuses the whole delete if one cannot. Then the order is the order a careful operator would use:
+`planton service delete <service>` first prints what the delete does in each environment, in teardown order (what it destroys, what keeps running on its provider, what can't be destroyed and why) and refuses up front when the delete would be refused; then it confirms, starts the cascade, and follows the narrated timeline by default (`--no-wait` starts it and returns; `--yes` answers the question ahead, and without a terminal the delete refuses and prints itself with `--yes` added). `--dry-run` prints only what the delete does and deletes nothing: read it to the person before they agree. The console offers the same delete from the service page's More menu, with the same answer in its dialog, and the page follows the teardown. Before anything starts, the delete asks of every resource it would destroy whether it can go (next section), and refuses the whole delete if one cannot. Then the order is the order a careful operator would use:
 
 1. **Stop in-flight runs** — every queued, running, or approval-parked run of the service is cancelled through the same cancel a person uses, and the cascade waits for each run to really end (bounded at fifteen minutes) — destroying while a deploy still applies would race the two.
 2. **Destroy resources, per environment** — the reverse of how releases roll out: the organization's push order in reverse (`references/infra.environments.md`), production-like environments first and a shared one before everything it follows on every path, then the environments on no path. Within an environment a resource is destroyed only after everything that depends on it (a consumer is gone before the producer it depends on), and independent resources are destroyed side by side, each through a real destroy job whose real ending the cascade waits for. Each resource's record settles as its own destroy ends.
@@ -23,7 +23,7 @@ At each resource the same decision a stack's teardown makes is taken again, at t
 - **Owned Elsewhere** — a resource another live stack or service now owns, or one an earlier run already let go of (a removal it kept on its provider), is left exactly as it is. A removal a run left in place, or one whose destroy failed, is still the service's and is destroyed here like the rest.
 - **Already gone** — a record that no longer exists counts as done.
 
-The delete API returns as soon as the cascade STARTS. The record shows `spec.is_delete_in_progress: true` while it runs; when the service answers NOT_FOUND, the deletion finished. The `delete_service` agent tool works the same way — it requires `confirm: true`, and completion is observed by polling `get_service` until NOT_FOUND. A lost report from a destroy job never leaves a deletion hanging: the platform re-sends any ending the cascade missed.
+The delete API returns as soon as the cascade STARTS. The record shows `spec.is_delete_in_progress: true` while it runs; when the service answers NOT_FOUND, the deletion finished. The `delete_service` agent tool works the same way — `dry_run` answers what the delete does, without `confirm: true` it refuses naming each resource it destroys and keeps, and completion is observed by polling `get_service` until NOT_FOUND. A lost report from a destroy job never leaves a deletion hanging: the platform re-sends any ending the cascade missed.
 
 ## The refusals worth explaining well
 
@@ -35,6 +35,7 @@ Each names the resource, its environment, and the way out. Relay it as written:
 - **A kept resource depends on one the delete would destroy**: a resource that stays on its provider keeps what it references or lives inside. Mark those too, or remove the mark.
 - **"has deployments in protected environment X"**: protection exists to put ceremony in front of destructive acts, and deleting a service destroys its production resources. The working paths are in the refusal: remove the environment's protection first (whoever holds that right performs the deliberate act), or delete with Keep Resources.
 - **"service is being deleted"**: a cascade is already running (or failed and awaits a retry). Wait for it, or re-issue the delete to retry a failed one.
+- **"is already being deleted with Keep Resources" / "is already being deleted, destroying its resources"**: a retry asked for the other choice than the deletion began with. A deletion continues as it began: retry with the same `--retain-infra-components` choice (the console's Delete Again does this itself).
 
 A refusal costs nothing: no run was stopped and nothing was destroyed.
 

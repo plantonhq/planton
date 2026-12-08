@@ -97,6 +97,8 @@ graph LR
 
 Deleting a Service destroys what it deployed, environment by environment, then removes its history and its record. It is refused up front when a resource it would destroy is marked `planton.dev/prevent-destroy`, has its own deletion protection on, or is still read by something else; a resource marked `planton.dev/keep-on-provider` is released and keeps running. To remove the service but keep everything it deployed, delete with **Keep Resources** (`--retain-infra-components`): each resource is released, as Keep does on an Infra Stack.
 
+Before it asks, a delete shows what it does in each environment, in the order it tears them down: what it destroys, what keeps running on its provider, and what can't be destroyed and why. In the console, Delete is in the More menu on the service's page, and the page follows the teardown until the service is gone. From the terminal, `planton service delete <service> --dry-run` prints the same answer and deletes nothing.
+
 While a Service is live, the Infra Components its latest run into an environment planned change only through the service: a direct deploy, destroy, rename or edit of one is refused, naming the service, because its next deploy would undo the change. Change the service's configuration and deploy, or redeploy. Once no run plans a resource, it is free again: you can mark it `planton.dev/keep-on-provider` on its own page before the next deployment lets it go.
 
 ## Removing a Resource
