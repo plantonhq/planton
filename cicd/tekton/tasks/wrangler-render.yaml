@@ -119,6 +119,9 @@ spec:
           "main", "rules", "find_additional_modules", "preserve_file_names", "base_dir", "no_bundle",
           "minify", "keep_names", "alias", "define", "build", "tsconfig", "jsx_factory", "jsx_fragment",
           "python_modules", "dev", "access", "send_metrics", "dependencies_instrumentation",
+          // Its whole effect is the source-map parts in wrangler's upload, which ship as the
+          // Worker's files.
+          "upload_source_maps",
         ]);
 
         function renderEnvironment({ env, section, config, mainModule, accountParam, configDir }) {
@@ -454,8 +457,13 @@ spec:
             compatibilityFlags: spec.compatibilityFlags, mainModule: spec.mainModule, vars: spec.vars,
             ...bindings, ...spec,
           };
-          // wrangler resolves an unset binding kind to an empty list: say nothing for it.
-          for (const k of Object.keys(ordered)) if (k !== "workersDev" && isEmpty(ordered[k]) && ordered[k] !== false) delete ordered[k];
+          // wrangler resolves an unset binding kind to an empty list: say nothing for it. An
+          // assets block stays even with no binding or setting: a bare [assets] directory still
+          // serves its files, and the platform fills the block's source per run.
+          for (const k of Object.keys(ordered)) {
+            const empty = k === "assets" ? ordered[k] === undefined : isEmpty(ordered[k]) && ordered[k] !== false;
+            if (k !== "workersDev" && empty) delete ordered[k];
+          }
           return {
             manifest: { apiVersion: API_VERSION, kind: "CloudflareWorker", metadata: { name: spec.workerName, env }, spec: ordered },
             resolved: {
@@ -542,11 +550,11 @@ spec:
           return new RegExp(`^${re}$`);
         }
 
-        // The one script wrangler wrote for the environment, if any.
-        function emittedMain(outdir) {
-          if (!fs.existsSync(outdir)) return "";
-          const scripts = fs.readdirSync(outdir).filter((f) => f.endsWith(".js"));
-          return scripts.length === 1 ? scripts[0] : "";
+        // The main module the bundle read from wrangler's upload for the
+        // environment; empty for a Worker that serves static assets only.
+        function bundledMain(outdir) {
+          const record = path.join(outdir, "modules.json");
+          return fs.existsSync(record) ? String(JSON.parse(fs.readFileSync(record, "utf8")).main_module || "") : "";
         }
 
         function main() {
@@ -572,7 +580,7 @@ spec:
             const outdir = path.join(out, env);
             const { manifest, resolved } = renderEnvironment({
               env, section, config,
-              mainModule: emittedMain(outdir),
+              mainModule: bundledMain(outdir),
               accountParam: process.env.WRANGLER_ACCOUNT_ID || "",
               configDir: path.dirname(recorded.config),
             });

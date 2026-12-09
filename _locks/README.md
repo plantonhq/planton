@@ -11,7 +11,7 @@ ignored).
 | Lock file | Acquire before |
 |---|---|
 | `git-commit.lock.md` | The session's single wrap-up commit + push |
-| `proto-build.lock.md` | Any whole-tree generation or shared-surface edit: `make protos` / chunked `buf generate`, `make generate-catalog-kind-map`, `make reset-gazelle`, `make generate-proto-docs`, `make e2e-matrix`, site catalog regeneration; also brief edits to shared choke-point files — the E2E verifier dispatch switch, the provider E2E test entrypoint files, Makefile test-tier regexes, the catalog-kind enum — and to the shared workflow rules (`_rules/`) |
+| `proto-build.lock.md` | Any whole-tree generation or shared-surface edit: `make protos` / chunked `buf generate`, `make generate-catalog-kind-map`, `make reset-gazelle`, `make generate-proto-docs`, `make e2e-matrix`, site catalog regeneration; also brief edits to shared choke-point files — the E2E verifier dispatch switch, the provider E2E test entrypoint files, Makefile test-tier regexes, the catalog-kind enum, the Tekton content `Version` with its ledger (`cicd/tekton/content.go`, `content_test.go`, `testdata/content-digest.txt`: two sessions bumping it at once would claim one Version for two content states) — and to the shared workflow rules (`_rules/`) |
 
 **Work scoped to your own kind folders NEVER needs a lock.** Locks exist
 only for the operations listed above. Two concurrent Bazel builds

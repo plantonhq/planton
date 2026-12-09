@@ -9,7 +9,7 @@ A team that already ships with `wrangler deploy` keeps its Wrangler config as th
 
 ## What the person gets
 
-One push builds once. Staging updates; a protected production waits for its approver in the same run and ships the bundle built for production in that same build. Each environment deploys as an ordinary infra job applying the catalog's `CloudflareWorker`, so the plan, the gate, drift checks, rollback, redeploy and removals work exactly as for every other target. The run shows each environment's bundle and the Worker's workers.dev address.
+One push builds once. Staging updates; a protected production waits for its approver in the same run and ships the bundle built for production in that same build. Each environment deploys as an ordinary infra job applying the catalog's `CloudflareWorker`, so the plan, the gate, drift checks, rollback, redeploy and removals work exactly as for every other target. The run shows each environment's main module, every file uploaded with it, and the Worker's workers.dev address.
 
 ## The record
 
@@ -49,7 +49,7 @@ The Worker deploys to `artifacts.account` unless the config names `account_id`, 
 
 ## Builds and where bundles live
 
-The build installs from the lockfile (npm, pnpm, yarn or bun), runs the optional command, then runs the project's own Wrangler in dry-run mode once per environment, so each bundle is exactly what `wrangler deploy --env <section>` would upload. Each environment's bundle and static assets are stored write-once in the bucket under `services/<service>/<commit>/<run>/<env>/`. Only the upload step holds the R2 keys, and it runs none of the repository's code. The bucket's own lifecycle rule decides how long builds are kept; a rollback needs the build it returns to.
+The build installs from the lockfile (npm, pnpm, yarn or bun), runs the optional command, then runs the project's own Wrangler in dry-run mode once per environment, so each bundle is exactly what `wrangler deploy --env <section>` would upload: the main module and every module uploaded with it (Wasm, text and data modules, modules `find_additional_modules` keeps separate, source maps under `upload_source_maps`), typed as Wrangler types them. Each environment's bundle and static assets are stored write-once in the bucket under `services/<service>/<commit>/<run>/<env>/`. Only the upload step holds the R2 keys, and it runs none of the repository's code. The bucket's own lifecycle rule decides how long builds are kept; a rollback needs the build it returns to.
 
 ## Secrets
 
@@ -75,11 +75,13 @@ The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy r
 | the connection has no R2 keys | set the Cloudflare connection's `r2` section (an R2 API token's key pair) |
 | two environments would deploy the top-level config | map one of them to a section in `deploy.wrangler.environments` |
 | a setting the Worker can't express, naming the key | remove the key or file a platform gap (`references/craft.filing-platform-gaps.md`) |
-| a bundle with more than one module | a Wrangler build ships one script file; bundle into one (a CloudflareWorker applied directly can carry extra modules in `files`) |
+| a service-worker-syntax Worker (`addEventListener("fetch", ...)`) | move it to ES modules: export a default object with a `fetch` handler |
+| a Python Worker | not deployable through Planton yet; deploy it with Wrangler |
+| an empty module, naming the file | give the file content, or drop its import |
 | a live Worker the service doesn't take over | confirm the take-over with the person, then add it to `takeOver` |
 | Blocked: a secret is set nowhere | set the secret, then approve |
 | `planton service deploy --image` refused for a Worker | a Worker is built from its config on each push: push, or redeploy a build with `planton service redeploy <service> --env <env>` |
 
 ## What it does not do
 
-Preview deployments per pull request (previews deploy from a kustomize tree), gradual deployments, a bundle built in the team's own CI, private npm packages at install, multi-module Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.
+Preview deployments per pull request (previews deploy from a kustomize tree), gradual deployments, a bundle built in the team's own CI, private npm packages at install, service-worker-syntax and Python Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.

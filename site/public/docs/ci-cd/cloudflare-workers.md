@@ -71,9 +71,9 @@ If your repository also has a `_kustomize/` tree, each environment's Worker is p
 
 ## One build, every environment
 
-Each push runs your project's own Wrangler in dry-run mode once per environment, so every bundle is exactly what `wrangler deploy --env <section>` would upload. Each environment's bundle and static assets are stored once, under `services/<service>/<commit>/<run>/<environment>/` in your bucket. Production ships the bundle built for production in the same build, so a later promotion or rollback deploys exactly what was built. Only the upload step holds your R2 keys, and it runs none of your repository's code. Your bucket's lifecycle rule decides how long builds are kept; a rollback needs the build it returns to.
+Each push runs your project's own Wrangler in dry-run mode once per environment, so every bundle is exactly what `wrangler deploy --env <section>` would upload: the main module and every other module it uploads with it (Wasm, text and data modules, modules `find_additional_modules` keeps separate, and source maps when `upload_source_maps` is on), each typed as Wrangler types it, your own `rules` included. Each environment's bundle and static assets are stored once, under `services/<service>/<commit>/<run>/<environment>/` in your bucket. Production ships the bundle built for production in the same build, so a later promotion or rollback deploys exactly what was built. Only the upload step holds your R2 keys, and it runs none of your repository's code. Your bucket's lifecycle rule decides how long builds are kept; a rollback needs the build it returns to.
 
-The run shows each environment's bundle with its sha256, and the Worker's workers.dev address once it deploys.
+The run shows each environment's main module with its sha256, every file uploaded with it, its static assets, and the Worker's workers.dev address once it deploys.
 
 ## Secrets
 
@@ -97,5 +97,6 @@ You agree to it once, when you register, and it's recorded in the service as `de
 - Gradual deployments.
 - Bundles built in your own CI.
 - Private npm packages during install.
-- Workers made of more than one module.
+- Workers written in service-worker syntax (`addEventListener("fetch", ...)`) and Python Workers. The build stops and says so; an ES-module Worker ships.
+- An empty module file (an empty `.txt` or `.html` import). The build stops and names it.
 - Durable Object migrations after a Worker's first deploy.

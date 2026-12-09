@@ -37,9 +37,9 @@ Tasks are referenced by their Tekton `metadata.name`, which is what a pipeline's
 - `buildkit.yaml` — task `buildkit-daemonless`: build and push an OCI image with BuildKit in daemonless mode.
 - `buildpacks.yaml` — task `buildpacks`: build and push an image with a Cloud Native Buildpacks builder.
 - `kustomize-build.yaml` — task `kustomize-build`: render the service's kustomize overlays and store them for the deploy stage.
-- `wrangler-bundle.yaml` — task `wrangler-bundle`: install a Worker project from its lockfile, run its build command, and bundle each environment with the project's own wrangler (`deploy --dry-run`), refusing a bundle of more than one module.
+- `wrangler-bundle.yaml` — task `wrangler-bundle`: install a Worker project from its lockfile, run its build command, and bundle each environment with the project's own wrangler (`deploy --dry-run --outfile`), reading every module wrangler would upload from its own upload form.
 - `wrangler-render.yaml` — task `wrangler-render`: render each environment's resolved Wrangler config (read through the project's own wrangler) as a `CloudflareWorker` manifest, refusing any key the kind cannot express, and store it for the deploy stage.
-- `r2-upload.yaml` — task `r2-upload`: upload each environment's bundle and assets to R2, write-once, and record where they are.
+- `r2-upload.yaml` — task `r2-upload`: upload each environment's modules and assets to R2, write-once, and record where each one is.
 
 The wrangler tasks' scripts are tested by `node --test tasks/testdata/wrangler-render/wrangler.test.mjs`, which runs each script extracted from its task YAML against fixture Worker projects.
 

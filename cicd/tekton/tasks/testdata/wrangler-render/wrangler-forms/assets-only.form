@@ -1,0 +1,25 @@
+------formdata-undici-087840457548
+Content-Disposition: form-data; name="metadata"
+
+{"main_module":"no-op-worker.js","bindings":[],"compatibility_date":"2025-01-15","compatibility_flags":[],"keep_bindings":["secret_text","secret_key"]}
+------formdata-undici-087840457548
+Content-Disposition: form-data; name="no-op-worker.js"; filename="no-op-worker.js"
+Content-Type: application/javascript+module
+
+// ../tool/node_modules/wrangler/templates/no-op-worker.js
+var no_op_worker_default = {
+  fetch() {
+    return new Response("Not found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html"
+      }
+    });
+  }
+};
+export {
+  no_op_worker_default as default
+};
+//# sourceMappingURL=no-op-worker.js.map
+
+------formdata-undici-087840457548--

@@ -1,0 +1,15 @@
+------formdata-undici-032214004046
+Content-Disposition: form-data; name="metadata"
+
+{"body_part":"index.js","bindings":[],"compatibility_date":"2025-01-15","compatibility_flags":[],"code_update_strategy":{"mode":"deferred","max_delay":300},"keep_bindings":["secret_text","secret_key"]}
+------formdata-undici-032214004046
+Content-Disposition: form-data; name="index.js"; filename="index.js"
+Content-Type: application/javascript
+
+(() => {
+  // src/index.js
+  addEventListener("fetch", (e) => e.respondWith(new Response("sw")));
+})();
+//# sourceMappingURL=index.js.map
+
+------formdata-undici-032214004046--

@@ -1,0 +1,24 @@
+------formdata-undici-048647557292
+Content-Disposition: form-data; name="metadata"
+
+{"main_module":"index.js","bindings":[],"compatibility_date":"2025-01-15","compatibility_flags":[],"keep_bindings":["secret_text","secret_key"]}
+------formdata-undici-048647557292
+Content-Disposition: form-data; name="index.js"; filename="index.js"
+Content-Type: application/javascript+module
+
+// src/index.js
+import t from "./da39a3ee5e6b4b0d3255bfef95601890afd80709-empty.txt";
+var index_default = { fetch() {
+  return new Response("x" + t);
+} };
+export {
+  index_default as default
+};
+//# sourceMappingURL=index.js.map
+
+------formdata-undici-048647557292
+Content-Disposition: form-data; name="./da39a3ee5e6b4b0d3255bfef95601890afd80709-empty.txt"; filename="./da39a3ee5e6b4b0d3255bfef95601890afd80709-empty.txt"
+Content-Type: text/plain
+
+
+------formdata-undici-048647557292--

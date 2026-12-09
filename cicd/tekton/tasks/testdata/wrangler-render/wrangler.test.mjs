@@ -1,5 +1,5 @@
 // Tests for the wrangler track's scripts: the bundle task's section
-// resolution and module check, the render's mapping and refusals, its
+// resolution and its reading of wrangler's upload, the render's mapping and refusals, its
 // kustomize composition, and the upload's plan, write-once upload and
 // record. Each script is extracted from its task YAML, so what runs here is
 // exactly what a build runs; there is no second copy.
@@ -8,10 +8,12 @@
 // wrangler-stub.json recording what wrangler 4.171.1's unstable_readConfig
 // resolves for it (each section, with absolute paths written as
 // <project>). The harness installs a stand-in wrangler package that serves
-// those resolutions and, for `deploy --dry-run`, writes the files wrangler
-// writes (index.js, index.js.map, README.md). kubectl and the AWS CLI are
-// stand-ins too, recording what they were asked; the composition test runs
-// the real `kubectl kustomize` when kubectl is installed.
+// those resolutions and, for `deploy --dry-run --outfile`, writes the upload
+// form wrangler writes (one ES module unless a case says otherwise; the
+// parser is held to real wrangler forms under wrangler-forms/). kubectl and
+// the AWS CLI are stand-ins too, recording what they were asked; the
+// composition test runs the real `kubectl kustomize` when kubectl is
+// installed.
 //
 // Run: node --test cicd/tekton/tasks/testdata/wrangler-render/wrangler.test.mjs
 import { test } from "node:test";
@@ -73,6 +75,14 @@ exports.unstable_readConfig = (args) => {
 };
 `;
 
+// The stand-in wrangler's `deploy --dry-run --outfile`: it writes the upload
+// form wrangler writes, serialized by the same machinery (undici's FormData,
+// File and Response), so the bundle parses here exactly what it parses in a
+// build. wrangler-emit.json says, per --env, what the form carries: a list of
+// parts (a name, typed by its extension as wrangler's default rules type it,
+// or { name, type, content }) and optionally the metadata; or a real form
+// to hand back as written (form: a path under wrangler-forms/), or none at
+// all (noForm). The default is one ES module, index.js.
 const STUB_CLI = `#!/usr/bin/env node
 "use strict";
 const fs = require("node:fs");
@@ -80,14 +90,32 @@ const path = require("node:path");
 const project = path.resolve(__dirname, "..", "..", "..");
 const args = process.argv.slice(2);
 const env = (args.find((a) => a.startsWith("--env=")) || "--env=").slice("--env=".length);
-const outdir = args[args.indexOf("--outdir") + 1];
+const outfile = args[args.indexOf("--outfile") + 1];
 const emitFile = path.join(project, "wrangler-emit.json");
 const emit = fs.existsSync(emitFile) ? JSON.parse(fs.readFileSync(emitFile, "utf8")) : {};
 fs.appendFileSync(path.join(project, "wrangler-calls.log"), args.join(" ") + "\\n");
-for (const file of emit[env] || ["index.js", "index.js.map", "README.md"]) {
-  fs.mkdirSync(path.dirname(path.join(outdir, file)), { recursive: true });
-  fs.writeFileSync(path.join(outdir, file), "// " + file + " for --env=" + env + "\\n");
+const TYPES = { ".js": "application/javascript+module", ".map": "application/source-map", ".wasm": "application/wasm", ".html": "text/plain", ".txt": "text/plain", ".bin": "application/octet-stream" };
+const given = emit[env] || ["index.js"];
+const spec = Array.isArray(given) ? { parts: given } : given;
+if (spec.noForm) process.exit(0);
+if (spec.form) {
+  fs.mkdirSync(path.dirname(outfile), { recursive: true });
+  fs.copyFileSync(spec.form, outfile);
+  process.exit(0);
 }
+const parts = spec.parts.map((p) => (typeof p === "string" ? { name: p } : p)).map((p) => ({
+  name: p.name,
+  type: p.type || TYPES[path.extname(p.name)] || "application/octet-stream",
+  content: p.content !== undefined ? p.content : "// " + p.name + " for --env=" + env + "\\n",
+}));
+const metadata = spec.metadata || { main_module: parts[0].name, bindings: [], compatibility_date: "2025-06-01" };
+const form = new FormData();
+form.set("metadata", JSON.stringify(metadata));
+for (const p of parts) form.set(p.name, new File([p.content], p.name, { type: p.type }));
+new Response(form).arrayBuffer().then((bytes) => {
+  fs.mkdirSync(path.dirname(outfile), { recursive: true });
+  fs.writeFileSync(outfile, Buffer.from(bytes));
+});
 `;
 
 // A copy of the fixture as the cloned workspace, with the stand-in wrangler
@@ -151,8 +179,8 @@ test("a staging section and the top level each render their own Worker", () => {
   const r = bundleAndRender("staging-and-top-level", { environments: "staging production" });
   succeeded(r.bundle);
   succeeded(r.render);
-  assert.match(r.calls(), /--env=staging --outdir \S+\/staging\n/);
-  assert.match(r.calls(), /--env= --outdir \S+\/production\n/);
+  assert.match(r.calls(), /--env=staging --outfile \S+\/staging\/upload\.form\n/);
+  assert.match(r.calls(), /--env= --outfile \S+\/production\/upload\.form\n/);
 
   const staging = r.manifest("staging");
   assert.equal(staging.apiVersion, "cloudflare.planton.dev/v1alpha1");
@@ -218,7 +246,7 @@ test("a pair that claims the top level leaves the other sectionless environments
   succeeded(r.render);
   assert.match(r.bundle.stdout, /dev: no section of wrangler\.toml deploys to it, so it is skipped\./);
   assert.doesNotMatch(r.calls(), /\/dev\n/);
-  assert.match(r.calls(), /--env= --outdir \S+\/production\n/);
+  assert.match(r.calls(), /--env= --outfile \S+\/production\/upload\.form\n/);
   assert.equal(fs.existsSync(path.join(r.dir, ".wrangler-out", "dev")), false);
 });
 
@@ -227,9 +255,95 @@ test("a mapped section the config does not define is refused", () => {
   refused(r.bundle, 'maps "production" to [env.prod]', "it defines: staging");
 });
 
-test("a bundle of more than one module is refused, naming the files", () => {
-  const r = bundleAndRender("multi-module", { environments: "prod", emit: { "": ["index.js", "index.js.map", "chunk-1a2b.js", "README.md"] } });
-  refused(r.bundle, 'Planton environment "prod" bundles to more than one module', "chunk-1a2b.js");
+const FORMS = path.join(here, "wrangler-forms");
+const modulesOf = (r, env) => JSON.parse(fs.readFileSync(path.join(r.dir, ".wrangler-out", env, "modules.json"), "utf8"));
+const bundled = (r, env, name) => fs.readFileSync(path.join(r.dir, ".wrangler-out", env, "modules", name));
+
+test("every part of wrangler's real upload ships, named and typed as wrangler sends it", () => {
+  const r = bundleAndRender("multi-module", {
+    environments: "prod",
+    emit: { "": { form: path.join(FORMS, "modules.form") } },
+    // upload_source_maps' whole effect is the source-map part in the upload.
+    resolve: (config) => { config.upload_source_maps = true; },
+  });
+  succeeded(r.bundle);
+  succeeded(r.render);
+  assert.deepEqual(modulesOf(r, "prod"), {
+    main_module: "index.js",
+    files: [
+      { name: "add.wasm", content_type: "application/wasm" },
+      { name: "blob.dat", content_type: "application/octet-stream" },
+      { name: "lib/extra.js", content_type: "application/javascript+module" },
+      { name: "page.html", content_type: "text/plain" },
+      { name: "index.js.map", content_type: "application/source-map" },
+    ],
+  });
+  // The bytes are wrangler's own: the Wasm module arrives undecoded.
+  assert.deepEqual([...bundled(r, "prod", "add.wasm").subarray(0, 4)], [0x00, 0x61, 0x73, 0x6d]);
+  assert.match(bundled(r, "prod", "lib/extra.js").toString(), /export const x = 1/);
+  assert.equal(fs.existsSync(path.join(r.dir, ".wrangler-out", "prod", "upload.form")), false, "the form is read, then removed");
+  assert.equal(r.manifest("prod").spec.mainModule, "index.js");
+  assert.equal(r.manifest("prod").spec.files, undefined, "the render writes no files: the platform fills them from the record");
+  assert.match(r.bundle.stdout, /prod: index\.js and 5 more files \(add\.wasm, blob\.dat, lib\/extra\.js, page\.html, index\.js\.map\)/);
+});
+
+test("a module wrangler renamed keeps its ./ name, stored without it; a part a binding names stays the binding's", () => {
+  const r = bundleAndRender("multi-module", {
+    environments: "prod",
+    emit: {
+      "": {
+        parts: ["index.js", { name: "./3f9a6c1e8b0d4a27c95e1f60b2d7a8e4c3b9f0d1-page.html", type: "text/plain", content: "<p>hi</p>" }, { name: "blob.bin", content: "DATA" }],
+        metadata: { main_module: "index.js", bindings: [{ type: "data_blob", name: "BLOB", part: "blob.bin" }] },
+      },
+    },
+  });
+  succeeded(r.bundle);
+  assert.deepEqual(modulesOf(r, "prod").files, [{ name: "./3f9a6c1e8b0d4a27c95e1f60b2d7a8e4c3b9f0d1-page.html", content_type: "text/plain" }]);
+  assert.equal(bundled(r, "prod", "3f9a6c1e8b0d4a27c95e1f60b2d7a8e4c3b9f0d1-page.html").toString(), "<p>hi</p>");
+  assert.equal(fs.existsSync(path.join(r.dir, ".wrangler-out", "prod", "modules", "blob.bin")), false);
+});
+
+test("a Worker with no main ships its static assets and no script: wrangler's own no-op script is dropped", () => {
+  const r = bundleAndRender("staging-and-top-level", {
+    environments: "production",
+    sections: "production=",
+    emit: { "": { form: path.join(FORMS, "assets-only.form") } },
+    resolve: (config) => { delete config.main; },
+  });
+  succeeded(r.bundle);
+  succeeded(r.render);
+  assert.deepEqual(modulesOf(r, "production"), { main_module: "", files: [] });
+  assert.equal(fs.existsSync(path.join(r.dir, ".wrangler-out", "production", "modules")), false);
+  assert.equal(r.manifest("production").spec.mainModule, undefined);
+  assert.equal(r.resolved("production").main_module, null);
+  assert.match(r.bundle.stdout, /production: no script \(static assets only\)/);
+});
+
+test("an empty module, a service-worker Worker, a part that is no relative path, and no form are each refused by name", () => {
+  const empty = bundleAndRender("multi-module", { environments: "prod", emit: { "": { form: path.join(FORMS, "empty-text-module.form") } } });
+  refused(empty.bundle, 'Planton environment "prod": the module ./da39a3ee5e6b4b0d3255bfef95601890afd80709-empty.txt is empty');
+
+  const serviceWorker = bundleAndRender("multi-module", { environments: "prod", emit: { "": { form: path.join(FORMS, "service-worker.form") } } });
+  refused(serviceWorker.bundle, "service-worker-syntax Worker", "export a default object with a fetch handler");
+
+  const escape = bundleAndRender("multi-module", { environments: "prod", emit: { "": ["index.js", "../escape.js"] } });
+  refused(escape.bundle, 'wrangler names an upload part "../escape.js", which is not a relative file path');
+
+  const python = bundleAndRender("multi-module", { environments: "prod", emit: { "": [{ name: "entry.py", type: "text/x-python", content: "x = 1" }] } });
+  refused(python.bundle, "is a Python Worker, which Planton does not deploy yet");
+
+  const none = bundleAndRender("multi-module", { environments: "prod", emit: { "": { noForm: true } } });
+  refused(none.bundle, 'wrangler 4.171.1 wrote no upload form for Planton environment "prod"');
+});
+
+test("a bare [assets] directory keeps its block, so the platform fills its source", () => {
+  const dir = workspace("staging-and-top-level", { resolve: (config) => { config.assets = { directory: config.assets.directory }; } });
+  fs.rmSync(path.join(dir, "public", "_headers"));
+  const env = { SOURCE_PATH: dir, PROJECT_ROOT: ".", WRANGLER_ENVIRONMENTS: "production" };
+  succeeded(node("bundle", { ...env, WRANGLER_ENVIRONMENT_SECTIONS: "production=", WRANGLER_CONFIG_PATH: "" }));
+  succeeded(node("render", { ...env, WRANGLER_ACCOUNT_ID: ACCOUNT }));
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, ".wrangler-out", "production", "worker", "cloudflare-worker.yaml"), "utf8"));
+  assert.deepEqual(manifest.spec.assets, {});
 });
 
 test("a resolved key the spec cannot express stops the build, naming the key and the environment", () => {
@@ -392,6 +506,31 @@ test("the store step composes the Worker through the team's overlay, and stores 
   assert.match(fs.readFileSync(kubectl.STUB_LABELS, "utf8"), /planton\.ai\/owner=site --overwrite/);
 });
 
+test("the upload stores every file beside the main module under modules/ and records it, and refuses a file that is not the bundle's", () => {
+  const r = bundleAndRender("multi-module", { environments: "prod", emit: { "": { form: path.join(FORMS, "modules.form") } } });
+  succeeded(r.render);
+  const envs = { SOURCE_PATH: r.dir, WRANGLER_ENVIRONMENTS: "prod" };
+  succeeded(node("plan", { ...envs, R2_PREFIX: "acme/worker/abc123/" }));
+  const record = JSON.parse(fs.readFileSync(path.join(r.dir, ".wrangler-out", "prod", "bundle.json"), "utf8"));
+  assert.equal(record.bundle_key, "acme/worker/abc123/prod/modules/index.js");
+  assert.deepEqual(record.files.map((f) => [f.name, f.key, f.content_type]), [
+    ["add.wasm", "acme/worker/abc123/prod/modules/add.wasm", "application/wasm"],
+    ["blob.dat", "acme/worker/abc123/prod/modules/blob.dat", "application/octet-stream"],
+    ["lib/extra.js", "acme/worker/abc123/prod/modules/lib/extra.js", "application/javascript+module"],
+    ["page.html", "acme/worker/abc123/prod/modules/page.html", "text/plain"],
+    ["index.js.map", "acme/worker/abc123/prod/modules/index.js.map", "application/source-map"],
+  ]);
+  for (const file of record.files) assert.match(file.sha256, /^[0-9a-f]{64}$/);
+  const plan = fs.readFileSync(path.join(r.dir, ".wrangler-out", "prod", "upload.tsv"), "utf8");
+  assert.match(plan, /^acme\/worker\/abc123\/prod\/modules\/lib\/extra\.js\t\S+\/modules\/lib\/extra\.js\t[0-9a-f]{64}$/m);
+
+  // A file swapped for a link after the bundle wrote it is not uploaded.
+  const wasm = path.join(r.dir, ".wrangler-out", "prod", "modules", "add.wasm");
+  fs.rmSync(wasm);
+  fs.symlinkSync(path.join(r.dir, "wrangler.toml"), wasm);
+  refused(node("plan", { ...envs, R2_PREFIX: "acme/worker/abc123/" }), "prod: the bundled file add.wasm is not a regular file in the bundle.");
+});
+
 // An AWS CLI that keeps objects in a folder, honouring head-object's
 // --query Metadata.sha256 and put-object's --if-none-match the way R2 does.
 function stubAws(dir) {
@@ -434,8 +573,8 @@ test("the upload plans, uploads write-once, skips on rerun, refuses changed cont
   succeeded(node("plan", { ...envs, R2_PREFIX: "acme/shop/abc123/" }));
   const record = JSON.parse(fs.readFileSync(path.join(r.dir, ".wrangler-out", "production", "bundle.json"), "utf8"));
   assert.deepEqual({ ...record, bundle_sha256: undefined }, {
-    worker_name: "shop", main_module: "index.js", bundle_key: "acme/shop/abc123/production/index.js", bundle_sha256: undefined,
-    asset_count: 2, assets_prefix: "acme/shop/abc123/production/assets/", assets_from: "./public", required_secrets: [],
+    worker_name: "shop", main_module: "index.js", bundle_key: "acme/shop/abc123/production/modules/index.js", bundle_sha256: undefined,
+    asset_count: 2, assets_prefix: "acme/shop/abc123/production/assets/", assets_from: "./public", required_secrets: [], files: [],
   });
   assert.match(record.bundle_sha256, /^[0-9a-f]{64}$/);
 
@@ -451,9 +590,9 @@ test("the upload plans, uploads write-once, skips on rerun, refuses changed cont
   succeeded(rerun);
   assert.match(rerun.stdout, /production: 0 objects uploaded, 3 already in R2/);
 
-  const meta = path.join(aws.STUB_R2, "acme-builds", "acme/shop/abc123/staging/index.js.meta.json");
+  const meta = path.join(aws.STUB_R2, "acme-builds", "acme/shop/abc123/staging/modules/index.js.meta.json");
   fs.writeFileSync(meta, JSON.stringify({ sha256: "0".repeat(64) }));
-  refused(bash("upload", { ...envs, ...aws }), "R2 already holds acme-builds/acme/shop/abc123/staging/index.js with other content");
+  refused(bash("upload", { ...envs, ...aws }), "R2 already holds acme-builds/acme/shop/abc123/staging/modules/index.js with other content");
 
   const kubectl = stubKubectl(r.dir);
   succeeded(bash("record", { ...envs, ...kubectl, CONFIG_MAP_NAME: "shop-bundles", CONFIG_MAP_NAMESPACE: "run-ns", OWNER_LABEL_KEY: "", OWNER_LABEL_VALUE: "" }));

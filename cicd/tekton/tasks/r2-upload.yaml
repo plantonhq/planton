@@ -10,12 +10,15 @@
 # task that binds the r2-credentials workspace, and it runs no customer
 # code: only the scripts below, over the files the earlier tasks left in
 # the workspace, which it treats as data. A main module must be a plain
-# file name, every asset must be a regular file inside the source
-# workspace (a link counts as its target, which must be inside it too), and
-# every hash is computed here, never taken from an earlier task.
+# file name, every other bundled file a plain relative path to a regular
+# file the bundle wrote (never a link), every asset a regular file inside
+# the source workspace (a link counts as its target, which must be inside
+# it too), and every hash is computed here, never taken from an earlier
+# task.
 #
-# Objects are write-once. The bundle goes to
-# <bucket>/<prefix><env>/<main_module> and each asset to
+# Objects are write-once. The main module and every file wrangler uploads
+# beside it go to <bucket>/<prefix><env>/modules/<name> (the name the
+# Worker imports it by, less wrangler's leading "./") and each asset to
 # <prefix><env>/assets/<relative path>, carrying its sha256 as object
 # metadata. A rerun finds the same object with the same sha256 and skips
 # it; an object with other content fails the build naming its key, so
@@ -24,8 +27,10 @@
 # The record: the ConfigMap named by config-map-name, one key per
 # environment, each a JSON object with worker_name, main_module,
 # bundle_key, bundle_sha256, asset_count, assets_prefix (empty when the
-# Worker has no assets), assets_from (the config's assets.directory) and
-# required_secrets.
+# Worker has no assets), assets_from (the config's assets.directory),
+# required_secrets, and files: every other file uploaded beside the main
+# module, each with its name, key, sha256 and content type. The deploy reads
+# every object from the key recorded here, never from a layout of its own.
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
@@ -97,6 +102,18 @@ spec:
         const isRegularFile = (file) => { const s = fs.lstatSync(file, { throwIfNoEntry: false }); return Boolean(s && s.isFile()); };
         const realpathOrNull = (file) => { try { return fs.realpathSync(file); } catch { return null; } };
 
+        // A file the bundle wrote under <env>/modules/: a plain relative path,
+        // and a regular file that is really there (no link, inside the folder).
+        function bundledFile(out, env, rel) {
+          const segments = rel.split("/");
+          if (/[\t\r\n\\]/.test(rel) || segments.some((s) => s === "" || s === "." || s === "..")) refuse(`${env}: the bundled file ${JSON.stringify(rel)} is not a plain relative path.`);
+          const folder = realpathOrNull(path.join(out, env, "modules"));
+          const file = path.join(out, env, "modules", ...segments);
+          const real = realpathOrNull(file);
+          if (!folder || !isRegularFile(file) || real !== path.join(folder, ...segments)) refuse(`${env}: the bundled file ${rel} is not a regular file in the bundle.`);
+          return file;
+        }
+
         function planEnvironment(env, out, sourceReal, prefix) {
           const resolved = JSON.parse(fs.readFileSync(path.join(out, env, "resolved.json"), "utf8"));
           const lines = [];
@@ -109,18 +126,34 @@ spec:
             assets_prefix: "",
             assets_from: String(resolved.assets_from || ""),
             required_secrets: (Array.isArray(resolved.required_secrets) ? resolved.required_secrets : []).map(String),
+            files: [],
           };
           if (!/^.{1,63}$/.test(record.worker_name)) refuse(`${env}: the render recorded no usable Worker name.`);
 
           if (resolved.main_module) {
             const main = String(resolved.main_module);
             if (!/^[A-Za-z0-9_][A-Za-z0-9._-]*\.js$/.test(main)) refuse(`${env}: the main module "${main}" is not a plain .js file name.`);
-            const file = path.join(out, env, main);
-            if (!isRegularFile(file)) refuse(`${env}: the main module ${main} is not a regular file in the bundle.`);
+            const file = bundledFile(out, env, main);
             record.main_module = main;
-            record.bundle_key = `${prefix}${env}/${main}`;
+            record.bundle_key = `${prefix}${env}/modules/${main}`;
             record.bundle_sha256 = sha256(file);
             lines.push([record.bundle_key, file, record.bundle_sha256]);
+
+            // Every other part wrangler uploads beside the main module, as the
+            // bundle recorded it: the name the Worker imports it by, and its
+            // object at that name less wrangler's leading "./".
+            const modules = JSON.parse(fs.readFileSync(path.join(out, env, "modules.json"), "utf8"));
+            for (const entry of Array.isArray(modules.files) ? modules.files : []) {
+              const name = String(entry.name || "");
+              const contentType = String(entry.content_type || "");
+              if (!/^[\x21-\x7e]+$/.test(contentType)) refuse(`${env}: the file ${JSON.stringify(name)} carries no usable content type.`);
+              const stored = name.replace(/^\.\//, "");
+              const fileOf = bundledFile(out, env, stored);
+              const key = `${prefix}${env}/modules/${stored}`;
+              const digest = sha256(fileOf);
+              record.files.push({ name, key, sha256: digest, content_type: contentType });
+              lines.push([key, fileOf, digest]);
+            }
           }
 
           if (resolved.assets_dir) {

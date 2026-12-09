@@ -1,12 +1,10 @@
 # The wrangler track's bundle task: a Cloudflare Worker built from the
 # team's own Wrangler config. It installs the project from its lockfile,
 # runs the team's optional build command, and bundles each Planton
-# environment with the project's own wrangler (deploy --dry-run), which
-# writes the environment's one ES module, its source map and a README into
-# <workspace>/.wrangler-out/<planton-env>/. Nothing here needs or holds a
-# credential: this task runs the team's code (install scripts, the build
-# command, the wrangler it installed), and the R2 key the bundles are
-# uploaded with is bound to the r2-upload task alone.
+# environment with the project's own wrangler (deploy --dry-run --outfile).
+# Nothing here needs or holds a credential: this task runs the team's code
+# (install scripts, the build command, the wrangler it installed), and the
+# R2 key the bundles are uploaded with is bound to the r2-upload task alone.
 #
 # Which section an environment bundles, in order:
 #   1. an explicit env=section pair in environment-sections ('env=' is the
@@ -23,11 +21,26 @@
 # twice over, so that is refused, naming both. The resolution is written to
 # .wrangler-out/sections.json for the render, which reads the same sections.
 #
-# A CloudflareWorker uploads one script file, so an environment whose
-# bundle is more than one module (a split chunk, a .wasm or text module) is
-# refused with the files wrangler wrote. Static assets are not bundled:
-# wrangler leaves them where the config's assets.directory points, and the
-# render records that folder for the upload.
+# What an environment ships is read from wrangler's own upload: the
+# multipart form `deploy --dry-run --outfile` writes is exactly what
+# `wrangler deploy` would send Cloudflare. Every part but the metadata, and
+# but a part a binding names, is the Worker's: the main module, additional
+# JavaScript modules, Wasm, text and data modules, source maps. Each is
+# written under <workspace>/.wrangler-out/<planton-env>/modules/ at its
+# name less a leading "./" (wrangler's mark on a module it renamed), and
+# modules.json records the main module and every other part's name and
+# content type, as wrangler typed it. Planton never re-derives wrangler's
+# module rules: a custom `rules` entry types a file exactly as it does for
+# `wrangler deploy`.
+#
+# Refused by name: service-worker syntax (body_part), a Python Worker, an
+# empty part (the deploy reads parts from R2, where an empty object is
+# refused), and a part name that is not a relative file path. A config with
+# no main serves static assets only: wrangler uploads a no-op script of its
+# own for it, which is dropped, so the Worker ships no script. Static
+# assets are not bundled: wrangler leaves them where the config's
+# assets.directory points, and the render records that folder for the
+# upload.
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
@@ -334,37 +347,96 @@ spec:
           return sections;
         }
 
-        function filesUnder(dir, prefix = "") {
-          const out = [];
-          for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-            const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-            if (entry.isDirectory()) out.push(...filesUnder(path.join(dir, entry.name), rel));
-            else out.push(rel);
+        // The parts of wrangler's own upload: the multipart form
+        // `wrangler deploy --dry-run --outfile` writes is exactly what
+        // `wrangler deploy` would send Cloudflare, so the Worker's files,
+        // their names and their content types are read from it, never
+        // re-derived from wrangler's module rules.
+        async function uploadParts(form, env) {
+          const bytes = fs.readFileSync(form);
+          const eol = bytes.indexOf("\r\n");
+          const first = eol > 2 ? bytes.subarray(0, eol).toString("latin1") : "";
+          if (!first.startsWith("--")) refuse(`Planton environment "${env}": wrangler wrote an upload form Planton cannot read.`);
+          const type = `multipart/form-data; boundary=${first.slice(2)}`;
+          const data = await new Response(bytes, { headers: { "content-type": type } }).formData();
+          const raw = data.get("metadata");
+          if (typeof raw !== "string") refuse(`Planton environment "${env}": wrangler's upload form carries no metadata part.`);
+          const parts = [];
+          for (const [name, value] of data) {
+            if (name === "metadata") continue;
+            if (typeof value === "string") refuse(`Planton environment "${env}": wrangler's upload part "${name}" is not a file.`);
+            parts.push({ name, contentType: value.type, bytes: Buffer.from(await value.arrayBuffer()) });
           }
-          return out.sort();
+          return { metadata: JSON.parse(raw), parts };
         }
 
-        function bundle(wrangler, projectRoot, config, env, section, outdir) {
+        // Where a part is stored: its name as the Worker imports it, less the
+        // "./" wrangler puts before a module it renamed (./3f9a6c1e-page.html).
+        // The same path names the file here and the object in R2.
+        function storedPath(name, env) {
+          const stored = name.replace(/^\.\//, "");
+          const segments = stored.split("/");
+          if (!stored || stored.includes("\\") || stored.startsWith("/") || segments.some((s) => s === "" || s === "." || s === "..")) {
+            refuse(`Planton environment "${env}": wrangler names an upload part "${name}", which is not a relative file path Planton can store.`);
+          }
+          return stored;
+        }
+
+        async function bundle(wrangler, projectRoot, config, env, section, outdir) {
           console.log(`\n== ${env}: wrangler deploy --dry-run --env=${section} (${sectionLabel(section)})`);
-          const run = spawnSync(process.execPath, [wrangler.bin, "deploy", "--dry-run", "--config", config, `--env=${section}`, "--outdir", outdir], {
+          fs.mkdirSync(outdir, { recursive: true });
+          const form = path.join(outdir, "upload.form");
+          const run = spawnSync(process.execPath, [wrangler.bin, "deploy", "--dry-run", "--config", config, `--env=${section}`, "--outfile", form], {
             cwd: projectRoot,
             stdio: "inherit",
           });
           if (run.status !== 0) refuse(`wrangler deploy --dry-run failed for Planton environment "${env}" (${sectionLabel(section)}); its output is above.`);
+          if (!fs.existsSync(form)) refuse(`wrangler ${wrangler.version} wrote no upload form for Planton environment "${env}". Upgrade the project's wrangler to a 4.x release.`);
 
-          // One script file: the main module, its map, wrangler's README.
-          const files = fs.existsSync(outdir) ? filesUnder(outdir) : [];
-          const modules = files.filter((f) => !f.includes("/") && f.endsWith(".js"));
-          const allowed = new Set(["README.md"]);
-          if (modules.length === 1) { allowed.add(modules[0]); allowed.add(`${modules[0]}.map`); }
-          const extra = files.filter((f) => !allowed.has(f));
-          if (extra.length > 0) {
-            refuse(`Planton environment "${env}" bundles to more than one module: ${files.join(", ")}. A CloudflareWorker uploads one script file, so the Worker must bundle to a single ES module: drop whatever makes wrangler emit the others (a dynamic import split into a chunk, find_additional_modules, a .wasm, text or data module rule).`);
+          const { metadata, parts } = await uploadParts(form, env);
+          fs.rmSync(form);
+          if (metadata.body_part) {
+            refuse(`Planton environment "${env}": ${sectionLabel(section)} is a service-worker-syntax Worker (addEventListener("fetch", ...)). Planton deploys ES-module Workers: export a default object with a fetch handler (Cloudflare's "Migrate from Service Workers to ES Modules" guide).`);
           }
-          console.log(`${env}: ${modules[0] || "no script (static assets only)"}`);
+          // With no main, wrangler uploads a no-op script of its own so the
+          // static assets have a Worker to serve them; it is not the team's,
+          // and the CloudflareWorker serves the assets with no script at all.
+          const resolved = wrangler.api.unstable_readConfig({ config, env: section || undefined }, { hideWarnings: true });
+          if (!resolved.main) {
+            fs.writeFileSync(path.join(outdir, "modules.json"), JSON.stringify({ main_module: "", files: [] }, null, 2) + "\n");
+            console.log(`${env}: no script (static assets only)`);
+            return;
+          }
+          const mainModule = metadata.main_module || "";
+          const main = parts.find((p) => p.name === mainModule);
+          if (!main) refuse(`Planton environment "${env}": wrangler's upload names no main module part.`);
+          if (main.contentType === "text/x-python") {
+            refuse(`Planton environment "${env}": ${sectionLabel(section)} is a Python Worker, which Planton does not deploy yet. Deploy it with wrangler, or as a JavaScript or TypeScript Worker.`);
+          }
+          // A part a binding names (wasm_modules, text_blobs, data_blobs,
+          // unsafe) belongs to that binding, not to the module graph; the
+          // render refuses those keys, naming them.
+          const bound = new Set((metadata.bindings || []).map((b) => b && b.part).filter(Boolean));
+          const files = [];
+          const stored = new Set();
+          for (const part of parts) {
+            if (bound.has(part.name)) continue;
+            const where = storedPath(part.name, env);
+            if (stored.has(where)) refuse(`Planton environment "${env}": wrangler names two upload parts that store as ${where}.`);
+            stored.add(where);
+            if (part.bytes.length === 0) {
+              refuse(`Planton environment "${env}": the module ${part.name} is empty. A Worker's files are read from R2 at deploy, and an empty object is refused there: give the file content, or drop its import.`);
+            }
+            const file = path.join(outdir, "modules", where);
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, part.bytes);
+            if (part.name !== mainModule) files.push({ name: part.name, content_type: part.contentType });
+          }
+          fs.writeFileSync(path.join(outdir, "modules.json"), JSON.stringify({ main_module: mainModule, files }, null, 2) + "\n");
+          console.log(`${env}: ${mainModule}${files.length ? ` and ${files.length} more ${files.length === 1 ? "file" : "files"} (${files.map((f) => f.name).join(", ")})` : ""}`);
         }
 
-        function main() {
+        async function main() {
           const source = process.env.SOURCE_PATH;
           const projectRoot = path.resolve(source, process.env.PROJECT_ROOT || ".");
           const out = path.join(source, ".wrangler-out");
@@ -378,17 +450,15 @@ spec:
 
           fs.rmSync(out, { recursive: true, force: true });
           fs.mkdirSync(out, { recursive: true });
-          for (const env of Object.keys(sections)) bundle(wrangler, projectRoot, config, env, sections[env], path.join(out, env));
+          for (const env of Object.keys(sections)) await bundle(wrangler, projectRoot, config, env, sections[env], path.join(out, env));
           fs.writeFileSync(path.join(out, "sections.json"), JSON.stringify({ config, wrangler_version: wrangler.version, sections }, null, 2) + "\n");
         }
 
-        try {
-          main();
-        } catch (error) {
+        main().catch((error) => {
           if (!(error instanceof Refusal)) throw error;
           console.error(error.message);
           process.exit(1);
-        }
+        });
 
   volumes:
     - name: tools

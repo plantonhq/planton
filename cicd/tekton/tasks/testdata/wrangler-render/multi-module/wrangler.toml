@@ -1,4 +1,5 @@
-# A Worker whose bundle wrangler splits into more than one module.
+# A Worker that uploads more than one module: the cases hand its wrangler the
+# upload forms they test.
 name = "worker"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
