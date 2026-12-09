@@ -60,6 +60,13 @@ parity instrument must make impossible. Two argument classes sit outside
 accounting by standing rule: Terraform's own machinery (`id`, `timeouts.*`
 — the tool's surface, not the resource's) and schema-deprecated arguments.
 
+**What depth does not yet see.** The distiller keeps a schema's nested
+blocks (`block_types`) but not nested attributes (`nested_type`, the
+Terraform plugin framework's form). For providers whose resources nest
+attributes, Cloudflare and Stripe among them, depth accounting therefore
+covers each resource's top-level arguments only: a setting inside a nested
+attribute is neither matched nor flagged.
+
 **The per-kind manifest** (`catalog/<provider>/<kind>/iac/provider-parity.yaml`,
 beside `import-map.yaml`; file presence IS enrollment, no allowlist):
 
