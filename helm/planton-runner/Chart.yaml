@@ -18,8 +18,10 @@ version: 0.0.0-dev
 # v0.0.75 is the first line that carries its jobs to their end through the
 # control plane's door, the only road this chart's instances now route a
 # remote runner's work calls on, and that pre-creates a build's ConfigMaps
-# under the verbs this chart's build Role grants.
-appVersion: "v0.0.75"
+# under the verbs this chart's build Role grants. v0.0.170 is the first line
+# that reads STOP_GRACE and lets its running infra jobs finish when it is
+# stopped, which runner.stopGraceSeconds gives it the time for.
+appVersion: "v0.0.170"
 home: https://github.com/plantonhq/planton
 sources:
   - https://github.com/plantonhq/planton
