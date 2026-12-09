@@ -34,9 +34,6 @@ spec:
     - emailDomain:
         domain: example.com
     - cloudflareAccountMember: {}
-    - serviceTokenTag:
-        key: team
-        value: platform
   require:
     - geo:
         countryCode: US
@@ -1952,6 +1949,10 @@ account that owns the policy. Leave empty to resolve in the owning
 account (the common case).
 
 - rule: policy_resolution_account_id must be a 32-character hex account ID
+
+## Validation Rules
+
+- `spec.service_token_tag_non_identity_only`: a service_token_tag rule is allowed only when decision is non_identity: move it to a non_identity policy, or match the token another way
 
 ## Outputs
 

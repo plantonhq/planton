@@ -79,7 +79,7 @@ These are the most important decisions when configuring a policy. Explore the fu
 
 **Decision** — What happens when the rules match: `allow` grants, `deny` blocks, `non_identity` permits service tokens / mTLS without a user, and `bypass` skips Access entirely (e.g. health checks). Bypass removes enforcement — use it only for unauthenticated paths.
 
-**Include / Exclude / Require rules** — The same 27-criterion rule model as Access groups: include is an OR (at least one required), exclude is a NOT (wins over include), require is an AND. Machine clients are matched by token ID (`serviceToken`), by any valid token, or by tag (`serviceTokenTag`: every token whose tags hold a key with exactly that value).
+**Include / Exclude / Require rules** — The same 27-criterion rule model as Access groups: include is an OR (at least one required), exclude is a NOT (wins over include), require is an AND. Machine clients are matched by token ID (`serviceToken`), by any valid token, or by tag (`serviceTokenTag`: every token whose tags hold a key with exactly that value, accepted only in a `non_identity` policy).
 
 **Session duration** — How long a session is valid before re-authentication (e.g. `30m`, `24h`); `0s` forces auth on every request. Defaults to 24h.
 

@@ -49,6 +49,14 @@ spec:
     traces:
       enabled: true
       propagationPolicy: authenticated
+    # agents is offline-only here too: Cloudflare refuses it on an account
+    # without the observability agents feature (403, "observability.agents
+    # requires the observability agents feature to be enabled") -- measured
+    # live. The observability-redaction scenario proves the rest.
+    agents:
+      enabled: true
+      headSamplingRate: 1
+      persist: false
   cacheOptions:
     enabled: true
     crossVersionCache: false
@@ -102,6 +110,11 @@ spec:
   flagship:
     - name: FLAGS
       appId: app-checkout
+  # Worker Loader (Dynamic Workers) needs a paid Workers plan ("In order to
+  # use Dynamic Workers, you must switch to a paid plan") -- measured live, so
+  # it is offline-only here.
+  workerLoaders:
+    - name: LOADER
 ```
 
 ## Spec Fields

@@ -11,9 +11,6 @@ spec:
     - emailDomain:
         domain: example.com
     - cloudflareAccountMember: {}
-    - serviceTokenTag:
-        key: team
-        value: platform
   require:
     - geo:
         countryCode: US
