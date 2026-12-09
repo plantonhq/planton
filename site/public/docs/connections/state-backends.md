@@ -298,7 +298,7 @@ Planton automatically organizes state files within the backend bucket. Each depl
 
 Pulumi, Terraform, and OpenTofu all support state locking to prevent concurrent modifications. For the S3 backend with Terraform or OpenTofu, configure a DynamoDB table for locking. Pulumi handles locking differently depending on the backend (Pulumi Cloud handles it natively; DIY backends use the storage provider's conditional writes).
 
-A run that fails mid-deploy, for example because its credential expired, can leave its lock behind in your bucket. Later runs stop with OpenTofu's lock message, which names the lock's ID, until you release it with `tofu force-unlock <lock ID>`. Planton cannot release a lock in your bucket for you.
+A run Planton stops part-way, because you cancelled it or its runner restarted, releases its own lock before it ends. A run whose machine was lost before it could let go (a node gone, a runner killed outright, a credential that expired mid-deploy) can leave its lock behind in your bucket. The next run then stops with a sentence naming who took the lock, when, and its ID, and the command that releases it through Planton: `planton tofu state unlock <infra-component> --lock-id <lock ID>` (or Release State Lock on the component's IaC tab). Run it only when nothing else is using the state: releasing a lock a live run holds lets two runs write one state. The release is a job in the component's history.
 
 ### Switching from Planton-Managed to Self-Managed
 
