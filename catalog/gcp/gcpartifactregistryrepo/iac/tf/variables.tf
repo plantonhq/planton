@@ -271,9 +271,12 @@ variable "spec" {
       disable_upstream_validation = optional(bool, false)
 
       # If true, the repository is a connector: it proxies every request to the
-      # upstream and caches nothing in Artifact Registry. Only DOCKER format
-      # supports it, and it requires upstream_credentials. Defaults to false
-      # (a pull-through cache). Immutable.
+      # upstream and caches nothing in Artifact Registry, so each pull reaches
+      # the upstream and the upstream's own audit trail sees it. Use it where
+      # policy forbids keeping copies of third-party artifacts. Only DOCKER
+      # format supports it, and it requires upstream_credentials (a connector
+      # cannot be unauthenticated). Defaults to false: a pull-through cache that
+      # stores each artifact on first pull. Immutable.
       no_cache = optional(bool, false)
     }))
 

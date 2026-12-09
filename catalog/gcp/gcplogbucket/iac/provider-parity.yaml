@@ -100,7 +100,7 @@ resources:
         reason: >-
           Output, not configuration: the block's only child (dataset_id) is
           computed by Google when the link is created, and the module reads
-          it back as a stack output.
+          it back as an output (GcpLogBucketOutputs).
 
   google_logging_folder_settings:
     # disable_default_sink and storage_location match name-for-name under
