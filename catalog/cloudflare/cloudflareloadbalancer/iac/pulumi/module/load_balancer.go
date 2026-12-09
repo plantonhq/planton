@@ -137,10 +137,14 @@ func load_balancer(
 	if len(spec.Networks) > 0 {
 		args.Networks = pulumi.ToStringArray(spec.Networks)
 	}
-	// Always sent whole, empty included: the provider keeps live pool sets
-	// when the attribute is omitted and clears them on an empty list, so an
-	// empty list is what makes removing the last pool set remove it.
-	args.PoolSets = poolSetArray(spec.PoolSets)
+	// Sent only when the spec has pool sets: Cloudflare reads an empty list
+	// back as null, so a sent empty list would re-plan forever. The provider
+	// keeps live pool sets when the attribute is omitted, so a spec without
+	// pool sets leaves an adopted load balancer's sets alone; a non-empty
+	// list is sent whole, so removing one set of several removes it.
+	if len(spec.PoolSets) > 0 {
+		args.PoolSets = poolSetArray(spec.PoolSets)
+	}
 
 	created, err := loadbalancer.NewLoadBalancer(
 		ctx,
@@ -172,7 +176,12 @@ func load_balancer(
 // auto-marks fixed-response rules terminating and echoes terminates=true on
 // every read, so a null send re-plans the rules list after a blind import
 // (measured live 2026-08-28); an explicit false is never sent -- it would
-// fight the same echo.
+// fight the same echo. overrides is always sent, empty when the rule
+// overrides nothing: Cloudflare stores a rule without overrides as
+// "overrides": {}, so a null overrides differs from what a refresh reads,
+// and any other change to the load balancer then plans every override
+// member unknown; an empty object matches the read-back (measured live
+// 2026-12-10 at provider 5.30).
 func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRule) loadbalancer.LoadBalancerRuleArray {
 	out := loadbalancer.LoadBalancerRuleArray{}
 	for _, r := range rules {
@@ -208,18 +217,20 @@ func ruleArray(rules []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRul
 			}
 			ruleArgs.FixedResponse = frArgs
 		}
-		if o := r.Overrides; o != nil {
-			ruleArgs.Overrides = ruleOverridesArgs(o)
-		}
+		ruleArgs.Overrides = ruleOverridesArgs(r.Overrides)
 		out = append(out, ruleArgs)
 	}
 	return out
 }
 
 // ruleOverridesArgs converts one rule's steering overrides, mirroring the
-// top-level send conventions field by field.
+// top-level send conventions field by field. A rule without overrides gets
+// the empty object Cloudflare stores for it.
 func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerRuleOverrides) *loadbalancer.LoadBalancerRuleOverridesArgs {
 	args := &loadbalancer.LoadBalancerRuleOverridesArgs{}
+	if o == nil {
+		return args
+	}
 	if ar := o.AdaptiveRouting; ar != nil {
 		args.AdaptiveRouting = &loadbalancer.LoadBalancerRuleOverridesAdaptiveRoutingArgs{
 			FailoverAcrossPools: pulumi.BoolPtr(ar.FailoverAcrossPools),
@@ -308,19 +319,30 @@ func ruleOverridesArgs(o *cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerR
 }
 
 // poolSetArray converts the spec's pool sets into the provider's pool_sets
-// list, in order. match_all is the provider's match.default.
+// list, in order. match_all is the provider's match.default. Each set is
+// sent the way Cloudflare stores it: disabled only when true (a false is
+// never echoed), match only when it says something (match_all or a
+// topology; an empty match is the same as none, which matches every
+// request), default only when true, and overrides always, empty when the
+// set overrides nothing, because Cloudflare stores a set without overrides
+// as "overrides": {} (measured live 2026-12-10 at provider 5.30). The
+// provider itself still re-plans pool sets after a refresh: it defaults
+// disabled to false and overrides.steering_policy to "", neither of which
+// Cloudflare stores (e2e/profile.yaml has the measurement).
 func poolSetArray(poolSets []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalancerPoolSet) loadbalancer.LoadBalancerPoolSetArray {
 	out := loadbalancer.LoadBalancerPoolSetArray{}
 	for _, ps := range poolSets {
-		psArgs := &loadbalancer.LoadBalancerPoolSetArgs{
-			Disabled: pulumi.BoolPtr(ps.Disabled),
+		psArgs := &loadbalancer.LoadBalancerPoolSetArgs{}
+		if ps.Disabled {
+			psArgs.Disabled = pulumi.BoolPtr(true)
 		}
 		if ps.Name != "" {
 			psArgs.Name = pulumi.StringPtr(ps.Name)
 		}
-		if m := ps.Match; m != nil {
-			matchArgs := &loadbalancer.LoadBalancerPoolSetMatchArgs{
-				Default: pulumi.BoolPtr(m.MatchAll),
+		if m := ps.Match; m != nil && (m.MatchAll || m.Topology != nil) {
+			matchArgs := &loadbalancer.LoadBalancerPoolSetMatchArgs{}
+			if m.MatchAll {
+				matchArgs.Default = pulumi.BoolPtr(true)
 			}
 			if t := m.Topology; t != nil {
 				topologyArgs := &loadbalancer.LoadBalancerPoolSetMatchTopologyArgs{}
@@ -353,8 +375,8 @@ func poolSetArray(poolSets []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalan
 			}
 			psArgs.FixedResponse = frArgs
 		}
+		overridesArgs := &loadbalancer.LoadBalancerPoolSetOverridesArgs{}
 		if o := ps.Overrides; o != nil {
-			overridesArgs := &loadbalancer.LoadBalancerPoolSetOverridesArgs{}
 			if len(o.Pools) > 0 {
 				var pools pulumi.StringArray
 				for _, p := range o.Pools {
@@ -378,8 +400,8 @@ func poolSetArray(poolSets []*cloudflareloadbalancerv1alpha1.CloudflareLoadBalan
 			if o.PoolDefaultWeight != nil {
 				overridesArgs.PoolDefaultWeight = pulumi.Float64Ptr(*o.PoolDefaultWeight)
 			}
-			psArgs.Overrides = overridesArgs
 		}
+		psArgs.Overrides = overridesArgs
 		out = append(out, psArgs)
 	}
 	return out

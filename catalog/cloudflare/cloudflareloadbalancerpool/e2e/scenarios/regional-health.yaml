@@ -1,0 +1,41 @@
+# Regional-health CloudflareLoadBalancerPool scenario: health_sources
+# ["regional", "global"] beside the one check region it requires, on a
+# monitored pool. Regional health is computed from the regions that run
+# health checks, so the pool names a single check region: the basic Load
+# Balancing plan includes one. The monitor resolves from the same
+# scenario-declared CloudflareLoadBalancerMonitor prerequisite as
+# `monitored`, and the origin is globally routable for the same reason (a
+# monitored pool refuses TEST-NET origins). Requires the Load Balancing
+# add-on.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareLoadBalancerPool
+metadata:
+  name: planton-oss-e2e-cloudflareloadbalancerpool-regional-health
+  id: planton-oss-e2e-cloudflareloadbalancerpool-regional-health
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareloadbalancerpool
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: CloudflareLoadBalancerMonitor
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: planton-e2e-preg-${E2E_RUN_ID}
+  origins:
+    - name: origin-1
+      address:
+        value: 1.1.1.1
+  monitor:
+    valueFrom:
+      kind: CloudflareLoadBalancerMonitor
+      name: planton-oss-e2e-cloudflareloadbalancermonitor-prereq
+      fieldPath: status.outputs.monitor_id
+  checkRegions:
+    - WNAM
+  healthSources:
+    - regional
+    - global

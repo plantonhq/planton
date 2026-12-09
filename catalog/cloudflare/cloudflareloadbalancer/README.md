@@ -159,7 +159,9 @@ matches everything (`matchAll`), and then routes to its own ordered `pools`
 (with an optional `fallbackPool`, `steeringPolicy` and weights), or answers
 with a `fixedResponse`. Pool sets are evaluated top to bottom and the first
 match wins; they are independent of the steering fields above. The list is
-sent whole, so removing a pool set from the manifest removes it.
+sent whole, so removing one pool set of several removes it. A manifest with no
+pool sets leaves the live ones alone (so an adopted load balancer imports
+unchanged); to stop using the last pool set, mark it `disabled`.
 
 ```yaml
 spec:

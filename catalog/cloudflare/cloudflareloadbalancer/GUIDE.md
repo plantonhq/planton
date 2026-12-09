@@ -38,3 +38,7 @@ How many rules one load balancer may carry is set by the account's Load Balancin
 ## TTL only applies gray-cloud
 
 `ttl` (and its rule override) is the DNS TTL for NON-proxied load balancers. On a proxied (orange-cloud) load balancer Cloudflare answers with its own edge IPs and the field is rejected by the API.
+
+## Pool sets re-plan at this provider version
+
+With pool sets configured, a plan at cloudflare provider 5.30 shows `pool_sets[].disabled` and `pool_sets[].overrides.steering_policy` changing on every run, and the apply changes nothing.

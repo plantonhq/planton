@@ -10,20 +10,60 @@ spec:
   # verify -> destroy -> verify-destroyed on both provisioners. The minimal
   # scenario proves the static-failover path; rules-steering proves the
   # steering-overrides rule mode plus session affinity; fixed-response proves
-  # the terminating rule mode. The two rule modes live in SEPARATE scenarios
-  # because Basic Load Balancing caps rules at 1 per load balancer (400/1002
-  # "rule count 2 exceeds limit 1", measured live 2026-08-28).
+  # the terminating rule mode; random-steering proves random steering with a
+  # default weight, adaptive routing and a location strategy. The two rule
+  # modes live in SEPARATE scenarios because Basic Load Balancing caps rules
+  # at 1 per load balancer (400/1002 "rule count 2 exceeds limit 1").
   #
   # Entitlement gate: Cloudflare Load Balancing is a paid account add-on
-  # (~$5/mo + per-origin) and it gates the WHOLE chain -- pools included.
-  # A PENDING (undelegated) zone ACCEPTS load balancer creation (measured
-  # live 2026-08-28 by direct-API probe on a throwaway pending zone), so the
-  # run-scoped pending fixture zone serves these lanes as-is -- no env-gated
-  # ACTIVE-zone arm is needed.
-  # Deliberately not in the live scenarios: pop_pools (Enterprise-only
-  # entitlement) and networks (needs a private-network setup; the send path
-  # is proven by the offline plan).
+  # and it gates the WHOLE chain -- pools included. The basic plan (2
+  # endpoints, 60-second checks, 1 region, no traffic steering) carries every
+  # live scenario. A PENDING (undelegated) zone ACCEPTS load balancer
+  # creation, so the run-scoped pending fixture zone serves these lanes
+  # as-is -- no env-gated ACTIVE-zone arm is needed.
+  # Offline in e2e/manifest.yaml, because the basic plan lacks Traffic
+  # Steering (each refusal is 400 code 1002, measured by direct API probe on
+  # the basic plan 2026-12-10):
+  # - region_pools / steering_policy geo: "region geosteering not enabled for
+  #   this account, traffic steering needs to be purchased to use this
+  #   feature: validation failed";
+  # - country_pools: "country level geosteering not enabled for this account,
+  #   traffic steering needs to be purchased to use this feature: validation
+  #   failed";
+  # - pop_pools: "pop geosteering not enabled for this account, traffic
+  #   steering needs to be purchased to use this feature: validation failed";
+  # - steering_policy dynamic_latency, least_connections (and the other
+  #   least-* policy): "Traffic Steering is not enabled for this account,
+  #   traffic steering needs to be purchased to use this feature: validation
+  #   failed"; proximity additionally needs pool latitude/longitude;
+  # - pool sets matched by topology: "validation failed:
+  #   pool_sets[0].match.topology.regions: region geosteering not enabled for
+  #   this account, traffic steering needs to be purchased to use this
+  #   feature (POOL_SET_REGION_ENTITLEMENT)", with the same words for
+  #   countries (POOL_SET_COUNTRY_ENTITLEMENT) and pops
+  #   (POOL_SET_POP_ENTITLEMENT);
+  # - per-pool weights (random_steering.pool_weights, pool set
+  #   pool_weights) are keyed by pool ID, which a scenario cannot know before
+  #   its pool fixture deploys (the API accepts them on the basic plan);
+  # - networks beyond the public "cloudflare" network need a private-network
+  #   setup.
+  # Pool sets are offline too, for a provider defect rather than a plan
+  # wall: at cloudflare provider 5.30, pool_sets[].disabled (default false)
+  # and pool_sets[].overrides.steering_policy (default "") are provider
+  # schema defaults Cloudflare never stores (the API omits a false disabled
+  # and stores a set without overrides as "overrides": {}), so every
+  # refreshing plan re-adds them and proposes an update that changes
+  # nothing. Measured live 2026-12-10: the pool-sets scenario failed the
+  # Terraform apply-idempotency re-plan on exactly those two attributes, and
+  # a refreshing Pulumi preview proposed the same update; no configuration
+  # shape avoids it. Unblock: a provider release that drops those defaults
+  # (and the pulumi-cloudflare release bridging it); then restore a live
+  # pool-sets scenario.
   tier: 1
+  # Run live 2026-12-10 on the basic Load Balancing plan at cloudflare
+  # provider 5.30, with the import round-trip on: minimal, fixed-response,
+  # rules-steering and random-steering passed every phase on both engines,
+  # apply-idempotency included (and the import round-trip on Terraform).
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15

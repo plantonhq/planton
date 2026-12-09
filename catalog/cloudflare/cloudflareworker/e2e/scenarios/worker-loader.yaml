@@ -1,0 +1,35 @@
+# Worker-loader CloudflareWorker scenario: one Worker Loader (Dynamic
+# Workers) binding, which lets the script load and run other Workers' code at
+# runtime. Cloudflare refuses the binding on an account on the free Workers
+# plan ("In order to use Dynamic Workers, you must switch to a paid plan"),
+# so this arm needs Workers Paid on the test account. The script never calls
+# the binding; the lane proves the binding deploys, re-plans clean, imports
+# and deletes.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-worker-loader
+  id: planton-oss-e2e-cloudflareworker-worker-loader
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-ldr-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch(request, env) {
+        return new Response(typeof env.LOADER);
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  workerLoaders:
+    - name: LOADER

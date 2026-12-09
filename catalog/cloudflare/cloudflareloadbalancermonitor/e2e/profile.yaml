@@ -13,6 +13,10 @@ spec:
   # same gate already on the load-balancer proof group). Objects create in
   # seconds.
   tier: 1
+  # Proven live 2026-12-10 on the basic Load Balancing plan: both engines
+  # ran http-minimal and tcp-port through the full lifecycle with the
+  # apply-idempotency re-plan green, plus the blind import round-trip of
+  # each on the Terraform (tofu) lane with no proposed change.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

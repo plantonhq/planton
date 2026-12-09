@@ -1,7 +1,6 @@
 # Runtime-settings CloudflareWorker scenario: a deferred Durable Object code
 # update strategy with a maximum delay, a strict bindings_inherit and force.
-# A Worker Loader binding needs a paid Workers plan, so it is planned offline
-# in e2e/manifest.yaml. bindings_inherit and force are settings of the
+# bindings_inherit and force are settings of the
 # upload and of the delete that Cloudflare never stores, so the import
 # round-trip shows them planned once after an adoption; force is exercised
 # by the lane's own destroy.

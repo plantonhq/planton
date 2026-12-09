@@ -1,0 +1,51 @@
+# Random-steering CloudflareLoadBalancer scenario: the steering arms the
+# basic Load Balancing plan includes. steering_policy random with a default
+# pool weight, adaptive routing (failover across pools) and a location
+# strategy for non-proxied requests, gray-clouded with an explicit ttl.
+# Per-pool weights are keyed by pool ID, which a scenario cannot know before
+# the pool fixture deploys, so only the default weight is set. The geo,
+# latency and least-* steering policies need the Traffic Steering add-on and
+# stay in the offline manifest (see the profile for the exact refusals). The
+# hostname is fully qualified, composed from the fixture zone's run-scoped
+# name.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareLoadBalancer
+metadata:
+  name: planton-oss-e2e-cloudflareloadbalancer-random
+  id: planton-oss-e2e-cloudflareloadbalancer-random
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareloadbalancer
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  hostname: e2e-lb-random.planton-e2e-${E2E_RUN_ID}.com
+  zoneId:
+    valueFrom:
+      kind: CloudflareDnsZone
+      name: planton-oss-e2e-cloudflarednszone-prereq
+      fieldPath: status.outputs.zone_id
+  defaultPools:
+    - valueFrom:
+        kind: CloudflareLoadBalancerPool
+        name: planton-oss-e2e-cloudflareloadbalancerpool-prereq
+        fieldPath: status.outputs.pool_id
+  fallbackPool:
+    valueFrom:
+      kind: CloudflareLoadBalancerPool
+      name: planton-oss-e2e-cloudflareloadbalancerpool-prereq
+      fieldPath: status.outputs.pool_id
+  proxied: false
+  ttl: 30
+  steeringPolicy: random
+  randomSteering:
+    defaultWeight: 0.5
+  adaptiveRouting:
+    failoverAcrossPools: true
+  locationStrategy:
+    mode: resolver_ip
+    preferEcs: proximity

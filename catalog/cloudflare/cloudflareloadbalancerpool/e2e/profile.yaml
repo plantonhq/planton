@@ -5,19 +5,23 @@ metadata:
 spec:
   # A load-balancer pool under live E2E: account-scoped -- deploy -> GET
   # accounts/{account_id}/load_balancers/pools/{id} verify -> destroy ->
-  # verify-destroyed on both provisioners. Two scenarios: `minimal` (one
+  # verify-destroyed on both provisioners. Three scenarios: `minimal` (one
   # TEST-NET origin, no monitor -- origins without a monitor are always
-  # considered healthy) and `monitored` (the optional monitor FK, via a
-  # scenario-declared CloudflareLoadBalancerMonitor edge). The existing
-  # e2e/prerequisite.yaml is the load balancer's registry-prerequisite
-  # fixture and is not rewritten here. Pool names are unique per account, so
-  # both carry the run id. Entitlement gate: the Load Balancing paid add-on
-  # (the same gate already on the load-balancer proof group). Objects create
-  # in seconds. Deliberately not live: health_sources ["regional",
-  # "global"] -- it needs named check_regions, which the Load Balancing plan
-  # tier caps and prices, so it is a cost-gated arm; it is proven by a real
-  # offline plan at e2e/regional-health-plan.yaml.
+  # considered healthy), `monitored` (the optional monitor FK, via a
+  # scenario-declared CloudflareLoadBalancerMonitor edge) and
+  # `regional-health` (health_sources ["regional", "global"] beside the one
+  # check region it requires, on a monitored pool; the basic Load Balancing
+  # plan includes one check region). The existing e2e/prerequisite.yaml is
+  # the load balancer's registry-prerequisite fixture and is not rewritten
+  # here. Pool names are unique per account, so every scenario carries the
+  # run id. Entitlement gate: the Load Balancing paid add-on (the same gate
+  # already on the load-balancer proof group); the basic plan's two
+  # endpoints cover one lane's origins. Objects create in seconds.
   tier: 1
+  # Proven live 2026-12-10 on the basic Load Balancing plan: both engines
+  # ran minimal, monitored and regional-health through the full lifecycle
+  # with the apply-idempotency re-plan green, plus the blind import
+  # round-trip of each on the Terraform (tofu) lane with no proposed change.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

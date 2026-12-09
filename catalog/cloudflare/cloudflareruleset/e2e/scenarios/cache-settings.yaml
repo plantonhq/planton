@@ -1,0 +1,42 @@
+# Cache-settings CloudflareRuleset scenario: a zone entry-point ruleset in
+# the http_request_cache_settings phase with one set_cache_settings rule
+# that caches a marker path and turns origin range requests on. It runs on
+# the sanctioned ACTIVE zone injected as
+# ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID} and skips without it. The token
+# needs the Zone "Cache Rules: Edit" permission group for this phase: without
+# it POST zones/{zone_id}/rulesets answers 403 "request is not authorized"
+# while the firewall and config phases succeed. Cache rules are a Free-plan
+# product, so the zone's plan is not the gate. The rule matches only the
+# marker path, so the shared zone's real traffic is untouched, and the lane
+# deletes the ruleset it created.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareRuleset
+metadata:
+  name: planton-oss-e2e-cloudflareruleset-cache
+  id: planton-oss-e2e-cloudflareruleset-cache
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareruleset
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-required-env: PLANTON_E2E_CLOUDFLARE_ZONE_ID
+  tags:
+    - planton-e2e
+spec:
+  zone_id:
+    value: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_ID}
+  ruleset_kind: zone
+  phase: http_request_cache_settings
+  name: planton-e2e-cache-settings
+  rules:
+    - ref: cache-marker-path
+      expression: 'starts_with(http.request.uri.path, "/planton-e2e-cache")'
+      action: set_cache_settings
+      description: planton e2e cache rule with origin range requests on
+      enabled: true
+      action_parameters:
+        cache: true
+        origin_range_requests:
+          mode: "on"

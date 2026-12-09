@@ -23,6 +23,11 @@ spec:
   # PENDING zone (write-probe-measured), so the run-scoped fixture-zone
   # scenarios need no active-zone gating.
   tier: 1
+  # Proven live 2026-12-10 with Cloudflare for SaaS active: both engines ran
+  # minimal and ssl-txt through the full lifecycle on run-scoped pending
+  # fixture zones with the apply-idempotency re-plan green, plus the blind
+  # import round-trip of each on the Terraform (tofu) lane with no proposed
+  # change. No 1404 refusal fired.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

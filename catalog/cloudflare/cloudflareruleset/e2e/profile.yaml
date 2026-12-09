@@ -11,7 +11,13 @@ spec:
   # free-plan http_request_firewall_custom phase (two custom rules: a block
   # and a managed challenge); the webmcp-config scenario proves a
   # set_config rule in http_config_settings carrying the WebMCP bridge
-  # toggle and an empty pack list (every pack off). Named WebMCP packs are
+  # toggle and an empty pack list (every pack off); the cache-settings
+  # scenario proves a set_cache_settings rule in http_request_cache_settings
+  # with cache on and origin_range_requests.mode "on". cache-settings runs on
+  # the sanctioned ACTIVE zone (env-gated on PLANTON_E2E_CLOUDFLARE_ZONE_ID)
+  # and needs the token's Zone "Cache Rules: Edit" permission group: without
+  # it the http_request_cache_settings and http_request_origin phases
+  # answer 403 "request is not authorized". Named WebMCP packs are
   # spec-test-proven only: their names are Cloudflare's catalog of bundled
   # packs, which a lane cannot assume exists on the fixture zone. Deliberately
   # not live: the skip-rules map
@@ -20,9 +26,8 @@ spec:
   # e2e/skip-rules-plan.yaml), account-scoped rulesets (the harness verifier
   # and outputs are wired for the zone scope; the account arm is a recorded
   # follow-up), and paid/Enterprise phases (managed WAF execution,
-  # http_ratelimit) per the program's entitlement gates. Watch: whether a
-  # PENDING (undelegated) zone accepts ruleset creation is unverified
-  # offline. Objects create in seconds at zero cost.
+  # http_ratelimit) per the program's entitlement gates. Objects create in
+  # seconds at zero cost.
   tier: 1
   # Proven live 2026-08-26: both engines ran custom-firewall through the full
   # lifecycle (deploy -> REST-API verify -> destroy -> verify-absent) with
@@ -34,16 +39,12 @@ spec:
   # and every committed example use the function form.
   # Proven live 2026-12-09: both engines ran custom-firewall + webmcp-config
   # through the full lifecycle with the apply-idempotency re-plan green, plus
-  # the blind import round-trip on both Terraform lanes. Offline: the
-  # origin_range_requests arm (e2e/cache-settings-plan.yaml). not performed:
-  # credentials -- the test account's API token is refused on the
-  # http_request_cache_settings phase: POST zones/{zone_id}/rulesets answers
-  # 403 "request is not authorized" on the active test zone on both engines
-  # and on a direct dry-run probe, while the same token creates
-  # http_request_firewall_custom and http_config_settings rulesets there
-  # (http_request_origin answers the same 403). Cache rules are a Free-plan
-  # product, so the unblock is the cache rules permission group on the
-  # token, not a plan.
+  # the blind import round-trip on both Terraform lanes.
+  # Proven live 2026-12-10: both engines ran cache-settings (on the active
+  # zone, after the token gained Zone "Cache Rules: Edit"), custom-firewall
+  # and webmcp-config through the full lifecycle with the apply-idempotency
+  # re-plan green, plus the blind import round-trip of each on the
+  # Terraform (tofu) lane with no proposed change.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

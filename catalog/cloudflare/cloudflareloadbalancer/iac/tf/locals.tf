@@ -67,6 +67,12 @@ locals {
   # terminates=true on every read, so a null send re-plans the rules list
   # after a blind import (measured live 2026-08-28); an explicit false is
   # never sent -- it would fight the same echo.
+  # overrides is always sent as an object, empty when the rule overrides
+  # nothing: Cloudflare stores a rule without overrides as "overrides": {},
+  # so a null overrides differs from what a refresh reads, and any other
+  # change to the load balancer then plans every override member "known
+  # after apply"; an empty object matches the read-back (measured live
+  # 2026-12-10 at provider 5.30).
   rules = length(try(var.spec.rules, [])) == 0 ? null : [
     for r in var.spec.rules : {
       name       = try(r.name, "") != "" ? r.name : null
@@ -80,7 +86,7 @@ locals {
         message_body = try(r.fixed_response.message_body, "") != "" ? r.fixed_response.message_body : null
         status_code  = try(r.fixed_response.status_code, 0) != 0 ? r.fixed_response.status_code : null
       }
-      overrides = try(r.overrides, null) == null ? null : {
+      overrides = {
         adaptive_routing = try(r.overrides.adaptive_routing, null) == null ? null : {
           failover_across_pools = try(r.overrides.adaptive_routing.failover_across_pools, false)
         }
@@ -114,13 +120,22 @@ locals {
   ]
 
   # Pool sets: the spec's typed list -> the provider's pool_sets[] shape.
-  # match_all is the provider's match.default.
+  # match_all is the provider's match.default. Each set is sent the way
+  # Cloudflare stores it: disabled only when true (a false is never echoed),
+  # match only when it says something (match_all or a topology; an empty
+  # match is the same as none, which matches every request), default only
+  # when true, and overrides always as an object, empty when the set
+  # overrides nothing, because Cloudflare stores a set without overrides as
+  # "overrides": {} (measured live 2026-12-10 at provider 5.30). The
+  # provider itself still re-plans pool sets: it defaults disabled to false
+  # and overrides.steering_policy to "", neither of which Cloudflare stores
+  # (e2e/profile.yaml has the measurement).
   pool_sets = [
     for ps in try(var.spec.pool_sets, []) : {
       name     = try(ps.name, "") != "" ? ps.name : null
-      disabled = try(ps.disabled, false)
-      match = try(ps.match, null) == null ? null : {
-        default = try(ps.match.match_all, false)
+      disabled = try(ps.disabled, false) ? true : null
+      match = (!try(ps.match.match_all, false) && try(ps.match.topology, null) == null) ? null : {
+        default = try(ps.match.match_all, false) ? true : null
         topology = try(ps.match.topology, null) == null ? null : {
           countries = length(try(ps.match.topology.countries, [])) > 0 ? ps.match.topology.countries : null
           pops      = length(try(ps.match.topology.pops, [])) > 0 ? ps.match.topology.pops : null
@@ -133,7 +148,7 @@ locals {
         message_body = try(ps.fixed_response.message_body, "") != "" ? ps.fixed_response.message_body : null
         status_code  = try(ps.fixed_response.status_code, 0) != 0 ? ps.fixed_response.status_code : null
       }
-      overrides = try(ps.overrides, null) == null ? null : {
+      overrides = {
         pools               = length(try(ps.overrides.pools, [])) > 0 ? ps.overrides.pools : null
         fallback_pool       = try(ps.overrides.fallback_pool, "") != "" ? ps.overrides.fallback_pool : null
         steering_policy     = try(ps.overrides.steering_policy, null)

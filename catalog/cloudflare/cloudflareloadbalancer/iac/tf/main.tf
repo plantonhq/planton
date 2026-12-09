@@ -32,8 +32,10 @@ resource "cloudflare_load_balancer" "main" {
   rules    = local.rules
   networks = length(try(var.spec.networks, [])) > 0 ? var.spec.networks : null
 
-  # Always sent whole, [] included: the provider keeps live pool sets when the
-  # attribute is omitted and clears them on [], so an empty list is what makes
-  # removing the last pool set from the spec remove it.
-  pool_sets = local.pool_sets
+  # Sent only when the spec has pool sets: Cloudflare reads an empty list back
+  # as null, so a sent [] would re-plan forever. The provider keeps live pool
+  # sets when the attribute is omitted, so a spec without pool sets leaves an
+  # adopted load balancer's sets alone; a non-empty list is sent whole, so
+  # removing one set of several removes it.
+  pool_sets = length(local.pool_sets) > 0 ? local.pool_sets : null
 }

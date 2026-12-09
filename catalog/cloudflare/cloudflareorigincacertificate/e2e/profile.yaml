@@ -24,6 +24,10 @@ spec:
   # round-trip is scenario-skipped with reason (the tls helpers ship no
   # upstream importers; adoption re-issues the certificate). Destroy verified
   # through the revoked_at absence probe.
+  # Not performed: the keyless-certificate request type (with its zone_id)
+  # -- Keyless SSL is an Enterprise feature Cloudflare does not sell on a
+  # self-serve plan, so no test account can issue one; the spec's CEL rule
+  # (zone_id iff keyless-certificate) is what holds the arm.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10
