@@ -52,7 +52,7 @@ spec:
 ```
 
 - `build.wrangler.command` runs after your dependencies install (from your lockfile: npm, pnpm, yarn or bun). Wrangler's own `[build]` section still runs.
-- `build.wrangler.artifacts` is where each build's bundles are stored: an R2 bucket in your Cloudflare account, written with the R2 keys of a Cloudflare connection (its R2 section). The Worker deploys to this account unless your config names its own `account_id`, which must be the same account.
+- `build.wrangler.artifacts` is where each build's bundles are stored: an R2 bucket in your Cloudflare account, written with the R2 keys of a Cloudflare connection (its R2 section). The Worker deploys to this account unless your config names its own `account_id`, which must be the same account. Each Worker deploys through this same connection, so its API token must be able to edit Workers too; no default Cloudflare connection is needed.
 - `deploy.wrangler.secrets` maps each secret your Worker reads to a secret in Planton, per environment.
 
 Registering from the console reads your Wrangler config and fills all of this in: the environments it found, the secrets they need, and any Worker that already runs under those names.

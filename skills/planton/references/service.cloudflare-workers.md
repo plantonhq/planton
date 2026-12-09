@@ -19,7 +19,7 @@ spec:
     wrangler:
       command: npm run build          # optional, runs after install
       artifacts:
-        connection: cloudflare-acme   # a Cloudflare connection with its r2 keys set
+        connection: cloudflare-acme   # its r2 keys store the bundles; each Worker deploys through it too
         account: 0123456789abcdef0123456789abcdef
         bucket: acme-builds
   deploy:
@@ -31,7 +31,7 @@ spec:
       takeOver: [acme-site]                # only to replace a Worker that already runs
 ```
 
-`build.wrangler` and `deploy.wrangler` always come together. Detection proposes both when the repository has a Wrangler config at the project root (`references/service.detection-first-registration.md`); bundle storage is the person's choice, so ask for the Cloudflare connection, account and bucket.
+`build.wrangler` and `deploy.wrangler` always come together. Detection proposes both when the repository has a Wrangler config at the project root (`references/service.detection-first-registration.md`); bundle storage is the person's choice, so ask for the Cloudflare connection, account and bucket. That connection is also the one every Worker deploys through (no environment default is consulted), so its API token must be able to edit Workers as well as hold the R2 keys.
 
 ## Which part of the config each environment deploys
 
