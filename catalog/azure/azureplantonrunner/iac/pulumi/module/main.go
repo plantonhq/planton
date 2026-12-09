@@ -1,6 +1,8 @@
 package module
 
 import (
+	"fmt"
+
 	"github.com/pkg/errors"
 	azureplantonrunnerv1alpha1 "github.com/plantonhq/planton/catalog/azure/azureplantonrunner/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider"
@@ -91,6 +93,10 @@ func Resources(ctx *pulumi.Context, iacInput *azureplantonrunnerv1alpha1.AzurePl
 			Name:  pulumi.String("LOG_LEVEL"),
 			Value: pulumi.StringPtr("info"),
 		},
+		&containerapp.AppTemplateContainerEnvArgs{
+			Name:  pulumi.String("STOP_GRACE"),
+			Value: pulumi.StringPtr(fmt.Sprintf("%ds", stopGraceSeconds)),
+		},
 	)
 
 	container := &containerapp.AppTemplateContainerArgs{
@@ -125,9 +131,10 @@ func Resources(ctx *pulumi.Context, iacInput *azureplantonrunnerv1alpha1.AzurePl
 		ContainerAppEnvironmentId: pulumi.String(spec.ContainerAppEnvironmentId.GetValue()),
 		// Single revision mode: new revisions replace the old one — the
 		// only sane model for a workload whose identity contract forbids
-		// two live copies. (Revision rollover briefly overlaps two
-		// replicas; the draining one's revoked key dies with it, and a
-		// rollback self-heals by re-joining.)
+		// two copies taking work. Revision rollover overlaps two replicas:
+		// the new one re-joins with the token, and the replaced one keeps
+		// its key for a bounded window, takes no new work once told to
+		// stop, and finishes the infra jobs it holds within its stop grace.
 		RevisionMode: pulumi.String("Single"),
 		// The token lives in the app's own secret store; the env above
 		// references it by name. CreateOrUpdate semantics mean the value
@@ -148,6 +155,9 @@ func Resources(ctx *pulumi.Context, iacInput *azureplantonrunnerv1alpha1.AzurePl
 			// scaling here without redesigning enrollment for fleets.
 			MinReplicas: pulumi.IntPtr(1),
 			MaxReplicas: pulumi.IntPtr(1),
+			// A replaced runner finishes its running infra jobs before it
+			// exits; see stopGraceSeconds.
+			TerminationGracePeriodSeconds: pulumi.IntPtr(stopGraceSeconds),
 		},
 		Tags: pulumi.ToStringMap(locals.AzureTags),
 		// NO ingress block at all: the runner accepts no inbound traffic —

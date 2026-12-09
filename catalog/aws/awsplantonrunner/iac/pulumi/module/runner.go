@@ -28,6 +28,14 @@ const (
 	healthPort = 8093
 )
 
+// stopTimeoutSeconds is how long ECS lets a replaced runner run after
+// asking it to stop: 120 seconds, Fargate's maximum stopTimeout. The runner
+// receives the same value as STOP_GRACE and lets its running infra jobs
+// finish for all but the last 45 seconds, which it keeps to stop an engine
+// cleanly and release its state lock. Twin of stop_timeout_seconds in
+// locals.tf.
+const stopTimeoutSeconds = 120
+
 // runnerCompute provisions the compute stack of the appliance -- log
 // group, dedicated cluster, task definition, and the Fargate service that
 // keeps exactly one runner running -- and exports the component's
@@ -178,6 +186,7 @@ func buildContainerDefinitions(locals *Locals, logGroupName string, secretArn st
 		{"name": "PLANTON_RUNNER_NAME", "value": locals.RegistrationName},
 		{"name": "PORT", "value": fmt.Sprintf("%d", grpcPort)},
 		{"name": "LOG_LEVEL", "value": "info"},
+		{"name": "STOP_GRACE", "value": fmt.Sprintf("%ds", stopTimeoutSeconds)},
 	}
 	if spec.GetControlPlaneEndpoint() != "" {
 		environment = append(environment,
@@ -190,6 +199,9 @@ func buildContainerDefinitions(locals *Locals, logGroupName string, secretArn st
 			"image":     fmt.Sprintf("%s:%s", spec.GetImageRepository(), spec.GetRunnerVersion()),
 			"command":   []string{"start"},
 			"essential": true,
+			// A replaced runner finishes its running infra jobs before it
+			// exits; see stopTimeoutSeconds.
+			"stopTimeout": stopTimeoutSeconds,
 			"portMappings": []map[string]interface{}{
 				{"containerPort": grpcPort, "protocol": "tcp"},
 				{"containerPort": healthPort, "protocol": "tcp"},

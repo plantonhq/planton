@@ -24,7 +24,9 @@ from the secret by the ECS agent), `PLANTON_RUNNER_NAME` (the
 registration name, `<env>-<metadata.name>` or `metadata.name` outside
 an environment), `PLANTON_RUNNER_ENDPOINT` only when a control-plane
 endpoint is declared (omitted, the runner's built-in hosted default
-applies), `PORT` 50051, and `LOG_LEVEL` info. No execution-mode
+applies), `PORT` 50051, `LOG_LEVEL` info, and `STOP_GRACE` 120s, the same
+value as the container's `stopTimeout` (Fargate's maximum), so a replaced
+runner finishes its running infra jobs for all but the last 45 seconds. No execution-mode
 variable exists: the runner self-configures its mode from the join
 response.
 

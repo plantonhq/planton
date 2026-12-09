@@ -65,6 +65,7 @@ go_library(
         "//pkg/iac/pulumi/pulumistack",
         "//pkg/iac/tofu/tfbackend",
         "//pkg/iac/tofu/tofumodule",
+        "//pkg/iac/tofu/tofuprocess",
         "//pkg/infrachart/validatecmd",
         "//pkg/kubernetes/execcredential",
         "//pkg/kubernetes/kubecontext",

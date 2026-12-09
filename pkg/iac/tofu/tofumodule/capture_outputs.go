@@ -8,6 +8,7 @@ import (
 
 	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/pkg/outputs"
 	"github.com/plantonhq/planton/shared/catalogkind"
 )
@@ -31,13 +32,14 @@ type tofuOutputEnvelope struct {
 // provider env vars and the provider-override file the apply used.
 func captureOutputs(
 	ctx context.Context,
+	mode tofuprocess.Mode,
 	binaryName string,
 	modulePath string,
 	kindName string,
 	providerConfigEnvVars []string,
 	sink *outputs.CaptureResult,
 ) error {
-	cmd := newReapableCommand(ctx, binaryName, "output", "-json")
+	cmd := tofuprocess.Command(ctx, mode, binaryName, "output", "-json")
 	cmd.Dir = modulePath
 	cmd.Env = append(os.Environ(), providerConfigEnvVars...)
 
@@ -45,7 +47,10 @@ func captureOutputs(
 	cmd.Stdout = &stdout
 	cmd.Stderr = os.Stderr
 
-	if err := cmd.Run(); err != nil {
+	release := tofuprocess.HoldSignals(mode)
+	err := cmd.Run()
+	release()
+	if err != nil {
 		return errors.Wrapf(err, "failed to read outputs with `%s output -json`", binaryName)
 	}
 

@@ -75,6 +75,19 @@ is yours to grant, deliberately, on the account the outputs expose as
 grant the runner roles "while you're in there"; the permissionless
 default is the point.
 
+## A restart stops the jobs it is running
+
+When a runner is replaced (a new revision, an instance moved), it lets its
+running infra jobs finish only for as long as its host allows after asking
+it to stop. Cloud Run allows about ten seconds and offers no setting to
+raise it, so a replaced runner here stops its running jobs at once: each
+stops its engine, the job reads as stopped and is started again. A job cut
+off before it could release its state lock leaves that lock for Release
+State Lock. Where a restart must not cut long applies short, run the
+runner on Container Apps (`AzurePlantonRunner`), ECS (`AwsPlantonRunner`)
+or Kubernetes (`KubernetesPlantonRunner`), which give a stopping runner
+minutes.
+
 ## Deploys fail loudly here
 
 Cloud Run gates service creation on the first revision becoming ready.

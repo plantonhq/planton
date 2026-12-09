@@ -171,6 +171,10 @@ resource "aws_ecs_task_definition" "runner" {
       command   = ["start"]
       essential = true
 
+      # A replaced runner finishes its running infra jobs before it
+      # exits; see stop_timeout_seconds.
+      stopTimeout = local.stop_timeout_seconds
+
       # The runner's listening ports: the gRPC/CloudOps server and the
       # health server. Both are private to the task ENI -- the security
       # group admits no inbound traffic; the CloudOps channel reaches the
@@ -191,7 +195,8 @@ resource "aws_ecs_task_definition" "runner" {
         [
           { name = "PLANTON_RUNNER_NAME", value = local.registration_name },
           { name = "PORT", value = "50051" },
-          { name = "LOG_LEVEL", value = "info" }
+          { name = "LOG_LEVEL", value = "info" },
+          { name = "STOP_GRACE", value = "${local.stop_timeout_seconds}s" }
         ],
         try(var.spec.control_plane_endpoint, "") != "" ? [
           { name = "PLANTON_RUNNER_ENDPOINT", value = var.spec.control_plane_endpoint }

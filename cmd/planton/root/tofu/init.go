@@ -15,6 +15,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/localmodule"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tfbackend"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tofumodule"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/pkg/kubernetes/kubecontext"
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/iac/terraform"
@@ -187,6 +188,7 @@ func initHandler(cmd *cobra.Command, args []string) {
 
 	err = tofumodule.Init(
 		cmd.Context(),
+		tofuprocess.Attached,
 		"tofu",
 		tofuModulePath,
 		manifestObject,

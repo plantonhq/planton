@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Kubernetes Namespace** — created only when `createNamespace` is `true` (with the standard Planton governance labels) and deleted with the resource; otherwise the runner installs into an existing namespace
 - **Runner token Secret** — the `<name>-token` Opaque Secret holding the runner token, created before the release; the chart reads it by name (its existingSecret form), so the token never rides rendered chart values
 - **Helm Release** — the `planton-runner` chart, pinned to `chartVersion` (default 0.11.0), rendering:
-  - The runner Deployment at exactly 1 replica with a Recreate strategy — two live pods under one runner name would revoke each other's keys
+  - The runner Deployment at exactly 1 replica with a Recreate strategy — one pod at a time, and a stopping pod finishes its running infra jobs (up to an hour) before the new one starts
   - The ephemeral identity volume the runner persists its minted identity into — container restarts reuse it; pod recreation re-joins with the token
   - The runner's health endpoints
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied to the module-created namespace and Secret

@@ -12,6 +12,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/provisioner"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tfbackend"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 	"google.golang.org/protobuf/proto"
 )
@@ -19,14 +20,16 @@ import (
 // Init initializes an HCL module (tofu or terraform) with optional JSON streaming.
 // The binaryName parameter specifies which CLI binary to use ("tofu" or "terraform").
 //
-// ctx controls the lifetime of the child process (see newReapableCommand): cancelling it
-// terminates the whole tofu process group so a cancelled init is never orphaned.
+// ctx controls the lifetime of the child process and mode says whether a person's
+// terminal is attached to it (see tofuprocess): cancelling a detached init
+// interrupts tofu and then kills its process group, so it is never orphaned.
 //
 // backendBody lines, when given, are rendered inside the backend.tf declaration (see
 // tfbackend.WriteBackendFile) -- the remote backend's `workspaces { name = ... }` block
 // travels this way because HCL blocks cannot ride -backend-config flags.
 func Init(
 	ctx context.Context,
+	mode tofuprocess.Mode,
 	binaryName string,
 	modulePath string,
 	manifestObject proto.Message,
@@ -75,7 +78,7 @@ func Init(
 		cmdArgs = append(cmdArgs, "--backend-config", backendConfig)
 	}
 
-	cmd := newReapableCommand(ctx, binaryName, cmdArgs...)
+	cmd := tofuprocess.Command(ctx, mode, binaryName, cmdArgs...)
 	cmd.Dir = modulePath
 	// https://stackoverflow.com/a/41133244
 	cmd.Env = os.Environ()
@@ -84,6 +87,9 @@ func Init(
 	cmd.Stdin = os.Stdin
 	var diagnostics bytes.Buffer
 	cmd.Stderr = io.MultiWriter(os.Stderr, &diagnostics)
+	// An attached engine gets the terminal's Ctrl-C itself; the CLI outlives it
+	// and waits for tofu to stop.
+	defer tofuprocess.HoldSignals(mode)()
 
 	// If a channel is provided, stream stdout line-by-line (see
 	// streamCommandJSONOutput for the read-before-Wait ordering that avoids a

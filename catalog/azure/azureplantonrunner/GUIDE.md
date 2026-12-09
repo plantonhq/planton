@@ -99,11 +99,13 @@ manageable; measured creates ~36-61s). Two operational consequences:
 ## The singleton is a law, not a default
 
 Exactly one replica, single-revision mode. A runner's identity is minted
-for one live replica -- a second replica joining under the same name
-would revoke the first's key (token lineage: re-admission re-mints and
-revokes). Revision rollover briefly overlaps two replicas; the draining
-one's revoked key dies with it, and a rollback self-heals by re-joining.
-Never scale this app, and never switch it to multiple-revision mode.
+for one replica taking work -- a second replica joining under the same
+name re-mints the identity (token lineage: re-admission re-mints), and the
+key it replaces stops working within 30 minutes. Revision rollover
+overlaps two replicas for exactly that reason: the new one re-joins, and
+the replaced one takes no new work once Container Apps tells it to stop,
+finishes the infra jobs it holds within its 600-second stop grace, and
+exits. Never scale this app, and never switch it to multiple-revision mode.
 
 ## Teardown ordering
 

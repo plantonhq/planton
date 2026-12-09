@@ -20,6 +20,13 @@ locals {
   # before its log destination exists.
   log_group_name = "/ecs/${local.runner_name}"
 
+  # How long ECS lets a replaced runner run after asking it to stop: 120
+  # seconds, Fargate's maximum stopTimeout. The runner receives the same
+  # value as STOP_GRACE and lets its running infra jobs finish for all but
+  # the last 45 seconds, which it keeps to stop an engine cleanly and
+  # release its state lock. Twin of stopTimeoutSeconds in runner.go.
+  stop_timeout_seconds = 120
+
   # The name the runner registers itself under when it joins the control
   # plane: "<env>-<metadata.name>" (metadata.name outside an environment)
   # -- the SAME derivation the platform uses for records that reference

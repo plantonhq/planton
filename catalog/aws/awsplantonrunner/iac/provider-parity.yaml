@@ -16,7 +16,7 @@ resources:
     internal: module-shaped appliance plumbing -- a dedicated single-service cluster hosting the runner; name and settings are module decisions
 
   aws_ecs_task_definition:
-    internal: module-shaped appliance plumbing -- the runner's Fargate task; spec.cpu/spec.memory size it, spec.image_repository + spec.runner_version compose its container image, spec.task_role wires its task role
+    internal: module-shaped appliance plumbing -- the runner's Fargate task; spec.cpu/spec.memory size it, its 120s stopTimeout is a module decision, spec.image_repository + spec.runner_version compose its container image, spec.task_role wires its task role
 
   aws_ecs_service:
     internal: module-shaped appliance plumbing -- the always-on runner service; spec.subnets/spec.security_groups/spec.assign_public_ip form its network configuration

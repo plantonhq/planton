@@ -478,6 +478,12 @@ func RunnerStatePVC(cfg RunnerConfig) *corev1.PersistentVolumeClaim {
 	return pvc
 }
 
+// runnerStopGraceSeconds is how long the runner pod may run after Kubernetes
+// asks it to stop: an hour, the same as the hosted runner, so an upgrade lets
+// a long apply finish instead of cutting it short. The pod exits as soon as
+// its running jobs are done, so the wait is the longest running job.
+const runnerStopGraceSeconds = 3600
+
 // RunnerDeployment builds the runner Deployment: one replica in dual mode
 // (IaC worker + the CloudOps gRPC surface the control plane direct-dials).
 // Exactly one replica, Recreate strategy -- the local state backend and
@@ -545,6 +551,10 @@ func RunnerDeployment(cfg RunnerConfig) *appsv1.Deployment {
 		// The job-attempt meters, always served on the Service's named metrics
 		// port (metrics.go).
 		metricsPortEnv(),
+		// The runner's drain: told to stop, it takes no new work and lets its
+		// running infra jobs finish for all but the last 45 seconds of the
+		// pod's termination grace. One constant feeds both.
+		{Name: "STOP_GRACE", Value: fmt.Sprintf("%ds", runnerStopGraceSeconds)},
 	}
 
 	if cfg.BuildEnabled {
@@ -609,12 +619,14 @@ func RunnerDeployment(cfg RunnerConfig) *appsv1.Deployment {
 			Replicas: &replicas,
 			Selector: &metav1.LabelSelector{MatchLabels: labels},
 			// Recreate: the state PVC is ReadWriteOnce, so the old pod must
-			// release it before the new one can bind.
+			// release it before the new one can bind. An upgrade therefore
+			// waits for the old pod's running jobs, up to its stop grace.
 			Strategy: appsv1.DeploymentStrategy{Type: appsv1.RecreateDeploymentStrategyType},
 			Template: corev1.PodTemplateSpec{
 				ObjectMeta: metav1.ObjectMeta{Labels: labels},
 				Spec: corev1.PodSpec{
-					ServiceAccountName: RunnerServiceAccountName(cfg.CRName),
+					ServiceAccountName:            RunnerServiceAccountName(cfg.CRName),
+					TerminationGracePeriodSeconds: new(int64(runnerStopGraceSeconds)),
 					Containers: []corev1.Container{{
 						Name:  "runner",
 						Image: fmt.Sprintf("%s:%s", imageRepo, imageTag),

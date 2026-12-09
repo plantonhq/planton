@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "tofuprocess",
+    srcs = [
+        "stop_other.go",
+        "stop_unix.go",
+        "tofuprocess.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "tofuprocess_test",
+    srcs = ["tofuprocess_test.go"],
+    embed = [":tofuprocess"],
+)

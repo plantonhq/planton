@@ -12,6 +12,7 @@ import (
 	"github.com/plantonhq/planton/pkg/failure"
 	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 	"google.golang.org/protobuf/proto"
 )
@@ -20,11 +21,13 @@ import (
 // and streaming output lines. It recovers from any panic in the stdout-reading goroutine.
 // The binaryName parameter specifies which CLI binary to use ("tofu" or "terraform").
 //
-// ctx controls the lifetime of the child process: cancelling it terminates the entire
-// tofu process group (see newReapableCommand), so a cancelled/superseded Infra Job never
+// ctx controls the lifetime of the child process and mode says whether a person's
+// terminal is attached to it (see tofuprocess). Cancelling a detached run interrupts
+// tofu and then kills its process group, so a cancelled or superseded Infra Job never
 // orphans a tofu that would keep holding the state lock.
 func RunOperation(
 	ctx context.Context,
+	mode tofuprocess.Mode,
 	binaryName string,
 	modulePath string,
 	terraformOperation terraform.TerraformOperationType,
@@ -75,7 +78,7 @@ func RunOperation(
 		args = append(args, "-json")
 	}
 
-	cmd := newReapableCommand(ctx, binaryName, args...)
+	cmd := tofuprocess.Command(ctx, mode, binaryName, args...)
 	cmd.Dir = modulePath
 	// https://stackoverflow.com/a/41133244
 	cmd.Env = os.Environ()
@@ -90,6 +93,9 @@ func RunOperation(
 	cmd.Stdin = os.Stdin
 	var diagnostics bytes.Buffer
 	cmd.Stderr = io.MultiWriter(os.Stderr, &diagnostics)
+	// An attached engine gets the terminal's Ctrl-C itself; the CLI outlives it
+	// and waits for tofu to stop.
+	defer tofuprocess.HoldSignals(mode)()
 
 	fmt.Printf("%s module directory: %s\n", binaryName, modulePath)
 	fmt.Printf("running command: %s\n", cmd.String())

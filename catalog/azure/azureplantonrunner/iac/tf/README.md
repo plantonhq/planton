@@ -28,6 +28,7 @@ The container's environment, exactly as the module wires it:
 | `PLANTON_RUNNER_ENDPOINT` | Only when `control_plane_endpoint` is set; omitted, the runner's built-in hosted default applies |
 | `PORT` | `50051` (the gRPC/CloudOps server) |
 | `LOG_LEVEL` | `info` |
+| `STOP_GRACE` | `600s` (the app's termination grace; the runner finishes running jobs for all but the last 45s) |
 
 The startup probe reads the runner's health server at `/healthz` on port
 8093; it answers independently of control-plane reachability, so a

@@ -21,10 +21,11 @@ resource "azurerm_container_app" "runner" {
   container_app_environment_id = var.spec.container_app_environment_id
 
   # Single revision mode: new revisions replace the old one -- the only
-  # sane model for a workload whose identity contract forbids two live
-  # copies. (Revision rollover briefly overlaps two replicas; the draining
-  # one's revoked key dies with it, and a rollback self-heals by
-  # re-joining.)
+  # sane model for a workload whose identity contract forbids two copies
+  # taking work. Revision rollover overlaps two replicas: the new one
+  # re-joins with the token, and the replaced one keeps its key for a
+  # bounded window, takes no new work once told to stop, and finishes the
+  # infra jobs it holds within its stop grace.
   revision_mode = "Single"
 
   tags = local.azure_tags
@@ -49,6 +50,10 @@ resource "azurerm_container_app" "runner" {
     # redesigning enrollment for fleets.
     min_replicas = 1
     max_replicas = 1
+
+    # A replaced runner finishes its running infra jobs before it exits;
+    # see stop_grace_seconds.
+    termination_grace_period_seconds = local.stop_grace_seconds
 
     container {
       name   = "planton-runner"
@@ -89,6 +94,10 @@ resource "azurerm_container_app" "runner" {
       env {
         name  = "LOG_LEVEL"
         value = "info"
+      }
+      env {
+        name  = "STOP_GRACE"
+        value = "${local.stop_grace_seconds}s"
       }
 
       # The health server answers independently of control-plane

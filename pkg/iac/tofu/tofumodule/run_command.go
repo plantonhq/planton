@@ -15,6 +15,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/tofu/backendconfig"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tfbackend"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tfoverride"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 	log "github.com/sirupsen/logrus"
 )
@@ -142,16 +143,18 @@ func RunCommand(
 		return errors.Wrap(err, "failed to get provider config env vars")
 	}
 
-	// Initialize with backend configuration before any operation.
-	// CLI usage has no cancellation context to thread, so use context.Background();
-	// the runner passes the real activity ctx through its own RunOperation/Init calls.
-	err = Init(context.Background(), binaryName, modulePath, manifestObject, backendType, backendConfigArgs,
+	// Initialize with backend configuration before any operation. RunCommand is
+	// the CLI's path: a person's terminal is attached, so tofu runs in the
+	// terminal's foreground group and takes the person's Ctrl-C itself (see
+	// tofuprocess). The runner calls Init and RunOperation detached, with its
+	// job's context.
+	err = Init(context.Background(), tofuprocess.Attached, binaryName, modulePath, manifestObject, backendType, backendConfigArgs,
 		providerConfigEnvVars, isReconfigure, false, nil)
 	if err != nil {
 		return errors.Wrapf(err, "failed to initialize %s module", binaryName)
 	}
 
-	err = RunOperation(context.Background(), binaryName, modulePath, terraformOperation,
+	err = RunOperation(context.Background(), tofuprocess.Attached, binaryName, modulePath, terraformOperation,
 		isAutoApprove, isDestroyPlan, manifestObject,
 		providerConfigEnvVars, false, nil)
 	if err != nil {
@@ -164,7 +167,7 @@ func RunCommand(
 	// left it. Only apply captures — plan writes no state, and destroy and
 	// refresh have no fresh outputs to read.
 	if cfg.captureSink != nil && terraformOperation == terraform.TerraformOperationType_apply {
-		if captureErr := captureOutputs(context.Background(), binaryName, modulePath, kindName,
+		if captureErr := captureOutputs(context.Background(), tofuprocess.Attached, binaryName, modulePath, kindName,
 			providerConfigEnvVars, cfg.captureSink); captureErr != nil {
 			// The apply already succeeded; a capture failure must not turn a
 			// deployed stack into a failed command. Report and move on.

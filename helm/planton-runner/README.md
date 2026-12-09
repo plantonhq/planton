@@ -103,6 +103,7 @@ identity, individually revocable.
 |-----------|-------------|---------|
 | `runner.port` | gRPC server port (CloudOps routes via tunnel to this port) | `50051` |
 | `runner.logLevel` | Log level: debug, info, warn, error | `"info"` |
+| `runner.stopGraceSeconds` | How long a stopping runner may run: the pod's termination grace and the runner's `STOP_GRACE`. Running infra jobs finish for all but the last 45 seconds; the pod exits as soon as they are done | `3600` |
 | `runner.executionMode` | Execution mode: auto, grpc, temporal, dual | `"auto"` |
 
 `auto` derives the mode from the identity document the runner receives when it
@@ -274,8 +275,9 @@ When the chart manages the token Secret (i.e., `enrollment.existingSecret` is no
 set), the Deployment includes a `checksum/token` annotation that forces a pod rollout
 whenever the token changes. When using an existing Secret, you are responsible for
 triggering rollouts (e.g., via `kubectl rollout restart`). The deployment strategy is
-`Recreate`: two live pods under one runner name would revoke each other's keys, so
-the old pod terminates before the new one starts and re-joins.
+`Recreate`: the old pod takes no new work, finishes its running infra jobs within
+`runner.stopGraceSeconds` and exits as soon as they are done; then the new pod starts
+and re-joins. A rollout therefore waits for the longest running job.
 
 ## Verification
 

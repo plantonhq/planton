@@ -57,6 +57,13 @@ runner:
   port: 50051
   # -- Log level: debug, info, warn, error.
   logLevel: "info"
+  # -- How long a stopping runner may run, in seconds: the pod's termination
+  # grace and the runner's STOP_GRACE alike. A runner told to stop takes no
+  # new work and lets its running infra jobs finish for all but the last 45
+  # seconds (which it keeps to stop an engine cleanly and release its state
+  # lock), and exits as soon as they are done. An upgrade therefore waits
+  # for the longest running job, up to this long.
+  stopGraceSeconds: 3600
   # -- Execution mode: auto, grpc, temporal, dual. "auto" derives the mode
   # from the identity document the runner receives when it enrolls and from
   # its perimeter: a Temporal address with a tunnel is dual (deploys and

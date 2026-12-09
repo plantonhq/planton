@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	openfgastorev1 "github.com/plantonhq/planton/catalog/openfga/openfgastore/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/shared"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 )
@@ -20,7 +21,7 @@ func TestInit_RefusesAnEngineTheKindDoesNotRunOn_BeforeWritingAnything(t *testin
 	modulePath := t.TempDir()
 	manifest := &openfgastorev1.OpenFgaStore{Kind: "OpenFgaStore", Metadata: &shared.CatalogObjectMetadata{Name: "store"}}
 
-	err := Init(context.Background(), "pulumi", modulePath, manifest, terraform.TerraformBackendType_local, nil, nil, false, false, nil)
+	err := Init(context.Background(), tofuprocess.Detached, "pulumi", modulePath, manifest, terraform.TerraformBackendType_local, nil, nil, false, false, nil)
 	if err == nil || !strings.Contains(err.Error(), "OpenFgaStore runs on OpenTofu or Terraform only, so Pulumi cannot deploy it") {
 		t.Fatalf("want the kind's refusal, got %v", err)
 	}

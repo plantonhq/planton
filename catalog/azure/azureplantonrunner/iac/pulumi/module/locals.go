@@ -15,6 +15,14 @@ import (
 // the cross-engine contract (and an output).
 const tokenSecretName = "runner-token"
 
+// stopGraceSeconds is how long Container Apps lets a replaced runner run
+// after asking it to stop: 600 seconds, the platform's maximum. The runner
+// receives the same value as STOP_GRACE and lets its running infra jobs
+// finish for all but the last 45 seconds, which it keeps to stop an engine
+// cleanly and release its state lock. Twin of stop_grace_seconds in
+// locals.tf.
+const stopGraceSeconds = 600
+
 // Locals holds computed values derived from the IaC input for use across
 // the Pulumi module. Every resolution here has an exact twin in the
 // Terraform module's locals.tf — keep them in lockstep.

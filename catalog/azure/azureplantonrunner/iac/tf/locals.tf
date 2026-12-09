@@ -18,6 +18,13 @@ locals {
   # cross-engine contract (and an output).
   token_secret_name = "runner-token"
 
+  # How long Container Apps lets a replaced runner run after asking it to
+  # stop: 600 seconds, the platform's maximum. The runner receives the
+  # same value as STOP_GRACE and lets its running infra jobs finish for
+  # all but the last 45 seconds, which it keeps to stop an engine cleanly
+  # and release its state lock. Twin of stopGraceSeconds in locals.go.
+  stop_grace_seconds = 600
+
   # The runner's Consumption-plan sizing — the spec's documented defaults
   # applied when unset, so the tfvars path (which prunes unset fields)
   # lands on the same values the Pulumi module resolves.

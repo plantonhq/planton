@@ -25,6 +25,7 @@ go_library(
         "//pkg/iac/provisioner",
         "//pkg/iac/tofu/tfbackend",
         "//pkg/iac/tofu/tofumodule",
+        "//pkg/iac/tofu/tofuprocess",
         "//pkg/kubernetes/kubecontext",
         "//shared",
         "//shared/iac/terraform",

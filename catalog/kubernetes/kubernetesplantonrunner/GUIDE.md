@@ -9,8 +9,9 @@ the last thing you tear down.
 ## Why a chart wrap, not raw resources
 
 The enrollment mechanics are load-bearing and easy to get subtly wrong:
-replicas pinned to 1 with a Recreate strategy (two live pods under one
-runner name would revoke each other's keys), the ephemeral identity
+replicas pinned to 1 with a Recreate strategy (one pod at a time: the
+old pod finishes its running infra jobs on its own identity, within the
+chart's stop grace, before the new one starts and re-joins), the ephemeral identity
 volume the runner persists its minted identity into (container restarts
 reuse it; pod recreation re-joins with the token), and the health
 endpoints. Planton's chart already encodes all of it, so the module

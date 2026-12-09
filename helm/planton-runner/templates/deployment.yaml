@@ -7,17 +7,19 @@ metadata:
   labels:
     {{- include "planton-runner.labels" . | nindent 4 }}
 spec:
-  # Always exactly 1 replica: a runner's identity is individually minted for
-  # ONE live instance -- a second pod joining under the same name would
-  # revoke the first pod's key (token lineage: re-admission re-mints and
-  # revokes). The runner also maintains a stateful tunnel connection, and
+  # Always exactly 1 replica: a runner's identity is minted for ONE instance
+  # taking work -- a second pod joining under the same name re-mints it
+  # (token lineage), and the key it replaces stops working within 30
+  # minutes. The runner also maintains a stateful tunnel connection, and
   # when builds are enabled the build log streamer is a singleton per
   # watched Tekton namespace.
   replicas: 1
-  # Recreate, not RollingUpdate: a rolling surge would briefly run two pods
-  # under one runner name, and the surged pod's join revokes the old pod's
-  # key while it still serves. Terminate first, then start fresh -- the new
-  # pod re-joins with the token and receives a fresh identity.
+  # Recreate, not RollingUpdate: one pod at a time. The old pod drains on
+  # its own identity -- it takes no new work and finishes its running infra
+  # jobs within runner.stopGraceSeconds, exiting as soon as they are done --
+  # and only then does the new pod start, re-join with the token and
+  # receive a fresh identity. A rolling surge would run two tunnel agents
+  # and two build-log streamers under one runner for no job saved.
   strategy:
     type: Recreate
   selector:
@@ -40,7 +42,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "planton-runner.serviceAccountName" . }}
-      terminationGracePeriodSeconds: 30
+      # The stop grace and STOP_GRACE below come from one value, so the
+      # runner's drain always ends before Kubernetes kills the pod.
+      terminationGracePeriodSeconds: {{ .Values.runner.stopGraceSeconds }}
       containers:
         - name: runner
           image: {{ include "planton-runner.image" . }}
@@ -71,6 +75,8 @@ spec:
               value: {{ .Values.runner.port | quote }}
             - name: LOG_LEVEL
               value: {{ .Values.runner.logLevel | quote }}
+            - name: STOP_GRACE
+              value: {{ printf "%ds" (int .Values.runner.stopGraceSeconds) | quote }}
             - name: EXECUTION_MODE
               value: {{ .Values.runner.executionMode | quote }}
             {{- if .Values.iac.maxConcurrency }}

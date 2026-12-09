@@ -12,7 +12,7 @@
 
 resources:
   azurerm_container_app:
-    internal: module-shaped appliance plumbing -- the always-on single-replica app running the runner; spec.resource_group/spec.container_app_environment_id place it, spec.cpu/spec.memory size it, spec.image_repository + spec.runner_version compose its container image, spec.token rides its own secret store; everything else (Single revision mode, the 1..1 replica pins, the startup probe, no ingress) is a module decision
+    internal: module-shaped appliance plumbing -- the always-on single-replica app running the runner; spec.resource_group/spec.container_app_environment_id place it, spec.cpu/spec.memory size it, spec.image_repository + spec.runner_version compose its container image, spec.token rides its own secret store; everything else (Single revision mode, the 1..1 replica pins, the 600s termination grace, the startup probe, no ingress) is a module decision
 
 specExclusions:
   # Every spec field drives the internal appliance resource (judged above);

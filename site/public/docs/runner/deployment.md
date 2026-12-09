@@ -83,6 +83,19 @@ planton runner deploy prod-runner --token prt_...
 
 This command ships the runner token into the target's secret store and deploys the runner container — the runner enrolls itself on first boot and appears in your Runners list the moment it joins. The runner does not need to exist yet: deploying a new name registers it on arrival. The command prompts you to select a deployment target and walks through the target-specific configuration; you can also specify `--image-tag` to pin a specific runner version. Re-deploys (image bumps) never re-ask for the token — they reuse the secret already sitting in the target.
 
+### When a runner restarts
+
+A runner that is asked to stop (a new version, a replaced node or revision) takes no new work and lets the infrastructure operations it is running finish before it exits, for as long as its host allows. Work that arrives meanwhile waits for the next runner.
+
+| Target | How long running operations get to finish |
+|---|---|
+| Kubernetes | Up to an hour by default (the chart's `runner.stopGraceSeconds`); the new runner starts as soon as the old one's operations are done |
+| Azure Container Apps | About nine minutes |
+| AWS ECS (Fargate) | 75 seconds |
+| GCP Cloud Run | None: Cloud Run gives a stopping container about ten seconds, so running operations stop and are started again |
+
+An operation still running when that time ends is stopped cleanly and reads as stopped; start it again once the new runner is up.
+
 ### Kubernetes
 
 Deploys the runner using a Helm chart. This is the most common deployment target.

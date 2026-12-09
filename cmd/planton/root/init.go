@@ -21,6 +21,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumistack"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tfbackend"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tofumodule"
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/pkg/kubernetes/kubecontext"
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/proto"
@@ -283,6 +284,7 @@ func initWithTofu(cmd *cobra.Command, moduleDir, targetManifestPath string, valu
 
 	err = tofumodule.Init(
 		cmd.Context(),
+		tofuprocess.Attached,
 		"tofu",
 		tofuModulePath,
 		manifestObject,
@@ -369,6 +371,7 @@ func initWithTerraform(cmd *cobra.Command, moduleDir, targetManifestPath string,
 
 	err = tofumodule.Init(
 		cmd.Context(),
+		tofuprocess.Attached,
 		"terraform",
 		modulePath,
 		manifestObject,

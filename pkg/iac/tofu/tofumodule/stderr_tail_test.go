@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
 	"github.com/plantonhq/planton/shared/iac/terraform"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -53,7 +54,7 @@ func TestRunOperation_JSONMode_AFailureCarriesTheEnginesOwnSentence(t *testing.T
 	lines := drained()
 	defer close(lines)
 
-	err := RunOperation(context.Background(), "tofu", moduleDir(t), terraform.TerraformOperationType_apply,
+	err := RunOperation(context.Background(), tofuprocess.Detached, "tofu", moduleDir(t), terraform.TerraformOperationType_apply,
 		true, false, manifest, nil, true, lines)
 
 	if err == nil {
@@ -70,7 +71,7 @@ func TestInit_JSONMode_AFailureCarriesTheEnginesOwnSentence(t *testing.T) {
 	lines := drained()
 	defer close(lines)
 
-	err := Init(context.Background(), "tofu", moduleDir(t), manifest, terraform.TerraformBackendType_local,
+	err := Init(context.Background(), tofuprocess.Detached, "tofu", moduleDir(t), manifest, terraform.TerraformBackendType_local,
 		nil, nil, false, true, lines)
 
 	if err == nil {
