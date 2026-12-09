@@ -29,7 +29,7 @@ The provider schema ships a LEAKED EXAMPLE VALUE as the default rule id: every r
 
 ## Guardrails: both sides, uppercase wire codes
 
-`guardrails` requires BOTH `prompt` and `response` objects (an empty object means "evaluate nothing on this side"). Each control names a hazard-category code from Cloudflare's Guardrails taxonomy (p1, s1-s13 -- the Cloudflare docs carry what each code covers) and takes FLAG (log) or BLOCK (refuse). On the wire the codes are uppercase; the modules handle the casing -- author lowercase per the spec.
+`guardrails` requires BOTH `prompt` and `response` objects (an empty object means "evaluate nothing on this side"). Each control names a hazard-category code from Cloudflare's Guardrails taxonomy (p1, s1-s14 -- the Cloudflare docs carry what each code covers) and takes FLAG (log) or BLOCK (refuse). On the wire the codes are uppercase; the modules handle the casing -- author lowercase per the spec.
 
 ## Two credentials the provider forgot to mark
 
@@ -38,6 +38,12 @@ The provider schema ships a LEAKED EXAMPLE VALUE as the default rule id: every r
 ## ZDR and logging pull in opposite directions
 
 `zdr: true` (Zero Data Retention) tells Cloudflare to never store request/response bodies; `collect_logs`, `logpush`, and log management all exist to store or ship exactly that data. Cloudflare enforces the legal combinations server-side -- expect API rejections, not plan errors, when you ask for both. Decide the data posture first, then configure logging around it.
+
+## Billing posture: what is kept and what is reset
+
+`byok_only`, `multiprovider_enabled` and `log_classification` are kept when the manifest leaves them out: unset means "whatever the gateway has", so an adopted gateway imports with no change and a dashboard toggle survives the next apply. `workers_ai_billing_mode` is different: the provider defaults it to `postpaid` and sends that when it is unset, so a gateway switched to `unified` in the dashboard is switched back on the next apply unless the manifest declares `unified`.
+
+`byok_only: true` is the hard cost boundary: every model call must use a provider key stored in the gateway's Secrets Store (`store_id`), and a provider with no stored key fails the call rather than falling back to Unified Billing. Turn it on only after the keys for every provider your clients call are in the store.
 
 ## The five required scalars are required on purpose
 

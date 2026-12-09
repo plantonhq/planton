@@ -4,6 +4,9 @@ resource "cloudflare_queue" "main" {
   account_id = var.spec.account_id
   queue_name = var.spec.queue_name
 
+  # Create-only residency choice; empty is sent as null (no constraint).
+  jurisdiction = try(var.spec.jurisdiction, "") != "" ? var.spec.jurisdiction : null
+
   settings = local.queue_settings
 }
 

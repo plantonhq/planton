@@ -29,6 +29,15 @@ func kvPair(
 	if spec.Metadata != "" {
 		args.Metadata = pulumi.StringPtr(spec.Metadata)
 	}
+	// Expiry is sent only when set. Cloudflare never returns it on read: an
+	// expired entry reads as gone on a refresh, and the next update writes it
+	// again.
+	if spec.Expiration != nil {
+		args.Expiration = pulumi.Float64Ptr(float64(spec.GetExpiration()))
+	}
+	if spec.ExpirationTtl != nil {
+		args.ExpirationTtl = pulumi.Float64Ptr(float64(spec.GetExpirationTtl()))
+	}
 
 	created, err := workerskv.NewWorkersKv(
 		ctx,

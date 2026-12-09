@@ -63,6 +63,10 @@ var _ = ginkgo.Describe("CloudflareZeroTrustDeviceDefaultProfileSpec Custom Vali
 			spec.TunnelProtocol = "masque"
 			spec.LanAllowMinutes = proto.Int64(30)
 			spec.LanAllowSubnetSize = proto.Int64(24)
+			spec.Description = "every enrolled laptop"
+			spec.EnableDeviceCredentialAuthentication = true
+			spec.EnableNetbt = true
+			spec.UninstallProtection = true
 			gomega.Expect(protovalidate.Validate(validProfile(spec))).To(gomega.BeNil())
 		})
 

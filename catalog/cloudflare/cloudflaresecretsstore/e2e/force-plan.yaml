@@ -1,0 +1,15 @@
+# Offline-only force plan. The account holds a single Secrets Store slot,
+# which the minimal arm already uses, and a configured force never survives
+# an import (Cloudflare does not return it), so a live arm's import
+# round-trip would plan a replacement by construction. This file is NOT
+# under e2e/scenarios/. tofu plan against it proves the module sends force.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareSecretsStore
+metadata:
+  name: planton-oss-e2e-cloudflaresecretsstore-force
+  org: planton-oss
+  env: e2e
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: e2e-store-force
+  force: true

@@ -180,6 +180,31 @@ var _ = ginkgo.Describe("CloudflareRulesetSpec Validation", func() {
 			gomega.Expect(protovalidate.Validate(r)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts a set_config rule turning WebMCP on with named packs", func() {
+			r := validResource()
+			r.Spec.Phase = CloudflareRulesetSpec_http_config_settings
+			r.Spec.Rules = []*CloudflareRulesetRule{{
+				Expression: "true",
+				Action:     CloudflareRulesetRule_set_config,
+				ActionParameters: &CloudflareRulesetActionParameters{
+					WebmcpEnabled: boolPtr(true),
+					WebmcpPacks:   &CloudflareRulesetStringList{Values: []string{"cloudflare/commerce", "docs.search:v1", "team@acme"}},
+				},
+			}}
+			gomega.Expect(protovalidate.Validate(r)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts an empty WebMCP pack list (disable every pack)", func() {
+			r := validResource()
+			r.Spec.Phase = CloudflareRulesetSpec_http_config_settings
+			r.Spec.Rules = []*CloudflareRulesetRule{{
+				Expression:       "true",
+				Action:           CloudflareRulesetRule_set_config,
+				ActionParameters: &CloudflareRulesetActionParameters{WebmcpPacks: &CloudflareRulesetStringList{}},
+			}}
+			gomega.Expect(protovalidate.Validate(r)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts an advanced cache rule with custom cache key", func() {
 			r := validResource()
 			r.Spec.Phase = CloudflareRulesetSpec_http_request_cache_settings
@@ -496,6 +521,46 @@ var _ = ginkgo.Describe("CloudflareRulesetSpec Validation", func() {
 			err := protovalidate.Validate(r)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 			gomega.Expect(err.Error()).To(gomega.ContainSubstring("sensitivity_level"))
+		})
+
+		ginkgo.It("rejects WebMCP settings on a rule that is not set_config", func() {
+			for _, ap := range []*CloudflareRulesetActionParameters{
+				{WebmcpEnabled: boolPtr(true)},
+				{WebmcpPacks: &CloudflareRulesetStringList{}},
+			} {
+				r := validResource()
+				r.Spec.Rules[0].ActionParameters = ap
+				err := protovalidate.Validate(r)
+				gomega.Expect(err).ToNot(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("webmcp"))
+			}
+		})
+
+		ginkgo.It("rejects malformed, duplicate, oversized or too many WebMCP packs", func() {
+			tooMany := make([]string, 101)
+			for i := range tooMany {
+				tooMany[i] = "pack-" + string(rune('a'+i%26)) + string(rune('a'+i/26))
+			}
+			long := make([]byte, 129)
+			for i := range long {
+				long[i] = 'a'
+			}
+			for _, packs := range [][]string{
+				{"has space"},
+				{""},
+				{"dup", "dup"},
+				{string(long)},
+				tooMany,
+			} {
+				r := validResource()
+				r.Spec.Phase = CloudflareRulesetSpec_http_config_settings
+				r.Spec.Rules = []*CloudflareRulesetRule{{
+					Expression:       "true",
+					Action:           CloudflareRulesetRule_set_config,
+					ActionParameters: &CloudflareRulesetActionParameters{WebmcpPacks: &CloudflareRulesetStringList{Values: packs}},
+				}}
+				gomega.Expect(protovalidate.Validate(r)).ToNot(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("rejects a ratelimit with empty characteristics", func() {

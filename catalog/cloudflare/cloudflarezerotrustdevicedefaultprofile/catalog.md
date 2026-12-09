@@ -97,7 +97,9 @@ These are the most important decisions when configuring the default device profi
 
 **A blank `tunnelProtocol` is a reset, not a no-op** — an empty value resets the account to Cloudflare's default protocol. On accounts running a non-default protocol, declare it explicitly or an apply silently flips the fleet back.
 
-**Unset fields never fight the dashboard** — every optional toggle and timer is only sent when set, so this resource can manage exactly the settings you declare and leave the rest to Cloudflare's defaults or manual configuration.
+**Declare what the dashboard changed** — the modules send only the toggles and timers you set, but the provider resets each one that carries a Cloudflare default (`switchLocked`, `allowedToLeave`, `captivePortal`, `tunnelProtocol`, and kin) to that default when the manifest leaves it out. `enableDeviceCredentialAuthentication`, `enableNetbt` and `uninstallProtection` are always sent, false unless declared; an empty `description` clears it, and `dnsSearchSuffixes` is managed whole (above). Before adopting a profile, copy every value the dashboard changed into the manifest.
+
+**Windows and Entra device controls** — `enableDeviceCredentialAuthentication` lets WARP re-authenticate users silently with Microsoft Entra device credentials; `enableNetbt` turns on NetBIOS over TCP/IP on the Windows WARP interface (off by default for security); `uninstallProtection` makes uninstalling WARP on Windows require an override code, completing a hard-locked fleet alongside `switchLocked` and `allowedToLeave: false`.
 
 ## Outputs and Dependencies
 
@@ -123,7 +125,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
-**Locked fleet baseline** — the managed-fleet shape: users cannot turn WARP off, unenroll, or switch modes; a disabled client self-reconnects after ten minutes with the standard captive-portal grace for hotel and airport Wi-Fi. Start from the **Locked fleet baseline** preset.
+**Locked fleet baseline** — the managed-fleet shape: users cannot turn WARP off, unenroll, switch modes, or uninstall it on Windows without an override code; a disabled client self-reconnects after ten minutes with the standard captive-portal grace for hotel and airport Wi-Fi. Start from the **Locked fleet baseline** preset.
 
 **Split tunnel with on-prem DNS** — the hybrid-office shape: private LAN ranges and printer discovery stay off the tunnel, Microsoft 365 IPs are excluded automatically, short hostnames complete in the corp domain, and internal suffixes resolve against the on-prem resolver through the fallback list (with the seeded `localhost` and `home.arpa` rows re-declared deliberately). Start from the **Split tunnel with on-prem DNS** preset.
 

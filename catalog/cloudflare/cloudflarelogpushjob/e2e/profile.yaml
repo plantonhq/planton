@@ -25,7 +25,12 @@ spec:
   # (PLANTON_E2E_CLOUDFLARE_ZONE_ID) plus the existing
   # PLANTON_E2E_CLOUDFLARE_LOGPUSH_R2_DESTINATION -- both lanes then run
   # unchanged. The offline e2e/manifest.yaml remains the shape proof
-  # (account scope + ownership-challenge fold included).
+  # (account scope + ownership-challenge fold included, and the
+  # attack-traffic filter, which also stays out of the live arm once it is
+  # unblocked: the filter rides the same Enterprise entitlement, and the
+  # live arm keeps the measured minimal shape). The datasets that need
+  # Magic Transit (magic_bgp_logs) or the AI Gateway and Account Abuse
+  # Protection products are accepted values proven by spec tests only.
   #
   # Standing watch items for the unblocking session: (1) `kind` is
   # rejected on update (HTTP 400) despite planning in-place -- never

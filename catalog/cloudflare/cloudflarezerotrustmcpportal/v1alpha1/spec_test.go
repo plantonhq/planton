@@ -63,9 +63,29 @@ var _ = ginkgo.Describe("CloudflareZeroTrustMcpPortalSpec Custom Validation Test
 			}
 			gomega.Expect(protovalidate.Validate(validPortal(spec))).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept every code_mode policy", func() {
+			for _, mode := range []string{"off", "opt_in", "default_on", "enforced"} {
+				spec := baseSpec()
+				spec.CodeMode = strPtr(mode)
+				gomega.Expect(protovalidate.Validate(validPortal(spec))).To(gomega.BeNil(), mode)
+			}
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.It("should reject an unknown code_mode policy", func() {
+			spec := baseSpec()
+			spec.CodeMode = strPtr("on")
+			gomega.Expect(protovalidate.Validate(validPortal(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an empty code_mode -- leave it unset to keep the portal's policy", func() {
+			spec := baseSpec()
+			spec.CodeMode = strPtr("")
+			gomega.Expect(protovalidate.Validate(validPortal(spec))).NotTo(gomega.BeNil())
+		})
 
 		ginkgo.It("should reject a missing portal_id", func() {
 			spec := baseSpec()
@@ -113,3 +133,5 @@ var _ = ginkgo.Describe("CloudflareZeroTrustMcpPortalSpec Custom Validation Test
 })
 
 func boolPtr(b bool) *bool { return &b }
+
+func strPtr(s string) *string { return &s }

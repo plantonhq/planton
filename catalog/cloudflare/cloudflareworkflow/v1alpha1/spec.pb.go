@@ -61,7 +61,17 @@ type CloudflareWorkflowSpec struct {
 	Limits *CloudflareWorkflowLimits `protobuf:"bytes,6,opt,name=limits,proto3" json:"limits,omitempty"`
 	// Cron triggers that start new workflow instances on a schedule. Each
 	// entry is one cron expression evaluated in UTC.
-	Schedules     []*CloudflareWorkflowSchedule `protobuf:"bytes,7,rep,name=schedules,proto3" json:"schedules,omitempty"`
+	Schedules []*CloudflareWorkflowSchedule `protobuf:"bytes,7,rep,name=schedules,proto3" json:"schedules,omitempty"`
+	// Jurisdiction where instances of this workflow run and store their data:
+	// "eu", "fedramp" or "us". Leave it empty to run without a jurisdiction
+	// restriction. Create-only: Cloudflare accepts it only when the workflow is
+	// created and cannot change it afterwards, so both modules send it at
+	// create and ignore any later edit. To move a workflow to another
+	// jurisdiction, register it under a new workflow_name.
+	Jurisdiction string `protobuf:"bytes,8,opt,name=jurisdiction,proto3" json:"jurisdiction,omitempty"`
+	// How many instances of this workflow may run at the same time. Omit to
+	// keep Cloudflare's default (the account's own concurrency limit).
+	Concurrency   *CloudflareWorkflowConcurrency `protobuf:"bytes,9,opt,name=concurrency,proto3" json:"concurrency,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -141,6 +151,20 @@ func (x *CloudflareWorkflowSpec) GetLimits() *CloudflareWorkflowLimits {
 func (x *CloudflareWorkflowSpec) GetSchedules() []*CloudflareWorkflowSchedule {
 	if x != nil {
 		return x.Schedules
+	}
+	return nil
+}
+
+func (x *CloudflareWorkflowSpec) GetJurisdiction() string {
+	if x != nil {
+		return x.Jurisdiction
+	}
+	return ""
+}
+
+func (x *CloudflareWorkflowSpec) GetConcurrency() *CloudflareWorkflowConcurrency {
+	if x != nil {
+		return x.Concurrency
 	}
 	return nil
 }
@@ -254,6 +278,58 @@ func (x *CloudflareWorkflowLimits) GetSteps() int64 {
 	return 0
 }
 
+// CloudflareWorkflowConcurrency caps how many instances of the workflow run
+// at once.
+type CloudflareWorkflowConcurrency struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The maximum number of instances of this workflow that run concurrently.
+	// Instances created beyond it are queued and start as running instances
+	// finish. Must be at least 1 and must not exceed the account's concurrency
+	// limit. Cloudflare does not return it on read, so a value changed in the
+	// dashboard is not seen as drift; the next apply sends the manifest's
+	// value again (in place).
+	Limit         *int64 `protobuf:"varint,1,opt,name=limit,proto3,oneof" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareWorkflowConcurrency) Reset() {
+	*x = CloudflareWorkflowConcurrency{}
+	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareWorkflowConcurrency) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareWorkflowConcurrency) ProtoMessage() {}
+
+func (x *CloudflareWorkflowConcurrency) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareWorkflowConcurrency.ProtoReflect.Descriptor instead.
+func (*CloudflareWorkflowConcurrency) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CloudflareWorkflowConcurrency) GetLimit() int64 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
 // CloudflareWorkflowSchedule starts new instances on a cron cadence.
 type CloudflareWorkflowSchedule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -266,7 +342,7 @@ type CloudflareWorkflowSchedule struct {
 
 func (x *CloudflareWorkflowSchedule) Reset() {
 	*x = CloudflareWorkflowSchedule{}
-	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -278,7 +354,7 @@ func (x *CloudflareWorkflowSchedule) String() string {
 func (*CloudflareWorkflowSchedule) ProtoMessage() {}
 
 func (x *CloudflareWorkflowSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -291,7 +367,7 @@ func (x *CloudflareWorkflowSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareWorkflowSchedule.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkflowSchedule) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CloudflareWorkflowSchedule) GetCron() string {
@@ -305,7 +381,7 @@ var File_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/cloudflare/cloudflareworkflow/v1alpha1/spec.proto\x122dev.planton.cloudflare.cloudflareworkflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xcd\x05\n" +
+	"9catalog/cloudflare/cloudflareworkflow/v1alpha1/spec.proto\x122dev.planton.cloudflare.cloudflareworkflow.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xf7\a\n" +
 	"\x16CloudflareWorkflowSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -317,13 +393,19 @@ const file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDesc = "
 	"scriptName\x12|\n" +
 	"\x11default_retention\x18\x05 \x01(\v2O.dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowRetentionR\x10defaultRetention\x12d\n" +
 	"\x06limits\x18\x06 \x01(\v2L.dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowLimitsR\x06limits\x12l\n" +
-	"\tschedules\x18\a \x03(\v2N.dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowScheduleR\tschedules\"s\n" +
+	"\tschedules\x18\a \x03(\v2N.dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowScheduleR\tschedules\x12\xb2\x01\n" +
+	"\fjurisdiction\x18\b \x01(\tB\x8d\x01\xbaH\x89\x01\xba\x01\x85\x01\n" +
+	"\x12jurisdiction.valid\x12@jurisdiction must be one of \"eu\", \"fedramp\", \"us\", or left empty\x1a-this == '' || this in ['eu', 'fedramp', 'us']R\fjurisdiction\x12s\n" +
+	"\vconcurrency\x18\t \x01(\v2Q.dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowConcurrencyR\vconcurrency\"s\n" +
 	"\x1bCloudflareWorkflowRetention\x12'\n" +
 	"\x0ferror_retention\x18\x01 \x01(\tR\x0eerrorRetention\x12+\n" +
 	"\x11success_retention\x18\x02 \x01(\tR\x10successRetention\"H\n" +
 	"\x18CloudflareWorkflowLimits\x12\"\n" +
 	"\x05steps\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x01H\x00R\x05steps\x88\x01\x01B\b\n" +
-	"\x06_steps\"8\n" +
+	"\x06_steps\"M\n" +
+	"\x1dCloudflareWorkflowConcurrency\x12\"\n" +
+	"\x05limit\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x01H\x00R\x05limit\x88\x01\x01B\b\n" +
+	"\x06_limit\"8\n" +
 	"\x1aCloudflareWorkflowSchedule\x12\x1a\n" +
 	"\x04cron\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04cronB\x98\x03\n" +
 	"6com.dev.planton.cloudflare.cloudflareworkflow.v1alpha1B\tSpecProtoP\x01Zfgithub.com/plantonhq/planton/catalog/cloudflare/cloudflareworkflow/v1alpha1;cloudflareworkflowv1alpha1\xa2\x02\x04DPCC\xaa\x022Dev.Planton.Cloudflare.Cloudflareworkflow.V1alpha1\xca\x022Dev\\Planton\\Cloudflare\\Cloudflareworkflow\\V1alpha1\xe2\x02>Dev\\Planton\\Cloudflare\\Cloudflareworkflow\\V1alpha1\\GPBMetadata\xea\x026Dev::Planton::Cloudflare::Cloudflareworkflow::V1alpha1b\x06proto3"
@@ -340,24 +422,26 @@ func file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDescGZIP(
 	return file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_goTypes = []any{
-	(*CloudflareWorkflowSpec)(nil),      // 0: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec
-	(*CloudflareWorkflowRetention)(nil), // 1: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowRetention
-	(*CloudflareWorkflowLimits)(nil),    // 2: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowLimits
-	(*CloudflareWorkflowSchedule)(nil),  // 3: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSchedule
-	(*v1.StringValueOrRef)(nil),         // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareWorkflowSpec)(nil),        // 0: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec
+	(*CloudflareWorkflowRetention)(nil),   // 1: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowRetention
+	(*CloudflareWorkflowLimits)(nil),      // 2: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowLimits
+	(*CloudflareWorkflowConcurrency)(nil), // 3: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowConcurrency
+	(*CloudflareWorkflowSchedule)(nil),    // 4: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSchedule
+	(*v1.StringValueOrRef)(nil),           // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_depIdxs = []int32{
-	4, // 0: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.script_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	5, // 0: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.script_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	1, // 1: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.default_retention:type_name -> dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowRetention
 	2, // 2: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.limits:type_name -> dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowLimits
-	3, // 3: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.schedules:type_name -> dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSchedule
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4, // 3: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.schedules:type_name -> dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSchedule
+	3, // 4: dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowSpec.concurrency:type_name -> dev.planton.cloudflare.cloudflareworkflow.v1alpha1.CloudflareWorkflowConcurrency
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_init() }
@@ -366,13 +450,14 @@ func file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_init() {
 		return
 	}
 	file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflareworkflow_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

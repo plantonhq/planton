@@ -65,6 +65,7 @@ variable "spec" {
         s11 = optional(string, "")
         s12 = optional(string, "")
         s13 = optional(string, "")
+        s14 = optional(string, "")
       })
       response = object({
         p1  = optional(string, "")
@@ -81,6 +82,7 @@ variable "spec" {
         s11 = optional(string, "")
         s12 = optional(string, "")
         s13 = optional(string, "")
+        s14 = optional(string, "")
       })
     }))
     otel = optional(list(object({
@@ -154,5 +156,8 @@ variable "spec" {
         }))
       }))
     })), [])
+    multiprovider_enabled = optional(bool)
+    byok_only             = optional(bool)
+    log_classification    = optional(bool)
   })
 }

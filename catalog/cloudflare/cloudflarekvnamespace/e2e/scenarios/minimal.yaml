@@ -1,8 +1,9 @@
 # Minimal CloudflareKvNamespace scenario: one namespace with a run-scoped
 # title. KV namespace titles are unique within an account, so the title
 # carries the run id to keep concurrent lanes from colliding. The account
-# comes from the harness env. The kind's whole spec surface is title +
-# account, so this single scenario exercises it completely.
+# comes from the harness env. Jurisdiction rides its own arm
+# (scenarios/jurisdiction.yaml); the instant mode is plan-proven offline
+# (e2e/instant-plan.yaml).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareKvNamespace
 metadata:

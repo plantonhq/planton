@@ -31,6 +31,8 @@ spec:
 |---|---|---|---|---|
 | `spec.namespaceName` | `string` | yes |  |  |
 | `spec.accountId` | `string` | yes |  |  |
+| `spec.jurisdiction` | `string` |  |  |  |
+| `spec.mode` | `string` |  |  |  |
 
 ## Field Details
 
@@ -50,6 +52,32 @@ maps to the namespace's `title` in the Cloudflare API.
 The Cloudflare account ID that owns this KV namespace.
 
 - rule: {"required":true,"string":{"len":"32","pattern":"^[0-9a-fA-F]{32}$"}}
+
+### spec.jurisdiction
+
+`string`
+
+Data-residency jurisdiction: the namespace durably stores its data only
+inside it. One of "eu" (European Union), "us" (United States) or "fedramp"
+(US FedRAMP). Leave empty for no residency constraint. Fixed at creation:
+changing or removing it replaces the namespace, which deletes every entry
+it holds.
+
+- rule: jurisdiction must be one of "eu", "us", "fedramp" (or left empty)
+
+### spec.mode
+
+`string`
+
+Storage mode. "instant" creates a KV Instant namespace: writes reach every
+edge location in well under a second, at the cost of tight limits (no
+per-key metadata, keys up to 300 bytes, about 1 MB and 10,000 keys per
+namespace, one write per second) and a different price list. KV Instant is
+in private beta: the account must be enrolled. Leave empty for a classic
+namespace. Fixed at creation: changing it replaces the namespace, which
+deletes every entry it holds.
+
+- rule: mode must be "instant" (or left empty for a classic namespace)
 
 ## Outputs
 

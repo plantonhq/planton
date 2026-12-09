@@ -63,6 +63,10 @@ variable "spec" {
       environment        = optional(string, "")
       namespace_id       = optional(string, "")
       dispatch_namespace = optional(string, "")
+      retry = optional(object({
+        max_attempts = optional(number)
+        timeout_ms   = optional(number)
+      }))
     })), [])
     analytics_engine_datasets = optional(list(object({
       name    = string
@@ -83,8 +87,10 @@ variable "spec" {
       previews_enabled = optional(bool, false)
     }))
     custom_domains = optional(list(object({
-      hostname = string
-      zone_id  = optional(string, "")
+      hostname         = string
+      zone_id          = optional(string, "")
+      enabled          = optional(bool)
+      previews_enabled = optional(bool)
     })), [])
     routes = optional(list(object({
       zone_id = string
@@ -99,14 +105,23 @@ variable "spec" {
         invocation_logs    = optional(bool, false)
         destinations       = optional(list(string), [])
         head_sampling_rate = optional(number, 0)
-        persist            = optional(bool, false)
+        persist            = optional(bool)
       }))
       traces = optional(object({
         destinations       = optional(list(string), [])
         enabled            = optional(bool, false)
         head_sampling_rate = optional(number, 0)
-        persist            = optional(bool, false)
+        persist            = optional(bool)
         propagation_policy = optional(string, "")
+      }))
+      agents = optional(object({
+        enabled            = optional(bool, false)
+        head_sampling_rate = optional(number, 0)
+        persist            = optional(bool)
+      }))
+      redact_query_string = optional(bool, false)
+      issues = optional(object({
+        enabled = optional(bool)
       }))
     }))
     placement = optional(object({
@@ -140,6 +155,7 @@ variable "spec" {
         redirects              = optional(string, "")
         run_worker_first       = optional(bool, false)
         run_worker_first_rules = optional(list(string), [])
+        base_path              = optional(string, "")
       }))
       binding_name = optional(string, "")
     }))
@@ -209,6 +225,7 @@ variable "spec" {
         worker = optional(object({
           service     = optional(string, "")
           environment = optional(string, "")
+          entrypoint  = optional(string, "")
         }))
       }))
     })), [])
@@ -272,7 +289,6 @@ variable "spec" {
       name          = string
       instance_name = string
       namespace     = optional(string, "")
-      app_id        = optional(string, "")
     })), [])
     ai_search_namespaces = optional(list(object({
       name      = string
@@ -301,5 +317,38 @@ variable "spec" {
       name    = string
       service = string
     })), [])
+    worker_loaders = optional(list(object({
+      name = string
+    })), [])
+    messaging = optional(list(object({
+      name      = string
+      namespace = string
+    })), [])
+    artifacts = optional(list(object({
+      name      = string
+      namespace = string
+    })), [])
+    k2 = optional(list(object({
+      name   = string
+      stream = string
+    })), [])
+    flagship = optional(list(object({
+      name   = string
+      app_id = string
+    })), [])
+    code_update_strategy = optional(object({
+      mode      = string
+      max_delay = optional(number)
+    }))
+    bindings_inherit = optional(string, "")
+    force            = optional(bool)
+    files = optional(map(object({
+      content_type   = string
+      content_base64 = optional(string)
+      r2 = optional(object({
+        bucket = string
+        path   = string
+      }))
+    })), {})
   })
 }

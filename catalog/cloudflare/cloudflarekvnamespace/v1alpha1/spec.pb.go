@@ -32,7 +32,21 @@ type CloudflareKvNamespaceSpec struct {
 	// maps to the namespace's `title` in the Cloudflare API.
 	NamespaceName string `protobuf:"bytes,1,opt,name=namespace_name,json=namespaceName,proto3" json:"namespace_name,omitempty"`
 	// The Cloudflare account ID that owns this KV namespace.
-	AccountId     string `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AccountId string `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// Data-residency jurisdiction: the namespace durably stores its data only
+	// inside it. One of "eu" (European Union), "us" (United States) or "fedramp"
+	// (US FedRAMP). Leave empty for no residency constraint. Fixed at creation:
+	// changing or removing it replaces the namespace, which deletes every entry
+	// it holds.
+	Jurisdiction string `protobuf:"bytes,3,opt,name=jurisdiction,proto3" json:"jurisdiction,omitempty"`
+	// Storage mode. "instant" creates a KV Instant namespace: writes reach every
+	// edge location in well under a second, at the cost of tight limits (no
+	// per-key metadata, keys up to 300 bytes, about 1 MB and 10,000 keys per
+	// namespace, one write per second) and a different price list. KV Instant is
+	// in private beta: the account must be enrolled. Leave empty for a classic
+	// namespace. Fixed at creation: changing it replaces the namespace, which
+	// deletes every entry it holds.
+	Mode          string `protobuf:"bytes,4,opt,name=mode,proto3" json:"mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -81,16 +95,35 @@ func (x *CloudflareKvNamespaceSpec) GetAccountId() string {
 	return ""
 }
 
+func (x *CloudflareKvNamespaceSpec) GetJurisdiction() string {
+	if x != nil {
+		return x.Jurisdiction
+	}
+	return ""
+}
+
+func (x *CloudflareKvNamespaceSpec) GetMode() string {
+	if x != nil {
+		return x.Mode
+	}
+	return ""
+}
+
 var File_catalog_cloudflare_cloudflarekvnamespace_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarekvnamespace_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/cloudflare/cloudflarekvnamespace/v1alpha1/spec.proto\x125dev.planton.cloudflare.cloudflarekvnamespace.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\x8d\x01\n" +
+	"<catalog/cloudflare/cloudflarekvnamespace/v1alpha1/spec.proto\x125dev.planton.cloudflare.cloudflarekvnamespace.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xcd\x03\n" +
 	"\x19CloudflareKvNamespaceSpec\x121\n" +
 	"\x0enamespace_name\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x18@R\rnamespaceName\x12=\n" +
 	"\n" +
-	"account_id\x18\x02 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountIdB\xad\x03\n" +
+	"account_id\x18\x02 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12\xb3\x01\n" +
+	"\fjurisdiction\x18\x03 \x01(\tB\x8e\x01\xbaH\x8a\x01\xba\x01\x86\x01\n" +
+	"\x12jurisdiction.valid\x12Ajurisdiction must be one of \"eu\", \"us\", \"fedramp\" (or left empty)\x1a-this == '' || this in ['eu', 'us', 'fedramp']R\fjurisdiction\x12\x87\x01\n" +
+	"\x04mode\x18\x04 \x01(\tBs\xbaHp\xba\x01m\n" +
+	"\n" +
+	"mode.valid\x12>mode must be \"instant\" (or left empty for a classic namespace)\x1a\x1fthis == '' || this == 'instant'R\x04modeB\xad\x03\n" +
 	"9com.dev.planton.cloudflare.cloudflarekvnamespace.v1alpha1B\tSpecProtoP\x01Zlgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarekvnamespace/v1alpha1;cloudflarekvnamespacev1alpha1\xa2\x02\x04DPCC\xaa\x025Dev.Planton.Cloudflare.Cloudflarekvnamespace.V1alpha1\xca\x025Dev\\Planton\\Cloudflare\\Cloudflarekvnamespace\\V1alpha1\xe2\x02ADev\\Planton\\Cloudflare\\Cloudflarekvnamespace\\V1alpha1\\GPBMetadata\xea\x029Dev::Planton::Cloudflare::Cloudflarekvnamespace::V1alpha1b\x06proto3"
 
 var (

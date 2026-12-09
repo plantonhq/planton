@@ -36,6 +36,7 @@ spec:
   hostname: mcp.example.com
   name: Engineering Tools
   description: MCP servers for the engineering org
+  code_mode: default_on
   servers:
     - server_id:
         value: docs-search
@@ -54,7 +55,7 @@ spec:
 | `spec.hostname` | `string` | yes |  |  |
 | `spec.name` | `string` | yes |  |  |
 | `spec.description` | `string` |  |  |  |
-| `spec.allowCodeMode` | `bool` |  | `true` |  |
+| `spec.codeMode` | `string` |  |  |  |
 | `spec.secureWebGateway` | `bool` |  |  |  |
 | `spec.servers` | `[]CloudflareZeroTrustMcpPortalServer` |  |  |  |
 | `spec.servers[].serverId` | `string \| valueFrom` | yes |  | CloudflareZeroTrustMcpServer (`status.outputs.server_id`) |
@@ -118,15 +119,26 @@ The portal's display name, shown to users.
 
 A free-form description of the portal.
 
-### spec.allowCodeMode
+### spec.codeMode
 
-`bool` · optional (explicit presence)
+`string` · optional (explicit presence)
 
-Whether users may connect coding agents in code mode (the portal
-feature that lets clients execute code against portal tools).
-Cloudflare's default is enabled; set false to disable.
+The portal's Code Mode policy: whether connecting clients may execute
+code against portal tools instead of calling them one at a time.
 
-- default: `true`
+  off        -- Code Mode is unavailable; the codemode query parameter
+                is ignored.
+  opt_in     -- Code Mode is off by default; a client turns it on by
+                connecting with ?codemode=search_and_execute.
+  default_on -- Code Mode is on by default; a client opts out by
+                connecting with ?codemode=off.
+  enforced   -- Code Mode is always on; the query parameter is ignored.
+
+Unset sends nothing: a new portal starts at opt_in, and an existing
+portal keeps the policy it holds (including one set in the dashboard).
+Changing it updates the portal in place.
+
+- rule: code_mode must be one of off, opt_in, default_on, enforced
 
 ### spec.secureWebGateway
 

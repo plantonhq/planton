@@ -7,6 +7,7 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	"github.com/plantonhq/planton/shared"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestCloudflareSecretsStoreSpec(t *testing.T) {
@@ -37,6 +38,18 @@ var _ = ginkgo.Describe("CloudflareSecretsStoreSpec Custom Validation Tests", fu
 				Name:      "account-secrets",
 			})
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept force set either way", func() {
+			for _, force := range []bool{true, false} {
+				input := validStore(&CloudflareSecretsStoreSpec{
+					AccountId: testAccountID,
+					Name:      "account-secrets",
+					Force:     proto.Bool(force),
+				})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+				gomega.Expect(input.GetSpec().Force).NotTo(gomega.BeNil())
+			}
 		})
 	})
 

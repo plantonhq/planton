@@ -65,9 +65,33 @@ var _ = ginkgo.Describe("CloudflareLoadBalancerPoolSpec Custom Validation Tests"
 			in.Spec.OriginSteering = &CloudflareLoadBalancerPoolOriginSteering{Policy: "least_connections"}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+
+		ginkgo.It("accepts regional health sources with a check region", func() {
+			in := validPool()
+			in.Spec.CheckRegions = []CloudflareLoadBalancerPoolCheckRegion{CloudflareLoadBalancerPoolCheckRegion_WEU}
+			in.Spec.HealthSources = []string{"regional", "global"}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+		ginkgo.It("rejects health sources other than exactly regional then global", func() {
+			for _, hs := range [][]string{{"regional"}, {"global", "regional"}, {"local", "global"}, {"regional", "global", "global"}} {
+				in := validPool()
+				in.Spec.CheckRegions = []CloudflareLoadBalancerPoolCheckRegion{CloudflareLoadBalancerPoolCheckRegion_WEU}
+				in.Spec.HealthSources = hs
+				gomega.Expect(protovalidate.Validate(in)).NotTo(gomega.BeNil(), "health_sources %v", hs)
+			}
+		})
+
+		ginkgo.It("rejects regional health sources without a check region", func() {
+			in := validPool()
+			in.Spec.HealthSources = []string{"regional", "global"}
+			err := protovalidate.Validate(in)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("requires at least one check_regions entry"))
+		})
+
 		ginkgo.It("rejects a non-hex account_id", func() {
 			in := validPool()
 			in.Spec.AccountId = "not-valid"

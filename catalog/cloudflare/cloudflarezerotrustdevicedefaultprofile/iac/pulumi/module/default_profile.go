@@ -15,8 +15,10 @@ import (
 //
 // The profile always exists on the account -- create and update are the same
 // PATCH against the singleton, and DESTROY IS A NO-OP that leaves the
-// last-applied values standing. Unset spec fields are never sent, leaving
-// the live value (or Cloudflare's default) untouched.
+// last-applied values standing. Unset optional spec fields are never sent,
+// leaving the live value (or Cloudflare's default) untouched. The plain
+// fields are the manifest's to own: description (empty clears it) and the
+// three Windows/Entra toggles (always sent, false by default).
 func defaultProfile(
 	ctx *pulumi.Context,
 	locals *Locals,
@@ -70,6 +72,14 @@ func defaultProfile(
 	if spec.LanAllowSubnetSize != nil {
 		args.LanAllowSubnetSize = pulumi.Float64Ptr(float64(spec.GetLanAllowSubnetSize()))
 	}
+
+	// The description is always sent: the PATCH skips an unset value, so only
+	// an empty string clears one set in the dashboard. The provider resets the
+	// three toggles to false when unset, so they are always sent too.
+	args.Description = pulumi.String(spec.Description)
+	args.EnableDeviceCredentialAuthentication = pulumi.Bool(spec.EnableDeviceCredentialAuthentication)
+	args.EnableNetbt = pulumi.Bool(spec.EnableNetbt)
+	args.UninstallProtection = pulumi.Bool(spec.UninstallProtection)
 
 	// Split tunnel: exclude and include are mutually exclusive (spec
 	// validation enforces it). Each entry carries exactly one of address or

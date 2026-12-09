@@ -23,6 +23,11 @@ func queue(
 		QueueName: pulumi.String(spec.QueueName),
 	}
 
+	// Create-only residency choice; empty means unset and is not sent.
+	if spec.Jurisdiction != "" {
+		queueArgs.Jurisdiction = pulumi.String(spec.Jurisdiction)
+	}
+
 	if s := spec.Settings; s != nil {
 		settingsArgs := &cfqueue.QueueSettingsArgs{
 			DeliveryPaused: pulumi.Bool(s.DeliveryPaused),

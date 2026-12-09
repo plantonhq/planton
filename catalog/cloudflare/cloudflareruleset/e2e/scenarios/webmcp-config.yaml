@@ -1,0 +1,40 @@
+# WebMCP CloudflareRuleset scenario: a zone-scoped configuration ruleset
+# (http_config_settings phase) with one set_config rule that turns the
+# WebMCP bridge on for a marker path and sends an empty pack list, which
+# disables every bundled tool pack. Proves the two WebMCP settings through
+# the full lifecycle on the free fixture zone: webmcp_enabled, and the
+# present-but-empty webmcp_packs wrapper that the modules send as [] (an
+# absent wrapper would be sent as null and keep the live packs).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareRuleset
+metadata:
+  name: planton-oss-e2e-cloudflareruleset-webmcp
+  id: planton-oss-e2e-cloudflareruleset-webmcp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareruleset
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  zone_id:
+    valueFrom:
+      kind: CloudflareDnsZone
+      name: planton-oss-e2e-cloudflarednszone-prereq
+      fieldPath: status.outputs.zone_id
+  ruleset_kind: zone
+  phase: http_config_settings
+  name: planton-e2e-webmcp
+  rules:
+    - ref: webmcp-marker-path
+      expression: 'starts_with(http.request.uri.path, "/planton-e2e-webmcp")'
+      action: set_config
+      description: planton e2e WebMCP bridge with every pack off
+      enabled: true
+      action_parameters:
+        webmcp_enabled: true
+        webmcp_packs:
+          values: []

@@ -93,6 +93,7 @@ spec:
 |-------|------|-------------|
 | `region` | string | Geographic region for the primary database. Valid values: `weur`, `eeur`, `apac`, `oc`, `wnam`, `enam`. If omitted, Cloudflare selects a default. |
 | `read_replication` | object | Read replication configuration (Beta). Contains `mode` field: `"auto"` or `"disabled"`. |
+| `jurisdiction` | string | Data-residency jurisdiction: `eu`, `us` or `fedramp`. The database runs and stores its data only inside it. Mutually exclusive with `region`. Fixed at creation: changing it replaces the database and destroys its data. |
 
 ### Supported Regions
 

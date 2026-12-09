@@ -14,6 +14,13 @@ locals {
   # An absent limits block keeps Cloudflare's defaults.
   limits = try(var.spec.limits.steps, null) != null ? { steps = var.spec.limits.steps } : null
 
+  # An absent concurrency block keeps Cloudflare's default (the account's
+  # concurrency limit).
+  concurrency = try(var.spec.concurrency.limit, null) != null ? { limit = var.spec.concurrency.limit } : null
+
+  # Empty means no jurisdiction restriction: send null.
+  jurisdiction = var.spec.jurisdiction != "" ? var.spec.jurisdiction : null
+
   schedules = length(coalesce(var.spec.schedules, [])) > 0 ? [
     for schedule in var.spec.schedules : { cron = schedule.cron }
   ] : null

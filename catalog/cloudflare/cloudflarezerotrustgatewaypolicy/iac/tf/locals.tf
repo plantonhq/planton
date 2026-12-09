@@ -80,7 +80,10 @@ locals {
       ipv4_fallback = var.spec.rule_settings.egress.ipv4_fallback != "" ? var.spec.rule_settings.egress.ipv4_fallback : null
       ipv6          = var.spec.rule_settings.egress.ipv6 != "" ? var.spec.rule_settings.egress.ipv6 : null
     }, null)
-    forensic_copy                      = try(var.spec.rule_settings.forensic_copy, null)
+    forensic_copy = try(var.spec.rule_settings.forensic_copy, null)
+    # The Worker reference arrives as its literal public id (the spec's
+    # reference is resolved before the module runs).
+    forward                            = try(var.spec.rule_settings.forward, null)
     ignore_cname_category_matches      = try(var.spec.rule_settings.ignore_cname_category_matches, null)
     insecure_disable_dnssec_validation = try(var.spec.rule_settings.insecure_disable_dnssec_validation, null)
     ip_categories                      = try(var.spec.rule_settings.ip_categories, null)

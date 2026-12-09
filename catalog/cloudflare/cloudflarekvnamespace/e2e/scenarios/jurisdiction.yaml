@@ -1,0 +1,23 @@
+# Jurisdiction CloudflareKvNamespace scenario: a namespace pinned to the EU
+# data-residency jurisdiction, proving the create-time jurisdiction reaches
+# Cloudflare and reads back unchanged (the apply-idempotency re-plan and the
+# import round-trip would show a replace otherwise). The title carries the
+# run id (titles are unique within an account).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareKvNamespace
+metadata:
+  name: planton-oss-e2e-cloudflarekvnamespace-jurisdiction
+  id: planton-oss-e2e-cloudflarekvnamespace-jurisdiction
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarekvnamespace
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  namespaceName: planton-e2e-${E2E_RUN_ID}-kv-eu
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  jurisdiction: eu

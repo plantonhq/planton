@@ -1,0 +1,141 @@
+{
+  "version": "4.171.1",
+  "definedEnvironments": [],
+  "configs": {
+    "": {
+      "configPath": "<project>/wrangler.toml",
+      "userConfigPath": "<project>/wrangler.toml",
+      "topLevelName": "settings",
+      "definedEnvironments": [],
+      "compatibility_date": "2025-06-01",
+      "compatibility_flags": [],
+      "jsx_factory": "React.createElement",
+      "jsx_fragment": "React.Fragment",
+      "rules": [],
+      "name": "settings",
+      "main": "<project>/src/index.ts",
+      "triggers": {},
+      "build": {
+        "watch_dir": "./src"
+      },
+      "vars": {},
+      "define": {},
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "ROOMS",
+            "class_name": "Room",
+            "script_name": "rooms"
+          }
+        ],
+        "code_update_strategy": {
+          "mode": "deferred",
+          "max_delay": 30
+        }
+      },
+      "workflows": [],
+      "migrations": [],
+      "exports": {},
+      "kv_namespaces": [],
+      "cloudchamber": {},
+      "send_email": [],
+      "queues": {
+        "producers": []
+      },
+      "connect": [],
+      "r2_buckets": [
+        {
+          "binding": "ARCHIVE",
+          "bucket_name": "archive",
+          "jurisdiction": "us"
+        }
+      ],
+      "d1_databases": [],
+      "vectorize": [],
+      "ai_search_namespaces": [],
+      "ai_search": [],
+      "agent_memory": [],
+      "hyperdrive": [],
+      "services": [],
+      "analytics_engine_datasets": [],
+      "dispatch_namespaces": [],
+      "mtls_certificates": [],
+      "unsafe": {},
+      "pipelines": [],
+      "k2": [
+        {
+          "binding": "EVENTS",
+          "stream": "5f0c7e2a9b8d4c1e"
+        }
+      ],
+      "secrets_store_secrets": [],
+      "artifacts": [
+        {
+          "binding": "BUILDS",
+          "namespace": "build-artifacts"
+        }
+      ],
+      "unsafe_hello_world": [],
+      "flagship": [
+        {
+          "binding": "FLAGS",
+          "app_id": "app-checkout"
+        }
+      ],
+      "realtimekit": [],
+      "worker_loaders": [
+        {
+          "binding": "LOADER"
+        }
+      ],
+      "ratelimits": [],
+      "vpc_services": [],
+      "vpc_networks": [],
+      "oidc_tokens": [],
+      "logfwdr": {
+        "bindings": []
+      },
+      "python_modules": {
+        "exclude": [
+          "**/*.pyc"
+        ]
+      },
+      "dev": {
+        "ip": "localhost",
+        "local_protocol": "http",
+        "upstream_protocol": "http",
+        "enable_containers": true,
+        "generate_types": false
+      },
+      "routes": [
+        {
+          "pattern": "app.example.com",
+          "custom_domain": true,
+          "enabled": false,
+          "previews_enabled": true
+        },
+        {
+          "pattern": "www.example.com",
+          "custom_domain": true,
+          "previews_enabled": false
+        }
+      ],
+      "assets": {
+        "directory": "./public",
+        "base_path": "/docs/"
+      },
+      "observability": {
+        "enabled": true,
+        "redact_query_string": false,
+        "issues": {
+          "enabled": false
+        },
+        "logs": {
+          "enabled": true,
+          "invocation_logs": true,
+          "persist": false
+        }
+      }
+    }
+  }
+}

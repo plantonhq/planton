@@ -1,4 +1,5 @@
-# The R2 key pair that reads spec.r2_bundle through R2's S3-compatible API.
+# The R2 key pair that reads spec.r2_bundle, and the parts of spec.files that come
+# from R2, through R2's S3-compatible API.
 #
 # R2 is a separate credential plane from the Cloudflare API token: an S3 request is
 # signed with an access key pair, which the API token cannot do. Planton delivers the
@@ -8,12 +9,12 @@
 # never rides AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, because an S3 state backend
 # authenticated from the environment reads those same names.
 #
-# All three default to null. With a bundle and a null key, the storage provider falls
+# All three default to null. With an R2 read and a null key, the storage provider falls
 # back to its own credential chain (AWS_* in a developer shell), exactly as the Pulumi
-# module does without an r2 block. Without a bundle these variables are never read;
+# module does without an r2 block. Without an R2 read these variables are never read;
 # see provider.tf for why the storage provider still configures cleanly then.
 variable "r2_access_key_id" {
-  description = "R2 access key ID that can read the bundle bucket; null defers to the storage provider's own credential chain"
+  description = "R2 access key ID that can read the bundle and file buckets; null defers to the storage provider's own credential chain"
   type        = string
   default     = null
   sensitive   = true

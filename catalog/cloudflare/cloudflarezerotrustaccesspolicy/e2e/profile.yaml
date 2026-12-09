@@ -9,8 +9,8 @@ spec:
   # deploy -> GET accounts/{account_id}/access/policies/{policy_id} verify ->
   # destroy -> verify-destroyed on both provisioners. Two scenarios: `minimal`
   # (allow + include everyone) and `deny-require` (deny + include everyone +
-  # require geo -- decision and the require list on self-contained rule
-  # types). This kind is also the Access application's self-hosted fixture
+  # require geo + exclude service_token_tag -- decision, the require list
+  # and a tag rule on self-contained rule types). This kind is also the Access application's self-hosted fixture
   # (a scenario-declared prerequisite), so its verifier serves both. Note for
   # the proof lane: Cloudflare refuses to delete a policy still attached to
   # applications, so the application's lane must destroy before

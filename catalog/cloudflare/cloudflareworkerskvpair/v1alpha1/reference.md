@@ -39,6 +39,8 @@ spec:
 | `spec.keyName` | `string` | yes |  |  |
 | `spec.value` | `string` | yes |  |  |
 | `spec.metadata` | `string` |  |  |  |
+| `spec.expiration` | `int64` |  |  |  |
+| `spec.expirationTtl` | `int64` |  |  |  |
 
 ## Field Details
 
@@ -87,6 +89,39 @@ values are not treated as secrets. Keep credentials out of KV — use a Worker
 
 Optional arbitrary JSON metadata associated with the entry (up to 1024
 bytes), returned alongside the value on read. Leave empty for none.
+
+### spec.expiration
+
+`int64` · optional (explicit presence)
+
+Expires the entry at an absolute time, in seconds since the Unix epoch.
+Cloudflare refuses a write whose expiration is less than 60 seconds in
+the future. Changing it rewrites the entry in place. Once the time
+passes, Cloudflare deletes the entry, and every apply that would write it
+again fails until the manifest moves the time forward or removes this
+field. Cloudflare never returns it on read. Leave unset (with
+expiration_ttl unset too) for an entry that never expires; mutually
+exclusive with expiration_ttl.
+
+- rule: {"int64":{"gt":"0"}}
+
+### spec.expirationTtl
+
+`int64` · optional (explicit presence)
+
+Expires the entry this many seconds after each write. At least 60.
+Every apply that writes the entry (a change to its value, metadata or
+expiry) restarts the countdown. Once it lapses, Cloudflare deletes the
+entry, and the next apply that sees it gone writes it again with a fresh
+TTL (OpenTofu checks on every apply; Pulumi after a refresh or at the
+next change to the entry). Cloudflare never returns it on read. Leave unset for an entry that never expires;
+mutually exclusive with expiration.
+
+- rule: {"int64":{"gte":"60"}}
+
+## Validation Rules
+
+- `spec.expiration_xor_expiration_ttl`: set at most one of expiration (an absolute Unix time) or expiration_ttl (seconds from each write)
 
 ## Outputs
 

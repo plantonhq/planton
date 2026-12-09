@@ -21,7 +21,7 @@ This kind models the full v5 `cloudflare_ruleset` surface — every phase and ac
 - **All 24 Phases**: Full coverage of Cloudflare's request processing pipeline
 - **20 Action Types**: route, block, challenge, execute, skip, redirect, rewrite, score, compress_response, serve_error, set_cache_settings, set_cache_control, set_cache_tags, set_config, log_custom_field, and more
 - **Rate Limiting**: Per-rule `ratelimit` (characteristics, period, thresholds, mitigation timeout) for the `http_ratelimit` phase
-- **Configuration Rules**: `set_config` per-path settings — SSL mode, security level, Rocket Loader, Polish, auto-minify, email obfuscation, and the rest
+- **Configuration Rules**: `set_config` per-path settings — SSL mode, security level, Rocket Loader, Polish, auto-minify, email obfuscation, the WebMCP bridge and its tool packs, and the rest
 - **Origin Override**: Route traffic to different origins with custom Host headers and SNI
 - **Managed WAF Integration**: Execute Cloudflare's managed rulesets with per-rule and per-category overrides; `exposed_credential_check` for leaked-credential detection
 - **Advanced Cache Control**: Custom cache keys (cookie/header/host/query-string/user), Cache Reserve, edge/browser TTLs, vary, set-cache-control directives, and serve-stale
@@ -170,7 +170,7 @@ spec:
 | `set_cache_settings` | `cache`, `edgeTtl`, `browserTtl`, `serveStale`, `cacheKey`, `cacheReserve`, `vary`, `additionalCacheablePorts`, strip/respect toggles |
 | `set_cache_control` | `maxAge`, `sMaxage`, `staleWhileRevalidate`, `private`, `noCache`, `mustRevalidate`, `immutable`, `noStore`, `public`, … |
 | `set_cache_tags` | `operation`, `values`, `expression` |
-| `set_config` | `ssl`, `securityLevel`, `polish`, `rocketLoader`, `autominify`, `bic`, `emailObfuscation`, … |
+| `set_config` | `ssl`, `securityLevel`, `polish`, `rocketLoader`, `autominify`, `bic`, `emailObfuscation`, `webmcpEnabled`, `webmcpPacks { values }`, … |
 | `log_custom_field` | `cookieFields`, `requestFields`, `responseFields`, `rawResponseFields`, `transformedRequestFields` |
 
 ## Outputs

@@ -29,8 +29,10 @@ func mcpPortal(
 	if spec.Description != "" {
 		args.Description = pulumi.String(spec.Description)
 	}
-	if spec.AllowCodeMode != nil {
-		args.AllowCodeMode = pulumi.BoolPtr(spec.GetAllowCodeMode())
+	// code_mode is sent only when declared: a new portal then starts at
+	// opt_in, and an existing portal keeps the policy it holds.
+	if spec.CodeMode != nil {
+		args.CodeMode = pulumi.StringPtr(spec.GetCodeMode())
 	}
 	if spec.SecureWebGateway != nil {
 		args.SecureWebGateway = pulumi.BoolPtr(spec.GetSecureWebGateway())

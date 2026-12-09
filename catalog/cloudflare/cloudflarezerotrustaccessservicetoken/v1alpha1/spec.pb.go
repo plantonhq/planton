@@ -39,6 +39,9 @@ const (
 // and set previous_client_secret_expires_at to control how long the OLD secret
 // keeps working (extend it to give services time to migrate, or set it in the
 // past to kill a compromised secret immediately). The two fields work as a pair.
+//
+// A token can be switched off without deleting it (enabled), and carries
+// key-value tags that Access rules can match on (tags).
 type CloudflareZeroTrustAccessServiceTokenSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account ID that owns this service token. Set this for an
@@ -69,8 +72,25 @@ type CloudflareZeroTrustAccessServiceTokenSpec struct {
 	// invalidate a compromised secret immediately. Required whenever
 	// client_secret_version is set.
 	PreviousClientSecretExpiresAt string `protobuf:"bytes,6,opt,name=previous_client_secret_expires_at,json=previousClientSecretExpiresAt,proto3" json:"previous_client_secret_expires_at,omitempty"`
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	// Key-value tags on the token (e.g. {"team": "platform", "env": "prod"}).
+	// Keys and values are free-form strings. Access policy and group rules
+	// can match tokens by tag (the service_token_tag selector), so a tag lets
+	// one rule admit every token that carries it instead of listing token IDs.
+	//
+	// The declared map is the whole set: each apply replaces the token's tags
+	// in place, and an empty map removes them all. Tags added in the dashboard
+	// are removed at the next apply unless the manifest declares them.
+	Tags map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Whether the token can authenticate. A disabled token keeps its ID,
+	// client ID and secrets, but neither its current nor its previous secret
+	// is accepted until it is enabled again; policy rules still list it.
+	// Changes in place. Leave unset to keep the token's current state (new
+	// tokens start enabled). A token Cloudflare reports as leaked is disabled
+	// automatically and can be enabled again only after a rotation
+	// (client_secret_version); enabling it before that fails with a 409.
+	Enabled       *bool `protobuf:"varint,8,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustAccessServiceTokenSpec) Reset() {
@@ -145,11 +165,25 @@ func (x *CloudflareZeroTrustAccessServiceTokenSpec) GetPreviousClientSecretExpir
 	return ""
 }
 
+func (x *CloudflareZeroTrustAccessServiceTokenSpec) GetTags() map[string]string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustAccessServiceTokenSpec) GetEnabled() bool {
+	if x != nil && x.Enabled != nil {
+		return *x.Enabled
+	}
+	return false
+}
+
 var File_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Lcatalog/cloudflare/cloudflarezerotrustaccessservicetoken/v1alpha1/spec.proto\x12Edev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdb\v\n" +
+	"Lcatalog/cloudflare/cloudflarezerotrustaccessservicetoken/v1alpha1/spec.proto\x12Edev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd0\r\n" +
 	")CloudflareZeroTrustAccessServiceTokenSpec\x12\x96\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBw\xbaHt\xba\x01q\n" +
@@ -160,10 +194,17 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spe
 	"\x0fduration.format\x12Eduration must be a Go-style duration (e.g. 8760h, 2h45m) or 'forever'\x1a^this == '' || this == 'forever' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$')R\bduration\x12\xa0\x01\n" +
 	"\x15client_secret_version\x18\x05 \x01(\x05Bg\xbaH\x04\x1a\x02(\x01\xaa\xa6\x1d\\a rotation counter, not credential material -- the secret itself is the client_secret outputH\x00R\x13clientSecretVersion\x88\x01\x01\x12\xa3\x03\n" +
 	"!previous_client_secret_expires_at\x18\x06 \x01(\tB\xd8\x02\xbaH\x90\x02\xba\x01\x8c\x02\n" +
-	")previous_client_secret_expires_at.rfc3339\x12cprevious_client_secret_expires_at must be an RFC3339 timestamp (e.g. 2026-09-01T00:00:00Z) or empty\x1azthis == '' || this.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$')\xaa\xa6\x1d@an RFC3339 expiry for the previous secret, not the secret itselfR\x1dpreviousClientSecretExpiresAt:\xc6\x02\xbaH\xc2\x02\x1ao\n" +
+	")previous_client_secret_expires_at.rfc3339\x12cprevious_client_secret_expires_at must be an RFC3339 timestamp (e.g. 2026-09-01T00:00:00Z) or empty\x1azthis == '' || this.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$')\xaa\xa6\x1d@an RFC3339 expiry for the previous secret, not the secret itselfR\x1dpreviousClientSecretExpiresAt\x12\x8e\x01\n" +
+	"\x04tags\x18\a \x03(\v2z.dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.TagsEntryR\x04tags\x12\x1d\n" +
+	"\aenabled\x18\b \x01(\bH\x01R\aenabled\x88\x01\x01\x1a7\n" +
+	"\tTagsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc6\x02\xbaH\xc2\x02\x1ao\n" +
 	"\x15spec.account_xor_zone\x12(set exactly one of account_id or zone_id\x1a,(this.account_id != '') != has(this.zone_id)\x1a\xce\x01\n" +
 	"\x12spec.rotation_pair\x12eclient_secret_version and previous_client_secret_expires_at must be set together (or both left unset)\x1aQhas(this.client_secret_version) == (this.previous_client_secret_expires_at != '')B\x18\n" +
-	"\x16_client_secret_versionB\x9e\x04\n" +
+	"\x16_client_secret_versionB\n" +
+	"\n" +
+	"\b_enabledB\x9e\x04\n" +
 	"Icom.dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1B\tSpecProtoP\x01Z\x8c\x01github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustaccessservicetoken/v1alpha1;cloudflarezerotrustaccessservicetokenv1alpha1\xa2\x02\x04DPCC\xaa\x02EDev.Planton.Cloudflare.Cloudflarezerotrustaccessservicetoken.V1alpha1\xca\x02EDev\\Planton\\Cloudflare\\Cloudflarezerotrustaccessservicetoken\\V1alpha1\xe2\x02QDev\\Planton\\Cloudflare\\Cloudflarezerotrustaccessservicetoken\\V1alpha1\\GPBMetadata\xea\x02IDev::Planton::Cloudflare::Cloudflarezerotrustaccessservicetoken::V1alpha1b\x06proto3"
 
 var (
@@ -178,18 +219,20 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec
 	return file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareZeroTrustAccessServiceTokenSpec)(nil), // 0: dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec
-	(*v1.StringValueOrRef)(nil),                       // 1: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	nil,                         // 1: dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.TagsEntry
+	(*v1.StringValueOrRef)(nil), // 2: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_depIdxs = []int32{
-	1, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1, // 1: dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.tags:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessservicetoken.v1alpha1.CloudflareZeroTrustAccessServiceTokenSpec.TagsEntry
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_init() }
@@ -204,7 +247,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustaccessservicetoken_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

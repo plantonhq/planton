@@ -21,6 +21,10 @@ Both IDs in the `rules` map are 32-char hex from the API (`GET /zones/<zone_id>/
 
 Custom firewall rules (`http_request_firewall_custom`) work on the free plan. Executing managed WAF rulesets (`http_request_firewall_managed`) and rate limiting (`http_ratelimit`) are paid-plan features — a deploy into those phases on a free-plan zone fails at the API, not at validation.
 
+## WebMCP: the bridge and the packs are separate switches
+
+A `set_config` rule carries two WebMCP settings, and validation refuses both on any other action. `webmcp_enabled` serves the WebMCP bridge script on matching pages, which exposes the page's tools to browser AI agents. `webmcp_packs` chooses which of Cloudflare's bundled tool packs are active, and it has three states. Leave it out and the rule keeps whatever packs are live. Set `webmcp_packs: { values: [] }` and every pack is disabled. List names and exactly those packs are active (at most 100 unique names, each 1 to 128 characters of letters, digits and `. _ : / @ -`). Choosing packs does not turn the bridge on: a page serves tools only when `webmcp_enabled` is true too.
+
 ## Expressions fail at deploy, not at validation
 
 Rule expressions are Cloudflare's wirefilter language, parsed server-side. A typo deploys nothing: the API rejects the whole ruleset. Keep expressions short, test complicated ones in the dashboard's expression editor first, and prefer several narrow rules over one giant expression — per-rule enable flags then give you a kill switch per behavior.

@@ -29,6 +29,11 @@ resource "cloudflare_logpush_job" "main" {
 
   ownership_challenge = try(var.spec.ownership_challenge, "") != "" ? var.spec.ownership_challenge : null
 
+  # The provider defaults the attack-traffic filter to false and sends that
+  # when it is omitted, so it is always sent: false unless the manifest says
+  # true.
+  filter_attack_traffic = var.spec.filter_attack_traffic
+
   output_options = try(var.spec.output_options, null) != null ? {
     output_type       = try(var.spec.output_options.output_type, "") != "" ? var.spec.output_options.output_type : null
     field_names       = length(try(var.spec.output_options.field_names, [])) > 0 ? var.spec.output_options.field_names : null

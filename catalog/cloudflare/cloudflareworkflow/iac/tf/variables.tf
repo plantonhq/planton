@@ -28,5 +28,9 @@ variable "spec" {
     schedules = optional(list(object({
       cron = string
     })), [])
+    jurisdiction = optional(string, "")
+    concurrency = optional(object({
+      limit = optional(number)
+    }))
   })
 }

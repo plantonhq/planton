@@ -41,6 +41,18 @@ func serviceToken(
 		args.PreviousClientSecretExpiresAt = pulumi.StringPtr(spec.PreviousClientSecretExpiresAt)
 	}
 
+	// The declared tags are the whole set; an empty map leaves the argument
+	// unset, which removes the token's tags on update.
+	if len(spec.Tags) > 0 {
+		args.Tags = pulumi.ToStringMap(spec.Tags)
+	}
+
+	// Optional and computed: unset keeps the token's current state (new
+	// tokens start enabled).
+	if spec.Enabled != nil {
+		args.Enabled = pulumi.BoolPtr(*spec.Enabled)
+	}
+
 	createdToken, err := zerotrustaccessservicetoken.NewZeroTrustAccessServiceToken(
 		ctx,
 		"service_token",

@@ -7,8 +7,9 @@
 # omission is a decision, never an accident.
 #
 # Bindings, migrations, observability, assets, placement, limits,
-# cache_options, exports, package_dependencies, annotations, and
-# tail_consumers are each ONE nested provider argument. The spec models
+# cache_options, exports, package_dependencies, annotations,
+# tail_consumers, code_update_strategy, and files are each ONE nested
+# provider argument. The spec models
 # those trees as typed messages (and bindings as wrangler.toml-grain
 # lists). Fan-in mappings record every spec leaf each argument realizes.
 
@@ -71,6 +72,10 @@ resources:
         arg: bindings
       - spec: spec.durable_objects.dispatch_namespace
         arg: bindings
+      - spec: spec.durable_objects.retry.max_attempts
+        arg: bindings
+      - spec: spec.durable_objects.retry.timeout_ms
+        arg: bindings
       - spec: spec.analytics_engine_datasets.name
         arg: bindings
       - spec: spec.analytics_engine_datasets.dataset
@@ -96,6 +101,8 @@ resources:
       - spec: spec.dispatch_namespaces.outbound.worker.service
         arg: bindings
       - spec: spec.dispatch_namespaces.outbound.worker.environment
+        arg: bindings
+      - spec: spec.dispatch_namespaces.outbound.worker.entrypoint
         arg: bindings
       - spec: spec.rate_limits.name
         arg: bindings
@@ -167,8 +174,6 @@ resources:
         arg: bindings
       - spec: spec.ai_search.namespace
         arg: bindings
-      - spec: spec.ai_search.app_id
-        arg: bindings
       - spec: spec.ai_search_namespaces.name
         arg: bindings
       - spec: spec.ai_search_namespaces.namespace
@@ -195,6 +200,24 @@ resources:
         arg: bindings
       - spec: spec.tail_consumer_bindings.service
         arg: bindings
+      - spec: spec.worker_loaders.name
+        arg: bindings
+      - spec: spec.messaging.name
+        arg: bindings
+      - spec: spec.messaging.namespace
+        arg: bindings
+      - spec: spec.artifacts.name
+        arg: bindings
+      - spec: spec.artifacts.namespace
+        arg: bindings
+      - spec: spec.k2.name
+        arg: bindings
+      - spec: spec.k2.stream
+        arg: bindings
+      - spec: spec.flagship.name
+        arg: bindings
+      - spec: spec.flagship.app_id
+        arg: bindings
       - spec: spec.assets.binding_name
         arg: bindings
       - spec: spec.assets.directory
@@ -217,6 +240,8 @@ resources:
       - spec: spec.assets.config.run_worker_first
         arg: assets
       - spec: spec.assets.config.run_worker_first_rules
+        arg: assets
+      - spec: spec.assets.config.base_path
         arg: assets
       - spec: spec.migrations.deleted_classes
         arg: migrations
@@ -278,6 +303,16 @@ resources:
         arg: observability
       - spec: spec.observability.traces.propagation_policy
         arg: observability
+      - spec: spec.observability.agents.enabled
+        arg: observability
+      - spec: spec.observability.agents.head_sampling_rate
+        arg: observability
+      - spec: spec.observability.agents.persist
+        arg: observability
+      - spec: spec.observability.redact_query_string
+        arg: observability
+      - spec: spec.observability.issues.enabled
+        arg: observability
       - spec: spec.placement.mode
         arg: placement
       - spec: spec.placement.target.region
@@ -314,6 +349,21 @@ resources:
         arg: tail_consumers
       - spec: spec.tail_consumers.namespace
         arg: tail_consumers
+      - spec: spec.code_update_strategy.mode
+        arg: code_update_strategy
+      - spec: spec.code_update_strategy.max_delay
+        arg: code_update_strategy
+      # Each part reaches files.<name>.content_base64: inline as written, or
+      # read from R2 by the module (as r2_bundle is) and passed on still
+      # base64-encoded.
+      - spec: spec.files.content_type
+        arg: files
+      - spec: spec.files.content_base64
+        arg: files
+      - spec: spec.files.r2.bucket
+        arg: files
+      - spec: spec.files.r2.path
+        arg: files
     exclusions:
       - arg: content_file
         reason: composed via content (inline) or r2_bundle (fetched into content) — a second source path would fork the oneof

@@ -4,6 +4,7 @@ package dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 // CloudflareZeroTrustDeviceCustomProfileSpec creates a TARGETED WARP device
 // profile: the same settings body as the account's default profile, applied
@@ -29,6 +30,14 @@ message CloudflareZeroTrustDeviceCustomProfileSpec {
     expression: "!(this.exclude.size() > 0 && this.include.size() > 0)"
   };
 
+  // A browser-extension profile carries its proxy settings, and a WARP
+  // profile carries none.
+  option (buf.validate.message).cel = {
+    id: "spec.browser_extension_config_iff_browser_extension"
+    message: "browser_extension_config is required when profile_type is browser_extension, and not allowed on a warp profile"
+    expression: "(this.profile_type == 'browser_extension') == has(this.browser_extension_config)"
+  };
+
   // The Cloudflare account the profile belongs to.
   string account_id = 1 [
     (buf.validate.field).required = true,
@@ -46,7 +55,7 @@ message CloudflareZeroTrustDeviceCustomProfileSpec {
   // Available selectors at the provider: identity.email,
   // identity.groups.id, identity.groups.name, identity.groups.email,
   // identity.service_token_uuid, identity.saml_attributes, network,
-  // os.name, os.version. Example:
+  // os.name, os.version, device.tags. Example:
   //   identity.email == "dev@example.com" or os.name == "windows"
   string match = 3 [(buf.validate.field).required = true];
 
@@ -158,6 +167,62 @@ message CloudflareZeroTrustDeviceCustomProfileSpec {
   // this list, exactly, is what exists after apply. Rows ride the profile:
   // deleting the profile retires them with it.
   repeated CloudflareZeroTrustDeviceCustomProfileFallbackDomain fallback_domains = 26;
+
+  // Whether the WARP client may silently re-authenticate the user with
+  // device credentials (Microsoft Entra) instead of prompting for
+  // browser-based re-authentication. Defaults to false; always sent, so a
+  // value set in the dashboard is reset unless the manifest declares it.
+  bool enable_device_credential_authentication = 27;
+
+  // Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+  // tunnel interface. Off by default for security; turn it on only for
+  // legacy name resolution that needs it. Always sent, so a value set in the
+  // dashboard is reset unless the manifest declares it.
+  bool enable_netbt = 28;
+
+  // Windows only: whether uninstalling the WARP client requires an override
+  // code. Defaults to false; always sent, so a value set in the dashboard is
+  // reset unless the manifest declares it.
+  bool uninstall_protection = 29;
+
+  // The client the profile configures: warp (the WARP device client, the
+  // default) or browser_extension (the Cloudflare One browser extension's
+  // proxy, configured through browser_extension_config). Fixed at create:
+  // changing it REPLACES the profile (a new profile id, its devices briefly
+  // on the default profile).
+  optional string profile_type = 30 [
+    (dev.planton.shared.options.default) = "warp",
+    (buf.validate.field).string = {
+      in: [
+        "warp",
+        "browser_extension"
+      ]
+    }
+  ];
+
+  // The browser extension's proxy settings. Required when profile_type is
+  // browser_extension, and not allowed on a warp profile. Updates in place.
+  CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig browser_extension_config = 31;
+}
+
+// CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig sets how the
+// Cloudflare One browser extension proxies traffic for the profile's users.
+message CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig {
+  // Whether users may turn the extension's proxy off: unlocked (they may) or
+  // locked (they may not).
+  string proxy_control = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "unlocked",
+        "locked"
+      ]
+    }
+  ];
+
+  // Whether the extension's proxy is active. Always sent; false turns the
+  // proxy off for every user of the profile.
+  bool proxy_enabled = 2;
 }
 
 // CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry is one split

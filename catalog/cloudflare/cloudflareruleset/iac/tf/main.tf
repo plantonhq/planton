@@ -170,6 +170,10 @@ resource "cloudflare_ruleset" "main" {
         server_side_excludes      = r.action_parameters.server_side_excludes
         ssl                       = r.action_parameters.ssl != "" ? r.action_parameters.ssl : null
         sxg                       = r.action_parameters.sxg
+        webmcp_enabled            = r.action_parameters.webmcp_enabled
+        # Unwrap the {values = [...]} wrapper: an empty list is sent as [] to
+        # disable every pack, and an absent wrapper as null to keep them.
+        webmcp_packs = r.action_parameters.webmcp_packs == null ? null : r.action_parameters.webmcp_packs.values
 
         # Cache (set_cache_settings)
         cache                      = r.action_parameters.cache

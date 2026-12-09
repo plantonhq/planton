@@ -9,7 +9,13 @@ spec:
   # verify -> destroy -> verify-destroyed on both provisioners. The minimal
   # scenario resolves namespace_id from the fixture's outputs and writes one
   # entry with a metadata JSON document, proving the reference wiring and the
-  # metadata path in one lifecycle. The key needs no run-scoping (it is
+  # metadata path in one lifecycle. The `ttl` scenario writes a second entry
+  # with expiration_ttl (a day, far past the lane's run), proving the
+  # write-only expiry reaches Cloudflare and that the apply-idempotency
+  # re-plan stays clean although Cloudflare never returns it. Deliberately
+  # not live: the absolute `expiration` -- a fixed Unix time checked into a
+  # scenario turns the lane red the day it passes; it is proven by a real
+  # offline plan at e2e/expiration-plan.yaml. The key needs no run-scoping (it is
   # namespace-scoped, and the namespace title carries the run id) and stays
   # slash-free: the provider path-escapes keys on API calls, so a key with
   # "/" would break the slash-delimited terraform import ID. Objects create

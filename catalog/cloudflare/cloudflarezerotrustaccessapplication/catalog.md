@@ -84,11 +84,17 @@ These are the most important decisions when configuring a Zero Trust Access appl
 
 **Scope (`accountId` vs `zoneId`)** — Exactly one must be set. Account scope is the common case: the application can reuse account-level policies and Access groups. Zone scope pins the application to a single zone; `zoneId` accepts a literal or a Cloudflare DNS Zone reference.
 
-**Type (`type`)** — Defaults to `self_hosted` and determines which other fields apply: `domain` is required for `self_hosted`/`ssh`/`vnc`/`rdp`, `saasApp` is required for `saas` and `dash_sso`, and the launcher styling fields only matter for `app_launcher`. Choosing the wrong type is not a tweak — most of the spec silently stops applying.
+**Type (`type`)** — Defaults to `self_hosted` and determines which other fields apply: `self_hosted`/`ssh`/`vnc`/`rdp` need a `domain` or at least one destination, `saasApp` is required for `saas` and `dash_sso`, and the launcher styling fields only matter for `app_launcher`. Choosing the wrong type is not a tweak — most of the spec silently stops applying.
 
 **Policies (`policies`)** — Standalone Cloudflare Zero Trust Access Policy resources attached in evaluation order (`precedence`, lower first; list order breaks ties). Access denies by default, so an application with no allow policy locks everyone out — including you.
 
 **Session duration (`sessionDuration`)** — A duration string like `24h`; empty uses the account default. Shorten it for sensitive applications; the `mfaConfig.sessionDuration` re-prompt is a separate, tighter clock for the second factor.
+
+**Destinations and Workers (`destinations`)** — Beyond `domain`, an application can protect public URIs, private network targets, and Cloudflare Workers: `worker` (one Worker's production traffic) and `preview_worker` (its preview URLs) take the Worker's immutable ID in `workerId`, while `all_workers` and `all_preview_workers` cover every Worker in the account, including ones deployed later. A Worker-only application needs no `domain`.
+
+**Public paths (`destinations[].overrides`)** — Up to 25 path patterns per public or Worker destination whose requests skip Access entirely (`behavior: public`), for a health check or a webhook. A pattern covers only what it names: `/health` is `/health` alone, `/health/*` is everything below it, and each path segment takes at most one `*`. The declared list is the whole set.
+
+**MFA (`mfaConfig`)** — Application-level second factor for self-hosted, ssh, vnc, rdp and infrastructure applications. Infrastructure applications take the SSH hardware keys `piv_key` and `ssh_fido2_key`; every other type takes `totp`, `biometrics` and `security_key`.
 
 **Identity providers (`allowedIdps`, `autoRedirectToIdentity`)** — Empty allows every configured IdP. Restricting to one IdP and setting `autoRedirectToIdentity` skips the chooser page, which is the polished single-IdP experience but locks sign-in to that provider's availability.
 
@@ -125,6 +131,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 ## Common Patterns
 
 **Self-hosted web app behind Access** — An account-scoped `self_hosted` application protecting an internal hostname, governed by a referenced allow policy, commonly fronting an origin published through a Cloudflare Tunnel. Start from the **Self-hosted web application** preset.
+
+**Worker behind Access** — A `self_hosted` application with `worker` and `preview_worker` destinations naming one Worker, plus a public override for its health check, so the Worker's own URLs require sign-in without a custom hostname.
 
 **SaaS federation (OIDC)** — Cloudflare acts as the identity provider for a SaaS product: the application issues the OAuth client credentials as outputs, and the SaaS provider's SSO settings consume them. Start from the **SaaS application (OIDC)** preset.
 

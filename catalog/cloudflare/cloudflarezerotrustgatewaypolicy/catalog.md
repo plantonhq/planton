@@ -1,6 +1,6 @@
 # Cloudflare Zero Trust Gateway Policy
 
-Deploys one Cloudflare Gateway policy: a wirefilter expression over employee traffic (DNS queries, HTTP requests, or network connections) plus the action taken on a match — block, allow, isolate, redirect, override, resolve, and kin. Identity and device-posture expressions can narrow who and which devices the rule applies to, and `ruleSettings` carries the action-specific behavior (block pages, session checks, custom resolvers, egress IPs, isolation controls). One behavior deserves a loud warning: `enabled` defaults to false at Cloudflare, so a policy authored without `enabled: true` deploys disabled and filters nothing.
+Deploys one Cloudflare Gateway policy: a wirefilter expression over employee traffic (DNS queries, HTTP requests, or network connections) plus the action taken on a match — block, allow, isolate, redirect, override, resolve, forward to a Worker, and kin. Identity and device-posture expressions can narrow who and which devices the rule applies to, and `ruleSettings` carries the action-specific behavior (block pages, session checks, custom resolvers, egress IPs, isolation controls). One behavior deserves a loud warning: `enabled` defaults to false at Cloudflare, so a policy authored without `enabled: true` deploys disabled and filters nothing.
 
 ## What Gets Created
 
@@ -89,13 +89,15 @@ These are the most important decisions when configuring a Gateway policy. Explor
 
 **Precedence is yours to manage** — omit `precedence` and Cloudflare assigns a number; two policies created that way can evaluate in an order you did not choose. Set it explicitly (lower runs earlier) and pick numbers with room to insert policies between them.
 
-**Action and filter must pair** — which actions are valid depends on the filter: dns takes allow/block/override/safesearch/ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/scan/noscan, and also takes on and off (Do Inspect and Do Not Inspect: whether Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override, egress rules take egress, dns_resolver rules take resolve. Leave `filter` empty to let Cloudflare infer it from the action. Each `ruleSettings` field likewise applies only to specific filter/action combinations.
+**Action and filter must pair** — which actions are valid depends on the filter: dns takes allow/block/override/safesearch/ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/scan/noscan/forward, and also takes on and off (Do Inspect and Do Not Inspect: whether Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override, egress rules take egress, dns_resolver rules take resolve. Leave `filter` empty to let Cloudflare infer it from the action. Each `ruleSettings` field likewise applies only to specific filter/action combinations.
 
 **Wirefilter expressions are reformatted by the API** — `traffic`, `identity`, and `devicePosture` are rewritten before storing (whitespace, function spelling, list syntax). If a plan shows drift on an expression you did not change, the stored form is the API's — copy it back into the spec rather than fighting the formatter.
 
 **`addHeaders` and `overrideIps` drift on first apply** — at provider v5.23.0, a policy carrying either shows computed-field drift even when applied correctly; the provider's own tests expect it. `blockPage`, `checkSession`, `blockReason`, and `dnsResolvers` do not have that defect — prefer them for policies you need to prove idempotent.
 
 **Prefer disable over delete for reversibility** — destroy is a real delete, and a high-precedence block you might have to restore in a hurry is safer flipped to `enabled: false` than destroyed and re-created.
+
+**Forwarding hands requests to a Worker** — `action: forward` on an http rule sends matching requests to the Worker named by `ruleSettings.forward.workerId` (its 32-character hex public ID, not its name); validation requires the two together. A matching block policy still wins, Worker errors fail closed, and deleting the Worker does not disable the policy — retarget or delete forward policies first.
 
 **Resolver mechanisms are exclusive** — a resolve policy uses at most one of `dnsResolvers` (custom upstreams), `resolveDnsInternally` (internal DNS views), or `resolveDnsThroughCloudflare` (public 1.1.1.1); validation rejects combinations.
 

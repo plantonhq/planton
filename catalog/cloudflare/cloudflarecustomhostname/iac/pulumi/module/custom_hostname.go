@@ -97,11 +97,13 @@ func buildSsl(s *cloudflarecustomhostnamev1alpha1.CloudflareCustomHostnameSsl) *
 	if s.Method != "" {
 		args.Method = pulumi.StringPtr(s.Method)
 	}
-	// wildcard is ALWAYS sent: Cloudflare echoes `false` into an unset wildcard
-	// (measured live 2026-08-29 -- a null send drifts `false -> null` on every
-	// refresh, the echoed-server-default boolean class; same fix as the
+	// wildcard is sent only when the manifest sets it: the provider keeps the
+	// value Cloudflare reports (false for a hostname created without it) when
+	// it is left out, so unset neither drifts nor overwrites (same as the
 	// Terraform module's locals).
-	args.Wildcard = pulumi.BoolPtr(s.Wildcard)
+	if s.Wildcard != nil {
+		args.Wildcard = pulumi.BoolPtr(s.GetWildcard())
+	}
 	if s.CustomCertificate != "" {
 		args.CustomCertificate = pulumi.StringPtr(s.CustomCertificate)
 	}

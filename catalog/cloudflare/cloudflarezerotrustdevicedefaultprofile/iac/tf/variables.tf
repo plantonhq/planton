@@ -60,5 +60,9 @@ variable "spec" {
       zone_id = string
       enabled = bool
     }))
+    description                             = optional(string, "")
+    enable_device_credential_authentication = optional(bool, false)
+    enable_netbt                            = optional(bool, false)
+    uninstall_protection                    = optional(bool, false)
   })
 }

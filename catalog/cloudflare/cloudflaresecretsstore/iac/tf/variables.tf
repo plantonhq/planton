@@ -16,5 +16,9 @@ variable "spec" {
   type = object({
     account_id = string
     name       = string
+
+    # (Optional) Cascade-delete the store's secrets on destroy. Sent only
+    # when set (null keeps the provider default, false). Create-only.
+    force = optional(bool)
   })
 }

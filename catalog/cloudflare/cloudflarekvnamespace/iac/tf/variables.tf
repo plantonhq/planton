@@ -19,5 +19,13 @@ variable "spec" {
 
     # Cloudflare account ID (32 hex characters) that owns the namespace.
     account_id = string
+
+    # (Optional) Data-residency jurisdiction: "eu", "us" or "fedramp".
+    # Fixed at creation; a change replaces the namespace.
+    jurisdiction = optional(string)
+
+    # (Optional) "instant" for a KV Instant namespace; empty for classic.
+    # Fixed at creation; a change replaces the namespace.
+    mode = optional(string)
   })
 }

@@ -105,6 +105,28 @@ message CloudflareZeroTrustGatewayConfig {
   // Cloudflare REJECTS enabling this (error 2211) until a Gateway
   // certificate exists and is activated on the account.
   CloudflareZeroTrustGatewayToggle tls_decrypt = 14;
+
+  // Per-region TLS decryption and interception certificate, keyed by Data
+  // Localization Suite region key (for example "eu"). Each entry overrides
+  // the account-wide tls_decrypt and certificate for traffic Gateway
+  // processes in that region. Gateway applies an entry only once the
+  // account has selected that region in its Zero Trust region setting.
+  // The same certificate rule holds per region: turning on tls_decrypt
+  // without a certificate available at the edge errors (code 2211). Unset
+  // sends no regional settings.
+  map<string, CloudflareZeroTrustGatewayRegionSettings> regions = 15;
+}
+
+// CloudflareZeroTrustGatewayRegionSettings is one region's TLS interception
+// configuration.
+message CloudflareZeroTrustGatewayRegionSettings {
+  // Whether Gateway decrypts and inspects HTTPS traffic it processes in
+  // this region.
+  CloudflareZeroTrustGatewayToggle tls_decrypt = 1;
+
+  // The certificate Gateway presents when intercepting TLS in this region.
+  // Unset lets the Cloudflare Root CA handle interception.
+  CloudflareZeroTrustGatewayCertificate certificate = 2;
 }
 
 // CloudflareZeroTrustGatewayToggle is a single enable/disable surface.

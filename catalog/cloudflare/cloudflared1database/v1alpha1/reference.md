@@ -113,11 +113,14 @@ Allowed values (use exactly as shown):
 
 `string`
 
-Data-residency jurisdiction, fixed at creation. One of "eu" (European Union)
-or "fedramp" (US FedRAMP). Constrains where the database is placed; mutually
-exclusive with region. Leave empty for no residency constraint.
+Data-residency jurisdiction: the database runs and stores its data only
+inside it. One of "eu" (European Union), "us" (United States) or "fedramp"
+(US FedRAMP). Mutually exclusive with region; Cloudflare picks the exact
+location inside the boundary. Leave empty for no residency constraint.
+Fixed at creation: changing or removing it replaces the database, which
+destroys its data.
 
-- rule: jurisdiction must be one of "eu", "fedramp"
+- rule: jurisdiction must be one of "eu", "us", "fedramp"
 
 ## Validation Rules
 

@@ -14,7 +14,8 @@ spec:
   # block_page.{mode,include_context,suppress_footer,target_uri}, and its
   # sweeper documents that enabling tls_decrypt/fips/deep body_scanning
   # without an activated certificate leaves the account erroring (code
-  # 2211): those surfaces stay offline-plan-only (e2e/hazard-plan.yaml);
+  # 2211): those surfaces, and the per-region regions map that carries the
+  # same hazard per region, stay offline-plan-only (e2e/hazard-plan.yaml);
   # (3) the settings acceptance tests upstream blank CLOUDFLARE_API_TOKEN
   # (the Access auth-defect class) -- a 403 under our token credential is
   # the expected ambush; (4) PAC files delete for real and ride the same

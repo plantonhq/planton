@@ -221,6 +221,42 @@ func buildFilters(filters *cloudflarenotificationpolicyv1alpha1.CloudflareNotifi
 	if len(filters.Zones) > 0 {
 		filterArgs.Zones = pulumi.ToStringArray(filters.Zones)
 	}
+	if len(filters.AlertTriggerPreferencesLongWindow) > 0 {
+		filterArgs.AlertTriggerPreferencesLongWindows = pulumi.ToStringArray(filters.AlertTriggerPreferencesLongWindow)
+	}
+	if len(filters.AlertTriggerPreferencesMinimumThreshold) > 0 {
+		filterArgs.AlertTriggerPreferencesMinimumThresholds = pulumi.ToStringArray(filters.AlertTriggerPreferencesMinimumThreshold)
+	}
+	if len(filters.AlertTriggerPreferencesOperator) > 0 {
+		filterArgs.AlertTriggerPreferencesOperators = pulumi.ToStringArray(filters.AlertTriggerPreferencesOperator)
+	}
+	if len(filters.AlertTriggerPreferencesShortWindow) > 0 {
+		filterArgs.AlertTriggerPreferencesShortWindows = pulumi.ToStringArray(filters.AlertTriggerPreferencesShortWindow)
+	}
+	if len(filters.CheckId) > 0 {
+		filterArgs.CheckIds = pulumi.ToStringArray(filters.CheckId)
+	}
+	if len(filters.ExecutionInterval) > 0 {
+		filterArgs.ExecutionIntervals = pulumi.ToStringArray(filters.ExecutionInterval)
+	}
+	if len(filters.QueryId) > 0 {
+		filterArgs.QueryIds = pulumi.ToStringArray(filters.QueryId)
+	}
+	if len(filters.Source) > 0 {
+		filterArgs.Sources = pulumi.ToStringArray(filters.Source)
+	}
+	if len(filters.TotalSpendDollars) > 0 {
+		filterArgs.TotalSpendDollars = pulumi.ToStringArray(filters.TotalSpendDollars)
+	}
+	// token_id entries are value-or-reference service token IDs, resolved to
+	// their values before the module runs.
+	if len(filters.TokenId) > 0 {
+		tokenIds := make([]string, 0, len(filters.TokenId))
+		for _, ref := range filters.TokenId {
+			tokenIds = append(tokenIds, ref.GetValue())
+		}
+		filterArgs.TokenIds = pulumi.ToStringArray(tokenIds)
+	}
 
 	return filterArgs
 }

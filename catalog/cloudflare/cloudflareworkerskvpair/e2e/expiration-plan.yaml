@@ -1,0 +1,18 @@
+# Offline-only absolute-expiration plan. A fixed Unix time checked into a
+# live scenario turns the lane red the day it passes (Cloudflare refuses a
+# write whose expiration is less than 60 seconds away), so this file is NOT
+# under e2e/scenarios/. tofu plan against it proves the module sends
+# expiration and leaves expiration_ttl null.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorkersKvPair
+metadata:
+  name: planton-oss-e2e-cloudflareworkerskvpair-expiration
+  org: planton-oss
+  env: e2e
+spec:
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  namespaceId:
+    value: "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+  keyName: e2e-expiring-entry
+  value: e2e-expiring-value
+  expiration: 1924992000

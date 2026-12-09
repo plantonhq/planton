@@ -94,6 +94,9 @@ variable "spec" {
       forensic_copy = optional(object({
         enabled = optional(bool)
       }))
+      forward = optional(object({
+        worker_id = string
+      }))
       ignore_cname_category_matches      = optional(bool)
       insecure_disable_dnssec_validation = optional(bool)
       ip_categories                      = optional(bool)

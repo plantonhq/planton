@@ -125,6 +125,11 @@ spec:
 | `spec.settings.sandbox.fallbackAction` | `string` |  |  |  |
 | `spec.settings.tlsDecrypt` | `CloudflareZeroTrustGatewayToggle` |  |  |  |
 | `spec.settings.tlsDecrypt.enabled` | `bool` |  |  |  |
+| `spec.settings.regions` | `map<string, CloudflareZeroTrustGatewayRegionSettings>` |  |  |  |
+| `spec.settings.regions.*.tlsDecrypt` | `CloudflareZeroTrustGatewayToggle` |  |  |  |
+| `spec.settings.regions.*.tlsDecrypt.enabled` | `bool` |  |  |  |
+| `spec.settings.regions.*.certificate` | `CloudflareZeroTrustGatewayCertificate` |  |  |  |
+| `spec.settings.regions.*.certificate.id` | `string \| valueFrom` | yes |  |  |
 | `spec.logging` | `CloudflareZeroTrustGatewayLogging` |  |  |  |
 | `spec.logging.redactPii` | `bool` |  |  |  |
 | `spec.logging.settingsByRuleType` | `CloudflareZeroTrustGatewayLoggingByRuleType` |  |  |  |
@@ -479,6 +484,53 @@ certificate exists and is activated on the account.
 `bool` · optional (explicit presence)
 
 Whether the surface is enabled.
+
+### spec.settings.regions
+
+`map<string, CloudflareZeroTrustGatewayRegionSettings>`
+
+Per-region TLS decryption and interception certificate, keyed by Data
+Localization Suite region key (for example "eu"). Each entry overrides
+the account-wide tls_decrypt and certificate for traffic Gateway
+processes in that region. Gateway applies an entry only once the
+account has selected that region in its Zero Trust region setting.
+The same certificate rule holds per region: turning on tls_decrypt
+without a certificate available at the edge errors (code 2211). Unset
+sends no regional settings.
+
+### spec.settings.regions.*.tlsDecrypt
+
+`CloudflareZeroTrustGatewayToggle`
+
+Whether Gateway decrypts and inspects HTTPS traffic it processes in
+this region.
+
+### spec.settings.regions.*.tlsDecrypt.enabled
+
+`bool` · optional (explicit presence)
+
+Whether the surface is enabled.
+
+### spec.settings.regions.*.certificate
+
+`CloudflareZeroTrustGatewayCertificate`
+
+The certificate Gateway presents when intercepting TLS in this region.
+Unset lets the Cloudflare Root CA handle interception.
+
+### spec.settings.regions.*.certificate.id
+
+`string | valueFrom` · required
+
+The Gateway certificate to present: a certificate UUID from the
+account's Zero Trust certificates (the nil UUID selects the Cloudflare
+Root CA). The certificate must be ACTIVATED on the account before TLS
+decryption will turn on. Accepts a literal UUID or a reference; no
+catalog kind manages Gateway certificates yet, so a literal UUID is the
+common form today.
+
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
 
 ### spec.logging
 

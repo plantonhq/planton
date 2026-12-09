@@ -26,6 +26,23 @@ resource "cloudflare_zero_trust_device_custom_profile" "main" {
   lan_allow_minutes              = try(var.spec.lan_allow_minutes, null)
   lan_allow_subnet_size          = try(var.spec.lan_allow_subnet_size, null)
 
+  # The provider resets the three toggles to false when unset, so they are
+  # always sent.
+  enable_device_credential_authentication = try(var.spec.enable_device_credential_authentication, false)
+  enable_netbt                            = try(var.spec.enable_netbt, false)
+  uninstall_protection                    = try(var.spec.uninstall_protection, false)
+
+  # Fixed at create: a changed profile_type replaces the profile. Always
+  # sent (warp unless declared), matching the provider's default.
+  profile_type = try(var.spec.profile_type, "") != "" ? var.spec.profile_type : "warp"
+
+  # Present exactly on browser-extension profiles (spec validation enforces
+  # the pairing).
+  browser_extension_config = try(var.spec.browser_extension_config, null) != null ? {
+    proxy_control = var.spec.browser_extension_config.proxy_control
+    proxy_enabled = var.spec.browser_extension_config.proxy_enabled
+  } : null
+
   # Split tunnel: exclude and include are mutually exclusive (spec validation
   # enforces it). Each entry carries exactly one of address or host; the
   # unset one is never sent.

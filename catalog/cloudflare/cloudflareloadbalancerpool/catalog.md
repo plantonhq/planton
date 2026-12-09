@@ -91,6 +91,8 @@ These are the most important decisions when configuring a pool. Explore the full
 
 **Check regions** — Restrict which Cloudflare regions run the health checks. Leave empty to check from every data center, or pin to regions near your origins to reflect real client geography and reduce probe traffic.
 
+**Health sources (`healthSources`)** — Leave empty for one health verdict (local, then global) that steers traffic everywhere, or set exactly `["regional", "global"]` so each check region steers on its own health and falls back to the global decision when it has no fresh data. Regional health needs at least one check region.
+
 **Advanced tuning** — Optional: proximity coordinates (for geo/proximity steering), load shedding (drain a pool gracefully), origin steering policy (random, hash, least-connections, least-outstanding-requests), and health-notification filters.
 
 ## Outputs and Dependencies

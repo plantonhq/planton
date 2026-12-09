@@ -18,6 +18,10 @@ An account-scoped group is reusable by every application in the account; a zone-
 
 `is_default: true` makes Cloudflare include this group in every NEWLY created application's membership. That is a policy decision about the future, not the present — set it only on the group that genuinely represents "everyone who should reach anything by default."
 
+## Select machine clients by tag, not by ID
+
+A `service_token` rule names one token by ID, so every new token means editing the group. A `service_token_tag` rule matches every Access service token whose tags hold that key with exactly that value (both case-sensitive). Tag tokens by what the group decides on (`team: platform`), and a new token with the tag is a member the moment it exists. The flip side: whoever can tag a service token can now put it in this group, so treat token tags with the same care as the group itself.
+
 ## IdP-backed rules need the IdP first
 
 Rules like `azure_ad`, `okta`, `gsuite`, and `saml` reference an identity-provider integration by ID — the IdP must already be configured in Zero Trust or evaluation fails closed. Self-contained rules (email, email_domain, ip, geo, certificate) have no such dependency and are the right building blocks early in an account's life.

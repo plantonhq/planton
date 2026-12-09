@@ -99,6 +99,18 @@ var _ = ginkgo.Describe("CloudflareZoneTlsSettingsSpec Custom Validation Tests",
 		})
 	})
 
+	ginkgo.Describe("When CA hostnames are lowercase punycode", func() {
+		ginkgo.It("should accept lowercase, wildcard and punycode hostnames", func() {
+			input := validTlsSettings(&CloudflareZoneTlsSettingsSpec{
+				ZoneId: zoneRef(),
+				CaHostnameAssociations: []*CloudflareZoneTlsSettingsCaHostnameAssociation{
+					{Hostnames: []string{"api.example.com", "*.example.com", "xn--bcher-kva.example"}},
+				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+	})
+
 	ginkgo.Describe("When invalid input is passed", func() {
 
 		ginkgo.It("should reject a spec without zone_id", func() {
@@ -164,6 +176,23 @@ var _ = ginkgo.Describe("CloudflareZoneTlsSettingsSpec Custom Validation Tests",
 				},
 			})
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject duplicate, uppercase or non-ASCII CA hostnames", func() {
+			for _, hostnames := range [][]string{
+				{"api.example.com", "api.example.com"},
+				{"API.example.com"},
+				{"bücher.example"},
+				{"api example.com"},
+			} {
+				input := validTlsSettings(&CloudflareZoneTlsSettingsSpec{
+					ZoneId: zoneRef(),
+					CaHostnameAssociations: []*CloudflareZoneTlsSettingsCaHostnameAssociation{
+						{Hostnames: hostnames},
+					},
+				})
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil(), hostnames[0])
+			}
 		})
 
 		ginkgo.It("should reject a CA hostname association with no hostnames", func() {

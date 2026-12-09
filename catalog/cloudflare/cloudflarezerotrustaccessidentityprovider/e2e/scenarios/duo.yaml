@@ -1,0 +1,31 @@
+# Duo provider scenario: Duo's Generic OIDC connection, the type whose
+# issuer_url rides beside SAML's. The client id/secret and the issuer URL
+# are DUMMIES in Duo's shape: the lane proves the duo type, the widened
+# issuer_url gate, and the import round-trip, not a working Duo sign-in (no
+# user ever logs in through this provider). WATCH ITEM for the first live
+# run: if Cloudflare fetches the issuer's OIDC discovery document at create
+# (the github arm's create validates shape only), a dummy issuer is refused;
+# record that and move this arm offline with the reason.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessIdentityProvider
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccessidentityprovider-duo
+  id: planton-oss-e2e-cloudflarezerotrustaccessidentityprovider-duo
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarezerotrustaccessidentityprovider
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: planton-e2e-${E2E_RUN_ID}-duo
+  type: duo
+  config:
+    clientId: DIE2EDUMMYCLIENTID00
+    clientSecret:
+      value: e2e-dummy-client-secret
+    issuerUrl: https://sso-e2e-dummy.sso.duosecurity.com/oidc/DIE2EDUMMYCLIENTID00

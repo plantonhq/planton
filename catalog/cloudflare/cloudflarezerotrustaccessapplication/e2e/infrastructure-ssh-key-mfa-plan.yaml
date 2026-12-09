@@ -1,0 +1,31 @@
+# Offline-only infrastructure-MFA plan. Not under e2e/scenarios/: an
+# infrastructure application's SSH hardware-key MFA (piv_key,
+# ssh_fido2_key) is honored only once the account's Zero Trust organization
+# allows those authenticators, an account-wide setting a throwaway lane must
+# not change, and the arm also needs an infrastructure target behind a
+# tunnel. tofu plan against this file proves the module sends the
+# infrastructure type, its target criteria, and the SSH-key authenticators.
+# Values are literals (no run tokens): a plan needs shape, not a live
+# account.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessApplication
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccessapplication-infrastructure-mfa
+  org: planton-oss
+  env: e2e
+spec:
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: e2e-cfztaa-infrastructure-mfa
+  type: infrastructure
+  targetCriteria:
+    - port: 22
+      protocol: SSH
+      targetAttributes:
+        - name: hostname
+          values:
+            - prod-db-1
+  mfaConfig:
+    allowedAuthenticators:
+      - piv_key
+      - ssh_fido2_key
+    sessionDuration: 12h

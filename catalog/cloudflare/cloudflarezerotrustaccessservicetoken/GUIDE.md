@@ -18,6 +18,18 @@ To rotate:
 
 Do not destroy-and-recreate to rotate. That mints a new token ID and every policy that listed the old ID stops matching.
 
+## Tags are how policies find tokens
+
+A `service_token` rule lists token IDs, so every new token means editing every policy that should admit it. A `service_token_tag` rule in an Access group or policy matches any token carrying a tag key and value instead. Tag tokens by the thing a policy decides on (`team: platform`, `env: prod`), and a new token joins the right policies the moment it is created.
+
+The declared `tags` map is the token's whole tag set. Each apply replaces the live tags with it, so an empty map removes them all, and a tag added in the dashboard is removed at the next apply unless the manifest declares it. A tag is an access-control input, so treat a tag change like a policy change: it can admit or shut out a client at once.
+
+## Disable instead of delete
+
+`enabled: false` stops the token from authenticating: neither the current nor the previous secret is accepted. The token keeps its ID and client ID, and policies still list it, so `enabled: true` brings it back unchanged. Use it to pause a client or contain an incident while you investigate; delete only a token you will never need again. Leaving `enabled` unset keeps whatever state the token has, so a token disabled in the dashboard stays disabled until the manifest says otherwise.
+
+When Cloudflare reports a token's secret as leaked, it disables the token itself. Enabling it again fails with a 409 until you rotate (`client_secret_version`); rotating a leaked token discards the previous secret at once, so no grace period applies.
+
 ## Duration vs rotation
 
 `duration` is how long the token itself is valid (`8760h` default, or `forever`). Rotation is how you replace the secret inside that lifetime. A `forever` token still needs rotation when the secret leaks.
@@ -28,10 +40,11 @@ The provider's own rotation acceptance tests unset `CLOUDFLARE_API_TOKEN` -- "th
 
 ## Adopting an existing token (import)
 
-Import (`accounts/{account_id}/{service_token_id}`) restores the token's identity, name, and duration -- but never `client_secret`: Cloudflare returns it only at create and rotation, so an adopted token's secret is unrecoverable by design. If you need a usable credential after adoption, rotate (increment `client_secret_version` with a `previous_client_secret_expires_at`) and capture the fresh secret from the output. The first post-import apply re-asserts `client_secret_version` (and the expiry, if set) from configuration -- a no-op write, since rotation only triggers when the version increases past the token's real one (measured live 2026-08-26).
+Import (`accounts/{account_id}/{service_token_id}`) restores the token's identity, name, duration, tags and enabled state -- but never `client_secret`: Cloudflare returns it only at create and rotation, so an adopted token's secret is unrecoverable by design. If you need a usable credential after adoption, rotate (increment `client_secret_version` with a `previous_client_secret_expires_at`) and capture the fresh secret from the output. The first post-import apply re-asserts `client_secret_version` (and the expiry, if set) from configuration -- a no-op write, since rotation only triggers when the version increases past the token's real one (measured live 2026-08-26).
 
 ## Pairs well with
 
-- [CloudflareZeroTrustAccessPolicy](../cloudflarezerotrustaccesspolicy/README.md) -- a `service_token` include rule that lists this token's ID.
+- [CloudflareZeroTrustAccessPolicy](../cloudflarezerotrustaccesspolicy/README.md) -- a `service_token` include rule that lists this token's ID, or a `service_token_tag` rule that matches its tags.
+- [CloudflareZeroTrustAccessGroup](../cloudflarezerotrustaccessgroup/README.md) -- a reusable group of tokens selected by tag.
 - [CloudflareZeroTrustAccessApplication](../cloudflarezerotrustaccessapplication/README.md) -- the app the machine client calls.
 - [CloudflareZeroTrustAccessIdentityProvider](../cloudflarezerotrustaccessidentityprovider/README.md) -- human sign-in, the other door.

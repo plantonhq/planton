@@ -14,7 +14,7 @@ module/outputs.go         — output keys
 
 ## Behavior
 
-Mirrors the Terraform module's contract exactly: both arguments create-only (any change replaces the store and every secret inside it), the one-store-per-account limit, and the `store_id` output.
+Mirrors the Terraform module's contract exactly: every argument create-only (any change replaces the store, which Cloudflare refuses while it holds secrets unless `force` is in effect), `force` sent only when set, the one-store-per-account limit, and the `store_id` output.
 
 ## Outputs
 

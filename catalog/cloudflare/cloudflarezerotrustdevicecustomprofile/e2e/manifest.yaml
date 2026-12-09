@@ -16,6 +16,9 @@ spec:
   allowed_to_leave: false
   captive_portal: 180
   switch_locked: true
+  profile_type: warp
+  enable_device_credential_authentication: true
+  uninstall_protection: true
   exclude:
     - address: 192.0.2.0/24
       description: lab network stays local

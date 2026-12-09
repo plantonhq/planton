@@ -4,8 +4,8 @@
 # cloudflare_zero_trust_device_default_profile_local_domain_fallback and
 # cloudflare_zero_trust_device_default_profile_certificates at the pinned
 # provider version. Unlisted arguments (account_id, the toggle body,
-# support_url, tunnel_protocol, lan_allow_minutes, lan_allow_subnet_size)
-# match spec fields by exact name.
+# description, support_url, tunnel_protocol, lan_allow_minutes,
+# lan_allow_subnet_size) match spec fields by exact name.
 resources:
   cloudflare_zero_trust_device_default_profile:
     mappings:

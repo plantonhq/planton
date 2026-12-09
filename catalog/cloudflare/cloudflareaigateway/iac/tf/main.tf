@@ -31,6 +31,12 @@ resource "cloudflare_ai_gateway" "main" {
   workers_ai_billing_mode = local.workers_ai_billing_mode
   store_id                = local.store_id
 
+  # Optional and computed at the provider (kept when omitted): sent only when
+  # the manifest sets them, so unset keeps the gateway's live value.
+  multiprovider_enabled = var.spec.multiprovider_enabled
+  byok_only             = var.spec.byok_only
+  log_classification    = var.spec.log_classification
+
   dlp          = local.dlp
   guardrails   = local.guardrails
   otel         = local.otel

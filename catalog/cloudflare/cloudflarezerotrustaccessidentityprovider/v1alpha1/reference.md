@@ -10,8 +10,8 @@
 
 CloudflareZeroTrustAccessIdentityProviderSpec defines how users sign in to
 Access-protected applications: the connection between Cloudflare Zero Trust
-and an identity provider (Google, Okta, Azure AD, GitHub, a generic OIDC or
-SAML provider, or Cloudflare's own one-time PIN).
+and an identity provider (Google, Okta, Azure AD, GitHub, Duo, a generic
+OIDC or SAML provider, passkeys, or Cloudflare's own one-time PIN).
 
 The provider TYPE is immutable at Cloudflare (changing it replaces the
 provider, invalidating every policy rule that references the old provider
@@ -57,6 +57,7 @@ spec:
 | `spec.config.centrifyAccount` | `string` |  |  |  |
 | `spec.config.centrifyAppId` | `string` |  |  |  |
 | `spec.config.appsDomain` | `string` |  |  |  |
+| `spec.config.useLoginHint` | `bool` |  |  |  |
 | `spec.config.authUrl` | `string` |  |  |  |
 | `spec.config.certsUrl` | `string` |  |  |  |
 | `spec.config.scopes` | `[]string` |  |  |  |
@@ -76,6 +77,10 @@ spec:
 | `spec.config.signRequest` | `bool` |  |  |  |
 | `spec.config.ssoTargetUrl` | `string` |  |  |  |
 | `spec.config.restrictToAccountMembers` | `bool` |  |  |  |
+| `spec.config.metadataUrl` | `string` |  |  |  |
+| `spec.config.forceAuthn` | `bool` |  |  |  |
+| `spec.config.maxSsoUrlLength` | `int32` |  |  |  |
+| `spec.config.loginPageAutoPrompt` | `bool` |  |  |  |
 | `spec.samlCertificateSetId` | `string` |  |  |  |
 | `spec.scimConfig` | `CloudflareZeroTrustAccessIdentityProviderScimConfig` |  |  |  |
 | `spec.scimConfig.enabled` | `bool` |  |  |  |
@@ -121,14 +126,17 @@ The name of the identity provider, shown to users on the Access login page.
 The identity provider type. IMMUTABLE at Cloudflare: changing it replaces
 the provider (new provider ID), invalidating policy rules that reference
 the old one. The value set and casing are Cloudflare's own (azureAD and
-google-apps are spelled exactly so). "onetimepin" needs no config at all
+google-apps are spelled exactly so). "duo" is Duo's Generic OIDC
+connection (client_id, client_secret and issuer_url from the Duo
+relying-party metadata). "passkeys" lets users sign in with a passkey
+registered with Cloudflare Access; it takes no connection parameters. "onetimepin" needs no config at all
 and is an ACCOUNT SINGLETON: Cloudflare refuses a second onetimepin
 provider with 409 "a onetimepin connection already exists" (measured live
 2026-08-26) -- adopt the existing one by import instead of creating
 another. OAuth types (github, google, facebook, linkedin, yandex) need
 client_id + client_secret; oidc/saml need their endpoint fields.
 
-- rule: {"required":true,"string":{"in":["onetimepin","azureAD","saml","centrify","facebook","github","google-apps","google","linkedin","oidc","okta","onelogin","pingone","yandex","cloudflare"]}}
+- rule: {"required":true,"string":{"in":["onetimepin","azureAD","saml","centrify","facebook","github","google-apps","google","linkedin","oidc","duo","okta","onelogin","pingone","yandex","cloudflare","passkeys"]}}
 
 ### spec.config
 
@@ -150,7 +158,9 @@ Access JWT (usable in policy rules).
 
 `string`
 
-The OAuth client ID issued by the identity provider for this connection.
+The OAuth client ID issued by the identity provider for this connection
+(for duo, the client ID from the Duo Generic OIDC relying-party
+metadata).
 
 ### spec.config.clientSecret
 
@@ -195,9 +205,10 @@ azureAD only: the Azure AD directory (tenant) UUID.
 azureAD only: the Microsoft login interaction mode. "login" forces
 credential entry (negating single sign-on), "none" forbids any interactive
 prompt (errors if SSO cannot complete silently), "select_account" shows the
-account picker.
+account picker, "consent" asks the user to grant the app's permissions
+again after signing in.
 
-- rule: prompt must be login, select_account, or none
+- rule: prompt must be login, select_account, none, or consent
 
 ### spec.config.supportGroups
 
@@ -223,6 +234,15 @@ centrify only: the Centrify app ID (e.g. exampleapp).
 `string`
 
 google-apps only: the Google Workspace domain (your company's TLD).
+
+### spec.config.useLoginHint
+
+`bool` · optional (explicit presence)
+
+google-apps only: pass the email a user already signed in to Access with
+to Google as a login hint, so Google preselects that account. Used only
+when exactly one remembered email matches the Workspace domain. Leave
+unset for Cloudflare's default (no hint).
 
 ### spec.config.authUrl
 
@@ -319,13 +339,14 @@ The header name added to the request to the origin.
 `[]string`
 
 saml only: X.509 certificates used to verify the signature of the SAML
-authentication response (PEM).
+authentication response (PEM). Set these or metadata_url, not both.
 
 ### spec.config.issuerUrl
 
 `string`
 
-saml only: the IdP Entity ID or Issuer URL.
+saml: the IdP Entity ID or Issuer URL. duo: the issuer URL from the Duo
+Generic OIDC relying-party metadata.
 
 ### spec.config.signRequest
 
@@ -346,6 +367,45 @@ saml only: the URL Access sends SAML authentication requests to.
 
 Restrict authentication through this provider to members of the Cloudflare
 account. Leave unset for Cloudflare's default behavior.
+
+### spec.config.metadataUrl
+
+`string`
+
+saml only: the HTTPS URL of the IdP's SAML metadata document. Access
+reads the signing certificates from it, so a certificate the IdP rotates
+is picked up without editing this provider. Set this or
+idp_public_certs, not both.
+
+- rule: metadata_url must be an https:// URL
+
+### spec.config.forceAuthn
+
+`bool` · optional (explicit presence)
+
+saml only: ask the IdP to make the user sign in again on every SAML
+authentication request (ForceAuthn), even with a live IdP session.
+Leave unset for Cloudflare's default (no forced sign-in).
+
+### spec.config.maxSsoUrlLength
+
+`int32` · optional (explicit presence)
+
+saml only: the longest SSO redirect URL the IdP accepts, from 512 to
+100000 characters. When the redirect would be longer, Access keeps the
+RelayState on its side and sends the IdP a short nonce instead. Set it
+only when the IdP enforces a URL length limit; leave unset otherwise.
+
+- rule: {"int32":{"lte":100000,"gte":512}}
+
+### spec.config.loginPageAutoPrompt
+
+`bool`
+
+passkeys only: the Access login page prompts the user for a passkey as
+soon as it opens, instead of waiting for them to choose passkey sign-in.
+Defaults to false, and is always sent: a value set in the dashboard is
+reset unless the manifest declares it.
 
 ### spec.samlCertificateSetId
 
@@ -414,11 +474,14 @@ requires an explicit apply.
 - `spec.account_xor_zone`: set exactly one of account_id or zone_id
 - `spec.config_gate_azure_ad`: conditional_access_enabled, directory_id, prompt, and support_groups apply only when type is azureAD
 - `spec.config_gate_centrify`: centrify_account and centrify_app_id apply only when type is centrify
-- `spec.config_gate_google_apps`: apps_domain applies only when type is google-apps
+- `spec.config_gate_google_apps`: apps_domain and use_login_hint apply only when type is google-apps
 - `spec.config_gate_oidc`: auth_url, certs_url, scopes, and token_url apply only when type is oidc
 - `spec.config_gate_okta`: authorization_server_id and okta_account apply only when type is okta
 - `spec.config_gate_onelogin_pingone`: onelogin_account applies only when type is onelogin; ping_env_id only when type is pingone
-- `spec.config_gate_saml`: SAML fields (attributes, email_attribute_name, enable_encryption, header_attributes, idp_public_certs, issuer_url, sign_request, sso_target_url) apply only when type is saml
+- `spec.config_gate_saml`: SAML fields (attributes, email_attribute_name, enable_encryption, force_authn, header_attributes, idp_public_certs, max_sso_url_length, metadata_url, sign_request, sso_target_url) apply only when type is saml
+- `spec.config_gate_issuer_url`: issuer_url applies only when type is saml or duo
+- `spec.saml_certs_or_metadata_url`: set idp_public_certs or metadata_url, not both
+- `spec.config_gate_passkeys`: login_page_auto_prompt applies only when type is passkeys
 - `spec.encryption_requires_certificate_set`: enable_encryption requires saml_certificate_set_id
 - `spec.scim_not_for_onetimepin`: scim_config cannot be set when type is onetimepin
 

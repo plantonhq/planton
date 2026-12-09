@@ -84,6 +84,36 @@ var _ = ginkgo.Describe("CloudflareLogpushJobSpec Custom Validation Tests", func
 			gomega.Expect(protovalidate.Validate(validJob(spec))).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept the AI Gateway, Magic BGP and account abuse datasets", func() {
+			for _, dataset := range []string{"ai_gateway_events", "magic_bgp_logs"} {
+				spec := &CloudflareLogpushJobSpec{
+					AccountId:       testAccountID,
+					Dataset:         dataset,
+					DestinationConf: ref("https://splunk.example.com/services/collector/raw?channel=abc"),
+				}
+				gomega.Expect(protovalidate.Validate(validJob(spec))).To(gomega.BeNil())
+			}
+			spec := zoneSpec()
+			spec.Dataset = "account_abuse_protection_events"
+			gomega.Expect(protovalidate.Validate(validJob(spec))).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept the attack-traffic filter on the three datasets that carry attacks", func() {
+			for _, dataset := range []string{"http_requests", "firewall_events"} {
+				spec := zoneSpec()
+				spec.Dataset = dataset
+				spec.FilterAttackTraffic = true
+				gomega.Expect(protovalidate.Validate(validJob(spec))).To(gomega.BeNil())
+			}
+			spec := &CloudflareLogpushJobSpec{
+				AccountId:           testAccountID,
+				Dataset:             "network_analytics_logs",
+				DestinationConf:     ref("https://splunk.example.com/services/collector/raw?channel=abc"),
+				FilterAttackTraffic: true,
+			}
+			gomega.Expect(protovalidate.Validate(validJob(spec))).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept the challenge-issuing arm", func() {
 			spec := zoneSpec()
 			spec.GenerateOwnershipChallenge = true
@@ -108,6 +138,13 @@ var _ = ginkgo.Describe("CloudflareLogpushJobSpec Custom Validation Tests", func
 		ginkgo.It("should reject an unknown dataset", func() {
 			spec := zoneSpec()
 			spec.Dataset = "http_request"
+			gomega.Expect(protovalidate.Validate(validJob(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject the attack-traffic filter on a dataset that carries no attacks", func() {
+			spec := zoneSpec()
+			spec.Dataset = "dns_logs"
+			spec.FilterAttackTraffic = true
 			gomega.Expect(protovalidate.Validate(validJob(spec))).NotTo(gomega.BeNil())
 		})
 

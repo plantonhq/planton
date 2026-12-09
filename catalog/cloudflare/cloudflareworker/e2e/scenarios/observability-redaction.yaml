@@ -1,0 +1,48 @@
+# Observability CloudflareWorker scenario for the settings beside logs and
+# traces: query-string redaction, real-time Issues, and persistence turned
+# OFF for logs and traces. Every value is written explicitly, including each
+# false, so the lane proves an explicit "off" reaches Cloudflare on both
+# engines and the import round-trip shows what Cloudflare reads back for
+# each. Agents observability needs an account feature the test account does
+# not hold, so it is planned offline in e2e/manifest.yaml.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-observability-redaction
+  id: planton-oss-e2e-cloudflareworker-observability-redaction
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-obsr-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch() {
+        return new Response("observed quietly");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  observability:
+    enabled: true
+    headSamplingRate: 1
+    redactQueryString: true
+    logs:
+      enabled: true
+      invocationLogs: true
+      headSamplingRate: 1
+      persist: false
+    traces:
+      enabled: true
+      headSamplingRate: 1
+      persist: false
+    issues:
+      enabled: true

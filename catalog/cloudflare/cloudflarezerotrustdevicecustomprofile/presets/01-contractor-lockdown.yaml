@@ -11,3 +11,4 @@ spec:
   switch_locked: true
   allowed_to_leave: false
   allow_mode_switch: false
+  uninstall_protection: true

@@ -44,7 +44,17 @@ type CloudflareZeroTrustAccessInfrastructureTargetSpec struct {
 	Hostname string `protobuf:"bytes,2,opt,name=hostname,proto3" json:"hostname,omitempty"`
 	// The target's IP addressing. Declare the IPv4 arm, the IPv6 arm, or both
 	// -- each binds one address inside one virtual network.
-	Ip            *CloudflareZeroTrustAccessInfrastructureTargetIp `protobuf:"bytes,3,opt,name=ip,proto3" json:"ip,omitempty"`
+	Ip *CloudflareZeroTrustAccessInfrastructureTargetIp `protobuf:"bytes,3,opt,name=ip,proto3" json:"ip,omitempty"`
+	// Key-value tags on the target (e.g. {"env": "prod", "team": "data"}).
+	// Keys and values are free-form strings. Tags label the inventory for
+	// people and tooling; they change in place.
+	//
+	// Cloudflare keeps a target's tags when the field is left out, so an
+	// empty map here means "keep whatever tags the target has", not "remove
+	// them": declared tags replace the live set, and an adopted target keeps
+	// its tags until the manifest declares some. Removing every tag is a
+	// Zero Trust dashboard step (Networks -> Targets -> the target).
+	Tags          map[string]string `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -96,6 +106,13 @@ func (x *CloudflareZeroTrustAccessInfrastructureTargetSpec) GetHostname() string
 func (x *CloudflareZeroTrustAccessInfrastructureTargetSpec) GetIp() *CloudflareZeroTrustAccessInfrastructureTargetIp {
 	if x != nil {
 		return x.Ip
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustAccessInfrastructureTargetSpec) GetTags() map[string]string {
+	if x != nil {
+		return x.Tags
 	}
 	return nil
 }
@@ -219,14 +236,18 @@ var File_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alph
 
 const file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Tcatalog/cloudflare/cloudflarezerotrustaccessinfrastructuretarget/v1alpha1/spec.proto\x12Mdev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xd4\x04\n" +
+	"Tcatalog/cloudflare/cloudflarezerotrustaccessinfrastructuretarget/v1alpha1/spec.proto\x12Mdev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xaf\x06\n" +
 	"1CloudflareZeroTrustAccessInfrastructureTargetSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a!this.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01R\taccountId\x12\xf7\x01\n" +
 	"\bhostname\x18\x02 \x01(\tB\xda\x01\xbaH\xd6\x01\xba\x01\xca\x01\n" +
 	"\x0ehostname.shape\x12}hostname may contain only letters, digits, dashes and periods, and must start and end with a letter or digit (e.g. prod-db-1)\x1a9this.matches('^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$')\xc8\x01\x01r\x03\x18\xff\x01R\bhostname\x12\x96\x01\n" +
-	"\x02ip\x18\x03 \x01(\v2~.dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpB\x06\xbaH\x03\xc8\x01\x01R\x02ip\"\xcc\x03\n" +
+	"\x02ip\x18\x03 \x01(\v2~.dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpB\x06\xbaH\x03\xc8\x01\x01R\x02ip\x12\x9f\x01\n" +
+	"\x04tags\x18\x04 \x03(\v2\x8a\x01.dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec.TagsEntryR\x04tags\x1a7\n" +
+	"\tTagsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcc\x03\n" +
 	"/CloudflareZeroTrustAccessInfrastructureTargetIp\x12\x97\x01\n" +
 	"\x04ipv4\x18\x01 \x01(\v2\x82\x01.dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfoR\x04ipv4\x12\x97\x01\n" +
 	"\x04ipv6\x18\x02 \x01(\v2\x82\x01.dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfoR\x04ipv6:e\xbaHb\x1a`\n" +
@@ -248,23 +269,25 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alp
 	return file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareZeroTrustAccessInfrastructureTargetSpec)(nil),   // 0: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec
 	(*CloudflareZeroTrustAccessInfrastructureTargetIp)(nil),     // 1: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp
 	(*CloudflareZeroTrustAccessInfrastructureTargetIpInfo)(nil), // 2: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo
-	(*v1.StringValueOrRef)(nil),                                 // 3: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	nil,                         // 3: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec.TagsEntry
+	(*v1.StringValueOrRef)(nil), // 4: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_depIdxs = []int32{
 	1, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec.ip:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp
-	2, // 1: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp.ipv4:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo
-	2, // 2: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp.ipv6:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo
-	3, // 3: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo.virtual_network_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	3, // 1: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec.tags:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetSpec.TagsEntry
+	2, // 2: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp.ipv4:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo
+	2, // 3: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIp.ipv6:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo
+	4, // 4: dev.planton.cloudflare.cloudflarezerotrustaccessinfrastructuretarget.v1alpha1.CloudflareZeroTrustAccessInfrastructureTargetIpInfo.virtual_network_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() {
@@ -280,7 +303,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alp
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustaccessinfrastructuretarget_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

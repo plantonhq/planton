@@ -60,6 +60,22 @@ message CloudflareWorkflowSpec {
   // Cron triggers that start new workflow instances on a schedule. Each
   // entry is one cron expression evaluated in UTC.
   repeated CloudflareWorkflowSchedule schedules = 7;
+
+  // Jurisdiction where instances of this workflow run and store their data:
+  // "eu", "fedramp" or "us". Leave it empty to run without a jurisdiction
+  // restriction. Create-only: Cloudflare accepts it only when the workflow is
+  // created and cannot change it afterwards, so both modules send it at
+  // create and ignore any later edit. To move a workflow to another
+  // jurisdiction, register it under a new workflow_name.
+  string jurisdiction = 8 [(buf.validate.field).cel = {
+    id: "jurisdiction.valid"
+    message: "jurisdiction must be one of \"eu\", \"fedramp\", \"us\", or left empty"
+    expression: "this == '' || this in ['eu', 'fedramp', 'us']"
+  }];
+
+  // How many instances of this workflow may run at the same time. Omit to
+  // keep Cloudflare's default (the account's own concurrency limit).
+  CloudflareWorkflowConcurrency concurrency = 9;
 }
 
 // CloudflareWorkflowRetention controls how long finished instances (and
@@ -83,6 +99,18 @@ message CloudflareWorkflowLimits {
   // The maximum number of steps an instance may execute. Cloudflare
   // requires at least 1.
   optional int64 steps = 1 [(buf.validate.field).int64.gte = 1];
+}
+
+// CloudflareWorkflowConcurrency caps how many instances of the workflow run
+// at once.
+message CloudflareWorkflowConcurrency {
+  // The maximum number of instances of this workflow that run concurrently.
+  // Instances created beyond it are queued and start as running instances
+  // finish. Must be at least 1 and must not exceed the account's concurrency
+  // limit. Cloudflare does not return it on read, so a value changed in the
+  // dashboard is not seen as drift; the next apply sends the manifest's
+  // value again (in place).
+  optional int64 limit = 1 [(buf.validate.field).int64.gte = 1];
 }
 
 // CloudflareWorkflowSchedule starts new instances on a cron cadence.

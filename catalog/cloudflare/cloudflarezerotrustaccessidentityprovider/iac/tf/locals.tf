@@ -4,12 +4,14 @@ locals {
   zone_id    = try(var.spec.zone_id, "")
 
   # The provider REQUIRES the config attribute even for types that need no
-  # parameters (onetimepin) -- an all-null object (HCL's {}) is the correct
-  # payload then. Unset fields are sent as null, never as "" (the provider's
-  # per-type validators trigger on any non-null value). Every field is built
-  # through try() so a wholly-absent spec config collapses each attribute to
-  # null while keeping ONE object type (a `{} : {...}` conditional would make
-  # Terraform reject the mismatched arms).
+  # parameters (onetimepin) -- an object whose connection fields are all null
+  # is the correct payload then (login_page_auto_prompt, which carries a
+  # provider default, is the one field always sent). Unset fields are sent as
+  # null, never as "" (the provider's per-type validators trigger on any
+  # non-null value). Every field is built through try() so a wholly-absent
+  # spec config collapses each attribute to null while keeping ONE object
+  # type (a `{} : {...}` conditional would make Terraform reject the
+  # mismatched arms).
   config = {
     claims                     = try(length(var.spec.config.claims) > 0 ? var.spec.config.claims : null, null)
     client_id                  = try(var.spec.config.client_id != "" ? var.spec.config.client_id : null, null)
@@ -45,6 +47,13 @@ locals {
     sign_request                = try(var.spec.config.sign_request, null)
     sso_target_url              = try(var.spec.config.sso_target_url != "" ? var.spec.config.sso_target_url : null, null)
     restrict_to_account_members = try(var.spec.config.restrict_to_account_members, null)
+    use_login_hint              = try(var.spec.config.use_login_hint, null)
+    metadata_url                = try(var.spec.config.metadata_url != "" ? var.spec.config.metadata_url : null, null)
+    force_authn                 = try(var.spec.config.force_authn, null)
+    max_sso_url_length          = try(var.spec.config.max_sso_url_length, null)
+    # The provider defaults this to false, so omitting it resets it: always
+    # sent, false when the spec (or its config) leaves it out.
+    login_page_auto_prompt = try(var.spec.config.login_page_auto_prompt, false)
   }
 
   # SCIM: only sent when the spec configures it. identity_update_behavior left

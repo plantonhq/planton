@@ -28,8 +28,9 @@ Two provider behaviors worth knowing before authoring:
 ```yaml
 # Complete example manifest for CloudflareWorkflow. Registers a durable
 # workflow served by the OrderFulfillment class exported from a deployed
-# Worker script, with explicit retention, a step cap, and a nightly cron
-# trigger. The script must be deployed before the workflow registers.
+# Worker script, with explicit retention, a step cap, a concurrency cap, an
+# EU jurisdiction, and a nightly cron trigger. The script must be deployed
+# before the workflow registers.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareWorkflow
 metadata:
@@ -45,6 +46,9 @@ spec:
     success_retention: "86400000"
   limits:
     steps: 512
+  concurrency:
+    limit: 25
+  jurisdiction: eu
   schedules:
     - cron: "0 3 * * *"
 ```
@@ -64,6 +68,9 @@ spec:
 | `spec.limits.steps` | `int64` |  |  |  |
 | `spec.schedules` | `[]CloudflareWorkflowSchedule` |  |  |  |
 | `spec.schedules[].cron` | `string` | yes |  |  |
+| `spec.jurisdiction` | `string` |  |  |  |
+| `spec.concurrency` | `CloudflareWorkflowConcurrency` |  |  |  |
+| `spec.concurrency.limit` | `int64` |  |  |  |
 
 ## Field Details
 
@@ -160,6 +167,39 @@ The cron expression (five-field, evaluated in UTC), e.g. "0 3 * * *"
 for 03:00 daily.
 
 - rule: {"required":true}
+
+### spec.jurisdiction
+
+`string`
+
+Jurisdiction where instances of this workflow run and store their data:
+"eu", "fedramp" or "us". Leave it empty to run without a jurisdiction
+restriction. Create-only: Cloudflare accepts it only when the workflow is
+created and cannot change it afterwards, so both modules send it at
+create and ignore any later edit. To move a workflow to another
+jurisdiction, register it under a new workflow_name.
+
+- rule: jurisdiction must be one of "eu", "fedramp", "us", or left empty
+
+### spec.concurrency
+
+`CloudflareWorkflowConcurrency`
+
+How many instances of this workflow may run at the same time. Omit to
+keep Cloudflare's default (the account's own concurrency limit).
+
+### spec.concurrency.limit
+
+`int64` · optional (explicit presence)
+
+The maximum number of instances of this workflow that run concurrently.
+Instances created beyond it are queued and start as running instances
+finish. Must be at least 1 and must not exceed the account's concurrency
+limit. Cloudflare does not return it on read, so a value changed in the
+dashboard is not seen as drift; the next apply sends the manifest's
+value again (in place).
+
+- rule: {"int64":{"gte":"1"}}
 
 ## Outputs
 

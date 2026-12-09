@@ -1,0 +1,25 @@
+# Tagged-disabled scenario: a token carrying key-value tags and created
+# disabled. Proves tags and the enabled flag travel through both engines
+# and read back unchanged on the import round-trip (enabled: false is the
+# non-default state, so a dropped field would show as drift).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessServiceToken
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccessservicetoken-tagged-disabled
+  id: planton-oss-e2e-cloudflarezerotrustaccessservicetoken-tagged-disabled
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarezerotrustaccessservicetoken
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: planton-e2e-${E2E_RUN_ID}-token-tag
+  tags:
+    team: planton-e2e
+    lane: tagged-disabled
+  enabled: false

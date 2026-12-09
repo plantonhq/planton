@@ -20,6 +20,9 @@ import "shared/options/options.proto";
 // and set previous_client_secret_expires_at to control how long the OLD secret
 // keeps working (extend it to give services time to migrate, or set it in the
 // past to kill a compromised secret immediately). The two fields work as a pair.
+//
+// A token can be switched off without deleting it (enabled), and carries
+// key-value tags that Access rules can match on (tags).
 message CloudflareZeroTrustAccessServiceTokenSpec {
   // Exactly one of account_id or zone_id must be set: a service token lives
   // either at the account level (usable by every application in the account --
@@ -93,4 +96,23 @@ message CloudflareZeroTrustAccessServiceTokenSpec {
     },
     (dev.planton.shared.options.sensitive_exempt_reason) = "an RFC3339 expiry for the previous secret, not the secret itself"
   ];
+
+  // Key-value tags on the token (e.g. {"team": "platform", "env": "prod"}).
+  // Keys and values are free-form strings. Access policy and group rules
+  // can match tokens by tag (the service_token_tag selector), so a tag lets
+  // one rule admit every token that carries it instead of listing token IDs.
+  //
+  // The declared map is the whole set: each apply replaces the token's tags
+  // in place, and an empty map removes them all. Tags added in the dashboard
+  // are removed at the next apply unless the manifest declares them.
+  map<string, string> tags = 7;
+
+  // Whether the token can authenticate. A disabled token keeps its ID,
+  // client ID and secrets, but neither its current nor its previous secret
+  // is accepted until it is enabled again; policy rules still list it.
+  // Changes in place. Leave unset to keep the token's current state (new
+  // tokens start enabled). A token Cloudflare reports as leaked is disabled
+  // automatically and can be enabled again only after a rotation
+  // (client_secret_version); enabling it before that fails with a 409.
+  optional bool enabled = 8;
 }

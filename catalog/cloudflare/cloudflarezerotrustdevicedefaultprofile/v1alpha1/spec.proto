@@ -155,6 +155,28 @@ message CloudflareZeroTrustDeviceDefaultProfileSpec {
   // managing this fold needs a user-actor credential (a user-owned token
   // or API key + email).
   CloudflareZeroTrustDeviceDefaultProfileZoneCertificates zone_certificates = 22;
+
+  // A description of the profile, shown in the dashboard. The manifest owns
+  // it: leaving it empty clears a description set in the dashboard on the
+  // next apply.
+  string description = 23;
+
+  // Whether the WARP client may silently re-authenticate the user with
+  // device credentials (Microsoft Entra) instead of prompting for
+  // browser-based re-authentication. Defaults to false; always sent, so a
+  // value set in the dashboard is reset unless the manifest declares it.
+  bool enable_device_credential_authentication = 24;
+
+  // Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+  // tunnel interface. Off by default for security; turn it on only for
+  // legacy name resolution that needs it. Always sent, so a value set in the
+  // dashboard is reset unless the manifest declares it.
+  bool enable_netbt = 25;
+
+  // Windows only: whether uninstalling the WARP client requires an override
+  // code. Defaults to false; always sent, so a value set in the dashboard is
+  // reset unless the manifest declares it.
+  bool uninstall_protection = 26;
 }
 
 // CloudflareZeroTrustDeviceDefaultProfileSplitTunnelEntry is one split

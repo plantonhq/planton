@@ -9,7 +9,7 @@ Provisions a Cloudflare Worker script and the companions that hang off it: worke
 - `cloudflare_workers_custom_domain` — one per hostname (`environment` is deprecated and omitted)
 - `cloudflare_workers_route` — one per pattern
 - `cloudflare_workers_cron_trigger` — when `schedules` is set
-- `data.aws_s3_object` — only when `r2_bundle` is set (R2 is S3-compatible); reads the object's bytes whatever its Content-Type and refuses an empty bundle
+- `data.aws_s3_object` — `bundle` when `r2_bundle` is set, and `files` once per part of `files` that comes from R2 (R2 is S3-compatible); each reads the object's bytes whatever its Content-Type and refuses an empty object. A part's bytes reach the script still base64-encoded, never decoded to text
 - `data.cloudflare_worker` — only when `workers_dev.enabled`; reads the Worker's own record for its workers.dev address, after the script and its subdomain exist
 
 When `assets.r2` is set, `assets.directory` on the script is `./.planton-assets`: Planton downloads the R2 folder into that folder of the module directory (the engine's working directory) before the engine runs. Running the module directly, place the site's files there yourself.
@@ -19,9 +19,9 @@ When `assets.r2` is set, `assets.directory` on the script is `./.planton-assets`
 ## Credentials
 
 - **Cloudflare API token** — `CLOUDFLARE_API_TOKEN` (or `CLOUDFLARE_API_KEY` + `CLOUDFLARE_EMAIL`), read by the empty `cloudflare` provider block. This is all an inline-content Worker needs.
-- **R2 key pair** — only for `r2_bundle`. `credentials.tf` declares `r2_access_key_id`, `r2_secret_access_key`, and `r2_endpoint`; Planton fills them from the Cloudflare connection's R2 keys as `TF_VAR_r2_*`. Running the module directly, set those variables yourself (a null key falls back to the storage provider's own `AWS_*` chain). The pair needs Object Read on the bundle bucket.
+- **R2 key pair** — only for `r2_bundle` and the R2 parts of `files`. `credentials.tf` declares `r2_access_key_id`, `r2_secret_access_key`, and `r2_endpoint`; Planton fills them from the Cloudflare connection's R2 keys as `TF_VAR_r2_*`. Running the module directly, set those variables yourself (a null key falls back to the storage provider's own `AWS_*` chain). The pair needs Object Read on the bundle and file buckets.
 
-Without a bundle the `aws.r2` provider is configured with a placeholder key pair and every skip flag, so it makes no network call and no request is ever signed with it (`provider.tf` explains why the block exists at all).
+Without an R2 read the `aws.r2` provider is configured with a placeholder key pair and every skip flag, so it makes no network call and no request is ever signed with it (`provider.tf` explains why the block exists at all).
 
 The committed `.terraform.lock.hcl` fixes both providers, the Cloudflare one and the AWS one behind the `aws.r2` alias, to the catalog's locked releases; `tofu init -lockfile=readonly` installs exactly those.
 

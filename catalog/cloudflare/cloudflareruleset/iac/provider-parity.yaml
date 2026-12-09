@@ -325,6 +325,10 @@ resources:
         arg: rules
       - spec: spec.rules.action_parameters.vary.headers.media_types
         arg: rules
+      - spec: spec.rules.action_parameters.webmcp_enabled
+        arg: rules
+      - spec: spec.rules.action_parameters.webmcp_packs.values
+        arg: rules
       - spec: spec.rules.description
         arg: rules
       - spec: spec.rules.enabled

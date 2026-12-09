@@ -9,6 +9,7 @@ package cloudflarezerotrustdevicecustomprofilev1alpha1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -48,7 +49,7 @@ type CloudflareZeroTrustDeviceCustomProfileSpec struct {
 	// Available selectors at the provider: identity.email,
 	// identity.groups.id, identity.groups.name, identity.groups.email,
 	// identity.service_token_uuid, identity.saml_attributes, network,
-	// os.name, os.version. Example:
+	// os.name, os.version, device.tags. Example:
 	//
 	//	identity.email == "dev@example.com" or os.name == "windows"
 	Match string `protobuf:"bytes,3,opt,name=match,proto3" json:"match,omitempty"`
@@ -132,8 +133,31 @@ type CloudflareZeroTrustDeviceCustomProfileSpec struct {
 	// this list, exactly, is what exists after apply. Rows ride the profile:
 	// deleting the profile retires them with it.
 	FallbackDomains []*CloudflareZeroTrustDeviceCustomProfileFallbackDomain `protobuf:"bytes,26,rep,name=fallback_domains,json=fallbackDomains,proto3" json:"fallback_domains,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Whether the WARP client may silently re-authenticate the user with
+	// device credentials (Microsoft Entra) instead of prompting for
+	// browser-based re-authentication. Defaults to false; always sent, so a
+	// value set in the dashboard is reset unless the manifest declares it.
+	EnableDeviceCredentialAuthentication bool `protobuf:"varint,27,opt,name=enable_device_credential_authentication,json=enableDeviceCredentialAuthentication,proto3" json:"enable_device_credential_authentication,omitempty"`
+	// Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+	// tunnel interface. Off by default for security; turn it on only for
+	// legacy name resolution that needs it. Always sent, so a value set in the
+	// dashboard is reset unless the manifest declares it.
+	EnableNetbt bool `protobuf:"varint,28,opt,name=enable_netbt,json=enableNetbt,proto3" json:"enable_netbt,omitempty"`
+	// Windows only: whether uninstalling the WARP client requires an override
+	// code. Defaults to false; always sent, so a value set in the dashboard is
+	// reset unless the manifest declares it.
+	UninstallProtection bool `protobuf:"varint,29,opt,name=uninstall_protection,json=uninstallProtection,proto3" json:"uninstall_protection,omitempty"`
+	// The client the profile configures: warp (the WARP device client, the
+	// default) or browser_extension (the Cloudflare One browser extension's
+	// proxy, configured through browser_extension_config). Fixed at create:
+	// changing it REPLACES the profile (a new profile id, its devices briefly
+	// on the default profile).
+	ProfileType *string `protobuf:"bytes,30,opt,name=profile_type,json=profileType,proto3,oneof" json:"profile_type,omitempty"`
+	// The browser extension's proxy settings. Required when profile_type is
+	// browser_extension, and not allowed on a warp profile. Updates in place.
+	BrowserExtensionConfig *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig `protobuf:"bytes,31,opt,name=browser_extension_config,json=browserExtensionConfig,proto3" json:"browser_extension_config,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileSpec) Reset() {
@@ -348,6 +372,99 @@ func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetFallbackDomains() []*Clo
 	return nil
 }
 
+func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetEnableDeviceCredentialAuthentication() bool {
+	if x != nil {
+		return x.EnableDeviceCredentialAuthentication
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetEnableNetbt() bool {
+	if x != nil {
+		return x.EnableNetbt
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetUninstallProtection() bool {
+	if x != nil {
+		return x.UninstallProtection
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetProfileType() string {
+	if x != nil && x.ProfileType != nil {
+		return *x.ProfileType
+	}
+	return ""
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileSpec) GetBrowserExtensionConfig() *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig {
+	if x != nil {
+		return x.BrowserExtensionConfig
+	}
+	return nil
+}
+
+// CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig sets how the
+// Cloudflare One browser extension proxies traffic for the profile's users.
+type CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether users may turn the extension's proxy off: unlocked (they may) or
+	// locked (they may not).
+	ProxyControl string `protobuf:"bytes,1,opt,name=proxy_control,json=proxyControl,proto3" json:"proxy_control,omitempty"`
+	// Whether the extension's proxy is active. Always sent; false turns the
+	// proxy off for every user of the profile.
+	ProxyEnabled  bool `protobuf:"varint,2,opt,name=proxy_enabled,json=proxyEnabled,proto3" json:"proxy_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) Reset() {
+	*x = CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) GetProxyControl() string {
+	if x != nil {
+		return x.ProxyControl
+	}
+	return ""
+}
+
+func (x *CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig) GetProxyEnabled() bool {
+	if x != nil {
+		return x.ProxyEnabled
+	}
+	return false
+}
+
 // CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry is one split
 // tunnel route: a CIDR or a hostname, never both.
 type CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry struct {
@@ -366,7 +483,7 @@ type CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry struct {
 
 func (x *CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) Reset() {
 	*x = CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -378,7 +495,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) String() string
 func (*CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -391,7 +508,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) ProtoReflect() 
 
 // Deprecated: Use CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry) GetAddress() string {
@@ -431,7 +548,7 @@ type CloudflareZeroTrustDeviceCustomProfileServiceMode struct {
 
 func (x *CloudflareZeroTrustDeviceCustomProfileServiceMode) Reset() {
 	*x = CloudflareZeroTrustDeviceCustomProfileServiceMode{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -443,7 +560,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileServiceMode) String() string {
 func (*CloudflareZeroTrustDeviceCustomProfileServiceMode) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustDeviceCustomProfileServiceMode) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -456,7 +573,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileServiceMode) ProtoReflect() proto
 
 // Deprecated: Use CloudflareZeroTrustDeviceCustomProfileServiceMode.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustDeviceCustomProfileServiceMode) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileServiceMode) GetMode() string {
@@ -490,7 +607,7 @@ type CloudflareZeroTrustDeviceCustomProfileVirtualNetworks struct {
 
 func (x *CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) Reset() {
 	*x = CloudflareZeroTrustDeviceCustomProfileVirtualNetworks{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +619,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) String() string 
 func (*CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +632,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) ProtoReflect() p
 
 // Deprecated: Use CloudflareZeroTrustDeviceCustomProfileVirtualNetworks.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileVirtualNetworks) GetAllowed() []*v1.StringValueOrRef {
@@ -547,7 +664,7 @@ type CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix struct {
 
 func (x *CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) Reset() {
 	*x = CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -559,7 +676,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) String() string 
 func (*CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -572,7 +689,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) ProtoReflect() p
 
 // Deprecated: Use CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix) GetSuffix() string {
@@ -606,7 +723,7 @@ type CloudflareZeroTrustDeviceCustomProfileFallbackDomain struct {
 
 func (x *CloudflareZeroTrustDeviceCustomProfileFallbackDomain) Reset() {
 	*x = CloudflareZeroTrustDeviceCustomProfileFallbackDomain{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -618,7 +735,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileFallbackDomain) String() string {
 func (*CloudflareZeroTrustDeviceCustomProfileFallbackDomain) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustDeviceCustomProfileFallbackDomain) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -631,7 +748,7 @@ func (x *CloudflareZeroTrustDeviceCustomProfileFallbackDomain) ProtoReflect() pr
 
 // Deprecated: Use CloudflareZeroTrustDeviceCustomProfileFallbackDomain.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustDeviceCustomProfileFallbackDomain) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CloudflareZeroTrustDeviceCustomProfileFallbackDomain) GetSuffix() string {
@@ -659,7 +776,7 @@ var File_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec
 
 const file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Mcatalog/cloudflare/cloudflarezerotrustdevicecustomprofile/v1alpha1/spec.proto\x12Fdev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xf9\x13\n" +
+	"Mcatalog/cloudflare/cloudflarezerotrustdevicecustomprofile/v1alpha1/spec.proto\x12Fdev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc3\x19\n" +
 	"*CloudflareZeroTrustDeviceCustomProfileSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -695,8 +812,14 @@ const file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_sp
 	"\x0fservice_mode_v2\x18\x17 \x01(\v2y.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileServiceModeR\rserviceModeV2\x12\xa8\x01\n" +
 	"\x10virtual_networks\x18\x18 \x01(\v2}.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworksR\x0fvirtualNetworks\x12\xad\x01\n" +
 	"\x13dns_search_suffixes\x18\x19 \x03(\v2}.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffixR\x11dnsSearchSuffixes\x12\xa7\x01\n" +
-	"\x10fallback_domains\x18\x1a \x03(\v2|.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomainR\x0ffallbackDomains:\xbe\x01\xbaH\xba\x01\x1a\xb7\x01\n" +
-	"\x18spec.exclude_xor_include\x12dexclude and include cannot both be set -- a profile runs in exclude mode or include mode, never both\x1a5!(this.exclude.size() > 0 && this.include.size() > 0)B\n" +
+	"\x10fallback_domains\x18\x1a \x03(\v2|.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomainR\x0ffallbackDomains\x12U\n" +
+	"'enable_device_credential_authentication\x18\x1b \x01(\bR$enableDeviceCredentialAuthentication\x12!\n" +
+	"\fenable_netbt\x18\x1c \x01(\bR\venableNetbt\x121\n" +
+	"\x14uninstall_protection\x18\x1d \x01(\bR\x13uninstallProtection\x12N\n" +
+	"\fprofile_type\x18\x1e \x01(\tB&\xbaH\x1br\x19R\x04warpR\x11browser_extension\x8a\xa6\x1d\x04warpH\rR\vprofileType\x88\x01\x01\x12\xbf\x01\n" +
+	"\x18browser_extension_config\x18\x1f \x01(\v2\x84\x01.dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfigR\x16browserExtensionConfig:\xb8\x03\xbaH\xb4\x03\x1a\xb7\x01\n" +
+	"\x18spec.exclude_xor_include\x12dexclude and include cannot both be set -- a profile runs in exclude mode or include mode, never both\x1a5!(this.exclude.size() > 0 && this.include.size() > 0)\x1a\xf7\x01\n" +
+	"3spec.browser_extension_config_iff_browser_extension\x12nbrowser_extension_config is required when profile_type is browser_extension, and not allowed on a warp profile\x1aP(this.profile_type == 'browser_extension') == has(this.browser_extension_config)B\n" +
 	"\n" +
 	"\b_enabledB\x14\n" +
 	"\x12_allow_mode_switchB\x10\n" +
@@ -710,7 +833,11 @@ const file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_sp
 	"\x1a_sccm_vpn_boundary_supportB\x10\n" +
 	"\x0e_switch_lockedB\x14\n" +
 	"\x12_lan_allow_minutesB\x18\n" +
-	"\x16_lan_allow_subnet_size\"\x99\x02\n" +
+	"\x16_lan_allow_subnet_sizeB\x0f\n" +
+	"\r_profile_type\"\xa4\x01\n" +
+	"<CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig\x12?\n" +
+	"\rproxy_control\x18\x01 \x01(\tB\x1a\xbaH\x17\xc8\x01\x01r\x12R\bunlockedR\x06lockedR\fproxyControl\x12#\n" +
+	"\rproxy_enabled\x18\x02 \x01(\bR\fproxyEnabled\"\x99\x02\n" +
 	"6CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x12\n" +
 	"\x04host\x18\x02 \x01(\tR\x04host\x12 \n" +
@@ -745,30 +872,32 @@ func file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spe
 	return file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_goTypes = []any{
-	(*CloudflareZeroTrustDeviceCustomProfileSpec)(nil),             // 0: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec
-	(*CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry)(nil), // 1: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
-	(*CloudflareZeroTrustDeviceCustomProfileServiceMode)(nil),      // 2: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileServiceMode
-	(*CloudflareZeroTrustDeviceCustomProfileVirtualNetworks)(nil),  // 3: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks
-	(*CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix)(nil),  // 4: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix
-	(*CloudflareZeroTrustDeviceCustomProfileFallbackDomain)(nil),   // 5: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomain
-	(*v1.StringValueOrRef)(nil),                                    // 6: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareZeroTrustDeviceCustomProfileSpec)(nil),                   // 0: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec
+	(*CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig)(nil), // 1: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig
+	(*CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry)(nil),       // 2: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
+	(*CloudflareZeroTrustDeviceCustomProfileServiceMode)(nil),            // 3: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileServiceMode
+	(*CloudflareZeroTrustDeviceCustomProfileVirtualNetworks)(nil),        // 4: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks
+	(*CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix)(nil),        // 5: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix
+	(*CloudflareZeroTrustDeviceCustomProfileFallbackDomain)(nil),         // 6: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomain
+	(*v1.StringValueOrRef)(nil),                                          // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_depIdxs = []int32{
-	1, // 0: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.exclude:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
-	1, // 1: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.include:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
-	2, // 2: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.service_mode_v2:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileServiceMode
-	3, // 3: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.virtual_networks:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks
-	4, // 4: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.dns_search_suffixes:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix
-	5, // 5: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.fallback_domains:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomain
-	6, // 6: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks.allowed:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6, // 7: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks.default_virtual_network_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	2, // 0: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.exclude:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
+	2, // 1: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.include:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSplitTunnelEntry
+	3, // 2: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.service_mode_v2:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileServiceMode
+	4, // 3: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.virtual_networks:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks
+	5, // 4: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.dns_search_suffixes:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileDnsSearchSuffix
+	6, // 5: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.fallback_domains:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileFallbackDomain
+	1, // 6: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileSpec.browser_extension_config:type_name -> dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig
+	7, // 7: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks.allowed:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	7, // 8: dev.planton.cloudflare.cloudflarezerotrustdevicecustomprofile.v1alpha1.CloudflareZeroTrustDeviceCustomProfileVirtualNetworks.default_virtual_network_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() {
@@ -779,14 +908,14 @@ func file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spe
 		return
 	}
 	file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustdevicecustomprofile_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

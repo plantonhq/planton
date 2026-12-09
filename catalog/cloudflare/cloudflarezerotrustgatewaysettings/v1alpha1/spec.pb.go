@@ -158,7 +158,16 @@ type CloudflareZeroTrustGatewayConfig struct {
 	// TLS decryption -- the switch that lets Gateway inspect HTTPS traffic.
 	// Cloudflare REJECTS enabling this (error 2211) until a Gateway
 	// certificate exists and is activated on the account.
-	TlsDecrypt    *CloudflareZeroTrustGatewayToggle `protobuf:"bytes,14,opt,name=tls_decrypt,json=tlsDecrypt,proto3" json:"tls_decrypt,omitempty"`
+	TlsDecrypt *CloudflareZeroTrustGatewayToggle `protobuf:"bytes,14,opt,name=tls_decrypt,json=tlsDecrypt,proto3" json:"tls_decrypt,omitempty"`
+	// Per-region TLS decryption and interception certificate, keyed by Data
+	// Localization Suite region key (for example "eu"). Each entry overrides
+	// the account-wide tls_decrypt and certificate for traffic Gateway
+	// processes in that region. Gateway applies an entry only once the
+	// account has selected that region in its Zero Trust region setting.
+	// The same certificate rule holds per region: turning on tls_decrypt
+	// without a certificate available at the edge errors (code 2211). Unset
+	// sends no regional settings.
+	Regions       map[string]*CloudflareZeroTrustGatewayRegionSettings `protobuf:"bytes,15,rep,name=regions,proto3" json:"regions,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -291,6 +300,71 @@ func (x *CloudflareZeroTrustGatewayConfig) GetTlsDecrypt() *CloudflareZeroTrustG
 	return nil
 }
 
+func (x *CloudflareZeroTrustGatewayConfig) GetRegions() map[string]*CloudflareZeroTrustGatewayRegionSettings {
+	if x != nil {
+		return x.Regions
+	}
+	return nil
+}
+
+// CloudflareZeroTrustGatewayRegionSettings is one region's TLS interception
+// configuration.
+type CloudflareZeroTrustGatewayRegionSettings struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether Gateway decrypts and inspects HTTPS traffic it processes in
+	// this region.
+	TlsDecrypt *CloudflareZeroTrustGatewayToggle `protobuf:"bytes,1,opt,name=tls_decrypt,json=tlsDecrypt,proto3" json:"tls_decrypt,omitempty"`
+	// The certificate Gateway presents when intercepting TLS in this region.
+	// Unset lets the Cloudflare Root CA handle interception.
+	Certificate   *CloudflareZeroTrustGatewayCertificate `protobuf:"bytes,2,opt,name=certificate,proto3" json:"certificate,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustGatewayRegionSettings) Reset() {
+	*x = CloudflareZeroTrustGatewayRegionSettings{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustGatewayRegionSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustGatewayRegionSettings) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustGatewayRegionSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustGatewayRegionSettings.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustGatewayRegionSettings) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CloudflareZeroTrustGatewayRegionSettings) GetTlsDecrypt() *CloudflareZeroTrustGatewayToggle {
+	if x != nil {
+		return x.TlsDecrypt
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustGatewayRegionSettings) GetCertificate() *CloudflareZeroTrustGatewayCertificate {
+	if x != nil {
+		return x.Certificate
+	}
+	return nil
+}
+
 // CloudflareZeroTrustGatewayToggle is a single enable/disable surface.
 type CloudflareZeroTrustGatewayToggle struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -302,7 +376,7 @@ type CloudflareZeroTrustGatewayToggle struct {
 
 func (x *CloudflareZeroTrustGatewayToggle) Reset() {
 	*x = CloudflareZeroTrustGatewayToggle{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -314,7 +388,7 @@ func (x *CloudflareZeroTrustGatewayToggle) String() string {
 func (*CloudflareZeroTrustGatewayToggle) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayToggle) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -327,7 +401,7 @@ func (x *CloudflareZeroTrustGatewayToggle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareZeroTrustGatewayToggle.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayToggle) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CloudflareZeroTrustGatewayToggle) GetEnabled() bool {
@@ -355,7 +429,7 @@ type CloudflareZeroTrustGatewayAntivirus struct {
 
 func (x *CloudflareZeroTrustGatewayAntivirus) Reset() {
 	*x = CloudflareZeroTrustGatewayAntivirus{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -367,7 +441,7 @@ func (x *CloudflareZeroTrustGatewayAntivirus) String() string {
 func (*CloudflareZeroTrustGatewayAntivirus) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayAntivirus) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -380,7 +454,7 @@ func (x *CloudflareZeroTrustGatewayAntivirus) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareZeroTrustGatewayAntivirus.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayAntivirus) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CloudflareZeroTrustGatewayAntivirus) GetEnabledDownloadPhase() bool {
@@ -429,7 +503,7 @@ type CloudflareZeroTrustGatewayNotificationSettings struct {
 
 func (x *CloudflareZeroTrustGatewayNotificationSettings) Reset() {
 	*x = CloudflareZeroTrustGatewayNotificationSettings{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -441,7 +515,7 @@ func (x *CloudflareZeroTrustGatewayNotificationSettings) String() string {
 func (*CloudflareZeroTrustGatewayNotificationSettings) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayNotificationSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -454,7 +528,7 @@ func (x *CloudflareZeroTrustGatewayNotificationSettings) ProtoReflect() protoref
 
 // Deprecated: Use CloudflareZeroTrustGatewayNotificationSettings.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayNotificationSettings) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CloudflareZeroTrustGatewayNotificationSettings) GetEnabled() bool {
@@ -523,7 +597,7 @@ type CloudflareZeroTrustGatewayBlockPage struct {
 
 func (x *CloudflareZeroTrustGatewayBlockPage) Reset() {
 	*x = CloudflareZeroTrustGatewayBlockPage{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -535,7 +609,7 @@ func (x *CloudflareZeroTrustGatewayBlockPage) String() string {
 func (*CloudflareZeroTrustGatewayBlockPage) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayBlockPage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -548,7 +622,7 @@ func (x *CloudflareZeroTrustGatewayBlockPage) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareZeroTrustGatewayBlockPage.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayBlockPage) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CloudflareZeroTrustGatewayBlockPage) GetEnabled() bool {
@@ -647,7 +721,7 @@ type CloudflareZeroTrustGatewayBodyScanning struct {
 
 func (x *CloudflareZeroTrustGatewayBodyScanning) Reset() {
 	*x = CloudflareZeroTrustGatewayBodyScanning{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -659,7 +733,7 @@ func (x *CloudflareZeroTrustGatewayBodyScanning) String() string {
 func (*CloudflareZeroTrustGatewayBodyScanning) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayBodyScanning) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -672,7 +746,7 @@ func (x *CloudflareZeroTrustGatewayBodyScanning) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CloudflareZeroTrustGatewayBodyScanning.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayBodyScanning) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CloudflareZeroTrustGatewayBodyScanning) GetInspectionMode() string {
@@ -697,7 +771,7 @@ type CloudflareZeroTrustGatewayBrowserIsolation struct {
 
 func (x *CloudflareZeroTrustGatewayBrowserIsolation) Reset() {
 	*x = CloudflareZeroTrustGatewayBrowserIsolation{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -709,7 +783,7 @@ func (x *CloudflareZeroTrustGatewayBrowserIsolation) String() string {
 func (*CloudflareZeroTrustGatewayBrowserIsolation) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayBrowserIsolation) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -722,7 +796,7 @@ func (x *CloudflareZeroTrustGatewayBrowserIsolation) ProtoReflect() protoreflect
 
 // Deprecated: Use CloudflareZeroTrustGatewayBrowserIsolation.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayBrowserIsolation) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CloudflareZeroTrustGatewayBrowserIsolation) GetNonIdentityEnabled() bool {
@@ -756,7 +830,7 @@ type CloudflareZeroTrustGatewayCertificate struct {
 
 func (x *CloudflareZeroTrustGatewayCertificate) Reset() {
 	*x = CloudflareZeroTrustGatewayCertificate{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -768,7 +842,7 @@ func (x *CloudflareZeroTrustGatewayCertificate) String() string {
 func (*CloudflareZeroTrustGatewayCertificate) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayCertificate) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -781,7 +855,7 @@ func (x *CloudflareZeroTrustGatewayCertificate) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use CloudflareZeroTrustGatewayCertificate.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayCertificate) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CloudflareZeroTrustGatewayCertificate) GetId() *v1.StringValueOrRef {
@@ -802,7 +876,7 @@ type CloudflareZeroTrustGatewayFips struct {
 
 func (x *CloudflareZeroTrustGatewayFips) Reset() {
 	*x = CloudflareZeroTrustGatewayFips{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -814,7 +888,7 @@ func (x *CloudflareZeroTrustGatewayFips) String() string {
 func (*CloudflareZeroTrustGatewayFips) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayFips) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -827,7 +901,7 @@ func (x *CloudflareZeroTrustGatewayFips) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareZeroTrustGatewayFips.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayFips) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CloudflareZeroTrustGatewayFips) GetTls() bool {
@@ -849,7 +923,7 @@ type CloudflareZeroTrustGatewayInspection struct {
 
 func (x *CloudflareZeroTrustGatewayInspection) Reset() {
 	*x = CloudflareZeroTrustGatewayInspection{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -861,7 +935,7 @@ func (x *CloudflareZeroTrustGatewayInspection) String() string {
 func (*CloudflareZeroTrustGatewayInspection) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayInspection) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -874,7 +948,7 @@ func (x *CloudflareZeroTrustGatewayInspection) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CloudflareZeroTrustGatewayInspection.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayInspection) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CloudflareZeroTrustGatewayInspection) GetMode() string {
@@ -899,7 +973,7 @@ type CloudflareZeroTrustGatewaySandbox struct {
 
 func (x *CloudflareZeroTrustGatewaySandbox) Reset() {
 	*x = CloudflareZeroTrustGatewaySandbox{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -911,7 +985,7 @@ func (x *CloudflareZeroTrustGatewaySandbox) String() string {
 func (*CloudflareZeroTrustGatewaySandbox) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewaySandbox) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -924,7 +998,7 @@ func (x *CloudflareZeroTrustGatewaySandbox) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareZeroTrustGatewaySandbox.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewaySandbox) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CloudflareZeroTrustGatewaySandbox) GetEnabled() bool {
@@ -956,7 +1030,7 @@ type CloudflareZeroTrustGatewayLogging struct {
 
 func (x *CloudflareZeroTrustGatewayLogging) Reset() {
 	*x = CloudflareZeroTrustGatewayLogging{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +1042,7 @@ func (x *CloudflareZeroTrustGatewayLogging) String() string {
 func (*CloudflareZeroTrustGatewayLogging) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayLogging) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +1055,7 @@ func (x *CloudflareZeroTrustGatewayLogging) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareZeroTrustGatewayLogging.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayLogging) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CloudflareZeroTrustGatewayLogging) GetRedactPii() bool {
@@ -1014,7 +1088,7 @@ type CloudflareZeroTrustGatewayLoggingByRuleType struct {
 
 func (x *CloudflareZeroTrustGatewayLoggingByRuleType) Reset() {
 	*x = CloudflareZeroTrustGatewayLoggingByRuleType{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1026,7 +1100,7 @@ func (x *CloudflareZeroTrustGatewayLoggingByRuleType) String() string {
 func (*CloudflareZeroTrustGatewayLoggingByRuleType) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayLoggingByRuleType) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1039,7 +1113,7 @@ func (x *CloudflareZeroTrustGatewayLoggingByRuleType) ProtoReflect() protoreflec
 
 // Deprecated: Use CloudflareZeroTrustGatewayLoggingByRuleType.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayLoggingByRuleType) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CloudflareZeroTrustGatewayLoggingByRuleType) GetDns() *CloudflareZeroTrustGatewayLoggingRule {
@@ -1076,7 +1150,7 @@ type CloudflareZeroTrustGatewayLoggingRule struct {
 
 func (x *CloudflareZeroTrustGatewayLoggingRule) Reset() {
 	*x = CloudflareZeroTrustGatewayLoggingRule{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1088,7 +1162,7 @@ func (x *CloudflareZeroTrustGatewayLoggingRule) String() string {
 func (*CloudflareZeroTrustGatewayLoggingRule) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayLoggingRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1101,7 +1175,7 @@ func (x *CloudflareZeroTrustGatewayLoggingRule) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use CloudflareZeroTrustGatewayLoggingRule.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayLoggingRule) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CloudflareZeroTrustGatewayLoggingRule) GetLogAll() bool {
@@ -1143,7 +1217,7 @@ type CloudflareZeroTrustGatewayPacFile struct {
 
 func (x *CloudflareZeroTrustGatewayPacFile) Reset() {
 	*x = CloudflareZeroTrustGatewayPacFile{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1155,7 +1229,7 @@ func (x *CloudflareZeroTrustGatewayPacFile) String() string {
 func (*CloudflareZeroTrustGatewayPacFile) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPacFile) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1168,7 +1242,7 @@ func (x *CloudflareZeroTrustGatewayPacFile) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareZeroTrustGatewayPacFile.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPacFile) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CloudflareZeroTrustGatewayPacFile) GetName() string {
@@ -1210,7 +1284,7 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_p
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a!this.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01R\taccountId\x12\x80\x01\n" +
 	"\bsettings\x18\x02 \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfigR\bsettings\x12\x7f\n" +
 	"\alogging\x18\x03 \x01(\v2e.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingR\alogging\x12\x82\x01\n" +
-	"\tpac_files\x18\x04 \x03(\v2e.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFileR\bpacFiles\"\x8d\x0f\n" +
+	"\tpac_files\x18\x04 \x03(\v2e.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFileR\bpacFiles\"\xc7\x11\n" +
 	" CloudflareZeroTrustGatewayConfig\x12\x87\x01\n" +
 	"\factivity_log\x18\x01 \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggleR\vactivityLog\x12\x85\x01\n" +
 	"\tantivirus\x18\x02 \x01(\v2g.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirusR\tantivirus\x12\x86\x01\n" +
@@ -1231,8 +1305,16 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_p
 	"\x12protocol_detection\x18\f \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggleR\x11protocolDetection\x12\x7f\n" +
 	"\asandbox\x18\r \x01(\v2e.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySandboxR\asandbox\x12\x85\x01\n" +
 	"\vtls_decrypt\x18\x0e \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggleR\n" +
-	"tlsDecryptB\x0f\n" +
-	"\r_max_ttl_secs\"M\n" +
+	"tlsDecrypt\x12\x8b\x01\n" +
+	"\aregions\x18\x0f \x03(\v2q.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.RegionsEntryR\aregions\x1a\xa9\x01\n" +
+	"\fRegionsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x82\x01\n" +
+	"\x05value\x18\x02 \x01(\v2l.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayRegionSettingsR\x05value:\x028\x01B\x0f\n" +
+	"\r_max_ttl_secs\"\xc0\x02\n" +
+	"(CloudflareZeroTrustGatewayRegionSettings\x12\x85\x01\n" +
+	"\vtls_decrypt\x18\x01 \x01(\v2d.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggleR\n" +
+	"tlsDecrypt\x12\x8b\x01\n" +
+	"\vcertificate\x18\x02 \x01(\v2i.dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificateR\vcertificate\"M\n" +
 	" CloudflareZeroTrustGatewayToggle\x12\x1d\n" +
 	"\aenabled\x18\x01 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
 	"\n" +
@@ -1335,54 +1417,60 @@ func file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_pr
 	return file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareZeroTrustGatewaySettingsSpec)(nil),         // 0: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec
 	(*CloudflareZeroTrustGatewayConfig)(nil),               // 1: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig
-	(*CloudflareZeroTrustGatewayToggle)(nil),               // 2: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	(*CloudflareZeroTrustGatewayAntivirus)(nil),            // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus
-	(*CloudflareZeroTrustGatewayNotificationSettings)(nil), // 4: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayNotificationSettings
-	(*CloudflareZeroTrustGatewayBlockPage)(nil),            // 5: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBlockPage
-	(*CloudflareZeroTrustGatewayBodyScanning)(nil),         // 6: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBodyScanning
-	(*CloudflareZeroTrustGatewayBrowserIsolation)(nil),     // 7: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBrowserIsolation
-	(*CloudflareZeroTrustGatewayCertificate)(nil),          // 8: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate
-	(*CloudflareZeroTrustGatewayFips)(nil),                 // 9: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayFips
-	(*CloudflareZeroTrustGatewayInspection)(nil),           // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayInspection
-	(*CloudflareZeroTrustGatewaySandbox)(nil),              // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySandbox
-	(*CloudflareZeroTrustGatewayLogging)(nil),              // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging
-	(*CloudflareZeroTrustGatewayLoggingByRuleType)(nil),    // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType
-	(*CloudflareZeroTrustGatewayLoggingRule)(nil),          // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
-	(*CloudflareZeroTrustGatewayPacFile)(nil),              // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFile
-	(*v1.StringValueOrRef)(nil),                            // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareZeroTrustGatewayRegionSettings)(nil),       // 2: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayRegionSettings
+	(*CloudflareZeroTrustGatewayToggle)(nil),               // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	(*CloudflareZeroTrustGatewayAntivirus)(nil),            // 4: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus
+	(*CloudflareZeroTrustGatewayNotificationSettings)(nil), // 5: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayNotificationSettings
+	(*CloudflareZeroTrustGatewayBlockPage)(nil),            // 6: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBlockPage
+	(*CloudflareZeroTrustGatewayBodyScanning)(nil),         // 7: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBodyScanning
+	(*CloudflareZeroTrustGatewayBrowserIsolation)(nil),     // 8: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBrowserIsolation
+	(*CloudflareZeroTrustGatewayCertificate)(nil),          // 9: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate
+	(*CloudflareZeroTrustGatewayFips)(nil),                 // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayFips
+	(*CloudflareZeroTrustGatewayInspection)(nil),           // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayInspection
+	(*CloudflareZeroTrustGatewaySandbox)(nil),              // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySandbox
+	(*CloudflareZeroTrustGatewayLogging)(nil),              // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging
+	(*CloudflareZeroTrustGatewayLoggingByRuleType)(nil),    // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType
+	(*CloudflareZeroTrustGatewayLoggingRule)(nil),          // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
+	(*CloudflareZeroTrustGatewayPacFile)(nil),              // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFile
+	nil,                         // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.RegionsEntry
+	(*v1.StringValueOrRef)(nil), // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec.settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig
-	12, // 1: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec.logging:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging
-	15, // 2: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec.pac_files:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFile
-	2,  // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.activity_log:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	3,  // 4: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.antivirus:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus
-	5,  // 5: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.block_page:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBlockPage
-	6,  // 6: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.body_scanning:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBodyScanning
-	7,  // 7: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.browser_isolation:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBrowserIsolation
-	8,  // 8: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.certificate:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate
-	2,  // 9: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.extended_email_matching:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	9,  // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.fips:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayFips
-	2,  // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.host_selector:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	10, // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.inspection:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayInspection
-	2,  // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.protocol_detection:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	11, // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.sandbox:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySandbox
-	2,  // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.tls_decrypt:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
-	4,  // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus.notification_settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayNotificationSettings
-	16, // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	13, // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging.settings_by_rule_type:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType
-	14, // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.dns:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
-	14, // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.http:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
-	14, // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.l4:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	13, // 1: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec.logging:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging
+	16, // 2: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySettingsSpec.pac_files:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayPacFile
+	3,  // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.activity_log:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	4,  // 4: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.antivirus:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus
+	6,  // 5: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.block_page:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBlockPage
+	7,  // 6: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.body_scanning:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBodyScanning
+	8,  // 7: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.browser_isolation:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayBrowserIsolation
+	9,  // 8: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.certificate:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate
+	3,  // 9: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.extended_email_matching:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	10, // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.fips:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayFips
+	3,  // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.host_selector:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	11, // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.inspection:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayInspection
+	3,  // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.protocol_detection:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	12, // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.sandbox:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewaySandbox
+	3,  // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.tls_decrypt:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	17, // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.regions:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.RegionsEntry
+	3,  // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayRegionSettings.tls_decrypt:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayToggle
+	9,  // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayRegionSettings.certificate:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate
+	5,  // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayAntivirus.notification_settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayNotificationSettings
+	18, // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayCertificate.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	14, // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLogging.settings_by_rule_type:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType
+	15, // 22: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.dns:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
+	15, // 23: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.http:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
+	15, // 24: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingByRuleType.l4:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayLoggingRule
+	2,  // 25: dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayConfig.RegionsEntry.value:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaysettings.v1alpha1.CloudflareZeroTrustGatewayRegionSettings
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_init() }
@@ -1391,22 +1479,22 @@ func file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_pr
 		return
 	}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[14].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustgatewaysettings_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

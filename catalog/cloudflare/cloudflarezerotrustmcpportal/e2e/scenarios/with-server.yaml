@@ -14,6 +14,10 @@
 # server"), and a throwaway fixture server never syncs any tools. The
 # tool-override shape is plan-proven offline by e2e/manifest.yaml; proving
 # it live needs a real, reachable MCP server whose sync succeeds.
+#
+# code_mode is declared enforced (never the create default, opt_in), so the
+# lane proves the policy is sent and read back on both engines; the minimal
+# scenario leaves it unset, proving the create default holds at zero change.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustMcpPortal
 metadata:
@@ -35,6 +39,7 @@ spec:
   portal_id: e2e-portal-srv-${E2E_RUN_ID}
   hostname: mcp-e2e-srv-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_NAME}
   name: Planton E2E Portal with server ${E2E_RUN_ID}
+  code_mode: enforced
   servers:
     - server_id:
         valueFrom:

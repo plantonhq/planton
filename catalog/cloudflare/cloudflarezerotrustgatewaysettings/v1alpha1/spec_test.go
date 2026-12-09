@@ -108,9 +108,33 @@ var _ = ginkgo.Describe("CloudflareZeroTrustGatewaySettingsSpec Custom Validatio
 			}
 			gomega.Expect(protovalidate.Validate(validSettings(spec))).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept per-region TLS decryption with a regional certificate", func() {
+			spec := baseSpec()
+			spec.Settings = &CloudflareZeroTrustGatewayConfig{
+				Regions: map[string]*CloudflareZeroTrustGatewayRegionSettings{
+					"eu": {
+						TlsDecrypt:  &CloudflareZeroTrustGatewayToggle{Enabled: proto.Bool(true)},
+						Certificate: &CloudflareZeroTrustGatewayCertificate{Id: literal("f70ff985-a4ef-4643-bbbc-4a0ed4fc8415")},
+					},
+					"us": {TlsDecrypt: &CloudflareZeroTrustGatewayToggle{Enabled: proto.Bool(false)}},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(validSettings(spec))).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.It("should reject a regional certificate block without an id", func() {
+			spec := baseSpec()
+			spec.Settings = &CloudflareZeroTrustGatewayConfig{
+				Regions: map[string]*CloudflareZeroTrustGatewayRegionSettings{
+					"eu": {Certificate: &CloudflareZeroTrustGatewayCertificate{}},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(validSettings(spec))).NotTo(gomega.BeNil())
+		})
 
 		ginkgo.It("should reject an unknown block page mode", func() {
 			spec := baseSpec()

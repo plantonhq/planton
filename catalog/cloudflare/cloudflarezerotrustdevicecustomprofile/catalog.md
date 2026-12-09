@@ -81,7 +81,7 @@ The InfraPipeline deploys the referenced virtual networks first, then provisions
 
 These are the most important decisions when configuring a custom device profile. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**The match expression fails open to the default profile** — a device matching no custom profile gets the account default, so a typo in `match` does not strand devices; it silently baselines them. After changing a match, verify a known device actually landed on this profile in the Zero Trust dashboard rather than trusting the apply. Available selectors: `identity.email`, `identity.groups.id/name/email`, `identity.service_token_uuid`, `identity.saml_attributes`, `network`, `os.name`, `os.version`.
+**The match expression fails open to the default profile** — a device matching no custom profile gets the account default, so a typo in `match` does not strand devices; it silently baselines them. After changing a match, verify a known device actually landed on this profile in the Zero Trust dashboard rather than trusting the apply. Available selectors: `identity.email`, `identity.groups.id/name/email`, `identity.service_token_uuid`, `identity.saml_attributes`, `network`, `os.name`, `os.version`, `device.tags`.
 
 **Precedence is a fleet-wide ordering** — the LOWEST value wins, and every profile on the account competes in one space. The field is required here even though the provider marks it optional, because Cloudflare's API rejects a create without it. Leave gaps (100, 200, 300…) so a future profile can slot between two existing ones without renumbering; two profiles with adjacent values and overlapping matches is how a device lands in the wrong split tunnel.
 
@@ -89,7 +89,11 @@ These are the most important decisions when configuring a custom device profile.
 
 **The fallback list is full-replacement** — the declared `fallbackDomains` list is exactly what exists after apply; there is no additive mode. Rows apply only to this profile's matched devices and retire with the profile, so there is no separate cleanup. A row without `dnsServer` entries falls back to the system resolvers unless `disableAutoFallback` fails it closed.
 
-**Unset toggles keep Cloudflare's defaults** — every optional boolean (`switchLocked`, `allowedToLeave`, `allowModeSwitch`, `autoConnect`, …) is only sent when set, so an unset field never fights the dashboard. Lock-in postures are explicit choices: `switchLocked: true` blocks users from turning WARP off, `allowedToLeave: false` prevents unenrollment.
+**Unset toggles return to Cloudflare's defaults** — the optional toggles and timers (`switchLocked`, `allowedToLeave`, `allowModeSwitch`, `autoConnect`, …) are only sent when set, but the provider resets an unset one to Cloudflare's default, and `enableDeviceCredentialAuthentication`, `enableNetbt` and `uninstallProtection` are always sent, false unless declared. Declare every value the dashboard changed before adopting a profile. Lock-in postures are explicit choices: `switchLocked: true` blocks users from turning WARP off, `allowedToLeave: false` prevents unenrollment, and `uninstallProtection: true` makes uninstalling WARP on Windows require an override code.
+
+**Windows and Entra device controls** — `enableDeviceCredentialAuthentication` lets WARP re-authenticate users silently with Microsoft Entra device credentials instead of opening a browser; `enableNetbt` turns on NetBIOS over TCP/IP on the Windows WARP interface (off by default for security, so enable it only for legacy name resolution that needs it).
+
+**The profile type is fixed at create** — `profileType` is `warp` (the WARP client, the default) or `browser_extension` (the Cloudflare One browser extension's proxy). Changing it replaces the profile. A browser-extension profile requires `browserExtensionConfig` (`proxyControl` `unlocked` or `locked`, and `proxyEnabled`), and a WARP profile must not carry it.
 
 **Virtual network scoping is a containment rule** — `virtualNetworks.defaultVirtualNetworkId` must be one of the `allowed` entries; Cloudflare enforces the containment at the API. Unset leaves routing to the account's default virtual network.
 
@@ -117,7 +121,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
-**Contractor lockdown** — third-party devices in an identity group run full-tunnel WARP they cannot switch off, switch modes on, or unenroll from. Precedence 100 leaves room below for narrower emergency overrides. Start from the **Contractor lockdown** preset.
+**Contractor lockdown** — third-party devices in an identity group run full-tunnel WARP they cannot switch off, switch modes on, or unenroll from, and on Windows cannot uninstall without an override code. Precedence 100 leaves room below for narrower emergency overrides. Start from the **Contractor lockdown** preset.
 
 **Developer LAN access** — engineers get a 30-minute LAN window on a /24, a lab network excluded from the tunnel, and an internal suffix resolving against the lab resolver through the profile's own fallback list. Precedence 200 ranks after the contractor profile, so an engineer flagged as both gets the tighter profile. Start from the **Developer LAN access** preset.
 

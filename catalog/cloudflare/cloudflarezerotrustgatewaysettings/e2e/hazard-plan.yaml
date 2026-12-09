@@ -8,7 +8,10 @@
 #     ACTIVATED Gateway certificate errors (code 2211) and the provider's
 #     sweeper documents the account staying in that state;
 #   - sandbox + inspection: certificate-adjacent controls proven
-#     representable here.
+#     representable here;
+#   - regions: per-region tls_decrypt with a regional certificate carries
+#     the same 2211 hazard per region, and Gateway applies an entry only
+#     after the account selects that Data Localization Suite region.
 # The offline tofu plan proves both engines RENDER every one of these
 # fields; live proof waits for a Gateway-certificate story (a future kind).
 apiVersion: cloudflare.planton.dev/v1alpha1
@@ -45,6 +48,16 @@ spec:
       fallback_action: block
     tls_decrypt:
       enabled: true
+    regions:
+      eu:
+        tls_decrypt:
+          enabled: true
+        certificate:
+          id:
+            value: f70ff985a4ef4643bbbc4a0ed4fc8415
+      us:
+        tls_decrypt:
+          enabled: false
     antivirus:
       enabled_download_phase: true
       enabled_upload_phase: true

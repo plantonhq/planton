@@ -83,6 +83,11 @@ func pool(
 		}
 	}
 
+	// Empty is Cloudflare's default (local, then global) and is not sent.
+	if len(spec.HealthSources) > 0 {
+		args.HealthSources = pulumi.ToStringArray(spec.HealthSources)
+	}
+
 	if ls := spec.LoadShedding; ls != nil {
 		lsArgs := &loadbalancerpool.LoadBalancerPoolLoadSheddingArgs{
 			DefaultPercent: pulumi.Float64Ptr(ls.DefaultPercent),

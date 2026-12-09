@@ -6,7 +6,7 @@ Deploys a reusable Cloudflare Zero Trust Access group: a named bundle of members
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Access Group** — a reusable group whose membership is decided by three rule lists: `include` (OR), `exclude` (NOT, wins over include), and `require` (AND), each composed of any of the 26 Cloudflare rule criteria
+- **Access Group** — a reusable group whose membership is decided by three rule lists: `include` (OR), `exclude` (NOT, wins over include), and `require` (AND), each composed of any of the 27 Cloudflare rule criteria
 
 ## Before You Deploy
 
@@ -77,7 +77,7 @@ These are the most important decisions when configuring a group. Explore the ful
 
 **Scope** — A group is `account_id`-scoped (reusable across every application in the account — the common case) or `zone_id`-scoped (limited to one zone). Exactly one is set.
 
-**Include rules** — The OR list; a user matches the group if they satisfy ANY include rule. At least one is required. Each rule is one of 26 criteria: email, email domain, IP/CIDR, country, another Access group, an IdP group (Okta/Azure AD/GitHub/SAML/OIDC), a service token, a device-posture check, a user-risk level, and more.
+**Include rules** — The OR list; a user matches the group if they satisfy ANY include rule. At least one is required. Each rule is one of 27 criteria: email, email domain, IP/CIDR, country, another Access group, an IdP group (Okta/Azure AD/GitHub/SAML/OIDC), a service token by ID or by tag, a device-posture check, a user-risk level, and more.
 
 **Exclude rules** — The NOT list; matching ANY exclude rule removes the user, and exclude wins over include.
 
@@ -109,6 +109,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 **Team by email domain** — Include an email-domain rule; reuse the group across every internal application. Start from the **Engineering team group** preset.
 
 **IdP group with enforced MFA** — Include an identity-provider group (Okta, Azure AD, GitHub) and require the `mfa` auth method, so membership stays managed in the IdP while Cloudflare enforces the login strength. Start from the **IdP group with MFA login method** preset.
+
+**Machine clients by tag** — Include a `serviceTokenTag` rule (`team` = `platform`) so every Access service token carrying that tag is a member; a new token joins by being tagged, with no group edit.
 
 **Group-of-groups** — Include several team groups to compose a broader audience without re-listing members.
 

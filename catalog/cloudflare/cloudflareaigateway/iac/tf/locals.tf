@@ -1,6 +1,7 @@
 locals {
   # Empty strings mean "not set" for plain proto3 string fields -- drop them
-  # so Cloudflare applies its own defaults.
+  # so Cloudflare applies its own defaults (workers_ai_billing_mode's null
+  # becomes the provider's default, postpaid).
   rate_limiting_technique = var.spec.rate_limiting_technique != "" ? var.spec.rate_limiting_technique : null
   logpush_public_key      = var.spec.logpush_public_key != "" ? var.spec.logpush_public_key : null
   workers_ai_billing_mode = var.spec.workers_ai_billing_mode != "" ? var.spec.workers_ai_billing_mode : null

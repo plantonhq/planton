@@ -1,10 +1,16 @@
 # Cloudflare Hyperdrive config: a pooled, cached connection to a regional SQL
-# database that a Worker reaches via a `hyperdrive` binding.
+# database that a Worker reaches via a `hyperdrive` binding. The database is
+# named either by origin (connection details) or by integration (a PlanetScale
+# database whose credentials Cloudflare provisions).
 resource "cloudflare_hyperdrive_config" "main" {
   account_id = var.spec.account_id
   name       = var.spec.name
 
-  origin = {
+  # Create-only PlanetScale selection, sent as the provider's JSON document;
+  # Cloudflare never returns it on read. Null when origin is used.
+  integration = local.integration
+
+  origin = local.origin == null ? null : {
     database = local.origin.database
     scheme   = local.origin.scheme
     user     = local.origin.user

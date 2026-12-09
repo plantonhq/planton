@@ -58,6 +58,10 @@ spec:
   tunnel_protocol: wireguard
   lan_allow_minutes: 30
   lan_allow_subnet_size: 24
+  description: every enrolled laptop
+  enable_device_credential_authentication: true
+  enable_netbt: false
+  uninstall_protection: true
   exclude:
     - address: 192.0.2.0/24
       description: lab network stays local
@@ -123,6 +127,10 @@ spec:
 | `spec.zoneCertificates` | `CloudflareZeroTrustDeviceDefaultProfileZoneCertificates` |  |  |  |
 | `spec.zoneCertificates.zoneId` | `string \| valueFrom` | yes |  | CloudflareDnsZone (`status.outputs.zone_id`) |
 | `spec.zoneCertificates.enabled` | `bool` | yes |  |  |
+| `spec.description` | `string` |  |  |  |
+| `spec.enableDeviceCredentialAuthentication` | `bool` |  |  |  |
+| `spec.enableNetbt` | `bool` |  |  |  |
+| `spec.uninstallProtection` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -455,6 +463,40 @@ explicitly (true or false) because the surface has no delete --
 turning it off IS the managed off state.
 
 - rule: {"required":true}
+
+### spec.description
+
+`string`
+
+A description of the profile, shown in the dashboard. The manifest owns
+it: leaving it empty clears a description set in the dashboard on the
+next apply.
+
+### spec.enableDeviceCredentialAuthentication
+
+`bool`
+
+Whether the WARP client may silently re-authenticate the user with
+device credentials (Microsoft Entra) instead of prompting for
+browser-based re-authentication. Defaults to false; always sent, so a
+value set in the dashboard is reset unless the manifest declares it.
+
+### spec.enableNetbt
+
+`bool`
+
+Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+tunnel interface. Off by default for security; turn it on only for
+legacy name resolution that needs it. Always sent, so a value set in the
+dashboard is reset unless the manifest declares it.
+
+### spec.uninstallProtection
+
+`bool`
+
+Windows only: whether uninstalling the WARP client requires an override
+code. Defaults to false; always sent, so a value set in the dashboard is
+reset unless the manifest declares it.
 
 ## Validation Rules
 

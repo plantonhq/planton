@@ -36,6 +36,16 @@ spec:
     - policy:
         value: "00000000000000000000000000000000"
       precedence: 1
+  destinations:
+    - type: public
+      uri: dashboard.example.com
+      overrides:
+        - pathPattern: /health/*
+          behavior: public
+  mfaConfig:
+    allowedAuthenticators:
+      - totp
+      - security_key
 ```
 
 ## Spec Fields
@@ -59,6 +69,10 @@ spec:
 | `spec.destinations[].portRange` | `string` |  |  |  |
 | `spec.destinations[].vnetId` | `string` |  |  |  |
 | `spec.destinations[].mcpServerId` | `string` |  |  |  |
+| `spec.destinations[].workerId` | `string \| valueFrom` |  |  |  |
+| `spec.destinations[].overrides` | `[]CloudflareZeroTrustAccessApplicationDestinationOverride` |  |  |  |
+| `spec.destinations[].overrides[].pathPattern` | `string` | yes |  |  |
+| `spec.destinations[].overrides[].behavior` | `string` |  |  |  |
 | `spec.allowedIdps` | `[]string \| valueFrom` |  |  |  |
 | `spec.autoRedirectToIdentity` | `bool` |  |  |  |
 | `spec.sessionDuration` | `string` |  |  |  |
@@ -280,18 +294,33 @@ Evaluation order (lower is evaluated first). Leave 0 to use list order.
 
 `[]CloudflareZeroTrustAccessApplicationDestination`
 
-Additional destinations this application serves beyond `domain` (public URLs
-and private network targets). The modern replacement for self-hosted domain
-lists; applies to self_hosted/ssh/vnc/rdp/mcp(_portal).
+Additional destinations this application serves beyond `domain`: public
+URLs, private network targets, MCP servers behind a portal, and
+Cloudflare Workers (one Worker, its previews, or every Worker in the
+account). The modern replacement for self-hosted domain lists; applies to
+self_hosted/ssh/vnc/rdp/mcp(_portal). Order matters: with no `domain`,
+the first destination is what Cloudflare displays as the app's domain.
+
+- rule: worker_id is required for worker and preview_worker destinations, and allowed only on them
+- rule: overrides can be set only on public, worker, preview_worker, all_workers and all_preview_workers destinations
 
 ### spec.destinations[].type
 
 `string`
 
-Destination kind: "public" (a public URI) or "private" (a network target
-reachable over a Cloudflare Tunnel virtual network). Empty defaults to public.
+Destination kind. Empty defaults to public.
+  - "public": a public URI (uri).
+  - "private": a network target reachable over a Cloudflare Tunnel
+    virtual network (cidr, hostname, l4_protocol, port_range, vnet_id).
+  - "via_mcp_server_portal": an MCP server reached through an MCP portal
+    (mcp_server_id; mcp applications only).
+  - "worker": one Cloudflare Worker's production traffic (worker_id).
+  - "preview_worker": one Worker's preview URLs (worker_id).
+  - "all_workers": every Worker in the account.
+  - "all_preview_workers": every Worker's preview URLs in the account.
+Changes in place.
 
-- rule: destination type must be "public", "private", or "via_mcp_server_portal"
+- rule: destination type must be "public", "private", "via_mcp_server_portal", "worker", "preview_worker", "all_workers", or "all_preview_workers"
 
 ### spec.destinations[].uri
 
@@ -336,6 +365,54 @@ For private destinations: the Cloudflare Tunnel virtual-network ID.
 `string`
 
 For via_mcp_server_portal destinations: the MCP server ID.
+
+### spec.destinations[].workerId
+
+`string | valueFrom`
+
+For worker and preview_worker destinations (required there, rejected
+elsewhere): the Worker's immutable ID, which Cloudflare assigns when the
+Worker is created (the Worker's `id` in the Workers API). It is not the
+script name, and it stays the same when the Worker is renamed. A literal
+ID or a reference to another resource's output.
+
+- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+
+### spec.destinations[].overrides
+
+`[]CloudflareZeroTrustAccessApplicationDestinationOverride`
+
+Path rules that change how Access treats matching requests to this
+destination: each makes a path public, so it skips Access sign-in (for
+example a health check or a webhook). Allowed only on public and Worker
+destinations; at most 25. The declared list is the destination's whole
+set, so an override added in the dashboard is removed at the next apply
+unless declared. Changes in place.
+
+- rule: {"repeated":{"maxItems":"25"}}
+
+### spec.destinations[].overrides[].pathPattern
+
+`string` · required
+
+The request path to match, starting with "/" (1 to 512 characters).
+`*` is a wildcard, at most one per path segment ("/health/*",
+"/api/*/status"). Unlike a public destination's uri, a pattern does not
+cover its subpaths on its own: "/health" matches only "/health", so use
+"/health/*" for everything below it.
+
+- rule: path_pattern must start with / and have at most one * per path segment (e.g. /health/*)
+- rule: {"string":{"minLen":"1","maxLen":"512"}}
+
+### spec.destinations[].overrides[].behavior
+
+`string`
+
+What happens to matching requests. "public": they skip Access entirely
+(no sign-in, no policy check), so only make public what is safe for
+anyone on the internet to reach.
+
+- rule: behavior must be "public"
 
 ### spec.allowedIdps
 
@@ -636,15 +713,20 @@ Preflight cache lifetime in seconds (-1 to 86400).
 
 `CloudflareZeroTrustAccessApplicationMfaConfig`
 
-Application-level multi-factor requirements (self_hosted/ssh/vnc/rdp).
+Application-level multi-factor requirements (self_hosted/ssh/vnc/rdp and
+infrastructure). Infrastructure applications take the SSH hardware-key
+authenticators (piv_key, ssh_fido2_key); the others take totp,
+biometrics and security_key.
 
 ### spec.mfaConfig.allowedAuthenticators
 
 `[]enum`
 
-The set of authenticators a user may use to satisfy MFA.
+The set of authenticators a user may use to satisfy MFA. Infrastructure
+applications accept piv_key and ssh_fido2_key; every other type accepts
+totp, biometrics and security_key.
 
-- rule: allowed_authenticators must be totp, biometrics, or security_key
+- rule: allowed_authenticators must be totp, biometrics, security_key, piv_key, or ssh_fido2_key
 - rule: {"repeated":{"items":{"enum":{"definedOnly":true}}}}
 
 Allowed values (use exactly as shown):
@@ -653,6 +735,8 @@ Allowed values (use exactly as shown):
 - `totp` -- Time-based one-time password.
 - `biometrics` -- Platform biometrics.
 - `security_key` -- Hardware/passkey security key.
+- `piv_key` -- A PIV smart card or hardware key presented over SSH (infrastructure applications only).
+- `ssh_fido2_key` -- A FIDO2 security key presented over SSH (infrastructure applications only).
 
 ### spec.mfaConfig.mfaDisabled
 
@@ -1239,7 +1323,9 @@ Apply the mapping on delete.
 ## Validation Rules
 
 - `spec.account_xor_zone`: set exactly one of account_id or zone_id
-- `spec.domain_required_for_self_hosted`: domain is required for self_hosted, ssh, vnc, and rdp application types
+- `spec.domain_required_for_self_hosted`: self_hosted, ssh, vnc and rdp applications need a domain or at least one destination
+- `spec.mfa_config_app_types`: mfa_config can be set only on self_hosted, ssh, vnc, rdp and infrastructure applications
+- `spec.mfa_authenticators_match_app_type`: infrastructure applications accept only piv_key and ssh_fido2_key authenticators; other application types accept only totp, biometrics and security_key
 
 ## Outputs
 

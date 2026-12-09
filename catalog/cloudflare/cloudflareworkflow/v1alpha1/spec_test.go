@@ -64,6 +64,20 @@ var _ = ginkgo.Describe("CloudflareWorkflowSpec Custom Validation Tests", func()
 			})
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept each jurisdiction and a concurrency limit", func() {
+			for _, jurisdiction := range []string{"eu", "fedramp", "us"} {
+				input := validWorkflow(&CloudflareWorkflowSpec{
+					AccountId:    testAccountID,
+					WorkflowName: "order-fulfillment",
+					ClassName:    "OrderFulfillment",
+					ScriptName:   scriptRef(),
+					Jurisdiction: jurisdiction,
+					Concurrency:  &CloudflareWorkflowConcurrency{Limit: proto.Int64(10)},
+				})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil(), jurisdiction)
+			}
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
@@ -112,6 +126,28 @@ var _ = ginkgo.Describe("CloudflareWorkflowSpec Custom Validation Tests", func()
 				ClassName:    "OrderFulfillment",
 				ScriptName:   scriptRef(),
 				Limits:       &CloudflareWorkflowLimits{Steps: proto.Int64(0)},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a jurisdiction Cloudflare does not offer", func() {
+			input := validWorkflow(&CloudflareWorkflowSpec{
+				AccountId:    testAccountID,
+				WorkflowName: "order-fulfillment",
+				ClassName:    "OrderFulfillment",
+				ScriptName:   scriptRef(),
+				Jurisdiction: "fedramp-high",
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a zero concurrency limit -- Cloudflare requires at least 1", func() {
+			input := validWorkflow(&CloudflareWorkflowSpec{
+				AccountId:    testAccountID,
+				WorkflowName: "order-fulfillment",
+				ClassName:    "OrderFulfillment",
+				ScriptName:   scriptRef(),
+				Concurrency:  &CloudflareWorkflowConcurrency{Limit: proto.Int64(0)},
 			})
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})

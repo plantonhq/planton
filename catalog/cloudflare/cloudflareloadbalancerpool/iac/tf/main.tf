@@ -9,6 +9,9 @@ resource "cloudflare_load_balancer_pool" "main" {
   monitor       = local.monitor != "" ? local.monitor : null
   check_regions = length(local.check_regions) > 0 ? local.check_regions : null
 
+  # Empty is Cloudflare's default (local, then global) and is sent as null.
+  health_sources = length(try(var.spec.health_sources, [])) > 0 ? var.spec.health_sources : null
+
   description     = var.spec.description != "" ? var.spec.description : null
   enabled         = var.spec.enabled
   minimum_origins = try(var.spec.minimum_origins, 0) > 0 ? var.spec.minimum_origins : null

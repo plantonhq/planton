@@ -16,7 +16,10 @@ spec:
   # (the upstream "no import acceptance test" caveat proved benign). Both
   # live arms deliver to EMAIL only, deliberately: the webhook-mechanism
   # shape is plan-proven offline so a policy lane never stacks a second
-  # kind's risk on top of its own.
+  # kind's risk on top of its own. The budget arm adds a billing budget
+  # alert with its required total_spend_dollars filter; the service-token
+  # scoping filter (token_id) is plan-proven offline at
+  # e2e/service-token-plan.yaml for the same no-second-kind reason.
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

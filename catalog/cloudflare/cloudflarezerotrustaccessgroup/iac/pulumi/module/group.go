@@ -124,6 +124,8 @@ func groupIncludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAcc
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}
 			e.CloudflareAccountMember = member
+		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceTokenTag:
+			e.ServiceTokenTag = &zerotrustaccessgroup.ZeroTrustAccessGroupIncludeServiceTokenTagArgs{Key: pulumi.String(v.ServiceTokenTag.Key), Value: pulumi.String(v.ServiceTokenTag.Value)}
 		default:
 			continue
 		}
@@ -198,6 +200,8 @@ func groupExcludes(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAcc
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}
 			e.CloudflareAccountMember = member
+		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceTokenTag:
+			e.ServiceTokenTag = &zerotrustaccessgroup.ZeroTrustAccessGroupExcludeServiceTokenTagArgs{Key: pulumi.String(v.ServiceTokenTag.Key), Value: pulumi.String(v.ServiceTokenTag.Value)}
 		default:
 			continue
 		}
@@ -272,6 +276,8 @@ func groupRequires(rules []*cloudflarezerotrustaccessgroupv1alpha1.CloudflareAcc
 				member.AccountId = pulumi.String(v.CloudflareAccountMember.AccountId)
 			}
 			e.CloudflareAccountMember = member
+		case *cloudflarezerotrustaccessgroupv1alpha1.CloudflareAccessRule_ServiceTokenTag:
+			e.ServiceTokenTag = &zerotrustaccessgroup.ZeroTrustAccessGroupRequireServiceTokenTagArgs{Key: pulumi.String(v.ServiceTokenTag.Key), Value: pulumi.String(v.ServiceTokenTag.Value)}
 		default:
 			continue
 		}

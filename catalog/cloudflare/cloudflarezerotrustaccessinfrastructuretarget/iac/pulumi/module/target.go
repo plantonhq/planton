@@ -25,6 +25,12 @@ func target(
 		Ip:        buildIp(spec.Ip),
 	}
 
+	// Tags are optional and computed: left unset, Cloudflare keeps the
+	// target's live tags, so an empty map is never sent and never clears them.
+	if len(spec.Tags) > 0 {
+		args.Tags = pulumi.ToStringMap(spec.Tags)
+	}
+
 	createdTarget, err := zerotrustaccessinfrastructuretarget.NewZeroTrustAccessInfrastructureTarget(
 		ctx,
 		"target",

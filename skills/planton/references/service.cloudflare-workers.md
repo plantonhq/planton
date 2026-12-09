@@ -75,7 +75,7 @@ The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy r
 | the connection has no R2 keys | set the Cloudflare connection's `r2` section (an R2 API token's key pair) |
 | two environments would deploy the top-level config | map one of them to a section in `deploy.wrangler.environments` |
 | a setting the Worker can't express, naming the key | remove the key or file a platform gap (`references/craft.filing-platform-gaps.md`) |
-| a bundle with more than one module | the Worker kind uploads one script file; bundle into one |
+| a bundle with more than one module | a Wrangler build ships one script file; bundle into one (a CloudflareWorker applied directly can carry extra modules in `files`) |
 | a live Worker the service doesn't take over | confirm the take-over with the person, then add it to `takeOver` |
 | Blocked: a secret is set nowhere | set the secret, then approve |
 | `planton service deploy --image` refused for a Worker | a Worker is built from its config on each push: push, or redeploy a build with `planton service redeploy <service> --env <env>` |

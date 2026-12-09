@@ -1,0 +1,18 @@
+# Offline-plan arm: a Google Workspace provider with the login hint. Offline
+# because the Workspace-only options need a real Workspace domain and OAuth
+# client to mean anything, and the shape (apps_domain + use_login_hint,
+# gated to google-apps) is what this plan proves.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessIdentityProvider
+metadata:
+  name: test-idp-google-workspace
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: corp-google
+  type: google-apps
+  config:
+    client_id: example-client-id.apps.googleusercontent.com
+    client_secret:
+      value: example-client-secret
+    apps_domain: example.com
+    use_login_hint: true

@@ -2,7 +2,7 @@
 # Records only divergences from exact-name matching against
 # cloudflare_zero_trust_access_ai_controls_mcp_portal at the pinned provider
 # version. Unlisted arguments (account_id, hostname, name, description,
-# allow_code_mode, secure_web_gateway) match spec fields by exact name.
+# code_mode, secure_web_gateway) match spec fields by exact name.
 resources:
   cloudflare_zero_trust_access_ai_controls_mcp_portal:
     mappings:

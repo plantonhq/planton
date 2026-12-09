@@ -9,7 +9,12 @@ spec:
   # verify -> destroy -> verify-destroyed on both provisioners. The
   # custom-firewall scenario proves the zone-scoped ruleset lifecycle in the
   # free-plan http_request_firewall_custom phase (two custom rules: a block
-  # and a managed challenge). Deliberately not live: the skip-rules map
+  # and a managed challenge); the webmcp-config scenario proves a
+  # set_config rule in http_config_settings carrying the WebMCP bridge
+  # toggle and an empty pack list (every pack off). Named WebMCP packs are
+  # spec-test-proven only: their names are Cloudflare's catalog of bundled
+  # packs, which a lane cannot assume exists on the fixture zone. Deliberately
+  # not live: the skip-rules map
   # (targeting specific rule IDs inside another ruleset needs a second
   # deployed ruleset's introspected IDs -- offline-plan-proven at
   # e2e/skip-rules-plan.yaml), account-scoped rulesets (the harness verifier

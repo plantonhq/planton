@@ -20,6 +20,13 @@ spec:
   # test account permanently carries its production OTP provider. The
   # upstream OTP API-token-auth watch item is therefore moot live (that arm
   # never runs); it returns if a future account ever runs an OTP lane.
+  # The duo scenario adds Duo's Generic OIDC type live with dummy client and
+  # issuer values (watch item in the file: a create that fetches the
+  # issuer's discovery document would refuse them). Offline plans cover the
+  # SAML metadata-URL options (e2e/saml-metadata-plan.yaml), the Workspace
+  # login hint (e2e/google-workspace-plan.yaml), and passkeys
+  # (e2e/passkeys-plan.yaml, offline until a run measures whether it is an
+  # account singleton like onetimepin).
   # LIVE-PROVEN 2026-08-26: github-oauth on both engines, full lifecycle +
   # blind import round-trip; a tofu output-sensitivity taint on scim outputs
   # was caught live and fixed (see iac/tf/outputs.tf).

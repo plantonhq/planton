@@ -28,11 +28,18 @@ const (
 // from the free Bot Fight Mode toggle through Super Bot Fight Mode's per-category
 // actions up to the Enterprise Bot Management knobs and the AI-crawler controls.
 //
-// A field left unset is NOT MANAGED: the module never sends it and the zone keeps
-// whatever value it already carries. The configuration is a zone singleton with
-// NO DELETE at Cloudflare -- destroying this resource abandons the last-applied
-// values rather than reverting them (Cloudflare's own tooling warns the same).
-// To retire a setting, set it to its off value and apply BEFORE destroying.
+// Almost every field is presence-tracked: left unset it is NOT MANAGED, the
+// module never sends it, and the zone keeps whatever value it already carries.
+// Two fields are the exception, because Cloudflare's provider gives them a
+// default of false and sends it whenever they are left out:
+// is_robots_txt_managed and ai_bots_migration_opt_out are always sent, so a
+// value set in the Cloudflare dashboard is reset to false on the next apply
+// unless this manifest declares it.
+//
+// The configuration is a zone singleton with NO DELETE at Cloudflare --
+// destroying this resource abandons the last-applied values rather than
+// reverting them (Cloudflare's own tooling warns the same). To retire a
+// setting, set it to its off value and apply BEFORE destroying.
 //
 // Fields are gated by the zone's plan, in four families:
 //   - Free: fight_mode.
@@ -40,10 +47,11 @@ const (
 //     sbfm_likely_automated (Business+), sbfm_verified_bots,
 //     sbfm_static_resource_protection, optimize_wordpress.
 //   - Enterprise Bot Management: auto_update_model, suppress_session_score,
-//     enable_js, bm_cookie_enabled.
+//     enable_js, bm_cookie_enabled, jsd_api_results_enabled.
 //   - AI & crawler controls (plan-independent rollout): ai_bots_protection,
 //     crawler_protection, content_bots_protection, cf_robots_variant,
-//     is_robots_txt_managed.
+//     is_robots_txt_managed, ai_training, ai_user, aisearch,
+//     bot_preference_sync_enabled, ai_agents, ai_bots_migration_opt_out.
 //
 // Setting a field the zone's plan does not include fails at the API, not here --
 // the plan walls are Cloudflare's, and they move; the families above are the
@@ -94,7 +102,10 @@ type CloudflareBotManagementSpec struct {
 	// end-user devices (Cloudflare defaults this to true).
 	BmCookieEnabled *bool `protobuf:"varint,11,opt,name=bm_cookie_enabled,json=bmCookieEnabled,proto3,oneof" json:"bm_cookie_enabled,omitempty"`
 	// AI crawler control: block AI scrapers and crawlers. only_on_ad_pages limits
-	// the block to pages carrying ads.
+	// the block to pages carrying ads. The per-category policies (ai_training,
+	// ai_user, aisearch) are the finer-grained alternative: writing ai_training
+	// resets this setting to disabled at Cloudflare, so the two never combine
+	// (see the spec-level rule).
 	AiBotsProtection *string `protobuf:"bytes,12,opt,name=ai_bots_protection,json=aiBotsProtection,proto3,oneof" json:"ai_bots_protection,omitempty"`
 	// AI crawler control: punish AI scrapers with a link maze instead of a plain
 	// block.
@@ -107,10 +118,49 @@ type CloudflareBotManagementSpec struct {
 	// policy without enforcement; off disables it.
 	CfRobotsVariant *string `protobuf:"bytes,15,opt,name=cf_robots_variant,json=cfRobotsVariant,proto3,oneof" json:"cf_robots_variant,omitempty"`
 	// Serve a Cloudflare-managed robots.txt (prepended to any existing robots.txt
-	// the origin serves).
-	IsRobotsTxtManaged *bool `protobuf:"varint,16,opt,name=is_robots_txt_managed,json=isRobotsTxtManaged,proto3,oneof" json:"is_robots_txt_managed,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// the origin serves). Always sent: unset means false, the provider's
+	// default, so a managed robots.txt turned on in the Cloudflare dashboard is
+	// turned off on the next apply unless this manifest declares true. Changes
+	// apply in place.
+	IsRobotsTxtManaged bool `protobuf:"varint,16,opt,name=is_robots_txt_managed,json=isRobotsTxtManaged,proto3" json:"is_robots_txt_managed,omitempty"`
+	// Per-agent actions for the personal AI agents Cloudflare recognizes
+	// (agents that browse on a person's behalf). Each agent left unset keeps
+	// its current action on the zone. Changes apply in place.
+	AiAgents *CloudflareBotManagementAiAgents `protobuf:"bytes,17,opt,name=ai_agents,json=aiAgents,proto3" json:"ai_agents,omitempty"`
+	// The robots.txt policy for AI model-training crawlers: disabled (no
+	// policy), disallow (a robots.txt Disallow only), block (Disallow plus a
+	// block at the edge), or only_on_ad_pages (the block limited to pages
+	// carrying ads). Writing it switches the zone to per-category AI crawler
+	// policies and resets ai_bots_protection to disabled, so it cannot be
+	// combined with ai_bots_protection block or only_on_ad_pages. While
+	// ai_bots_protection blocks, Cloudflare reports a disabled policy here as
+	// disallow. Unset keeps the zone's current policy. Changes apply in place.
+	AiTraining *string `protobuf:"bytes,18,opt,name=ai_training,json=aiTraining,proto3,oneof" json:"ai_training,omitempty"`
+	// The robots.txt policy for AI assistant and agent crawlers that fetch
+	// pages to answer a person's request: disabled, block, or only_on_ad_pages.
+	// Unset keeps the zone's current policy. Changes apply in place.
+	AiUser *string `protobuf:"bytes,19,opt,name=ai_user,json=aiUser,proto3,oneof" json:"ai_user,omitempty"`
+	// The robots.txt policy for AI search crawlers that index pages for
+	// AI-powered search: disabled, block, or only_on_ad_pages. Unset keeps the
+	// zone's current policy. Changes apply in place.
+	Aisearch *string `protobuf:"bytes,20,opt,name=aisearch,proto3,oneof" json:"aisearch,omitempty"`
+	// Bot Preference Sync: let Cloudflare serve robots.txt content derived
+	// from the zone's ai_training, ai_user and aisearch policies. Unset keeps
+	// the zone's current setting. Changes apply in place.
+	BotPreferenceSyncEnabled *bool `protobuf:"varint,21,opt,name=bot_preference_sync_enabled,json=botPreferenceSyncEnabled,proto3,oneof" json:"bot_preference_sync_enabled,omitempty"`
+	// Enterprise Bot Management: use JavaScript Detection results submitted
+	// through the API for this zone (in addition to the in-page detections
+	// enable_js runs). Unset keeps the zone's current setting. Changes apply in
+	// place.
+	JsdApiResultsEnabled *bool `protobuf:"varint,22,opt,name=jsd_api_results_enabled,json=jsdApiResultsEnabled,proto3,oneof" json:"jsd_api_results_enabled,omitempty"`
+	// Opt the zone out of Cloudflare's migration of AI-bot managed rules (a
+	// transitional flag Cloudflare uses while it moves zones to its updated AI
+	// bot rules). Always sent: unset means false, the provider's default, so an
+	// opt-out recorded in the dashboard is cleared on the next apply unless
+	// this manifest declares true. Changes apply in place.
+	AiBotsMigrationOptOut bool `protobuf:"varint,23,opt,name=ai_bots_migration_opt_out,json=aiBotsMigrationOptOut,proto3" json:"ai_bots_migration_opt_out,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *CloudflareBotManagementSpec) Reset() {
@@ -249,17 +299,151 @@ func (x *CloudflareBotManagementSpec) GetCfRobotsVariant() string {
 }
 
 func (x *CloudflareBotManagementSpec) GetIsRobotsTxtManaged() bool {
-	if x != nil && x.IsRobotsTxtManaged != nil {
-		return *x.IsRobotsTxtManaged
+	if x != nil {
+		return x.IsRobotsTxtManaged
 	}
 	return false
+}
+
+func (x *CloudflareBotManagementSpec) GetAiAgents() *CloudflareBotManagementAiAgents {
+	if x != nil {
+		return x.AiAgents
+	}
+	return nil
+}
+
+func (x *CloudflareBotManagementSpec) GetAiTraining() string {
+	if x != nil && x.AiTraining != nil {
+		return *x.AiTraining
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementSpec) GetAiUser() string {
+	if x != nil && x.AiUser != nil {
+		return *x.AiUser
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementSpec) GetAisearch() string {
+	if x != nil && x.Aisearch != nil {
+		return *x.Aisearch
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementSpec) GetBotPreferenceSyncEnabled() bool {
+	if x != nil && x.BotPreferenceSyncEnabled != nil {
+		return *x.BotPreferenceSyncEnabled
+	}
+	return false
+}
+
+func (x *CloudflareBotManagementSpec) GetJsdApiResultsEnabled() bool {
+	if x != nil && x.JsdApiResultsEnabled != nil {
+		return *x.JsdApiResultsEnabled
+	}
+	return false
+}
+
+func (x *CloudflareBotManagementSpec) GetAiBotsMigrationOptOut() bool {
+	if x != nil {
+		return x.AiBotsMigrationOptOut
+	}
+	return false
+}
+
+// CloudflareBotManagementAiAgents sets the action Cloudflare applies to each
+// supported personal AI agent: disabled (no action), block, or
+// only_on_ad_pages (block only on pages carrying ads). An agent left unset
+// keeps its current action.
+type CloudflareBotManagementAiAgents struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Anthropic's agent.
+	AnthropicAgent *string `protobuf:"bytes,1,opt,name=anthropic_agent,json=anthropicAgent,proto3,oneof" json:"anthropic_agent,omitempty"`
+	// Google's agent.
+	GoogleAgent *string `protobuf:"bytes,2,opt,name=google_agent,json=googleAgent,proto3,oneof" json:"google_agent,omitempty"`
+	// The agent Cloudflare lists as Instinct.
+	Instinct *string `protobuf:"bytes,3,opt,name=instinct,proto3,oneof" json:"instinct,omitempty"`
+	// The agent Cloudflare lists as Muse.
+	Muse *string `protobuf:"bytes,4,opt,name=muse,proto3,oneof" json:"muse,omitempty"`
+	// OpenAI's agent.
+	OpenaiAgent   *string `protobuf:"bytes,5,opt,name=openai_agent,json=openaiAgent,proto3,oneof" json:"openai_agent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareBotManagementAiAgents) Reset() {
+	*x = CloudflareBotManagementAiAgents{}
+	mi := &file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareBotManagementAiAgents) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareBotManagementAiAgents) ProtoMessage() {}
+
+func (x *CloudflareBotManagementAiAgents) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareBotManagementAiAgents.ProtoReflect.Descriptor instead.
+func (*CloudflareBotManagementAiAgents) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CloudflareBotManagementAiAgents) GetAnthropicAgent() string {
+	if x != nil && x.AnthropicAgent != nil {
+		return *x.AnthropicAgent
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementAiAgents) GetGoogleAgent() string {
+	if x != nil && x.GoogleAgent != nil {
+		return *x.GoogleAgent
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementAiAgents) GetInstinct() string {
+	if x != nil && x.Instinct != nil {
+		return *x.Instinct
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementAiAgents) GetMuse() string {
+	if x != nil && x.Muse != nil {
+		return *x.Muse
+	}
+	return ""
+}
+
+func (x *CloudflareBotManagementAiAgents) GetOpenaiAgent() string {
+	if x != nil && x.OpenaiAgent != nil {
+		return *x.OpenaiAgent
+	}
+	return ""
 }
 
 var File_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/cloudflare/cloudflarebotmanagement/v1alpha1/spec.proto\x127dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x82\x11\n" +
+	">catalog/cloudflare/cloudflarebotmanagement/v1alpha1/spec.proto\x127dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x9c\x1b\n" +
 	"\x1bCloudflareBotManagementSpec\x12r\n" +
 	"\azone_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\xbaH\x03\xc8\x01\x01\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12\"\n" +
 	"\n" +
@@ -278,9 +462,20 @@ const file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDes
 	"R\x10aiBotsProtection\x88\x01\x01\x12L\n" +
 	"\x12crawler_protection\x18\r \x01(\tB\x18\xbaH\x15r\x13R\aenabledR\bdisabledH\vR\x11crawlerProtection\x88\x01\x01\x12S\n" +
 	"\x17content_bots_protection\x18\x0e \x01(\tB\x16\xbaH\x13r\x11R\x05blockR\bdisabledH\fR\x15contentBotsProtection\x88\x01\x01\x12H\n" +
-	"\x11cf_robots_variant\x18\x0f \x01(\tB\x17\xbaH\x14r\x12R\x03offR\vpolicy_onlyH\rR\x0fcfRobotsVariant\x88\x01\x01\x126\n" +
-	"\x15is_robots_txt_managed\x18\x10 \x01(\bH\x0eR\x12isRobotsTxtManaged\x88\x01\x01:\x8f\x05\xbaH\x8b\x05\x1a\x88\x05\n" +
-	"\x19spec.at_least_one_setting\x12}configure at least one bot-management setting -- a CloudflareBotManagement resource that manages nothing would deploy nothing\x1a\xeb\x03has(this.fight_mode) || has(this.sbfm_definitely_automated) || has(this.sbfm_likely_automated) || has(this.sbfm_verified_bots) || has(this.sbfm_static_resource_protection) || has(this.optimize_wordpress) || has(this.auto_update_model) || has(this.suppress_session_score) || has(this.enable_js) || has(this.bm_cookie_enabled) || has(this.ai_bots_protection) || has(this.crawler_protection) || has(this.content_bots_protection) || has(this.cf_robots_variant) || has(this.is_robots_txt_managed)B\r\n" +
+	"\x11cf_robots_variant\x18\x0f \x01(\tB\x17\xbaH\x14r\x12R\x03offR\vpolicy_onlyH\rR\x0fcfRobotsVariant\x88\x01\x01\x121\n" +
+	"\x15is_robots_txt_managed\x18\x10 \x01(\bR\x12isRobotsTxtManaged\x12u\n" +
+	"\tai_agents\x18\x11 \x01(\v2X.dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementAiAgentsR\baiAgents\x12X\n" +
+	"\vai_training\x18\x12 \x01(\tB2\xbaH/r-R\bdisabledR\bdisallowR\x05blockR\x10only_on_ad_pagesH\x0eR\n" +
+	"aiTraining\x88\x01\x01\x12F\n" +
+	"\aai_user\x18\x13 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x0fR\x06aiUser\x88\x01\x01\x12I\n" +
+	"\baisearch\x18\x14 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x10R\baisearch\x88\x01\x01\x12B\n" +
+	"\x1bbot_preference_sync_enabled\x18\x15 \x01(\bH\x11R\x18botPreferenceSyncEnabled\x88\x01\x01\x12:\n" +
+	"\x17jsd_api_results_enabled\x18\x16 \x01(\bH\x12R\x14jsdApiResultsEnabled\x88\x01\x01\x128\n" +
+	"\x19ai_bots_migration_opt_out\x18\x17 \x01(\bR\x15aiBotsMigrationOptOut:\xc5\n" +
+	"\xbaH\xc1\n" +
+	"\x1a\xce\x06\n" +
+	"\x19spec.at_least_one_setting\x12}configure at least one bot-management setting -- a CloudflareBotManagement resource that manages nothing would deploy nothing\x1a\xb1\x05has(this.fight_mode) || has(this.sbfm_definitely_automated) || has(this.sbfm_likely_automated) || has(this.sbfm_verified_bots) || has(this.sbfm_static_resource_protection) || has(this.optimize_wordpress) || has(this.auto_update_model) || has(this.suppress_session_score) || has(this.enable_js) || has(this.bm_cookie_enabled) || has(this.ai_bots_protection) || has(this.crawler_protection) || has(this.content_bots_protection) || has(this.cf_robots_variant) || this.is_robots_txt_managed || has(this.ai_agents) || has(this.ai_training) || has(this.ai_user) || has(this.aisearch) || has(this.bot_preference_sync_enabled) || has(this.jsd_api_results_enabled) || this.ai_bots_migration_opt_out\x1a\xed\x03\n" +
+	",spec.ai_training_replaces_ai_bots_protection\x12\xda\x02ai_training cannot be combined with ai_bots_protection block or only_on_ad_pages: writing ai_training switches the zone to the per-category AI crawler policies and Cloudflare resets ai_bots_protection to disabled, so the manifest would never converge -- use ai_bots_protection alone, or the per-category ai_training, ai_user and aisearch policies\x1a`!has(this.ai_training) || !has(this.ai_bots_protection) || this.ai_bots_protection == 'disabled'B\r\n" +
 	"\v_fight_modeB\x1c\n" +
 	"\x1a_sbfm_definitely_automatedB\x18\n" +
 	"\x16_sbfm_likely_automatedB\x15\n" +
@@ -295,8 +490,25 @@ const file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDes
 	"\x13_ai_bots_protectionB\x15\n" +
 	"\x13_crawler_protectionB\x1a\n" +
 	"\x18_content_bots_protectionB\x14\n" +
-	"\x12_cf_robots_variantB\x18\n" +
-	"\x16_is_robots_txt_managedB\xbb\x03\n" +
+	"\x12_cf_robots_variantB\x0e\n" +
+	"\f_ai_trainingB\n" +
+	"\n" +
+	"\b_ai_userB\v\n" +
+	"\t_aisearchB\x1e\n" +
+	"\x1c_bot_preference_sync_enabledB\x1a\n" +
+	"\x18_jsd_api_results_enabled\"\xa8\x06\n" +
+	"\x1fCloudflareBotManagementAiAgents\x12V\n" +
+	"\x0fanthropic_agent\x18\x01 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x00R\x0eanthropicAgent\x88\x01\x01\x12P\n" +
+	"\fgoogle_agent\x18\x02 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x01R\vgoogleAgent\x88\x01\x01\x12I\n" +
+	"\binstinct\x18\x03 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x02R\binstinct\x88\x01\x01\x12A\n" +
+	"\x04muse\x18\x04 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x03R\x04muse\x88\x01\x01\x12P\n" +
+	"\fopenai_agent\x18\x05 \x01(\tB(\xbaH%r#R\bdisabledR\x05blockR\x10only_on_ad_pagesH\x04R\vopenaiAgent\x88\x01\x01:\xae\x02\xbaH\xaa\x02\x1a\xa7\x02\n" +
+	"\x16ai_agents.at_least_one\x12\x95\x01ai_agents must set at least one agent (anthropic_agent, google_agent, instinct, muse or openai_agent) -- omit ai_agents to leave every agent as it is\x1auhas(this.anthropic_agent) || has(this.google_agent) || has(this.instinct) || has(this.muse) || has(this.openai_agent)B\x12\n" +
+	"\x10_anthropic_agentB\x0f\n" +
+	"\r_google_agentB\v\n" +
+	"\t_instinctB\a\n" +
+	"\x05_museB\x0f\n" +
+	"\r_openai_agentB\xbb\x03\n" +
 	";com.dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1B\tSpecProtoP\x01Zpgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarebotmanagement/v1alpha1;cloudflarebotmanagementv1alpha1\xa2\x02\x04DPCC\xaa\x027Dev.Planton.Cloudflare.Cloudflarebotmanagement.V1alpha1\xca\x027Dev\\Planton\\Cloudflare\\Cloudflarebotmanagement\\V1alpha1\xe2\x02CDev\\Planton\\Cloudflare\\Cloudflarebotmanagement\\V1alpha1\\GPBMetadata\xea\x02;Dev::Planton::Cloudflare::Cloudflarebotmanagement::V1alpha1b\x06proto3"
 
 var (
@@ -311,18 +523,20 @@ func file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDesc
 	return file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_goTypes = []any{
-	(*CloudflareBotManagementSpec)(nil), // 0: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementSpec
-	(*v1.StringValueOrRef)(nil),         // 1: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareBotManagementSpec)(nil),     // 0: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementSpec
+	(*CloudflareBotManagementAiAgents)(nil), // 1: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementAiAgents
+	(*v1.StringValueOrRef)(nil),             // 2: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_depIdxs = []int32{
-	1, // 0: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1, // 1: dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementSpec.ai_agents:type_name -> dev.planton.cloudflare.cloudflarebotmanagement.v1alpha1.CloudflareBotManagementAiAgents
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_init() }
@@ -331,13 +545,14 @@ func file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_init() 
 		return
 	}
 	file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarebotmanagement_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

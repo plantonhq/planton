@@ -265,6 +265,9 @@ spec:
 | `spec.rules[].actionParameters.operation` | `string` |  |  |  |
 | `spec.rules[].actionParameters.values` | `[]string` |  |  |  |
 | `spec.rules[].actionParameters.expression` | `string` |  |  |  |
+| `spec.rules[].actionParameters.webmcpEnabled` | `bool` |  |  |  |
+| `spec.rules[].actionParameters.webmcpPacks` | `CloudflareRulesetStringList` |  |  |  |
+| `spec.rules[].actionParameters.webmcpPacks.values` | `[]string` |  |  |  |
 | `spec.rules[].ratelimit` | `CloudflareRulesetRatelimit` |  |  |  |
 | `spec.rules[].ratelimit.characteristics` | `[]string` | yes |  |  |
 | `spec.rules[].ratelimit.period` | `int64` |  |  |  |
@@ -377,6 +380,7 @@ The ordered list of rules in the ruleset.
 Rules are evaluated in the order they appear.
 
 - rule: {"repeated":{"minItems":"1"}}
+- rule: webmcp_enabled and webmcp_packs are allowed only on rules whose action is set_config
 
 ### spec.rules[].ref
 
@@ -1784,6 +1788,34 @@ Cache tag values to apply.
 `string`
 
 Expression that evaluates to additional cache tags.
+
+### spec.rules[].actionParameters.webmcpEnabled
+
+`bool` · optional (explicit presence)
+
+Serve the WebMCP bridge script on matching pages, which exposes the
+page's tools to browser AI agents. Unset leaves the setting out of the
+rule. Allowed only on set_config rules. Changes apply in place.
+
+### spec.rules[].actionParameters.webmcpPacks
+
+`CloudflareRulesetStringList`
+
+The bundled WebMCP tool packs to activate for matching requests. Leave
+it out to keep the pack selection unchanged; set it with an empty
+values list to disable every pack. Each pack name is 1 to 128
+characters of letters, digits and . _ : / @ -, unique within the list,
+at most 100 packs. This does not turn the WebMCP bridge itself on (see
+webmcp_enabled). Allowed only on set_config rules. Changes apply in
+place.
+
+- rule: webmcp_packs: at most 100 unique pack names, each 1 to 128 characters of letters, digits and . _ : / @ -
+
+### spec.rules[].actionParameters.webmcpPacks.values
+
+`[]string`
+
+The list of string values.
 
 ### spec.rules[].ratelimit
 

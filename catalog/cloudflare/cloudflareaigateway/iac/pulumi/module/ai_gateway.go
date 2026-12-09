@@ -85,6 +85,17 @@ func aiGateway(
 	if spec.StoreId.GetValue() != "" {
 		args.StoreId = pulumi.StringPtr(spec.StoreId.GetValue())
 	}
+	// Optional and computed at the provider (kept when omitted): set only
+	// when the manifest declares them, so unset keeps the live value.
+	if spec.MultiproviderEnabled != nil {
+		args.MultiproviderEnabled = pulumi.BoolPtr(spec.GetMultiproviderEnabled())
+	}
+	if spec.ByokOnly != nil {
+		args.ByokOnly = pulumi.BoolPtr(spec.GetByokOnly())
+	}
+	if spec.LogClassification != nil {
+		args.LogClassification = pulumi.BoolPtr(spec.GetLogClassification())
+	}
 
 	if spec.Dlp != nil {
 		args.Dlp = buildDlp(spec.Dlp)
@@ -166,6 +177,7 @@ func buildGuardrails(guardrails *cloudflareaigatewayv1alpha1.CloudflareAiGateway
 			S11: optionalControl(prompt.S11),
 			S12: optionalControl(prompt.S12),
 			S13: optionalControl(prompt.S13),
+			S14: optionalControl(prompt.S14),
 		},
 		Response: aigateway.AiGatewayGuardrailsResponseArgs{
 			P1:  optionalControl(response.P1),
@@ -182,6 +194,7 @@ func buildGuardrails(guardrails *cloudflareaigatewayv1alpha1.CloudflareAiGateway
 			S11: optionalControl(response.S11),
 			S12: optionalControl(response.S12),
 			S13: optionalControl(response.S13),
+			S14: optionalControl(response.S14),
 		},
 	}
 }

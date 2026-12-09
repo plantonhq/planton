@@ -109,6 +109,18 @@ var _ = ginkgo.Describe("CloudflareZeroTrustDevicePostureRuleSpec Custom Validat
 			}
 			gomega.Expect(protovalidate.Validate(validRule(spec))).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept every intune compliance status", func() {
+			for _, status := range []string{"compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager"} {
+				spec := baseSpec()
+				spec.Type = "intune"
+				spec.Input = &CloudflareZeroTrustDevicePostureRuleInput{
+					ConnectionId:     "f70ff985-a4ef-4643-bbbc-4a0ed4fc8415",
+					ComplianceStatus: status,
+				}
+				gomega.Expect(protovalidate.Validate(validRule(spec))).To(gomega.BeNil(), status)
+			}
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {

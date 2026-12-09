@@ -58,7 +58,7 @@ spec:
       field_path: observability
       evidence:
         type: spec_default
-        reference: The observability block turns on Workers Logs and traces with per-surface controls (enabled, head_sampling_rate, destinations, persist), and both modules pass it through to the script. The logpush flag and tail_consumers list extend export -- Logpush delivers request logs to a configured destination, and tail consumers stream live trace events to another Worker.
+        reference: The observability block turns on Workers Logs, traces and Agents observability with per-surface controls (enabled, head_sampling_rate, destinations, persist), plus real-time Issues and query-string redaction, and both modules pass it through to the script. The logpush flag and tail_consumers list extend export -- Logpush delivers request logs to a configured destination, and tail consumers stream live trace events to another Worker.
       notes: Preset 01-api-with-custom-domain enables observability at full sampling; the other presets leave it off.
     - control_id: backup-recovery
       status: not_applicable
@@ -71,7 +71,7 @@ spec:
       notes: The Worker runs across Cloudflare's global network with no zonal or regional placement for this spec to configure -- placement.mode (smart) optimizes where invocations run for latency, not an availability topology.
     - control_id: deletion-protection
       status: not_applicable
-      notes: Neither the Cloudflare API nor either platform module exposes a deletion-protection flag for Worker scripts; deletion succeeds whenever the credential allows it.
+      notes: Neither the Cloudflare API nor either platform module exposes a deletion-protection flag for Worker scripts; deletion succeeds whenever the credential allows it. The one guard is Cloudflare's own refusal to delete a Worker that other Workers still reference, which the spec's force field lifts.
     - control_id: managed-patching
       status: enforced_by_default
       evidence:

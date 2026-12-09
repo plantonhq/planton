@@ -64,7 +64,7 @@ spec:
         reference: The store is served by Cloudflare's global control plane; consumers read it from every edge location.
     - control_id: deletion-protection
       status: not_applicable
-      notes: Destroy is a real delete that takes EVERY secret in the store with it -- treat the store as permanent infrastructure and destroy it last, if ever.
+      notes: No deletion-protection flag exists for the store. Cloudflare does refuse (409) to delete a store that still holds secrets unless the spec's force is set -- a dependency guard, not a protection -- and with force a destroy deletes every secret in the store with it. Treat the store as permanent infrastructure and destroy it last, if ever.
     - control_id: managed-patching
       status: enforced_by_default
       evidence:

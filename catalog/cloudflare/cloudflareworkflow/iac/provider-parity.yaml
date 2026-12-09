@@ -1,10 +1,10 @@
 # Provider-parity manifest for CloudflareWorkflow.
 # Records only divergences from exact-name matching against
 # cloudflare_workflow at the pinned provider version. Unlisted arguments
-# (account_id, workflow_name, class_name, script_name) match spec fields by
-# exact name.
+# (account_id, workflow_name, class_name, script_name, jurisdiction) match
+# spec fields by exact name.
 #
-# The provider's default_retention, limits, and schedules are nested
+# The provider's default_retention, limits, concurrency, and schedules are nested
 # attributes; the spec models each as a typed message. Fan-in mappings
 # record every spec leaf those arguments realize.
 resources:
@@ -16,5 +16,7 @@ resources:
         arg: default_retention
       - spec: spec.limits.steps
         arg: limits
+      - spec: spec.concurrency.limit
+        arg: concurrency
       - spec: spec.schedules.cron
         arg: schedules

@@ -1,0 +1,21 @@
+# Offline-plan arm: an Intune compliance check requiring the configmanager
+# compliance status (compliance reported by Configuration Manager
+# co-management). Offline because an intune rule reads a posture
+# integration holding Microsoft Intune tenant credentials, which the E2E
+# account does not carry -- a prerequisite-gated recorded deferral, never a
+# silent skip. The intune input shape and the compliance-status wall
+# (conflict and configmanager included) are proven by offline `tofu plan`.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustDevicePostureRule
+metadata:
+  name: test-posture-rule-intune
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: intune-co-managed
+  type: intune
+  description: windows laptops co-managed by Configuration Manager
+  match:
+    - platform: windows
+  input:
+    connection_id: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
+    compliance_status: configmanager

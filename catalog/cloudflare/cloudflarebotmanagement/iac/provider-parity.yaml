@@ -1,0 +1,18 @@
+# Provider-parity manifest for CloudflareBotManagement.
+# Records only divergences from exact-name matching against
+# cloudflare_bot_management at the pinned provider version. Every top-level
+# argument matches a spec field by exact name; ai_agents is a nested
+# attribute whose five per-agent actions fan in below.
+resources:
+  cloudflare_bot_management:
+    mappings:
+      - spec: spec.ai_agents.anthropic_agent
+        arg: ai_agents
+      - spec: spec.ai_agents.google_agent
+        arg: ai_agents
+      - spec: spec.ai_agents.instinct
+        arg: ai_agents
+      - spec: spec.ai_agents.muse
+        arg: ai_agents
+      - spec: spec.ai_agents.openai_agent
+        arg: ai_agents

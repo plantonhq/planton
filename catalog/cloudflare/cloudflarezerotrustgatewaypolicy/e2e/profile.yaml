@@ -18,7 +18,10 @@ spec:
   # offline-plan-proven via e2e/add-headers-plan.yaml, never live until the
   # defect clears. Entitlement-gated arms are offline too: isolate needs the
   # Browser Isolation add-on (e2e/isolate-plan.yaml), egress needs dedicated
-  # egress IPs (e2e/egress-plan.yaml) -- recorded deferrals, not skips.
+  # egress IPs (e2e/egress-plan.yaml) -- recorded deferrals, not skips. The
+  # forward action is offline too (e2e/forward-plan.yaml): it must name a live
+  # Worker's 32-hex public ID, which no catalog output carries, so a lane
+  # cannot wire a fixture Worker into it.
   # Wirefilter expressions are API-reformatted; the idempotency re-plan is the
   # drift canary.
   tier: 1

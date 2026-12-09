@@ -36,7 +36,7 @@ variable "spec" {
       cloudflare_branding   = optional(bool, false)
       method                = optional(string, "")
       type                  = optional(string, "")
-      wildcard              = optional(bool, false)
+      wildcard              = optional(bool)
       custom_certificate    = optional(string, "")
       custom_csr_id         = optional(string, "")
       custom_key            = optional(string, "")

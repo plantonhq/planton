@@ -5,12 +5,13 @@ metadata:
 spec:
   # A Worker under live E2E: the harness deploys the script (inline content,
   # no prerequisites), then GETs accounts/{account}/workers/services/{name}
-  # to prove it exists, then destroy, then prove it is gone. Two live
-  # scenarios: minimal (inline hello-world on workers.dev) and
-  # observability-json (nested logs + traces). A third, r2-bundle, builds
-  # the script from an R2 bundle as the harness's connection-with-r2
-  # identity; it needs an owner-arranged bucket and R2 key pair (see its
-  # header) and skips without them. Durable Object migrations
+  # to prove it exists, then destroy, then prove it is gone. Live scenarios:
+  # minimal (inline hello-world on workers.dev), observability-json (nested
+  # logs + traces), observability-redaction, files, runtime-settings, and
+  # custom-domain (which needs the e2e zone and skips without it). Another,
+  # r2-bundle, builds the script from an R2 bundle as the harness's
+  # connection-with-r2 identity; it needs an owner-arranged bucket and R2 key
+  # pair (see its header) and skips without them. Durable Object migrations
   # are a one-shot Cloudflare tag — a second apply of the same new_tag is
   # rejected — so they live in e2e/migrations-plan.yaml for offline plan
   # only, never in e2e/scenarios/ (the provider profile asserts apply
@@ -29,6 +30,17 @@ spec:
   # lifecycle on both engines, and the Terraform lane's import round-trip re-
   # imported each (the observability values equal to Cloudflare's defaults are
   # import-normalized in iac/import-map.yaml).
+  # Four more arms, proven live 2026-12-09 at provider 5.30 on both engines
+  # with the import round-trip: files (a JS module, a Wasm module and a text part,
+  # inline), observability-redaction (query-string redaction, Issues, and
+  # persist off for logs and traces), runtime-settings (a deferred code
+  # update strategy, strict bindings_inherit, force) and custom-domain (both
+  # toggles explicit; zone-gated). e2e/manifest.yaml carries the offline-only
+  # shapes: the US R2 jurisdiction, a Durable Object retry policy, the
+  # Messaging, Artifacts, K2, Flagship and Worker Loader bindings (Worker
+  # Loader needs a paid Workers plan, measured live 2026-12-09), Agents
+  # observability (an account feature the test account lacks, measured live
+  # 2026-12-09), and a dispatch outbound entrypoint.
   status: green
   timeout_minutes: 15
   validated_provisioners:

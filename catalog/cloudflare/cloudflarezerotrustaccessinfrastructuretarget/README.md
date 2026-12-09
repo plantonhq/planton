@@ -8,6 +8,7 @@
 
 - **Inventory as code** -- every SSH-reachable server declared, named, and versioned
 - **Virtual-network placement** -- per-address-family placement into a `CloudflareZeroTrustTunnelVirtualNetwork` (omit for the account default)
+- **Tags** -- key-value labels on the inventory row, changed in place
 - **Plain lifecycle** -- real create, in-place updates, real delete
 
 ## Use Cases
@@ -32,6 +33,12 @@
 | `hostname` | string | Yes | The target's hostname (≤255 chars, letters/digits/dashes/periods, alphanumeric ends). The selection surface for applications. |
 | `ip` | object | Yes | At least one of `ipv4` / `ipv6`, each with `ip_addr` and an optional `virtual_network_id`. |
 
+### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `tags` | map of string | Key-value tags on the target (`env: prod`). Declared tags replace the live set in place. An empty map keeps the target's current tags; removing every tag is a dashboard step (see GUIDE.md). |
+
 ### Outputs
 
 | Field | Description |
@@ -51,6 +58,9 @@ spec:
   ip:
     ipv4:
       ip_addr: 10.0.10.5
+  tags:
+    env: prod
+    role: db
 ```
 
 ## Destroy Semantics
@@ -65,7 +75,7 @@ Destroy is a real delete: the target leaves the inventory and applications selec
 
 ## Further Reading
 
-For operational judgment -- hostname naming as the access-control surface, default-vnet behavior -- see GUIDE.md.
+For operational judgment -- hostname naming as the access-control surface, default-vnet behavior, why emptied tags stay -- see GUIDE.md.
 
 ## References
 

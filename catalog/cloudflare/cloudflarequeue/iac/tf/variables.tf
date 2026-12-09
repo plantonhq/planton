@@ -20,6 +20,10 @@ variable "spec" {
     # (Required) The queue name.
     queue_name = string
 
+    # (Optional) Data-residency jurisdiction: "eu", "us" or "fedramp".
+    # Create-only: Cloudflare refuses a later change.
+    jurisdiction = optional(string)
+
     # (Optional) Queue-level delivery settings.
     settings = optional(object({
       delivery_delay           = optional(number, 0)

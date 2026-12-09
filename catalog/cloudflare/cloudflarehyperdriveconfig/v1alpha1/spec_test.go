@@ -16,6 +16,16 @@ func secretValue(v string) *foreignkeyv1.StringValueOrRef {
 	return &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: v}}
 }
 
+func validIntegration() *CloudflareHyperdriveIntegration {
+	return &CloudflareHyperdriveIntegration{
+		Provider:           CloudflareHyperdriveIntegrationProvider_planetscale,
+		OrganizationName:   "acme",
+		DatabaseName:       "app",
+		DatabaseBranchName: "main",
+		Scheme:             CloudflareHyperdriveScheme_postgres,
+	}
+}
+
 func validHyperdrive() *CloudflareHyperdriveConfig {
 	return &CloudflareHyperdriveConfig{
 		ApiVersion: "cloudflare.planton.dev/v1alpha1",
@@ -79,6 +89,16 @@ var _ = ginkgo.Describe("CloudflareHyperdriveConfigSpec Custom Validation Tests"
 			in.Spec.Origin.ServiceId = "vpc-service-123"
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+
+		ginkgo.It("accepts a PlanetScale integration in place of origin", func() {
+			in := validHyperdrive()
+			in.Spec.Origin = nil
+			in.Spec.Integration = validIntegration()
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			in.Spec.Integration.Scheme = CloudflareHyperdriveScheme_mysql
+			in.Spec.Integration.CustomDatabaseName = "app"
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
@@ -94,10 +114,38 @@ var _ = ginkgo.Describe("CloudflareHyperdriveConfigSpec Custom Validation Tests"
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a missing origin", func() {
+		ginkgo.It("rejects neither origin nor integration", func() {
 			in := validHyperdrive()
 			in.Spec.Origin = nil
-			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			err := protovalidate.Validate(in)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("set exactly one of origin"))
+		})
+
+		ginkgo.It("rejects both origin and integration", func() {
+			in := validHyperdrive()
+			in.Spec.Integration = validIntegration()
+			err := protovalidate.Validate(in)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("set exactly one of origin"))
+		})
+
+		ginkgo.It("rejects an integration missing a required selection", func() {
+			for _, mutate := range []func(*CloudflareHyperdriveIntegration){
+				func(i *CloudflareHyperdriveIntegration) {
+					i.Provider = CloudflareHyperdriveIntegrationProvider_integration_provider_unspecified
+				},
+				func(i *CloudflareHyperdriveIntegration) { i.OrganizationName = "" },
+				func(i *CloudflareHyperdriveIntegration) { i.DatabaseName = "" },
+				func(i *CloudflareHyperdriveIntegration) { i.DatabaseBranchName = "" },
+				func(i *CloudflareHyperdriveIntegration) { i.Scheme = CloudflareHyperdriveScheme_scheme_unspecified },
+			} {
+				in := validHyperdrive()
+				in.Spec.Origin = nil
+				in.Spec.Integration = validIntegration()
+				mutate(in.Spec.Integration)
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("rejects an origin missing the database", func() {

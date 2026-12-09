@@ -1,0 +1,31 @@
+# TTL CloudflareWorkersKvPair scenario: one entry in the run-scoped
+# namespace fixture with expiration_ttl set to a day -- far past the lane's
+# run, so the entry is alive through verify and destroy. Cloudflare never
+# returns the TTL on read, so the apply-idempotency re-plan proves the
+# write-only field holds without drift. The key is slash-free (the
+# terraform import ID is slash-delimited) and distinct from the minimal
+# scenario's key.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorkersKvPair
+metadata:
+  name: planton-oss-e2e-cloudflareworkerskvpair-ttl
+  id: planton-oss-e2e-cloudflareworkerskvpair-ttl
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworkerskvpair
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  namespaceId:
+    valueFrom:
+      kind: CloudflareKvNamespace
+      name: planton-oss-e2e-cloudflarekvnamespace-prereq
+      fieldPath: status.outputs.namespace_id
+  keyName: e2e-ttl-entry
+  value: e2e-ttl-value
+  expirationTtl: 86400

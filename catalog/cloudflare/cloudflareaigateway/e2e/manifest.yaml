@@ -1,8 +1,8 @@
 # Complete example manifest for CloudflareAiGateway. One gateway with
 # caching, rate limiting, retries, log management, gateway authentication,
-# prompt/response guardrails, a daily spend cap, and a dynamic route that
-# sends free-tier traffic to a cheap model and everything else to a smarter
-# one. The two dynamic-route objects below the gateway are what the offline
+# multi-provider routing, log classification, prompt/response guardrails, a
+# daily spend cap, and a dynamic route that sends free-tier traffic to a
+# cheap model and everything else to a smarter one. The two dynamic-route objects below the gateway are what the offline
 # plan proves as the designed 2-to-add (gateway + route).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareAiGateway
@@ -25,11 +25,15 @@ spec:
     max_records: 100000
     strategy: DELETE_OLDEST
   authentication: true
+  multiprovider_enabled: true
+  log_classification: true
   guardrails:
     prompt:
       p1: BLOCK
       s1: FLAG
-    response: {}
+      s14: BLOCK
+    response:
+      s14: FLAG
   spend_limits:
     enabled: true
     rules:

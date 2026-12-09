@@ -2,7 +2,7 @@
 
 ## Overview
 
-`CloudflareZeroTrustGatewayPolicy` is one Gateway rule: a filter expression over employee traffic (DNS queries, HTTP requests, or network connections) plus the action to take when it matches -- block, allow, isolate, redirect, override, resolve, and kin.
+`CloudflareZeroTrustGatewayPolicy` is one Gateway rule: a filter expression over employee traffic (DNS queries, HTTP requests, or network connections) plus the action to take when it matches -- block, allow, isolate, redirect, override, resolve, forward to a Worker, and kin.
 
 Two Cloudflare behaviors deserve loud warnings. `enabled` defaults to **false**: a policy authored without `enabled: true` deploys disabled and filters nothing. Wirefilter expressions (`traffic`, `identity`, `device_posture`) are reformatted by the API before storing -- an expression that round-trips differently shows as permanent plan drift; adopt the API-formatted form when that happens.
 
@@ -10,9 +10,9 @@ The module sends `rule_settings`, `schedule` and `expiration` exactly as the spe
 
 ## Key Features
 
-- **Sixteen actions** (`allow`, `block`, `isolate`, `redirect`, `override`, `l4_override`, `egress`, `resolve`, `quarantine`, `scan`, and kin)
+- **Seventeen actions** (`allow`, `block`, `isolate`, `redirect`, `override`, `l4_override`, `egress`, `resolve`, `quarantine`, `scan`, `forward`, and kin)
 - **Singular `filter`** -- `dns`, `http`, `l4`, `egress`, or `dns_resolver`; the module wraps it to the provider's one-element list
-- **Full `rule_settings` tree** -- block page, session check, DNS resolvers (with a virtual-network foreign key), browser-isolation controls, quarantine file types, redirect, headers, and more
+- **Full `rule_settings` tree** -- block page, session check, DNS resolvers (with a virtual-network foreign key), browser-isolation controls (including read-only keyboard actions), quarantine file types, redirect, forward-to-Worker, headers, and more
 - **Explicit precedence** -- lower runs earlier; omit it and Cloudflare assigns one
 - **Schedule and expiration** -- day-of-week windows and an RFC3339 expiry
 
@@ -38,7 +38,7 @@ The module sends `rule_settings`, `schedule` and `expiration` exactly as the spe
 |-------|------|----------|-------------|
 | `account_id` | string | Yes | 32-character hex. Gateway policies are account-scoped. |
 | `name` | string | Yes | Display name. |
-| `action` | string | Yes | One of `on`, `off`, `allow`, `block`, `scan`, `noscan`, `safesearch`, `ytrestricted`, `isolate`, `noisolate`, `override`, `l4_override`, `egress`, `resolve`, `quarantine`, `redirect`. |
+| `action` | string | Yes | One of `on`, `off`, `allow`, `block`, `scan`, `noscan`, `safesearch`, `ytrestricted`, `isolate`, `noisolate`, `override`, `l4_override`, `egress`, `resolve`, `quarantine`, `redirect`, `forward`. |
 
 ### Optional Fields
 
@@ -51,7 +51,7 @@ The module sends `rule_settings`, `schedule` and `expiration` exactly as the spe
 | `description` | string | Purpose. |
 | `expiration` | message | `expires_at` (RFC3339, required in-message) and optional `duration` (≥5). |
 | `schedule` | message | `mon`..`sun` time-interval strings plus `time_zone`. |
-| `rule_settings` | message | Action-specific settings, sent exactly as declared (none when unset). `dns_resolvers.ipv4[].vnet_id` / `ipv6[].vnet_id` reference a `CloudflareZeroTrustTunnelVirtualNetwork`. |
+| `rule_settings` | message | Action-specific settings, sent exactly as declared (none when unset). `dns_resolvers.ipv4[].vnet_id` / `ipv6[].vnet_id` reference a `CloudflareZeroTrustTunnelVirtualNetwork`. `forward.worker_id` is the target Worker's 32-character hex public ID, required exactly when `action` is `forward` (an http rule). |
 
 ### Outputs
 

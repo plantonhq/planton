@@ -23,6 +23,10 @@ spec:
   tunnel_protocol: wireguard
   lan_allow_minutes: 30
   lan_allow_subnet_size: 24
+  description: every enrolled laptop
+  enable_device_credential_authentication: true
+  enable_netbt: false
+  uninstall_protection: true
   exclude:
     - address: 192.0.2.0/24
       description: lab network stays local

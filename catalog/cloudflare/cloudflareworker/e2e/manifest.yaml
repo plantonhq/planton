@@ -29,6 +29,14 @@ spec:
     traces:
       enabled: true
       propagationPolicy: authenticated
+    # agents is offline-only here too: Cloudflare refuses it on an account
+    # without the observability agents feature (403, "observability.agents
+    # requires the observability agents feature to be enabled") -- measured
+    # live. The observability-redaction scenario proves the rest.
+    agents:
+      enabled: true
+      headSamplingRate: 1
+      persist: false
   cacheOptions:
     enabled: true
     crossVersionCache: false
@@ -51,3 +59,39 @@ spec:
         worker:
           service:
             value: outbound-filter
+          entrypoint: TenantFilter
+  # Offline-only bindings, each to something the test account does not hold:
+  # an R2 bucket in the US jurisdiction, a Durable Object class another
+  # Worker implements (with a retry policy -- zero attempts turns retries
+  # off), a Messaging namespace, an Artifacts namespace, a K2 stream and a
+  # Flagship app.
+  r2Buckets:
+    - name: ARCHIVE
+      bucketName:
+        value: archive-us
+      jurisdiction: us
+  durableObjects:
+    - name: ROOMS
+      className: Room
+      scriptName:
+        value: rooms-service
+      retry:
+        maxAttempts: 0
+        timeoutMs: 2000
+  messaging:
+    - name: MESSAGES
+      namespace: orders
+  artifacts:
+    - name: BUILDS
+      namespace: build-artifacts
+  k2:
+    - name: EVENTS
+      stream: 5f0c7e2a9b8d4c1e
+  flagship:
+    - name: FLAGS
+      appId: app-checkout
+  # Worker Loader (Dynamic Workers) needs a paid Workers plan ("In order to
+  # use Dynamic Workers, you must switch to a paid plan") -- measured live, so
+  # it is offline-only here.
+  workerLoaders:
+    - name: LOADER

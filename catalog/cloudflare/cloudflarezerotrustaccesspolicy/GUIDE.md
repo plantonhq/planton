@@ -14,6 +14,10 @@ This kind models the modern, account-level policy that applications attach BY RE
 
 Include is OR, exclude is NOT (and wins), require is AND. Keep a policy's rules about the DECISION and put the population in a referenced Access group: "allow, include group:engineering, require geo:US" reads as intent; five inline email rules do not.
 
+## Admit machine clients by tag
+
+A `non_identity` policy that lists `service_token` IDs must be edited for every new token. A `service_token_tag` rule admits every Access service token whose tags hold the key with exactly that value (both case-sensitive), so a new token is admitted the moment it is tagged. Cloudflare accepts the rule only in a `non_identity` policy, in any of its include, exclude or require lists; the spec refuses it under any other decision. That moves the access decision onto the token's tags: anyone who can tag a token can now reach what the policy protects, so pair a tag rule with a narrow tag (`team: platform`, not `env: prod`) and review tag changes like policy changes.
+
 ## Deleting is blocked while applications still reference it
 
 Cloudflare refuses to delete a policy with a non-zero application count. Detach it from every application first — in a chart teardown the dependency graph does this for you, but a hand-managed policy needs the detach step remembered.

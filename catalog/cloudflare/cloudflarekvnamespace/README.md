@@ -36,9 +36,10 @@ The specification follows the **80/20 principle**—exposing only the most commo
 |-------|------|----------|-------------|
 | `namespace_name` | string | Yes | Human-readable name for the KV namespace. Must be unique within the Cloudflare account. Limited to 64 characters. |
 | `account_id` | string | Yes | The Cloudflare account ID (32 hex characters) that owns the namespace. |
+| `jurisdiction` | string | No | Data-residency jurisdiction: `eu`, `us` or `fedramp`. The namespace durably stores its data only inside it. Fixed at creation: a change replaces the namespace and deletes every entry. |
+| `mode` | string | No | `instant` creates a KV Instant namespace (sub-second global writes, tight limits, private beta); leave empty for a classic namespace. Fixed at creation: a change replaces the namespace and deletes every entry. |
 
-A KV namespace carries only an account and a title. There is no per-namespace TTL
-or description; TTL is applied per write. Seed entries with `CloudflareWorkersKvPair`.
+There is no per-namespace TTL or description; TTL is applied per write. Seed entries with `CloudflareWorkersKvPair`.
 
 ### Outputs
 
@@ -69,7 +70,7 @@ Workers KV uses a tiered caching architecture:
 - **Hot reads**: Subsequent reads from the same region hit edge cache (sub-millisecond)
 - **Write propagation**: Updates go to central storage immediately but propagate to edge caches over 60+ seconds (eventual consistency)
 
-Design your application to tolerate this eventual consistency model.
+Design your application to tolerate this eventual consistency model. A KV Instant namespace (`mode: instant`) replicates writes in well under a second instead, within tight size and write-rate limits.
 
 ## Pricing
 

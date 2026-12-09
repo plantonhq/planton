@@ -1,0 +1,16 @@
+# Offline-only KV Instant plan. KV Instant is in private beta and the test
+# account holds no enrollment on record, so a live create would be refused; this file is
+# NOT under e2e/scenarios/. tofu plan against it proves the module sends
+# mode "instant" (with a jurisdiction beside it); live proof arrives when
+# the account is enrolled and a proof session moves it into scenarios/.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareKvNamespace
+metadata:
+  name: planton-oss-e2e-cloudflarekvnamespace-instant
+  org: planton-oss
+  env: e2e
+spec:
+  namespaceName: e2e-kv-instant
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  jurisdiction: us
+  mode: instant

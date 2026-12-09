@@ -16,6 +16,8 @@ spec:
   # for that path) -- our harness authenticates with an API token, so the
   # rotation scenario may 403 at apply; if it does, record the defect and
   # defer the rotation arm with the reason rather than switching credentials.
+  # The tagged-disabled scenario creates a token with tags and enabled:
+  # false, so the import round-trip proves both read back unchanged.
   tier: 1
   status: green
   # LIVE-PROVEN 2026-08-26: minimal + rotation on both engines, full

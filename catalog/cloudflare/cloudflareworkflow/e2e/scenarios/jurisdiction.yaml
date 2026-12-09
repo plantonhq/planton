@@ -1,0 +1,31 @@
+# Jurisdiction CloudflareWorkflow scenario: register a workflow bound to the
+# fixture Worker's exported class in the EU jurisdiction. The jurisdiction is
+# create-only at Cloudflare, so both modules send it at create and ignore
+# later edits; the import round-trip proves an adopted workflow plans no
+# change for it. Its own scenario keeps the minimal lane independent of
+# whether the account may place workflows in a jurisdiction. The workflow
+# name is run-scoped -- create is a PUT (name-as-upsert).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorkflow
+metadata:
+  name: planton-oss-e2e-cloudflareworkflow-jurisdiction
+  id: planton-oss-e2e-cloudflareworkflow-jurisdiction
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworkflow
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  account_id: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workflow_name: e2e-cfwf-eu-${E2E_RUN_ID}
+  class_name: E2eWorkflow
+  script_name:
+    valueFrom:
+      kind: CloudflareWorker
+      name: planton-oss-e2e-cloudflareworker-prereq
+      fieldPath: status.outputs.script_name
+  jurisdiction: eu

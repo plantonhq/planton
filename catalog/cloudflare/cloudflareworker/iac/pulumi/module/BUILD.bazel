@@ -33,7 +33,10 @@ go_library(
 
 go_test(
     name = "module_test",
-    srcs = ["main_test.go"],
+    srcs = [
+        "files_test.go",
+        "main_test.go",
+    ],
     embed = [":module"],
     deps = [
         "//catalog/cloudflare",
@@ -44,5 +47,6 @@ go_test(
         "//shared/foreignkey/v1:foreignkey",
         "@com_github_pulumi_pulumi_sdk_v3//go/common/resource",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+        "@org_golang_google_protobuf//proto",
     ],
 )

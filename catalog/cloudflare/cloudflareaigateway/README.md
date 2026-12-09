@@ -55,7 +55,10 @@ The gateway's `gateway_id` is its URL slug and is create-only: renaming replaces
 | `authentication` | bool | Require the cf-aig-authorization token on every request. |
 | `logpush` / `logpush_public_key` | bool / string | Push logs to the account's Logpush destination, optionally encrypted. |
 | `zdr` | bool | Zero Data Retention -- never store request/response bodies. |
-| `workers_ai_billing_mode` | string | Only `postpaid` today. |
+| `workers_ai_billing_mode` | string | `postpaid` (the default; bills Workers AI directly) or `unified` (deducts AI Gateway credits at neuron-based pricing). A dashboard choice is reset to `postpaid` unless declared. |
+| `multiprovider_enabled` | bool (optional) | Let a model use every provider that serves it, not only those it launched with. Unset keeps the live setting. |
+| `byok_only` | bool (optional) | Require your own stored provider keys and never fall back to Unified Billing. Unset keeps the live setting. |
+| `log_classification` | bool (optional) | Turn on log classification for collected logs. Unset keeps the live setting. |
 | `store_id` | StringValueOrRef | The Secrets Store holding BYO provider keys. |
 | `dlp` | object | DLP screening: default action, profiles, per-policy rows. |
 | `guardrails` | object | Per-hazard-code FLAG/BLOCK controls for prompt and response sides. |

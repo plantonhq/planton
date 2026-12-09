@@ -110,13 +110,17 @@ message CloudflareAiGatewaySpec {
   // never set; the modules always send it.
   optional bool zdr = 14;
 
-  // How Workers AI inference calls routed through this gateway are billed.
-  // Cloudflare currently supports only "postpaid" (also the default) -- the
-  // field exists so future billing modes are representable.
+  // How Workers AI inference calls routed through this gateway are billed:
+  // "postpaid" bills the account directly through Workers AI; "unified"
+  // deducts credits through AI Gateway at neuron-based pricing, so Workers
+  // AI usage is billed with the rest of the gateway's Unified Billing.
+  // Unset means "postpaid", the provider's default, and is sent as such:
+  // a mode chosen in the Cloudflare dashboard is reset to postpaid on the
+  // next apply unless this manifest declares it. Changes apply in place.
   string workers_ai_billing_mode = 15 [(buf.validate.field).cel = {
     id: "workers_ai_billing_mode.enum"
-    message: "workers_ai_billing_mode must be postpaid (the only mode Cloudflare currently supports)"
-    expression: "this == '' || this == 'postpaid'"
+    message: "workers_ai_billing_mode must be postpaid or unified"
+    expression: "this == '' || this in ['postpaid', 'unified']"
   }];
 
   // The Secrets Store holding provider API keys the gateway uses (Bring
@@ -167,6 +171,31 @@ message CloudflareAiGatewaySpec {
   // release fixes the Read (live-measured; the kind's e2e profile carries
   // the full evidence).
   repeated CloudflareAiGatewayDynamicRoute dynamic_routes = 22;
+
+  // Let requests to a model use every provider that serves it. When false,
+  // a model uses only the providers it launched with, so a provider added
+  // later receives none of its traffic; a request that names its providers
+  // (the cf-aig-allowed-providers header or routing.allowedProviders) can
+  // still use any of them, and model aliases (custom/...) are never
+  // restricted. Unset keeps the gateway's current setting (Cloudflare's
+  // own default on create), so an adopted gateway imports with no change.
+  // Changes apply in place.
+  optional bool multiprovider_enabled = 23;
+
+  // Bring Your Own Keys only: require the provider credentials stored for
+  // this gateway (see store_id) on every model call and never fall back to
+  // Cloudflare's Unified Billing. A call to a provider with no stored key
+  // then fails instead of being billed to the Cloudflare account. Unset
+  // keeps the gateway's current setting (off on create). Changes apply in
+  // place.
+  optional bool byok_only = 24;
+
+  // Turn on AI Gateway's log classification for this gateway: Cloudflare
+  // classifies the requests it logs, as shown on the gateway's logs in the
+  // dashboard. There is nothing to classify while collect_logs is false.
+  // Unset keeps the gateway's current setting (off on create), so an
+  // adopted gateway imports with no change. Changes apply in place.
+  optional bool log_classification = 25;
 }
 
 // CloudflareAiGatewayRetry controls automatic retries toward the model
@@ -269,7 +298,7 @@ message CloudflareAiGatewayDlpPolicy {
 
 // CloudflareAiGatewayGuardrails evaluates prompts and responses against
 // Cloudflare's hazard taxonomy. Each control names a hazard-category code
-// from the Guardrails taxonomy (p1 and s1-s13 -- see Cloudflare's AI
+// from the Guardrails taxonomy (p1 and s1-s14 -- see Cloudflare's AI
 // Gateway Guardrails documentation for the category each code covers) and
 // sets FLAG (log the match) or BLOCK (refuse the request/response). An
 // absent code leaves that category unevaluated. On the wire the codes are
@@ -291,7 +320,7 @@ message CloudflareAiGatewayGuardrailsControls {
   option (buf.validate.message).cel = {
     id: "guardrails.controls_enum"
     message: "every guardrail control must be FLAG or BLOCK"
-    expression: "[this.p1, this.s1, this.s2, this.s3, this.s4, this.s5, this.s6, this.s7, this.s8, this.s9, this.s10, this.s11, this.s12, this.s13].all(v, v == '' || v in ['FLAG', 'BLOCK'])"
+    expression: "[this.p1, this.s1, this.s2, this.s3, this.s4, this.s5, this.s6, this.s7, this.s8, this.s9, this.s10, this.s11, this.s12, this.s13, this.s14].all(v, v == '' || v in ['FLAG', 'BLOCK'])"
   };
 
   // Hazard category P1.
@@ -322,6 +351,8 @@ message CloudflareAiGatewayGuardrailsControls {
   string s12 = 13;
   // Hazard category S13.
   string s13 = 14;
+  // Hazard category S14.
+  string s14 = 15;
 }
 
 // CloudflareAiGatewayOtel is one OpenTelemetry export destination for the

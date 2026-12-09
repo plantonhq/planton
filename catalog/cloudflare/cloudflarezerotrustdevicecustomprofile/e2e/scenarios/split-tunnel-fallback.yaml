@@ -5,7 +5,10 @@
 # lane is self-cleaning. The fallback companion's upstream tests blank
 # CLOUDFLARE_API_TOKEN -- a 403 on that write under our token credential is
 # the expected ambush. Precedence is a fixed high value distinct from the
-# minimal scenario's.
+# minimal scenario's. The Windows-only toggles (enable_netbt,
+# uninstall_protection) are turned on, proving each is sent and read back;
+# enable_device_credential_authentication stays at its default false, and
+# profile_type at its default warp, proving the always-sent defaults converge.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustDeviceCustomProfile
 metadata:
@@ -27,6 +30,8 @@ spec:
   precedence: 8600
   switch_locked: true
   captive_portal: 180
+  enable_netbt: true
+  uninstall_protection: true
   exclude:
     - address: 192.0.2.0/24
       description: planton e2e lab route

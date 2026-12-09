@@ -148,6 +148,11 @@ message CloudflareAccessRule {
 
     // Match members of the Cloudflare account (by account ID).
     AccessRuleCloudflareAccountMember cloudflare_account_member = 26;
+
+    // Match any Access service token carrying a tag with this key and value
+    // (the token's `tags`). One tag rule admits every token that carries the
+    // tag, so a new token joins without editing the rule.
+    AccessRuleServiceTokenTag service_token_tag = 27;
   }
 }
 
@@ -366,4 +371,30 @@ message AccessRuleCloudflareAccountMember {
     message: "account_id must be a 32-character hex string"
     expression: "this == '' || this.matches('^[0-9a-fA-F]{32}$')"
   }];
+}
+
+// AccessRuleServiceTokenTag matches Access service tokens by one of their
+// tags. A token matches when its tags hold this key with exactly this value.
+message AccessRuleServiceTokenTag {
+  // The tag key to match. Case-sensitive; Unicode letters and digits,
+  // underscores, periods and hyphens (e.g. "team", "env.tier").
+  string key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "service_token_tag.key_shape"
+      message: "service_token_tag key may contain only letters, digits, underscores, periods and hyphens (e.g. team)"
+      expression: "this.matches('^[\\\\p{L}\\\\p{N}_.-]+$')"
+    }
+  ];
+
+  // The tag value to match. Case-sensitive and whitespace is kept as
+  // written (e.g. "platform"). May not contain a NUL character.
+  string value = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "service_token_tag.value_no_nul"
+      message: "service_token_tag value may not contain a NUL character"
+      expression: "!this.contains('\\u0000')"
+    }
+  ];
 }

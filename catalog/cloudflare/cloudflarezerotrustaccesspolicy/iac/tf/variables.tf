@@ -48,6 +48,7 @@ variable "spec" {
       linked_app_token          = optional(object({ app_uid = string }))
       user_risk_score           = optional(object({ user_risk_score = list(string) }))
       cloudflare_account_member = optional(object({ account_id = optional(string) }))
+      service_token_tag         = optional(object({ key = string, value = string }))
     }))
 
     exclude = optional(list(object({
@@ -77,6 +78,7 @@ variable "spec" {
       linked_app_token          = optional(object({ app_uid = string }))
       user_risk_score           = optional(object({ user_risk_score = list(string) }))
       cloudflare_account_member = optional(object({ account_id = optional(string) }))
+      service_token_tag         = optional(object({ key = string, value = string }))
     })), [])
 
     require = optional(list(object({
@@ -106,6 +108,7 @@ variable "spec" {
       linked_app_token          = optional(object({ app_uid = string }))
       user_risk_score           = optional(object({ user_risk_score = list(string) }))
       cloudflare_account_member = optional(object({ account_id = optional(string) }))
+      service_token_tag         = optional(object({ key = string, value = string }))
     })), [])
 
     session_duration               = optional(string, "")

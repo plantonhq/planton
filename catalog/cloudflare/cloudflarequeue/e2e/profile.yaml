@@ -5,10 +5,12 @@ metadata:
 spec:
   # A queue under live E2E: account-scoped, no prerequisites -- deploy ->
   # GET accounts/{account_id}/queues/{queue_id} verify -> destroy ->
-  # verify-destroyed on both provisioners. Two scenarios: `minimal` (bare
-  # queue) and `pull-consumer` (delivery settings + an http_pull consumer --
-  # the consumer resource's lifecycle without needing a Worker). Queue names
-  # are unique within an account, so both carry the run id. Deliberately not
+  # verify-destroyed on both provisioners. Three scenarios: `minimal` (bare
+  # queue), `pull-consumer` (delivery settings + an http_pull consumer --
+  # the consumer resource's lifecycle without needing a Worker) and
+  # `jurisdiction` (a queue pinned to "eu", proving the create-only
+  # residency choice reads back without drift). Queue names are unique
+  # within an account, so each carries the run id. Deliberately not
   # live: the worker (push) consumer and the dead-letter queue -- the push
   # consumer needs a deployed Worker (a kind the proof lane holds queued
   # separately) and a DLQ must be a second EXISTING queue, which the

@@ -12,3 +12,13 @@ spec:
     - policy:
         value: "00000000000000000000000000000000"
       precedence: 1
+  destinations:
+    - type: public
+      uri: dashboard.example.com
+      overrides:
+        - pathPattern: /health/*
+          behavior: public
+  mfaConfig:
+    allowedAuthenticators:
+      - totp
+      - security_key

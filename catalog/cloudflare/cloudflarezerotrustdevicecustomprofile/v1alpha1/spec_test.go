@@ -79,9 +79,58 @@ var _ = ginkgo.Describe("CloudflareZeroTrustDeviceCustomProfileSpec Custom Valid
 			}
 			gomega.Expect(protovalidate.Validate(validProfile(spec))).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept the Windows and Entra device controls on a warp profile", func() {
+			spec := baseSpec()
+			spec.ProfileType = proto.String("warp")
+			spec.EnableDeviceCredentialAuthentication = true
+			spec.EnableNetbt = true
+			spec.UninstallProtection = true
+			gomega.Expect(protovalidate.Validate(validProfile(spec))).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept a browser-extension profile with its proxy settings", func() {
+			spec := baseSpec()
+			spec.ProfileType = proto.String("browser_extension")
+			spec.BrowserExtensionConfig = &CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig{
+				ProxyControl: "locked",
+				ProxyEnabled: true,
+			}
+			gomega.Expect(protovalidate.Validate(validProfile(spec))).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.It("should reject a browser-extension profile without proxy settings", func() {
+			spec := baseSpec()
+			spec.ProfileType = proto.String("browser_extension")
+			gomega.Expect(protovalidate.Validate(validProfile(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject proxy settings on a warp profile", func() {
+			for _, profileType := range []*string{nil, proto.String("warp")} {
+				spec := baseSpec()
+				spec.ProfileType = profileType
+				spec.BrowserExtensionConfig = &CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig{ProxyControl: "unlocked"}
+				gomega.Expect(protovalidate.Validate(validProfile(spec))).NotTo(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should reject an unknown profile type", func() {
+			spec := baseSpec()
+			spec.ProfileType = proto.String("agent")
+			gomega.Expect(protovalidate.Validate(validProfile(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an unknown or missing proxy control", func() {
+			for _, control := range []string{"", "open"} {
+				spec := baseSpec()
+				spec.ProfileType = proto.String("browser_extension")
+				spec.BrowserExtensionConfig = &CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig{ProxyControl: control}
+				gomega.Expect(protovalidate.Validate(validProfile(spec))).NotTo(gomega.BeNil(), control)
+			}
+		})
 
 		ginkgo.It("should reject a missing name", func() {
 			spec := baseSpec()

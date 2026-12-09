@@ -16,7 +16,7 @@ resources:
         arg: mechanisms
       - spec: spec.mechanisms.webhook_ids
         arg: mechanisms
-      # filters is a nested attribute of 43 list fields; fan-in of every
+      # filters is a nested attribute of 53 list fields; fan-in of every
       # spec leaf (spec field names match the provider's own).
       - spec: spec.filters.actions
         arg: filters
@@ -103,4 +103,24 @@ resources:
       - spec: spec.filters.where
         arg: filters
       - spec: spec.filters.zones
+        arg: filters
+      - spec: spec.filters.alert_trigger_preferences_long_window
+        arg: filters
+      - spec: spec.filters.alert_trigger_preferences_minimum_threshold
+        arg: filters
+      - spec: spec.filters.alert_trigger_preferences_operator
+        arg: filters
+      - spec: spec.filters.alert_trigger_preferences_short_window
+        arg: filters
+      - spec: spec.filters.check_id
+        arg: filters
+      - spec: spec.filters.execution_interval
+        arg: filters
+      - spec: spec.filters.query_id
+        arg: filters
+      - spec: spec.filters.source
+        arg: filters
+      - spec: spec.filters.total_spend_dollars
+        arg: filters
+      - spec: spec.filters.token_id
         arg: filters

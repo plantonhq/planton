@@ -77,6 +77,14 @@ variable "spec" {
       tls_decrypt = optional(object({
         enabled = optional(bool)
       }))
+      regions = optional(map(object({
+        tls_decrypt = optional(object({
+          enabled = optional(bool)
+        }))
+        certificate = optional(object({
+          id = string
+        }))
+      })), {})
     }))
     logging = optional(object({
       redact_pii = optional(bool)

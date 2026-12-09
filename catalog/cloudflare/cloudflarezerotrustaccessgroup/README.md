@@ -56,11 +56,25 @@ variant (its "type"):
   `authContext`, `loginMethod`, `cloudflareAccountMember`.
 - Network / device: `ip`, `ipList`, `geo`, `devicePosture`, `certificate`,
   `commonName`.
-- Service / tokens: `serviceToken`, `anyValidServiceToken`, `linkedAppToken`.
+- Service / tokens: `serviceToken` (one token by ID), `serviceTokenTag`
+  (every token carrying a tag `key` and `value`), `anyValidServiceToken`,
+  `linkedAppToken`.
 - Risk / external: `userRiskScore`, `externalEvaluation`, `authMethod`.
 
 Logic: a user matches if they satisfy **any** `include` rule, are not caught by
 **any** `exclude` rule, and satisfy **all** `require` rules.
+
+A machine-client group that admits every token a team tags as its own:
+
+```yaml
+spec:
+  accountId: 0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d
+  name: platform-machine-clients
+  include:
+    - serviceTokenTag:
+        key: team
+        value: platform
+```
 
 ## Composition
 

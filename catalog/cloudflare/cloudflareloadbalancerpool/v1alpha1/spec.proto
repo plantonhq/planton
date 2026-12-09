@@ -33,6 +33,14 @@ enum CloudflareLoadBalancerPoolCheckRegion {
 // CloudflareLoadBalancers (as default, fallback, or geo-routed pools). Pools are
 // reusable across load balancers and have an independent lifecycle.
 message CloudflareLoadBalancerPoolSpec {
+  // Regional health is computed from the regions that run health checks, so
+  // it needs at least one.
+  option (buf.validate.message).cel = {
+    id: "pool.health_sources_need_check_regions"
+    message: "health_sources requires at least one check_regions entry: regional health is computed from the regions that run health checks"
+    expression: "size(this.health_sources) == 0 || size(this.check_regions) > 0"
+  };
+
   // The Cloudflare account ID that owns this pool. Must match the account of the
   // referenced monitor and of any load balancer that uses this pool.
   string account_id = 1 [
@@ -117,6 +125,18 @@ message CloudflareLoadBalancerPoolSpec {
 
   // Filters pool/origin health-status notifications. Omit to use account defaults.
   CloudflareLoadBalancerPoolNotificationFilter notification_filter = 14;
+
+  // Health sources, highest priority first, used to judge each origin's and
+  // the pool's health. Cloudflare accepts exactly two shapes. Empty (the
+  // default) judges health locally and falls back to the global view.
+  // ["regional", "global"] makes each check region steer on its own health,
+  // falling back to the global decision when a region has no fresh data; it
+  // requires at least one check_regions entry. Changes apply in place.
+  repeated string health_sources = 15 [(buf.validate.field).cel = {
+    id: "pool.health_sources_shape"
+    message: "health_sources must be empty or exactly [\"regional\", \"global\"]"
+    expression: "size(this) == 0 || this == ['regional', 'global']"
+  }];
 }
 
 // CloudflareLoadBalancerPoolOrigin is a single origin server within a pool.

@@ -17,4 +17,13 @@ resource "cloudflare_zero_trust_access_service_token" "main" {
 
   client_secret_version             = var.spec.client_secret_version
   previous_client_secret_expires_at = var.spec.previous_client_secret_expires_at != "" ? var.spec.previous_client_secret_expires_at : null
+
+  # The declared tags are the whole set. An empty map is sent as null, which
+  # the provider writes as an explicit null on update: the token's tags are
+  # removed.
+  tags = length(try(var.spec.tags, {})) > 0 ? var.spec.tags : null
+
+  # Optional and computed: null keeps the token's current state (new tokens
+  # start enabled).
+  enabled = try(var.spec.enabled, null)
 }

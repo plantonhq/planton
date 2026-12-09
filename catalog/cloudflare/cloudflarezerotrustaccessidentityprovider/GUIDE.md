@@ -14,7 +14,23 @@ The provider's ConfigValidators are empty. Per-type gating (`directory_id` only 
 
 `onetimepin` is the empty-config type. The module still sends Cloudflare the empty config object it expects -- omit `config` in the spec, do not invent a dummy client id.
 
+`issuer_url` is shared by two types: on `saml` it is the IdP entity ID, on `duo` it is the issuer from Duo's Generic OIDC relying-party metadata. Every other type rejects it.
+
 `enable_encryption` on a SAML provider requires `saml_certificate_set_id`. The certificate set is created out-of-band via the Access SAML-certificate API; this kind does not mint it.
+
+## SAML signing certificates: paste them or point at the metadata
+
+A SAML provider verifies the IdP's signed responses with its certificates. `idp_public_certs` pastes them, and they go stale the day the IdP rotates its signing key: sign-in fails until someone updates the provider. `metadata_url` points Access at the IdP's HTTPS metadata document instead, and Access reads the current certificates from it, so a rotation needs no change here. Prefer `metadata_url` when the IdP publishes metadata; the two are mutually exclusive.
+
+`force_authn` asks the IdP to make users sign in again on every Access login, even with a live IdP session: stronger assurance, more friction. `max_sso_url_length` matters only for an IdP that rejects long redirect URLs: above the limit, Access keeps the RelayState itself and sends the IdP a short nonce.
+
+## Duo, passkeys and the Workspace login hint
+
+`duo` connects Duo's Generic OIDC application: copy the client ID, client secret and issuer URL from Duo's relying-party metadata into `client_id`, `client_secret` and `issuer_url`.
+
+`passkeys` lets users sign in with a passkey registered with Cloudflare Access, with no external IdP. `login_page_auto_prompt: true` makes the login page ask for the passkey as soon as it opens. It defaults to false and is always sent, so a value switched on in the dashboard is reset unless the manifest declares it.
+
+`use_login_hint` (Google Workspace only) passes the email a user already signed in to Access with to Google as a hint, so Google preselects that account. It applies only when exactly one remembered email matches the Workspace domain.
 
 ## The SCIM secret is create-only
 

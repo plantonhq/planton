@@ -95,9 +95,13 @@ type CloudflareAiGatewaySpec struct {
 	// Cloudflare enforces the combination server-side. Echoed as false when
 	// never set; the modules always send it.
 	Zdr *bool `protobuf:"varint,14,opt,name=zdr,proto3,oneof" json:"zdr,omitempty"`
-	// How Workers AI inference calls routed through this gateway are billed.
-	// Cloudflare currently supports only "postpaid" (also the default) -- the
-	// field exists so future billing modes are representable.
+	// How Workers AI inference calls routed through this gateway are billed:
+	// "postpaid" bills the account directly through Workers AI; "unified"
+	// deducts credits through AI Gateway at neuron-based pricing, so Workers
+	// AI usage is billed with the rest of the gateway's Unified Billing.
+	// Unset means "postpaid", the provider's default, and is sent as such:
+	// a mode chosen in the Cloudflare dashboard is reset to postpaid on the
+	// next apply unless this manifest declares it. Changes apply in place.
 	WorkersAiBillingMode string `protobuf:"bytes,15,opt,name=workers_ai_billing_mode,json=workersAiBillingMode,proto3" json:"workers_ai_billing_mode,omitempty"`
 	// The Secrets Store holding provider API keys the gateway uses (Bring
 	// Your Own Keys): a literal store ID, or a reference to a
@@ -138,8 +142,30 @@ type CloudflareAiGatewaySpec struct {
 	// release fixes the Read (live-measured; the kind's e2e profile carries
 	// the full evidence).
 	DynamicRoutes []*CloudflareAiGatewayDynamicRoute `protobuf:"bytes,22,rep,name=dynamic_routes,json=dynamicRoutes,proto3" json:"dynamic_routes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Let requests to a model use every provider that serves it. When false,
+	// a model uses only the providers it launched with, so a provider added
+	// later receives none of its traffic; a request that names its providers
+	// (the cf-aig-allowed-providers header or routing.allowedProviders) can
+	// still use any of them, and model aliases (custom/...) are never
+	// restricted. Unset keeps the gateway's current setting (Cloudflare's
+	// own default on create), so an adopted gateway imports with no change.
+	// Changes apply in place.
+	MultiproviderEnabled *bool `protobuf:"varint,23,opt,name=multiprovider_enabled,json=multiproviderEnabled,proto3,oneof" json:"multiprovider_enabled,omitempty"`
+	// Bring Your Own Keys only: require the provider credentials stored for
+	// this gateway (see store_id) on every model call and never fall back to
+	// Cloudflare's Unified Billing. A call to a provider with no stored key
+	// then fails instead of being billed to the Cloudflare account. Unset
+	// keeps the gateway's current setting (off on create). Changes apply in
+	// place.
+	ByokOnly *bool `protobuf:"varint,24,opt,name=byok_only,json=byokOnly,proto3,oneof" json:"byok_only,omitempty"`
+	// Turn on AI Gateway's log classification for this gateway: Cloudflare
+	// classifies the requests it logs, as shown on the gateway's logs in the
+	// dashboard. There is nothing to classify while collect_logs is false.
+	// Unset keeps the gateway's current setting (off on create), so an
+	// adopted gateway imports with no change. Changes apply in place.
+	LogClassification *bool `protobuf:"varint,25,opt,name=log_classification,json=logClassification,proto3,oneof" json:"log_classification,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CloudflareAiGatewaySpec) Reset() {
@@ -324,6 +350,27 @@ func (x *CloudflareAiGatewaySpec) GetDynamicRoutes() []*CloudflareAiGatewayDynam
 		return x.DynamicRoutes
 	}
 	return nil
+}
+
+func (x *CloudflareAiGatewaySpec) GetMultiproviderEnabled() bool {
+	if x != nil && x.MultiproviderEnabled != nil {
+		return *x.MultiproviderEnabled
+	}
+	return false
+}
+
+func (x *CloudflareAiGatewaySpec) GetByokOnly() bool {
+	if x != nil && x.ByokOnly != nil {
+		return *x.ByokOnly
+	}
+	return false
+}
+
+func (x *CloudflareAiGatewaySpec) GetLogClassification() bool {
+	if x != nil && x.LogClassification != nil {
+		return *x.LogClassification
+	}
+	return false
 }
 
 // CloudflareAiGatewayRetry controls automatic retries toward the model
@@ -607,7 +654,7 @@ func (x *CloudflareAiGatewayDlpPolicy) GetProfiles() []string {
 
 // CloudflareAiGatewayGuardrails evaluates prompts and responses against
 // Cloudflare's hazard taxonomy. Each control names a hazard-category code
-// from the Guardrails taxonomy (p1 and s1-s13 -- see Cloudflare's AI
+// from the Guardrails taxonomy (p1 and s1-s14 -- see Cloudflare's AI
 // Gateway Guardrails documentation for the category each code covers) and
 // sets FLAG (log the match) or BLOCK (refuse the request/response). An
 // absent code leaves that category unevaluated. On the wire the codes are
@@ -700,7 +747,9 @@ type CloudflareAiGatewayGuardrailsControls struct {
 	// Hazard category S12.
 	S12 string `protobuf:"bytes,13,opt,name=s12,proto3" json:"s12,omitempty"`
 	// Hazard category S13.
-	S13           string `protobuf:"bytes,14,opt,name=s13,proto3" json:"s13,omitempty"`
+	S13 string `protobuf:"bytes,14,opt,name=s13,proto3" json:"s13,omitempty"`
+	// Hazard category S14.
+	S14           string `protobuf:"bytes,15,opt,name=s14,proto3" json:"s14,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -829,6 +878,13 @@ func (x *CloudflareAiGatewayGuardrailsControls) GetS12() string {
 func (x *CloudflareAiGatewayGuardrailsControls) GetS13() string {
 	if x != nil {
 		return x.S13
+	}
+	return ""
+}
+
+func (x *CloudflareAiGatewayGuardrailsControls) GetS14() string {
+	if x != nil {
+		return x.S14
 	}
 	return ""
 }
@@ -1729,7 +1785,7 @@ var File_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto protoreflect
 
 const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/cloudflare/cloudflareaigateway/v1alpha1/spec.proto\x123dev.planton.cloudflare.cloudflareaigateway.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa7\x11\n" +
+	":catalog/cloudflare/cloudflareaigateway/v1alpha1/spec.proto\x123dev.planton.cloudflare.cloudflareaigateway.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe0\x12\n" +
 	"\x17CloudflareAiGatewaySpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -1752,9 +1808,9 @@ const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = 
 	"\x0eauthentication\x18\v \x01(\bH\x05R\x0eauthentication\x88\x01\x01\x12\x1d\n" +
 	"\alogpush\x18\f \x01(\bH\x06R\alogpush\x88\x01\x01\x12,\n" +
 	"\x12logpush_public_key\x18\r \x01(\tR\x10logpushPublicKey\x12\x15\n" +
-	"\x03zdr\x18\x0e \x01(\bH\aR\x03zdr\x88\x01\x01\x12\xd8\x01\n" +
-	"\x17workers_ai_billing_mode\x18\x0f \x01(\tB\xa0\x01\xbaH\x9c\x01\xba\x01\x98\x01\n" +
-	"\x1cworkers_ai_billing_mode.enum\x12Vworkers_ai_billing_mode must be postpaid (the only mode Cloudflare currently supports)\x1a this == '' || this == 'postpaid'R\x14workersAiBillingMode\x12o\n" +
+	"\x03zdr\x18\x0e \x01(\bH\aR\x03zdr\x88\x01\x01\x12\xc2\x01\n" +
+	"\x17workers_ai_billing_mode\x18\x0f \x01(\tB\x8a\x01\xbaH\x86\x01\xba\x01\x82\x01\n" +
+	"\x1cworkers_ai_billing_mode.enum\x123workers_ai_billing_mode must be postpaid or unified\x1a-this == '' || this in ['postpaid', 'unified']R\x14workersAiBillingMode\x12o\n" +
 	"\bstore_id\x18\x10 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \x88\xd4a\xe78\x92\xd4a\x17status.outputs.store_idR\astoreId\x12]\n" +
 	"\x03dlp\x18\x11 \x01(\v2K.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayDlpR\x03dlp\x12r\n" +
 	"\n" +
@@ -1763,7 +1819,11 @@ const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = 
 	"\x04otel\x18\x13 \x03(\v2L.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayOtelR\x04otel\x12f\n" +
 	"\x06stripe\x18\x14 \x01(\v2N.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayStripeR\x06stripe\x12v\n" +
 	"\fspend_limits\x18\x15 \x01(\v2S.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewaySpendLimitsR\vspendLimits\x12{\n" +
-	"\x0edynamic_routes\x18\x16 \x03(\v2T.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayDynamicRouteR\rdynamicRoutesB\x1d\n" +
+	"\x0edynamic_routes\x18\x16 \x03(\v2T.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayDynamicRouteR\rdynamicRoutes\x128\n" +
+	"\x15multiprovider_enabled\x18\x17 \x01(\bH\bR\x14multiproviderEnabled\x88\x01\x01\x12 \n" +
+	"\tbyok_only\x18\x18 \x01(\bH\tR\bbyokOnly\x88\x01\x01\x122\n" +
+	"\x12log_classification\x18\x19 \x01(\bH\n" +
+	"R\x11logClassification\x88\x01\x01B\x1d\n" +
 	"\x1b_cache_invalidate_on_updateB\f\n" +
 	"\n" +
 	"_cache_ttlB\x0f\n" +
@@ -1773,7 +1833,11 @@ const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = 
 	"\x0f_authenticationB\n" +
 	"\n" +
 	"\b_logpushB\x06\n" +
-	"\x04_zdr\"\xb8\x02\n" +
+	"\x04_zdrB\x18\n" +
+	"\x16_multiprovider_enabledB\f\n" +
+	"\n" +
+	"_byok_onlyB\x15\n" +
+	"\x13_log_classification\"\xb8\x02\n" +
 	"\x18CloudflareAiGatewayRetry\x12\xa6\x01\n" +
 	"\abackoff\x18\x01 \x01(\tB\x8b\x01\xbaH\x87\x01\xba\x01\x83\x01\n" +
 	"\x12retry.backoff_enum\x120backoff must be constant, linear, or exponential\x1a;this == '' || this in ['constant', 'linear', 'exponential']R\abackoff\x12%\n" +
@@ -1807,7 +1871,7 @@ const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = 
 	"\b_enabled\"\x9b\x02\n" +
 	"\x1dCloudflareAiGatewayGuardrails\x12z\n" +
 	"\x06prompt\x18\x01 \x01(\v2Z.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayGuardrailsControlsB\x06\xbaH\x03\xc8\x01\x01R\x06prompt\x12~\n" +
-	"\bresponse\x18\x02 \x01(\v2Z.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayGuardrailsControlsB\x06\xbaH\x03\xc8\x01\x01R\bresponse\"\x91\x04\n" +
+	"\bresponse\x18\x02 \x01(\v2Z.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayGuardrailsControlsB\x06\xbaH\x03\xc8\x01\x01R\bresponse\"\xad\x04\n" +
 	"%CloudflareAiGatewayGuardrailsControls\x12\x0e\n" +
 	"\x02p1\x18\x01 \x01(\tR\x02p1\x12\x0e\n" +
 	"\x02s1\x18\x02 \x01(\tR\x02s1\x12\x0e\n" +
@@ -1823,8 +1887,9 @@ const file_catalog_cloudflare_cloudflareaigateway_v1alpha1_spec_proto_rawDesc = 
 	"\x03s10\x18\v \x01(\tR\x03s10\x12\x10\n" +
 	"\x03s11\x18\f \x01(\tR\x03s11\x12\x10\n" +
 	"\x03s12\x18\r \x01(\tR\x03s12\x12\x10\n" +
-	"\x03s13\x18\x0e \x01(\tR\x03s13:\xff\x01\xbaH\xfb\x01\x1a\xf8\x01\n" +
-	"\x18guardrails.controls_enum\x12-every guardrail control must be FLAG or BLOCK\x1a\xac\x01[this.p1, this.s1, this.s2, this.s3, this.s4, this.s5, this.s6, this.s7, this.s8, this.s9, this.s10, this.s11, this.s12, this.s13].all(v, v == '' || v in ['FLAG', 'BLOCK'])\"\xdb\x03\n" +
+	"\x03s13\x18\x0e \x01(\tR\x03s13\x12\x10\n" +
+	"\x03s14\x18\x0f \x01(\tR\x03s14:\x89\x02\xbaH\x85\x02\x1a\x82\x02\n" +
+	"\x18guardrails.controls_enum\x12-every guardrail control must be FLAG or BLOCK\x1a\xb6\x01[this.p1, this.s1, this.s2, this.s3, this.s4, this.s5, this.s6, this.s7, this.s8, this.s9, this.s10, this.s11, this.s12, this.s13, this.s14].all(v, v == '' || v in ['FLAG', 'BLOCK'])\"\xdb\x03\n" +
 	"\x17CloudflareAiGatewayOtel\x12\x18\n" +
 	"\x03url\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03url\x12s\n" +
 	"\aheaders\x18\x02 \x03(\v2Y.dev.planton.cloudflare.cloudflareaigateway.v1alpha1.CloudflareAiGatewayOtel.HeadersEntryR\aheaders\x12^\n" +

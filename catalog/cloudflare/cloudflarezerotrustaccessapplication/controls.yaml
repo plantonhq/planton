@@ -26,7 +26,7 @@ spec:
       field_path: destinations
       evidence:
         type: spec_default
-        reference: A destination of type "private" (CIDR, hostname, port range on a Cloudflare Tunnel virtual network) is never exposed to the public internet -- users reach it only through WARP after passing the application's policies. Public destinations stay internet-reachable but identity-gated.
+        reference: A destination of type "private" (CIDR, hostname, port range on a Cloudflare Tunnel virtual network) is never exposed to the public internet -- users reach it only through WARP after passing the application's policies. Public and Worker destinations stay internet-reachable but identity-gated, except the paths a destination's overrides declare public, which skip Access entirely, so each override is a deliberate anonymous opening (none by default).
       notes: For self-hosted apps on a public hostname, pair the application with a Cloudflare Tunnel origin so the origin itself has no public ingress -- otherwise the origin must validate Access JWTs to be safe against direct approach.
     - control_id: restricted-ingress
       status: configurable
@@ -43,7 +43,7 @@ spec:
       field_path: policies
       evidence:
         type: spec_default
-        reference: The application IS an RBAC enforcement point -- it binds standalone Access policies (allow/deny decisions built from include/require/exclude identity rules) in explicit evaluation order (precedence), scopes which IdPs may authenticate (allowed_idps), and caps how long an authenticated session lives (session_duration). Application-level mfa_config can require specific authenticators (TOTP, biometrics, security keys) on top.
+        reference: The application IS an RBAC enforcement point -- it binds standalone Access policies (allow/deny decisions built from include/require/exclude identity rules) in explicit evaluation order (precedence), scopes which IdPs may authenticate (allowed_idps), and caps how long an authenticated session lives (session_duration). Application-level mfa_config can require specific authenticators (TOTP, biometrics, security keys; PIV and FIDO2 keys over SSH on infrastructure apps) on top.
       notes: The quality of the gate is the attached policies' -- an application whose only policy allows "everyone" is public with extra steps. mfa_config.mfa_disabled true switches the app-level MFA requirement off; that is an explicit operator choice, not a default.
     - control_id: workload-identity
       status: not_applicable
@@ -58,7 +58,7 @@ spec:
       field_path: mfa_config
       evidence:
         type: spec_default
-        reference: Unset leaves multi-factor policy to the organization's defaults; declaring mfa_config requires a second factor for THIS application -- allowed_authenticators pins which factors count (totp, biometrics, security_key; the spec's own validation rejects anything else), session_duration bounds how long an MFA assertion stays valid, and mfa_disabled is the explicit opt-out that overrides the list.
+        reference: Unset leaves multi-factor policy to the organization's defaults; declaring mfa_config requires a second factor for THIS application -- allowed_authenticators pins which factors count (totp, biometrics, security_key on browser apps; piv_key, ssh_fido2_key on infrastructure apps; the spec's own validation rejects anything else, and any mix across the two sets), session_duration bounds how long an MFA assertion stays valid, and mfa_disabled is the explicit opt-out that overrides the list.
       notes: First-factor credential strength rides the IdPs allowed_idps selects -- Access verifies identity, it stores no passwords -- while this field is the per-application second-factor requirement layered on top; the organization kind carries the org-wide MFA stance.
     - control_id: audit-logging
       status: not_applicable

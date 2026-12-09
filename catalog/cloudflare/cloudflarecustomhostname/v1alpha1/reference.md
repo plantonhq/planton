@@ -179,10 +179,13 @@ to "dv".
 
 ### spec.ssl.wildcard
 
-`bool`
+`bool` · optional (explicit presence)
 
 Issue a wildcard certificate that also covers a one-level subdomain of the
-hostname (Enterprise feature).
+hostname (Enterprise feature). Unset keeps the certificate's current
+setting (Cloudflare reports false for a hostname created without it), so
+an adopted hostname imports with no change. Set false explicitly to
+manage it off. Changes apply in place.
 
 ### spec.ssl.customCertificate
 

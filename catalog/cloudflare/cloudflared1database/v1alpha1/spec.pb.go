@@ -174,9 +174,12 @@ type CloudflareD1DatabaseSpec struct {
 	// explicitly so an omitted block converges (live-verified 2026-08-26;
 	// `auto` is available on the free plan).
 	ReadReplication *CloudflareD1ReadReplication `protobuf:"bytes,4,opt,name=read_replication,json=readReplication,proto3" json:"read_replication,omitempty"`
-	// Data-residency jurisdiction, fixed at creation. One of "eu" (European Union)
-	// or "fedramp" (US FedRAMP). Constrains where the database is placed; mutually
-	// exclusive with region. Leave empty for no residency constraint.
+	// Data-residency jurisdiction: the database runs and stores its data only
+	// inside it. One of "eu" (European Union), "us" (United States) or "fedramp"
+	// (US FedRAMP). Mutually exclusive with region; Cloudflare picks the exact
+	// location inside the boundary. Leave empty for no residency constraint.
+	// Fixed at creation: changing or removing it replaces the database, which
+	// destroys its data.
 	Jurisdiction  string `protobuf:"bytes,5,opt,name=jurisdiction,proto3" json:"jurisdiction,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -298,16 +301,16 @@ var File_catalog_cloudflare_cloudflared1database_v1alpha1_spec_proto protoreflec
 
 const file_catalog_cloudflare_cloudflared1database_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/cloudflare/cloudflared1database/v1alpha1/spec.proto\x124dev.planton.cloudflare.cloudflared1database.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xb0\x05\n" +
+	";catalog/cloudflare/cloudflared1database/v1alpha1/spec.proto\x124dev.planton.cloudflare.cloudflared1database.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xbc\x05\n" +
 	"\x18CloudflareD1DatabaseSpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12/\n" +
 	"\rdatabase_name\x18\x02 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x18@R\fdatabaseName\x12`\n" +
 	"\x06region\x18\x03 \x01(\x0e2H.dev.planton.cloudflare.cloudflared1database.v1alpha1.CloudflareD1RegionR\x06region\x12|\n" +
-	"\x10read_replication\x18\x04 \x01(\v2Q.dev.planton.cloudflare.cloudflared1database.v1alpha1.CloudflareD1ReadReplicationR\x0freadReplication\x12\x94\x01\n" +
-	"\fjurisdiction\x18\x05 \x01(\tBp\xbaHm\xba\x01j\n" +
-	"\x12jurisdiction.valid\x12+jurisdiction must be one of \"eu\", \"fedramp\"\x1a'this == '' || this in ['eu', 'fedramp']R\fjurisdiction:\xac\x01\xbaH\xa8\x01\x1a\xa5\x01\n" +
+	"\x10read_replication\x18\x04 \x01(\v2Q.dev.planton.cloudflare.cloudflared1database.v1alpha1.CloudflareD1ReadReplicationR\x0freadReplication\x12\xa0\x01\n" +
+	"\fjurisdiction\x18\x05 \x01(\tB|\xbaHy\xba\x01v\n" +
+	"\x12jurisdiction.valid\x121jurisdiction must be one of \"eu\", \"us\", \"fedramp\"\x1a-this == '' || this in ['eu', 'us', 'fedramp']R\fjurisdiction:\xac\x01\xbaH\xa8\x01\x1a\xa5\x01\n" +
 	"\x1cspec.region_xor_jurisdiction\x12Uset at most one of region or jurisdiction (jurisdiction already constrains placement)\x1a.!(this.jurisdiction != '' && this.region != 0)\"\xee\x01\n" +
 	"\x1bCloudflareD1ReadReplication\x12\xce\x01\n" +
 	"\x04mode\x18\x01 \x01(\x0e2U.dev.planton.cloudflare.cloudflared1database.v1alpha1.CloudflareD1ReadReplicationModeBc\xbaH`\xba\x01U\n" +

@@ -46,7 +46,7 @@ type CloudflareZeroTrustGatewayPolicySpec struct {
 	// expressions match (absent expressions count as matching). Which actions are
 	// valid depends on the filter: dns takes allow/block/override/safesearch/
 	// ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/
-	// scan/noscan plus on and off (Do Inspect and Do Not Inspect: whether
+	// scan/noscan/forward plus on and off (Do Inspect and Do Not Inspect: whether
 	// Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override,
 	// egress rules take egress, dns_resolver rules take resolve.
 	Action string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
@@ -481,6 +481,9 @@ type CloudflareZeroTrustGatewayPolicyRuleSettings struct {
 	// Behavior when the upstream certificate is invalid or an SSL error occurs.
 	// Only for http rules with action allow.
 	UntrustedCert *CloudflareZeroTrustGatewayPolicyUntrustedCert `protobuf:"bytes,27,opt,name=untrusted_cert,json=untrustedCert,proto3" json:"untrusted_cert,omitempty"`
+	// The Worker that matching HTTP requests are handed to. Required for, and
+	// only valid with, action forward on an http rule.
+	Forward       *CloudflareZeroTrustGatewayPolicyForward `protobuf:"bytes,28,opt,name=forward,proto3" json:"forward,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -704,6 +707,13 @@ func (x *CloudflareZeroTrustGatewayPolicyRuleSettings) GetUntrustedCert() *Cloud
 	return nil
 }
 
+func (x *CloudflareZeroTrustGatewayPolicyRuleSettings) GetForward() *CloudflareZeroTrustGatewayPolicyForward {
+	if x != nil {
+		return x.Forward
+	}
+	return nil
+}
+
 // CloudflareZeroTrustGatewayPolicyStringList wraps a list of strings so it can
 // be a map value (proto maps cannot hold repeated values directly). The modules
 // unwrap it to the provider's plain map-of-lists shape.
@@ -772,7 +782,11 @@ type CloudflareZeroTrustGatewayPolicyBisoAdminControls struct {
 	// v2: paste behavior. remote_only blocks pasting local-clipboard content
 	// into isolated pages; absent leaves pasting enabled.
 	Paste string `protobuf:"bytes,4,opt,name=paste,proto3" json:"paste,omitempty"`
-	// v2: keyboard behavior; absent leaves keyboard usage enabled.
+	// v2: keyboard behavior: enabled, disabled, or enable_read_only_actions
+	// (only approved browser commands run -- find, copy, print, zoom and
+	// select-all -- and every other keystroke is kept from the page; copy and
+	// print still follow their own controls). enable_read_only_actions needs
+	// version v2 declared explicitly. Absent leaves keyboard usage enabled.
 	Keyboard string `protobuf:"bytes,5,opt,name=keyboard,proto3" json:"keyboard,omitempty"`
 	// v2: print behavior; absent leaves printing enabled.
 	Printing string `protobuf:"bytes,6,opt,name=printing,proto3" json:"printing,omitempty"`
@@ -1351,6 +1365,62 @@ func (x *CloudflareZeroTrustGatewayPolicyForensicCopy) GetEnabled() bool {
 	return false
 }
 
+// CloudflareZeroTrustGatewayPolicyForward hands matching HTTP requests to a
+// Worker, which can inspect, rewrite or answer them. Gateway evaluates forward
+// policies after HTTP request policies and before body inspection; the first
+// matching forward policy in precedence order picks the Worker, and a matching
+// block policy still wins. Worker errors fail closed: the request is not
+// forwarded unmodified.
+type CloudflareZeroTrustGatewayPolicyForward struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The target Worker's public ID: the 32-character lowercase hex identifier
+	// Cloudflare assigns the Worker (shown on the Worker's settings page and
+	// returned by the Workers API), never its name or workers.dev URL.
+	// Gateway resolves the Worker when the policy is saved, and deleting the
+	// Worker does not disable the policy: update or delete forward policies
+	// before deleting their Worker.
+	WorkerId      *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=worker_id,json=workerId,proto3" json:"worker_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustGatewayPolicyForward) Reset() {
+	*x = CloudflareZeroTrustGatewayPolicyForward{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustGatewayPolicyForward) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustGatewayPolicyForward) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustGatewayPolicyForward) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustGatewayPolicyForward.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustGatewayPolicyForward) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CloudflareZeroTrustGatewayPolicyForward) GetWorkerId() *v1.StringValueOrRef {
+	if x != nil {
+		return x.WorkerId
+	}
+	return nil
+}
+
 // CloudflareZeroTrustGatewayPolicyL4Override redirects matched network traffic
 // to a fixed destination.
 type CloudflareZeroTrustGatewayPolicyL4Override struct {
@@ -1365,7 +1435,7 @@ type CloudflareZeroTrustGatewayPolicyL4Override struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyL4Override) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyL4Override{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1377,7 +1447,7 @@ func (x *CloudflareZeroTrustGatewayPolicyL4Override) String() string {
 func (*CloudflareZeroTrustGatewayPolicyL4Override) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyL4Override) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1390,7 +1460,7 @@ func (x *CloudflareZeroTrustGatewayPolicyL4Override) ProtoReflect() protoreflect
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyL4Override.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyL4Override) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyL4Override) GetIp() string {
@@ -1425,7 +1495,7 @@ type CloudflareZeroTrustGatewayPolicyNotificationSettings struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyNotificationSettings) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyNotificationSettings{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1437,7 +1507,7 @@ func (x *CloudflareZeroTrustGatewayPolicyNotificationSettings) String() string {
 func (*CloudflareZeroTrustGatewayPolicyNotificationSettings) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyNotificationSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1450,7 +1520,7 @@ func (x *CloudflareZeroTrustGatewayPolicyNotificationSettings) ProtoReflect() pr
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyNotificationSettings.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyNotificationSettings) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyNotificationSettings) GetEnabled() bool {
@@ -1495,7 +1565,7 @@ type CloudflareZeroTrustGatewayPolicyPayloadLog struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyPayloadLog) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyPayloadLog{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1507,7 +1577,7 @@ func (x *CloudflareZeroTrustGatewayPolicyPayloadLog) String() string {
 func (*CloudflareZeroTrustGatewayPolicyPayloadLog) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyPayloadLog) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1520,7 +1590,7 @@ func (x *CloudflareZeroTrustGatewayPolicyPayloadLog) ProtoReflect() protoreflect
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyPayloadLog.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyPayloadLog) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyPayloadLog) GetEnabled() bool {
@@ -1541,7 +1611,7 @@ type CloudflareZeroTrustGatewayPolicyQuarantine struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyQuarantine) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyQuarantine{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1553,7 +1623,7 @@ func (x *CloudflareZeroTrustGatewayPolicyQuarantine) String() string {
 func (*CloudflareZeroTrustGatewayPolicyQuarantine) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyQuarantine) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1566,7 +1636,7 @@ func (x *CloudflareZeroTrustGatewayPolicyQuarantine) ProtoReflect() protoreflect
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyQuarantine.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyQuarantine) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyQuarantine) GetFileTypes() []string {
@@ -1591,7 +1661,7 @@ type CloudflareZeroTrustGatewayPolicyRedirect struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyRedirect) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyRedirect{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1603,7 +1673,7 @@ func (x *CloudflareZeroTrustGatewayPolicyRedirect) String() string {
 func (*CloudflareZeroTrustGatewayPolicyRedirect) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyRedirect) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1616,7 +1686,7 @@ func (x *CloudflareZeroTrustGatewayPolicyRedirect) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyRedirect.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyRedirect) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyRedirect) GetTargetUri() string {
@@ -1655,7 +1725,7 @@ type CloudflareZeroTrustGatewayPolicyResolveDnsInternally struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyResolveDnsInternally) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyResolveDnsInternally{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1667,7 +1737,7 @@ func (x *CloudflareZeroTrustGatewayPolicyResolveDnsInternally) String() string {
 func (*CloudflareZeroTrustGatewayPolicyResolveDnsInternally) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyResolveDnsInternally) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1680,7 +1750,7 @@ func (x *CloudflareZeroTrustGatewayPolicyResolveDnsInternally) ProtoReflect() pr
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyResolveDnsInternally.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyResolveDnsInternally) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyResolveDnsInternally) GetFallback() string {
@@ -1709,7 +1779,7 @@ type CloudflareZeroTrustGatewayPolicyUntrustedCert struct {
 
 func (x *CloudflareZeroTrustGatewayPolicyUntrustedCert) Reset() {
 	*x = CloudflareZeroTrustGatewayPolicyUntrustedCert{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +1791,7 @@ func (x *CloudflareZeroTrustGatewayPolicyUntrustedCert) String() string {
 func (*CloudflareZeroTrustGatewayPolicyUntrustedCert) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustGatewayPolicyUntrustedCert) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,7 +1804,7 @@ func (x *CloudflareZeroTrustGatewayPolicyUntrustedCert) ProtoReflect() protorefl
 
 // Deprecated: Use CloudflareZeroTrustGatewayPolicyUntrustedCert.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustGatewayPolicyUntrustedCert) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CloudflareZeroTrustGatewayPolicyUntrustedCert) GetAction() string {
@@ -1748,15 +1818,15 @@ var File_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto
 
 const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Gcatalog/cloudflare/cloudflarezerotrustgatewaypolicy/v1alpha1/spec.proto\x12@dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xcc\t\n" +
+	"Gcatalog/cloudflare/cloudflarezerotrustgatewaypolicy/v1alpha1/spec.proto\x12@dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x85\r\n" +
 	"$CloudflareZeroTrustGatewayPolicySpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a!this.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01R\taccountId\x12\x1b\n" +
-	"\x04name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\xb4\x01\n" +
-	"\x06action\x18\x03 \x01(\tB\x9b\x01\xbaH\x97\x01\xc8\x01\x01r\x91\x01R\x02onR\x03offR\x05allowR\x05blockR\x04scanR\x06noscanR\n" +
+	"\x04name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\xbd\x01\n" +
+	"\x06action\x18\x03 \x01(\tB\xa4\x01\xbaH\xa0\x01\xc8\x01\x01r\x9a\x01R\x02onR\x03offR\x05allowR\x05blockR\x04scanR\x06noscanR\n" +
 	"safesearchR\fytrestrictedR\aisolateR\tnoisolateR\boverrideR\vl4_overrideR\x06egressR\aresolveR\n" +
-	"quarantineR\bredirectR\x06action\x12 \n" +
+	"quarantineR\bredirectR\aforwardR\x06action\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\xac\x01\n" +
 	"\x06filter\x18\x05 \x01(\tB\x93\x01\xbaH\x8f\x01\xba\x01\x8b\x01\n" +
 	"\vfilter.enum\x125filter must be http, dns, l4, egress, or dns_resolver\x1aEthis == '' || this in ['http', 'dns', 'l4', 'egress', 'dns_resolver']R\x06filter\x12\x1d\n" +
@@ -1772,7 +1842,9 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	"expiration\x18\v \x01(\v2l.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyExpirationR\n" +
 	"expiration\x12\x86\x01\n" +
 	"\bschedule\x18\f \x01(\v2j.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyScheduleR\bschedule\x12\x93\x01\n" +
-	"\rrule_settings\x18\r \x01(\v2n.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettingsR\fruleSettingsB\n" +
+	"\rrule_settings\x18\r \x01(\v2n.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettingsR\fruleSettings:\xad\x03\xbaH\xa9\x03\x1a\xf0\x01\n" +
+	"\x1cspec.forward_requires_worker\x12taction forward requires rule_settings.forward.worker_id, and rule_settings.forward is only valid with action forward\x1aZ(this.action == 'forward') == (has(this.rule_settings) && has(this.rule_settings.forward))\x1a\xb3\x01\n" +
+	"\x16spec.forward_http_only\x12Qaction forward is only valid for http rules: set filter to http or leave it empty\x1aFthis.action != 'forward' || this.filter == '' || this.filter == 'http'B\n" +
 	"\n" +
 	"\b_enabledB\r\n" +
 	"\v_precedence\"\xd8\x02\n" +
@@ -1790,7 +1862,7 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	"\x03fri\x18\x05 \x01(\tR\x03fri\x12\x10\n" +
 	"\x03sat\x18\x06 \x01(\tR\x03sat\x12\x10\n" +
 	"\x03sun\x18\a \x01(\tR\x03sun\x12\x1b\n" +
-	"\ttime_zone\x18\b \x01(\tR\btimeZone\"\xfc\x1d\n" +
+	"\ttime_zone\x18\b \x01(\tR\btimeZone\"\x82\x1f\n" +
 	",CloudflareZeroTrustGatewayPolicyRuleSettings\x12\x9f\x01\n" +
 	"\vadd_headers\x18\x01 \x03(\v2~.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntryR\n" +
 	"addHeaders\x121\n" +
@@ -1827,7 +1899,8 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	"\x1eresolve_dns_through_cloudflare\x18\x19 \x01(\bH\aR\x1bresolveDnsThroughCloudflare\x88\x01\x01\x12\x9f\x01\n" +
 	"\vset_headers\x18\x1a \x03(\v2~.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntryR\n" +
 	"setHeaders\x12\x96\x01\n" +
-	"\x0euntrusted_cert\x18\x1b \x01(\v2o.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCertR\runtrustedCert\x1a\xac\x01\n" +
+	"\x0euntrusted_cert\x18\x1b \x01(\v2o.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCertR\runtrustedCert\x12\x83\x01\n" +
+	"\aforward\x18\x1c \x01(\v2i.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForwardR\aforward\x1a\xac\x01\n" +
 	"\x0fAddHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x82\x01\n" +
 	"\x05value\x18\x02 \x01(\v2l.dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyStringListR\x05value:\x028\x01\x1a\xac\x01\n" +
@@ -1844,7 +1917,7 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	"\x13_ip_indicator_feedsB!\n" +
 	"\x1f_resolve_dns_through_cloudflare\"N\n" +
 	"*CloudflareZeroTrustGatewayPolicyStringList\x12 \n" +
-	"\x06values\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x06values\"\xd9\t\n" +
+	"\x06values\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x06values\"\xbe\v\n" +
 	"1CloudflareZeroTrustGatewayPolicyBisoAdminControls\x12q\n" +
 	"\aversion\x18\x01 \x01(\tBW\xbaHT\xba\x01Q\n" +
 	"\x11biso.version_enum\x12\x18version must be v1 or v2\x1a\"this == '' || this in ['v1', 'v2']R\aversion\x12\x9a\x01\n" +
@@ -1853,9 +1926,9 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	"\bdownload\x18\x03 \x01(\tB\x8e\x01\xbaH\x8a\x01\xba\x01\x86\x01\n" +
 	"\x12biso.download_enum\x122download must be enabled, disabled, or remote_only\x1a<this == '' || this in ['enabled', 'disabled', 'remote_only']R\bdownload\x12\x9f\x01\n" +
 	"\x05paste\x18\x04 \x01(\tB\x88\x01\xbaH\x84\x01\xba\x01\x80\x01\n" +
-	"\x0fbiso.paste_enum\x12/paste must be enabled, disabled, or remote_only\x1a<this == '' || this in ['enabled', 'disabled', 'remote_only']R\x05paste\x12\x8b\x01\n" +
-	"\bkeyboard\x18\x05 \x01(\tBo\xbaHl\xba\x01i\n" +
-	"\x12biso.keyboard_enum\x12$keyboard must be enabled or disabled\x1a-this == '' || this in ['enabled', 'disabled']R\bkeyboard\x12\x8b\x01\n" +
+	"\x0fbiso.paste_enum\x12/paste must be enabled, disabled, or remote_only\x1a<this == '' || this in ['enabled', 'disabled', 'remote_only']R\x05paste\x12\xc5\x01\n" +
+	"\bkeyboard\x18\x05 \x01(\tB\xa8\x01\xbaH\xa4\x01\xba\x01\xa0\x01\n" +
+	"\x12biso.keyboard_enum\x12?keyboard must be enabled, disabled, or enable_read_only_actions\x1aIthis == '' || this in ['enabled', 'disabled', 'enable_read_only_actions']R\bkeyboard\x12\x8b\x01\n" +
 	"\bprinting\x18\x06 \x01(\tBo\xbaHl\xba\x01i\n" +
 	"\x12biso.printing_enum\x12$printing must be enabled or disabled\x1a-this == '' || this in ['enabled', 'disabled']R\bprinting\x12\x83\x01\n" +
 	"\x06upload\x18\a \x01(\tBk\xbaHh\xba\x01e\n" +
@@ -1866,7 +1939,8 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	" \x01(\bH\x02R\x02dk\x88\x01\x01\x12\x13\n" +
 	"\x02dp\x18\v \x01(\bH\x03R\x02dp\x88\x01\x01\x12\x13\n" +
 	"\x02du\x18\f \x01(\bH\x04R\x02du\x88\x01\x01\x12\x13\n" +
-	"\x05wm_id\x18\r \x01(\tR\x04wmIdB\x06\n" +
+	"\x05wm_id\x18\r \x01(\tR\x04wmId:\xa8\x01\xbaH\xa4\x01\x1a\xa1\x01\n" +
+	"#biso.keyboard_read_only_requires_v2\x125keyboard enable_read_only_actions requires version v2\x1aCthis.keyboard != 'enable_read_only_actions' || this.version == 'v2'B\x06\n" +
 	"\x04_dcpB\x05\n" +
 	"\x03_ddB\x05\n" +
 	"\x03_dkB\x05\n" +
@@ -1903,7 +1977,9 @@ const file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_pro
 	",CloudflareZeroTrustGatewayPolicyForensicCopy\x12%\n" +
 	"\aenabled\x18\x01 \x01(\bB\x06\xbaH\x03\xc8\x01\x01H\x00R\aenabled\x88\x01\x01B\n" +
 	"\n" +
-	"\b_enabled\"k\n" +
+	"\b_enabled\"\x82\x01\n" +
+	"'CloudflareZeroTrustGatewayPolicyForward\x12W\n" +
+	"\tworker_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x06\xbaH\x03\xc8\x01\x01R\bworkerId\"k\n" +
 	"*CloudflareZeroTrustGatewayPolicyL4Override\x12\x0e\n" +
 	"\x02ip\x18\x01 \x01(\tR\x02ip\x12$\n" +
 	"\x04port\x18\x02 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01H\x00R\x04port\x88\x01\x01B\a\n" +
@@ -1947,7 +2023,7 @@ func file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_prot
 	return file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_goTypes = []any{
 	(*CloudflareZeroTrustGatewayPolicySpec)(nil),                 // 0: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicySpec
 	(*CloudflareZeroTrustGatewayPolicyExpiration)(nil),           // 1: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyExpiration
@@ -1962,47 +2038,50 @@ var file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto
 	(*CloudflareZeroTrustGatewayPolicyDnsResolverV6)(nil),        // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV6
 	(*CloudflareZeroTrustGatewayPolicyEgress)(nil),               // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyEgress
 	(*CloudflareZeroTrustGatewayPolicyForensicCopy)(nil),         // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForensicCopy
-	(*CloudflareZeroTrustGatewayPolicyL4Override)(nil),           // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyL4Override
-	(*CloudflareZeroTrustGatewayPolicyNotificationSettings)(nil), // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyNotificationSettings
-	(*CloudflareZeroTrustGatewayPolicyPayloadLog)(nil),           // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyPayloadLog
-	(*CloudflareZeroTrustGatewayPolicyQuarantine)(nil),           // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyQuarantine
-	(*CloudflareZeroTrustGatewayPolicyRedirect)(nil),             // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRedirect
-	(*CloudflareZeroTrustGatewayPolicyResolveDnsInternally)(nil), // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyResolveDnsInternally
-	(*CloudflareZeroTrustGatewayPolicyUntrustedCert)(nil),        // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCert
-	nil,                         // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry
-	nil,                         // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry
-	(*v1.StringValueOrRef)(nil), // 22: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareZeroTrustGatewayPolicyForward)(nil),              // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForward
+	(*CloudflareZeroTrustGatewayPolicyL4Override)(nil),           // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyL4Override
+	(*CloudflareZeroTrustGatewayPolicyNotificationSettings)(nil), // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyNotificationSettings
+	(*CloudflareZeroTrustGatewayPolicyPayloadLog)(nil),           // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyPayloadLog
+	(*CloudflareZeroTrustGatewayPolicyQuarantine)(nil),           // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyQuarantine
+	(*CloudflareZeroTrustGatewayPolicyRedirect)(nil),             // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRedirect
+	(*CloudflareZeroTrustGatewayPolicyResolveDnsInternally)(nil), // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyResolveDnsInternally
+	(*CloudflareZeroTrustGatewayPolicyUntrustedCert)(nil),        // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCert
+	nil,                         // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry
+	nil,                         // 22: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry
+	(*v1.StringValueOrRef)(nil), // 23: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicySpec.expiration:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyExpiration
 	2,  // 1: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicySpec.schedule:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicySchedule
 	3,  // 2: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicySpec.rule_settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings
-	20, // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.add_headers:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry
+	21, // 3: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.add_headers:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry
 	5,  // 4: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.biso_admin_controls:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyBisoAdminControls
 	6,  // 5: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.block_page:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyBlockPage
 	7,  // 6: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.check_session:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyCheckSession
 	8,  // 7: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.dns_resolvers:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers
 	11, // 8: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.egress:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyEgress
 	12, // 9: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.forensic_copy:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForensicCopy
-	13, // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.l4override:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyL4Override
-	14, // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.notification_settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyNotificationSettings
-	15, // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.payload_log:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyPayloadLog
-	16, // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.quarantine:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyQuarantine
-	17, // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.redirect:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRedirect
-	18, // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.resolve_dns_internally:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyResolveDnsInternally
-	21, // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.set_headers:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry
-	19, // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.untrusted_cert:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCert
-	9,  // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers.ipv4:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV4
-	10, // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers.ipv6:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV6
-	22, // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV4.vnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	22, // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV6.vnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4,  // 22: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyStringList
-	4,  // 23: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyStringList
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	14, // 10: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.l4override:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyL4Override
+	15, // 11: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.notification_settings:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyNotificationSettings
+	16, // 12: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.payload_log:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyPayloadLog
+	17, // 13: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.quarantine:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyQuarantine
+	18, // 14: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.redirect:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRedirect
+	19, // 15: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.resolve_dns_internally:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyResolveDnsInternally
+	22, // 16: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.set_headers:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry
+	20, // 17: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.untrusted_cert:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyUntrustedCert
+	13, // 18: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.forward:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForward
+	9,  // 19: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers.ipv4:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV4
+	10, // 20: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolvers.ipv6:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV6
+	23, // 21: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV4.vnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	23, // 22: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyDnsResolverV6.vnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	23, // 23: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyForward.worker_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	4,  // 24: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.AddHeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyStringList
+	4,  // 25: dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyRuleSettings.SetHeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflarezerotrustgatewaypolicy.v1alpha1.CloudflareZeroTrustGatewayPolicyStringList
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_init() }
@@ -2017,15 +2096,15 @@ func file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_prot
 	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
 	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
-	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[15].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[14].OneofWrappers = []any{}
+	file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustgatewaypolicy_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -42,6 +42,8 @@ spec:
 | `keyName` | yes | The entry key (≤512 bytes) |
 | `value` | yes | The value (≤25 MiB) |
 | `metadata` | no | Arbitrary JSON returned with the value on read |
+| `expiration` | no | Absolute expiry, in seconds since the Unix epoch (at least 60 seconds in the future when written). Once it passes, every apply that writes the entry fails until you move or remove it. Mutually exclusive with `expirationTtl`. |
+| `expirationTtl` | no | Expiry in seconds after each write (at least 60). An expired entry is written again, with a fresh TTL, by the next apply that sees it gone. Mutually exclusive with `expiration`. |
 
 ## Outputs
 

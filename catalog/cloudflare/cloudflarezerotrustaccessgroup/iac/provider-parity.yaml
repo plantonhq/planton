@@ -8,7 +8,7 @@
 #
 # The provider's include/exclude/require rule lists are nested list
 # attributes (one configurable argument each); the spec models the same
-# 22-rule-type block as typed messages under the provider's own names.
+# rule-type block as typed messages under the provider's own names.
 # Fan-in mappings record every spec leaf each argument realizes.
 
 resources:
@@ -82,6 +82,10 @@ resources:
         arg: exclude
       - spec: spec.exclude.service_token.token_id
         arg: exclude
+      - spec: spec.exclude.service_token_tag.key
+        arg: exclude
+      - spec: spec.exclude.service_token_tag.value
+        arg: exclude
       - spec: spec.exclude.user_risk_score.user_risk_score
         arg: exclude
       - spec: spec.include.auth_context.ac_id
@@ -152,6 +156,10 @@ resources:
         arg: include
       - spec: spec.include.service_token.token_id
         arg: include
+      - spec: spec.include.service_token_tag.key
+        arg: include
+      - spec: spec.include.service_token_tag.value
+        arg: include
       - spec: spec.include.user_risk_score.user_risk_score
         arg: include
       - spec: spec.require.auth_context.ac_id
@@ -221,6 +229,10 @@ resources:
       - spec: spec.require.saml.identity_provider_id
         arg: require
       - spec: spec.require.service_token.token_id
+        arg: require
+      - spec: spec.require.service_token_tag.key
+        arg: require
+      - spec: spec.require.service_token_tag.value
         arg: require
       - spec: spec.require.user_risk_score.user_risk_score
         arg: require

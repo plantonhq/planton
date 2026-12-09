@@ -4,7 +4,8 @@
 # at the pinned provider version. Unlisted arguments (account_id, id via the
 # gateway identity, the five required scalars, rate_limiting_technique,
 # authentication, logpush, logpush_public_key, zdr, workers_ai_billing_mode,
-# store_id) match spec fields by exact name.
+# store_id, multiprovider_enabled, byok_only, log_classification) match spec
+# fields by exact name.
 #
 # Two grouping divergences are deliberate: the provider's flat retry_* and
 # log_management* arguments are grouped into the spec's retry{} and
@@ -76,6 +77,8 @@ resources:
         arg: guardrails
       - spec: spec.guardrails.prompt.s13
         arg: guardrails
+      - spec: spec.guardrails.prompt.s14
+        arg: guardrails
       - spec: spec.guardrails.response.p1
         arg: guardrails
       - spec: spec.guardrails.response.s1
@@ -103,6 +106,8 @@ resources:
       - spec: spec.guardrails.response.s12
         arg: guardrails
       - spec: spec.guardrails.response.s13
+        arg: guardrails
+      - spec: spec.guardrails.response.s14
         arg: guardrails
       # otel is a nested list attribute; fan-in of every spec leaf.
       - spec: spec.otel.url

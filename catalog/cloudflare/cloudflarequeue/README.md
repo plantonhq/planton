@@ -42,6 +42,7 @@ spec:
 |---|---|---|
 | `accountId` | yes | 32-char Cloudflare account ID |
 | `queueName` | yes | The queue name |
+| `jurisdiction` | no | Data residency: `eu`, `us` or `fedramp`. Create-only: Cloudflare refuses a later change |
 | `settings.deliveryDelay` | no | Seconds to delay delivery of all messages (0–86400) |
 | `settings.deliveryPaused` | no | Pause delivery to the consumer |
 | `settings.messageRetentionPeriod` | no | Retention seconds (60–1209600, i.e. up to 14 days; 0 = Cloudflare default of 4 days; Workers Free caps retention at 24h) |

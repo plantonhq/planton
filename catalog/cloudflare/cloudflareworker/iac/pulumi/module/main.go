@@ -23,9 +23,9 @@ func Resources(
 	}
 
 	// An AWS (S3) provider aimed at the R2 endpoint is only needed when the
-	// script source is an R2 bundle.
+	// script source is an R2 bundle or an extra part is read from R2.
 	var r2Provider *aws.Provider
-	if locals.CloudflareWorker.Spec.GetR2Bundle() != nil {
+	if readsR2(locals.CloudflareWorker.Spec) {
 		r2Provider, err = newR2Provider(ctx, locals)
 		if err != nil {
 			return errors.Wrap(err, "failed to create R2 provider")
@@ -37,6 +37,20 @@ func Resources(
 	}
 
 	return nil
+}
+
+// readsR2 reports whether the program reads any object from R2: the script
+// bundle, or an extra part in files. Mirrors the tofu module's use_r2 local.
+func readsR2(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) bool {
+	if spec.GetR2Bundle() != nil {
+		return true
+	}
+	for _, f := range spec.GetFiles() {
+		if f.GetR2() != nil {
+			return true
+		}
+	}
+	return false
 }
 
 // newR2Provider builds an S3-compatible provider pointed at the account's R2

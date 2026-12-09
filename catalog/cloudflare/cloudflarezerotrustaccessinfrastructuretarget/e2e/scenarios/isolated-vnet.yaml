@@ -2,6 +2,8 @@
 # scenario-declared virtual network (a target does not REQUIRE a vnet, so
 # the edge is per-scenario, never a registry prerequisite). Proves the
 # optional virtual_network_id FK live, collision-free by construction.
+# It also declares spec tags, so the import round-trip proves declared
+# tags read back unchanged (the minimal scenario proves the omitted path).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustAccessInfrastructureTarget
 metadata:
@@ -28,3 +30,6 @@ spec:
           kind: CloudflareZeroTrustTunnelVirtualNetwork
           name: planton-oss-e2e-cloudflarezerotrusttunnelvirtualnetwork-prereq
           fieldPath: status.outputs.virtual_network_id
+  tags:
+    env: e2e
+    role: isolated-vnet

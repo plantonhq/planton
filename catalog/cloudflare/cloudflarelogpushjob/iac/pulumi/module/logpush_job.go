@@ -67,6 +67,11 @@ func logpushJob(
 		args.OwnershipChallenge = pulumi.StringPtr(spec.OwnershipChallenge.GetValue())
 	}
 
+	// The provider defaults the attack-traffic filter to false and sends that
+	// when it is omitted, so it is always sent: false unless the manifest
+	// says true.
+	args.FilterAttackTraffic = pulumi.BoolPtr(spec.GetFilterAttackTraffic())
+
 	if spec.OutputOptions != nil {
 		options := logpushjob.LogpushJobOutputOptionsArgs{}
 		if spec.OutputOptions.OutputType != "" {

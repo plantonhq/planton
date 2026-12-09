@@ -1,6 +1,6 @@
 # Cloudflare Logpush Job
 
-Deploys a Cloudflare Logpush job that continuously ships one log dataset — HTTP requests, firewall events, Zero Trust sessions, audit logs, and 30+ more — to a destination you own, such as R2, S3-compatible storage, Google Cloud Storage, Splunk, or an HTTPS endpoint. Jobs live either on the account or on a single zone, and the component can also run the destination ownership handshake that most destinations require before Cloudflare will write to them. Delivery starts as soon as the job exists: unlike Cloudflare's own default, a job declared here ships logs unless you explicitly pause it.
+Deploys a Cloudflare Logpush job that continuously ships one log dataset — HTTP requests, firewall events, Zero Trust sessions, audit logs, AI Gateway events, and 30+ more — to a destination you own, such as R2, S3-compatible storage, Google Cloud Storage, Splunk, or an HTTPS endpoint. Jobs live either on the account or on a single zone, and the component can also run the destination ownership handshake that most destinations require before Cloudflare will write to them. Delivery starts as soon as the job exists: unlike Cloudflare's own default, a job declared here ships logs unless you explicitly pause it.
 
 ## What Gets Created
 
@@ -20,7 +20,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **A Logpush entitlement** — most datasets are gated by plan or product subscription (notably the Enterprise Logpush surface); the gate is Cloudflare's and surfaces at create time. Measured: below Enterprise the create fails with 403 code 1004 "exceeded max jobs allowed" even on a zone with zero jobs — the plan's job quota is zero, not a real quota overrun.
 - **A destination you control** with write credentials — the credentials ride inside `destinationConf` as one opaque URI. Same-account R2 buckets skip the ownership handshake entirely; every other destination must prove ownership via `ownershipChallenge`.
-- **The matching scope** — zone datasets (`http_requests`, `firewall_events`, `dns_logs`, `nel_reports`, `spectrum_events`, `page_shield_events`, `zaraz_events`) need `zoneId`; everything else needs `accountId`. A mismatch fails at the Cloudflare API.
+- **The matching scope** — zone datasets (`http_requests`, `firewall_events`, `dns_logs`, `nel_reports`, `spectrum_events`, `page_shield_events`, `zaraz_events`, `account_abuse_protection_events`) need `zoneId`; everything else needs `accountId`. A mismatch fails at the Cloudflare API.
 
 ## Deploy
 
@@ -85,7 +85,7 @@ These are the most important decisions when configuring a Logpush job. Explore t
 
 **A declared job ships logs.** Cloudflare's own default creates jobs disabled; this component sends `enabled: true` when you say nothing, because a declared-but-idle job is the easy accident. Set `enabled: false` explicitly to keep a paused job on file.
 
-**Bound the volume before you turn it on.** `http_requests` on a busy zone is a firehose, and the bill lands on your destination. `filter` (Cloudflare's JSON filter expression) narrows which lines ship, and `outputOptions.sampleRate` ships a fraction (0.1 is a tenth). Both are cheaper to set now than to discover on next month's storage invoice. The `maxUploadBytes` / `maxUploadIntervalSeconds` / `maxUploadRecords` ceilings shape batch cadence, not volume.
+**Bound the volume before you turn it on.** `http_requests` on a busy zone is a firehose, and the bill lands on your destination. `filter` (Cloudflare's JSON filter expression) narrows which lines ship, and `outputOptions.sampleRate` ships a fraction (0.1 is a tenth). Both are cheaper to set now than to discover on next month's storage invoice. The `maxUploadBytes` / `maxUploadIntervalSeconds` / `maxUploadRecords` ceilings shape batch cadence, not volume. During a DDoS attack, `filterAttackTraffic: true` keeps attack traffic out of the `http_requests`, `firewall_events` and `network_analytics_logs` datasets; it is always sent (unset means false), so a dashboard value is reset unless the manifest declares it.
 
 **Deleting the job is silent.** Destroy stops delivery immediately, but the objects already shipped remain — a dashboard glance looks fine while nothing new arrives. If a job matters for audit or compliance, pair it with a Cloudflare Notification Policy on the failing-Logpush-job alert so Cloudflare tells you when delivery stops.
 

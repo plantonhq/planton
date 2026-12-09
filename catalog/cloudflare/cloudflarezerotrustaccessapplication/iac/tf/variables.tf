@@ -37,6 +37,11 @@ variable "spec" {
       port_range    = optional(string)
       vnet_id       = optional(string)
       mcp_server_id = optional(string)
+      worker_id     = optional(string)
+      overrides = optional(list(object({
+        path_pattern = string
+        behavior     = string
+      })))
     })), [])
 
     allowed_idps = optional(list(string), [])

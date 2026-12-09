@@ -23,6 +23,38 @@ func vnetRef(v string) *foreignkeyv1.StringValueOrRef {
 	return &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: v}}
 }
 
+func forwardSpec(filter string) *CloudflareZeroTrustGatewayPolicySpec {
+	return &CloudflareZeroTrustGatewayPolicySpec{
+		AccountId: testAccountId,
+		Name:      "forward-to-inspector",
+		Action:    "forward",
+		Filter:    filter,
+		Enabled:   boolPtr(true),
+		Traffic:   "http.request.host == \"intranet.example.com\"",
+		RuleSettings: &CloudflareZeroTrustGatewayPolicyRuleSettings{
+			Forward: &CloudflareZeroTrustGatewayPolicyForward{
+				WorkerId: vnetRef("9f3b2c1d4e5f60718293a4b5c6d7e8f9"),
+			},
+		},
+	}
+}
+
+func isolateSpec(version, keyboard string) *CloudflareZeroTrustGatewayPolicySpec {
+	return &CloudflareZeroTrustGatewayPolicySpec{
+		AccountId: testAccountId,
+		Name:      "isolate-read-only",
+		Action:    "isolate",
+		Filter:    "http",
+		Enabled:   boolPtr(true),
+		RuleSettings: &CloudflareZeroTrustGatewayPolicyRuleSettings{
+			BisoAdminControls: &CloudflareZeroTrustGatewayPolicyBisoAdminControls{
+				Version:  version,
+				Keyboard: keyboard,
+			},
+		},
+	}
+}
+
 func validPolicy(spec *CloudflareZeroTrustGatewayPolicySpec) *CloudflareZeroTrustGatewayPolicy {
 	return &CloudflareZeroTrustGatewayPolicy{
 		ApiVersion: "cloudflare.planton.dev/v1alpha1",
@@ -126,9 +158,52 @@ var _ = ginkgo.Describe("CloudflareZeroTrustGatewayPolicySpec Custom Validation 
 			})
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept an HTTP forward policy naming its Worker", func() {
+			input := validPolicy(forwardSpec("http"))
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept a forward policy that leaves the filter for Cloudflare to infer", func() {
+			input := validPolicy(forwardSpec(""))
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept read-only keyboard actions on v2 isolation controls", func() {
+			input := validPolicy(isolateSpec("v2", "enable_read_only_actions"))
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.It("should reject a forward policy without a Worker", func() {
+			spec := forwardSpec("http")
+			spec.RuleSettings = nil
+			gomega.Expect(protovalidate.Validate(validPolicy(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a forward target on a policy whose action is not forward", func() {
+			spec := forwardSpec("http")
+			spec.Action = "allow"
+			gomega.Expect(protovalidate.Validate(validPolicy(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a forward policy on a non-http filter", func() {
+			spec := forwardSpec("dns")
+			gomega.Expect(protovalidate.Validate(validPolicy(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a forward block without its worker_id", func() {
+			spec := forwardSpec("http")
+			spec.RuleSettings.Forward.WorkerId = nil
+			gomega.Expect(protovalidate.Validate(validPolicy(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject read-only keyboard actions without version v2", func() {
+			gomega.Expect(protovalidate.Validate(validPolicy(isolateSpec("", "enable_read_only_actions")))).NotTo(gomega.BeNil())
+			gomega.Expect(protovalidate.Validate(validPolicy(isolateSpec("v1", "enable_read_only_actions")))).NotTo(gomega.BeNil())
+		})
 
 		ginkgo.It("should reject a logging block that does not say on or off", func() {
 			for _, settings := range []*CloudflareZeroTrustGatewayPolicyRuleSettings{

@@ -81,6 +81,8 @@ These are the most important decisions when configuring a queue. Explore the ful
 
 **Consumer Type (`consumer.type`)** — `worker` invokes a Worker automatically with batches (requires `scriptName`); `http_pull` is read by external clients over the REST API. Omit the consumer entirely to start with producers only.
 
+**Jurisdiction (`jurisdiction`)** — `eu`, `us` or `fedramp` keeps messages stored and processed inside that boundary; producers and consumers still run anywhere. Set it at creation: Cloudflare refuses a later change, so moving a queue means creating a new one. A dead-letter queue must use the same jurisdiction as the queue that names it.
+
 **Delivery Settings (`settings`)** — A global `deliveryDelay`, a `deliveryPaused` switch, and `messageRetentionPeriod` (how long an unconsumed message survives before it is dropped). Size retention to your consumer's worst-case downtime.
 
 **Consumer Batching (`consumer.settings`)** — `batchSize`, `maxRetries`, and `retryDelay` apply to both consumer types; `maxConcurrency` and `maxWaitTimeMs` are worker-only; `visibilityTimeoutMs` is HTTP-pull-only.

@@ -1,0 +1,55 @@
+# Files CloudflareWorker scenario: an ES-module Worker uploaded with three
+# extra multipart parts its main module imports -- a JavaScript module
+# (lib.js), a WebAssembly module (add.wasm) and a text part (greeting.txt).
+# Each part is inline base64, so the lane needs nothing beyond the API token;
+# the Wasm bytes (a module exporting add(i32, i32)) prove binary parts reach
+# Cloudflare undecoded. The provider reads the parts back from the Worker's
+# content, so the import round-trip shows whether Cloudflare echoes each
+# part's content type as written. The R2 source for a part is proven by the
+# Pulumi module's mock test and the OpenTofu plan; a live R2 part would need
+# another owner-arranged object beside the r2-bundle scenario's.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-files
+  id: planton-oss-e2e-cloudflareworker-files
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-files-${E2E_RUN_ID}
+  content: |
+    import addModule from "./add.wasm";
+    import { greet } from "./lib.js";
+    import greeting from "./greeting.txt";
+
+    export default {
+      async fetch() {
+        const instance = await WebAssembly.instantiate(addModule);
+        return new Response(`${greet(greeting)} ${instance.exports.add(20, 22)}`);
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  files:
+    lib.js:
+      contentType: application/javascript+module
+      # export function greet(text) { return text.trim(); }
+      contentBase64: ZXhwb3J0IGZ1bmN0aW9uIGdyZWV0KHRleHQpIHsKICByZXR1cm4gdGV4dC50cmltKCk7Cn0K
+    add.wasm:
+      contentType: application/wasm
+      # (module (func (export "add") (param i32 i32) (result i32)
+      #   local.get 0 local.get 1 i32.add))
+      contentBase64: AGFzbQEAAAABBwFgAn9/AX8DAgEABwcBA2FkZAAACgkBBwAgACABags=
+    greeting.txt:
+      contentType: text/plain
+      # "hello from a text part\n"
+      contentBase64: aGVsbG8gZnJvbSBhIHRleHQgcGFydAo=

@@ -3,6 +3,21 @@ locals {
 
   origin = var.spec.origin
 
+  # The provider takes the integration as a JSON document. custom_database_name
+  # is left out when unset so Cloudflare applies the engine default.
+  integration = var.spec.integration != null ? jsonencode(merge(
+    {
+      provider             = var.spec.integration.provider
+      organization_name    = var.spec.integration.organization_name
+      database_name        = var.spec.integration.database_name
+      database_branch_name = var.spec.integration.database_branch_name
+      scheme               = var.spec.integration.scheme
+    },
+    try(var.spec.integration.custom_database_name, "") != "" ? {
+      custom_database_name = var.spec.integration.custom_database_name
+    } : {}
+  )) : null
+
   # Caching is set only when the block is provided; within it, 0 means "use the
   # provider default", so those fields are passed as null.
   caching = var.spec.caching != null ? {

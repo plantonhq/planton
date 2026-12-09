@@ -12,7 +12,15 @@ A settings sub-object you don't declare is never sent -- dashboard values surviv
 
 ## The 2211 trap: certificate before decryption
 
-`tls_decrypt`, `fips.tls`, and deep `body_scanning` all require an ACTIVATED Gateway certificate on the account. Without one, the API rejects the write with error 2211 -- and Cloudflare's own test tooling documents accounts left erroring in that state. The certificate lifecycle is not yet a catalog kind: activate one out-of-band before flipping these switches, and flip them in a change window.
+`tls_decrypt` (account-wide or per region), `fips.tls`, and deep `body_scanning` all require an ACTIVATED Gateway certificate on the account. Without one, the API rejects the write with error 2211 -- and Cloudflare's own test tooling documents accounts left erroring in that state. The certificate lifecycle is not yet a catalog kind: activate one out-of-band before flipping these switches, and flip them in a change window.
+
+## Per-region TLS interception
+
+`settings.regions` sets TLS decryption and the interception certificate per Data Localization Suite region, keyed by the region key (for example `eu`). Each entry overrides the account-wide `tls_decrypt` and `certificate` for the traffic Gateway processes in that region, so a regulated region can carry its own certificate or stay undecrypted. Gateway applies an entry only after the account selects that region in its Zero Trust region setting, so set the region first. The 2211 trap above holds per region: turn on a region's `tls_decrypt` only once its certificate is available at the edge; a region without a certificate falls back to the Cloudflare Root CA.
+
+## Block-page sharing metadata is not configuration
+
+A block page shared into this account through the Orgs API comes back with `read_only`, `source_account` and `version`: who shared it and which revision. Those are Cloudflare's echo of the sharing, not settings this account writes, so the spec does not carry them. A shared, read-only block page is managed from the account that shares it.
 
 ## The block-page drift fields
 

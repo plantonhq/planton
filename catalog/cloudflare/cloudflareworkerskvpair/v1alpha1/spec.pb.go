@@ -45,7 +45,24 @@ type CloudflareWorkersKvPairSpec struct {
 	Value string `protobuf:"bytes,4,opt,name=value,proto3" json:"value,omitempty"`
 	// Optional arbitrary JSON metadata associated with the entry (up to 1024
 	// bytes), returned alongside the value on read. Leave empty for none.
-	Metadata      string `protobuf:"bytes,5,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata string `protobuf:"bytes,5,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// Expires the entry at an absolute time, in seconds since the Unix epoch.
+	// Cloudflare refuses a write whose expiration is less than 60 seconds in
+	// the future. Changing it rewrites the entry in place. Once the time
+	// passes, Cloudflare deletes the entry, and every apply that would write it
+	// again fails until the manifest moves the time forward or removes this
+	// field. Cloudflare never returns it on read. Leave unset (with
+	// expiration_ttl unset too) for an entry that never expires; mutually
+	// exclusive with expiration_ttl.
+	Expiration *int64 `protobuf:"varint,6,opt,name=expiration,proto3,oneof" json:"expiration,omitempty"`
+	// Expires the entry this many seconds after each write. At least 60.
+	// Every apply that writes the entry (a change to its value, metadata or
+	// expiry) restarts the countdown. Once it lapses, Cloudflare deletes the
+	// entry, and the next apply that sees it gone writes it again with a fresh
+	// TTL (OpenTofu checks on every apply; Pulumi after a refresh or at the
+	// next change to the entry). Cloudflare never returns it on read. Leave unset for an entry that never expires;
+	// mutually exclusive with expiration.
+	ExpirationTtl *int64 `protobuf:"varint,7,opt,name=expiration_ttl,json=expirationTtl,proto3,oneof" json:"expiration_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -115,11 +132,25 @@ func (x *CloudflareWorkersKvPairSpec) GetMetadata() string {
 	return ""
 }
 
+func (x *CloudflareWorkersKvPairSpec) GetExpiration() int64 {
+	if x != nil && x.Expiration != nil {
+		return *x.Expiration
+	}
+	return 0
+}
+
+func (x *CloudflareWorkersKvPairSpec) GetExpirationTtl() int64 {
+	if x != nil && x.ExpirationTtl != nil {
+		return *x.ExpirationTtl
+	}
+	return 0
+}
+
 var File_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/cloudflare/cloudflareworkerskvpair/v1alpha1/spec.proto\x127dev.planton.cloudflare.cloudflareworkerskvpair.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xc4\x02\n" +
+	">catalog/cloudflare/cloudflareworkerskvpair/v1alpha1/spec.proto\x127dev.planton.cloudflare.cloudflareworkerskvpair.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x8f\x05\n" +
 	"\x1bCloudflareWorkersKvPairSpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12\x81\x01\n" +
@@ -127,7 +158,14 @@ const file_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto_rawDes
 	"\bkey_name\x18\x03 \x01(\tB\r\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\x80\x04R\akeyName\x12\x1c\n" +
 	"\x05value\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05value\x12\x1a\n" +
-	"\bmetadata\x18\x05 \x01(\tR\bmetadataB\xbb\x03\n" +
+	"\bmetadata\x18\x05 \x01(\tR\bmetadata\x12,\n" +
+	"\n" +
+	"expiration\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02 \x00H\x00R\n" +
+	"expiration\x88\x01\x01\x123\n" +
+	"\x0eexpiration_ttl\x18\a \x01(\x03B\a\xbaH\x04\"\x02(<H\x01R\rexpirationTtl\x88\x01\x01:\xc3\x01\xbaH\xbf\x01\x1a\xbc\x01\n" +
+	"\"spec.expiration_xor_expiration_ttl\x12aset at most one of expiration (an absolute Unix time) or expiration_ttl (seconds from each write)\x1a3!(has(this.expiration) && has(this.expiration_ttl))B\r\n" +
+	"\v_expirationB\x11\n" +
+	"\x0f_expiration_ttlB\xbb\x03\n" +
 	";com.dev.planton.cloudflare.cloudflareworkerskvpair.v1alpha1B\tSpecProtoP\x01Zpgithub.com/plantonhq/planton/catalog/cloudflare/cloudflareworkerskvpair/v1alpha1;cloudflareworkerskvpairv1alpha1\xa2\x02\x04DPCC\xaa\x027Dev.Planton.Cloudflare.Cloudflareworkerskvpair.V1alpha1\xca\x027Dev\\Planton\\Cloudflare\\Cloudflareworkerskvpair\\V1alpha1\xe2\x02CDev\\Planton\\Cloudflare\\Cloudflareworkerskvpair\\V1alpha1\\GPBMetadata\xea\x02;Dev::Planton::Cloudflare::Cloudflareworkerskvpair::V1alpha1b\x06proto3"
 
 var (
@@ -161,6 +199,7 @@ func file_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto_init() 
 	if File_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto != nil {
 		return
 	}
+	file_catalog_cloudflare_cloudflareworkerskvpair_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

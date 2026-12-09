@@ -34,6 +34,9 @@ spec:
     - emailDomain:
         domain: example.com
     - cloudflareAccountMember: {}
+    - serviceTokenTag:
+        key: team
+        value: platform
   require:
     - geo:
         countryCode: US
@@ -108,6 +111,9 @@ spec:
 | `spec.include[].userRiskScore.userRiskScore` | `[]enum` | yes |  |  |
 | `spec.include[].cloudflareAccountMember` | `AccessRuleCloudflareAccountMember` |  |  |  |
 | `spec.include[].cloudflareAccountMember.accountId` | `string` |  |  |  |
+| `spec.include[].serviceTokenTag` | `AccessRuleServiceTokenTag` |  |  |  |
+| `spec.include[].serviceTokenTag.key` | `string` | yes |  |  |
+| `spec.include[].serviceTokenTag.value` | `string` | yes |  |  |
 | `spec.exclude` | `[]CloudflareAccessRule` |  |  |  |
 | `spec.exclude[].email` | `AccessRuleEmail` |  |  |  |
 | `spec.exclude[].email.email` | `string` | yes |  |  |
@@ -170,6 +176,9 @@ spec:
 | `spec.exclude[].userRiskScore.userRiskScore` | `[]enum` | yes |  |  |
 | `spec.exclude[].cloudflareAccountMember` | `AccessRuleCloudflareAccountMember` |  |  |  |
 | `spec.exclude[].cloudflareAccountMember.accountId` | `string` |  |  |  |
+| `spec.exclude[].serviceTokenTag` | `AccessRuleServiceTokenTag` |  |  |  |
+| `spec.exclude[].serviceTokenTag.key` | `string` | yes |  |  |
+| `spec.exclude[].serviceTokenTag.value` | `string` | yes |  |  |
 | `spec.require` | `[]CloudflareAccessRule` |  |  |  |
 | `spec.require[].email` | `AccessRuleEmail` |  |  |  |
 | `spec.require[].email.email` | `string` | yes |  |  |
@@ -232,6 +241,9 @@ spec:
 | `spec.require[].userRiskScore.userRiskScore` | `[]enum` | yes |  |  |
 | `spec.require[].cloudflareAccountMember` | `AccessRuleCloudflareAccountMember` |  |  |  |
 | `spec.require[].cloudflareAccountMember.accountId` | `string` |  |  |  |
+| `spec.require[].serviceTokenTag` | `AccessRuleServiceTokenTag` |  |  |  |
+| `spec.require[].serviceTokenTag.key` | `string` | yes |  |  |
+| `spec.require[].serviceTokenTag.value` | `string` | yes |  |  |
 | `spec.sessionDuration` | `string` |  | `24h` |  |
 | `spec.approvalRequired` | `bool` |  |  |  |
 | `spec.approvalGroups` | `[]CloudflareZeroTrustAccessPolicyApprovalGroup` |  |  |  |
@@ -763,6 +775,34 @@ owns this policy.
 
 - rule: account_id must be a 32-character hex string
 
+### spec.include[].serviceTokenTag
+
+`AccessRuleServiceTokenTag`
+
+Match any Access service token carrying a tag with this key and value
+(the token's `tags`). One tag rule admits every token that carries the
+tag, so a new token joins without editing the rule.
+
+### spec.include[].serviceTokenTag.key
+
+`string` · required
+
+The tag key to match. Case-sensitive; Unicode letters and digits,
+underscores, periods and hyphens (e.g. "team", "env.tier").
+
+- rule: service_token_tag key may contain only letters, digits, underscores, periods and hyphens (e.g. team)
+- rule: {"required":true}
+
+### spec.include[].serviceTokenTag.value
+
+`string` · required
+
+The tag value to match. Case-sensitive and whitespace is kept as
+written (e.g. "platform"). May not contain a NUL character.
+
+- rule: service_token_tag value may not contain a NUL character
+- rule: {"required":true}
+
 ### spec.exclude
 
 `[]CloudflareAccessRule`
@@ -1238,6 +1278,34 @@ owns this policy.
 
 - rule: account_id must be a 32-character hex string
 
+### spec.exclude[].serviceTokenTag
+
+`AccessRuleServiceTokenTag`
+
+Match any Access service token carrying a tag with this key and value
+(the token's `tags`). One tag rule admits every token that carries the
+tag, so a new token joins without editing the rule.
+
+### spec.exclude[].serviceTokenTag.key
+
+`string` · required
+
+The tag key to match. Case-sensitive; Unicode letters and digits,
+underscores, periods and hyphens (e.g. "team", "env.tier").
+
+- rule: service_token_tag key may contain only letters, digits, underscores, periods and hyphens (e.g. team)
+- rule: {"required":true}
+
+### spec.exclude[].serviceTokenTag.value
+
+`string` · required
+
+The tag value to match. Case-sensitive and whitespace is kept as
+written (e.g. "platform"). May not contain a NUL character.
+
+- rule: service_token_tag value may not contain a NUL character
+- rule: {"required":true}
+
 ### spec.require
 
 `[]CloudflareAccessRule`
@@ -1712,6 +1780,34 @@ The Cloudflare account ID whose members match. Omit to match the account that
 owns this policy.
 
 - rule: account_id must be a 32-character hex string
+
+### spec.require[].serviceTokenTag
+
+`AccessRuleServiceTokenTag`
+
+Match any Access service token carrying a tag with this key and value
+(the token's `tags`). One tag rule admits every token that carries the
+tag, so a new token joins without editing the rule.
+
+### spec.require[].serviceTokenTag.key
+
+`string` · required
+
+The tag key to match. Case-sensitive; Unicode letters and digits,
+underscores, periods and hyphens (e.g. "team", "env.tier").
+
+- rule: service_token_tag key may contain only letters, digits, underscores, periods and hyphens (e.g. team)
+- rule: {"required":true}
+
+### spec.require[].serviceTokenTag.value
+
+`string` · required
+
+The tag value to match. Case-sensitive and whitespace is kept as
+written (e.g. "platform"). May not contain a NUL character.
+
+- rule: service_token_tag value may not contain a NUL character
+- rule: {"required":true}
 
 ### spec.sessionDuration
 

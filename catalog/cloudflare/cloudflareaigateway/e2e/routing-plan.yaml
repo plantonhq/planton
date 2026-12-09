@@ -18,8 +18,9 @@
 #
 # This shape is proven offline through the real tfvars converter (plan-only,
 # token-substituted): the gateway with retries, log management, gateway
-# authentication, a guardrail, a spend cap, and one conditional dynamic
-# route. Model nodes REQUIRE outputs.fallback, properties.timeout, and
+# authentication, the multi-provider, BYOK-only and log-classification
+# toggles, Unified Billing for Workers AI, guardrails on both sides (the S14
+# category included), a spend cap, and one conditional dynamic route. Model nodes REQUIRE outputs.fallback, properties.timeout, and
 # properties.retries (400 code 7001 without them -- live-measured; the
 # provider schema wrongly calls them optional).
 apiVersion: cloudflare.planton.dev/v1alpha1
@@ -53,10 +54,16 @@ spec:
     max_records: 10000
     strategy: DELETE_OLDEST
   authentication: true
+  multiprovider_enabled: true
+  byok_only: false
+  log_classification: true
+  workers_ai_billing_mode: unified
   guardrails:
     prompt:
       p1: FLAG
-    response: {}
+      s14: BLOCK
+    response:
+      s14: FLAG
   spend_limits:
     enabled: true
     rules:

@@ -172,7 +172,7 @@ spec:
             }); },
             r2_buckets: (v, key) => { bindings.r2Buckets = list(v, key, (b, k) => {
               fields(b, k, ["binding", "bucket_name", "jurisdiction"], ["preview_bucket_name", "remote", "local_dev"]);
-              if (b.jurisdiction && !["eu", "fedramp", "fedramp-high"].includes(b.jurisdiction)) cannot(`${k}.jurisdiction`, `is "${b.jurisdiction}", which a CloudflareWorker binding cannot name`);
+              if (b.jurisdiction && !["eu", "fedramp", "fedramp-high", "us"].includes(b.jurisdiction)) cannot(`${k}.jurisdiction`, `is "${b.jurisdiction}", which a CloudflareWorker binding cannot name`);
               const out = { name: b.binding, bucketName: valueOrRef(required(b.bucket_name, `${k}.bucket_name`, "wrangler would create the bucket on deploy; Planton binds an existing one, so name it")) };
               if (b.jurisdiction) out.jurisdiction = b.jurisdiction;
               return out;
@@ -201,7 +201,7 @@ spec:
               });
             },
             durable_objects: (v, key) => {
-              fields(v, key, ["bindings"]);
+              fields(v, key, ["bindings", "code_update_strategy"]);
               bindings.durableObjects = list(v.bindings || [], `${key}.bindings`, (b, k) => {
                 fields(b, k, ["name", "class_name", "script_name", "environment"]);
                 const out = { name: b.name, className: b.class_name };
@@ -209,6 +209,11 @@ spec:
                 if (b.environment) out.environment = b.environment;
                 return out;
               });
+              if (v.code_update_strategy) {
+                const c = fields(v.code_update_strategy, `${key}.code_update_strategy`, ["mode", "max_delay"]);
+                spec.codeUpdateStrategy = { mode: required(c.mode, `${key}.code_update_strategy.mode`, "set it to immediate or deferred") };
+                if (c.max_delay !== undefined) spec.codeUpdateStrategy.maxDelay = c.max_delay;
+              }
             },
             migrations: (v, key) => {
               const steps = list(v, key, (m, k) => {
@@ -288,6 +293,22 @@ spec:
               fields(b, k, ["binding", "namespace"], ["remote"]);
               return { name: b.binding, namespace: b.namespace };
             }); },
+            worker_loaders: (v, key) => { bindings.workerLoaders = list(v, key, (b, k) => {
+              fields(b, k, ["binding"]);
+              return { name: b.binding };
+            }); },
+            flagship: (v, key) => { bindings.flagship = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "app_id"], ["remote"]);
+              return { name: b.binding, appId: required(b.app_id, `${k}.app_id`, "set the Flagship app's id") };
+            }); },
+            artifacts: (v, key) => { bindings.artifacts = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "namespace"], ["remote"]);
+              return { name: b.binding, namespace: required(b.namespace, `${k}.namespace`, "name the Artifacts namespace") };
+            }); },
+            k2: (v, key) => { bindings.k2 = list(v, key, (b, k) => {
+              fields(b, k, ["binding", "stream"], ["remote"]);
+              return { name: b.binding, stream: required(b.stream, `${k}.stream`, "set the K2 stream's id") };
+            }); },
             vpc_services: (v, key) => { bindings.vpcServices = list(v, key, (b, k) => {
               fields(b, k, ["binding", "service_id"], ["remote"]);
               return { name: b.binding, serviceId: b.service_id };
@@ -306,10 +327,15 @@ spec:
             route: (v, key) => { routeEntries.push([v, key]); },
             triggers: (v, key) => { fields(v, key, ["crons"]); if (v.crons?.length) spec.schedules = v.crons; },
             observability: (v, key) => {
-              fields(v, key, ["enabled", "head_sampling_rate", "logs", "traces"]);
+              fields(v, key, ["enabled", "head_sampling_rate", "logs", "traces", "issues", "redact_query_string"]);
               const o = {};
               if (v.enabled !== undefined) o.enabled = v.enabled;
               if (v.head_sampling_rate !== undefined) o.headSamplingRate = v.head_sampling_rate;
+              if (v.redact_query_string !== undefined) o.redactQueryString = v.redact_query_string;
+              if (v.issues) {
+                fields(v.issues, `${key}.issues`, ["enabled"]);
+                if (v.issues.enabled !== undefined) o.issues = { enabled: v.issues.enabled };
+              }
               if (v.logs) {
                 fields(v.logs, `${key}.logs`, ["enabled", "head_sampling_rate", "invocation_logs", "persist", "destinations"]);
                 o.logs = camel(v.logs);
@@ -348,7 +374,7 @@ spec:
             },
             compliance_region: (v, key) => { if (v !== "public") cannot(key, `is "${v}", which a CloudflareWorker cannot set`); },
             assets: (v, key) => {
-              fields(v, key, ["directory", "binding", "html_handling", "not_found_handling", "run_worker_first"]);
+              fields(v, key, ["directory", "binding", "html_handling", "not_found_handling", "run_worker_first", "base_path"]);
               const directory = required(v.directory, `${key}.directory`, "name the folder of built assets");
               const folder = path.resolve(configDir, directory);
               if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) {
@@ -357,6 +383,7 @@ spec:
               const settings = {};
               if (v.html_handling) settings.htmlHandling = v.html_handling;
               if (v.not_found_handling) settings.notFoundHandling = v.not_found_handling;
+              if (v.base_path) settings.basePath = v.base_path;
               if (Array.isArray(v.run_worker_first)) { if (v.run_worker_first.length) settings.runWorkerFirstRules = v.run_worker_first; }
               else if (v.run_worker_first === true) settings.runWorkerFirst = true;
               // wrangler sends _headers and _redirects as settings, never as files.
@@ -381,15 +408,23 @@ spec:
           }
 
           // Routes: custom_domain routes are custom domains; the rest need
-          // the zone ID wrangler would otherwise look up with a login.
+          // the zone ID wrangler would otherwise look up with a login. A
+          // custom domain's enabled and previews_enabled are carried as
+          // written, false included; a pattern route has neither.
           for (const [r, k] of routeEntries) {
             if (typeof r === "string") cannot(k, `is "${r}" with no zone_id; Planton needs the zone ID for a route (wrangler looks it up with your Cloudflare login). Write it as { pattern = "${r}", zone_id = "<zone id>" }, or set custom_domain = true for a whole hostname`);
-            fields(r, k, ["pattern", "zone_id", "custom_domain"]);
+            fields(r, k, ["pattern", "zone_id", "custom_domain", "enabled", "previews_enabled"]);
             if (r.custom_domain) {
               const domain = { hostname: r.pattern };
               if (r.zone_id) domain.zoneId = valueOrRef(r.zone_id);
+              if (r.enabled !== undefined) domain.enabled = r.enabled;
+              if (r.previews_enabled !== undefined) domain.previewsEnabled = r.previews_enabled;
+              if (r.enabled === false && r.previews_enabled !== true) cannot(k, `turns off routing for "${r.pattern}" without turning on its previews; a custom domain must route its hostname or its preview URLs, so set previews_enabled = true or remove enabled = false`);
               customDomains.push(domain);
             } else {
+              for (const toggle of ["enabled", "previews_enabled"]) {
+                if (r[toggle] !== undefined) cannot(`${k}.${toggle}`, `applies only to a custom domain, and "${r.pattern}" is a pattern route; set custom_domain = true for a whole hostname, or remove ${toggle}`);
+              }
               required(r.zone_id, `${k}.zone_id`, `Planton needs the zone ID for the route "${r.pattern}" (wrangler looks it up with your Cloudflare login)`);
               (spec.routes ||= []).push({ zoneId: valueOrRef(r.zone_id), pattern: r.pattern });
             }

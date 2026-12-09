@@ -8,7 +8,14 @@ The namespace title doubles as its human identity: creating a second namespace w
 
 ## KV is eventually consistent, by design
 
-A written value can take up to ~60 seconds to be visible from every edge location. KV suits read-heavy configuration and content; it is the wrong store for counters, locks, or anything needing read-after-write consistency (use Durable Objects or D1 for those).
+In a classic namespace, a written value can take up to ~60 seconds to be visible from every edge location. KV suits read-heavy configuration and content; it is the wrong store for counters, locks, or anything needing read-after-write consistency (use Durable Objects or D1 for those).
+
+## Jurisdiction and mode are decided at birth
+
+Both are create-time choices, and both replace the namespace when changed, which deletes every entry it holds. Pick them before the namespace carries anything real.
+
+- `jurisdiction` (`eu`, `us`, `fedramp`) keeps the data durably stored inside that boundary. Leave it empty when no residency rule applies.
+- `mode: instant` makes a KV Instant namespace. Writes reach every edge location in well under a second, so the eventual-consistency caveat below mostly falls away. The price is tight limits: no per-key metadata (a `CloudflareWorkersKvPair` with `metadata` fails against it), keys up to 300 bytes, about 1 MB and 10,000 keys in the whole namespace, and one write per second. It also has its own price list, with writes billed per operation. KV Instant is in private beta, so the account must be enrolled before a create succeeds. Leave `mode` empty for a classic namespace.
 
 ## Deleting the namespace deletes every entry
 

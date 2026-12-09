@@ -1,4 +1,6 @@
-# Offline-plan arm: the Super Bot Fight Mode and Enterprise fields. NEVER a
+# Offline-plan arm: the Super Bot Fight Mode and Enterprise fields (JS
+# detection API results included), plus the AI-bot migration opt-out, a
+# transitional flag never flipped on a live fixture zone. NEVER a
 # live scenario on the free fixture zone -- these fields are plan-gated, and on
 # non-entitled zones the API omits them from responses (the provider's own
 # recorded refresh-drift class). Plan-proven offline so the surface stays
@@ -24,3 +26,5 @@ spec:
   content_bots_protection: block
   cf_robots_variant: policy_only
   is_robots_txt_managed: true
+  jsd_api_results_enabled: true
+  ai_bots_migration_opt_out: true

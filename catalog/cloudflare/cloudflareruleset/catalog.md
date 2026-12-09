@@ -92,6 +92,8 @@ These are the most important decisions when configuring a ruleset. Explore the f
 
 **Expressions fail at deploy, not at validation.** Rule expressions are Cloudflare's wirefilter language, parsed server-side — a typo deploys nothing, because the API rejects the whole ruleset. Test complicated expressions in the dashboard's expression editor first, and prefer several narrow rules over one giant expression: per-rule `enabled` flags then give you a kill switch per behavior.
 
+**WebMCP is two switches on a `set_config` rule.** `webmcpEnabled` serves the bridge script that exposes a page's tools to browser AI agents; `webmcpPacks` picks the bundled tool packs. Leaving `webmcpPacks` out keeps the live packs, an empty `values` list disables every pack, and choosing packs never turns the bridge itself on.
+
 **`rulesetKind` is almost always the default.** `zone` (the default) covers zone-phase rulesets; `custom` builds a reusable collection invoked from another ruleset via `execute`; `root` is the account-level entry point for a phase; `managed` is Cloudflare-maintained. Reach past `zone` only when you are deliberately building the account-level composition.
 
 ## Outputs and Dependencies

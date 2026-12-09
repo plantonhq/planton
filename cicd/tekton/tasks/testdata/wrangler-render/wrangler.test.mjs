@@ -91,11 +91,17 @@ for (const file of emit[env] || ["index.js", "index.js.map", "README.md"]) {
 `;
 
 // A copy of the fixture as the cloned workspace, with the stand-in wrangler
-// installed the way the project's lockfile would.
-function workspace(fixture, { emit } = {}) {
+// installed the way the project's lockfile would. `resolve` edits the
+// recorded top-level resolution, for a case that differs from the fixture by
+// one key.
+function workspace(fixture, { emit, resolve } = {}) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `wrangler-${fixture}-`)));
   fs.cpSync(path.join(here, fixture), dir, { recursive: true });
   const stub = JSON.parse(fs.readFileSync(path.join(dir, "wrangler-stub.json"), "utf8"));
+  if (resolve) {
+    resolve(stub.configs[""]);
+    fs.writeFileSync(path.join(dir, "wrangler-stub.json"), JSON.stringify(stub));
+  }
   const pkg = path.join(dir, "node_modules", "wrangler");
   fs.mkdirSync(path.join(pkg, "bin"), { recursive: true });
   fs.writeFileSync(path.join(pkg, "package.json"), JSON.stringify({
@@ -121,8 +127,8 @@ function run(name, interpreter, env) {
 const node = (name, env) => run(name, process.execPath, env);
 const bash = (name, env) => run(name, "bash", env);
 
-function bundleAndRender(fixture, { environments, sections = "", account = ACCOUNT, emit } = {}) {
-  const dir = workspace(fixture, { emit });
+function bundleAndRender(fixture, { environments, sections = "", account = ACCOUNT, emit, resolve } = {}) {
+  const dir = workspace(fixture, { emit, resolve });
   const env = { SOURCE_PATH: dir, PROJECT_ROOT: ".", WRANGLER_ENVIRONMENTS: environments };
   const bundle = node("bundle", { ...env, WRANGLER_ENVIRONMENT_SECTIONS: sections, WRANGLER_CONFIG_PATH: "" });
   const render = bundle.status === 0 ? node("render", { ...env, WRANGLER_ACCOUNT_ID: account }) : null;
@@ -254,6 +260,83 @@ test("every binding kind, routes and runtime settings map field for field", () =
   if (process.env.UPDATE_GOLDEN) fs.writeFileSync(golden, JSON.stringify(r.manifest("prod"), null, 2) + "\n");
   assert.deepEqual(r.manifest("prod"), JSON.parse(fs.readFileSync(golden, "utf8")));
   assert.deepEqual(r.resolved("prod").required_secrets, ["STRIPE_KEY"]);
+});
+
+test("the Worker settings beside the bindings map field for field, every false carried as written", () => {
+  const r = bundleAndRender("worker-settings", { environments: "prod" });
+  succeeded(r.bundle);
+  succeeded(r.render);
+  assert.deepEqual(r.manifest("prod").spec, {
+    accountId: ACCOUNT,
+    workerName: "settings",
+    compatibilityDate: "2025-06-01",
+    mainModule: "index.js",
+    durableObjects: [{ name: "ROOMS", className: "Room", scriptName: { value: "rooms" } }],
+    r2Buckets: [{ name: "ARCHIVE", bucketName: { value: "archive" }, jurisdiction: "us" }],
+    k2: [{ name: "EVENTS", stream: "5f0c7e2a9b8d4c1e" }],
+    artifacts: [{ name: "BUILDS", namespace: "build-artifacts" }],
+    flagship: [{ name: "FLAGS", appId: "app-checkout" }],
+    workerLoaders: [{ name: "LOADER" }],
+    codeUpdateStrategy: { mode: "deferred", maxDelay: 30 },
+    observability: {
+      enabled: true,
+      redactQueryString: false,
+      issues: { enabled: false },
+      logs: { enabled: true, invocationLogs: true, persist: false },
+    },
+    // A custom domain's toggles are carried when the config writes them,
+    // false included; one it leaves out keeps Cloudflare's default.
+    customDomains: [
+      { hostname: "app.example.com", enabled: false, previewsEnabled: true },
+      { hostname: "www.example.com", previewsEnabled: false },
+    ],
+    workersDev: { enabled: false },
+    assets: { config: { basePath: "/docs/" } },
+    keepBindings: ["secret_text"],
+  });
+});
+
+test("a pattern route naming a custom-domain toggle is refused, naming it", () => {
+  const r = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.routes = [{ pattern: "api.example.com/*", zone_id: "9d2b6f4c1a7e4c3b8f5a6d7e8c9b0a1f", enabled: false }]; },
+  });
+  succeeded(r.bundle);
+  refused(r.render, "routes[0].enabled applies only to a custom domain");
+});
+
+test("a custom domain that routes neither its hostname nor its previews is refused", () => {
+  const r = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.routes = [{ pattern: "app.example.com", custom_domain: true, enabled: false }]; },
+  });
+  succeeded(r.bundle);
+  refused(r.render, 'turns off routing for "app.example.com" without turning on its previews');
+});
+
+test("a Flagship binding with no app id, and a code update strategy with no mode, are refused", () => {
+  const flagship = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.flagship = [{ binding: "FLAGS" }]; },
+  });
+  succeeded(flagship.bundle);
+  refused(flagship.render, "flagship[0].app_id is missing", "set the Flagship app's id");
+
+  const strategy = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.durable_objects.code_update_strategy = { max_delay: 30 }; },
+  });
+  succeeded(strategy.bundle);
+  refused(strategy.render, "durable_objects.code_update_strategy.mode is missing");
+});
+
+test("a Cloudflare Stream video binding is still refused: a Worker has no such binding", () => {
+  const r = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.stream = { binding: "VIDEO" }; },
+  });
+  succeeded(r.bundle);
+  refused(r.render, 'Planton environment "prod"', "stream is set, and a CloudflareWorker has no field for it");
 });
 
 // A kubectl that records what it was asked, running the real kustomize.

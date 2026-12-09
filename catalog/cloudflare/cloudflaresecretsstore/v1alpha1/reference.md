@@ -14,10 +14,14 @@ authentication, and other Cloudflare surfaces. The store itself is just a
 named container -- the secrets inside it are managed by
 CloudflareSecretsStoreSecret resources referencing this store.
 
-Two hard provider facts shape how this resource behaves:
-  - EVERY field is create-only: changing the name (or account) replaces
-    the store, destroying every secret inside it. Treat the store as
-    permanent infrastructure and name it accordingly.
+Three hard provider facts shape how this resource behaves:
+  - EVERY field is create-only: changing the name, the account or force
+    replaces the store. Replacing deletes the old store first, which
+    Cloudflare refuses (409) while it holds secrets unless force was
+    already in effect, and with force it takes every secret along. Treat
+    the store as permanent infrastructure and name it accordingly.
+  - Destroy of a store that still holds secrets is refused unless force is
+    set; with force, destroy deletes every secret in it first.
   - Cloudflare currently allows ONE store per account ("default"-style
     deployments): creating a second store fails at the API. If the
     account already has a store (e.g. created from the dashboard), adopt
@@ -28,9 +32,11 @@ Two hard provider facts shape how this resource behaves:
 ```yaml
 # Complete example manifest for CloudflareSecretsStore. Creates the
 # account-level Secrets Store -- the vault Worker bindings and AI Gateway
-# authentication consume secrets from. Both fields are create-only, and
+# authentication consume secrets from. Every field is create-only, and
 # Cloudflare allows one store per account: adopt an existing store by import
-# instead of creating a second.
+# instead of creating a second. `force` is left out, so destroy is refused
+# while the store holds secrets (set `force: true` at creation only for a
+# disposable store).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareSecretsStore
 metadata:
@@ -46,6 +52,7 @@ spec:
 |---|---|---|---|---|
 | `spec.accountId` | `string` | yes |  |  |
 | `spec.name` | `string` | yes |  |  |
+| `spec.force` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -62,10 +69,23 @@ The Cloudflare account the store belongs to.
 
 `string` · required
 
-The store's name. Create-only: renaming replaces the store AND every
-secret it holds.
+The store's name. Create-only: renaming replaces the store, which fails
+while it holds secrets unless force is in effect (and then deletes them).
 
 - rule: {"required":true}
+
+### spec.force
+
+`bool` · optional (explicit presence)
+
+Whether destroying the store first deletes every secret in it. Unset or
+false: Cloudflare refuses (409) to delete a store that still holds
+secrets, so destroy fails until they are removed. True: destroy, and any
+replacement, cascade-deletes the secrets and then the store. Sent only
+when set. Decide it at creation: changing it later replaces the store,
+and that replacement deletes the store under the setting it was created
+with, so it fails while the store holds secrets. An adopted store never
+carries force, since Cloudflare does not return it.
 
 ## Outputs
 

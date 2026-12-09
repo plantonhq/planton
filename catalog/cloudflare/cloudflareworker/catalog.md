@@ -6,19 +6,19 @@ Deploys a Cloudflare Worker — a script that runs on Cloudflare's edge — with
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Workers Script** — the serverless function, from inline `content` or an R2 `r2Bundle`, with optional static `assets` (from a folder on the deploy machine or a folder in R2)
+- **Workers Script** — the serverless function, from inline `content` or an R2 `r2Bundle`, with any extra module, Wasm or data parts (`files`) and optional static `assets` (from a folder on the deploy machine or a folder in R2)
 - **Bindings** — typed lists (vars, secrets, KV, R2, D1, Hyperdrive, services, queues, Durable Objects, and the rest of the provider's binding types) flattened into the script's bindings array
 - **workers.dev subdomain** — created only when `workersDev.enabled` is true
-- **Custom domains** — one managed hostname (automatic TLS) per `customDomains` entry
+- **Custom domains** — one managed hostname (automatic TLS) per `customDomains` entry, routing the hostname, its preview subdomains, or both
 - **Routes** — one pattern-based route per `routes` entry
 - **Cron trigger** — created only when `schedules` is set
-- **Observability** — Workers Logs and traces when `observability` is set
+- **Observability** — Workers Logs, traces, Agents observability and real-time Issues when `observability` is set
 
 ## Before You Deploy
 
 ### Planton Setup
 
-- **Cloudflare Provider Connection** — an active connection with a Cloudflare API token that has Workers Scripts Write (and Routes / DNS Edit if you attach custom domains or routes). A Worker built from an `r2Bundle`, or whose `assets` come from an R2 folder (`assets.r2`), also needs the connection's R2 key pair, with Object Read on those buckets.
+- **Cloudflare Provider Connection** — an active connection with a Cloudflare API token that has Workers Scripts Write (and Routes / DNS Edit if you attach custom domains or routes). A Worker built from an `r2Bundle`, with `files` parts read from R2, or whose `assets` come from an R2 folder (`assets.r2`), also needs the connection's R2 key pair, with Object Read on those buckets.
 
 ### Cloudflare Account
 
@@ -82,9 +82,15 @@ These are the most important decisions when configuring a Worker. Explore the fu
 
 **Static assets source** — `assets.directory` for a folder on the machine that runs the deploy, `assets.r2` (`bucket` + `prefix`) for a site a CI job built and uploaded to R2. Planton places the R2 folder's files on the deploy machine before the engine runs, so an unchanged build plans no change. A prefix with no objects stops the deploy with an error naming it.
 
-**Bindings** — grouped by type. Cross-resource fields take a literal or `valueFrom`. Secrets and secret-key material are sensitive.
+**Extra parts** — `files` uploads modules the script imports, Wasm modules, and text or binary data beside it, keyed by part name, each inline (`contentBase64`) or from an R2 object. The bytes are uploaded exactly as given. `dataBlobs`, `textBlobs` and `wasmModules` bindings name a part of `files`.
 
-**Routing** — `workersDev` for `*.workers.dev`, `customDomains` for managed hostnames, `routes` for zone patterns.
+**Bindings** — grouped by type. Cross-resource fields take a literal or `valueFrom`. Secrets and secret-key material are sensitive. Worker Loader, Messaging, Artifacts, K2 and Flagship bindings take literals. A Durable Object binding can bound its call retries (`retry`).
+
+**Routing** — `workersDev` for `*.workers.dev`, `customDomains` for managed hostnames, `routes` for zone patterns. A custom domain's `enabled` (default true) and `previewsEnabled` (default false) cannot both be false; changing either replaces the domain.
+
+**Observability** — logs, traces and Agents observability each keep their data unless `persist: false`; `issues` turns on real-time Issues and `redactQueryString` strips query strings from logged URLs.
+
+**Durable Object updates and deletes** — `codeUpdateStrategy` applies new Durable Object code immediately or defers it up to `maxDelay` seconds. `force` lets a destroy delete a Worker other Workers still reference. `bindingsInherit: strict` fails an upload whose inherited bindings cannot be resolved.
 
 **Migrations** — Durable Object class create/rename/transfer/delete. Cloudflare treats the tag as a one-shot; a second apply of the same `newTag` is rejected.
 
@@ -96,10 +102,10 @@ These are the most important decisions when configuring a Worker. Explore the fu
 |------------|-------|-------------------|
 | **Cloudflare KV Namespace** (optional) | `kvNamespaces[].namespaceId` | `status.outputs.namespace_id` |
 | **Cloudflare D1 Database** (optional) | `d1Databases[].databaseId` | `status.outputs.database_id` |
-| **Cloudflare R2 Bucket** (optional) | `r2Buckets[].bucketName`, `r2Bundle.bucket`, `assets.r2.bucket` | `status.outputs.bucket_name` |
+| **Cloudflare R2 Bucket** (optional) | `r2Buckets[].bucketName`, `r2Bundle.bucket`, `files.*.r2.bucket`, `assets.r2.bucket` | `status.outputs.bucket_name` |
 | **Cloudflare Hyperdrive Config** (optional) | `hyperdriveConfigs[].configId` | `status.outputs.hyperdrive_id` |
 | **Cloudflare Queue** (optional) | `queues[].queueName` | `status.outputs.queue_name` |
-| **Cloudflare Worker** (optional) | `services[].service`, `durableObjects[].scriptName`, `tailConsumers[].service` | `status.outputs.script_name` |
+| **Cloudflare Worker** (optional) | `services[].service`, `durableObjects[].scriptName`, `tailConsumers[].service`, `dispatchNamespaces[].outbound.worker.service` | `status.outputs.script_name` |
 | **Cloudflare DNS Zone** (optional) | `customDomains[].zoneId`, `routes[].zoneId` | `status.outputs.zone_id` |
 | **Cloudflare Zero Trust Tunnel** (optional) | `vpcNetworks[].tunnelId` | `status.outputs.tunnel_id` |
 

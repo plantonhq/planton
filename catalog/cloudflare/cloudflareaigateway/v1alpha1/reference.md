@@ -25,9 +25,9 @@ gateway itself).
 ```yaml
 # Complete example manifest for CloudflareAiGateway. One gateway with
 # caching, rate limiting, retries, log management, gateway authentication,
-# prompt/response guardrails, a daily spend cap, and a dynamic route that
-# sends free-tier traffic to a cheap model and everything else to a smarter
-# one. The two dynamic-route objects below the gateway are what the offline
+# multi-provider routing, log classification, prompt/response guardrails, a
+# daily spend cap, and a dynamic route that sends free-tier traffic to a
+# cheap model and everything else to a smarter one. The two dynamic-route objects below the gateway are what the offline
 # plan proves as the designed 2-to-add (gateway + route).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareAiGateway
@@ -50,11 +50,15 @@ spec:
     max_records: 100000
     strategy: DELETE_OLDEST
   authentication: true
+  multiprovider_enabled: true
+  log_classification: true
   guardrails:
     prompt:
       p1: BLOCK
       s1: FLAG
-    response: {}
+      s14: BLOCK
+    response:
+      s14: FLAG
   spend_limits:
     enabled: true
     rules:
@@ -164,6 +168,7 @@ spec:
 | `spec.guardrails.prompt.s11` | `string` |  |  |  |
 | `spec.guardrails.prompt.s12` | `string` |  |  |  |
 | `spec.guardrails.prompt.s13` | `string` |  |  |  |
+| `spec.guardrails.prompt.s14` | `string` |  |  |  |
 | `spec.guardrails.response` | `CloudflareAiGatewayGuardrailsControls` | yes |  |  |
 | `spec.guardrails.response.p1` | `string` |  |  |  |
 | `spec.guardrails.response.s1` | `string` |  |  |  |
@@ -179,6 +184,7 @@ spec:
 | `spec.guardrails.response.s11` | `string` |  |  |  |
 | `spec.guardrails.response.s12` | `string` |  |  |  |
 | `spec.guardrails.response.s13` | `string` |  |  |  |
+| `spec.guardrails.response.s14` | `string` |  |  |  |
 | `spec.otel` | `[]CloudflareAiGatewayOtel` |  |  |  |
 | `spec.otel[].url` | `string` | yes |  |  |
 | `spec.otel[].headers` | `map<string, string>` |  |  |  |
@@ -233,6 +239,9 @@ spec:
 | `spec.dynamicRoutes[].elements[].properties.provider` | `string` |  |  |  |
 | `spec.dynamicRoutes[].elements[].properties.retries` | `double` |  |  |  |
 | `spec.dynamicRoutes[].elements[].properties.timeout` | `double` |  |  |  |
+| `spec.multiproviderEnabled` | `bool` |  |  |  |
+| `spec.byokOnly` | `bool` |  |  |  |
+| `spec.logClassification` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -412,11 +421,15 @@ never set; the modules always send it.
 
 `string`
 
-How Workers AI inference calls routed through this gateway are billed.
-Cloudflare currently supports only "postpaid" (also the default) -- the
-field exists so future billing modes are representable.
+How Workers AI inference calls routed through this gateway are billed:
+"postpaid" bills the account directly through Workers AI; "unified"
+deducts credits through AI Gateway at neuron-based pricing, so Workers
+AI usage is billed with the rest of the gateway's Unified Billing.
+Unset means "postpaid", the provider's default, and is sent as such:
+a mode chosen in the Cloudflare dashboard is reset to postpaid on the
+next apply unless this manifest declares it. Changes apply in place.
 
-- rule: workers_ai_billing_mode must be postpaid (the only mode Cloudflare currently supports)
+- rule: workers_ai_billing_mode must be postpaid or unified
 
 ### spec.storeId
 
@@ -612,6 +625,12 @@ Hazard category S12.
 
 Hazard category S13.
 
+### spec.guardrails.prompt.s14
+
+`string`
+
+Hazard category S14.
+
 ### spec.guardrails.response
 
 `CloudflareAiGatewayGuardrailsControls` · required
@@ -705,6 +724,12 @@ Hazard category S12.
 `string`
 
 Hazard category S13.
+
+### spec.guardrails.response.s14
+
+`string`
+
+Hazard category S14.
 
 ### spec.otel
 
@@ -1142,6 +1167,40 @@ calls it optional).
 Model nodes: the request timeout, in milliseconds. REQUIRED on model
 nodes (400 code 7001 without it -- live-measured; the provider schema
 wrongly calls it optional).
+
+### spec.multiproviderEnabled
+
+`bool` · optional (explicit presence)
+
+Let requests to a model use every provider that serves it. When false,
+a model uses only the providers it launched with, so a provider added
+later receives none of its traffic; a request that names its providers
+(the cf-aig-allowed-providers header or routing.allowedProviders) can
+still use any of them, and model aliases (custom/...) are never
+restricted. Unset keeps the gateway's current setting (Cloudflare's
+own default on create), so an adopted gateway imports with no change.
+Changes apply in place.
+
+### spec.byokOnly
+
+`bool` · optional (explicit presence)
+
+Bring Your Own Keys only: require the provider credentials stored for
+this gateway (see store_id) on every model call and never fall back to
+Cloudflare's Unified Billing. A call to a provider with no stored key
+then fails instead of being billed to the Cloudflare account. Unset
+keeps the gateway's current setting (off on create). Changes apply in
+place.
+
+### spec.logClassification
+
+`bool` · optional (explicit presence)
+
+Turn on AI Gateway's log classification for this gateway: Cloudflare
+classifies the requests it logs, as shown on the gateway's logs in the
+dashboard. There is nothing to classify while collect_logs is false.
+Unset keeps the gateway's current setting (off on create), so an
+adopted gateway imports with no change. Changes apply in place.
 
 ## Outputs
 

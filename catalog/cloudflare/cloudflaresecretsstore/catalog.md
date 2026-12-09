@@ -1,6 +1,6 @@
 # Cloudflare Secrets Store
 
-Deploys the account-level Cloudflare Secrets Store: the vault that Worker secrets-store bindings, AI Gateway authentication, and other Cloudflare surfaces consume secrets from. The store itself is a named container — the secrets inside it are separate Cloudflare Secrets Store Secret resources referencing this store. Two hard provider facts shape everything about this kind: Cloudflare allows exactly one store per account, and every field is create-only, so renaming the store replaces it and destroys every secret it holds. It is permanent infrastructure wearing a two-field spec.
+Deploys the account-level Cloudflare Secrets Store: the vault that Worker secrets-store bindings, AI Gateway authentication, and other Cloudflare surfaces consume secrets from. The store itself is a named container — the secrets inside it are separate Cloudflare Secrets Store Secret resources referencing this store. Three hard provider facts shape everything about this kind: Cloudflare allows exactly one store per account; every field is create-only, so renaming the store replaces it; and Cloudflare refuses to delete a store that still holds secrets unless `force` is set, in which case the delete takes every secret with it. It is permanent infrastructure wearing a small spec.
 
 ## What Gets Created
 
@@ -53,7 +53,9 @@ These are the most important decisions when configuring a Secrets Store. Explore
 
 **One per account: create once, adopt otherwise.** The store is a singleton. If the account already has one, the create fails honestly at the API — the correct move is adopt-by-import, never a second create. In an organization, the store belongs to exactly one manifest; every other team references its `store_id`.
 
-**Renaming is destruction.** Both fields force replacement (the provider's update path is an empty stub), and replacing the store destroys every secret inside it — every Worker binding and AI Gateway key breaks at once. Pick a boring, permanent name like `account-secrets` and never touch it. If you truly must rename: re-create every secret under the new store and re-point every consumer before the old store goes away.
+**Force (`force`)** — Whether deleting the store first deletes every secret in it. Unset or `false` (the safe default): Cloudflare refuses to delete a store that still holds secrets, so destroy fails until the secrets are gone. `true`: destroy deletes the secrets, then the store — right for disposable environments, dangerous anywhere else. Decide it at creation: a later change replaces the store, which fails while it holds secrets. Leave it out for an adopted store; Cloudflare never returns it, so setting it after an import plans a replacement.
+
+**Renaming is replacement.** Every field forces replacement (the provider's update path is an empty stub). Replacing a store that holds secrets fails unless `force` was set at creation, and with `force` it deletes every secret — every Worker binding and AI Gateway key breaks at once. Pick a boring, permanent name like `account-secrets` and never touch it. If you truly must rename: re-create every secret under a new store and re-point every consumer before the old store goes away.
 
 **Destroy last, if ever.** The store's blast radius is every secret it holds. In teardown flows, destroy secrets and their consumers first and leave the store for the very end — or leave it standing; it costs nothing.
 

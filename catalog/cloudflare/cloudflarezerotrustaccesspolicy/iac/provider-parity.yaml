@@ -7,7 +7,7 @@
 # omission is a decision, never an accident.
 #
 # The provider's rule lists (include/exclude/require -- the same
-# 22-rule-type block the Access group kind models) and its
+# rule-type block the Access group kind models) and its
 # approval/MFA/connection trees are nested attributes, each one
 # configurable argument; the spec models the same trees as typed messages
 # under the provider's own names. Fan-in mappings record every spec leaf
@@ -94,6 +94,10 @@ resources:
         arg: exclude
       - spec: spec.exclude.service_token.token_id
         arg: exclude
+      - spec: spec.exclude.service_token_tag.key
+        arg: exclude
+      - spec: spec.exclude.service_token_tag.value
+        arg: exclude
       - spec: spec.exclude.user_risk_score.user_risk_score
         arg: exclude
       - spec: spec.include.auth_context.ac_id
@@ -163,6 +167,10 @@ resources:
       - spec: spec.include.saml.identity_provider_id
         arg: include
       - spec: spec.include.service_token.token_id
+        arg: include
+      - spec: spec.include.service_token_tag.key
+        arg: include
+      - spec: spec.include.service_token_tag.value
         arg: include
       - spec: spec.include.user_risk_score.user_risk_score
         arg: include
@@ -239,6 +247,10 @@ resources:
       - spec: spec.require.saml.identity_provider_id
         arg: require
       - spec: spec.require.service_token.token_id
+        arg: require
+      - spec: spec.require.service_token_tag.key
+        arg: require
+      - spec: spec.require.service_token_tag.value
         arg: require
       - spec: spec.require.user_risk_score.user_risk_score
         arg: require

@@ -51,6 +51,11 @@ variable "spec" {
       sign_request                = optional(bool)
       sso_target_url              = optional(string, "")
       restrict_to_account_members = optional(bool)
+      use_login_hint              = optional(bool)
+      metadata_url                = optional(string, "")
+      force_authn                 = optional(bool)
+      max_sso_url_length          = optional(number)
+      login_page_auto_prompt      = optional(bool, false)
     }))
     saml_certificate_set_id = optional(string, "")
     scim_config = optional(object({

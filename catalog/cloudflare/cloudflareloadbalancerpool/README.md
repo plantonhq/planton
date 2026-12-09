@@ -62,6 +62,7 @@ spec:
 | `origins[].flattenCname` | no | Flatten CNAME origins to A/AAAA (default true) |
 | `monitor` | no | Monitor ID/reference (origins always healthy if omitted) |
 | `checkRegions[]` | no | Regions to check from (empty = everywhere) |
+| `healthSources[]` | no | Empty (judge health locally, then globally) or exactly `["regional", "global"]` (each check region steers on its own health). Regional needs at least one `checkRegions` entry |
 | `enabled` | no | Enable the pool (default true) |
 | `minimumOrigins` | no | Healthy origins required to serve (default 1) |
 | `latitude` / `longitude` | no | Coordinates for proximity steering |

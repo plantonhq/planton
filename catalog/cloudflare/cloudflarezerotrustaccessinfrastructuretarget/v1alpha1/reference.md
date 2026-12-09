@@ -25,6 +25,7 @@ Zero Trust settings singletons.
 # Registers a server (hostname + private IP) that Access infrastructure
 # applications broker SSH access to. The virtual-network reference is
 # optional: omitted, the address joins the account's default virtual network.
+# Tags are optional too: omitted (or empty), the target keeps its live tags.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustAccessInfrastructureTarget
 metadata:
@@ -37,6 +38,9 @@ spec:
       ip_addr: 10.0.10.5
       virtual_network_id:
         value: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
+  tags:
+    env: prod
+    role: db
 ```
 
 ## Spec Fields
@@ -52,6 +56,7 @@ spec:
 | `spec.ip.ipv6` | `CloudflareZeroTrustAccessInfrastructureTargetIpInfo` |  |  |  |
 | `spec.ip.ipv6.ipAddr` | `string` | yes |  |  |
 | `spec.ip.ipv6.virtualNetworkId` | `string \| valueFrom` |  |  | CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`) |
+| `spec.tags` | `map<string, string>` |  |  |  |
 
 ## Field Details
 
@@ -138,6 +143,20 @@ Omit to use the account's default virtual network.
 
 - references: CloudflareZeroTrustTunnelVirtualNetwork (`status.outputs.virtual_network_id`)
 - rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareZeroTrustTunnelVirtualNetwork, name: <that resource's name>, fieldPath: status.outputs.virtual_network_id}} -- a bare string does not parse
+
+### spec.tags
+
+`map<string, string>`
+
+Key-value tags on the target (e.g. {"env": "prod", "team": "data"}).
+Keys and values are free-form strings. Tags label the inventory for
+people and tooling; they change in place.
+
+Cloudflare keeps a target's tags when the field is left out, so an
+empty map here means "keep whatever tags the target has", not "remove
+them": declared tags replace the live set, and an adopted target keeps
+its tags until the manifest declares some. Removing every tag is a
+Zero Trust dashboard step (Networks -> Targets -> the target).
 
 ## Outputs
 

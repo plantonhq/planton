@@ -11,7 +11,7 @@ The portal's id is user-supplied and IMMUTABLE; hostname and name update in plac
 - **One endpoint, many servers** -- AI clients configure a single URL for the whole curated collection
 - **Per-portal curation** -- disable servers or individual tools for this audience without touching the registration
 - **On-behalf authentication** -- Cloudflare signs in to upstreams for the user (toggleable per server row)
-- **Code mode control** -- allow or forbid client code execution against portal tools
+- **Code Mode policy** -- off, opt-in (the default for a new portal), on by default, or enforced for client code execution against portal tools
 
 ## Use Cases
 
@@ -35,6 +35,14 @@ The portal's id is user-supplied and IMMUTABLE; hostname and name update in plac
 | `portal_id` | string | Yes | Your slug for the portal. IMMUTABLE. |
 | `hostname` | string | Yes | The hostname the portal is served on. Mutable. |
 | `name` | string | Yes | Display name. |
+
+### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `description` | string | Free-form description of the portal. |
+| `code_mode` | string | Code Mode policy: `off`, `opt_in`, `default_on` or `enforced`. Unset keeps the portal's policy; a new portal starts at `opt_in`. |
+| `secure_web_gateway` | bool | Also filter portal traffic through Secure Web Gateway policies. |
 
 ### The servers rows
 

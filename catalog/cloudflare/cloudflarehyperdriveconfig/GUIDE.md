@@ -6,6 +6,15 @@ Operational judgment for Hyperdrive configs. The README covers what each field i
 
 Cloudflare dials the origin database when the config is created — an unreachable host, a firewall rule, or wrong credentials fail the DEPLOY, not the first query. Order infrastructure so the database (and its network path from Cloudflare) exists before this config, and read a create failure as a connectivity report, not a module defect.
 
+## A PlanetScale integration replaces the origin, once
+
+Instead of `origin`, a config can name a PlanetScale database with `integration` (organization, database, branch, scheme). Cloudflare then provisions and manages the connection credentials, so there is no password to store or rotate. Two rules come with it:
+
+- The Cloudflare account must already be linked to PlanetScale in the Hyperdrive dashboard; without the link the create fails.
+- The selection is fixed at creation. Cloudflare refuses any later change, and the provider has no replace for it, so an edit fails at apply. To point at another database or branch, create a new config and move the Worker binding to it. Cloudflare never returns the selection on read, so it stays exactly as the manifest declares it.
+
+Set exactly one of `origin` or `integration`; the spec refuses both and neither.
+
 ## The password is write-only
 
 The API never returns the origin password. An imported config lands with an empty password in state, and the first plan after import shows a password diff — that re-assert is expected, not drift. Always provide the password as a managed-secret reference so the platform resolves it just-in-time.

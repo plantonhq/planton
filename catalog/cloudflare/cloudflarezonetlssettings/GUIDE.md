@@ -28,6 +28,10 @@ Measured live (2026-08-27): enabling Total TLS AND writing any per-hostname over
 
 Separately, `autoOriginTlsKex` exists only on ACTIVE zones: writing it on a pending (undelegated) zone fails with 400 code 1000 and the misleading message "Invalid zone identifier". The zone id is fine -- activate the zone first.
 
+## CA hostnames are a set, stored as lowercase punycode
+
+Each `caHostnameAssociations` row's `hostnames` is an unordered set at Cloudflare: order means nothing, and Cloudflare stores every hostname as lowercase punycode. Validation holds the manifest to the same form -- unique entries, no uppercase letters, ASCII only, with an internationalized name written in its `xn--` form (`xn--bcher-kva.example`, not `bücher.example`). A mixed-case or Unicode hostname would be accepted by the API and read back in its stored form, so the manifest and the zone would disagree on every plan.
+
 ## Compliance modes are an open vocabulary on purpose
 
 `originTlsComplianceModes` accepts any string. Cloudflare documents `fips` and `pqh` today and may add values; the spec deliberately does not wall the list with validation, so a new Cloudflare mode works the day it ships without a schema change. The cost is that a typo also passes through -- Cloudflare's API, not the manifest validation, is what rejects `fisp`. Check the apply output, not just the manifest lint.

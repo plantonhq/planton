@@ -4,6 +4,11 @@
 # prior values before this runs and restores them afterward -- no-op destroy
 # reverts nothing). Deliberately no split tunnel and no fallback list: the
 # fallback fold has its own scenario with its own restore discipline.
+#
+# The Windows-only toggles (enable_netbt, uninstall_protection) are turned on
+# and a description is declared, proving each is sent and read back;
+# enable_device_credential_authentication stays at its default false, proving
+# the always-sent default converges. The restore covers all four.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustDeviceDefaultProfile
 metadata:
@@ -23,3 +28,6 @@ spec:
   allow_updates: true
   captive_portal: 180
   support_url: https://support.example.com/warp-${E2E_RUN_ID}
+  description: planton e2e default profile ${E2E_RUN_ID}
+  enable_netbt: true
+  uninstall_protection: true

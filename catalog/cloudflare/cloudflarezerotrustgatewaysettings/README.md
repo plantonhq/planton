@@ -8,7 +8,7 @@ The spec folds three Cloudflare surfaces with different lifecycles: the configur
 
 ## Key Features
 
-- **The whole Gateway panel** -- antivirus, block page, body scanning, browser isolation, TLS inspection, sandboxing, FIPS, DNS TTL cap
+- **The whole Gateway panel** -- antivirus, block page, body scanning, browser isolation, TLS inspection (account-wide and per Data Localization Suite region), sandboxing, FIPS, DNS TTL cap
 - **Partial adoption** -- manage only the sub-objects you declare; dashboard-set values elsewhere survive
 - **Logging without drift** -- the full per-rule-type tree ships explicitly (partial sends drift forever at Cloudflare)
 - **PAC files as rows** -- each file a real resource with its own lifecycle
@@ -38,7 +38,7 @@ The spec folds three Cloudflare surfaces with different lifecycles: the configur
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `settings` | object | The configuration singleton's tree (14 managed sub-objects; `custom_certificate` deliberately unmodeled -- deprecated at the provider). |
+| `settings` | object | The configuration singleton's tree (15 managed sub-objects, including the per-region `regions` map of TLS decryption and certificate; `custom_certificate` deliberately unmodeled -- deprecated at the provider; the block page's `read_only`, `source_account` and `version` are unmodeled -- Cloudflare echoes them for a setting shared through the Orgs API). |
 | `logging` | object | redact_pii + per-rule-type (dns/http/l4) log switches. |
 | `pac_files` | list | PAC files: name + contents required; slug immutable. |
 
@@ -74,7 +74,7 @@ The settings and logging singletons: destroy is a NO-OP -- the live configuratio
 
 ## The TLS-inspection gate
 
-Enabling `tls_decrypt` (or FIPS TLS, or deep body scanning) before a Gateway certificate is ACTIVATED on the account fails with error 2211 -- and leaves the account's Gateway erroring until reverted. The certificate lifecycle is not yet a catalog kind; until it is, these switches belong in change windows with a certificate already activated.
+Enabling `tls_decrypt` (account-wide or in a `regions` entry, or FIPS TLS, or deep body scanning) before a Gateway certificate is ACTIVATED on the account fails with error 2211 -- and leaves the account's Gateway erroring until reverted. The certificate lifecycle is not yet a catalog kind; until it is, these switches belong in change windows with a certificate already activated.
 
 ## Related Resources
 

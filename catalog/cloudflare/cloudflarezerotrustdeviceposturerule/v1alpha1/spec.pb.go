@@ -262,7 +262,10 @@ type CloudflareZeroTrustDevicePostureRuleInput struct {
 	// Days within which the antivirus must have updated (antivirus check).
 	UpdateWindowDays *int64 `protobuf:"varint,22,opt,name=update_window_days,json=updateWindowDays,proto3,oneof" json:"update_window_days,omitempty"`
 	// Required compliance state reported by the MDM (intune and
-	// workspace_one checks).
+	// workspace_one checks): compliant, noncompliant, unknown, notapplicable,
+	// ingraceperiod, error, conflict (the MDM holds conflicting policies for
+	// the device) or configmanager (compliance is managed by Configuration
+	// Manager co-management).
 	ComplianceStatus string `protobuf:"bytes,23,opt,name=compliance_status,json=complianceStatus,proto3" json:"compliance_status,omitempty"`
 	// The posture integration this service-to-service check reads (*_s2s,
 	// intune, workspace_one types). Posture integrations are managed outside
@@ -731,7 +734,7 @@ const file_catalog_cloudflare_cloudflarezerotrustdeviceposturerule_v1alpha1_spec
 	"\x05input\x18\b \x01(\v2o.dev.planton.cloudflare.cloudflarezerotrustdeviceposturerule.v1alpha1.CloudflareZeroTrustDevicePostureRuleInputR\x05input\"\xef\x01\n" +
 	")CloudflareZeroTrustDevicePostureRuleMatch\x12\xc1\x01\n" +
 	"\bplatform\x18\x01 \x01(\tB\xa4\x01\xbaH\xa0\x01\xba\x01\x99\x01\n" +
-	"\x0fplatform.values\x12Cplatform must be one of windows, mac, linux, android, ios, chromeos\x1aAthis in ['windows', 'mac', 'linux', 'android', 'ios', 'chromeos']\xc8\x01\x01R\bplatform\"\x80\x1f\n" +
+	"\x0fplatform.values\x12Cplatform must be one of windows, mac, linux, android, ios, chromeos\x1aAthis in ['windows', 'mac', 'linux', 'android', 'ios', 'chromeos']\xc8\x01\x01R\bplatform\"\xb7\x1f\n" +
 	")CloudflareZeroTrustDevicePostureRuleInput\x12\xeb\x01\n" +
 	"\x10operating_system\x18\x01 \x01(\tB\xbf\x01\xbaH\xbb\x01\xba\x01\xb7\x01\n" +
 	"\x17operating_system.values\x12Koperating_system must be one of windows, linux, mac, android, ios, chromeos\x1aOthis == '' || this in ['windows', 'linux', 'mac', 'android', 'ios', 'chromeos']R\x0foperatingSystem\x12\x12\n" +
@@ -762,9 +765,9 @@ const file_catalog_cloudflare_cloudflarezerotrustdeviceposturerule_v1alpha1_spec
 	"\x19extended_key_usage.values\x12@extended_key_usage entries must be clientAuth or emailProtection\x1a3this.all(v, v in ['clientAuth', 'emailProtection'])R\x10extendedKeyUsage\x12\x9c\x01\n" +
 	"\tlocations\x18\x14 \x01(\v2~.dev.planton.cloudflare.cloudflarezerotrustdeviceposturerule.v1alpha1.CloudflareZeroTrustDevicePostureRuleCertificateLocationsR\tlocations\x12:\n" +
 	"\x19subject_alternative_names\x18\x15 \x03(\tR\x17subjectAlternativeNames\x12:\n" +
-	"\x12update_window_days\x18\x16 \x01(\x03B\a\xbaH\x04\"\x02(\x00H\x04R\x10updateWindowDays\x88\x01\x01\x12\xa3\x02\n" +
-	"\x11compliance_status\x18\x17 \x01(\tB\xf5\x01\xbaH\xf1\x01\xba\x01\xed\x01\n" +
-	"\x18compliance_status.values\x12fcompliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error\x1aithis == '' || this in ['compliant', 'noncompliant', 'unknown', 'notapplicable', 'ingraceperiod', 'error']R\x10complianceStatus\x12#\n" +
+	"\x12update_window_days\x18\x16 \x01(\x03B\a\xbaH\x04\"\x02(\x00H\x04R\x10updateWindowDays\x88\x01\x01\x12\xda\x02\n" +
+	"\x11compliance_status\x18\x17 \x01(\tB\xac\x02\xbaH\xa8\x02\xba\x01\xa4\x02\n" +
+	"\x18compliance_status.values\x12\x7fcompliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error, conflict, configmanager\x1a\x86\x01this == '' || this in ['compliant', 'noncompliant', 'unknown', 'notapplicable', 'ingraceperiod', 'error', 'conflict', 'configmanager']R\x10complianceStatus\x12#\n" +
 	"\rconnection_id\x18\x18 \x01(\tR\fconnectionId\x12\x1b\n" +
 	"\tlast_seen\x18\x19 \x01(\tR\blastSeen\x12\x0e\n" +
 	"\x02os\x18\x1a \x01(\tR\x02os\x12\x18\n" +

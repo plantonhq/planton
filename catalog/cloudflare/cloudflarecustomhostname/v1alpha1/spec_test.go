@@ -8,6 +8,7 @@ import (
 	"github.com/onsi/gomega"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func zoneRef() *foreignkeyv1.StringValueOrRef {
@@ -49,6 +50,14 @@ var _ = ginkgo.Describe("CloudflareCustomHostnameSpec validations", func() {
 				},
 			}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts wildcard set either way, and unset", func() {
+			for _, wildcard := range []*bool{nil, proto.Bool(true), proto.Bool(false)} {
+				in := validCustomHostname()
+				in.Spec.Ssl = &CloudflareCustomHostnameSsl{Method: "txt", Wildcard: wildcard}
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("accepts a custom cert bundle", func() {

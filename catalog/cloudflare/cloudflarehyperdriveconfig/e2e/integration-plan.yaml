@@ -1,0 +1,24 @@
+# Offline-only PlanetScale integration plan. The integration needs a
+# Cloudflare account already linked to PlanetScale in the Hyperdrive
+# dashboard, and the test account has no such link, so a live create would
+# be refused; this file is NOT under e2e/scenarios/. tofu plan against it
+# proves the module sends integration as the provider's JSON document (with
+# custom_database_name) and sends no origin.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareHyperdriveConfig
+metadata:
+  name: planton-oss-e2e-cloudflarehyperdriveconfig-integration
+  org: planton-oss
+  env: e2e
+spec:
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: e2e-hd-planetscale
+  integration:
+    provider: planetscale
+    organizationName: acme
+    databaseName: app
+    databaseBranchName: main
+    scheme: postgres
+    customDatabaseName: app
+  caching:
+    maxAge: 30

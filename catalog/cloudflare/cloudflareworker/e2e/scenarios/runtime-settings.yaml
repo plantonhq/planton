@@ -1,0 +1,38 @@
+# Runtime-settings CloudflareWorker scenario: a deferred Durable Object code
+# update strategy with a maximum delay, a strict bindings_inherit and force.
+# A Worker Loader binding needs a paid Workers plan, so it is planned offline
+# in e2e/manifest.yaml. bindings_inherit and force are settings of the
+# upload and of the delete that Cloudflare never stores, so the import
+# round-trip shows them planned once after an adoption; force is exercised
+# by the lane's own destroy.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-runtime-settings
+  id: planton-oss-e2e-cloudflareworker-runtime-settings
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-rts-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch(request, env) {
+        return new Response("runtime settings");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  codeUpdateStrategy:
+    mode: deferred
+    maxDelay: 60
+  bindingsInherit: strict
+  force: true

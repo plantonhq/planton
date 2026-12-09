@@ -65,6 +65,7 @@ spec:
 | `spec.consumer.settings.maxWaitTimeMs` | `int64` |  |  |  |
 | `spec.consumer.settings.retryDelay` | `int64` |  |  |  |
 | `spec.consumer.settings.visibilityTimeoutMs` | `int64` |  |  |  |
+| `spec.jurisdiction` | `string` |  |  |  |
 
 ## Field Details
 
@@ -227,6 +228,21 @@ again (http_pull consumers only). Leave 0 for the default (30s); the maximum is
 43200000 (12h).
 
 - rule: visibility_timeout_ms must be between 0 and 43200000 (12h)
+
+### spec.jurisdiction
+
+`string`
+
+Data-residency jurisdiction: messages are stored and processed only
+inside it. One of "eu" (European Union), "us" (United States) or
+"fedramp" (FedRAMP Moderate data centers). Workers can still produce to
+and consume from the queue from anywhere. A dead-letter queue must share
+its source queue's jurisdiction. Leave empty for no residency constraint.
+Create-only: Cloudflare cannot add, change or remove the jurisdiction of
+an existing queue, so a later change fails at apply; to move a queue,
+create a new one under a new name and switch producers to it.
+
+- rule: jurisdiction must be one of "eu", "us", "fedramp" (or left empty)
 
 ## Outputs
 

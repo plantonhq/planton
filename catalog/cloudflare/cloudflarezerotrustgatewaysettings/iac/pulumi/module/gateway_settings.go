@@ -270,6 +270,29 @@ func buildSettings(settings *cloudflarezerotrustgatewaysettingsv1alpha1.Cloudfla
 		}
 	}
 
+	// Per-region TLS interception, keyed by Data Localization Suite region
+	// key. The certificate reference arrives as its literal id.
+	if len(settings.Regions) > 0 {
+		regions := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsRegionsMap{}
+		for region, regional := range settings.Regions {
+			regionArgs := zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsRegionsArgs{}
+			if regional.GetTlsDecrypt() != nil {
+				tlsDecrypt := &zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsRegionsTlsDecryptArgs{}
+				if regional.TlsDecrypt.Enabled != nil {
+					tlsDecrypt.Enabled = pulumi.BoolPtr(regional.TlsDecrypt.GetEnabled())
+				}
+				regionArgs.TlsDecrypt = tlsDecrypt
+			}
+			if regional.GetCertificate() != nil {
+				regionArgs.Certificate = &zerotrustgatewaysettings.ZeroTrustGatewaySettingsSettingsRegionsCertificateArgs{
+					Id: pulumi.String(regional.Certificate.Id.GetValue()),
+				}
+			}
+			regions[region] = regionArgs
+		}
+		args.Regions = regions
+	}
+
 	return args
 }
 

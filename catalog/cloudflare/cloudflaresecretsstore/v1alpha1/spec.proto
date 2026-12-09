@@ -10,10 +10,14 @@ import "buf/validate/validate.proto";
 // named container -- the secrets inside it are managed by
 // CloudflareSecretsStoreSecret resources referencing this store.
 //
-// Two hard provider facts shape how this resource behaves:
-//   - EVERY field is create-only: changing the name (or account) replaces
-//     the store, destroying every secret inside it. Treat the store as
-//     permanent infrastructure and name it accordingly.
+// Three hard provider facts shape how this resource behaves:
+//   - EVERY field is create-only: changing the name, the account or force
+//     replaces the store. Replacing deletes the old store first, which
+//     Cloudflare refuses (409) while it holds secrets unless force was
+//     already in effect, and with force it takes every secret along. Treat
+//     the store as permanent infrastructure and name it accordingly.
+//   - Destroy of a store that still holds secrets is refused unless force is
+//     set; with force, destroy deletes every secret in it first.
 //   - Cloudflare currently allows ONE store per account ("default"-style
 //     deployments): creating a second store fails at the API. If the
 //     account already has a store (e.g. created from the dashboard), adopt
@@ -29,7 +33,17 @@ message CloudflareSecretsStoreSpec {
     }
   ];
 
-  // The store's name. Create-only: renaming replaces the store AND every
-  // secret it holds.
+  // The store's name. Create-only: renaming replaces the store, which fails
+  // while it holds secrets unless force is in effect (and then deletes them).
   string name = 2 [(buf.validate.field).required = true];
+
+  // Whether destroying the store first deletes every secret in it. Unset or
+  // false: Cloudflare refuses (409) to delete a store that still holds
+  // secrets, so destroy fails until they are removed. True: destroy, and any
+  // replacement, cascade-deletes the secrets and then the store. Sent only
+  // when set. Decide it at creation: changing it later replaces the store,
+  // and that replacement deletes the store under the setting it was created
+  // with, so it fails while the store holds secrets. An adopted store never
+  // carries force, since Cloudflare does not return it.
+  optional bool force = 3;
 }

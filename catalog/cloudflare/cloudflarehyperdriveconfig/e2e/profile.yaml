@@ -16,7 +16,12 @@ spec:
   # explicit caching (maxAge + staleWhileRevalidate). Deliberately not live:
   # mtls (needs CA/client certificates pre-uploaded to Cloudflare) and a VPC
   # Service origin (needs a Workers VPC setup); both module paths are
-  # offline-plan-proven via the kind's e2e manifest and presets. Watch: the
+  # offline-plan-proven via the kind's e2e manifest and presets. Also not
+  # live: the PlanetScale integration -- no PlanetScale account is linked to
+  # the test account in the Hyperdrive dashboard, so a create would be
+  # refused; it is proven by a real offline plan at
+  # e2e/integration-plan.yaml and stays unproven live until an account is
+  # linked. Watch: the
   # origin password is write-only (the API never returns it) -- the blind
   # import round-trip lands with an empty password in state and must
   # re-assert it from configuration. Objects create in seconds at zero cost

@@ -17,6 +17,21 @@ import "shared/foreignkey/v1/foreign_key.proto";
 //     differently from how it was written shows as permanent plan drift; use
 //     the API-formatted form when that happens.
 message CloudflareZeroTrustGatewayPolicySpec {
+  // A forward policy hands matching requests to a Worker, so it names one:
+  // action forward and rule_settings.forward come together.
+  option (buf.validate.message).cel = {
+    id: "spec.forward_requires_worker"
+    message: "action forward requires rule_settings.forward.worker_id, and rule_settings.forward is only valid with action forward"
+    expression: "(this.action == 'forward') == (has(this.rule_settings) && has(this.rule_settings.forward))"
+  };
+
+  // Gateway forwards HTTP requests only: a forward policy is an http rule.
+  option (buf.validate.message).cel = {
+    id: "spec.forward_http_only"
+    message: "action forward is only valid for http rules: set filter to http or leave it empty"
+    expression: "this.action != 'forward' || this.filter == '' || this.filter == 'http'"
+  };
+
   // The Cloudflare account ID that owns this policy (Gateway policies are
   // account-scoped).
   string account_id = 1 [
@@ -35,7 +50,7 @@ message CloudflareZeroTrustGatewayPolicySpec {
   // expressions match (absent expressions count as matching). Which actions are
   // valid depends on the filter: dns takes allow/block/override/safesearch/
   // ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/
-  // scan/noscan plus on and off (Do Inspect and Do Not Inspect: whether
+  // scan/noscan/forward plus on and off (Do Inspect and Do Not Inspect: whether
   // Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override,
   // egress rules take egress, dns_resolver rules take resolve.
   string action = 3 [
@@ -57,7 +72,8 @@ message CloudflareZeroTrustGatewayPolicySpec {
         "egress",
         "resolve",
         "quarantine",
-        "redirect"
+        "redirect",
+        "forward"
       ]
     }
   ];
@@ -296,6 +312,10 @@ message CloudflareZeroTrustGatewayPolicyRuleSettings {
   // Behavior when the upstream certificate is invalid or an SSL error occurs.
   // Only for http rules with action allow.
   CloudflareZeroTrustGatewayPolicyUntrustedCert untrusted_cert = 27;
+
+  // The Worker that matching HTTP requests are handed to. Required for, and
+  // only valid with, action forward on an http rule.
+  CloudflareZeroTrustGatewayPolicyForward forward = 28;
 }
 
 // CloudflareZeroTrustGatewayPolicyStringList wraps a list of strings so it can
@@ -312,6 +332,14 @@ message CloudflareZeroTrustGatewayPolicyStringList {
 // v2; the v1 booleans (dcp/dd/dk/dp/du) apply when version is v1. An absent v2
 // control leaves that capability ENABLED.
 message CloudflareZeroTrustGatewayPolicyBisoAdminControls {
+  // Read-only keyboard actions exist only in the v2 control generation, and
+  // Cloudflare accepts them only with the version declared.
+  option (buf.validate.message).cel = {
+    id: "biso.keyboard_read_only_requires_v2"
+    message: "keyboard enable_read_only_actions requires version v2"
+    expression: "this.keyboard != 'enable_read_only_actions' || this.version == 'v2'"
+  };
+
   // Which control generation applies: the v2 string controls below require
   // "v2", the v1 booleans require "v1". Empty sends no version, so declare it
   // whenever the block sets controls.
@@ -345,11 +373,15 @@ message CloudflareZeroTrustGatewayPolicyBisoAdminControls {
     expression: "this == '' || this in ['enabled', 'disabled', 'remote_only']"
   }];
 
-  // v2: keyboard behavior; absent leaves keyboard usage enabled.
+  // v2: keyboard behavior: enabled, disabled, or enable_read_only_actions
+  // (only approved browser commands run -- find, copy, print, zoom and
+  // select-all -- and every other keystroke is kept from the page; copy and
+  // print still follow their own controls). enable_read_only_actions needs
+  // version v2 declared explicitly. Absent leaves keyboard usage enabled.
   string keyboard = 5 [(buf.validate.field).cel = {
     id: "biso.keyboard_enum"
-    message: "keyboard must be enabled or disabled"
-    expression: "this == '' || this in ['enabled', 'disabled']"
+    message: "keyboard must be enabled, disabled, or enable_read_only_actions"
+    expression: "this == '' || this in ['enabled', 'disabled', 'enable_read_only_actions']"
   }];
 
   // v2: print behavior; absent leaves printing enabled.
@@ -499,6 +531,22 @@ message CloudflareZeroTrustGatewayPolicyEgress {
 message CloudflareZeroTrustGatewayPolicyForensicCopy {
   // Enable sending the copy to storage. Required inside forensic_copy.
   optional bool enabled = 1 [(buf.validate.field).required = true];
+}
+
+// CloudflareZeroTrustGatewayPolicyForward hands matching HTTP requests to a
+// Worker, which can inspect, rewrite or answer them. Gateway evaluates forward
+// policies after HTTP request policies and before body inspection; the first
+// matching forward policy in precedence order picks the Worker, and a matching
+// block policy still wins. Worker errors fail closed: the request is not
+// forwarded unmodified.
+message CloudflareZeroTrustGatewayPolicyForward {
+  // The target Worker's public ID: the 32-character lowercase hex identifier
+  // Cloudflare assigns the Worker (shown on the Worker's settings page and
+  // returned by the Workers API), never its name or workers.dev URL.
+  // Gateway resolves the Worker when the policy is saved, and deleting the
+  // Worker does not disable the policy: update or delete forward policies
+  // before deleting their Worker.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef worker_id = 1 [(buf.validate.field).required = true];
 }
 
 // CloudflareZeroTrustGatewayPolicyL4Override redirects matched network traffic

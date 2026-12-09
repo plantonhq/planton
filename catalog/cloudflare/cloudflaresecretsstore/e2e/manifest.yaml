@@ -1,8 +1,10 @@
 # Complete example manifest for CloudflareSecretsStore. Creates the
 # account-level Secrets Store -- the vault Worker bindings and AI Gateway
-# authentication consume secrets from. Both fields are create-only, and
+# authentication consume secrets from. Every field is create-only, and
 # Cloudflare allows one store per account: adopt an existing store by import
-# instead of creating a second.
+# instead of creating a second. `force` is left out, so destroy is refused
+# while the store holds secrets (set `force: true` at creation only for a
+# disposable store).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareSecretsStore
 metadata:

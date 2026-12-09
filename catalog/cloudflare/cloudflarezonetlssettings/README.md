@@ -42,7 +42,7 @@ At least one TLS setting must be configured -- a resource that manages nothing w
 | `auto_origin_tls_kex` | bool (optional) | No | Automatic origin TLS key exchange: let Cloudflare negotiate the strongest key exchange the origin supports. No delete at Cloudflare. |
 | `origin_tls_compliance_modes` | repeated string | No | Compliance modes required on Cloudflare-to-origin connections. Cloudflare documents `fips` and `pqh`; unknown strings pass through unvalidated as an open vocabulary. Real delete at Cloudflare. |
 | `hostname_settings[]` | repeated message | No | Per-hostname TLS overrides. Each row targets one `hostname` (required) and sets any of `min_tls_version` (`1.0`-`1.3`), `http2` (bool), or `ciphers` (BoringSSL format). At least one override per row. Requires the zone's Advanced Certificate Manager subscription (401 code 1450 without it). Real delete at Cloudflare. |
-| `ca_hostname_associations[]` | repeated message | No | CA hostname associations: `hostnames` (at least one) plus optional `mtls_certificate_id` (StringValueOrRef to a `CloudflareMtlsCertificate`). Without a certificate ID the row manages the zone's managed-CA list; with one it manages that certificate's hostname list. No delete at Cloudflare. |
+| `ca_hostname_associations[]` | repeated message | No | CA hostname associations: `hostnames` (at least one; a unique set of lowercase punycode hostnames, the form Cloudflare stores) plus optional `mtls_certificate_id` (StringValueOrRef to a `CloudflareMtlsCertificate`). Without a certificate ID the row manages the zone's managed-CA list; with one it manages that certificate's hostname list. No delete at Cloudflare. |
 
 ### Outputs
 

@@ -14,12 +14,22 @@ func kvNamespace(
 	cloudflareProvider *cloudflaresdk.Provider,
 ) (*workerskvnamespace.WorkersKvNamespace, error) {
 
-	// Build the namespace arguments directly from proto fields.
-	// A KV namespace carries only an account and a title; entries are seeded as
-	// CloudflareWorkersKvPair resources or written by the Worker at runtime.
+	// Build the namespace arguments directly from proto fields. Entries are
+	// seeded as CloudflareWorkersKvPair resources or written by the Worker at
+	// runtime.
+	spec := locals.CloudflareKvNamespace.Spec
 	kvArgs := &workerskvnamespace.WorkersKvNamespaceArgs{
-		AccountId: pulumi.String(locals.CloudflareKvNamespace.Spec.AccountId),
-		Title:     pulumi.String(locals.CloudflareKvNamespace.Spec.NamespaceName),
+		AccountId: pulumi.String(spec.AccountId),
+		Title:     pulumi.String(spec.NamespaceName),
+	}
+
+	// Jurisdiction and mode are create-time choices (the provider replaces the
+	// namespace when either changes); empty means unset and is not sent.
+	if spec.Jurisdiction != "" {
+		kvArgs.Jurisdiction = pulumi.String(spec.Jurisdiction)
+	}
+	if spec.Mode != "" {
+		kvArgs.Mode = pulumi.String(spec.Mode)
 	}
 
 	// Create the namespace.

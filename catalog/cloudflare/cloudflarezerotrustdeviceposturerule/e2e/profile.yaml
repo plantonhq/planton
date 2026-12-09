@@ -12,7 +12,11 @@ spec:
   # fired under the account-owned token credential (the stale-ambush
   # finding of sessions 029/030 holds here too). Standing watch item: the
   # rule's enabled flag is server-computed (false only for deprecated
-  # Kolide issue_count rules) -- never assert it.
+  # Kolide issue_count rules) -- never assert it. Integration-backed types
+  # (*_s2s, intune, workspace_one) need a posture integration holding vendor
+  # credentials the E2E account does not carry, so their input shapes are
+  # offline-plan-proven (e2e/intune-compliance-plan.yaml) -- a recorded
+  # deferral, not a skip.
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

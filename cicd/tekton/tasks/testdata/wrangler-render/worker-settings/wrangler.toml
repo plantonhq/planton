@@ -1,0 +1,51 @@
+# The Worker keys beside the bindings-and-routes set: custom-domain toggles
+# (false included), Durable Object code updates, the US R2 jurisdiction, the
+# Worker Loader, Flagship, Artifacts and K2 bindings, Issues, query-string
+# redaction and log persistence turned off, and an assets base path.
+name = "settings"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+routes = [
+  { pattern = "app.example.com", custom_domain = true, enabled = false, previews_enabled = true },
+  { pattern = "www.example.com", custom_domain = true, previews_enabled = false },
+]
+
+[assets]
+directory = "./public"
+base_path = "/docs/"
+
+[observability]
+enabled = true
+redact_query_string = false
+
+[observability.issues]
+enabled = false
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = false
+
+[durable_objects]
+bindings = [{ name = "ROOMS", class_name = "Room", script_name = "rooms" }]
+code_update_strategy = { mode = "deferred", max_delay = 30 }
+
+[[r2_buckets]]
+binding = "ARCHIVE"
+bucket_name = "archive"
+jurisdiction = "us"
+
+[[worker_loaders]]
+binding = "LOADER"
+
+[[flagship]]
+binding = "FLAGS"
+app_id = "app-checkout"
+
+[[artifacts]]
+binding = "BUILDS"
+namespace = "build-artifacts"
+
+[[k2]]
+binding = "EVENTS"
+stream = "5f0c7e2a9b8d4c1e"

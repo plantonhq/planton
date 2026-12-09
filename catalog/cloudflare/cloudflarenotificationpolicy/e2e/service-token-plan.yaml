@@ -1,0 +1,22 @@
+# Offline-plan arm: an expiring-service-token alert scoped to named service
+# tokens (filters.token_id), and never a live scenario: scoping needs a real
+# Access service token, and a live arm here would stack the service token
+# kind's lifecycle on this lane (both live arms stay email-only with no
+# cross-kind dependency). In a chart, token_id wires to a
+# CloudflareZeroTrustAccessServiceToken's status.outputs.service_token_id.
+# Plan-proven offline so the shape stays representable.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareNotificationPolicy
+metadata:
+  name: e2e-notification-service-token-plan
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: ci-token-expiry
+  alert_type: expiring_service_token_alert
+  description: Warn before the CI service token expires
+  mechanisms:
+    emails:
+      - security@example.com
+  filters:
+    token_id:
+      - value: "c1b6b0f6-6f3e-4f4b-9e4b-7d8f3e2a1b00"

@@ -77,6 +77,10 @@ These are the most important decisions when configuring a service token. Explore
 
 **Duration versus rotation** — `duration` is how long the token itself is valid: a Go-style duration (`8760h` is Cloudflare's one-year default) or `forever` for a non-expiring token. Rotation replaces the secret inside that lifetime — a `forever` token still needs rotation when the secret leaks.
 
+**Tags are the policy surface** — `tags` puts key-value tags on the token, and an Access group or policy `service_token_tag` rule admits every token carrying a given tag, so a new token joins the right policies without editing them. The declared map is the token's whole tag set: an empty map removes every tag, and a tag added in the dashboard is removed at the next apply unless declared.
+
+**Disable instead of delete** — `enabled: false` stops both the current and the previous secret from authenticating, while the token keeps its ID and policies keep listing it; `enabled: true` brings it back. Unset keeps the token's current state, and new tokens start enabled. A token Cloudflare reports as leaked is disabled automatically and can be enabled again only after a rotation.
+
 **Account scope or zone scope** — exactly one of `accountId` or `zoneId`. Account-scoped tokens (the common case) work with every application in the account; zone-scoped tokens serve one zone.
 
 ## Outputs and Dependencies
@@ -108,11 +112,14 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Compromised-secret kill** — the same rotation shape with `previousClientSecretExpiresAt` set in the past, invalidating the leaked secret immediately while the new one takes over.
 
+**Team tokens by tag** — every token a team owns carries `team: <name>`, and one Access group with a `service_token_tag` rule admits them all; a new token needs no policy edit.
+
 **Long-lived automation identity** — `duration: forever` for infrastructure that cannot tolerate annual expiry, paired with a standing rotation practice instead of an expiry date.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — a `service_token` include rule that lists this token's ID
+- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — a `service_token` include rule that lists this token's ID, or a `service_token_tag` rule that matches its tags
+- [**Cloudflare Zero Trust Access Group**](/infra-catalog/cloudflare-zero-trust-access-group) — a reusable set of tokens selected by tag
 - [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the application the machine client calls
 - [**Cloudflare Zero Trust Access Identity Provider**](/infra-catalog/cloudflare-zero-trust-access-identity-provider) — human sign-in, the other door through Access
 - [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the `zoneId` foreign key for a zone-scoped token

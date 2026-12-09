@@ -24,6 +24,13 @@ spec:
   # provider no throwaway lane owns; they are preset-proven. Entitlement:
   # requires the account's Zero Trust organization (team name) to exist --
   # one-time setup, Zero Trust Free. Objects create in seconds at zero cost.
+  # A third live scenario, `public-overrides` (env-gated like self-hosted),
+  # is a domain-less self_hosted app on a public destination with path
+  # overrides. Two arms are offline plans with their reasons in the files:
+  # e2e/worker-destinations-plan.yaml (no catalog output carries a Worker's
+  # immutable ID, and an all-Workers app would gate every Worker on the
+  # shared account) and e2e/infrastructure-ssh-key-mfa-plan.yaml (SSH
+  # hardware-key MFA needs an account-wide organization setting).
   tier: 1
   # Proven live 2026-08-26: both engines ran bookmark-minimal + self-hosted
   # through the full lifecycle (deploy -> REST-API verify -> destroy ->

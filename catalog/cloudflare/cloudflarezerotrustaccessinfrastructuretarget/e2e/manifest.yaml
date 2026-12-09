@@ -2,6 +2,7 @@
 # Registers a server (hostname + private IP) that Access infrastructure
 # applications broker SSH access to. The virtual-network reference is
 # optional: omitted, the address joins the account's default virtual network.
+# Tags are optional too: omitted (or empty), the target keeps its live tags.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustAccessInfrastructureTarget
 metadata:
@@ -14,3 +15,6 @@ spec:
       ip_addr: 10.0.10.5
       virtual_network_id:
         value: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
+  tags:
+    env: prod
+    role: db

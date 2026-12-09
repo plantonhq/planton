@@ -106,6 +106,10 @@ func worker(
 			} else if c.RunWorkerFirst {
 				cfgArgs.RunWorkerFirst = pulumi.Bool(true)
 			}
+			// Empty leaves base_path to Cloudflare's default, "/".
+			if c.BasePath != "" {
+				cfgArgs.BasePath = pulumi.String(c.BasePath)
+			}
 			assetsArgs.Config = cfgArgs
 		}
 		scriptArgs.Assets = assetsArgs
@@ -149,8 +153,10 @@ func worker(
 			if l.HeadSamplingRate > 0 {
 				logsArgs.HeadSamplingRate = pulumi.Float64(l.HeadSamplingRate)
 			}
-			if l.Persist {
-				logsArgs.Persist = pulumi.Bool(true)
+			// persist is sent only when the manifest sets it: unset keeps
+			// Cloudflare's default (true), and an explicit false is honored.
+			if l.Persist != nil {
+				logsArgs.Persist = pulumi.Bool(l.GetPersist())
 			}
 			obsArgs.Logs = logsArgs
 		}
@@ -164,14 +170,35 @@ func worker(
 			if t.HeadSamplingRate > 0 {
 				tracesArgs.HeadSamplingRate = pulumi.Float64(t.HeadSamplingRate)
 			}
-			if t.Persist {
-				tracesArgs.Persist = pulumi.Bool(true)
+			if t.Persist != nil {
+				tracesArgs.Persist = pulumi.Bool(t.GetPersist())
 			}
 			if t.PropagationPolicy != "" {
 				tracesArgs.PropagationPolicy = pulumi.String(t.PropagationPolicy)
 			}
 			obsArgs.Traces = tracesArgs
 		}
+		if a := o.Agents; a != nil {
+			agentsArgs := &workersscript.WorkersScriptObservabilityAgentsArgs{
+				Enabled: pulumi.Bool(a.Enabled),
+			}
+			// 0 inherits the Worker's head_sampling_rate.
+			if a.HeadSamplingRate > 0 {
+				agentsArgs.HeadSamplingRate = pulumi.Float64(a.HeadSamplingRate)
+			}
+			if a.Persist != nil {
+				agentsArgs.Persist = pulumi.Bool(a.GetPersist())
+			}
+			obsArgs.Agents = agentsArgs
+		}
+		if i := o.Issues; i != nil && i.Enabled != nil {
+			obsArgs.Issues = &workersscript.WorkersScriptObservabilityIssuesArgs{
+				Enabled: pulumi.Bool(i.GetEnabled()),
+			}
+		}
+		// The provider resets redact_query_string to false whenever it is
+		// left out, so it is always sent with the block.
+		obsArgs.RedactQueryString = pulumi.Bool(o.RedactQueryString)
 		scriptArgs.Observability = obsArgs
 	}
 
@@ -264,6 +291,27 @@ func worker(
 		scriptArgs.PackageDependencies = deps
 	}
 
+	if c := spec.CodeUpdateStrategy; c != nil {
+		strategy := &workersscript.WorkersScriptCodeUpdateStrategyArgs{Mode: pulumi.String(c.Mode)}
+		if c.MaxDelay != nil {
+			strategy.MaxDelay = pulumi.Float64Ptr(c.GetMaxDelay())
+		}
+		scriptArgs.CodeUpdateStrategy = strategy
+	}
+
+	// bindings_inherit and force are settings of the upload and of the
+	// delete, never stored on the Worker: each is sent only when set.
+	if spec.BindingsInherit != "" {
+		scriptArgs.BindingsInherit = pulumi.String(spec.BindingsInherit)
+	}
+	if spec.Force != nil {
+		scriptArgs.Force = pulumi.Bool(spec.GetForce())
+	}
+
+	if len(spec.Files) > 0 {
+		scriptArgs.Files = buildFiles(ctx, r2Provider, spec.Files)
+	}
+
 	createdScript, err := workersscript.NewWorkersScript(ctx, "workers-script", scriptArgs, pulumi.Provider(cloudflareProvider))
 	if err != nil {
 		return errors.Wrap(err, "failed to create workers script")
@@ -297,6 +345,14 @@ func worker(
 		// Zone is optional — Cloudflare infers it from the hostname when omitted.
 		if v := fkValue(cd.ZoneId); v != "" {
 			cdArgs.ZoneId = pulumi.String(v)
+		}
+		// Unset toggles keep Cloudflare's defaults (hostname routed, previews
+		// off); a set one is sent as written, and a change replaces the domain.
+		if cd.Enabled != nil {
+			cdArgs.Enabled = pulumi.Bool(cd.GetEnabled())
+		}
+		if cd.PreviewsEnabled != nil {
+			cdArgs.PreviewsEnabled = pulumi.Bool(cd.GetPreviewsEnabled())
 		}
 		created, err := workerscustomdomain.NewWorkersCustomDomain(ctx, fmt.Sprintf("custom-domain-%d", i), cdArgs, pulumi.Provider(cloudflareProvider))
 		if err != nil {
@@ -418,6 +474,46 @@ func bundleContent(ctx *pulumi.Context, r2Provider *aws.Provider, bucket, key st
 		}
 		content := string(decoded)
 		return &content, nil
+	}).(pulumi.StringPtrOutput)
+}
+
+// buildFiles maps the extra multipart parts. An inline part's base64 passes
+// through as written; an R2 part is read as raw bytes and passed on still
+// base64-encoded, never decoded to text, so binary parts such as Wasm reach
+// Cloudflare intact. Mirrors the tofu module's files local.
+func buildFiles(ctx *pulumi.Context, r2Provider *aws.Provider,
+	files map[string]*cloudflareworkerv1alpha1.CloudflareWorkerFile) workersscript.WorkersScriptFilesMap {
+	out := workersscript.WorkersScriptFilesMap{}
+	for name, f := range files {
+		args := workersscript.WorkersScriptFilesArgs{ContentType: pulumi.String(f.ContentType)}
+		if r2 := f.GetR2(); r2 != nil {
+			args.ContentBase64 = r2FileContent(ctx, r2Provider, name, fkValue(r2.Bucket), r2.Path)
+		} else {
+			args.ContentBase64 = pulumi.String(f.GetContentBase64())
+		}
+		out[name] = args
+	}
+	return out
+}
+
+// r2FileContent reads one extra part from R2 and returns its bytes base64-
+// encoded, as the provider's content_base64 takes them. DownloadBody returns
+// the bytes as BodyBase64 whatever the object's Content-Type. An empty object
+// is refused, naming it, as the script bundle is. Mirrors the tofu module's
+// aws_s3_object.files read and its postcondition.
+func r2FileContent(ctx *pulumi.Context, r2Provider *aws.Provider, part, bucket, key string) pulumi.StringPtrOutput {
+	obj := s3.GetObjectOutput(ctx, s3.GetObjectOutputArgs{
+		Bucket:       pulumi.String(bucket),
+		Key:          pulumi.String(key),
+		DownloadBody: pulumi.String("true"),
+	}, pulumi.Provider(r2Provider))
+
+	return obj.BodyBase64().ApplyT(func(encoded string) (*string, error) {
+		if encoded == "" {
+			return nil, errors.Errorf("the Worker file part %q, r2://%s/%s, is empty: upload its content to that key, "+
+				"or point spec.files[%q].r2.path at the object that holds it", part, bucket, key, part)
+		}
+		return &encoded, nil
 	}).(pulumi.StringPtrOutput)
 }
 

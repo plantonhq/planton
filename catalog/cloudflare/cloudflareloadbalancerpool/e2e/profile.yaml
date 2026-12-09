@@ -13,7 +13,10 @@ spec:
   # fixture and is not rewritten here. Pool names are unique per account, so
   # both carry the run id. Entitlement gate: the Load Balancing paid add-on
   # (the same gate already on the load-balancer proof group). Objects create
-  # in seconds.
+  # in seconds. Deliberately not live: health_sources ["regional",
+  # "global"] -- it needs named check_regions, which the Load Balancing plan
+  # tier caps and prices, so it is a cost-gated arm; it is proven by a real
+  # offline plan at e2e/regional-health-plan.yaml.
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

@@ -14,5 +14,17 @@ resource "cloudflare_workflow" "main" {
 
   default_retention = local.default_retention
   limits            = local.limits
+  concurrency       = local.concurrency
   schedules         = local.schedules
+
+  # Cloudflare accepts the jurisdiction only when the workflow is created and
+  # cannot change it afterwards, and the provider has no replace for it: a
+  # later edit would be an update the API refuses. It is sent at create and
+  # every later edit is deliberately inert (the Pulumi module ignores the
+  # same attribute).
+  jurisdiction = local.jurisdiction
+
+  lifecycle {
+    ignore_changes = [jurisdiction]
+  }
 }

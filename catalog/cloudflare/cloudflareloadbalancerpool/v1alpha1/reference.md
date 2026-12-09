@@ -79,6 +79,7 @@ spec:
 | `spec.notificationFilter.pool` | `CloudflareLoadBalancerPoolNotificationFilterRule` |  |  |  |
 | `spec.notificationFilter.pool.disable` | `bool` |  |  |  |
 | `spec.notificationFilter.pool.healthy` | `bool` |  |  |  |
+| `spec.healthSources` | `[]string` |  |  |  |
 
 ## Field Details
 
@@ -365,6 +366,23 @@ Disable notifications for this resource type entirely.
 
 When set, send notifications only for this health status (e.g. false to
 notify only on DOWN events). Omit to notify on all events.
+
+### spec.healthSources
+
+`[]string`
+
+Health sources, highest priority first, used to judge each origin's and
+the pool's health. Cloudflare accepts exactly two shapes. Empty (the
+default) judges health locally and falls back to the global view.
+["regional", "global"] makes each check region steer on its own health,
+falling back to the global decision when a region has no fresh data; it
+requires at least one check_regions entry. Changes apply in place.
+
+- rule: health_sources must be empty or exactly ["regional", "global"]
+
+## Validation Rules
+
+- `pool.health_sources_need_check_regions`: health_sources requires at least one check_regions entry: regional health is computed from the regions that run health checks
 
 ## Outputs
 

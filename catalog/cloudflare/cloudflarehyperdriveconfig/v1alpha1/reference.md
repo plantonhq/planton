@@ -12,6 +12,8 @@ CloudflareHyperdriveConfigSpec configures a Cloudflare Hyperdrive: a connection
 pooler and global cache that lets a Worker reach a regional SQL database with
 low latency. A Worker binds to this config (the `hyperdrive` binding) to query
 the origin without paying the full connection-setup round trip on every request.
+The database is named either by explicit connection details (origin) or by a
+PlanetScale database whose credentials Cloudflare provisions (integration).
 
 ## Example
 
@@ -44,7 +46,7 @@ spec:
 |---|---|---|---|---|
 | `spec.accountId` | `string` | yes |  |  |
 | `spec.name` | `string` | yes |  |  |
-| `spec.origin` | `CloudflareHyperdriveOrigin` | yes |  |  |
+| `spec.origin` | `CloudflareHyperdriveOrigin` |  |  |  |
 | `spec.origin.database` | `string` | yes |  |  |
 | `spec.origin.scheme` | `enum` | yes |  |  |
 | `spec.origin.user` | `string` | yes |  |  |
@@ -63,6 +65,13 @@ spec:
 | `spec.mtls.mtlsCertificateId` | `string` |  |  |  |
 | `spec.mtls.sslmode` | `string` |  |  |  |
 | `spec.originConnectionLimit` | `int64` |  |  |  |
+| `spec.integration` | `CloudflareHyperdriveIntegration` |  |  |  |
+| `spec.integration.provider` | `enum` | yes |  |  |
+| `spec.integration.organizationName` | `string` | yes |  |  |
+| `spec.integration.databaseName` | `string` | yes |  |  |
+| `spec.integration.databaseBranchName` | `string` | yes |  |  |
+| `spec.integration.scheme` | `enum` | yes |  |  |
+| `spec.integration.customDatabaseName` | `string` |  |  |  |
 
 ## Field Details
 
@@ -85,12 +94,11 @@ used as the binding's target).
 
 ### spec.origin
 
-`CloudflareHyperdriveOrigin` · required
+`CloudflareHyperdriveOrigin`
 
 Origin database connection details. Hyperdrive opens and reuses pooled
-connections to this origin on behalf of the Worker.
-
-- rule: {"required":true}
+connections to this origin on behalf of the Worker. Required unless
+integration names the database instead; mutually exclusive with it.
 
 ### spec.origin.database
 
@@ -253,8 +261,83 @@ plan (20 on the free plan, up to 100 on paid).
 
 - rule: origin_connection_limit must be 0 (plan default) or between 5 and 100
 
+### spec.integration
+
+`CloudflareHyperdriveIntegration`
+
+A PlanetScale database Cloudflare connects to with credentials it
+provisions and manages, in place of origin. The Cloudflare account must
+already be linked to PlanetScale in the Hyperdrive dashboard. Create-only:
+Cloudflare fixes the selection when the config is created and refuses any
+later change, so to point at another database create a new config.
+Cloudflare never returns it on read. Mutually exclusive with origin.
+
+### spec.integration.provider
+
+`enum` · required
+
+The integration provider. PlanetScale is the only provider Cloudflare
+offers.
+
+- rule: integration.provider must be planetscale
+- rule: {"required":true,"enum":{"definedOnly":true}}
+
+Allowed values (use exactly as shown):
+
+- `integration_provider_unspecified` -- Unspecified provider (invalid).
+- `planetscale` -- PlanetScale (Postgres or MySQL databases hosted by PlanetScale).
+
+### spec.integration.organizationName
+
+`string` · required
+
+The PlanetScale organization that owns the database.
+
+- rule: {"required":true}
+
+### spec.integration.databaseName
+
+`string` · required
+
+The PlanetScale database.
+
+- rule: {"required":true}
+
+### spec.integration.databaseBranchName
+
+`string` · required
+
+The PlanetScale database branch to connect to (e.g. "main").
+
+- rule: {"required":true}
+
+### spec.integration.scheme
+
+`enum` · required
+
+Wire protocol of the PlanetScale database: postgres (or its alias
+postgresql) for PlanetScale Postgres, mysql for PlanetScale MySQL.
+
+- rule: integration.scheme must be one of postgres, postgresql, or mysql
+- rule: {"required":true,"enum":{"definedOnly":true}}
+
+Allowed values (use exactly as shown):
+
+- `scheme_unspecified` -- Unspecified scheme (invalid).
+- `postgres` -- PostgreSQL over the postgres wire protocol.
+- `postgresql` -- PostgreSQL (alias accepted by the API; identical behavior to postgres).
+- `mysql` -- MySQL over the mysql wire protocol.
+
+### spec.integration.customDatabaseName
+
+`string`
+
+The database name to use when connecting. Leave empty for the engine
+default ("postgres" for PostgreSQL, "mysql" for MySQL).
+
 ## Validation Rules
 
+- `spec.origin_xor_integration`: set exactly one of origin (connection details) or integration (a PlanetScale database whose credentials Cloudflare provisions)
 - `mtls.not_with_vpc_service`: mtls cannot be combined with a VPC Service origin (origin.service_id); TLS is managed on the VPC Service
 
 ## Outputs

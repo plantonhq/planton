@@ -75,6 +75,17 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessPolicySpec Custom Validation T
 			}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+		ginkgo.It("accepts service_token_tag rules in include, exclude and require of a non_identity policy", func() {
+			in := validPolicy()
+			in.Spec.Decision = CloudflareZeroTrustAccessPolicyDecision_non_identity
+			tag := func(k, v string) *CloudflareAccessRule {
+				return &CloudflareAccessRule{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: k, Value: v}}}
+			}
+			in.Spec.Include = []*CloudflareAccessRule{tag("team", "platform")}
+			in.Spec.Exclude = []*CloudflareAccessRule{tag("env.tier", "sandbox")}
+			in.Spec.Require = []*CloudflareAccessRule{tag("équipe_1-a", "Data Platform")}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
@@ -128,6 +139,42 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessPolicySpec Custom Validation T
 				Rdp: &CloudflareZeroTrustAccessPolicyRdpRules{
 					AllowedClipboardLocalToRemoteFormats: []string{"image"},
 				},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+		ginkgo.It("rejects a service_token_tag rule in a policy whose decision is not non_identity", func() {
+			in := validPolicy()
+			in.Spec.Decision = CloudflareZeroTrustAccessPolicyDecision_deny
+			in.Spec.Include = []*CloudflareAccessRule{{Rule: &CloudflareAccessRule_Everyone{Everyone: &AccessRuleEmpty{}}}}
+			in.Spec.Exclude = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: "lane", Value: "excluded"}}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+		ginkgo.It("rejects a service_token_tag rule with an empty key or value", func() {
+			in := validPolicy()
+			in.Spec.Include = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: "", Value: "platform"}}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			in.Spec.Include = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: "team", Value: ""}}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects a service_token_tag key with characters outside letters, digits, _ . -", func() {
+			in := validPolicy()
+			in.Spec.Include = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: "team name", Value: "platform"}}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects a service_token_tag value holding a NUL character", func() {
+			in := validPolicy()
+			in.Spec.Include = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_ServiceTokenTag{ServiceTokenTag: &AccessRuleServiceTokenTag{Key: "team", Value: "plat\x00form"}}},
 			}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})

@@ -306,6 +306,16 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		args.Ssl = pulumi.String(ap.Ssl)
 	}
 	args.Sxg = optBool(ap.Sxg)
+	args.WebmcpEnabled = optBool(ap.WebmcpEnabled)
+	// A present wrapper is always sent, even empty: an empty list disables
+	// every pack, while an absent wrapper keeps the live selection.
+	if ap.WebmcpPacks != nil {
+		packs := pulumi.StringArray{}
+		for _, pack := range ap.WebmcpPacks.Values {
+			packs = append(packs, pulumi.String(pack))
+		}
+		args.WebmcpPacks = packs
+	}
 
 	// Cache (set_cache_settings)
 	if ap.Cache {

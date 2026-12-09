@@ -1,5 +1,6 @@
 # A complete, protovalidate-valid CloudflareBotManagement example: the free
-# Bot Fight Mode toggle plus the AI-crawler controls. SBFM and Enterprise
+# Bot Fight Mode toggle plus the AI-crawler controls and the personal-agent
+# actions. SBFM and Enterprise
 # fields are omitted -- set them only on zones whose plan includes them (the
 # API rejects fields the plan does not carry).
 apiVersion: cloudflare.planton.dev/v1alpha1
@@ -15,3 +16,6 @@ spec:
   ai_bots_protection: block
   crawler_protection: enabled
   is_robots_txt_managed: true
+  ai_agents:
+    openai_agent: block
+    google_agent: block

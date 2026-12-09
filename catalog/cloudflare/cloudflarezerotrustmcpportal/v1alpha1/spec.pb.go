@@ -53,10 +53,21 @@ type CloudflareZeroTrustMcpPortalSpec struct {
 	Name string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	// A free-form description of the portal.
 	Description string `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
-	// Whether users may connect coding agents in code mode (the portal
-	// feature that lets clients execute code against portal tools).
-	// Cloudflare's default is enabled; set false to disable.
-	AllowCodeMode *bool `protobuf:"varint,6,opt,name=allow_code_mode,json=allowCodeMode,proto3,oneof" json:"allow_code_mode,omitempty"`
+	// The portal's Code Mode policy: whether connecting clients may execute
+	// code against portal tools instead of calling them one at a time.
+	//
+	//	off        -- Code Mode is unavailable; the codemode query parameter
+	//	              is ignored.
+	//	opt_in     -- Code Mode is off by default; a client turns it on by
+	//	              connecting with ?codemode=search_and_execute.
+	//	default_on -- Code Mode is on by default; a client opts out by
+	//	              connecting with ?codemode=off.
+	//	enforced   -- Code Mode is always on; the query parameter is ignored.
+	//
+	// Unset sends nothing: a new portal starts at opt_in, and an existing
+	// portal keeps the policy it holds (including one set in the dashboard).
+	// Changing it updates the portal in place.
+	CodeMode *string `protobuf:"bytes,6,opt,name=code_mode,json=codeMode,proto3,oneof" json:"code_mode,omitempty"`
 	// When true, portal traffic is additionally filtered by Secure Web
 	// Gateway policies.
 	SecureWebGateway *bool `protobuf:"varint,7,opt,name=secure_web_gateway,json=secureWebGateway,proto3,oneof" json:"secure_web_gateway,omitempty"`
@@ -132,11 +143,11 @@ func (x *CloudflareZeroTrustMcpPortalSpec) GetDescription() string {
 	return ""
 }
 
-func (x *CloudflareZeroTrustMcpPortalSpec) GetAllowCodeMode() bool {
-	if x != nil && x.AllowCodeMode != nil {
-		return *x.AllowCodeMode
+func (x *CloudflareZeroTrustMcpPortalSpec) GetCodeMode() string {
+	if x != nil && x.CodeMode != nil {
+		return *x.CodeMode
 	}
-	return false
+	return ""
 }
 
 func (x *CloudflareZeroTrustMcpPortalSpec) GetSecureWebGateway() bool {
@@ -331,7 +342,7 @@ var File_catalog_cloudflare_cloudflarezerotrustmcpportal_v1alpha1_spec_proto pro
 
 const file_catalog_cloudflare_cloudflarezerotrustmcpportal_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ccatalog/cloudflare/cloudflarezerotrustmcpportal/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflarezerotrustmcpportal.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc8\x04\n" +
+	"Ccatalog/cloudflare/cloudflarezerotrustmcpportal/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflarezerotrustmcpportal.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbc\x05\n" +
 	" CloudflareZeroTrustMcpPortalSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -339,11 +350,13 @@ const file_catalog_cloudflare_cloudflarezerotrustmcpportal_v1alpha1_spec_proto_r
 	"\tportal_id\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bportalId\x12\"\n" +
 	"\bhostname\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bhostname\x12\x1a\n" +
 	"\x04name\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\x125\n" +
-	"\x0fallow_code_mode\x18\x06 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\rallowCodeMode\x88\x01\x01\x121\n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\xae\x01\n" +
+	"\tcode_mode\x18\x06 \x01(\tB\x8b\x01\xbaH\x87\x01\xba\x01\x83\x01\n" +
+	"\x10code_mode.values\x12:code_mode must be one of off, opt_in, default_on, enforced\x1a3this in ['off', 'opt_in', 'default_on', 'enforced']H\x00R\bcodeMode\x88\x01\x01\x121\n" +
 	"\x12secure_web_gateway\x18\a \x01(\bH\x01R\x10secureWebGateway\x88\x01\x01\x12z\n" +
-	"\aservers\x18\b \x03(\v2`.dev.planton.cloudflare.cloudflarezerotrustmcpportal.v1alpha1.CloudflareZeroTrustMcpPortalServerR\aserversB\x12\n" +
-	"\x10_allow_code_modeB\x15\n" +
+	"\aservers\x18\b \x03(\v2`.dev.planton.cloudflare.cloudflarezerotrustmcpportal.v1alpha1.CloudflareZeroTrustMcpPortalServerR\aserversB\f\n" +
+	"\n" +
+	"_code_modeB\x15\n" +
 	"\x13_secure_web_gateway\"\xbd\x04\n" +
 	"\"CloudflareZeroTrustMcpPortalServer\x12x\n" +
 	"\tserver_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\xbaH\x03\xc8\x01\x01\x88\xd4a\xfb6\x92\xd4a\x18status.outputs.server_idR\bserverId\x12.\n" +

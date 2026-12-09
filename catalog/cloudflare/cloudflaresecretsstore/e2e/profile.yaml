@@ -13,7 +13,11 @@ spec:
   # store has a new id -- recorded in the session changelog). Any future lane
   # on this account inherits that pattern: verify the default store is empty,
   # escalate, delete, restore. Every field is create-only; the idempotency
-  # re-plan measured empty.
+  # re-plan measured empty. Deliberately not live: force -- the account's
+  # single store slot is already held by this lane's arm, and a configured
+  # force never survives an import (Cloudflare does not return it), so its
+  # round-trip would plan a replacement by construction; it is proven by a
+  # real offline plan at e2e/force-plan.yaml.
   tier: 1
   status: green
   # LIVE-PROVEN 2026-08-27: minimal on both engines, full lifecycle, all

@@ -11,6 +11,7 @@ spec:
   hostname: mcp.example.com
   name: Engineering Tools
   description: MCP servers for the engineering org
+  code_mode: default_on
   servers:
     - server_id:
         value: docs-search

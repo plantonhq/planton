@@ -44,7 +44,7 @@ spec:
       field_path: type
       evidence:
         type: spec_default
-        reference: Prefer OIDC/SAML/Okta/Azure AD over onetimepin for production doors; onetimepin is a fallback with no IdP-side MFA.
+        reference: Prefer OIDC/SAML/Okta/Azure AD/Duo or passkeys over onetimepin for production doors; onetimepin is a fallback with no IdP-side MFA. A SAML provider can also force a fresh IdP sign-in on every Access login (config.force_authn).
     - control_id: strong-user-auth
       status: not_applicable
       notes: This resource selects which IdP authenticates Access users (type plus per-type config) -- the strength of the credentials those users present is enforced at that IdP; the weak onetimepin fallback is flagged under no-legacy-auth.

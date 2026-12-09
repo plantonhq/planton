@@ -28,10 +28,14 @@ const (
 // named container -- the secrets inside it are managed by
 // CloudflareSecretsStoreSecret resources referencing this store.
 //
-// Two hard provider facts shape how this resource behaves:
-//   - EVERY field is create-only: changing the name (or account) replaces
-//     the store, destroying every secret inside it. Treat the store as
-//     permanent infrastructure and name it accordingly.
+// Three hard provider facts shape how this resource behaves:
+//   - EVERY field is create-only: changing the name, the account or force
+//     replaces the store. Replacing deletes the old store first, which
+//     Cloudflare refuses (409) while it holds secrets unless force was
+//     already in effect, and with force it takes every secret along. Treat
+//     the store as permanent infrastructure and name it accordingly.
+//   - Destroy of a store that still holds secrets is refused unless force is
+//     set; with force, destroy deletes every secret in it first.
 //   - Cloudflare currently allows ONE store per account ("default"-style
 //     deployments): creating a second store fails at the API. If the
 //     account already has a store (e.g. created from the dashboard), adopt
@@ -40,9 +44,18 @@ type CloudflareSecretsStoreSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account the store belongs to.
 	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// The store's name. Create-only: renaming replaces the store AND every
-	// secret it holds.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The store's name. Create-only: renaming replaces the store, which fails
+	// while it holds secrets unless force is in effect (and then deletes them).
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// Whether destroying the store first deletes every secret in it. Unset or
+	// false: Cloudflare refuses (409) to delete a store that still holds
+	// secrets, so destroy fails until they are removed. True: destroy, and any
+	// replacement, cascade-deletes the secrets and then the store. Sent only
+	// when set. Decide it at creation: changing it later replaces the store,
+	// and that replacement deletes the store under the setting it was created
+	// with, so it fails while the store holds secrets. An adopted store never
+	// carries force, since Cloudflare does not return it.
+	Force         *bool `protobuf:"varint,3,opt,name=force,proto3,oneof" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -91,16 +104,25 @@ func (x *CloudflareSecretsStoreSpec) GetName() string {
 	return ""
 }
 
+func (x *CloudflareSecretsStoreSpec) GetForce() bool {
+	if x != nil && x.Force != nil {
+		return *x.Force
+	}
+	return false
+}
+
 var File_catalog_cloudflare_cloudflaresecretsstore_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflaresecretsstore_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/cloudflare/cloudflaresecretsstore/v1alpha1/spec.proto\x126dev.planton.cloudflare.cloudflaresecretsstore.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xc6\x01\n" +
+	"=catalog/cloudflare/cloudflaresecretsstore/v1alpha1/spec.proto\x126dev.planton.cloudflare.cloudflaresecretsstore.v1alpha1\x1a\x1bbuf/validate/validate.proto\"\xeb\x01\n" +
 	"\x1aCloudflareSecretsStoreSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a!this.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01R\taccountId\x12\x1a\n" +
-	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04nameB\xb4\x03\n" +
+	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x19\n" +
+	"\x05force\x18\x03 \x01(\bH\x00R\x05force\x88\x01\x01B\b\n" +
+	"\x06_forceB\xb4\x03\n" +
 	":com.dev.planton.cloudflare.cloudflaresecretsstore.v1alpha1B\tSpecProtoP\x01Zngithub.com/plantonhq/planton/catalog/cloudflare/cloudflaresecretsstore/v1alpha1;cloudflaresecretsstorev1alpha1\xa2\x02\x04DPCC\xaa\x026Dev.Planton.Cloudflare.Cloudflaresecretsstore.V1alpha1\xca\x026Dev\\Planton\\Cloudflare\\Cloudflaresecretsstore\\V1alpha1\xe2\x02BDev\\Planton\\Cloudflare\\Cloudflaresecretsstore\\V1alpha1\\GPBMetadata\xea\x02:Dev::Planton::Cloudflare::Cloudflaresecretsstore::V1alpha1b\x06proto3"
 
 var (
@@ -132,6 +154,7 @@ func file_catalog_cloudflare_cloudflaresecretsstore_v1alpha1_spec_proto_init() {
 	if File_catalog_cloudflare_cloudflaresecretsstore_v1alpha1_spec_proto != nil {
 		return
 	}
+	file_catalog_cloudflare_cloudflaresecretsstore_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

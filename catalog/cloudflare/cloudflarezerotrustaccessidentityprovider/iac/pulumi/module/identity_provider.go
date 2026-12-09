@@ -79,7 +79,11 @@ func identityProvider(
 func buildConfigArgs(
 	config *cloudflarezerotrustaccessidentityproviderv1alpha1.CloudflareZeroTrustAccessIdentityProviderConfig,
 ) *zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigArgs {
-	configArgs := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigArgs{}
+	// login_page_auto_prompt has a provider default (false), so omitting it
+	// resets it: it is always sent.
+	configArgs := &zerotrustaccessidentityprovider.ZeroTrustAccessIdentityProviderConfigArgs{
+		LoginPageAutoPrompt: pulumi.BoolPtr(config.GetLoginPageAutoPrompt()),
+	}
 	if config == nil {
 		return configArgs
 	}
@@ -125,6 +129,9 @@ func buildConfigArgs(
 	// google-apps family.
 	if config.AppsDomain != "" {
 		configArgs.AppsDomain = pulumi.StringPtr(config.AppsDomain)
+	}
+	if config.UseLoginHint != nil {
+		configArgs.UseLoginHint = pulumi.BoolPtr(*config.UseLoginHint)
 	}
 
 	// oidc family.
@@ -182,6 +189,7 @@ func buildConfigArgs(
 	if len(config.IdpPublicCerts) > 0 {
 		configArgs.IdpPublicCerts = pulumi.ToStringArray(config.IdpPublicCerts)
 	}
+	// issuer_url also rides the duo type (its Generic OIDC issuer).
 	if config.IssuerUrl != "" {
 		configArgs.IssuerUrl = pulumi.StringPtr(config.IssuerUrl)
 	}
@@ -190,6 +198,15 @@ func buildConfigArgs(
 	}
 	if config.SsoTargetUrl != "" {
 		configArgs.SsoTargetUrl = pulumi.StringPtr(config.SsoTargetUrl)
+	}
+	if config.MetadataUrl != "" {
+		configArgs.MetadataUrl = pulumi.StringPtr(config.MetadataUrl)
+	}
+	if config.ForceAuthn != nil {
+		configArgs.ForceAuthn = pulumi.BoolPtr(*config.ForceAuthn)
+	}
+	if config.MaxSsoUrlLength != nil {
+		configArgs.MaxSsoUrlLength = pulumi.IntPtr(int(*config.MaxSsoUrlLength))
 	}
 
 	if config.RestrictToAccountMembers != nil {

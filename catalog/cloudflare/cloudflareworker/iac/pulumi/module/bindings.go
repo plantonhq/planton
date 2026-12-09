@@ -107,6 +107,18 @@ func buildBindings(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) workerss
 		if b.DispatchNamespace != "" {
 			args.DispatchNamespace = pulumi.String(b.DispatchNamespace)
 		}
+		// Each retry limit is sent only when set: an unset one keeps its
+		// runtime default, and zero attempts is a real value (no retries).
+		if r := b.Retry; r != nil && (r.MaxAttempts != nil || r.TimeoutMs != nil) {
+			retry := &workersscript.WorkersScriptBindingRetryArgs{}
+			if r.MaxAttempts != nil {
+				retry.MaxAttempts = pulumi.IntPtr(int(r.GetMaxAttempts()))
+			}
+			if r.TimeoutMs != nil {
+				retry.TimeoutMs = pulumi.IntPtr(int(r.GetTimeoutMs()))
+			}
+			args.Retry = retry
+		}
 		bindings = append(bindings, args)
 	}
 	for _, b := range spec.AnalyticsEngineDatasets {
@@ -164,6 +176,9 @@ func buildBindings(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) workerss
 				}
 				if w.Environment != "" {
 					wa.Environment = pulumi.String(w.Environment)
+				}
+				if w.Entrypoint != "" {
+					wa.Entrypoint = pulumi.String(w.Entrypoint)
 				}
 				out.Worker = wa
 			}
@@ -294,9 +309,6 @@ func buildBindings(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) workerss
 		if b.Namespace != "" {
 			args.Namespace = pulumi.String(b.Namespace)
 		}
-		if b.AppId != "" {
-			args.AppId = pulumi.String(b.AppId)
-		}
 		bindings = append(bindings, args)
 	}
 	for _, b := range spec.AiSearchNamespaces {
@@ -350,6 +362,40 @@ func buildBindings(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) workerss
 			Name:    pulumi.String(b.Name),
 			Type:    pulumi.String("tail_consumer"),
 			Service: pulumi.String(fkValue(b.Service)),
+		})
+	}
+	for _, b := range spec.WorkerLoaders {
+		bindings = append(bindings, workersscript.WorkersScriptBindingArgs{
+			Name: pulumi.String(b.Name),
+			Type: pulumi.String("worker_loader"),
+		})
+	}
+	for _, b := range spec.Messaging {
+		bindings = append(bindings, workersscript.WorkersScriptBindingArgs{
+			Name:      pulumi.String(b.Name),
+			Type:      pulumi.String("messaging"),
+			Namespace: pulumi.String(b.Namespace),
+		})
+	}
+	for _, b := range spec.Artifacts {
+		bindings = append(bindings, workersscript.WorkersScriptBindingArgs{
+			Name:      pulumi.String(b.Name),
+			Type:      pulumi.String("artifacts"),
+			Namespace: pulumi.String(b.Namespace),
+		})
+	}
+	for _, b := range spec.K2 {
+		bindings = append(bindings, workersscript.WorkersScriptBindingArgs{
+			Name:   pulumi.String(b.Name),
+			Type:   pulumi.String("k2"),
+			Stream: pulumi.String(b.Stream),
+		})
+	}
+	for _, b := range spec.Flagship {
+		bindings = append(bindings, workersscript.WorkersScriptBindingArgs{
+			Name:  pulumi.String(b.Name),
+			Type:  pulumi.String("flagship"),
+			AppId: pulumi.String(b.AppId),
 		})
 	}
 	// Assets binding (env.<NAME>) for full-stack workers that read assets in code.

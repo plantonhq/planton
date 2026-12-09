@@ -93,6 +93,19 @@ resource "cloudflare_zero_trust_gateway_settings" "main" {
     tls_decrypt = try(var.spec.settings.tls_decrypt, null) != null ? {
       enabled = try(var.spec.settings.tls_decrypt.enabled, null)
     } : null
+
+    # Per-region TLS interception, keyed by Data Localization Suite region
+    # key. The certificate reference arrives as its literal id.
+    regions = length(try(var.spec.settings.regions, {})) > 0 ? {
+      for region, regional in var.spec.settings.regions : region => {
+        tls_decrypt = try(regional.tls_decrypt, null) != null ? {
+          enabled = try(regional.tls_decrypt.enabled, null)
+        } : null
+        certificate = try(regional.certificate, null) != null ? {
+          id = regional.certificate.id
+        } : null
+      }
+    } : null
   }
 }
 

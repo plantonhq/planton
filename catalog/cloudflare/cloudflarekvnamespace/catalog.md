@@ -1,6 +1,6 @@
 # Cloudflare KV Namespace
 
-Deploys a Workers KV namespace on Cloudflare for globally replicated, eventually consistent key-value storage at the edge. The namespace is the container: Workers bind it for low-latency reads across Cloudflare's network, and individual entries are seeded as `CloudflareWorkersKvPair` resources or written by the application at runtime. Writes can take up to about 60 seconds to become visible from every edge location, which makes KV right for read-heavy configuration and content and wrong for counters, locks, or read-after-write workloads.
+Deploys a Workers KV namespace on Cloudflare for globally replicated, eventually consistent key-value storage at the edge. The namespace is the container: Workers bind it for low-latency reads across Cloudflare's network, and individual entries are seeded as `CloudflareWorkersKvPair` resources or written by the application at runtime. In a classic namespace writes can take up to about 60 seconds to become visible from every edge location (a KV Instant namespace replicates them in well under a second), which makes KV right for read-heavy configuration and content and wrong for counters, locks, or read-after-write workloads.
 
 ## What Gets Created
 
@@ -53,7 +53,11 @@ These are the most important decisions when configuring a KV namespace. Explore 
 
 **Namespace name (`namespaceName`)** — the title is account-unique identity: creating a second namespace with the same title in the account fails. Name namespaces for their purpose (`app-config-prod`), not their consumer — several Workers can bind one namespace. Up to 64 characters, visible in the Cloudflare dashboard.
 
-**Eventual consistency is the contract** — a written value can take up to ~60 seconds to be visible from every edge location. If the workload needs read-after-write consistency, counters, or locks, this is the wrong store — reach for Durable Objects or D1 instead of fighting KV's replication model.
+**Residency (`jurisdiction`)** — `eu`, `us` or `fedramp` keeps the namespace's data durably stored inside that boundary; leave it empty when no residency rule applies. It is fixed at creation: a change replaces the namespace and deletes every entry.
+
+**Mode (`mode`)** — `instant` creates a KV Instant namespace: writes reach every edge location in well under a second, in exchange for tight limits (no per-key metadata, keys up to 300 bytes, about 1 MB and 10,000 keys per namespace, one write per second) and per-operation write pricing. KV Instant is in private beta, so the account must be enrolled. Leave it empty for a classic namespace. Like the jurisdiction, it is fixed at creation and a change replaces the namespace.
+
+**Eventual consistency is the contract** — in a classic namespace, a written value can take up to ~60 seconds to be visible from every edge location. If the workload needs read-after-write consistency, counters, or locks, this is the wrong store — reach for Durable Objects or D1 instead of fighting KV's replication model.
 
 **Destroy deletes every entry, immediately** — there is no recycle bin. Entries seeded through `CloudflareWorkersKvPair` are recorded in IaC and can be re-created; runtime-written data is simply gone. Treat a namespace holding runtime data as a stateful resource when planning teardown.
 

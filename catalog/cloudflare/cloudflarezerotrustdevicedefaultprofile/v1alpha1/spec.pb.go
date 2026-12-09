@@ -135,8 +135,26 @@ type CloudflareZeroTrustDeviceDefaultProfileSpec struct {
 	// managing this fold needs a user-actor credential (a user-owned token
 	// or API key + email).
 	ZoneCertificates *CloudflareZeroTrustDeviceDefaultProfileZoneCertificates `protobuf:"bytes,22,opt,name=zone_certificates,json=zoneCertificates,proto3" json:"zone_certificates,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// A description of the profile, shown in the dashboard. The manifest owns
+	// it: leaving it empty clears a description set in the dashboard on the
+	// next apply.
+	Description string `protobuf:"bytes,23,opt,name=description,proto3" json:"description,omitempty"`
+	// Whether the WARP client may silently re-authenticate the user with
+	// device credentials (Microsoft Entra) instead of prompting for
+	// browser-based re-authentication. Defaults to false; always sent, so a
+	// value set in the dashboard is reset unless the manifest declares it.
+	EnableDeviceCredentialAuthentication bool `protobuf:"varint,24,opt,name=enable_device_credential_authentication,json=enableDeviceCredentialAuthentication,proto3" json:"enable_device_credential_authentication,omitempty"`
+	// Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+	// tunnel interface. Off by default for security; turn it on only for
+	// legacy name resolution that needs it. Always sent, so a value set in the
+	// dashboard is reset unless the manifest declares it.
+	EnableNetbt bool `protobuf:"varint,25,opt,name=enable_netbt,json=enableNetbt,proto3" json:"enable_netbt,omitempty"`
+	// Windows only: whether uninstalling the WARP client requires an override
+	// code. Defaults to false; always sent, so a value set in the dashboard is
+	// reset unless the manifest declares it.
+	UninstallProtection bool `protobuf:"varint,26,opt,name=uninstall_protection,json=uninstallProtection,proto3" json:"uninstall_protection,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) Reset() {
@@ -321,6 +339,34 @@ func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) GetZoneCertificates() *Clo
 		return x.ZoneCertificates
 	}
 	return nil
+}
+
+func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) GetEnableDeviceCredentialAuthentication() bool {
+	if x != nil {
+		return x.EnableDeviceCredentialAuthentication
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) GetEnableNetbt() bool {
+	if x != nil {
+		return x.EnableNetbt
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustDeviceDefaultProfileSpec) GetUninstallProtection() bool {
+	if x != nil {
+		return x.UninstallProtection
+	}
+	return false
 }
 
 // CloudflareZeroTrustDeviceDefaultProfileSplitTunnelEntry is one split
@@ -693,7 +739,7 @@ var File_catalog_cloudflare_cloudflarezerotrustdevicedefaultprofile_v1alpha1_spe
 
 const file_catalog_cloudflare_cloudflarezerotrustdevicedefaultprofile_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ncatalog/cloudflare/cloudflarezerotrustdevicedefaultprofile/v1alpha1/spec.proto\x12Gdev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x86\x14\n" +
+	"Ncatalog/cloudflare/cloudflarezerotrustdevicedefaultprofile/v1alpha1/spec.proto\x12Gdev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xd5\x15\n" +
 	"+CloudflareZeroTrustDeviceDefaultProfileSpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
@@ -722,7 +768,11 @@ const file_catalog_cloudflare_cloudflarezerotrustdevicedefaultprofile_v1alpha1_s
 	"\x10virtual_networks\x18\x13 \x01(\v2\x7f.dev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1.CloudflareZeroTrustDeviceDefaultProfileVirtualNetworksR\x0fvirtualNetworks\x12\xaf\x01\n" +
 	"\x13dns_search_suffixes\x18\x14 \x03(\v2\x7f.dev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1.CloudflareZeroTrustDeviceDefaultProfileDnsSearchSuffixR\x11dnsSearchSuffixes\x12\xa9\x01\n" +
 	"\x10fallback_domains\x18\x15 \x03(\v2~.dev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1.CloudflareZeroTrustDeviceDefaultProfileFallbackDomainR\x0ffallbackDomains\x12\xae\x01\n" +
-	"\x11zone_certificates\x18\x16 \x01(\v2\x80\x01.dev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1.CloudflareZeroTrustDeviceDefaultProfileZoneCertificatesR\x10zoneCertificates:\xbe\x01\xbaH\xba\x01\x1a\xb7\x01\n" +
+	"\x11zone_certificates\x18\x16 \x01(\v2\x80\x01.dev.planton.cloudflare.cloudflarezerotrustdevicedefaultprofile.v1alpha1.CloudflareZeroTrustDeviceDefaultProfileZoneCertificatesR\x10zoneCertificates\x12 \n" +
+	"\vdescription\x18\x17 \x01(\tR\vdescription\x12U\n" +
+	"'enable_device_credential_authentication\x18\x18 \x01(\bR$enableDeviceCredentialAuthentication\x12!\n" +
+	"\fenable_netbt\x18\x19 \x01(\bR\venableNetbt\x121\n" +
+	"\x14uninstall_protection\x18\x1a \x01(\bR\x13uninstallProtection:\xbe\x01\xbaH\xba\x01\x1a\xb7\x01\n" +
 	"\x18spec.exclude_xor_include\x12dexclude and include cannot both be set -- a profile runs in exclude mode or include mode, never both\x1a5!(this.exclude.size() > 0 && this.include.size() > 0)B\x14\n" +
 	"\x12_allow_mode_switchB\x10\n" +
 	"\x0e_allow_updatesB\x13\n" +

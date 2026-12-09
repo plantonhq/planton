@@ -4,8 +4,8 @@
 # cloudflare_zero_trust_device_custom_profile_local_domain_fallback at the
 # pinned provider version. Unlisted arguments (account_id, name, match,
 # precedence, enabled, description, the toggle body, support_url,
-# tunnel_protocol, lan_allow_minutes, lan_allow_subnet_size) match spec
-# fields by exact name.
+# tunnel_protocol, lan_allow_minutes, lan_allow_subnet_size, profile_type)
+# match spec fields by exact name.
 resources:
   cloudflare_zero_trust_device_custom_profile:
     mappings:
@@ -41,6 +41,12 @@ resources:
         arg: dns_search_suffixes
       - spec: spec.dns_search_suffixes.description
         arg: dns_search_suffixes
+      # browser_extension_config is a nested attribute; fan-in of every spec
+      # leaf.
+      - spec: spec.browser_extension_config.proxy_control
+        arg: browser_extension_config
+      - spec: spec.browser_extension_config.proxy_enabled
+        arg: browser_extension_config
     exclusions:
       # China-network Global Acceleration endpoints: Cloudflare enables the
       # feature per account through an account representative, so no

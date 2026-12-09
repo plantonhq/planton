@@ -176,11 +176,14 @@ message CloudflareZeroTrustDevicePostureRuleInput {
   optional int64 update_window_days = 22 [(buf.validate.field).int64.gte = 0];
 
   // Required compliance state reported by the MDM (intune and
-  // workspace_one checks).
+  // workspace_one checks): compliant, noncompliant, unknown, notapplicable,
+  // ingraceperiod, error, conflict (the MDM holds conflicting policies for
+  // the device) or configmanager (compliance is managed by Configuration
+  // Manager co-management).
   string compliance_status = 23 [(buf.validate.field).cel = {
     id: "compliance_status.values"
-    message: "compliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error"
-    expression: "this == '' || this in ['compliant', 'noncompliant', 'unknown', 'notapplicable', 'ingraceperiod', 'error']"
+    message: "compliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error, conflict, configmanager"
+    expression: "this == '' || this in ['compliant', 'noncompliant', 'unknown', 'notapplicable', 'ingraceperiod', 'error', 'conflict', 'configmanager']"
   }];
 
   // The posture integration this service-to-service check reads (*_s2s,

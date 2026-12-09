@@ -337,12 +337,17 @@ var verifiers = map[string]Verifier{
 	},
 	// A KV entry's existence GET is the value endpoint (200 with the raw
 	// value when present). Keys are path-escaped by the API client; scenario
-	// keys stay slash-free so the import ID stays parseable too.
+	// keys stay slash-free so the import ID stays parseable too. The value
+	// endpoint is eventually consistent in both directions: a key written a
+	// moment ago can still read 404, and a key deleted a moment ago can
+	// still read 200 (measured live 2026-12-09, Cloudflare documents up to
+	// 60 seconds of propagation), so the absence probe rides out that window.
 	"cloudflareworkerskvpair": &apiPathVerifier{
 		kind:          "cloudflareworkerskvpair",
 		pathFormat:    "accounts/%s/storage/kv/namespaces/%s/values/%s",
 		outputKeys:    []string{"namespace_id", "key_name"},
 		accountScoped: true,
+		absentRetries: 75,
 	},
 	// Note the singular "database" in the D1 path -- the provider's own Read
 	// path, not the plural most Cloudflare collections use.

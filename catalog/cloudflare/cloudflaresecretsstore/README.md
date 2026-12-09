@@ -4,7 +4,7 @@
 
 `CloudflareSecretsStore` creates the account-level Secrets Store: the vault that holds secrets consumed by Workers bindings, AI Gateway authentication, and other Cloudflare surfaces. The store itself is just a named container -- the secrets inside it are managed by `CloudflareSecretsStoreSecret` resources referencing this store.
 
-Two hard provider facts shape this resource: EVERY field is create-only (a name change replaces the store, destroying every secret inside it), and Cloudflare currently allows ONE store per account -- creating a second fails at the API.
+Three hard provider facts shape this resource: EVERY field is create-only (a name change replaces the store), Cloudflare refuses to delete a store that still holds secrets unless `force` is set (and with `force`, deleting the store deletes every secret in it), and Cloudflare currently allows ONE store per account -- creating a second fails at the API.
 
 ## Key Features
 
@@ -31,7 +31,13 @@ Two hard provider facts shape this resource: EVERY field is create-only (a name 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `account_id` | string | Yes | The Cloudflare account (32-hex). |
-| `name` | string | Yes | The store's name. Create-only: renaming replaces the store AND every secret it holds. |
+| `name` | string | Yes | The store's name. Create-only: renaming replaces the store, which fails while it holds secrets unless `force` is in effect (and then deletes them). |
+
+### Optional Fields
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `force` | bool | No | Whether destroying the store first deletes every secret in it. Unset or `false`: Cloudflare refuses (409) to delete a store that still holds secrets. `true`: destroy cascade-deletes the secrets, then the store. Decide it at creation: changing it later replaces the store. |
 
 ### Outputs
 
@@ -53,7 +59,12 @@ spec:
 
 ## Destroy Semantics
 
-Destroy is a real delete -- and it takes every secret in the store with it. Treat the store as permanent infrastructure.
+Destroy is a real delete, and what it does with secrets depends on `force`:
+
+- **`force` unset or `false`:** Cloudflare refuses (409) to delete a store that still holds secrets, so destroy fails until every secret is gone (destroy the `CloudflareSecretsStoreSecret` resources first). An empty store deletes normally.
+- **`force: true`:** destroy deletes every secret in the store, then the store. Every Worker binding and AI Gateway key reading from it breaks at once.
+
+`force` is a create-time choice. Changing it later replaces the store, and the replacement deletes the old store under the setting it was created with, so it fails while the store holds secrets. An adopted (imported) store never carries `force`, since Cloudflare does not return it. Treat the store as permanent infrastructure either way.
 
 ## The one-store limit
 

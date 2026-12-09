@@ -91,6 +91,19 @@ func application(
 			if d.McpServerId != "" {
 				da.McpServerId = pulumi.StringPtr(d.McpServerId)
 			}
+			if d.WorkerId.GetValue() != "" {
+				da.WorkerId = pulumi.StringPtr(d.WorkerId.GetValue())
+			}
+			if len(d.Overrides) > 0 {
+				var overrides zerotrustaccessapplication.ZeroTrustAccessApplicationDestinationOverrideArray
+				for _, o := range d.Overrides {
+					overrides = append(overrides, &zerotrustaccessapplication.ZeroTrustAccessApplicationDestinationOverrideArgs{
+						PathPattern: pulumi.String(o.PathPattern),
+						Behavior:    pulumi.String(o.Behavior),
+					})
+				}
+				da.Overrides = overrides
+			}
 			dests = append(dests, da)
 		}
 		args.Destinations = dests

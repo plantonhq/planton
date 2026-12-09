@@ -19,7 +19,7 @@ variable "spec" {
     hostname           = string
     name               = string
     description        = optional(string, "")
-    allow_code_mode    = optional(bool)
+    code_mode          = optional(string)
     secure_web_gateway = optional(bool)
     servers = optional(list(object({
       server_id        = string

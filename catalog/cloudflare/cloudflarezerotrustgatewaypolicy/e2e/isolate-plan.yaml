@@ -1,7 +1,8 @@
 # Offline-plan arm: an HTTP isolate policy with v2 browser-isolation controls.
 # Offline because Remote Browser Isolation is a PAID add-on the E2E account
 # does not carry -- an entitlement-gated recorded deferral, never a silent
-# skip. The full biso_admin_controls shape is proven by offline `tofu plan`.
+# skip. The full biso_admin_controls shape is proven by offline `tofu plan`,
+# including read-only keyboard actions (which need version v2).
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareZeroTrustGatewayPolicy
 metadata:
@@ -19,6 +20,6 @@ spec:
       copy: remote_only
       download: remote_only
       paste: disabled
-      keyboard: enabled
+      keyboard: enable_read_only_actions
       printing: disabled
       upload: disabled

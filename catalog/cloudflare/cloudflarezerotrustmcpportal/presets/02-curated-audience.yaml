@@ -8,7 +8,7 @@ spec:
   hostname: mcp-support.example.com
   name: Support Tools
   description: The support team's curated tool set
-  allow_code_mode: false
+  code_mode: "off"
   servers:
     - server_id:
         value: docs-search

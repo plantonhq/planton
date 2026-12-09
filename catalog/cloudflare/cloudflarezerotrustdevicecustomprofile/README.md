@@ -10,6 +10,7 @@
 - **Explicit ordering** -- required `precedence` (lower wins) keeps multi-profile accounts predictable
 - **The full WARP settings body** -- split tunnel, service mode, virtual network scoping, DNS search suffixes, lock-in toggles, LAN access windows
 - **Per-profile fallback list** -- the folded full-replacement companion; rows ride the profile and retire with it
+- **Browser-extension profiles** -- `profile_type: browser_extension` configures the Cloudflare One browser extension's proxy instead of the WARP client
 
 ## Use Cases
 
@@ -44,6 +45,10 @@
 | `virtual_networks` | object | `allowed` (vnet references, min 1) + `default_virtual_network_id`. |
 | `fallback_domains` | list | The folded FULL-REPLACEMENT per-profile fallback list. |
 | `lan_allow_minutes`, `lan_allow_subnet_size` | int | The LAN access window. |
+| `enable_device_credential_authentication` | bool | Silent re-authentication with Microsoft Entra device credentials. Always sent; false by default. |
+| `enable_netbt`, `uninstall_protection` | bool | Windows only: NetBIOS over TCP/IP on the WARP interface, and an override code to uninstall WARP. Always sent; false by default. |
+| `profile_type` | string | `warp` (default) or `browser_extension`. Fixed at create: changing it replaces the profile. |
+| `browser_extension_config` | object | `proxy_control` (`unlocked` or `locked`) and `proxy_enabled`. Required exactly when `profile_type` is `browser_extension`. |
 
 ### Outputs
 

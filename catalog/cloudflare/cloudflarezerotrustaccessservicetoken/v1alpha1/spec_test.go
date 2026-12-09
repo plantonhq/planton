@@ -75,6 +75,17 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessServiceTokenSpec Custom Valida
 			})
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
+
+		ginkgo.It("should accept tags and an explicit enabled state", func() {
+			disabled := false
+			input := validToken(&CloudflareZeroTrustAccessServiceTokenSpec{
+				AccountId: testAccountId,
+				Name:      "ci-deployer",
+				Tags:      map[string]string{"team": "platform", "env": "prod"},
+				Enabled:   &disabled,
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {

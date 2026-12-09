@@ -112,6 +112,8 @@ resources:
         arg: rule_settings
       - spec: spec.rule_settings.forensic_copy.enabled
         arg: rule_settings
+      - spec: spec.rule_settings.forward.worker_id
+        arg: rule_settings
       - spec: spec.rule_settings.ignore_cname_category_matches
         arg: rule_settings
       - spec: spec.rule_settings.insecure_disable_dnssec_validation

@@ -29,5 +29,13 @@ variable "spec" {
 
     # (Optional) Arbitrary JSON metadata associated with the entry.
     metadata = optional(string, "")
+
+    # (Optional) Absolute expiry, in seconds since the Unix epoch. Mutually
+    # exclusive with expiration_ttl. Sent only when set.
+    expiration = optional(number)
+
+    # (Optional) Expiry in seconds after each write (at least 60). Mutually
+    # exclusive with expiration. Sent only when set.
+    expiration_ttl = optional(number)
   })
 }

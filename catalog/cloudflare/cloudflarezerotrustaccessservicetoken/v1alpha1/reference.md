@@ -24,6 +24,9 @@ and set previous_client_secret_expires_at to control how long the OLD secret
 keeps working (extend it to give services time to migrate, or set it in the
 past to kill a compromised secret immediately). The two fields work as a pair.
 
+A token can be switched off without deleting it (enabled), and carries
+key-value tags that Access rules can match on (tags).
+
 ## Example
 
 ```yaml
@@ -35,6 +38,9 @@ spec:
   account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
   name: ci-deployer
   duration: 8760h
+  tags:
+    team: platform
+  enabled: true
 ```
 
 ## Spec Fields
@@ -47,6 +53,8 @@ spec:
 | `spec.duration` | `string` |  |  |  |
 | `spec.clientSecretVersion` | `int32` |  |  |  |
 | `spec.previousClientSecretExpiresAt` | `string` |  |  |  |
+| `spec.tags` | `map<string, string>` |  |  |  |
+| `spec.enabled` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -115,6 +123,31 @@ client_secret_version is set.
 
 - rule: previous_client_secret_expires_at must be an RFC3339 timestamp (e.g. 2026-09-01T00:00:00Z) or empty
 
+### spec.tags
+
+`map<string, string>`
+
+Key-value tags on the token (e.g. {"team": "platform", "env": "prod"}).
+Keys and values are free-form strings. Access policy and group rules
+can match tokens by tag (the service_token_tag selector), so a tag lets
+one rule admit every token that carries it instead of listing token IDs.
+
+The declared map is the whole set: each apply replaces the token's tags
+in place, and an empty map removes them all. Tags added in the dashboard
+are removed at the next apply unless the manifest declares them.
+
+### spec.enabled
+
+`bool` · optional (explicit presence)
+
+Whether the token can authenticate. A disabled token keeps its ID,
+client ID and secrets, but neither its current nor its previous secret
+is accepted until it is enabled again; policy rules still list it.
+Changes in place. Leave unset to keep the token's current state (new
+tokens start enabled). A token Cloudflare reports as leaked is disabled
+automatically and can be enabled again only after a rotation
+(client_secret_version); enabling it before that fails with a 409.
+
 ## Validation Rules
 
 - `spec.account_xor_zone`: set exactly one of account_id or zone_id
@@ -138,6 +171,14 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.zoneId` | CloudflareDnsZone | `status.outputs.zone_id` |
+
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| CloudflareNotificationPolicy | `spec.filters.tokenId` | `status.outputs.service_token_id` |
 
 ## See Also
 

@@ -109,8 +109,11 @@ message CloudflareCustomHostnameSsl {
   ];
 
   // Issue a wildcard certificate that also covers a one-level subdomain of the
-  // hostname (Enterprise feature).
-  bool wildcard = 6;
+  // hostname (Enterprise feature). Unset keeps the certificate's current
+  // setting (Cloudflare reports false for a hostname created without it), so
+  // an adopted hostname imports with no change. Set false explicitly to
+  // manage it off. Changes apply in place.
+  optional bool wildcard = 6;
 
   // A user-uploaded certificate (PEM) to use instead of a Cloudflare-issued one
   // (Enterprise feature). Public certificate material, not a secret; the private

@@ -85,6 +85,33 @@ var _ = ginkgo.Describe("CloudflareAiGatewaySpec Custom Validation Tests", func(
 			gomega.Expect(protovalidate.Validate(validGateway(spec))).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept the S14 guardrail on both sides", func() {
+			spec := baseSpec()
+			spec.Guardrails = &CloudflareAiGatewayGuardrails{
+				Prompt:   &CloudflareAiGatewayGuardrailsControls{S14: "BLOCK"},
+				Response: &CloudflareAiGatewayGuardrailsControls{S14: "FLAG"},
+			}
+			gomega.Expect(protovalidate.Validate(validGateway(spec))).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept both Workers AI billing modes", func() {
+			for _, mode := range []string{"postpaid", "unified"} {
+				spec := baseSpec()
+				spec.WorkersAiBillingMode = mode
+				gomega.Expect(protovalidate.Validate(validGateway(spec))).To(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should accept multi-provider, BYOK-only, and log classification set either way", func() {
+			for _, value := range []bool{true, false} {
+				spec := baseSpec()
+				spec.MultiproviderEnabled = proto.Bool(value)
+				spec.ByokOnly = proto.Bool(value)
+				spec.LogClassification = proto.Bool(value)
+				gomega.Expect(protovalidate.Validate(validGateway(spec))).To(gomega.BeNil())
+			}
+		})
+
 		ginkgo.It("should accept a dynamic route with a conditional graph", func() {
 			spec := baseSpec()
 			spec.DynamicRoutes = []*CloudflareAiGatewayDynamicRoute{{
@@ -175,6 +202,21 @@ var _ = ginkgo.Describe("CloudflareAiGatewaySpec Custom Validation Tests", func(
 				Prompt:   &CloudflareAiGatewayGuardrailsControls{S3: "DENY"},
 				Response: &CloudflareAiGatewayGuardrailsControls{},
 			}
+			gomega.Expect(protovalidate.Validate(validGateway(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an S14 guardrail control outside FLAG/BLOCK", func() {
+			spec := baseSpec()
+			spec.Guardrails = &CloudflareAiGatewayGuardrails{
+				Prompt:   &CloudflareAiGatewayGuardrailsControls{},
+				Response: &CloudflareAiGatewayGuardrailsControls{S14: "flag"},
+			}
+			gomega.Expect(protovalidate.Validate(validGateway(spec))).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an unknown Workers AI billing mode", func() {
+			spec := baseSpec()
+			spec.WorkersAiBillingMode = "prepaid"
 			gomega.Expect(protovalidate.Validate(validGateway(spec))).NotTo(gomega.BeNil())
 		})
 

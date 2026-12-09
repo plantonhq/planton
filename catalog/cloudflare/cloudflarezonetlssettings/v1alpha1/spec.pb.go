@@ -306,8 +306,14 @@ func (x *CloudflareZoneTlsSettingsHostnameSetting) GetCiphers() []string {
 // One certificate-authority hostname association list.
 type CloudflareZoneTlsSettingsCaHostnameAssociation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The hostnames the certificate authority may issue for. An explicit empty
-	// list is not sendable -- provide at least one hostname per managed row.
+	// The hostnames the certificate authority may issue for, as an unordered
+	// set: order carries no meaning and each hostname appears once. Cloudflare
+	// stores hostnames as lowercase punycode, so write them that way (an
+	// internationalized name in its xn-- form): a hostname with uppercase
+	// letters or non-ASCII characters would read back different from the
+	// manifest and re-plan on every apply. An explicit empty list is not
+	// sendable -- provide at least one hostname per managed row. Changes apply
+	// in place.
 	Hostnames []string `protobuf:"bytes,1,rep,name=hostnames,proto3" json:"hostnames,omitempty"`
 	// The mTLS certificate whose hostname associations this row manages. Leave
 	// unset to manage the zone's managed-CA association list instead. Accepts a
@@ -393,9 +399,10 @@ const file_catalog_cloudflare_cloudflarezonetlssettings_v1alpha1_spec_proto_rawD
 	"\aciphers\x18\x04 \x03(\tR\aciphers:\xf4\x01\xbaH\xf0\x01\x1a\xed\x01\n" +
 	"&hostname_setting.at_least_one_override\x12zset at least one of min_tls_version, http2, or ciphers on the hostname row -- a row that overrides nothing manages nothing\x1aGhas(this.min_tls_version) || has(this.http2) || this.ciphers.size() > 0B\x12\n" +
 	"\x10_min_tls_versionB\b\n" +
-	"\x06_http2\"\xe5\x01\n" +
-	".CloudflareZoneTlsSettingsCaHostnameAssociation\x12&\n" +
-	"\thostnames\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\thostnames\x12\x8a\x01\n" +
+	"\x06_http2\"\xdb\x03\n" +
+	".CloudflareZoneTlsSettingsCaHostnameAssociation\x12\x9b\x02\n" +
+	"\thostnames\x18\x01 \x03(\tB\xfc\x01\xbaH\xf8\x01\xba\x01\xed\x01\n" +
+	"\x1chostnames.lowercase_punycode\x12\x8b\x01hostnames must be lowercase ASCII (punycode for internationalized names, such as xn--bcher-kva.example), the form Cloudflare stores them in\x1a?this.all(h, h.matches('^[\\x21-\\x7e]+$') && !h.matches('[A-Z]'))\x92\x01\x04\b\x01\x18\x01R\thostnames\x12\x8a\x01\n" +
 	"\x13mtls_certificate_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\x88\xd4a\xf07\x92\xd4a\x1dstatus.outputs.certificate_idR\x11mtlsCertificateIdB\xc9\x03\n" +
 	"=com.dev.planton.cloudflare.cloudflarezonetlssettings.v1alpha1B\tSpecProtoP\x01Ztgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarezonetlssettings/v1alpha1;cloudflarezonetlssettingsv1alpha1\xa2\x02\x04DPCC\xaa\x029Dev.Planton.Cloudflare.Cloudflarezonetlssettings.V1alpha1\xca\x029Dev\\Planton\\Cloudflare\\Cloudflarezonetlssettings\\V1alpha1\xe2\x02EDev\\Planton\\Cloudflare\\Cloudflarezonetlssettings\\V1alpha1\\GPBMetadata\xea\x02=Dev::Planton::Cloudflare::Cloudflarezonetlssettings::V1alpha1b\x06proto3"
 

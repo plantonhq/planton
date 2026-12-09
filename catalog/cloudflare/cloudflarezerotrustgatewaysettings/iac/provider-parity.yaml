@@ -8,6 +8,12 @@
 # The settings tree deliberately does NOT model custom_certificate: the
 # provider marks that sub-attribute deprecated at v5.23.0 ("use certificate
 # instead"), so the spec carries only the living certificate selector.
+#
+# Nor does it model block_page's read_only, source_account and version:
+# they are metadata Cloudflare echoes when a setting was shared into this
+# account through the Orgs API (read-only here, the sharing account's tag,
+# the shared setting's version), never configuration this account writes.
+# The provider marks them computed; the modules never send them.
 resources:
   cloudflare_zero_trust_gateway_settings:
     mappings:
@@ -78,6 +84,10 @@ resources:
       - spec: spec.settings.sandbox.fallback_action
         arg: settings
       - spec: spec.settings.tls_decrypt.enabled
+        arg: settings
+      - spec: spec.settings.regions.tls_decrypt.enabled
+        arg: settings
+      - spec: spec.settings.regions.certificate.id
         arg: settings
   # The logging singleton folds into the spec's logging field.
   cloudflare_zero_trust_gateway_logging:

@@ -189,6 +189,11 @@ variable "spec" {
         server_side_excludes      = optional(bool)
         ssl                       = optional(string, "")
         sxg                       = optional(bool)
+        webmcp_enabled            = optional(bool)
+        # Present-but-empty disables every pack; absent keeps the live packs.
+        webmcp_packs = optional(object({
+          values = optional(list(string), [])
+        }))
 
         # Cache (set_cache_settings)
         cache                      = optional(bool)

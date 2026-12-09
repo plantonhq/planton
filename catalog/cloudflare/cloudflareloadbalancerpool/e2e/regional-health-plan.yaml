@@ -1,0 +1,25 @@
+# Offline-only regional-health plan. Regional health needs named check
+# regions, which the Load Balancing plan tier caps and prices, so this arm
+# is cost-gated and NOT under e2e/scenarios/. tofu plan against it proves
+# the module sends health_sources ["regional", "global"] beside the check
+# region it requires.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareLoadBalancerPool
+metadata:
+  name: planton-oss-e2e-cloudflareloadbalancerpool-regional-health
+  org: planton-oss
+  env: e2e
+spec:
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: e2e-pool-regional-health
+  origins:
+    - name: origin-1
+      address:
+        value: 1.1.1.1
+  monitor:
+    value: "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+  checkRegions:
+    - WEU
+  healthSources:
+    - regional
+    - global

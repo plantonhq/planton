@@ -20,8 +20,9 @@ variable "spec" {
     # (Required) Human-readable name for the Hyperdrive config.
     name = string
 
-    # (Required) Origin database connection details.
-    origin = object({
+    # (Optional) Origin database connection details. Exactly one of origin or
+    # integration is set.
+    origin = optional(object({
       database = string
       scheme   = string
       user     = string
@@ -33,7 +34,18 @@ variable "spec" {
       access_client_secret = optional(string, "")
       # Workers VPC Service to egress through (mutually exclusive with mtls).
       service_id = optional(string, "")
-    })
+    }))
+
+    # (Optional) PlanetScale database selection, in place of origin.
+    # Create-only; enums arrive as their string names.
+    integration = optional(object({
+      provider             = string
+      organization_name    = string
+      database_name        = string
+      database_branch_name = string
+      scheme               = string
+      custom_database_name = optional(string, "")
+    }))
 
     # (Optional) Query-result caching behavior.
     caching = optional(object({

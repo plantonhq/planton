@@ -82,10 +82,63 @@ func (CloudflareHyperdriveScheme) EnumDescriptor() ([]byte, []int) {
 	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{0}
 }
 
+// Database integration provider Hyperdrive can provision credentials from.
+// Value names match the Cloudflare API strings exactly and are used directly
+// via .String().
+type CloudflareHyperdriveIntegrationProvider int32
+
+const (
+	// Unspecified provider (invalid).
+	CloudflareHyperdriveIntegrationProvider_integration_provider_unspecified CloudflareHyperdriveIntegrationProvider = 0
+	// PlanetScale (Postgres or MySQL databases hosted by PlanetScale).
+	CloudflareHyperdriveIntegrationProvider_planetscale CloudflareHyperdriveIntegrationProvider = 1
+)
+
+// Enum value maps for CloudflareHyperdriveIntegrationProvider.
+var (
+	CloudflareHyperdriveIntegrationProvider_name = map[int32]string{
+		0: "integration_provider_unspecified",
+		1: "planetscale",
+	}
+	CloudflareHyperdriveIntegrationProvider_value = map[string]int32{
+		"integration_provider_unspecified": 0,
+		"planetscale":                      1,
+	}
+)
+
+func (x CloudflareHyperdriveIntegrationProvider) Enum() *CloudflareHyperdriveIntegrationProvider {
+	p := new(CloudflareHyperdriveIntegrationProvider)
+	*p = x
+	return p
+}
+
+func (x CloudflareHyperdriveIntegrationProvider) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CloudflareHyperdriveIntegrationProvider) Descriptor() protoreflect.EnumDescriptor {
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_enumTypes[1].Descriptor()
+}
+
+func (CloudflareHyperdriveIntegrationProvider) Type() protoreflect.EnumType {
+	return &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_enumTypes[1]
+}
+
+func (x CloudflareHyperdriveIntegrationProvider) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CloudflareHyperdriveIntegrationProvider.Descriptor instead.
+func (CloudflareHyperdriveIntegrationProvider) EnumDescriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
 // CloudflareHyperdriveConfigSpec configures a Cloudflare Hyperdrive: a connection
 // pooler and global cache that lets a Worker reach a regional SQL database with
 // low latency. A Worker binds to this config (the `hyperdrive` binding) to query
 // the origin without paying the full connection-setup round trip on every request.
+// The database is named either by explicit connection details (origin) or by a
+// PlanetScale database whose credentials Cloudflare provisions (integration).
 type CloudflareHyperdriveConfigSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account ID that owns this Hyperdrive config.
@@ -94,7 +147,8 @@ type CloudflareHyperdriveConfigSpec struct {
 	// used as the binding's target).
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Origin database connection details. Hyperdrive opens and reuses pooled
-	// connections to this origin on behalf of the Worker.
+	// connections to this origin on behalf of the Worker. Required unless
+	// integration names the database instead; mutually exclusive with it.
 	Origin *CloudflareHyperdriveOrigin `protobuf:"bytes,3,opt,name=origin,proto3" json:"origin,omitempty"`
 	// Query-result caching behavior. Caching reduces origin load and latency for
 	// repeated read queries; omit to accept Cloudflare's defaults (enabled, 60s
@@ -107,8 +161,15 @@ type CloudflareHyperdriveConfigSpec struct {
 	// to accept the plan default. The Cloudflare minimum is 5; ceilings depend on
 	// plan (20 on the free plan, up to 100 on paid).
 	OriginConnectionLimit int64 `protobuf:"varint,6,opt,name=origin_connection_limit,json=originConnectionLimit,proto3" json:"origin_connection_limit,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// A PlanetScale database Cloudflare connects to with credentials it
+	// provisions and manages, in place of origin. The Cloudflare account must
+	// already be linked to PlanetScale in the Hyperdrive dashboard. Create-only:
+	// Cloudflare fixes the selection when the config is created and refuses any
+	// later change, so to point at another database create a new config.
+	// Cloudflare never returns it on read. Mutually exclusive with origin.
+	Integration   *CloudflareHyperdriveIntegration `protobuf:"bytes,7,opt,name=integration,proto3" json:"integration,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloudflareHyperdriveConfigSpec) Reset() {
@@ -183,6 +244,108 @@ func (x *CloudflareHyperdriveConfigSpec) GetOriginConnectionLimit() int64 {
 	return 0
 }
 
+func (x *CloudflareHyperdriveConfigSpec) GetIntegration() *CloudflareHyperdriveIntegration {
+	if x != nil {
+		return x.Integration
+	}
+	return nil
+}
+
+// CloudflareHyperdriveIntegration selects a PlanetScale database for
+// Hyperdrive. Cloudflare provisions and manages the connection credentials.
+type CloudflareHyperdriveIntegration struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The integration provider. PlanetScale is the only provider Cloudflare
+	// offers.
+	Provider CloudflareHyperdriveIntegrationProvider `protobuf:"varint,1,opt,name=provider,proto3,enum=dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegrationProvider" json:"provider,omitempty"`
+	// The PlanetScale organization that owns the database.
+	OrganizationName string `protobuf:"bytes,2,opt,name=organization_name,json=organizationName,proto3" json:"organization_name,omitempty"`
+	// The PlanetScale database.
+	DatabaseName string `protobuf:"bytes,3,opt,name=database_name,json=databaseName,proto3" json:"database_name,omitempty"`
+	// The PlanetScale database branch to connect to (e.g. "main").
+	DatabaseBranchName string `protobuf:"bytes,4,opt,name=database_branch_name,json=databaseBranchName,proto3" json:"database_branch_name,omitempty"`
+	// Wire protocol of the PlanetScale database: postgres (or its alias
+	// postgresql) for PlanetScale Postgres, mysql for PlanetScale MySQL.
+	Scheme CloudflareHyperdriveScheme `protobuf:"varint,5,opt,name=scheme,proto3,enum=dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme" json:"scheme,omitempty"`
+	// The database name to use when connecting. Leave empty for the engine
+	// default ("postgres" for PostgreSQL, "mysql" for MySQL).
+	CustomDatabaseName string `protobuf:"bytes,6,opt,name=custom_database_name,json=customDatabaseName,proto3" json:"custom_database_name,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CloudflareHyperdriveIntegration) Reset() {
+	*x = CloudflareHyperdriveIntegration{}
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareHyperdriveIntegration) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareHyperdriveIntegration) ProtoMessage() {}
+
+func (x *CloudflareHyperdriveIntegration) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareHyperdriveIntegration.ProtoReflect.Descriptor instead.
+func (*CloudflareHyperdriveIntegration) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CloudflareHyperdriveIntegration) GetProvider() CloudflareHyperdriveIntegrationProvider {
+	if x != nil {
+		return x.Provider
+	}
+	return CloudflareHyperdriveIntegrationProvider_integration_provider_unspecified
+}
+
+func (x *CloudflareHyperdriveIntegration) GetOrganizationName() string {
+	if x != nil {
+		return x.OrganizationName
+	}
+	return ""
+}
+
+func (x *CloudflareHyperdriveIntegration) GetDatabaseName() string {
+	if x != nil {
+		return x.DatabaseName
+	}
+	return ""
+}
+
+func (x *CloudflareHyperdriveIntegration) GetDatabaseBranchName() string {
+	if x != nil {
+		return x.DatabaseBranchName
+	}
+	return ""
+}
+
+func (x *CloudflareHyperdriveIntegration) GetScheme() CloudflareHyperdriveScheme {
+	if x != nil {
+		return x.Scheme
+	}
+	return CloudflareHyperdriveScheme_scheme_unspecified
+}
+
+func (x *CloudflareHyperdriveIntegration) GetCustomDatabaseName() string {
+	if x != nil {
+		return x.CustomDatabaseName
+	}
+	return ""
+}
+
 // CloudflareHyperdriveOrigin holds the origin database connection details.
 type CloudflareHyperdriveOrigin struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -221,7 +384,7 @@ type CloudflareHyperdriveOrigin struct {
 
 func (x *CloudflareHyperdriveOrigin) Reset() {
 	*x = CloudflareHyperdriveOrigin{}
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -233,7 +396,7 @@ func (x *CloudflareHyperdriveOrigin) String() string {
 func (*CloudflareHyperdriveOrigin) ProtoMessage() {}
 
 func (x *CloudflareHyperdriveOrigin) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -246,7 +409,7 @@ func (x *CloudflareHyperdriveOrigin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareHyperdriveOrigin.ProtoReflect.Descriptor instead.
 func (*CloudflareHyperdriveOrigin) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CloudflareHyperdriveOrigin) GetDatabase() string {
@@ -330,7 +493,7 @@ type CloudflareHyperdriveCaching struct {
 
 func (x *CloudflareHyperdriveCaching) Reset() {
 	*x = CloudflareHyperdriveCaching{}
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -342,7 +505,7 @@ func (x *CloudflareHyperdriveCaching) String() string {
 func (*CloudflareHyperdriveCaching) ProtoMessage() {}
 
 func (x *CloudflareHyperdriveCaching) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -355,7 +518,7 @@ func (x *CloudflareHyperdriveCaching) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareHyperdriveCaching.ProtoReflect.Descriptor instead.
 func (*CloudflareHyperdriveCaching) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CloudflareHyperdriveCaching) GetDisabled() bool {
@@ -399,7 +562,7 @@ type CloudflareHyperdriveMtls struct {
 
 func (x *CloudflareHyperdriveMtls) Reset() {
 	*x = CloudflareHyperdriveMtls{}
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -411,7 +574,7 @@ func (x *CloudflareHyperdriveMtls) String() string {
 func (*CloudflareHyperdriveMtls) ProtoMessage() {}
 
 func (x *CloudflareHyperdriveMtls) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -424,7 +587,7 @@ func (x *CloudflareHyperdriveMtls) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareHyperdriveMtls.ProtoReflect.Descriptor instead.
 func (*CloudflareHyperdriveMtls) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CloudflareHyperdriveMtls) GetCaCertificateId() string {
@@ -452,17 +615,28 @@ var File_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto proto
 
 const file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/cloudflare/cloudflarehyperdriveconfig/v1alpha1/spec.proto\x12:dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x84\a\n" +
+	"Acatalog/cloudflare/cloudflarehyperdriveconfig/v1alpha1/spec.proto\x12:dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc6\t\n" +
 	"\x1eCloudflareHyperdriveConfigSpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12 \n" +
-	"\x04name\x18\x02 \x01(\tB\f\xbaH\t\xc8\x01\x01r\x04\x10\x01\x18?R\x04name\x12v\n" +
-	"\x06origin\x18\x03 \x01(\v2V.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOriginB\x06\xbaH\x03\xc8\x01\x01R\x06origin\x12q\n" +
+	"\x04name\x18\x02 \x01(\tB\f\xbaH\t\xc8\x01\x01r\x04\x10\x01\x18?R\x04name\x12n\n" +
+	"\x06origin\x18\x03 \x01(\v2V.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOriginR\x06origin\x12q\n" +
 	"\acaching\x18\x04 \x01(\v2W.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveCachingR\acaching\x12h\n" +
 	"\x04mtls\x18\x05 \x01(\v2T.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveMtlsR\x04mtls\x12\xd6\x01\n" +
 	"\x17origin_connection_limit\x18\x06 \x01(\x03B\x9d\x01\xbaH\x99\x01\xba\x01\x95\x01\n" +
-	"#origin_connection_limit.valid_range\x12Eorigin_connection_limit must be 0 (plan default) or between 5 and 100\x1a'this == 0 || (this >= 5 && this <= 100)R\x15originConnectionLimit:\xd2\x01\xbaH\xce\x01\x1a\xcb\x01\n" +
-	"\x19mtls.not_with_vpc_service\x12hmtls cannot be combined with a VPC Service origin (origin.service_id); TLS is managed on the VPC Service\x1aD!has(this.origin) || this.origin.service_id == '' || !has(this.mtls)\"\xf6\x05\n" +
+	"#origin_connection_limit.valid_range\x12Eorigin_connection_limit must be 0 (plan default) or between 5 and 100\x1a'this == 0 || (this >= 5 && this <= 100)R\x15originConnectionLimit\x12}\n" +
+	"\vintegration\x18\a \x01(\v2[.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegrationR\vintegration:\x9d\x03\xbaH\x99\x03\x1a\xc8\x01\n" +
+	"\x1bspec.origin_xor_integration\x12~set exactly one of origin (connection details) or integration (a PlanetScale database whose credentials Cloudflare provisions)\x1a)has(this.origin) != has(this.integration)\x1a\xcb\x01\n" +
+	"\x19mtls.not_with_vpc_service\x12hmtls cannot be combined with a VPC Service origin (origin.service_id); TLS is managed on the VPC Service\x1aD!has(this.origin) || this.origin.service_id == '' || !has(this.mtls)\"\xce\x05\n" +
+	"\x1fCloudflareHyperdriveIntegration\x12\xea\x01\n" +
+	"\bprovider\x18\x01 \x01(\x0e2c.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegrationProviderBi\xbaHf\xba\x01[\n" +
+	"$integration_provider.not_unspecified\x12(integration.provider must be planetscale\x1a\tthis != 0\xc8\x01\x01\x82\x01\x02\x10\x01R\bprovider\x123\n" +
+	"\x11organization_name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x10organizationName\x12+\n" +
+	"\rdatabase_name\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\fdatabaseName\x128\n" +
+	"\x14database_branch_name\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x12databaseBranchName\x12\xef\x01\n" +
+	"\x06scheme\x18\x05 \x01(\x0e2V.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveSchemeB\x7f\xbaH|\xba\x01q\n" +
+	"\"integration_scheme.not_unspecified\x12@integration.scheme must be one of postgres, postgresql, or mysql\x1a\tthis != 0\xc8\x01\x01\x82\x01\x02\x10\x01R\x06scheme\x120\n" +
+	"\x14custom_database_name\x18\x06 \x01(\tR\x12customDatabaseName\"\xf6\x05\n" +
 	"\x1aCloudflareHyperdriveOrigin\x12\"\n" +
 	"\bdatabase\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bdatabase\x12\xd7\x01\n" +
 	"\x06scheme\x18\x02 \x01(\x0e2V.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveSchemeBg\xbaHd\xba\x01Y\n" +
@@ -493,7 +667,10 @@ const file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_raw
 	"\bpostgres\x10\x01\x12\x0e\n" +
 	"\n" +
 	"postgresql\x10\x02\x12\t\n" +
-	"\x05mysql\x10\x03B\xd0\x03\n" +
+	"\x05mysql\x10\x03*`\n" +
+	"'CloudflareHyperdriveIntegrationProvider\x12$\n" +
+	" integration_provider_unspecified\x10\x00\x12\x0f\n" +
+	"\vplanetscale\x10\x01B\xd0\x03\n" +
 	">com.dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1B\tSpecProtoP\x01Zvgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarehyperdriveconfig/v1alpha1;cloudflarehyperdriveconfigv1alpha1\xa2\x02\x04DPCC\xaa\x02:Dev.Planton.Cloudflare.Cloudflarehyperdriveconfig.V1alpha1\xca\x02:Dev\\Planton\\Cloudflare\\Cloudflarehyperdriveconfig\\V1alpha1\xe2\x02FDev\\Planton\\Cloudflare\\Cloudflarehyperdriveconfig\\V1alpha1\\GPBMetadata\xea\x02>Dev::Planton::Cloudflare::Cloudflarehyperdriveconfig::V1alpha1b\x06proto3"
 
 var (
@@ -508,28 +685,33 @@ func file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawD
 	return file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_goTypes = []any{
-	(CloudflareHyperdriveScheme)(0),        // 0: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme
-	(*CloudflareHyperdriveConfigSpec)(nil), // 1: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec
-	(*CloudflareHyperdriveOrigin)(nil),     // 2: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin
-	(*CloudflareHyperdriveCaching)(nil),    // 3: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveCaching
-	(*CloudflareHyperdriveMtls)(nil),       // 4: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveMtls
-	(*v1.StringValueOrRef)(nil),            // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(CloudflareHyperdriveScheme)(0),              // 0: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme
+	(CloudflareHyperdriveIntegrationProvider)(0), // 1: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegrationProvider
+	(*CloudflareHyperdriveConfigSpec)(nil),       // 2: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec
+	(*CloudflareHyperdriveIntegration)(nil),      // 3: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegration
+	(*CloudflareHyperdriveOrigin)(nil),           // 4: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin
+	(*CloudflareHyperdriveCaching)(nil),          // 5: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveCaching
+	(*CloudflareHyperdriveMtls)(nil),             // 6: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveMtls
+	(*v1.StringValueOrRef)(nil),                  // 7: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_depIdxs = []int32{
-	2, // 0: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.origin:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin
-	3, // 1: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.caching:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveCaching
-	4, // 2: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.mtls:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveMtls
-	0, // 3: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.scheme:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme
-	5, // 4: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	5, // 5: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.access_client_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	4, // 0: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.origin:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin
+	5, // 1: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.caching:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveCaching
+	6, // 2: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.mtls:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveMtls
+	3, // 3: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveConfigSpec.integration:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegration
+	1, // 4: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegration.provider:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegrationProvider
+	0, // 5: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveIntegration.scheme:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme
+	0, // 6: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.scheme:type_name -> dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveScheme
+	7, // 7: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	7, // 8: dev.planton.cloudflare.cloudflarehyperdriveconfig.v1alpha1.CloudflareHyperdriveOrigin.access_client_secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_init() }
@@ -542,8 +724,8 @@ func file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_init
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarehyperdriveconfig_v1alpha1_spec_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   4,
+			NumEnums:      2,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

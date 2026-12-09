@@ -71,6 +71,37 @@ spec:
         worker:
           service:
             value: outbound-filter
+          entrypoint: TenantFilter
+  # Offline-only bindings, each to something the test account does not hold:
+  # an R2 bucket in the US jurisdiction, a Durable Object class another
+  # Worker implements (with a retry policy -- zero attempts turns retries
+  # off), a Messaging namespace, an Artifacts namespace, a K2 stream and a
+  # Flagship app.
+  r2Buckets:
+    - name: ARCHIVE
+      bucketName:
+        value: archive-us
+      jurisdiction: us
+  durableObjects:
+    - name: ROOMS
+      className: Room
+      scriptName:
+        value: rooms-service
+      retry:
+        maxAttempts: 0
+        timeoutMs: 2000
+  messaging:
+    - name: MESSAGES
+      namespace: orders
+  artifacts:
+    - name: BUILDS
+      namespace: build-artifacts
+  k2:
+    - name: EVENTS
+      stream: 5f0c7e2a9b8d4c1e
+  flagship:
+    - name: FLAGS
+      appId: app-checkout
 ```
 
 ## Spec Fields
@@ -118,6 +149,9 @@ spec:
 | `spec.durableObjects[].environment` | `string` |  |  |  |
 | `spec.durableObjects[].namespaceId` | `string` |  |  |  |
 | `spec.durableObjects[].dispatchNamespace` | `string` |  |  |  |
+| `spec.durableObjects[].retry` | `CloudflareWorkerDurableObjectRetry` |  |  |  |
+| `spec.durableObjects[].retry.maxAttempts` | `int64` |  |  |  |
+| `spec.durableObjects[].retry.timeoutMs` | `int64` |  |  |  |
 | `spec.analyticsEngineDatasets` | `[]CloudflareWorkerAnalyticsEngineBinding` |  |  |  |
 | `spec.analyticsEngineDatasets[].name` | `string` | yes |  |  |
 | `spec.analyticsEngineDatasets[].dataset` | `string` | yes |  |  |
@@ -134,6 +168,8 @@ spec:
 | `spec.customDomains` | `[]CloudflareWorkerCustomDomain` |  |  |  |
 | `spec.customDomains[].hostname` | `string` | yes |  |  |
 | `spec.customDomains[].zoneId` | `string \| valueFrom` |  |  | CloudflareDnsZone (`status.outputs.zone_id`) |
+| `spec.customDomains[].enabled` | `bool` |  |  |  |
+| `spec.customDomains[].previewsEnabled` | `bool` |  |  |  |
 | `spec.routes` | `[]CloudflareWorkerRoute` |  |  |  |
 | `spec.routes[].zoneId` | `string \| valueFrom` | yes |  | CloudflareDnsZone (`status.outputs.zone_id`) |
 | `spec.routes[].pattern` | `string` | yes |  |  |
@@ -153,6 +189,13 @@ spec:
 | `spec.observability.traces.headSamplingRate` | `double` |  |  |  |
 | `spec.observability.traces.persist` | `bool` |  |  |  |
 | `spec.observability.traces.propagationPolicy` | `string` |  |  |  |
+| `spec.observability.agents` | `CloudflareWorkerObservabilityAgents` |  |  |  |
+| `spec.observability.agents.enabled` | `bool` |  |  |  |
+| `spec.observability.agents.headSamplingRate` | `double` |  |  |  |
+| `spec.observability.agents.persist` | `bool` |  |  |  |
+| `spec.observability.redactQueryString` | `bool` |  |  |  |
+| `spec.observability.issues` | `CloudflareWorkerObservabilityIssues` |  |  |  |
+| `spec.observability.issues.enabled` | `bool` |  |  |  |
 | `spec.placement` | `CloudflareWorkerPlacement` |  |  |  |
 | `spec.placement.mode` | `string` |  |  |  |
 | `spec.placement.target` | `CloudflareWorkerPlacementTarget` |  |  |  |
@@ -179,6 +222,7 @@ spec:
 | `spec.assets.config.redirects` | `string` |  |  |  |
 | `spec.assets.config.runWorkerFirst` | `bool` |  |  |  |
 | `spec.assets.config.runWorkerFirstRules` | `[]string` |  |  |  |
+| `spec.assets.config.basePath` | `string` |  |  |  |
 | `spec.assets.bindingName` | `string` |  |  |  |
 | `spec.migrations` | `CloudflareWorkerMigrations` |  |  |  |
 | `spec.migrations.deletedClasses` | `[]string` |  |  |  |
@@ -234,6 +278,7 @@ spec:
 | `spec.dispatchNamespaces[].outbound.worker` | `CloudflareWorkerDispatchOutboundWorker` |  |  |  |
 | `spec.dispatchNamespaces[].outbound.worker.service` | `string \| valueFrom` |  |  | CloudflareWorker (`status.outputs.script_name`) |
 | `spec.dispatchNamespaces[].outbound.worker.environment` | `string` |  |  |  |
+| `spec.dispatchNamespaces[].outbound.worker.entrypoint` | `string` |  |  |  |
 | `spec.rateLimits` | `[]CloudflareWorkerRateLimitBinding` |  |  |  |
 | `spec.rateLimits[].name` | `string` | yes |  |  |
 | `spec.rateLimits[].namespace` | `string` | yes |  |  |
@@ -282,7 +327,6 @@ spec:
 | `spec.aiSearch[].name` | `string` | yes |  |  |
 | `spec.aiSearch[].instanceName` | `string` | yes |  |  |
 | `spec.aiSearch[].namespace` | `string` |  |  |  |
-| `spec.aiSearch[].appId` | `string` |  |  |  |
 | `spec.aiSearchNamespaces` | `[]CloudflareWorkerAiSearchNamespaceBinding` |  |  |  |
 | `spec.aiSearchNamespaces[].name` | `string` | yes |  |  |
 | `spec.aiSearchNamespaces[].namespace` | `string` | yes |  |  |
@@ -303,6 +347,31 @@ spec:
 | `spec.tailConsumerBindings` | `[]CloudflareWorkerTailConsumerBinding` |  |  |  |
 | `spec.tailConsumerBindings[].name` | `string` | yes |  |  |
 | `spec.tailConsumerBindings[].service` | `string \| valueFrom` | yes |  | CloudflareWorker (`status.outputs.script_name`) |
+| `spec.workerLoaders` | `[]CloudflareWorkerNamedBinding` |  |  |  |
+| `spec.workerLoaders[].name` | `string` | yes |  |  |
+| `spec.messaging` | `[]CloudflareWorkerMessagingBinding` |  |  |  |
+| `spec.messaging[].name` | `string` | yes |  |  |
+| `spec.messaging[].namespace` | `string` | yes |  |  |
+| `spec.artifacts` | `[]CloudflareWorkerArtifactsBinding` |  |  |  |
+| `spec.artifacts[].name` | `string` | yes |  |  |
+| `spec.artifacts[].namespace` | `string` | yes |  |  |
+| `spec.k2` | `[]CloudflareWorkerK2Binding` |  |  |  |
+| `spec.k2[].name` | `string` | yes |  |  |
+| `spec.k2[].stream` | `string` | yes |  |  |
+| `spec.flagship` | `[]CloudflareWorkerFlagshipBinding` |  |  |  |
+| `spec.flagship[].name` | `string` | yes |  |  |
+| `spec.flagship[].appId` | `string` | yes |  |  |
+| `spec.codeUpdateStrategy` | `CloudflareWorkerCodeUpdateStrategy` |  |  |  |
+| `spec.codeUpdateStrategy.mode` | `string` | yes |  |  |
+| `spec.codeUpdateStrategy.maxDelay` | `double` |  |  |  |
+| `spec.bindingsInherit` | `string` |  |  |  |
+| `spec.force` | `bool` |  |  |  |
+| `spec.files` | `map<string, CloudflareWorkerFile>` |  |  |  |
+| `spec.files.*.contentType` | `string` | yes |  |  |
+| `spec.files.*.contentBase64` | `string` |  |  |  |
+| `spec.files.*.r2` | `CloudflareWorkerScriptBundle` |  |  |  |
+| `spec.files.*.r2.bucket` | `string \| valueFrom` | yes |  | CloudflareR2Bucket (`status.outputs.bucket_name`) |
+| `spec.files.*.r2.path` | `string` | yes |  |  |
 
 ## Field Details
 
@@ -352,8 +421,9 @@ flow). The module fetches the object and deploys it.
 
 `string | valueFrom` · required
 
-The R2 bucket that holds the bundle, or a reference to a CloudflareR2Bucket.
-Widened from a plain string so a Worker can compose against a bucket Planton manages.
+The R2 bucket that holds the object: a literal bucket name, or a
+reference to a CloudflareR2Bucket so a Worker composes against a bucket
+Planton manages.
 
 - references: CloudflareR2Bucket (`status.outputs.bucket_name`)
 - rule: {"required":true}
@@ -363,7 +433,7 @@ Widened from a plain string so a Worker can compose against a bucket Planton man
 
 `string` · required
 
-The object key (path) of the script bundle within the bucket.
+The object key (path) within the bucket.
 
 - rule: {"required":true}
 
@@ -473,12 +543,14 @@ The R2 bucket name, or a reference to a CloudflareR2Bucket resource.
 
 `string`
 
-Optional data-residency jurisdiction of the bucket. One of "eu", "fedramp",
-or "fedramp-high"; leave empty for the default jurisdiction. (This binding
-vocabulary is the provider's own and deliberately differs from the R2
-BUCKET kind's jurisdiction set -- "default", "eu", "fedramp", "us".)
+Optional data-residency jurisdiction of the bucket. One of "eu",
+"fedramp", "fedramp-high", or "us"; leave empty for a bucket in the
+default jurisdiction. It must match the jurisdiction the bucket was
+created in. (This binding vocabulary is the provider's own and
+differs from the R2 BUCKET kind's jurisdiction set -- "default", "eu",
+"fedramp", "us".)
 
-- rule: jurisdiction must be one of "eu", "fedramp", "fedramp-high"
+- rule: jurisdiction must be one of "eu", "fedramp", "fedramp-high", "us"
 
 ### spec.d1Databases
 
@@ -645,6 +717,34 @@ when binding an already-created namespace by id.
 
 Dispatch namespace the Durable Object script belongs to (Workers for Platforms).
 
+### spec.durableObjects[].retry
+
+`CloudflareWorkerDurableObjectRetry`
+
+Retry policy for calls the Worker makes to the Durable Object through
+this binding. Omit to keep the runtime defaults. The limits are upper
+bounds: they never make an otherwise ineligible call retry.
+
+### spec.durableObjects[].retry.maxAttempts
+
+`int64` · optional (explicit presence)
+
+Retries after the first request (not the total number of attempts),
+0 to 10. The runtime default is 4; 0 turns retries off.
+
+- rule: {"int64":{"lte":"10","gte":"0"}}
+
+### spec.durableObjects[].retry.timeoutMs
+
+`int64` · optional (explicit presence)
+
+The retry window in milliseconds, 500 to 60000, measured from the start
+of the call: no retry starts after it ends, and a retry still running
+when it ends is cancelled. It does not limit the first request. The
+runtime default is 10000.
+
+- rule: {"int64":{"lte":"60000","gte":"500"}}
+
 ### spec.analyticsEngineDatasets
 
 `[]CloudflareWorkerAnalyticsEngineBinding`
@@ -744,6 +844,8 @@ Also enable per-version preview URLs (<version>-<name>.<subdomain>.workers.dev).
 Custom domains that route directly to this Worker (a managed hostname with
 automatic TLS), distinct from pattern-based routes.
 
+- rule: a custom domain must route its hostname or its previews: enabled and previews_enabled cannot both be false
+
 ### spec.customDomains[].hostname
 
 `string` · required
@@ -762,6 +864,28 @@ CloudflareDnsZone. Optional — Cloudflare can infer the zone from the hostname.
 
 - references: CloudflareDnsZone (`status.outputs.zone_id`)
 - rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareDnsZone, name: <that resource's name>, fieldPath: status.outputs.zone_id}} -- a bare string does not parse
+
+### spec.customDomains[].enabled
+
+`bool` · optional (explicit presence)
+
+Whether requests to the hostname reach the Worker. Unset means
+Cloudflare's default, true, and a value set in the dashboard is reset
+to it on the next apply. False keeps the domain but routes only preview
+subdomains, so previews_enabled must then be true. Changing the value
+replaces the custom domain: the hostname is detached and attached
+again.
+
+### spec.customDomains[].previewsEnabled
+
+`bool` · optional (explicit presence)
+
+Whether preview URLs are served as subdomains of the hostname: with
+hostname app.example.com, my-feature.app.example.com reaches the preview
+with the slug my-feature, when one exists. Unset means Cloudflare's
+default, false, and a value set in the dashboard is reset to it on the
+next apply. Changing the value replaces the custom domain: the hostname
+is detached and attached again.
 
 ### spec.routes
 
@@ -843,7 +967,11 @@ independently of the overall observability switch.
 
 ### spec.observability.logs.persist
 
-`bool`
+`bool` · optional (explicit presence)
+
+Keep the logs in Cloudflare (Workers Logs). Unset means Cloudflare's
+default, true; set false to stop persisting them, for example when they
+are only exported to destinations.
 
 ### spec.observability.traces
 
@@ -867,7 +995,11 @@ Nested trace export / persistence settings.
 
 ### spec.observability.traces.persist
 
-`bool`
+`bool` · optional (explicit presence)
+
+Keep the traces in Cloudflare. Unset means Cloudflare's default, true;
+set false to stop persisting them, for example when they are only
+exported to destinations.
 
 ### spec.observability.traces.propagationPolicy
 
@@ -881,6 +1013,56 @@ requires the trace propagation feature to be enabled") -- measured live.
 Leave unset unless the account carries the feature.
 
 - rule: propagation_policy must be "authenticated" or "accept"
+
+### spec.observability.agents
+
+`CloudflareWorkerObservabilityAgents`
+
+Agents observability: telemetry for the Agents SDK running in this
+Worker.
+
+### spec.observability.agents.enabled
+
+`bool`
+
+Turn Agents observability on or off.
+
+### spec.observability.agents.headSamplingRate
+
+`double`
+
+Fraction of Agents activity sampled, 0.0–1.0. Leave 0 to use the
+Worker's head_sampling_rate.
+
+- rule: head_sampling_rate must be between 0 and 1
+
+### spec.observability.agents.persist
+
+`bool` · optional (explicit presence)
+
+Keep Agents observability data in Cloudflare. Unset means Cloudflare's
+default, true; set false to stop persisting it.
+
+### spec.observability.redactQueryString
+
+`bool`
+
+Remove query strings from request URLs in logs and traces. Off by
+default; the value is always sent, so a setting changed in the
+dashboard is reset to the manifest's on the next apply.
+
+### spec.observability.issues
+
+`CloudflareWorkerObservabilityIssues`
+
+Real-time Issues: errors grouped and tracked as they happen.
+
+### spec.observability.issues.enabled
+
+`bool` · optional (explicit presence)
+
+Turn real-time Issues on (true) or off (false). Unset leaves it to
+Cloudflare.
 
 ### spec.placement
 
@@ -1121,6 +1303,18 @@ Per-path control over whether the Worker runs before asset serving. Each
 entry is a path rule; "/api/*" routes through the script, "!/api/docs/*"
 (negative, higher precedence) excludes a subtree. Mutually exclusive with
 run_worker_first.
+
+### spec.assets.config.basePath
+
+`string`
+
+The public URL path prefix the site is served under, such as "/docs/".
+Empty means "/", Cloudflare's default: the site is served from the root,
+and a prefix set in the dashboard is reset to it on the next apply. A
+Worker rolled out gradually must use the same prefix in every version it
+serves, so deploy a change of prefix at 100% first.
+
+- rule: base_path must start with "/", such as "/docs/"
 
 ### spec.assets.bindingName
 
@@ -1424,6 +1618,13 @@ Outbound Worker name, or a reference to a CloudflareWorker.
 
 `string`
 
+### spec.dispatchNamespaces[].outbound.worker.entrypoint
+
+`string`
+
+Named entrypoint (a WorkerEntrypoint class) to invoke on the outbound
+Worker. Empty invokes its default export.
+
 ### spec.rateLimits
 
 `[]CloudflareWorkerRateLimitBinding`
@@ -1631,7 +1832,8 @@ Inherit bindings: copy a binding from a previous version (optionally renamed).
 
 `[]CloudflareWorkerBlobBinding`
 
-data_blob bindings (service-worker syntax). `part` is the uploaded file name.
+data_blob bindings (service-worker syntax): binary data exposed as an
+ArrayBuffer. `part` names the uploaded part in `files` that holds it.
 
 ### spec.dataBlobs[].name
 
@@ -1649,7 +1851,8 @@ data_blob bindings (service-worker syntax). `part` is the uploaded file name.
 
 `[]CloudflareWorkerBlobBinding`
 
-text_blob bindings (service-worker syntax). `part` is the uploaded file name.
+text_blob bindings (service-worker syntax): text exposed as a string.
+`part` names the uploaded part in `files` that holds it.
 
 ### spec.textBlobs[].name
 
@@ -1680,8 +1883,7 @@ Browser Rendering bindings. Each entry is just the JS variable name.
 `[]CloudflareWorkerAiSearchBinding`
 
 AI Search instance bindings. instance_name is a literal — Planton has no
-AI Search kind yet. app_id is the Flagship leaf the provider hangs on the
-same binding object.
+AI Search kind yet.
 
 ### spec.aiSearch[].name
 
@@ -1700,12 +1902,6 @@ same binding object.
 `string`
 
 Namespace the instance belongs to. Cloudflare defaults this to "default".
-
-### spec.aiSearch[].appId
-
-`string`
-
-Flagship app id — the provider hangs this leaf on the same binding object.
 
 ### spec.aiSearchNamespaces
 
@@ -1753,7 +1949,8 @@ Media bindings. Each entry is just the JS variable name.
 
 `[]CloudflareWorkerBlobBinding`
 
-wasm_module bindings (service-worker syntax). `part` is the uploaded file name.
+wasm_module bindings (service-worker syntax): a compiled WebAssembly
+module. `part` names the uploaded part in `files` that holds it.
 
 ### spec.wasmModules[].name
 
@@ -1840,10 +2037,246 @@ Worker that is the tail-consumer resource, or a reference to a CloudflareWorker.
 - rule: {"required":true}
 - rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}} -- a bare string does not parse
 
+### spec.workerLoaders
+
+`[]CloudflareWorkerNamedBinding`
+
+Worker Loader bindings: let the Worker load and run other Worker code
+at runtime (dynamic Workers). Each entry is just the JS variable name.
+
+### spec.workerLoaders[].name
+
+`string` · required
+
+- rule: {"required":true}
+
+### spec.messaging
+
+`[]CloudflareWorkerMessagingBinding`
+
+Messaging bindings: bind a Messaging namespace by name.
+
+### spec.messaging[].name
+
+`string` · required
+
+The JS binding (variable) name.
+
+- rule: {"required":true}
+
+### spec.messaging[].namespace
+
+`string` · required
+
+The Messaging namespace to bind. A literal: Planton has no Messaging
+kind yet.
+
+- rule: {"required":true}
+
+### spec.artifacts
+
+`[]CloudflareWorkerArtifactsBinding`
+
+Artifacts bindings: bind an Artifacts namespace in the Worker's account
+by name. The namespace does not need to exist before it is bound.
+
+### spec.artifacts[].name
+
+`string` · required
+
+The JS binding (variable) name.
+
+- rule: {"required":true}
+
+### spec.artifacts[].namespace
+
+`string` · required
+
+The Artifacts namespace: 2 to 63 characters, starting with a letter or
+digit, made of letters, digits, dots, underscores and hyphens, and not
+ending with a hyphen. It does not need to exist before it is bound.
+
+- rule: namespace must be 2 to 63 characters: letters, digits, dots, underscores and hyphens, starting with a letter or digit and not ending with a hyphen
+- rule: {"required":true}
+
+### spec.k2
+
+`[]CloudflareWorkerK2Binding`
+
+K2 bindings: bind a K2 stream owned by the Worker's account by its id.
+
+### spec.k2[].name
+
+`string` · required
+
+The JS binding (variable) name.
+
+- rule: {"required":true}
+
+### spec.k2[].stream
+
+`string` · required
+
+The id of a K2 stream owned by the Worker's account. A literal: Planton
+has no K2 kind yet.
+
+- rule: {"required":true}
+
+### spec.flagship
+
+`[]CloudflareWorkerFlagshipBinding`
+
+Flagship bindings: bind a Flagship app for feature-flag evaluation by
+its app id.
+
+### spec.flagship[].name
+
+`string` · required
+
+The JS binding (variable) name.
+
+- rule: {"required":true}
+
+### spec.flagship[].appId
+
+`string` · required
+
+The id of the Flagship app the Worker evaluates flags against. A
+literal: Planton has no Flagship kind yet.
+
+- rule: {"required":true}
+
+### spec.codeUpdateStrategy
+
+`CloudflareWorkerCodeUpdateStrategy`
+
+When the Durable Objects this Worker implements pick up new code.
+Omit to keep Cloudflare's default strategy. Changes in place.
+
+### spec.codeUpdateStrategy.mode
+
+`string` · required
+
+"immediate" applies a Durable Object code update right away.
+"deferred" defers it, for at most max_delay seconds, after which the
+update is forced.
+
+- rule: mode must be "immediate" or "deferred"
+- rule: {"required":true}
+
+### spec.codeUpdateStrategy.maxDelay
+
+`double` · optional (explicit presence)
+
+The longest a deferred update waits before it is forced, in seconds,
+0 to 86400 (fractions allowed). Unset keeps Cloudflare's default
+maximum delay.
+
+- rule: {"double":{"lte":86400,"gte":0}}
+
+### spec.bindingsInherit
+
+`string`
+
+How an upload treats inherit_bindings it cannot resolve. "strict" fails
+the upload (Cloudflare error 10057) when an inherited binding cannot be
+resolved against the latest uploaded version of the Worker, which may
+not be the deployed one. Empty silently drops an unresolvable inherited
+binding. It is a setting of each upload, never stored on the Worker, so
+Cloudflare has no value to read back: after an import, the first apply
+sends it once and changes nothing on the Worker.
+
+- rule: bindings_inherit must be "strict" or left empty
+
+### spec.force
+
+`bool` · optional (explicit presence)
+
+Delete the Worker even when other Workers still reference it. Without
+it, Cloudflare refuses to delete a Worker that another Worker's service
+binding or Durable Object binding still points at. With it, those
+bindings may be left broken, and the Durable Object namespaces this
+Worker implements are deleted even when other Workers reference them.
+It takes effect at destroy, with the value of the last apply, so set it
+and apply before destroying. Cloudflare never stores it, so after an
+import the first apply records it without changing the Worker. Omit to
+keep Cloudflare's refusal.
+
+### spec.files
+
+`map<string, CloudflareWorkerFile>`
+
+Extra parts uploaded with the script: ES modules it imports, Wasm
+modules, text and binary data. The map key is the part name, which a
+module import or a data_blobs, text_blobs or wasm_modules binding's
+`part` refers to; it cannot be "metadata" or the script's own part
+name. Each part's content comes inline (base64) or from an R2 object,
+read with the same R2 key pair as r2_bundle. The bytes are uploaded
+exactly as given, so binary parts such as Wasm survive. Changing a part
+uploads a new version of the Worker in place.
+
+- rule: {"map":{"keys":{"string":{"minLen":"1","pattern":"^[^\\r\\n]+$"}}}}
+- rule: set where the part's bytes come from: content_base64 (inline) or r2 (an object in an R2 bucket)
+
+### spec.files.*.contentType
+
+`string` · required
+
+The part's Content-Type, which tells Cloudflare what the part is, for
+example "application/javascript+module" (an ES module),
+"application/wasm" (a WebAssembly module), "text/plain" (text) or
+"application/octet-stream" (binary data). Cloudflare echoes it back when
+it reads the Worker, so write it the way Cloudflare does to keep plans
+clean after an import.
+
+- rule: {"string":{"minLen":"1"}}
+
+### spec.files.*.contentBase64
+
+`string`
+
+The part's bytes, base64-encoded (standard alphabet, with padding).
+Fits small parts written into the manifest.
+
+- rule: content_base64 must be standard base64 (A-Z, a-z, 0-9, +, /, with = padding)
+
+### spec.files.*.r2
+
+`CloudflareWorkerScriptBundle`
+
+An object in an R2 bucket that holds the part's bytes, typically one a
+CI build uploaded beside r2_bundle.
+
+### spec.files.*.r2.bucket
+
+`string | valueFrom` · required
+
+The R2 bucket that holds the object: a literal bucket name, or a
+reference to a CloudflareR2Bucket so a Worker composes against a bucket
+Planton manages.
+
+- references: CloudflareR2Bucket (`status.outputs.bucket_name`)
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: CloudflareR2Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_name}} -- a bare string does not parse
+
+### spec.files.*.r2.path
+
+`string` · required
+
+The object key (path) within the bucket.
+
+- rule: {"required":true}
+
 ## Validation Rules
 
 - `spec.code_or_assets_required`: provide a script source (content or r2_bundle) and/or static assets (assets)
 - `spec.body_part_xor_main_module`: set body_part (service-worker syntax) or main_module (ES-module syntax), not both
+- `spec.files_metadata_reserved`: files cannot hold a part named "metadata": that part name carries the Worker's settings in the upload
+- `spec.files_main_module_reserved`: files cannot hold a part with the main module's name (main_module, or index.js when it is unset): the script itself is uploaded under that name
+- `spec.files_script_reserved`: files cannot hold a part named "script" (or the body_part name) when the Worker uses service-worker syntax or has no script: the script is uploaded as the part "script"
+- `spec.data_blobs_part_uploaded`: every data_blobs[].part must name a part in files, which uploads it with the Worker
+- `spec.text_blobs_part_uploaded`: every text_blobs[].part must name a part in files, which uploads it with the Worker
+- `spec.wasm_modules_part_uploaded`: every wasm_modules[].part must name a part in files, which uploads it with the Worker
 
 ## Outputs
 
@@ -1883,6 +2316,7 @@ Fields that can point at another resource's outputs:
 | `spec.dispatchNamespaces[].outbound.worker.service` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.vpcNetworks[].tunnelId` | CloudflareZeroTrustTunnel | `status.outputs.tunnel_id` |
 | `spec.tailConsumerBindings[].service` | CloudflareWorker | `status.outputs.script_name` |
+| `spec.files.*.r2.bucket` | CloudflareR2Bucket | `status.outputs.bucket_name` |
 
 ## Referenced By
 

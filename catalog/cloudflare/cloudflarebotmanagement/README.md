@@ -4,12 +4,12 @@
 
 `CloudflareBotManagement` manages a zone's Bot Management configuration -- the singleton switchboard deciding how Cloudflare treats automated traffic, from the free Bot Fight Mode toggle through Super Bot Fight Mode's per-category actions up to the Enterprise Bot Management knobs and the AI-crawler controls.
 
-A field left unset is NOT MANAGED: the module never sends it and the zone keeps whatever value it already carries. The configuration is a zone singleton with NO DELETE at Cloudflare -- destroying this resource abandons the last-applied values rather than reverting them. To retire a setting, set it to its off value and apply BEFORE destroying.
+A field left unset is NOT MANAGED: the module never sends it and the zone keeps whatever value it already carries. Two fields are the exception: `is_robots_txt_managed` and `ai_bots_migration_opt_out` default to false at the provider and are always sent, so a value set in the dashboard is reset unless the manifest declares it. The configuration is a zone singleton with NO DELETE at Cloudflare -- destroying this resource abandons the last-applied values rather than reverting them. To retire a setting, set it to its off value and apply BEFORE destroying.
 
 ## Key Features
 
-- **Presence-based management** -- unset fields are never sent; the zone keeps its current value
-- **Four plan families** -- `fight_mode` (free); `sbfm_*` and `optimize_wordpress` (Pro/Business); Enterprise knobs (`auto_update_model`, `suppress_session_score`, `enable_js`, `bm_cookie_enabled`); AI and crawler controls
+- **Presence-based management** -- unset fields are never sent; the zone keeps its current value (except the two default-false flags, which are always sent)
+- **Four plan families** -- `fight_mode` (free); `sbfm_*` and `optimize_wordpress` (Pro/Business); Enterprise knobs (`auto_update_model`, `suppress_session_score`, `enable_js`, `bm_cookie_enabled`, `jsd_api_results_enabled`); AI and crawler controls, including per-category robots.txt policies and per-agent actions
 - **NO-OP destroy** -- Cloudflare has no delete; the last-applied values stay on the zone
 - **Refresh-drift caution** -- non-entitled zones omit gated fields from API responses, which reads back as plan drift if the manifest set them
 
@@ -38,7 +38,7 @@ At least one setting must be configured -- a resource that manages nothing would
 
 ### Optional Fields
 
-Every other field is optional, and unset means not managed. Fields are gated by the zone's plan; setting a field the plan does not include fails at the API.
+Every other field is optional, and unset means not managed, except `is_robots_txt_managed` and `ai_bots_migration_opt_out`: unset means false, and false is sent. Fields are gated by the zone's plan; setting a field the plan does not include fails at the API.
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -52,11 +52,18 @@ Every other field is optional, and unset means not managed. Fields are gated by 
 | `suppress_session_score` | bool | Enterprise: stop tracking the session's highest bot score. |
 | `enable_js` | bool | Enterprise: run invisible JavaScript detections. |
 | `bm_cookie_enabled` | bool | Enterprise: allow the Bot Management cookie (Cloudflare defaults this to true). |
-| `ai_bots_protection` | string | `block`, `disabled`, or `only_on_ad_pages`. |
+| `ai_bots_protection` | string | `block`, `disabled`, or `only_on_ad_pages`. Cannot be combined with `ai_training` while it blocks: writing `ai_training` resets it to `disabled`. |
 | `crawler_protection` | string | `enabled` or `disabled` -- punish AI scrapers with a link maze. |
 | `content_bots_protection` | string | `block` or `disabled`. |
 | `cf_robots_variant` | string | `off` or `policy_only`. |
-| `is_robots_txt_managed` | bool | Serve a Cloudflare-managed robots.txt prepended to the origin's. |
+| `is_robots_txt_managed` | bool | Serve a Cloudflare-managed robots.txt prepended to the origin's. Always sent; unset means false, so a dashboard value is reset unless declared. |
+| `ai_training` | string | robots.txt policy for AI model-training crawlers: `disabled`, `disallow`, `block`, or `only_on_ad_pages`. |
+| `ai_user` | string | robots.txt policy for AI assistant and agent crawlers: `disabled`, `block`, or `only_on_ad_pages`. |
+| `aisearch` | string | robots.txt policy for AI search crawlers: `disabled`, `block`, or `only_on_ad_pages`. |
+| `bot_preference_sync_enabled` | bool | Let Cloudflare serve robots.txt content derived from the three per-category policies. |
+| `ai_agents` | object | Per-agent action (`disabled`, `block`, `only_on_ad_pages`) for `anthropic_agent`, `google_agent`, `instinct`, `muse`, `openai_agent`; an agent left unset keeps its action. |
+| `jsd_api_results_enabled` | bool | Enterprise: use JavaScript Detection results submitted through the API. |
+| `ai_bots_migration_opt_out` | bool | Opt out of Cloudflare's AI-bot managed-rule migration. Always sent; unset means false. |
 
 ### Outputs
 
@@ -95,7 +102,7 @@ Destroy is a NO-OP at Cloudflare. The state entry disappears; the live configura
 
 ## Further Reading
 
-For operational judgment -- no-op destroy, unset-means-unmanaged, plan families, and refresh drift -- see GUIDE.md.
+For operational judgment -- no-op destroy, unset-means-unmanaged and its two exceptions, the AI crawler policies, plan families, and refresh drift -- see GUIDE.md.
 
 ## References
 

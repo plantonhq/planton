@@ -82,6 +82,8 @@ These are the most important decisions when configuring a KV pair. Explore the f
 
 **Metadata (`metadata`)** — Optional JSON (up to 1024 bytes) returned alongside the value on read, useful for a version number, owner, or other small annotation a Worker can branch on without parsing the value.
 
+**Expiry (`expirationTtl` or `expiration`)** — Optional, and at most one of the two. `expirationTtl` expires the entry a number of seconds (at least 60) after each write; every apply that writes the entry restarts the countdown, and once it lapses the next apply that sees the entry gone writes it again with a fresh TTL. `expiration` is an absolute Unix time; once it passes, Cloudflare deletes the entry and every apply that would write it again fails until the manifest moves the time forward or drops the field. Leave both unset for an entry that never expires. Cloudflare never returns either on read.
+
 ## Outputs and Dependencies
 
 ### What This Kind Consumes

@@ -26,5 +26,6 @@ variable "spec" {
         virtual_network_id = optional(string, "")
       }))
     })
+    tags = optional(map(string), {})
   })
 }

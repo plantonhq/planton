@@ -21,6 +21,24 @@ data "aws_s3_object" "bundle" {
   }
 }
 
+# Fetch each extra multipart part that spec.files reads from R2, as raw bytes
+# (body_base64) whatever its Content-Type, exactly as the bundle is read. The
+# postcondition refuses an empty object, naming it and its part.
+data "aws_s3_object" "files" {
+  for_each      = local.r2_files
+  provider      = aws.r2
+  bucket        = each.value.bucket
+  key           = each.value.path
+  download_body = true
+
+  lifecycle {
+    postcondition {
+      condition     = try(self.body_base64, "") != ""
+      error_message = "The Worker file part \"${each.key}\", r2://${each.value.bucket}/${each.value.path}, is empty. Upload its content to that key, or point spec.files[\"${each.key}\"].r2.path at the object that holds it."
+    }
+  }
+}
+
 # The Worker script and all of its bindings.
 resource "cloudflare_workers_script" "main" {
   account_id  = var.spec.account_id
@@ -30,6 +48,7 @@ resource "cloudflare_workers_script" "main" {
   main_module  = local.main_module
   body_part    = local.body_part
   content_type = try(var.spec.content_type, "") != "" ? var.spec.content_type : null
+  files        = length(local.files) > 0 ? local.files : null
 
   compatibility_date  = local.compatibility_date
   compatibility_flags = length(var.spec.compatibility_flags) > 0 ? var.spec.compatibility_flags : null
@@ -54,6 +73,12 @@ resource "cloudflare_workers_script" "main" {
   exports              = local.exports
   package_dependencies = local.package_dependencies
   annotations          = local.annotations
+  code_update_strategy = local.code_update_strategy
+
+  # Settings of the upload (bindings_inherit) and of the delete (force), never
+  # stored on the Worker: each is sent only when the manifest sets it.
+  bindings_inherit = try(var.spec.bindings_inherit, "") != "" ? var.spec.bindings_inherit : null
+  force            = var.spec.force
 }
 
 # workers.dev subdomain exposure.
@@ -93,6 +118,10 @@ resource "cloudflare_workers_custom_domain" "main" {
   service    = cloudflare_workers_script.main.script_name
   # Zone is optional — Cloudflare infers it from the hostname when omitted.
   zone_id = each.value.zone_id != "" ? each.value.zone_id : null
+  # Unset toggles keep Cloudflare's defaults (hostname routed, previews off);
+  # a set one is sent as written, and a change replaces the domain.
+  enabled          = each.value.enabled
+  previews_enabled = each.value.previews_enabled
 }
 
 # Pattern-based routes mapping zone requests to the Worker.

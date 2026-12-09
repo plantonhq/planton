@@ -20,7 +20,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Cloudflare Account
 
 - **Zero Trust enabled** — the account must have completed Cloudflare Zero Trust onboarding (the team-name step).
-- **An activated Gateway certificate** (only for `tlsDecrypt`, `fips.tls`, and deep `bodyScanning`) — Cloudflare rejects those writes with error 2211 until a Gateway certificate exists and is activated on the account. The certificate lifecycle is not a catalog kind yet; activate one out-of-band first.
+- **An activated Gateway certificate** (only for `tlsDecrypt`, a region's `tlsDecrypt`, `fips.tls`, and deep `bodyScanning`) — Cloudflare rejects those writes with error 2211 until a Gateway certificate exists and is activated on the account. The certificate lifecycle is not a catalog kind yet; activate one out-of-band first.
 
 ## Deploy
 
@@ -69,7 +69,9 @@ These are the most important decisions when configuring Gateway settings. Explor
 
 **Unset means unmanaged (settings only)** — a settings sub-object you don't declare is never sent, so partial adoption is safe. But removing a sub-object from the manifest does not revert it; apply the previous value explicitly. The `logging` surface is the deliberate opposite: when declared, the complete tree ships, and unset switches become false.
 
-**The 2211 trap: certificate before decryption** — `tlsDecrypt`, `fips.tls`, and deep `bodyScanning` all require an activated Gateway certificate on the account, or the API rejects the write with error 2211. Activate the certificate first, and flip these switches in a change window — TLS inspection changes what every proxied HTTPS connection experiences.
+**The 2211 trap: certificate before decryption** — `tlsDecrypt` (account-wide or in a `regions` entry), `fips.tls`, and deep `bodyScanning` all require an activated Gateway certificate on the account, or the API rejects the write with error 2211. Activate the certificate first, and flip these switches in a change window — TLS inspection changes what every proxied HTTPS connection experiences.
+
+**Per-region TLS interception** — `regions` sets TLS decryption and the interception certificate per Data Localization Suite region, keyed by region key (for example `eu`), overriding the account-wide settings for traffic processed there. Gateway applies an entry only after the account selects that region in its Zero Trust region setting; a region without a certificate falls back to the Cloudflare Root CA.
 
 **Declare the block-page drift fields explicitly** — the provider has a recorded defect where `blockPage.mode`, `includeContext`, `suppressFooter`, and `targetUri` drop from state on refresh when absent from configuration. If you manage the block page, declare those four fields even at their defaults so refresh has nothing to drop. `redirect_uri` mode requires `targetUri`; validation enforces the pairing.
 

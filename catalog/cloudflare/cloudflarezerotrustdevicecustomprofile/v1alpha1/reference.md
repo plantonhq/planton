@@ -45,6 +45,9 @@ spec:
   allowed_to_leave: false
   captive_portal: 180
   switch_locked: true
+  profile_type: warp
+  enable_device_credential_authentication: true
+  uninstall_protection: true
   exclude:
     - address: 192.0.2.0/24
       description: lab network stays local
@@ -104,6 +107,13 @@ spec:
 | `spec.fallbackDomains[].suffix` | `string` | yes |  |  |
 | `spec.fallbackDomains[].description` | `string` |  |  |  |
 | `spec.fallbackDomains[].dnsServer` | `[]string` |  |  |  |
+| `spec.enableDeviceCredentialAuthentication` | `bool` |  |  |  |
+| `spec.enableNetbt` | `bool` |  |  |  |
+| `spec.uninstallProtection` | `bool` |  |  |  |
+| `spec.profileType` | `string` |  | `warp` |  |
+| `spec.browserExtensionConfig` | `CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig` |  |  |  |
+| `spec.browserExtensionConfig.proxyControl` | `string` | yes |  |  |
+| `spec.browserExtensionConfig.proxyEnabled` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -132,7 +142,7 @@ The wirefilter expression selecting which devices get this profile.
 Available selectors at the provider: identity.email,
 identity.groups.id, identity.groups.name, identity.groups.email,
 identity.service_token_uuid, identity.saml_attributes, network,
-os.name, os.version. Example:
+os.name, os.version, device.tags. Example:
   identity.email == "dev@example.com" or os.name == "windows"
 
 - rule: {"required":true}
@@ -440,9 +450,72 @@ A note shown in the client UI next to the row.
 The resolver IPs handling this suffix. Empty falls back to the
 system's resolvers unless the profile sets disable_auto_fallback.
 
+### spec.enableDeviceCredentialAuthentication
+
+`bool`
+
+Whether the WARP client may silently re-authenticate the user with
+device credentials (Microsoft Entra) instead of prompting for
+browser-based re-authentication. Defaults to false; always sent, so a
+value set in the dashboard is reset unless the manifest declares it.
+
+### spec.enableNetbt
+
+`bool`
+
+Windows only: whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP
+tunnel interface. Off by default for security; turn it on only for
+legacy name resolution that needs it. Always sent, so a value set in the
+dashboard is reset unless the manifest declares it.
+
+### spec.uninstallProtection
+
+`bool`
+
+Windows only: whether uninstalling the WARP client requires an override
+code. Defaults to false; always sent, so a value set in the dashboard is
+reset unless the manifest declares it.
+
+### spec.profileType
+
+`string` · optional (explicit presence)
+
+The client the profile configures: warp (the WARP device client, the
+default) or browser_extension (the Cloudflare One browser extension's
+proxy, configured through browser_extension_config). Fixed at create:
+changing it REPLACES the profile (a new profile id, its devices briefly
+on the default profile).
+
+- default: `warp`
+- rule: {"string":{"in":["warp","browser_extension"]}}
+
+### spec.browserExtensionConfig
+
+`CloudflareZeroTrustDeviceCustomProfileBrowserExtensionConfig`
+
+The browser extension's proxy settings. Required when profile_type is
+browser_extension, and not allowed on a warp profile. Updates in place.
+
+### spec.browserExtensionConfig.proxyControl
+
+`string` · required
+
+Whether users may turn the extension's proxy off: unlocked (they may) or
+locked (they may not).
+
+- rule: {"required":true,"string":{"in":["unlocked","locked"]}}
+
+### spec.browserExtensionConfig.proxyEnabled
+
+`bool`
+
+Whether the extension's proxy is active. Always sent; false turns the
+proxy off for every user of the profile.
+
 ## Validation Rules
 
 - `spec.exclude_xor_include`: exclude and include cannot both be set -- a profile runs in exclude mode or include mode, never both
+- `spec.browser_extension_config_iff_browser_extension`: browser_extension_config is required when profile_type is browser_extension, and not allowed on a warp profile
 
 ## Outputs
 

@@ -9,7 +9,10 @@ resource "cloudflare_zero_trust_access_application" "main" {
   type   = local.app_type
   domain = var.spec.domain != "" ? var.spec.domain : null
 
-  policies     = length(local.policies) > 0 ? local.policies : null
+  policies = length(local.policies) > 0 ? local.policies : null
+  # Destinations pass through: the proto field names match the provider's,
+  # worker_id flattens to the Worker's ID, and an unset overrides list stays
+  # null.
   destinations = length(try(var.spec.destinations, [])) > 0 ? var.spec.destinations : null
   allowed_idps = length(try(var.spec.allowed_idps, [])) > 0 ? var.spec.allowed_idps : null
 

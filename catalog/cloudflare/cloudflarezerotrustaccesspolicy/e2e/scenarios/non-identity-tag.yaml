@@ -1,0 +1,27 @@
+# Non-identity CloudflareZeroTrustAccessPolicy scenario: a service-auth
+# (non_identity) policy that admits machines by their service token's tags.
+# Cloudflare accepts the service_token_tag rule only in a non_identity policy
+# (measured live: "rule can only be used in non_identity policies"). A tag rule
+# matches by tag, so no token has to exist or carry it.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessPolicy
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccesspolicy-non-identity-tag
+  id: planton-oss-e2e-cloudflarezerotrustaccesspolicy-non-identity-tag
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarezerotrustaccesspolicy
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: planton-e2e-${E2E_RUN_ID}-pol-tag
+  decision: non_identity
+  include:
+    - serviceTokenTag:
+        key: lane
+        value: planton-e2e

@@ -1,12 +1,12 @@
 # Cloudflare Workflow
 
-Deploys a Cloudflare Workflow registration: the binding of a durable-execution class exported by a deployed Worker script to a named workflow in the account, with instance retention, step limits, and cron triggers. Instances of the workflow are created at runtime by the Workers platform, never by this resource. Cloudflare's create is a PUT on the workflow name — registering an existing name silently adopts and overwrites it rather than failing.
+Deploys a Cloudflare Workflow registration: the binding of a durable-execution class exported by a deployed Worker script to a named workflow in the account, with instance retention, step and concurrency limits, a data jurisdiction, and cron triggers. Instances of the workflow are created at runtime by the Workers platform, never by this resource. Cloudflare's create is a PUT on the workflow name — registering an existing name silently adopts and overwrites it rather than failing.
 
 ## What Gets Created
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Workflow Registration** — one workflow on the account binding `workflowName` to the `className` exported by `scriptName`, carrying the retention, limits, and schedule settings
+- **Workflow Registration** — one workflow on the account binding `workflowName` to the `className` exported by `scriptName`, carrying the retention, limits, concurrency, jurisdiction, and schedule settings
 
 ## Before You Deploy
 
@@ -79,7 +79,9 @@ These are the most important decisions when configuring a workflow. Explore the 
 
 **Retention takes two forms** — `defaultRetention.errorRetention` and `successRetention` accept integer milliseconds (`"86400000"`) or duration expressions (`"1 day"`). Cloudflare normalizes internally and equivalent values do not diff, but mixed forms across manifests make review harder. Prefer the duration-expression form for anything a human reads. A longer error retention than success retention buys a debugging window without paying for successful-run state.
 
-**Schedules create instances** — each `schedules[].cron` entry (five-field cron, evaluated in UTC) starts a new instance on its cadence. `limits.steps` caps what any one instance may execute (at least 1).
+**Schedules create instances** — each `schedules[].cron` entry (five-field cron, evaluated in UTC) starts a new instance on its cadence. `limits.steps` caps what any one instance may execute (at least 1). `concurrency.limit` caps how many instances run at once (at least 1, within the account's limit); instances beyond it queue rather than fail.
+
+**Jurisdiction is chosen once** — `jurisdiction` (`eu`, `fedramp`, or `us`) pins where instances run and store their data. Cloudflare accepts it only at creation and cannot change it, so a later edit in the manifest is not applied; to move a workflow, register a new `workflowName` in the jurisdiction you need.
 
 **Instances outlive your apply** — destroying the registration does not await or terminate running instances; they belong to the platform. To drain before decommissioning: remove `schedules`, stop creating instances from your Worker, let instances finish, then destroy. The API keeps answering GET for deleted workflows with an `is_deleted` marker instead of a 404 — the record is a tombstone, not a survivor.
 

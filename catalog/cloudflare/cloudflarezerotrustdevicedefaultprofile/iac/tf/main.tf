@@ -3,8 +3,10 @@
 #
 # The profile always exists on the account -- create and update are the same
 # PATCH against the singleton, and DESTROY IS A NO-OP that leaves the
-# last-applied values standing. Unset spec fields are never sent, leaving the
-# live value (or Cloudflare's default) untouched.
+# last-applied values standing. Unset optional spec fields are never sent,
+# leaving the live value (or Cloudflare's default) untouched. The plain
+# fields are the manifest's to own: description (empty clears it) and the
+# three Windows/Entra toggles (always sent, false by default).
 resource "cloudflare_zero_trust_device_default_profile" "main" {
   account_id = var.spec.account_id
 
@@ -22,6 +24,14 @@ resource "cloudflare_zero_trust_device_default_profile" "main" {
   tunnel_protocol                = try(var.spec.tunnel_protocol, "") != "" ? var.spec.tunnel_protocol : null
   lan_allow_minutes              = try(var.spec.lan_allow_minutes, null)
   lan_allow_subnet_size          = try(var.spec.lan_allow_subnet_size, null)
+
+  # The description is always sent: the PATCH skips a null, so only an
+  # empty string clears one set in the dashboard. The provider resets the
+  # three toggles to false when unset, so they are always sent too.
+  description                             = try(var.spec.description, "")
+  enable_device_credential_authentication = try(var.spec.enable_device_credential_authentication, false)
+  enable_netbt                            = try(var.spec.enable_netbt, false)
+  uninstall_protection                    = try(var.spec.uninstall_protection, false)
 
   # Split tunnel: exclude and include are mutually exclusive (spec validation
   # enforces it). Each entry carries exactly one of address or host; the

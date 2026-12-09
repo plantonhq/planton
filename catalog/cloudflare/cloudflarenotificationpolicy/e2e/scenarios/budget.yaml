@@ -1,0 +1,29 @@
+# The budget arm: a billing budget alert with its required threshold filter
+# (total_spend_dollars) -- proves the newer alert types and the
+# single-value filter grammar live, still email-delivered (no cross-kind
+# dependency). The policy only watches spend; it never changes billing.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareNotificationPolicy
+metadata:
+  name: planton-oss-e2e-cloudflarenotificationpolicy-budget
+  id: planton-oss-e2e-cloudflarenotificationpolicy-budget
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarenotificationpolicy
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  account_id: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: e2e-budget-${E2E_RUN_ID}
+  alert_type: billing_budget_alert
+  description: planton e2e budget policy
+  mechanisms:
+    emails:
+      - e2e@example.com
+  filters:
+    total_spend_dollars:
+      - "1000"

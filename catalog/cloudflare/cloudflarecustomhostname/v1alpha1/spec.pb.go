@@ -163,8 +163,11 @@ type CloudflareCustomHostnameSsl struct {
 	// to "dv".
 	Type *string `protobuf:"bytes,5,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	// Issue a wildcard certificate that also covers a one-level subdomain of the
-	// hostname (Enterprise feature).
-	Wildcard bool `protobuf:"varint,6,opt,name=wildcard,proto3" json:"wildcard,omitempty"`
+	// hostname (Enterprise feature). Unset keeps the certificate's current
+	// setting (Cloudflare reports false for a hostname created without it), so
+	// an adopted hostname imports with no change. Set false explicitly to
+	// manage it off. Changes apply in place.
+	Wildcard *bool `protobuf:"varint,6,opt,name=wildcard,proto3,oneof" json:"wildcard,omitempty"`
 	// A user-uploaded certificate (PEM) to use instead of a Cloudflare-issued one
 	// (Enterprise feature). Public certificate material, not a secret; the private
 	// key is custom_key.
@@ -249,8 +252,8 @@ func (x *CloudflareCustomHostnameSsl) GetType() string {
 }
 
 func (x *CloudflareCustomHostnameSsl) GetWildcard() bool {
-	if x != nil {
-		return x.Wildcard
+	if x != nil && x.Wildcard != nil {
+		return *x.Wildcard
 	}
 	return false
 }
@@ -446,7 +449,7 @@ const file_catalog_cloudflare_cloudflarecustomhostname_v1alpha1_spec_proto_rawDe
 	"\x03ssl\x18\x06 \x01(\v2U.dev.planton.cloudflare.cloudflarecustomhostname.v1alpha1.CloudflareCustomHostnameSslR\x03ssl\x1aA\n" +
 	"\x13CustomMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa5\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\n" +
 	"\n" +
 	"\x1bCloudflareCustomHostnameSsl\x12\xdd\x01\n" +
 	"\rbundle_method\x18\x01 \x01(\tB\xb2\x01\xbaH\xa0\x01\xba\x01\x9c\x01\n" +
@@ -458,8 +461,8 @@ const file_catalog_cloudflare_cloudflarecustomhostname_v1alpha1_spec_proto_rawDe
 	"\x06method\x18\x04 \x01(\tB\x8b\x01\xbaH\x87\x01\xba\x01\x83\x01\n" +
 	" custom_hostname_ssl.method_valid\x12/method must be empty or one of http, txt, email\x1a.this == '' || this in ['http', 'txt', 'email']R\x06method\x12r\n" +
 	"\x04type\x18\x05 \x01(\tBY\xbaHP\xba\x01M\n" +
-	"\x1ecustom_hostname_ssl.type_valid\x12\x0ftype must be dv\x1a\x1athis == '' || this == 'dv'\x8a\xa6\x1d\x02dvH\x01R\x04type\x88\x01\x01\x12\x1a\n" +
-	"\bwildcard\x18\x06 \x01(\bR\bwildcard\x12-\n" +
+	"\x1ecustom_hostname_ssl.type_valid\x12\x0ftype must be dv\x1a\x1athis == '' || this == 'dv'\x8a\xa6\x1d\x02dvH\x01R\x04type\x88\x01\x01\x12\x1f\n" +
+	"\bwildcard\x18\x06 \x01(\bH\x02R\bwildcard\x88\x01\x01\x12-\n" +
 	"\x12custom_certificate\x18\a \x01(\tR\x11customCertificate\x12\"\n" +
 	"\rcustom_csr_id\x18\b \x01(\tR\vcustomCsrId\x12#\n" +
 	"\n" +
@@ -468,7 +471,8 @@ const file_catalog_cloudflare_cloudflarecustomhostname_v1alpha1_spec_proto_rawDe
 	" \x03(\v2e.dev.planton.cloudflare.cloudflarecustomhostname.v1alpha1.CloudflareCustomHostnameSslCustomCertBundleB\b\xbaH\x05\x92\x01\x02\x10\x02R\x10customCertBundle\x12y\n" +
 	"\bsettings\x18\v \x01(\v2].dev.planton.cloudflare.cloudflarecustomhostname.v1alpha1.CloudflareCustomHostnameSslSettingsR\bsettingsB\x10\n" +
 	"\x0e_bundle_methodB\a\n" +
-	"\x05_type\"\x8f\x01\n" +
+	"\x05_typeB\v\n" +
+	"\t_wildcard\"\x8f\x01\n" +
 	"+CloudflareCustomHostnameSslCustomCertBundle\x125\n" +
 	"\x12custom_certificate\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x11customCertificate\x12)\n" +
 	"\n" +

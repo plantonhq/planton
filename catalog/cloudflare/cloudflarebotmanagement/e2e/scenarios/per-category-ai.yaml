@@ -1,0 +1,26 @@
+# The AI crawler arm: the per-category robots.txt policies, Bot Preference
+# Sync, and an action for every personal AI agent, on the free fixture zone.
+# ai_bots_protection stays unset: writing ai_training resets it to disabled
+# at Cloudflare, so the two are never combined (the spec refuses it). Sorts
+# between fight-mode and revert-off; the run-scoped fixture zone's destroy
+# is the revert for these settings (Bot Management destroy is a no-op).
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareBotManagement
+metadata:
+  name: e2e-botmgmt-ai-${E2E_RUN_ID}
+spec:
+  zone_id:
+    valueFrom:
+      kind: CloudflareDnsZone
+      name: planton-oss-e2e-cloudflarednszone-prereq
+      fieldPath: status.outputs.zone_id
+  ai_training: block
+  ai_user: only_on_ad_pages
+  aisearch: disabled
+  bot_preference_sync_enabled: true
+  ai_agents:
+    anthropic_agent: disabled
+    google_agent: block
+    instinct: only_on_ad_pages
+    muse: disabled
+    openai_agent: block

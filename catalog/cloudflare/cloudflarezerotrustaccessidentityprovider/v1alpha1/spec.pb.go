@@ -26,8 +26,8 @@ const (
 
 // CloudflareZeroTrustAccessIdentityProviderSpec defines how users sign in to
 // Access-protected applications: the connection between Cloudflare Zero Trust
-// and an identity provider (Google, Okta, Azure AD, GitHub, a generic OIDC or
-// SAML provider, or Cloudflare's own one-time PIN).
+// and an identity provider (Google, Okta, Azure AD, GitHub, Duo, a generic
+// OIDC or SAML provider, passkeys, or Cloudflare's own one-time PIN).
 //
 // The provider TYPE is immutable at Cloudflare (changing it replaces the
 // provider, invalidating every policy rule that references the old provider
@@ -48,7 +48,10 @@ type CloudflareZeroTrustAccessIdentityProviderSpec struct {
 	// The identity provider type. IMMUTABLE at Cloudflare: changing it replaces
 	// the provider (new provider ID), invalidating policy rules that reference
 	// the old one. The value set and casing are Cloudflare's own (azureAD and
-	// google-apps are spelled exactly so). "onetimepin" needs no config at all
+	// google-apps are spelled exactly so). "duo" is Duo's Generic OIDC
+	// connection (client_id, client_secret and issuer_url from the Duo
+	// relying-party metadata). "passkeys" lets users sign in with a passkey
+	// registered with Cloudflare Access; it takes no connection parameters. "onetimepin" needs no config at all
 	// and is an ACCOUNT SINGLETON: Cloudflare refuses a second onetimepin
 	// provider with 409 "a onetimepin connection already exists" (measured live
 	// 2026-08-26) -- adopt the existing one by import instead of creating
@@ -172,7 +175,9 @@ type CloudflareZeroTrustAccessIdentityProviderConfig struct {
 	// Custom claims to request from the identity provider and add to the signed
 	// Access JWT (usable in policy rules).
 	Claims []string `protobuf:"bytes,1,rep,name=claims,proto3" json:"claims,omitempty"`
-	// The OAuth client ID issued by the identity provider for this connection.
+	// The OAuth client ID issued by the identity provider for this connection
+	// (for duo, the client ID from the Duo Generic OIDC relying-party
+	// metadata).
 	ClientId string `protobuf:"bytes,2,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// Sensitive. The OAuth client secret issued by the identity provider.
 	// Provide a managed-secret reference; the platform resolves it just-in-time
@@ -191,7 +196,8 @@ type CloudflareZeroTrustAccessIdentityProviderConfig struct {
 	// azureAD only: the Microsoft login interaction mode. "login" forces
 	// credential entry (negating single sign-on), "none" forbids any interactive
 	// prompt (errors if SSO cannot complete silently), "select_account" shows the
-	// account picker.
+	// account picker, "consent" asks the user to grant the app's permissions
+	// again after signing in.
 	Prompt string `protobuf:"bytes,8,opt,name=prompt,proto3" json:"prompt,omitempty"`
 	// azureAD only: load the user's groups from the tenant so policies can match
 	// on them.
@@ -202,6 +208,11 @@ type CloudflareZeroTrustAccessIdentityProviderConfig struct {
 	CentrifyAppId string `protobuf:"bytes,11,opt,name=centrify_app_id,json=centrifyAppId,proto3" json:"centrify_app_id,omitempty"`
 	// google-apps only: the Google Workspace domain (your company's TLD).
 	AppsDomain string `protobuf:"bytes,12,opt,name=apps_domain,json=appsDomain,proto3" json:"apps_domain,omitempty"`
+	// google-apps only: pass the email a user already signed in to Access with
+	// to Google as a login hint, so Google preselects that account. Used only
+	// when exactly one remembered email matches the Workspace domain. Leave
+	// unset for Cloudflare's default (no hint).
+	UseLoginHint *bool `protobuf:"varint,30,opt,name=use_login_hint,json=useLoginHint,proto3,oneof" json:"use_login_hint,omitempty"`
 	// oidc only: the authorization_endpoint URL of the identity provider.
 	AuthUrl string `protobuf:"bytes,13,opt,name=auth_url,json=authUrl,proto3" json:"auth_url,omitempty"`
 	// oidc only: the jwks_uri endpoint serving the provider's token-signing keys.
@@ -233,9 +244,10 @@ type CloudflareZeroTrustAccessIdentityProviderConfig struct {
 	// after the Access callback.
 	HeaderAttributes []*CloudflareZeroTrustAccessIdentityProviderHeaderAttribute `protobuf:"bytes,24,rep,name=header_attributes,json=headerAttributes,proto3" json:"header_attributes,omitempty"`
 	// saml only: X.509 certificates used to verify the signature of the SAML
-	// authentication response (PEM).
+	// authentication response (PEM). Set these or metadata_url, not both.
 	IdpPublicCerts []string `protobuf:"bytes,25,rep,name=idp_public_certs,json=idpPublicCerts,proto3" json:"idp_public_certs,omitempty"`
-	// saml only: the IdP Entity ID or Issuer URL.
+	// saml: the IdP Entity ID or Issuer URL. duo: the issuer URL from the Duo
+	// Generic OIDC relying-party metadata.
 	IssuerUrl string `protobuf:"bytes,26,opt,name=issuer_url,json=issuerUrl,proto3" json:"issuer_url,omitempty"`
 	// saml only: sign the SAML authentication request with Access credentials
 	// (verify with the public key from the Access certs endpoints).
@@ -245,8 +257,27 @@ type CloudflareZeroTrustAccessIdentityProviderConfig struct {
 	// Restrict authentication through this provider to members of the Cloudflare
 	// account. Leave unset for Cloudflare's default behavior.
 	RestrictToAccountMembers *bool `protobuf:"varint,29,opt,name=restrict_to_account_members,json=restrictToAccountMembers,proto3,oneof" json:"restrict_to_account_members,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// saml only: the HTTPS URL of the IdP's SAML metadata document. Access
+	// reads the signing certificates from it, so a certificate the IdP rotates
+	// is picked up without editing this provider. Set this or
+	// idp_public_certs, not both.
+	MetadataUrl string `protobuf:"bytes,31,opt,name=metadata_url,json=metadataUrl,proto3" json:"metadata_url,omitempty"`
+	// saml only: ask the IdP to make the user sign in again on every SAML
+	// authentication request (ForceAuthn), even with a live IdP session.
+	// Leave unset for Cloudflare's default (no forced sign-in).
+	ForceAuthn *bool `protobuf:"varint,32,opt,name=force_authn,json=forceAuthn,proto3,oneof" json:"force_authn,omitempty"`
+	// saml only: the longest SSO redirect URL the IdP accepts, from 512 to
+	// 100000 characters. When the redirect would be longer, Access keeps the
+	// RelayState on its side and sends the IdP a short nonce instead. Set it
+	// only when the IdP enforces a URL length limit; leave unset otherwise.
+	MaxSsoUrlLength *int32 `protobuf:"varint,33,opt,name=max_sso_url_length,json=maxSsoUrlLength,proto3,oneof" json:"max_sso_url_length,omitempty"`
+	// passkeys only: the Access login page prompts the user for a passkey as
+	// soon as it opens, instead of waiting for them to choose passkey sign-in.
+	// Defaults to false, and is always sent: a value set in the dashboard is
+	// reset unless the manifest declares it.
+	LoginPageAutoPrompt bool `protobuf:"varint,34,opt,name=login_page_auto_prompt,json=loginPageAutoPrompt,proto3" json:"login_page_auto_prompt,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustAccessIdentityProviderConfig) Reset() {
@@ -361,6 +392,13 @@ func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetAppsDomain() string
 		return x.AppsDomain
 	}
 	return ""
+}
+
+func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetUseLoginHint() bool {
+	if x != nil && x.UseLoginHint != nil {
+		return *x.UseLoginHint
+	}
+	return false
 }
 
 func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetAuthUrl() string {
@@ -478,6 +516,34 @@ func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetSsoTargetUrl() stri
 func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetRestrictToAccountMembers() bool {
 	if x != nil && x.RestrictToAccountMembers != nil {
 		return *x.RestrictToAccountMembers
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetMetadataUrl() string {
+	if x != nil {
+		return x.MetadataUrl
+	}
+	return ""
+}
+
+func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetForceAuthn() bool {
+	if x != nil && x.ForceAuthn != nil {
+		return *x.ForceAuthn
+	}
+	return false
+}
+
+func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetMaxSsoUrlLength() int32 {
+	if x != nil && x.MaxSsoUrlLength != nil {
+		return *x.MaxSsoUrlLength
+	}
+	return 0
+}
+
+func (x *CloudflareZeroTrustAccessIdentityProviderConfig) GetLoginPageAutoPrompt() bool {
+	if x != nil {
+		return x.LoginPageAutoPrompt
 	}
 	return false
 }
@@ -624,31 +690,34 @@ var File_catalog_cloudflare_cloudflarezerotrustaccessidentityprovider_v1alpha1_s
 
 const file_catalog_cloudflare_cloudflarezerotrustaccessidentityprovider_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Pcatalog/cloudflare/cloudflarezerotrustaccessidentityprovider/v1alpha1/spec.proto\x12Idev.planton.cloudflare.cloudflarezerotrustaccessidentityprovider.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe9\x1a\n" +
+	"Pcatalog/cloudflare/cloudflarezerotrustaccessidentityprovider/v1alpha1/spec.proto\x12Idev.planton.cloudflare.cloudflarezerotrustaccessidentityprovider.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa5 \n" +
 	"-CloudflareZeroTrustAccessIdentityProviderSpec\x12\x96\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBw\xbaHt\xba\x01q\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\taccountId\x12l\n" +
 	"\azone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12\x1b\n" +
-	"\x04name\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\xa8\x01\n" +
-	"\x04type\x18\x04 \x01(\tB\x93\x01\xbaH\x8f\x01\xc8\x01\x01r\x89\x01R\n" +
-	"onetimepinR\aazureADR\x04samlR\bcentrifyR\bfacebookR\x06githubR\vgoogle-appsR\x06googleR\blinkedinR\x04oidcR\x04oktaR\boneloginR\apingoneR\x06yandexR\n" +
-	"cloudflareR\x04type\x12\x92\x01\n" +
+	"\x04name\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\xb7\x01\n" +
+	"\x04type\x18\x04 \x01(\tB\xa2\x01\xbaH\x9e\x01\xc8\x01\x01r\x98\x01R\n" +
+	"onetimepinR\aazureADR\x04samlR\bcentrifyR\bfacebookR\x06githubR\vgoogle-appsR\x06googleR\blinkedinR\x04oidcR\x03duoR\x04oktaR\boneloginR\apingoneR\x06yandexR\n" +
+	"cloudflareR\bpasskeysR\x04type\x12\x92\x01\n" +
 	"\x06config\x18\x05 \x01(\v2z.dev.planton.cloudflare.cloudflarezerotrustaccessidentityprovider.v1alpha1.CloudflareZeroTrustAccessIdentityProviderConfigR\x06config\x125\n" +
 	"\x17saml_certificate_set_id\x18\x06 \x01(\tR\x14samlCertificateSetId\x12\x9f\x01\n" +
 	"\vscim_config\x18\a \x01(\v2~.dev.planton.cloudflare.cloudflarezerotrustaccessidentityprovider.v1alpha1.CloudflareZeroTrustAccessIdentityProviderScimConfigR\n" +
 	"scimConfig\x12\x1b\n" +
-	"\tread_only\x18\b \x01(\bR\breadOnly:\xdd\x13\xbaH\xd9\x13\x1ao\n" +
+	"\tread_only\x18\b \x01(\bR\breadOnly:\x8a\x19\xbaH\x86\x19\x1ao\n" +
 	"\x15spec.account_xor_zone\x12(set exactly one of account_id or zone_id\x1a,(this.account_id != '') != has(this.zone_id)\x1a\xc3\x02\n" +
 	"\x19spec.config_gate_azure_ad\x12dconditional_access_enabled, directory_id, prompt, and support_groups apply only when type is azureAD\x1a\xbf\x01!has(this.config) || this.type == 'azureAD' || (!has(this.config.conditional_access_enabled) && this.config.directory_id == '' && this.config.prompt == '' && !has(this.config.support_groups))\x1a\xdd\x01\n" +
-	"\x19spec.config_gate_centrify\x12Ecentrify_account and centrify_app_id apply only when type is centrify\x1ay!has(this.config) || this.type == 'centrify' || (this.config.centrify_account == '' && this.config.centrify_app_id == '')\x1a\xa3\x01\n" +
-	"\x1cspec.config_gate_google_apps\x121apps_domain applies only when type is google-apps\x1aP!has(this.config) || this.type == 'google-apps' || this.config.apps_domain == ''\x1a\x8b\x02\n" +
+	"\x19spec.config_gate_centrify\x12Ecentrify_account and centrify_app_id apply only when type is centrify\x1ay!has(this.config) || this.type == 'centrify' || (this.config.centrify_account == '' && this.config.centrify_app_id == '')\x1a\xda\x01\n" +
+	"\x1cspec.config_gate_google_apps\x12Bapps_domain and use_login_hint apply only when type is google-apps\x1av!has(this.config) || this.type == 'google-apps' || (this.config.apps_domain == '' && !has(this.config.use_login_hint))\x1a\x8b\x02\n" +
 	"\x15spec.config_gate_oidc\x12Gauth_url, certs_url, scopes, and token_url apply only when type is oidc\x1a\xa8\x01!has(this.config) || this.type == 'oidc' || (this.config.auth_url == '' && this.config.certs_url == '' && this.config.scopes.size() == 0 && this.config.token_url == '')\x1a\xd9\x01\n" +
 	"\x15spec.config_gate_okta\x12Eauthorization_server_id and okta_account apply only when type is okta\x1ay!has(this.config) || this.type == 'okta' || (this.config.authorization_server_id == '' && this.config.okta_account == '')\x1a\x95\x02\n" +
-	"!spec.config_gate_onelogin_pingone\x12Zonelogin_account applies only when type is onelogin; ping_env_id only when type is pingone\x1a\x93\x01!has(this.config) || ((this.type == 'onelogin' || this.config.onelogin_account == '') && (this.type == 'pingone' || this.config.ping_env_id == ''))\x1a\xaa\x04\n" +
-	"\x15spec.config_gate_saml\x12\xad\x01SAML fields (attributes, email_attribute_name, enable_encryption, header_attributes, idp_public_certs, issuer_url, sign_request, sso_target_url) apply only when type is saml\x1a\xe0\x02!has(this.config) || this.type == 'saml' || (this.config.attributes.size() == 0 && this.config.email_attribute_name == '' && !has(this.config.enable_encryption) && this.config.header_attributes.size() == 0 && this.config.idp_public_certs.size() == 0 && this.config.issuer_url == '' && !has(this.config.sign_request) && this.config.sso_target_url == '')\x1a\xe1\x01\n" +
+	"!spec.config_gate_onelogin_pingone\x12Zonelogin_account applies only when type is onelogin; ping_env_id only when type is pingone\x1a\x93\x01!has(this.config) || ((this.type == 'onelogin' || this.config.onelogin_account == '') && (this.type == 'pingone' || this.config.ping_env_id == ''))\x1a\x98\x05\n" +
+	"\x15spec.config_gate_saml\x12\xd0\x01SAML fields (attributes, email_attribute_name, enable_encryption, force_authn, header_attributes, idp_public_certs, max_sso_url_length, metadata_url, sign_request, sso_target_url) apply only when type is saml\x1a\xab\x03!has(this.config) || this.type == 'saml' || (this.config.attributes.size() == 0 && this.config.email_attribute_name == '' && !has(this.config.enable_encryption) && !has(this.config.force_authn) && this.config.header_attributes.size() == 0 && this.config.idp_public_certs.size() == 0 && !has(this.config.max_sso_url_length) && this.config.metadata_url == '' && !has(this.config.sign_request) && this.config.sso_target_url == '')\x1a\xa2\x01\n" +
+	"\x1bspec.config_gate_issuer_url\x120issuer_url applies only when type is saml or duo\x1aQ!has(this.config) || this.type in ['saml', 'duo'] || this.config.issuer_url == ''\x1a\xb2\x01\n" +
+	"\x1fspec.saml_certs_or_metadata_url\x12.set idp_public_certs or metadata_url, not both\x1a_!has(this.config) || this.config.idp_public_certs.size() == 0 || this.config.metadata_url == ''\x1a\xab\x01\n" +
+	"\x19spec.config_gate_passkeys\x129login_page_auto_prompt applies only when type is passkeys\x1aS!has(this.config) || this.type == 'passkeys' || !this.config.login_page_auto_prompt\x1a\xe1\x01\n" +
 	"(spec.encryption_requires_certificate_set\x122enable_encryption requires saml_certificate_set_id\x1a\x80\x01!has(this.config) || !has(this.config.enable_encryption) || !this.config.enable_encryption || this.saml_certificate_set_id != ''\x1a\x86\x01\n" +
-	"\x1cspec.scim_not_for_onetimepin\x121scim_config cannot be set when type is onetimepin\x1a3this.type != 'onetimepin' || !has(this.scim_config)\"\xe5\f\n" +
+	"\x1cspec.scim_not_for_onetimepin\x121scim_config cannot be set when type is onetimepin\x1a3this.type != 'onetimepin' || !has(this.scim_config)\"\x8d\x10\n" +
 	"/CloudflareZeroTrustAccessIdentityProviderConfig\x12\x16\n" +
 	"\x06claims\x18\x01 \x03(\tR\x06claims\x12\x1b\n" +
 	"\tclient_id\x18\x02 \x01(\tR\bclientId\x12]\n" +
@@ -656,15 +725,16 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessidentityprovider_v1alpha1
 	"\x10email_claim_name\x18\x04 \x01(\tR\x0eemailClaimName\x12&\n" +
 	"\fpkce_enabled\x18\x05 \x01(\bH\x00R\vpkceEnabled\x88\x01\x01\x12A\n" +
 	"\x1aconditional_access_enabled\x18\x06 \x01(\bH\x01R\x18conditionalAccessEnabled\x88\x01\x01\x12!\n" +
-	"\fdirectory_id\x18\a \x01(\tR\vdirectoryId\x12\x95\x01\n" +
-	"\x06prompt\x18\b \x01(\tB}\xbaHz\xba\x01w\n" +
-	"\vprompt.enum\x12-prompt must be login, select_account, or none\x1a9this == '' || this in ['login', 'select_account', 'none']R\x06prompt\x12*\n" +
+	"\fdirectory_id\x18\a \x01(\tR\vdirectoryId\x12\xac\x01\n" +
+	"\x06prompt\x18\b \x01(\tB\x93\x01\xbaH\x8f\x01\xba\x01\x8b\x01\n" +
+	"\vprompt.enum\x126prompt must be login, select_account, none, or consent\x1aDthis == '' || this in ['login', 'select_account', 'none', 'consent']R\x06prompt\x12*\n" +
 	"\x0esupport_groups\x18\t \x01(\bH\x02R\rsupportGroups\x88\x01\x01\x12)\n" +
 	"\x10centrify_account\x18\n" +
 	" \x01(\tR\x0fcentrifyAccount\x12&\n" +
 	"\x0fcentrify_app_id\x18\v \x01(\tR\rcentrifyAppId\x12\x1f\n" +
 	"\vapps_domain\x18\f \x01(\tR\n" +
-	"appsDomain\x12\x19\n" +
+	"appsDomain\x12)\n" +
+	"\x0euse_login_hint\x18\x1e \x01(\bH\x03R\fuseLoginHint\x88\x01\x01\x12\x19\n" +
 	"\bauth_url\x18\r \x01(\tR\aauthUrl\x12\x1b\n" +
 	"\tcerts_url\x18\x0e \x01(\tR\bcertsUrl\x12\x16\n" +
 	"\x06scopes\x18\x0f \x03(\tR\x06scopes\x12\x1b\n" +
@@ -677,20 +747,29 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessidentityprovider_v1alpha1
 	"attributes\x18\x15 \x03(\tR\n" +
 	"attributes\x120\n" +
 	"\x14email_attribute_name\x18\x16 \x01(\tR\x12emailAttributeName\x120\n" +
-	"\x11enable_encryption\x18\x17 \x01(\bH\x03R\x10enableEncryption\x88\x01\x01\x12\xb1\x01\n" +
+	"\x11enable_encryption\x18\x17 \x01(\bH\x04R\x10enableEncryption\x88\x01\x01\x12\xb1\x01\n" +
 	"\x11header_attributes\x18\x18 \x03(\v2\x83\x01.dev.planton.cloudflare.cloudflarezerotrustaccessidentityprovider.v1alpha1.CloudflareZeroTrustAccessIdentityProviderHeaderAttributeR\x10headerAttributes\x12(\n" +
 	"\x10idp_public_certs\x18\x19 \x03(\tR\x0eidpPublicCerts\x12\x1d\n" +
 	"\n" +
 	"issuer_url\x18\x1a \x01(\tR\tissuerUrl\x12&\n" +
-	"\fsign_request\x18\x1b \x01(\bH\x04R\vsignRequest\x88\x01\x01\x12$\n" +
+	"\fsign_request\x18\x1b \x01(\bH\x05R\vsignRequest\x88\x01\x01\x12$\n" +
 	"\x0esso_target_url\x18\x1c \x01(\tR\fssoTargetUrl\x12B\n" +
-	"\x1brestrict_to_account_members\x18\x1d \x01(\bH\x05R\x18restrictToAccountMembers\x88\x01\x01B\x0f\n" +
+	"\x1brestrict_to_account_members\x18\x1d \x01(\bH\x06R\x18restrictToAccountMembers\x88\x01\x01\x12\x8e\x01\n" +
+	"\fmetadata_url\x18\x1f \x01(\tBk\xbaHh\xba\x01e\n" +
+	"\x12metadata_url.https\x12$metadata_url must be an https:// URL\x1a)this == '' || this.startsWith('https://')R\vmetadataUrl\x12$\n" +
+	"\vforce_authn\x18  \x01(\bH\aR\n" +
+	"forceAuthn\x88\x01\x01\x12>\n" +
+	"\x12max_sso_url_length\x18! \x01(\x05B\f\xbaH\t\x1a\a\x18\xa0\x8d\x06(\x80\x04H\bR\x0fmaxSsoUrlLength\x88\x01\x01\x123\n" +
+	"\x16login_page_auto_prompt\x18\" \x01(\bR\x13loginPageAutoPromptB\x0f\n" +
 	"\r_pkce_enabledB\x1d\n" +
 	"\x1b_conditional_access_enabledB\x11\n" +
-	"\x0f_support_groupsB\x14\n" +
+	"\x0f_support_groupsB\x11\n" +
+	"\x0f_use_login_hintB\x14\n" +
 	"\x12_enable_encryptionB\x0f\n" +
 	"\r_sign_requestB\x1e\n" +
-	"\x1c_restrict_to_account_members\"\x82\x01\n" +
+	"\x1c_restrict_to_account_membersB\x0e\n" +
+	"\f_force_authnB\x15\n" +
+	"\x13_max_sso_url_length\"\x82\x01\n" +
 	"8CloudflareZeroTrustAccessIdentityProviderHeaderAttribute\x12%\n" +
 	"\x0eattribute_name\x18\x01 \x01(\tR\rattributeName\x12\x1f\n" +
 	"\vheader_name\x18\x02 \x01(\tR\n" +

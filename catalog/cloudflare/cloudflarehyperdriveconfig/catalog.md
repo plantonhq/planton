@@ -7,7 +7,7 @@ Deploys a Cloudflare Hyperdrive — a connection pooler and global query cache t
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Hyperdrive Config** — an account-scoped configuration pointing at your origin database, with pooling and caching behavior; Cloudflare validates connectivity to the origin at create time
-- **Origin Credentials** — the database password (and optional Cloudflare Access service-token secret) resolved just-in-time from managed secrets at deploy, never stored in plaintext
+- **Origin Credentials** — the database password (and optional Cloudflare Access service-token secret) resolved just-in-time from managed secrets at deploy, never stored in plaintext. With a PlanetScale `integration` instead of `origin`, Cloudflare provisions and manages the credentials and there is no password to supply
 
 ## Before You Deploy
 
@@ -61,6 +61,8 @@ This creates a Hyperdrive config fronting a PostgreSQL origin with 60-second res
 ## Key Configuration
 
 These are the most important decisions when configuring a Hyperdrive config. Explore the full field reference in the [API Explorer](#api-explorer) tab.
+
+**Origin or PlanetScale integration** — name the database one of two ways, never both. `origin` carries the connection details (host, port, user, password). `integration` names a PlanetScale organization, database, branch and scheme, and Cloudflare provisions and manages the credentials; the account must already be linked to PlanetScale in the Hyperdrive dashboard. The integration is fixed at creation: Cloudflare refuses a later change, so pointing at another database means a new config.
 
 **Database Engine (`origin.scheme`)** — `postgres`/`postgresql` (default port 5432) or `mysql` (default port 3306). Determines the wire protocol Hyperdrive uses.
 

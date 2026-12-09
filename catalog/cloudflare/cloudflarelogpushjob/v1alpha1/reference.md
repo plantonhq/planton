@@ -38,7 +38,7 @@ challenge entirely.
 # Complete example manifest for CloudflareLogpushJob.
 # Ships HTTP request logs for one zone to an R2 bucket, issuing the
 # destination ownership challenge in the same deploy (two resources: the
-# job and the one-shot challenge).
+# job and the one-shot challenge), with DDoS attack traffic filtered out.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareLogpushJob
 metadata:
@@ -64,6 +64,9 @@ spec:
       - RayID
       - EdgeStartTimestamp
   generate_ownership_challenge: true
+  # Keep DDoS attack traffic out of the shipped logs (http_requests,
+  # firewall_events and network_analytics_logs only).
+  filter_attack_traffic: true
 ```
 
 ## Spec Fields
@@ -97,6 +100,7 @@ spec:
 | `spec.outputOptions.cve202144228` | `bool` |  |  |  |
 | `spec.ownershipChallenge` | `string \| valueFrom` (sensitive) |  |  |  |
 | `spec.generateOwnershipChallenge` | `bool` |  |  |  |
+| `spec.filterAttackTraffic` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -126,15 +130,17 @@ When using value_from, defaults to CloudflareDnsZone kind and status.outputs.zon
 
 The log dataset this job ships. Required here although the provider
 defaults it (to http_requests) -- the dataset IS the job's identity, and
-it is immutable: changing it replaces the job. The 35 values are the
-provider's own list at v5.23.0. Zone datasets (http_requests,
-firewall_events, dns_logs, nel_reports, spectrum_events,
-page_shield_events, zaraz_events) need zone scope; the rest are
-account-scoped. Several datasets are gated by plan or product
-subscription (most notably the Enterprise Logpush surface) -- the gate is
-Cloudflare's, surfaced at create time.
+it is immutable: changing it replaces the job. The accepted values are
+the provider's own list at the pinned version. Zone datasets
+(http_requests, firewall_events, dns_logs, nel_reports, spectrum_events,
+page_shield_events, zaraz_events, account_abuse_protection_events) need
+zone scope; the rest (ai_gateway_events and magic_bgp_logs among them)
+are account-scoped. Several datasets are gated by plan or product
+subscription (most notably the Enterprise Logpush surface, and Magic
+Transit for the magic_* datasets) -- the gate is Cloudflare's, surfaced
+at create time.
 
-- rule: dataset must be one of the provider's logpush datasets (access_requests, audit_logs, audit_logs_v2, biso_user_actions, casb_findings, device_posture_results, dex_application_tests, dex_device_state_events, dlp_forensic_copies, dns_firewall_logs, dns_logs, email_security_alerts, email_security_post_delivery_events, firewall_events, gateway_dns, gateway_http, gateway_network, http_requests, ipsec_logs, magic_ids_detections, mcp_portal_logs, mnm_flow_logs, nel_reports, network_analytics_logs, page_shield_events, sinkhole_http_logs, spectrum_events, ssh_logs, turnstile_events, warp_config_changes, warp_toggle_changes, websocket_analytics, workers_trace_events, zaraz_events, zero_trust_network_sessions)
+- rule: dataset must be one of the provider's logpush datasets (access_requests, account_abuse_protection_events, ai_gateway_events, audit_logs, audit_logs_v2, biso_user_actions, casb_findings, device_posture_results, dex_application_tests, dex_device_state_events, dlp_forensic_copies, dns_firewall_logs, dns_logs, email_security_alerts, email_security_post_delivery_events, firewall_events, gateway_dns, gateway_http, gateway_network, http_requests, ipsec_logs, magic_bgp_logs, magic_ids_detections, mcp_portal_logs, mnm_flow_logs, nel_reports, network_analytics_logs, page_shield_events, sinkhole_http_logs, spectrum_events, ssh_logs, turnstile_events, warp_config_changes, warp_toggle_changes, websocket_analytics, workers_trace_events, zaraz_events, zero_trust_network_sessions)
 - rule: {"required":true}
 
 ### spec.destinationConf
@@ -343,9 +349,22 @@ control, so no API (and no IaC engine) can read the token for you. The
 issuing step is one-shot at Cloudflare: it cannot be read back, updated,
 deleted, or imported; destroying the resource only forgets it.
 
+### spec.filterAttackTraffic
+
+`bool`
+
+Exclude DDoS attack traffic from the shipped logs, so a volumetric
+attack doesn't flood the destination. Supported only on the datasets
+that carry attack traffic: http_requests, firewall_events and
+network_analytics_logs. Always sent: unset means false, the provider's
+default, so a filter turned on in the Cloudflare dashboard is turned off
+on the next apply unless this manifest declares true. Changes apply in
+place.
+
 ## Validation Rules
 
 - `spec.scope_exactly_one`: set exactly one of account_id (account-scoped dataset) or zone_id (zone-scoped dataset)
+- `spec.filter_attack_traffic_datasets`: filter_attack_traffic is supported only on the http_requests, firewall_events and network_analytics_logs datasets -- remove it, or ship one of those datasets
 
 ## Outputs
 

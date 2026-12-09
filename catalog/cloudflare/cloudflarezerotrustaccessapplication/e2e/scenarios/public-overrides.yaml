@@ -1,0 +1,39 @@
+# Public-overrides CloudflareZeroTrustAccessApplication scenario: a
+# self_hosted application with NO domain, protecting a run-scoped hostname
+# of the sanctioned ACTIVE zone through a public destination instead, with
+# two path overrides that make a health check and a webhook path public.
+# Proves three things live: a self_hosted app may rest on destinations alone
+# (Cloudflare computes the displayed domain from the first destination, so
+# the re-plan must not drift on it), destination overrides travel through
+# both engines, and they read back unchanged on the import round-trip.
+# Env-gated on PLANTON_E2E_CLOUDFLARE_ZONE_NAME for the same reason as the
+# self-hosted arm (Access validates public hostnames against ACTIVE zones).
+# No policy is attached: an application requires none, and the overrides
+# are the surface under test.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessApplication
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccessapplication-public-overrides
+  id: planton-oss-e2e-cloudflarezerotrustaccessapplication-public-overrides
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarezerotrustaccessapplication
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-required-env: PLANTON_E2E_CLOUDFLARE_ZONE_NAME
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  name: planton-e2e-${E2E_RUN_ID}-app-ovr
+  type: self_hosted
+  destinations:
+    - type: public
+      uri: planton-e2e-ovr-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ZONE_NAME}
+      overrides:
+        - pathPattern: /health/*
+          behavior: public
+        - pathPattern: /hooks/*/events
+          behavior: public

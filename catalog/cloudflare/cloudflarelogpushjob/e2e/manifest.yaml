@@ -1,7 +1,7 @@
 # Complete example manifest for CloudflareLogpushJob.
 # Ships HTTP request logs for one zone to an R2 bucket, issuing the
 # destination ownership challenge in the same deploy (two resources: the
-# job and the one-shot challenge).
+# job and the one-shot challenge), with DDoS attack traffic filtered out.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareLogpushJob
 metadata:
@@ -27,3 +27,6 @@ spec:
       - RayID
       - EdgeStartTimestamp
   generate_ownership_challenge: true
+  # Keep DDoS attack traffic out of the shipped logs (http_requests,
+  # firewall_events and network_analytics_logs only).
+  filter_attack_traffic: true

@@ -1,0 +1,23 @@
+# Jurisdiction CloudflareQueue scenario: a bare queue pinned to the EU
+# data-residency jurisdiction, proving the create-only jurisdiction reaches
+# Cloudflare and reads back unchanged (the apply-idempotency re-plan and the
+# import round-trip would show a change otherwise). Queue names are unique
+# within an account, so the name carries the run id.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareQueue
+metadata:
+  name: planton-oss-e2e-cloudflarequeue-jurisdiction
+  id: planton-oss-e2e-cloudflarequeue-jurisdiction
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarequeue
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  queueName: planton-e2e-${E2E_RUN_ID}-q-eu
+  jurisdiction: eu

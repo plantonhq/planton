@@ -1,6 +1,6 @@
 # Cloudflare D1 Database
 
-Deploys a Cloudflare D1 serverless SQLite database with configurable region placement and optional read replication. The database is the container a Worker queries through a `d1` binding; schema (tables, indexes, migrations) is managed by the application via Wrangler, not at this layer. Placement is a creation-time decision: changing the region hint or jurisdiction later replaces the database and destroys its data.
+Deploys a Cloudflare D1 serverless SQLite database with configurable region placement and optional read replication. The database is the container a Worker queries through a `d1` binding; schema (tables, indexes, migrations) is managed by the application via Wrangler, not at this layer. Placement is a creation-time decision: a later region edit is ignored, and a jurisdiction change replaces the database and destroys its data.
 
 ## What Gets Created
 
@@ -53,11 +53,11 @@ This creates a D1 database named `app-cache` with Cloudflare selecting the defau
 
 These are the most important decisions when configuring a D1 database. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Placement is fixed at creation** — both `region` and `jurisdiction` are creation-time decisions; changing either replaces the database, which destroys its data. Pick placement before the database holds anything real, and treat a placement change in a plan as the destructive event it is.
+**Placement is fixed at creation** — both `region` and `jurisdiction` are creation-time decisions. A later `region` edit is ignored (Cloudflare never returns the hint); a `jurisdiction` change replaces the database, which destroys its data. Pick placement before the database holds anything real, and treat a placement change in a plan as the destructive event it is.
 
 **Region (`region`)** — the primary location hint: `weur` (Western Europe), `eeur` (Eastern Europe), `apac` (Asia Pacific), `oc` (Oceania), `wnam` (Western North America), or `enam` (Eastern North America). Omit to let Cloudflare choose. Place the primary close to the Workers that write to it — reads can be replicated later, writes cannot.
 
-**Jurisdiction (`jurisdiction`)** — a data-residency constraint: `eu` or `fedramp`. Mutually exclusive with `region` — both answer the same "where does the primary live" question, so the spec rejects manifests that set both. If a residency regime applies, jurisdiction wins and the exact location belongs to Cloudflare within that boundary.
+**Jurisdiction (`jurisdiction`)** — a data-residency constraint: `eu` (European Union), `us` (United States) or `fedramp` (US FedRAMP); the database runs and stores its data only inside it. Mutually exclusive with `region` — both answer the same "where does the primary live" question, so the spec rejects manifests that set both. If a residency regime applies, jurisdiction wins and the exact location belongs to Cloudflare within that boundary.
 
 **Read replication (`readReplication.mode`)** — `auto` places read-only replicas across regions for lower global read latency, but it changes the Worker's contract: a Worker reading a replicated database must use the D1 Sessions API for sequential consistency. Enable it together with the application change, not ahead of it. Set `disabled` or omit for a single primary.
 
@@ -83,7 +83,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 **Standard database** — a single-primary D1 database with an optional region hint, backing a Worker or lightweight relational workload. Start from the **Standard D1 Database** preset.
 
-**Residency-pinned database** — set `jurisdiction: eu` (or `fedramp`) instead of a region when compliance dictates where data lives; leave the exact placement to Cloudflare inside that boundary.
+**Residency-pinned database** — set `jurisdiction: eu` (or `us`, or `fedramp`) instead of a region when compliance dictates where data lives; leave the exact placement to Cloudflare inside that boundary.
 
 **Globally replicated reads** — set `readReplication.mode: auto` for read-heavy, globally distributed Workers — and ship the D1 Sessions API change in the Worker in the same release, because replication without it breaks read consistency assumptions.
 

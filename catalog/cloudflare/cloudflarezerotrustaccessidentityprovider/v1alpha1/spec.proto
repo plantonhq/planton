@@ -7,8 +7,8 @@ import "shared/options/options.proto";
 
 // CloudflareZeroTrustAccessIdentityProviderSpec defines how users sign in to
 // Access-protected applications: the connection between Cloudflare Zero Trust
-// and an identity provider (Google, Okta, Azure AD, GitHub, a generic OIDC or
-// SAML provider, or Cloudflare's own one-time PIN).
+// and an identity provider (Google, Okta, Azure AD, GitHub, Duo, a generic
+// OIDC or SAML provider, passkeys, or Cloudflare's own one-time PIN).
 //
 // The provider TYPE is immutable at Cloudflare (changing it replaces the
 // provider, invalidating every policy rule that references the old provider
@@ -42,8 +42,8 @@ message CloudflareZeroTrustAccessIdentityProviderSpec {
   // Google Workspace fields ride only the google-apps type.
   option (buf.validate.message).cel = {
     id: "spec.config_gate_google_apps"
-    message: "apps_domain applies only when type is google-apps"
-    expression: "!has(this.config) || this.type == 'google-apps' || this.config.apps_domain == ''"
+    message: "apps_domain and use_login_hint apply only when type is google-apps"
+    expression: "!has(this.config) || this.type == 'google-apps' || (this.config.apps_domain == '' && !has(this.config.use_login_hint))"
   };
 
   // Generic OIDC endpoint fields ride only the oidc type.
@@ -70,8 +70,31 @@ message CloudflareZeroTrustAccessIdentityProviderSpec {
   // SAML fields ride only the saml type.
   option (buf.validate.message).cel = {
     id: "spec.config_gate_saml"
-    message: "SAML fields (attributes, email_attribute_name, enable_encryption, header_attributes, idp_public_certs, issuer_url, sign_request, sso_target_url) apply only when type is saml"
-    expression: "!has(this.config) || this.type == 'saml' || (this.config.attributes.size() == 0 && this.config.email_attribute_name == '' && !has(this.config.enable_encryption) && this.config.header_attributes.size() == 0 && this.config.idp_public_certs.size() == 0 && this.config.issuer_url == '' && !has(this.config.sign_request) && this.config.sso_target_url == '')"
+    message: "SAML fields (attributes, email_attribute_name, enable_encryption, force_authn, header_attributes, idp_public_certs, max_sso_url_length, metadata_url, sign_request, sso_target_url) apply only when type is saml"
+    expression: "!has(this.config) || this.type == 'saml' || (this.config.attributes.size() == 0 && this.config.email_attribute_name == '' && !has(this.config.enable_encryption) && !has(this.config.force_authn) && this.config.header_attributes.size() == 0 && this.config.idp_public_certs.size() == 0 && !has(this.config.max_sso_url_length) && this.config.metadata_url == '' && !has(this.config.sign_request) && this.config.sso_target_url == '')"
+  };
+
+  // The issuer URL rides the SAML type (the IdP entity ID) and the Duo type
+  // (the issuer from Duo's Generic OIDC relying-party metadata).
+  option (buf.validate.message).cel = {
+    id: "spec.config_gate_issuer_url"
+    message: "issuer_url applies only when type is saml or duo"
+    expression: "!has(this.config) || this.type in ['saml', 'duo'] || this.config.issuer_url == ''"
+  };
+
+  // A SAML provider's signing certificates come from one place: pasted
+  // (idp_public_certs) or read from the IdP's metadata (metadata_url).
+  option (buf.validate.message).cel = {
+    id: "spec.saml_certs_or_metadata_url"
+    message: "set idp_public_certs or metadata_url, not both"
+    expression: "!has(this.config) || this.config.idp_public_certs.size() == 0 || this.config.metadata_url == ''"
+  };
+
+  // The login page's passkey auto-prompt rides only the passkeys type.
+  option (buf.validate.message).cel = {
+    id: "spec.config_gate_passkeys"
+    message: "login_page_auto_prompt applies only when type is passkeys"
+    expression: "!has(this.config) || this.type == 'passkeys' || !this.config.login_page_auto_prompt"
   };
 
   // SAML assertion encryption needs the certificate set it encrypts with.
@@ -110,7 +133,10 @@ message CloudflareZeroTrustAccessIdentityProviderSpec {
   // The identity provider type. IMMUTABLE at Cloudflare: changing it replaces
   // the provider (new provider ID), invalidating policy rules that reference
   // the old one. The value set and casing are Cloudflare's own (azureAD and
-  // google-apps are spelled exactly so). "onetimepin" needs no config at all
+  // google-apps are spelled exactly so). "duo" is Duo's Generic OIDC
+  // connection (client_id, client_secret and issuer_url from the Duo
+  // relying-party metadata). "passkeys" lets users sign in with a passkey
+  // registered with Cloudflare Access; it takes no connection parameters. "onetimepin" needs no config at all
   // and is an ACCOUNT SINGLETON: Cloudflare refuses a second onetimepin
   // provider with 409 "a onetimepin connection already exists" (measured live
   // 2026-08-26) -- adopt the existing one by import instead of creating
@@ -130,11 +156,13 @@ message CloudflareZeroTrustAccessIdentityProviderSpec {
         "google",
         "linkedin",
         "oidc",
+        "duo",
         "okta",
         "onelogin",
         "pingone",
         "yandex",
-        "cloudflare"
+        "cloudflare",
+        "passkeys"
       ]
     }
   ];
@@ -171,7 +199,9 @@ message CloudflareZeroTrustAccessIdentityProviderConfig {
   // Access JWT (usable in policy rules).
   repeated string claims = 1;
 
-  // The OAuth client ID issued by the identity provider for this connection.
+  // The OAuth client ID issued by the identity provider for this connection
+  // (for duo, the client ID from the Duo Generic OIDC relying-party
+  // metadata).
   string client_id = 2;
 
   // Sensitive. The OAuth client secret issued by the identity provider.
@@ -196,11 +226,12 @@ message CloudflareZeroTrustAccessIdentityProviderConfig {
   // azureAD only: the Microsoft login interaction mode. "login" forces
   // credential entry (negating single sign-on), "none" forbids any interactive
   // prompt (errors if SSO cannot complete silently), "select_account" shows the
-  // account picker.
+  // account picker, "consent" asks the user to grant the app's permissions
+  // again after signing in.
   string prompt = 8 [(buf.validate.field).cel = {
     id: "prompt.enum"
-    message: "prompt must be login, select_account, or none"
-    expression: "this == '' || this in ['login', 'select_account', 'none']"
+    message: "prompt must be login, select_account, none, or consent"
+    expression: "this == '' || this in ['login', 'select_account', 'none', 'consent']"
   }];
 
   // azureAD only: load the user's groups from the tenant so policies can match
@@ -215,6 +246,12 @@ message CloudflareZeroTrustAccessIdentityProviderConfig {
 
   // google-apps only: the Google Workspace domain (your company's TLD).
   string apps_domain = 12;
+
+  // google-apps only: pass the email a user already signed in to Access with
+  // to Google as a login hint, so Google preselects that account. Used only
+  // when exactly one remembered email matches the Workspace domain. Leave
+  // unset for Cloudflare's default (no hint).
+  optional bool use_login_hint = 30;
 
   // oidc only: the authorization_endpoint URL of the identity provider.
   string auth_url = 13;
@@ -259,10 +296,11 @@ message CloudflareZeroTrustAccessIdentityProviderConfig {
   repeated CloudflareZeroTrustAccessIdentityProviderHeaderAttribute header_attributes = 24;
 
   // saml only: X.509 certificates used to verify the signature of the SAML
-  // authentication response (PEM).
+  // authentication response (PEM). Set these or metadata_url, not both.
   repeated string idp_public_certs = 25;
 
-  // saml only: the IdP Entity ID or Issuer URL.
+  // saml: the IdP Entity ID or Issuer URL. duo: the issuer URL from the Duo
+  // Generic OIDC relying-party metadata.
   string issuer_url = 26;
 
   // saml only: sign the SAML authentication request with Access credentials
@@ -275,6 +313,36 @@ message CloudflareZeroTrustAccessIdentityProviderConfig {
   // Restrict authentication through this provider to members of the Cloudflare
   // account. Leave unset for Cloudflare's default behavior.
   optional bool restrict_to_account_members = 29;
+
+  // saml only: the HTTPS URL of the IdP's SAML metadata document. Access
+  // reads the signing certificates from it, so a certificate the IdP rotates
+  // is picked up without editing this provider. Set this or
+  // idp_public_certs, not both.
+  string metadata_url = 31 [(buf.validate.field).cel = {
+    id: "metadata_url.https"
+    message: "metadata_url must be an https:// URL"
+    expression: "this == '' || this.startsWith('https://')"
+  }];
+
+  // saml only: ask the IdP to make the user sign in again on every SAML
+  // authentication request (ForceAuthn), even with a live IdP session.
+  // Leave unset for Cloudflare's default (no forced sign-in).
+  optional bool force_authn = 32;
+
+  // saml only: the longest SSO redirect URL the IdP accepts, from 512 to
+  // 100000 characters. When the redirect would be longer, Access keeps the
+  // RelayState on its side and sends the IdP a short nonce instead. Set it
+  // only when the IdP enforces a URL length limit; leave unset otherwise.
+  optional int32 max_sso_url_length = 33 [
+    (buf.validate.field).int32.gte = 512,
+    (buf.validate.field).int32.lte = 100000
+  ];
+
+  // passkeys only: the Access login page prompts the user for a passkey as
+  // soon as it opens, instead of waiting for them to choose passkey sign-in.
+  // Defaults to false, and is always sent: a value set in the dashboard is
+  // reset unless the manifest declares it.
+  bool login_page_auto_prompt = 34;
 }
 
 // CloudflareZeroTrustAccessIdentityProviderHeaderAttribute maps one IdP

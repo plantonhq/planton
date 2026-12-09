@@ -26,6 +26,14 @@ At provider v5.23.0, a policy whose `rule_settings` contains `add_headers` or `o
 
 `isolate` / `noisolate` need the Browser Isolation add-on. `egress` needs dedicated egress IPs. The apply fails on an account that lacks the entitlement; nothing is billed or upgraded through this component. Keep those actions out of a free-plan account's live path.
 
+## Forwarding to a Worker
+
+`action: forward` hands matching HTTP requests to a Worker named by `rule_settings.forward.worker_id`; validation requires the two together, and only on an http rule. The id is the Worker's 32-character hex public ID, not its script name or workers.dev URL. Gateway evaluates forward policies after HTTP request policies and before body inspection, picks the Worker from the first matching forward policy in precedence order, and still lets a matching block policy win. Worker errors fail closed: the user's request is not sent on unmodified. Gateway resolves the Worker when the policy is saved and does not disable the policy if the Worker is deleted, so retarget or delete forward policies before you delete their Worker.
+
+## Read-only keyboard in isolated sessions
+
+Under `biso_admin_controls` version `v2`, `keyboard: enable_read_only_actions` lets users find, copy, print, zoom and select-all in an isolated page while every other keystroke is kept from it; copy and print still follow their own controls. Cloudflare accepts the value only with `version: v2` declared, and validation enforces that.
+
 ## Filter is singular here
 
 Cloudflare models `filters` as a list whose description says it can only contain a single value -- and then does not enforce the size. This spec is a singular `filter`; the module wraps it to `[filter]`. A two-element list is not expressible, which is the point: the API is the one that would misbehave, and we do not offer the footgun.

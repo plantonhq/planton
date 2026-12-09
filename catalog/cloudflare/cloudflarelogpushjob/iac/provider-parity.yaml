@@ -3,8 +3,8 @@
 # cloudflare_logpush_job and the folded cloudflare_logpush_ownership_challenge
 # at the pinned provider version. Unlisted arguments (account_id, zone_id,
 # dataset, destination_conf, name, enabled, filter, kind, max_upload_bytes,
-# max_upload_interval_seconds, max_upload_records, ownership_challenge) match
-# spec fields by exact name. The deprecated logpull_options and frequency
+# max_upload_interval_seconds, max_upload_records, ownership_challenge,
+# filter_attack_traffic) match spec fields by exact name. The deprecated logpull_options and frequency
 # arguments are out of checker scope automatically.
 resources:
   cloudflare_logpush_job:

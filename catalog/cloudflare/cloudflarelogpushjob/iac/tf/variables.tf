@@ -42,5 +42,6 @@ variable "spec" {
     }))
     ownership_challenge          = optional(string, "")
     generate_ownership_challenge = optional(bool, false)
+    filter_attack_traffic        = optional(bool, false)
   })
 }

@@ -210,10 +210,17 @@ abandons the last-applied associations.
 
 `[]string` · required
 
-The hostnames the certificate authority may issue for. An explicit empty
-list is not sendable -- provide at least one hostname per managed row.
+The hostnames the certificate authority may issue for, as an unordered
+set: order carries no meaning and each hostname appears once. Cloudflare
+stores hostnames as lowercase punycode, so write them that way (an
+internationalized name in its xn-- form): a hostname with uppercase
+letters or non-ASCII characters would read back different from the
+manifest and re-plan on every apply. An explicit empty list is not
+sendable -- provide at least one hostname per managed row. Changes apply
+in place.
 
-- rule: {"repeated":{"minItems":"1"}}
+- rule: hostnames must be lowercase ASCII (punycode for internationalized names, such as xn--bcher-kva.example), the form Cloudflare stores them in
+- rule: {"repeated":{"minItems":"1","unique":true}}
 
 ### spec.caHostnameAssociations[].mtlsCertificateId
 

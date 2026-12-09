@@ -8,7 +8,9 @@ spec:
   # zones/{zone_id}/custom_hostnames/{id} verify -> destroy ->
   # verify-destroyed on both provisioners. Two scenarios: `minimal`
   # (hostname only -- Cloudflare provisions the DV cert with defaults) and
-  # `ssl-txt` (explicit TXT DCV). The hostname composes the fixture zone's
+  # `ssl-txt` (explicit TXT DCV, with ssl.wildcard left unset: the lane's
+  # idempotency re-plan and import round-trip prove an unset wildcard is
+  # kept as Cloudflare reports it, never re-planned). The hostname composes the fixture zone's
   # run token by construction (Access self-hosted precedent). Ownership
   # verification will sit pending on an undelegated zone -- that is the
   # lifecycle we can prove. The verifier treats GET 200 with status

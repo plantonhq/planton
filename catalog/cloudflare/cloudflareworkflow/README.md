@@ -2,7 +2,7 @@
 
 ## Overview
 
-`CloudflareWorkflow` registers a Workflow: a durable, multi-step execution program served by a class exported from a deployed Worker script. The registration binds a workflow name to that class and carries the engine settings -- instance retention, step limits, and cron triggers. Workflow INSTANCES are then created at runtime by the Workers platform (or your code), never by this resource.
+`CloudflareWorkflow` registers a Workflow: a durable, multi-step execution program served by a class exported from a deployed Worker script. The registration binds a workflow name to that class and carries the engine settings -- instance retention, step and concurrency limits, the data jurisdiction, and cron triggers. Workflow INSTANCES are then created at runtime by the Workers platform (or your code), never by this resource.
 
 Two provider behaviors are worth knowing before authoring: create IS a PUT (registering an existing name silently adopts and overwrites it, never a conflict), and the API keeps answering GET for deleted workflows with an `is_deleted` marker instead of a 404 -- deletion is real, but existence probes must read the marker.
 
@@ -11,6 +11,7 @@ Two provider behaviors are worth knowing before authoring: create IS a PUT (regi
 - **Durable execution** -- multi-step programs that survive restarts, with engine-managed retries and state
 - **Bound to your Worker** -- `script_name` references a `CloudflareWorker` (or a literal script name); the class must be exported by that script
 - **Retention control** -- how long finished instances stay queryable, as milliseconds ("5000") or duration expressions ("5 minutes")
+- **Concurrency and jurisdiction** -- cap how many instances run at once, and pin where they run and store data (EU, FedRAMP, or US)
 - **Cron triggers** -- start instances on a schedule (UTC)
 
 ## Use Cases
@@ -43,6 +44,8 @@ Two provider behaviors are worth knowing before authoring: create IS a PUT (regi
 |-------|------|-------------|
 | `default_retention` | object | `error_retention` / `success_retention` -- how long finished instances stay queryable, as milliseconds ("5000") or a duration expression ("5 minutes"). |
 | `limits` | object | `steps` -- the maximum steps an instance may execute (>= 1). |
+| `concurrency` | object | `limit` -- the maximum instances that run at once (>= 1, within the account's limit); the rest queue. |
+| `jurisdiction` | string | `eu`, `fedramp`, or `us` -- where instances run and store data. Create-only: set it when the workflow is registered; a later edit is not applied. |
 | `schedules[]` | list | Cron triggers (`cron`, five-field, UTC). |
 
 ### Outputs

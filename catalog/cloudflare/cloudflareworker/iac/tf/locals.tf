@@ -9,7 +9,24 @@ locals {
   has_script     = var.spec.content != "" || local.use_bundle
   script_content = local.has_script ? (var.spec.content != "" ? var.spec.content : base64decode(data.aws_s3_object.bundle[0].body_base64)) : null
 
-  # The R2 S3-compatible endpoint the bundle read signs against: the connection's
+  # Extra multipart parts (spec.files). The parts read from R2 are fetched by
+  # data.aws_s3_object.files; every part's bytes reach the provider still
+  # base64-encoded, never decoded to text, so a binary part such as Wasm is
+  # uploaded intact. An empty map is sent as null, as an imported Worker
+  # with no extra parts reads back.
+  r2_files = { for name, f in var.spec.files : name => f.r2 if f.r2 != null }
+  files = {
+    for name, f in var.spec.files : name => {
+      content_type   = f.content_type
+      content_base64 = f.r2 != null ? data.aws_s3_object.files[name].body_base64 : f.content_base64
+    }
+  }
+
+  # The storage provider signs with the connection's R2 pair whenever the module
+  # reads anything from R2: the script bundle or an extra part.
+  use_r2 = local.use_bundle || length(local.r2_files) > 0
+
+  # The R2 S3-compatible endpoint the R2 reads sign against: the connection's
   # override when it carries one, else the endpoint of the Worker's own account.
   r2_endpoint = coalesce(var.r2_endpoint, "https://${var.spec.account_id}.r2.cloudflarestorage.com")
 
@@ -69,6 +86,8 @@ locals {
     instance_name                 = null
     database_id                   = null
     app_id                        = null
+    stream                        = null
+    retry                         = null
   }
 
   bindings = concat(
@@ -80,13 +99,13 @@ locals {
     [for b in var.spec.hyperdrive_configs : merge(local.null_attrs, { name = b.name, type = "hyperdrive", id = b.config_id })],
     [for b in var.spec.services : merge(local.null_attrs, { name = b.name, type = "service", service = b.service, environment = b.environment != "" ? b.environment : null, entrypoint = b.entrypoint != "" ? b.entrypoint : null })],
     [for b in var.spec.queues : merge(local.null_attrs, { name = b.name, type = "queue", queue_name = b.queue_name })],
-    [for b in var.spec.durable_objects : merge(local.null_attrs, { name = b.name, type = "durable_object_namespace", class_name = b.class_name, script_name = try(b.script_name, "") != "" ? b.script_name : null, environment = try(b.environment, "") != "" ? b.environment : null, namespace_id = try(b.namespace_id, "") != "" ? b.namespace_id : null, dispatch_namespace = try(b.dispatch_namespace, "") != "" ? b.dispatch_namespace : null })],
+    [for b in var.spec.durable_objects : merge(local.null_attrs, { name = b.name, type = "durable_object_namespace", class_name = b.class_name, script_name = try(b.script_name, "") != "" ? b.script_name : null, environment = try(b.environment, "") != "" ? b.environment : null, namespace_id = try(b.namespace_id, "") != "" ? b.namespace_id : null, dispatch_namespace = try(b.dispatch_namespace, "") != "" ? b.dispatch_namespace : null, retry = (try(b.retry.max_attempts, null) != null || try(b.retry.timeout_ms, null) != null) ? { max_attempts = b.retry.max_attempts, timeout_ms = b.retry.timeout_ms } : null })],
     [for b in var.spec.analytics_engine_datasets : merge(local.null_attrs, { name = b.name, type = "analytics_engine", dataset = b.dataset })],
     [for b in var.spec.vectorize_indexes : merge(local.null_attrs, { name = b.name, type = "vectorize", index_name = b.index_name })],
     [for b in var.spec.ai : merge(local.null_attrs, { name = b.name, type = "ai" })],
     [for b in var.spec.version_metadata : merge(local.null_attrs, { name = b.name, type = "version_metadata" })],
     [for b in try(var.spec.mtls_certificates, []) : merge(local.null_attrs, { name = b.name, type = "mtls_certificate", certificate_id = b.certificate_id })],
-    [for b in try(var.spec.dispatch_namespaces, []) : merge(local.null_attrs, { name = b.name, type = "dispatch_namespace", namespace = b.namespace, outbound = try(b.outbound, null) != null ? { params = length(try(b.outbound.params, [])) > 0 ? [for p in b.outbound.params : { name = p }] : null, worker = try(b.outbound.worker, null) != null ? { service = try(b.outbound.worker.service, null), environment = try(b.outbound.worker.environment, "") != "" ? b.outbound.worker.environment : null } : null } : null })],
+    [for b in try(var.spec.dispatch_namespaces, []) : merge(local.null_attrs, { name = b.name, type = "dispatch_namespace", namespace = b.namespace, outbound = try(b.outbound, null) != null ? { params = length(try(b.outbound.params, [])) > 0 ? [for p in b.outbound.params : { name = p }] : null, worker = try(b.outbound.worker, null) != null ? { service = try(b.outbound.worker.service, "") != "" ? b.outbound.worker.service : null, environment = try(b.outbound.worker.environment, "") != "" ? b.outbound.worker.environment : null, entrypoint = try(b.outbound.worker.entrypoint, "") != "" ? b.outbound.worker.entrypoint : null } : null } : null })],
     [for b in try(var.spec.rate_limits, []) : merge(local.null_attrs, { name = b.name, type = "ratelimit", namespace = b.namespace, simple = { limit = b.simple.limit, period = b.simple.period, mitigation_timeout = try(b.simple.mitigation_timeout, 0) > 0 ? b.simple.mitigation_timeout : null } })],
     [for b in try(var.spec.send_email, []) : merge(local.null_attrs, { name = b.name, type = "send_email", destination_address = try(b.destination_address, "") != "" ? b.destination_address : null, allowed_destination_addresses = length(try(b.allowed_destination_addresses, [])) > 0 ? b.allowed_destination_addresses : null, allowed_sender_addresses = length(try(b.allowed_sender_addresses, [])) > 0 ? b.allowed_sender_addresses : null })],
     [for b in try(var.spec.secrets_store_secrets, []) : merge(local.null_attrs, { name = b.name, type = "secrets_store_secret", store_id = b.store_id, secret_name = b.secret_name })],
@@ -98,7 +117,7 @@ locals {
     [for b in try(var.spec.data_blobs, []) : merge(local.null_attrs, { name = b.name, type = "data_blob", part = b.part })],
     [for b in try(var.spec.text_blobs, []) : merge(local.null_attrs, { name = b.name, type = "text_blob", part = b.part })],
     [for b in try(var.spec.browsers, []) : merge(local.null_attrs, { name = b.name, type = "browser" })],
-    [for b in try(var.spec.ai_search, []) : merge(local.null_attrs, { name = b.name, type = "ai_search", instance_name = b.instance_name, namespace = try(b.namespace, "") != "" ? b.namespace : null, app_id = try(b.app_id, "") != "" ? b.app_id : null })],
+    [for b in try(var.spec.ai_search, []) : merge(local.null_attrs, { name = b.name, type = "ai_search", instance_name = b.instance_name, namespace = try(b.namespace, "") != "" ? b.namespace : null })],
     [for b in try(var.spec.ai_search_namespaces, []) : merge(local.null_attrs, { name = b.name, type = "ai_search_namespace", namespace = b.namespace })],
     [for b in try(var.spec.images, []) : merge(local.null_attrs, { name = b.name, type = "images" })],
     [for b in try(var.spec.media, []) : merge(local.null_attrs, { name = b.name, type = "media" })],
@@ -106,6 +125,11 @@ locals {
     [for b in try(var.spec.vpc_services, []) : merge(local.null_attrs, { name = b.name, type = "vpc_service", service_id = b.service_id })],
     [for b in try(var.spec.vpc_networks, []) : merge(local.null_attrs, { name = b.name, type = "vpc_network", network_id = try(b.network_id, "") != "" ? b.network_id : null, tunnel_id = try(b.tunnel_id, "") != "" ? b.tunnel_id : null })],
     [for b in try(var.spec.tail_consumer_bindings, []) : merge(local.null_attrs, { name = b.name, type = "tail_consumer", service = b.service })],
+    [for b in try(var.spec.worker_loaders, []) : merge(local.null_attrs, { name = b.name, type = "worker_loader" })],
+    [for b in try(var.spec.messaging, []) : merge(local.null_attrs, { name = b.name, type = "messaging", namespace = b.namespace })],
+    [for b in try(var.spec.artifacts, []) : merge(local.null_attrs, { name = b.name, type = "artifacts", namespace = b.namespace })],
+    [for b in try(var.spec.k2, []) : merge(local.null_attrs, { name = b.name, type = "k2", stream = b.stream })],
+    [for b in try(var.spec.flagship, []) : merge(local.null_attrs, { name = b.name, type = "flagship", app_id = b.app_id })],
     # Assets binding (env.<NAME>) when a full-stack worker wants programmatic access.
     (try(var.spec.assets.binding_name, "") != "") ? [merge(local.null_attrs, { name = var.spec.assets.binding_name, type = "assets" })] : [],
   )
@@ -137,6 +161,8 @@ locals {
         ? jsonencode(var.spec.assets.config.run_worker_first_rules)
         : (var.spec.assets.config.run_worker_first ? "true" : "null")
       )
+      # Empty leaves base_path to Cloudflare's default, "/".
+      base_path = var.spec.assets.config.base_path != "" ? var.spec.assets.config.base_path : null
     } : null
   } : null
 
@@ -148,15 +174,34 @@ locals {
       invocation_logs    = var.spec.observability.logs.invocation_logs
       destinations       = length(try(var.spec.observability.logs.destinations, [])) > 0 ? var.spec.observability.logs.destinations : null
       head_sampling_rate = try(var.spec.observability.logs.head_sampling_rate, 0) > 0 ? var.spec.observability.logs.head_sampling_rate : null
-      persist            = try(var.spec.observability.logs.persist, false)
+      # persist is sent only when the manifest sets it: null keeps
+      # Cloudflare's default (true), and an explicit false is honored.
+      persist = try(var.spec.observability.logs.persist, null)
     } : null
     traces = try(var.spec.observability.traces, null) != null ? {
       destinations       = length(try(var.spec.observability.traces.destinations, [])) > 0 ? var.spec.observability.traces.destinations : null
       enabled            = try(var.spec.observability.traces.enabled, false)
       head_sampling_rate = try(var.spec.observability.traces.head_sampling_rate, 0) > 0 ? var.spec.observability.traces.head_sampling_rate : null
-      persist            = try(var.spec.observability.traces.persist, false)
+      persist            = try(var.spec.observability.traces.persist, null)
       propagation_policy = try(var.spec.observability.traces.propagation_policy, "") != "" ? var.spec.observability.traces.propagation_policy : null
     } : null
+    agents = try(var.spec.observability.agents, null) != null ? {
+      enabled = try(var.spec.observability.agents.enabled, false)
+      # 0 inherits the Worker's head_sampling_rate.
+      head_sampling_rate = try(var.spec.observability.agents.head_sampling_rate, 0) > 0 ? var.spec.observability.agents.head_sampling_rate : null
+      persist            = try(var.spec.observability.agents.persist, null)
+    } : null
+    # The provider resets redact_query_string to false whenever it is left
+    # out, so it is always sent with the block.
+    redact_query_string = try(var.spec.observability.redact_query_string, false)
+    issues = try(var.spec.observability.issues.enabled, null) != null ? {
+      enabled = var.spec.observability.issues.enabled
+    } : null
+  } : null
+
+  code_update_strategy = try(var.spec.code_update_strategy, null) != null ? {
+    mode      = var.spec.code_update_strategy.mode
+    max_delay = try(var.spec.code_update_strategy.max_delay, null)
   } : null
 
   # A targeted Worker carries its one target as the provider's one-item list.

@@ -44,3 +44,17 @@ resources:
         arg: mtls
       - spec: spec.mtls.sslmode
         arg: mtls
+      # integration is a JSON-string argument; the spec models its document
+      # as a typed message the modules serialize, so every key fans in.
+      - spec: spec.integration.provider
+        arg: integration
+      - spec: spec.integration.organization_name
+        arg: integration
+      - spec: spec.integration.database_name
+        arg: integration
+      - spec: spec.integration.database_branch_name
+        arg: integration
+      - spec: spec.integration.scheme
+        arg: integration
+      - spec: spec.integration.custom_database_name
+        arg: integration

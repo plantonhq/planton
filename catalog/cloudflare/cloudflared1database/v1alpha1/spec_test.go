@@ -51,10 +51,12 @@ var _ = ginkgo.Describe("CloudflareD1DatabaseSpec Custom Validation Tests", func
 			}
 		})
 
-		ginkgo.It("accepts a jurisdiction (without a region)", func() {
-			in := validD1()
-			in.Spec.Jurisdiction = "eu"
-			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		ginkgo.It("accepts every jurisdiction (without a region)", func() {
+			for _, j := range []string{"eu", "us", "fedramp"} {
+				in := validD1()
+				in.Spec.Jurisdiction = j
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
 		})
 
 		ginkgo.It("accepts database_name at the 64-char limit", func() {

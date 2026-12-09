@@ -33,6 +33,22 @@ func validApp() *CloudflareZeroTrustAccessApplication {
 	}
 }
 
+func workerDest(destType, workerID string) *CloudflareZeroTrustAccessApplicationDestination {
+	d := &CloudflareZeroTrustAccessApplicationDestination{Type: destType}
+	if workerID != "" {
+		d.WorkerId = ref(workerID)
+	}
+	return d
+}
+
+func publicOverride(pattern string) *CloudflareZeroTrustAccessApplicationDestinationOverride {
+	return &CloudflareZeroTrustAccessApplicationDestinationOverride{PathPattern: pattern, Behavior: "public"}
+}
+
+func mfa(auths ...CloudflareZeroTrustAccessApplicationMfaConfig_Authenticator) *CloudflareZeroTrustAccessApplicationMfaConfig {
+	return &CloudflareZeroTrustAccessApplicationMfaConfig{AllowedAuthenticators: auths}
+}
+
 func TestCloudflareZeroTrustAccessApplicationSpec(t *testing.T) {
 	gomega.RegisterFailHandler(ginkgo.Fail)
 	ginkgo.RunSpecs(t, "CloudflareZeroTrustAccessApplicationSpec Custom Validation Tests")
@@ -104,6 +120,48 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessApplicationSpec Custom Validat
 			}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+		ginkgo.It("accepts a self-hosted app protecting Workers through destinations, with no domain", func() {
+			in := validApp()
+			in.Spec.Domain = ""
+			worker := workerDest("worker", "023e105f4ecef8ad9ca31a8372d0c353")
+			worker.Overrides = []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride("/health/*"), publicOverride("/api/*/status")}
+			preview := workerDest("preview_worker", "023e105f4ecef8ad9ca31a8372d0c353")
+			preview.Overrides = []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride("/ready")}
+			in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{
+				worker,
+				preview,
+				workerDest("all_workers", ""),
+				workerDest("all_preview_workers", ""),
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts overrides on a public destination, typed or defaulted", func() {
+			in := validApp()
+			in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{
+				{Uri: "app.example.com/hooks", Overrides: []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride("/hooks/stripe")}},
+				{Type: "public", Uri: "app.example.com", Overrides: []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride("/")}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts browser authenticators on a self-hosted app and SSH keys on an infrastructure app", func() {
+			in := validApp()
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_totp, CloudflareZeroTrustAccessApplicationMfaConfig_security_key)
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+
+			in.Spec.Type = CloudflareZeroTrustAccessApplicationType_infrastructure
+			in.Spec.Domain = ""
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_piv_key, CloudflareZeroTrustAccessApplicationMfaConfig_ssh_fido2_key)
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts mfa_config on an app left at the default type", func() {
+			in := validApp()
+			in.Spec.Type = CloudflareZeroTrustAccessApplicationType_application_type_unspecified
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_biometrics)
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
@@ -119,7 +177,7 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessApplicationSpec Custom Validat
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a self_hosted app without a domain", func() {
+		ginkgo.It("rejects a self_hosted app with neither a domain nor a destination", func() {
 			in := validApp()
 			in.Spec.Domain = ""
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
@@ -160,6 +218,89 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessApplicationSpec Custom Validat
 		ginkgo.It("rejects a policy ref without a policy id", func() {
 			in := validApp()
 			in.Spec.Policies = []*CloudflareZeroTrustAccessApplicationPolicyRef{{}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+		ginkgo.It("rejects a worker or preview_worker destination without a worker_id", func() {
+			for _, t := range []string{"worker", "preview_worker"} {
+				in := validApp()
+				in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{workerDest(t, "")}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), t)
+			}
+		})
+
+		ginkgo.It("rejects a worker_id on a destination that does not name one Worker", func() {
+			for _, t := range []string{"", "public", "private", "all_workers", "all_preview_workers"} {
+				in := validApp()
+				in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{workerDest(t, "023e105f4ecef8ad9ca31a8372d0c353")}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), t)
+			}
+		})
+
+		ginkgo.It("rejects an unknown destination type", func() {
+			in := validApp()
+			in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{{Type: "workers"}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects overrides on a private or MCP destination", func() {
+			for _, t := range []string{"private", "via_mcp_server_portal"} {
+				in := validApp()
+				in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{
+					{Type: t, Hostname: "db.internal", Overrides: []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride("/health")}},
+				}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), t)
+			}
+		})
+
+		ginkgo.It("rejects more than 25 overrides on one destination", func() {
+			in := validApp()
+			d := workerDest("all_workers", "")
+			for i := 0; i < 26; i++ {
+				d.Overrides = append(d.Overrides, publicOverride("/health"))
+			}
+			in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{d}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects override path patterns that are empty, relative, or carry two wildcards in a segment", func() {
+			for _, p := range []string{"", "health", "/a*b*", "/x/**"} {
+				in := validApp()
+				d := workerDest("all_workers", "")
+				d.Overrides = []*CloudflareZeroTrustAccessApplicationDestinationOverride{publicOverride(p)}
+				in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{d}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), p)
+			}
+		})
+
+		ginkgo.It("rejects an override behavior other than public", func() {
+			for _, b := range []string{"", "bypass"} {
+				in := validApp()
+				d := workerDest("all_workers", "")
+				d.Overrides = []*CloudflareZeroTrustAccessApplicationDestinationOverride{{PathPattern: "/health", Behavior: b}}
+				in.Spec.Destinations = []*CloudflareZeroTrustAccessApplicationDestination{d}
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), b)
+			}
+		})
+
+		ginkgo.It("rejects SSH key authenticators on a non-infrastructure app", func() {
+			in := validApp()
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_totp, CloudflareZeroTrustAccessApplicationMfaConfig_piv_key)
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects browser authenticators on an infrastructure app", func() {
+			in := validApp()
+			in.Spec.Type = CloudflareZeroTrustAccessApplicationType_infrastructure
+			in.Spec.Domain = ""
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_ssh_fido2_key, CloudflareZeroTrustAccessApplicationMfaConfig_totp)
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects mfa_config on an application type that takes no MFA", func() {
+			in := validApp()
+			in.Spec.Type = CloudflareZeroTrustAccessApplicationType_saas
+			in.Spec.Domain = ""
+			in.Spec.MfaConfig = mfa(CloudflareZeroTrustAccessApplicationMfaConfig_totp)
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 	})

@@ -19,11 +19,31 @@ enum CloudflareHyperdriveScheme {
   mysql = 3;
 }
 
+// Database integration provider Hyperdrive can provision credentials from.
+// Value names match the Cloudflare API strings exactly and are used directly
+// via .String().
+enum CloudflareHyperdriveIntegrationProvider {
+  // Unspecified provider (invalid).
+  integration_provider_unspecified = 0;
+  // PlanetScale (Postgres or MySQL databases hosted by PlanetScale).
+  planetscale = 1;
+}
+
 // CloudflareHyperdriveConfigSpec configures a Cloudflare Hyperdrive: a connection
 // pooler and global cache that lets a Worker reach a regional SQL database with
 // low latency. A Worker binds to this config (the `hyperdrive` binding) to query
 // the origin without paying the full connection-setup round trip on every request.
+// The database is named either by explicit connection details (origin) or by a
+// PlanetScale database whose credentials Cloudflare provisions (integration).
 message CloudflareHyperdriveConfigSpec {
+  // A Hyperdrive config reaches exactly one database: name it by connection
+  // details or by a PlanetScale integration, never both.
+  option (buf.validate.message).cel = {
+    id: "spec.origin_xor_integration"
+    message: "set exactly one of origin (connection details) or integration (a PlanetScale database whose credentials Cloudflare provisions)"
+    expression: "has(this.origin) != has(this.integration)"
+  };
+
   // The Cloudflare account ID that owns this Hyperdrive config.
   string account_id = 1 [
     (buf.validate.field).required = true,
@@ -40,8 +60,9 @@ message CloudflareHyperdriveConfigSpec {
   ];
 
   // Origin database connection details. Hyperdrive opens and reuses pooled
-  // connections to this origin on behalf of the Worker.
-  CloudflareHyperdriveOrigin origin = 3 [(buf.validate.field).required = true];
+  // connections to this origin on behalf of the Worker. Required unless
+  // integration names the database instead; mutually exclusive with it.
+  CloudflareHyperdriveOrigin origin = 3;
 
   // Query-result caching behavior. Caching reduces origin load and latency for
   // repeated read queries; omit to accept Cloudflare's defaults (enabled, 60s
@@ -68,6 +89,55 @@ message CloudflareHyperdriveConfigSpec {
     message: "mtls cannot be combined with a VPC Service origin (origin.service_id); TLS is managed on the VPC Service"
     expression: "!has(this.origin) || this.origin.service_id == '' || !has(this.mtls)"
   };
+
+  // A PlanetScale database Cloudflare connects to with credentials it
+  // provisions and manages, in place of origin. The Cloudflare account must
+  // already be linked to PlanetScale in the Hyperdrive dashboard. Create-only:
+  // Cloudflare fixes the selection when the config is created and refuses any
+  // later change, so to point at another database create a new config.
+  // Cloudflare never returns it on read. Mutually exclusive with origin.
+  CloudflareHyperdriveIntegration integration = 7;
+}
+
+// CloudflareHyperdriveIntegration selects a PlanetScale database for
+// Hyperdrive. Cloudflare provisions and manages the connection credentials.
+message CloudflareHyperdriveIntegration {
+  // The integration provider. PlanetScale is the only provider Cloudflare
+  // offers.
+  CloudflareHyperdriveIntegrationProvider provider = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).cel = {
+      id: "integration_provider.not_unspecified"
+      message: "integration.provider must be planetscale"
+      expression: "this != 0"
+    }
+  ];
+
+  // The PlanetScale organization that owns the database.
+  string organization_name = 2 [(buf.validate.field).required = true];
+
+  // The PlanetScale database.
+  string database_name = 3 [(buf.validate.field).required = true];
+
+  // The PlanetScale database branch to connect to (e.g. "main").
+  string database_branch_name = 4 [(buf.validate.field).required = true];
+
+  // Wire protocol of the PlanetScale database: postgres (or its alias
+  // postgresql) for PlanetScale Postgres, mysql for PlanetScale MySQL.
+  CloudflareHyperdriveScheme scheme = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true,
+    (buf.validate.field).cel = {
+      id: "integration_scheme.not_unspecified"
+      message: "integration.scheme must be one of postgres, postgresql, or mysql"
+      expression: "this != 0"
+    }
+  ];
+
+  // The database name to use when connecting. Leave empty for the engine
+  // default ("postgres" for PostgreSQL, "mysql" for MySQL).
+  string custom_database_name = 6;
 }
 
 // CloudflareHyperdriveOrigin holds the origin database connection details.

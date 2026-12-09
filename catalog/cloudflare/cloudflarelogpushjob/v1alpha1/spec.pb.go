@@ -58,13 +58,15 @@ type CloudflareLogpushJobSpec struct {
 	ZoneId *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
 	// The log dataset this job ships. Required here although the provider
 	// defaults it (to http_requests) -- the dataset IS the job's identity, and
-	// it is immutable: changing it replaces the job. The 35 values are the
-	// provider's own list at v5.23.0. Zone datasets (http_requests,
-	// firewall_events, dns_logs, nel_reports, spectrum_events,
-	// page_shield_events, zaraz_events) need zone scope; the rest are
-	// account-scoped. Several datasets are gated by plan or product
-	// subscription (most notably the Enterprise Logpush surface) -- the gate is
-	// Cloudflare's, surfaced at create time.
+	// it is immutable: changing it replaces the job. The accepted values are
+	// the provider's own list at the pinned version. Zone datasets
+	// (http_requests, firewall_events, dns_logs, nel_reports, spectrum_events,
+	// page_shield_events, zaraz_events, account_abuse_protection_events) need
+	// zone scope; the rest (ai_gateway_events and magic_bgp_logs among them)
+	// are account-scoped. Several datasets are gated by plan or product
+	// subscription (most notably the Enterprise Logpush surface, and Magic
+	// Transit for the magic_* datasets) -- the gate is Cloudflare's, surfaced
+	// at create time.
 	Dataset string `protobuf:"bytes,3,opt,name=dataset,proto3" json:"dataset,omitempty"`
 	// Where the logs go, as one opaque destination URI with any credentials
 	// embedded -- exactly the string Cloudflare's API takes (for example
@@ -125,8 +127,16 @@ type CloudflareLogpushJobSpec struct {
 	// issuing step is one-shot at Cloudflare: it cannot be read back, updated,
 	// deleted, or imported; destroying the resource only forgets it.
 	GenerateOwnershipChallenge bool `protobuf:"varint,14,opt,name=generate_ownership_challenge,json=generateOwnershipChallenge,proto3" json:"generate_ownership_challenge,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Exclude DDoS attack traffic from the shipped logs, so a volumetric
+	// attack doesn't flood the destination. Supported only on the datasets
+	// that carry attack traffic: http_requests, firewall_events and
+	// network_analytics_logs. Always sent: unset means false, the provider's
+	// default, so a filter turned on in the Cloudflare dashboard is turned off
+	// on the next apply unless this manifest declares true. Changes apply in
+	// place.
+	FilterAttackTraffic bool `protobuf:"varint,15,opt,name=filter_attack_traffic,json=filterAttackTraffic,proto3" json:"filter_attack_traffic,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CloudflareLogpushJobSpec) Reset() {
@@ -253,6 +263,13 @@ func (x *CloudflareLogpushJobSpec) GetOwnershipChallenge() *v1.StringValueOrRef 
 func (x *CloudflareLogpushJobSpec) GetGenerateOwnershipChallenge() bool {
 	if x != nil {
 		return x.GenerateOwnershipChallenge
+	}
+	return false
+}
+
+func (x *CloudflareLogpushJobSpec) GetFilterAttackTraffic() bool {
+	if x != nil {
+		return x.FilterAttackTraffic
 	}
 	return false
 }
@@ -421,14 +438,14 @@ var File_catalog_cloudflare_cloudflarelogpushjob_v1alpha1_spec_proto protoreflec
 
 const file_catalog_cloudflare_cloudflarelogpushjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	";catalog/cloudflare/cloudflarelogpushjob/v1alpha1/spec.proto\x124dev.planton.cloudflare.cloudflarelogpushjob.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd7\x19\n" +
+	";catalog/cloudflare/cloudflarelogpushjob/v1alpha1/spec.proto\x124dev.planton.cloudflare.cloudflarelogpushjob.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd0\x1d\n" +
 	"\x18CloudflareLogpushJobSpec\x12\x96\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBw\xbaHt\xba\x01q\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\taccountId\x12l\n" +
-	"\azone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12\xd9\v\n" +
-	"\adataset\x18\x03 \x01(\tB\xbe\v\xbaH\xba\v\xba\x01\xb3\v\n" +
-	"\x0edataset.values\x12\xc3\x05dataset must be one of the provider's logpush datasets (access_requests, audit_logs, audit_logs_v2, biso_user_actions, casb_findings, device_posture_results, dex_application_tests, dex_device_state_events, dlp_forensic_copies, dns_firewall_logs, dns_logs, email_security_alerts, email_security_post_delivery_events, firewall_events, gateway_dns, gateway_http, gateway_network, http_requests, ipsec_logs, magic_ids_detections, mcp_portal_logs, mnm_flow_logs, nel_reports, network_analytics_logs, page_shield_events, sinkhole_http_logs, spectrum_events, ssh_logs, turnstile_events, warp_config_changes, warp_toggle_changes, websocket_analytics, workers_trace_events, zaraz_events, zero_trust_network_sessions)\x1a\xda\x05this in ['access_requests', 'audit_logs', 'audit_logs_v2', 'biso_user_actions', 'casb_findings', 'device_posture_results', 'dex_application_tests', 'dex_device_state_events', 'dlp_forensic_copies', 'dns_firewall_logs', 'dns_logs', 'email_security_alerts', 'email_security_post_delivery_events', 'firewall_events', 'gateway_dns', 'gateway_http', 'gateway_network', 'http_requests', 'ipsec_logs', 'magic_ids_detections', 'mcp_portal_logs', 'mnm_flow_logs', 'nel_reports', 'network_analytics_logs', 'page_shield_events', 'sinkhole_http_logs', 'spectrum_events', 'ssh_logs', 'turnstile_events', 'warp_config_changes', 'warp_toggle_changes', 'websocket_analytics', 'workers_trace_events', 'zaraz_events', 'zero_trust_network_sessions']\xc8\x01\x01R\adataset\x12i\n" +
+	"\azone_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xd86\x92\xd4a\x16status.outputs.zone_idR\x06zoneId\x12\xe7\f\n" +
+	"\adataset\x18\x03 \x01(\tB\xcc\f\xbaH\xc8\f\xba\x01\xc1\f\n" +
+	"\x0edataset.values\x12\x87\x06dataset must be one of the provider's logpush datasets (access_requests, account_abuse_protection_events, ai_gateway_events, audit_logs, audit_logs_v2, biso_user_actions, casb_findings, device_posture_results, dex_application_tests, dex_device_state_events, dlp_forensic_copies, dns_firewall_logs, dns_logs, email_security_alerts, email_security_post_delivery_events, firewall_events, gateway_dns, gateway_http, gateway_network, http_requests, ipsec_logs, magic_bgp_logs, magic_ids_detections, mcp_portal_logs, mnm_flow_logs, nel_reports, network_analytics_logs, page_shield_events, sinkhole_http_logs, spectrum_events, ssh_logs, turnstile_events, warp_config_changes, warp_toggle_changes, websocket_analytics, workers_trace_events, zaraz_events, zero_trust_network_sessions)\x1a\xa4\x06this in ['access_requests', 'account_abuse_protection_events', 'ai_gateway_events', 'audit_logs', 'audit_logs_v2', 'biso_user_actions', 'casb_findings', 'device_posture_results', 'dex_application_tests', 'dex_device_state_events', 'dlp_forensic_copies', 'dns_firewall_logs', 'dns_logs', 'email_security_alerts', 'email_security_post_delivery_events', 'firewall_events', 'gateway_dns', 'gateway_http', 'gateway_network', 'http_requests', 'ipsec_logs', 'magic_bgp_logs', 'magic_ids_detections', 'mcp_portal_logs', 'mnm_flow_logs', 'nel_reports', 'network_analytics_logs', 'page_shield_events', 'sinkhole_http_logs', 'spectrum_events', 'ssh_logs', 'turnstile_events', 'warp_config_changes', 'warp_toggle_changes', 'websocket_analytics', 'workers_trace_events', 'zaraz_events', 'zero_trust_network_sessions']\xc8\x01\x01R\adataset\x12i\n" +
 	"\x10destination_conf\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\n" +
 	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\x0fdestinationConf\x12\x12\n" +
 	"\x04name\x18\x05 \x01(\tR\x04name\x12\x1d\n" +
@@ -445,8 +462,10 @@ const file_catalog_cloudflare_cloudflarelogpushjob_v1alpha1_spec_proto_rawDesc =
 	"\x18max_upload_records.range\x128max_upload_records must be 0 or between 1000 and 1000000\x1a.this == 0 || (this >= 1000 && this <= 1000000)H\x03R\x10maxUploadRecords\x88\x01\x01\x12~\n" +
 	"\x0eoutput_options\x18\f \x01(\v2W.dev.planton.cloudflare.cloudflarelogpushjob.v1alpha1.CloudflareLogpushJobOutputOptionsR\routputOptions\x12i\n" +
 	"\x13ownership_challenge\x18\r \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x12ownershipChallenge\x12@\n" +
-	"\x1cgenerate_ownership_challenge\x18\x0e \x01(\bR\x1agenerateOwnershipChallenge:\xa6\x01\xbaH\xa2\x01\x1a\x9f\x01\n" +
-	"\x16spec.scope_exactly_one\x12Wset exactly one of account_id (account-scoped dataset) or zone_id (zone-scoped dataset)\x1a,(this.account_id != '') != has(this.zone_id)B\n" +
+	"\x1cgenerate_ownership_challenge\x18\x0e \x01(\bR\x1agenerateOwnershipChallenge\x122\n" +
+	"\x15filter_attack_traffic\x18\x0f \x01(\bR\x13filterAttackTraffic:\xdd\x03\xbaH\xd9\x03\x1a\x9f\x01\n" +
+	"\x16spec.scope_exactly_one\x12Wset exactly one of account_id (account-scoped dataset) or zone_id (zone-scoped dataset)\x1a,(this.account_id != '') != has(this.zone_id)\x1a\xb4\x02\n" +
+	"#spec.filter_attack_traffic_datasets\x12\x9d\x01filter_attack_traffic is supported only on the http_requests, firewall_events and network_analytics_logs datasets -- remove it, or ship one of those datasets\x1am!this.filter_attack_traffic || this.dataset in ['http_requests', 'firewall_events', 'network_analytics_logs']B\n" +
 	"\n" +
 	"\b_enabledB\x13\n" +
 	"\x11_max_upload_bytesB\x1e\n" +

@@ -1,6 +1,7 @@
 # Minimal CloudflareWorkflow scenario: register a workflow bound to the
-# fixture Worker's exported class, with a step cap so the limits tree is
-# exercised live. The workflow name is run-scoped -- create is a PUT
+# fixture Worker's exported class, with a step cap and a concurrency cap so
+# the limits and concurrency trees are exercised live (both are never read
+# back by the provider, so the import round-trip re-asserts them). The workflow name is run-scoped -- create is a PUT
 # (name-as-upsert), so a stable name would silently adopt a leaked earlier
 # registration instead of failing.
 apiVersion: cloudflare.planton.dev/v1alpha1
@@ -28,3 +29,5 @@ spec:
       fieldPath: status.outputs.script_name
   limits:
     steps: 32
+  concurrency:
+    limit: 2

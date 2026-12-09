@@ -142,6 +142,8 @@ spec:
 | `spec.ruleSettings.setHeaders.*.values` | `[]string` | yes |  |  |
 | `spec.ruleSettings.untrustedCert` | `CloudflareZeroTrustGatewayPolicyUntrustedCert` |  |  |  |
 | `spec.ruleSettings.untrustedCert.action` | `string` |  |  |  |
+| `spec.ruleSettings.forward` | `CloudflareZeroTrustGatewayPolicyForward` |  |  |  |
+| `spec.ruleSettings.forward.workerId` | `string \| valueFrom` | yes |  |  |
 
 ## Field Details
 
@@ -171,11 +173,11 @@ The action performed when the traffic, identity, and device-posture
 expressions match (absent expressions count as matching). Which actions are
 valid depends on the filter: dns takes allow/block/override/safesearch/
 ytrestricted, http takes allow/block/isolate/noisolate/redirect/quarantine/
-scan/noscan plus on and off (Do Inspect and Do Not Inspect: whether
+scan/noscan/forward plus on and off (Do Inspect and Do Not Inspect: whether
 Gateway decrypts matching TLS traffic), l4 takes allow/block/l4_override,
 egress rules take egress, dns_resolver rules take resolve.
 
-- rule: {"required":true,"string":{"in":["on","off","allow","block","scan","noscan","safesearch","ytrestricted","isolate","noisolate","override","l4_override","egress","resolve","quarantine","redirect"]}}
+- rule: {"required":true,"string":{"in":["on","off","allow","block","scan","noscan","safesearch","ytrestricted","isolate","noisolate","override","l4_override","egress","resolve","quarantine","redirect","forward"]}}
 
 ### spec.description
 
@@ -364,6 +366,8 @@ accounts). Applies to all rule types.
 Browser-isolation behavior controls. Only for http rules with action
 isolate.
 
+- rule: keyboard enable_read_only_actions requires version v2
+
 ### spec.ruleSettings.bisoAdminControls.version
 
 `string`
@@ -405,9 +409,13 @@ into isolated pages; absent leaves pasting enabled.
 
 `string`
 
-v2: keyboard behavior; absent leaves keyboard usage enabled.
+v2: keyboard behavior: enabled, disabled, or enable_read_only_actions
+(only approved browser commands run -- find, copy, print, zoom and
+select-all -- and every other keystroke is kept from the page; copy and
+print still follow their own controls). enable_read_only_actions needs
+version v2 declared explicitly. Absent leaves keyboard usage enabled.
 
-- rule: keyboard must be enabled or disabled
+- rule: keyboard must be enabled, disabled, or enable_read_only_actions
 
 ### spec.ruleSettings.bisoAdminControls.printing
 
@@ -873,6 +881,32 @@ Only for http rules with action allow.
 The action taken: pass_through, block, or error (the default, an HTTP 526).
 
 - rule: action must be pass_through, block, or error
+
+### spec.ruleSettings.forward
+
+`CloudflareZeroTrustGatewayPolicyForward`
+
+The Worker that matching HTTP requests are handed to. Required for, and
+only valid with, action forward on an http rule.
+
+### spec.ruleSettings.forward.workerId
+
+`string | valueFrom` · required
+
+The target Worker's public ID: the 32-character lowercase hex identifier
+Cloudflare assigns the Worker (shown on the Worker's settings page and
+returned by the Workers API), never its name or workers.dev URL.
+Gateway resolves the Worker when the policy is saved, and deleting the
+Worker does not disable the policy: update or delete forward policies
+before deleting their Worker.
+
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+
+## Validation Rules
+
+- `spec.forward_requires_worker`: action forward requires rule_settings.forward.worker_id, and rule_settings.forward is only valid with action forward
+- `spec.forward_http_only`: action forward is only valid for http rules: set filter to http or leave it empty
 
 ## Outputs
 

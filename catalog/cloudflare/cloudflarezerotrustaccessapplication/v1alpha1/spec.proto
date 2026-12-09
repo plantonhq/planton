@@ -25,13 +25,33 @@ message CloudflareZeroTrustAccessApplicationSpec {
     expression: "(this.account_id != '') != has(this.zone_id)"
   };
 
-  // A domain is required for the resource-backed application types (self_hosted,
-  // ssh, vnc, rdp); other types (app_launcher, saas, warp, infrastructure, ...)
-  // do not use a single domain.
+  // The resource-backed application types (self_hosted, ssh, vnc, rdp) need
+  // something to protect: a domain, or at least one destination (a Worker
+  // destination has no hostname of its own). With destinations and no
+  // domain, Cloudflare displays the first destination as the domain. Other
+  // types (app_launcher, saas, warp, infrastructure, ...) do not use a
+  // single domain.
   option (buf.validate.message).cel = {
     id: "spec.domain_required_for_self_hosted"
-    message: "domain is required for self_hosted, ssh, vnc, and rdp application types"
-    expression: "!(this.type in [1, 3, 4, 11]) || this.domain != ''"
+    message: "self_hosted, ssh, vnc and rdp applications need a domain or at least one destination"
+    expression: "!(this.type in [1, 3, 4, 11]) || this.domain != '' || size(this.destinations) > 0"
+  };
+
+  // Application-level MFA applies only to self_hosted (the default type),
+  // ssh, vnc, rdp and infrastructure applications.
+  option (buf.validate.message).cel = {
+    id: "spec.mfa_config_app_types"
+    message: "mfa_config can be set only on self_hosted, ssh, vnc, rdp and infrastructure applications"
+    expression: "!has(this.mfa_config) || this.type in [0, 1, 3, 4, 10, 11]"
+  };
+
+  // Infrastructure applications broker SSH, so their second factor is a
+  // hardware key presented over SSH (piv_key, ssh_fido2_key); every other
+  // type takes the browser authenticators (totp, biometrics, security_key).
+  option (buf.validate.message).cel = {
+    id: "spec.mfa_authenticators_match_app_type"
+    message: "infrastructure applications accept only piv_key and ssh_fido2_key authenticators; other application types accept only totp, biometrics and security_key"
+    expression: "!has(this.mfa_config) || (this.type == 10 ? this.mfa_config.allowed_authenticators.all(a, a in [4, 5]) : this.mfa_config.allowed_authenticators.all(a, a in [1, 2, 3]))"
   };
 
   // The Cloudflare account ID that owns this application. Set this for an
@@ -69,9 +89,12 @@ message CloudflareZeroTrustAccessApplicationSpec {
   // (lower first) breaks ties, otherwise list order applies.
   repeated CloudflareZeroTrustAccessApplicationPolicyRef policies = 6;
 
-  // Additional destinations this application serves beyond `domain` (public URLs
-  // and private network targets). The modern replacement for self-hosted domain
-  // lists; applies to self_hosted/ssh/vnc/rdp/mcp(_portal).
+  // Additional destinations this application serves beyond `domain`: public
+  // URLs, private network targets, MCP servers behind a portal, and
+  // Cloudflare Workers (one Worker, its previews, or every Worker in the
+  // account). The modern replacement for self-hosted domain lists; applies to
+  // self_hosted/ssh/vnc/rdp/mcp(_portal). Order matters: with no `domain`,
+  // the first destination is what Cloudflare displays as the app's domain.
   repeated CloudflareZeroTrustAccessApplicationDestination destinations = 7;
 
   // Identity providers allowed to authenticate to this application, by IdP ID
@@ -175,7 +198,10 @@ message CloudflareZeroTrustAccessApplicationSpec {
   // types. Mutually exclusive with options_preflight_bypass.
   CloudflareZeroTrustAccessApplicationCorsHeaders cors_headers = 34;
 
-  // Application-level multi-factor requirements (self_hosted/ssh/vnc/rdp).
+  // Application-level multi-factor requirements (self_hosted/ssh/vnc/rdp and
+  // infrastructure). Infrastructure applications take the SSH hardware-key
+  // authenticators (piv_key, ssh_fido2_key); the others take totp,
+  // biometrics and security_key.
   CloudflareZeroTrustAccessApplicationMfaConfig mfa_config = 35;
 
   // OAuth/MCP authorization-server settings (for MCP applications acting as an
@@ -255,15 +281,41 @@ message CloudflareZeroTrustAccessApplicationPolicyRef {
   uint32 precedence = 2;
 }
 
-// CloudflareZeroTrustAccessApplicationDestination is a public or private target
-// served by the application.
+// CloudflareZeroTrustAccessApplicationDestination is a target served by the
+// application: a public URI, a private network target, an MCP server behind a
+// portal, or a Cloudflare Worker.
 message CloudflareZeroTrustAccessApplicationDestination {
-  // Destination kind: "public" (a public URI) or "private" (a network target
-  // reachable over a Cloudflare Tunnel virtual network). Empty defaults to public.
+  // worker and preview_worker name one Worker, so they need its ID; no other
+  // destination type takes one.
+  option (buf.validate.message).cel = {
+    id: "destination.worker_id_for_worker_types"
+    message: "worker_id is required for worker and preview_worker destinations, and allowed only on them"
+    expression: "has(this.worker_id) == (this.type in ['worker', 'preview_worker'])"
+  };
+
+  // Overrides apply only where Access serves HTTP paths it can make public:
+  // public destinations (the default type) and Worker destinations.
+  option (buf.validate.message).cel = {
+    id: "destination.overrides_types"
+    message: "overrides can be set only on public, worker, preview_worker, all_workers and all_preview_workers destinations"
+    expression: "size(this.overrides) == 0 || this.type in ['', 'public', 'worker', 'preview_worker', 'all_workers', 'all_preview_workers']"
+  };
+
+  // Destination kind. Empty defaults to public.
+  //   - "public": a public URI (uri).
+  //   - "private": a network target reachable over a Cloudflare Tunnel
+  //     virtual network (cidr, hostname, l4_protocol, port_range, vnet_id).
+  //   - "via_mcp_server_portal": an MCP server reached through an MCP portal
+  //     (mcp_server_id; mcp applications only).
+  //   - "worker": one Cloudflare Worker's production traffic (worker_id).
+  //   - "preview_worker": one Worker's preview URLs (worker_id).
+  //   - "all_workers": every Worker in the account.
+  //   - "all_preview_workers": every Worker's preview URLs in the account.
+  // Changes in place.
   string type = 1 [(buf.validate.field).cel = {
     id: "destination.type_valid"
-    message: "destination type must be \"public\", \"private\", or \"via_mcp_server_portal\""
-    expression: "this == '' || this in ['public', 'private', 'via_mcp_server_portal']"
+    message: "destination type must be \"public\", \"private\", \"via_mcp_server_portal\", \"worker\", \"preview_worker\", \"all_workers\", or \"all_preview_workers\""
+    expression: "this == '' || this in ['public', 'private', 'via_mcp_server_portal', 'worker', 'preview_worker', 'all_workers', 'all_preview_workers']"
   }];
 
   // For public destinations: the URI (e.g. "https://app.example.com").
@@ -290,6 +342,49 @@ message CloudflareZeroTrustAccessApplicationDestination {
 
   // For via_mcp_server_portal destinations: the MCP server ID.
   string mcp_server_id = 8;
+
+  // For worker and preview_worker destinations (required there, rejected
+  // elsewhere): the Worker's immutable ID, which Cloudflare assigns when the
+  // Worker is created (the Worker's `id` in the Workers API). It is not the
+  // script name, and it stays the same when the Worker is renamed. A literal
+  // ID or a reference to another resource's output.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef worker_id = 9;
+
+  // Path rules that change how Access treats matching requests to this
+  // destination: each makes a path public, so it skips Access sign-in (for
+  // example a health check or a webhook). Allowed only on public and Worker
+  // destinations; at most 25. The declared list is the destination's whole
+  // set, so an override added in the dashboard is removed at the next apply
+  // unless declared. Changes in place.
+  repeated CloudflareZeroTrustAccessApplicationDestinationOverride overrides = 10 [(buf.validate.field).repeated.max_items = 25];
+}
+
+// CloudflareZeroTrustAccessApplicationDestinationOverride makes requests to
+// one path pattern of a destination skip Access.
+message CloudflareZeroTrustAccessApplicationDestinationOverride {
+  // The request path to match, starting with "/" (1 to 512 characters).
+  // `*` is a wildcard, at most one per path segment ("/health/*",
+  // "/api/*/status"). Unlike a public destination's uri, a pattern does not
+  // cover its subpaths on its own: "/health" matches only "/health", so use
+  // "/health/*" for everything below it.
+  string path_pattern = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 512,
+    (buf.validate.field).cel = {
+      id: "override.path_pattern_shape"
+      message: "path_pattern must start with / and have at most one * per path segment (e.g. /health/*)"
+      expression: "this.startsWith('/') && !this.matches('[*][^/]*[*]')"
+    }
+  ];
+
+  // What happens to matching requests. "public": they skip Access entirely
+  // (no sign-in, no policy check), so only make public what is safe for
+  // anyone on the internet to reach.
+  string behavior = 2 [(buf.validate.field).cel = {
+    id: "override.behavior_valid"
+    message: "behavior must be \"public\""
+    expression: "this == 'public'"
+  }];
 }
 
 // CloudflareZeroTrustAccessApplicationLandingPageDesign styles the app-launcher
@@ -382,14 +477,22 @@ message CloudflareZeroTrustAccessApplicationMfaConfig {
     biometrics = 2;
     // Hardware/passkey security key.
     security_key = 3;
+    // A PIV smart card or hardware key presented over SSH (infrastructure
+    // applications only).
+    piv_key = 4;
+    // A FIDO2 security key presented over SSH (infrastructure applications
+    // only).
+    ssh_fido2_key = 5;
   }
 
-  // The set of authenticators a user may use to satisfy MFA.
+  // The set of authenticators a user may use to satisfy MFA. Infrastructure
+  // applications accept piv_key and ssh_fido2_key; every other type accepts
+  // totp, biometrics and security_key.
   repeated Authenticator allowed_authenticators = 1 [
     (buf.validate.field).repeated.items.enum.defined_only = true,
     (buf.validate.field).cel = {
       id: "app_mfa.authenticators_not_unspecified"
-      message: "allowed_authenticators must be totp, biometrics, or security_key"
+      message: "allowed_authenticators must be totp, biometrics, security_key, piv_key, or ssh_fido2_key"
       expression: "this.all(a, a != 0)"
     }
   ];

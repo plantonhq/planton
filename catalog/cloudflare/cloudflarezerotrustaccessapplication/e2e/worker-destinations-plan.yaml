@@ -1,0 +1,36 @@
+# Offline-only Worker-destinations plan. Not under e2e/scenarios/: a live
+# arm cannot run safely on the shared test account. `worker` and
+# `preview_worker` need the Worker's immutable ID, which no catalog output
+# carries yet (CloudflareWorker exports the script name, a different
+# identifier), so a lane cannot wire a fixture Worker by reference; and
+# `all_workers` / `all_preview_workers` would put Access in front of EVERY
+# Worker in the account for the lane's lifetime, breaking concurrent Worker
+# lanes that probe their own URLs. tofu plan against this file proves the
+# module maps all four Worker destination types, worker_id, and per-
+# destination overrides on a domain-less self_hosted app. Values are
+# literals (no run tokens): a plan needs shape, not a live account.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessApplication
+metadata:
+  name: planton-oss-e2e-cloudflarezerotrustaccessapplication-worker-destinations
+  org: planton-oss
+  env: e2e
+spec:
+  accountId: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: e2e-cfztaa-worker-destinations
+  type: self_hosted
+  destinations:
+    - type: worker
+      workerId:
+        value: 023e105f4ecef8ad9ca31a8372d0c353
+      overrides:
+        - pathPattern: /health/*
+          behavior: public
+    - type: preview_worker
+      workerId:
+        value: 023e105f4ecef8ad9ca31a8372d0c353
+      overrides:
+        - pathPattern: /ready
+          behavior: public
+    - type: all_workers
+    - type: all_preview_workers

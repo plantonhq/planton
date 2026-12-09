@@ -1,7 +1,8 @@
 # Rule-mix CloudflareZeroTrustAccessGroup scenario: all three rule lists
 # (include OR, exclude NOT, require AND) over the self-contained rule types --
-# email, email_domain, ip, geo -- the variants needing no identity provider,
-# Cloudflare list, or service token to exist first. IdP-coupled variants
+# email, email_domain, ip, geo, service_token_tag -- the variants needing no
+# identity provider, Cloudflare list, or service token to exist first (a tag
+# rule matches by tag, so no token has to carry it). IdP-coupled variants
 # (azure_ad, okta, saml, ...) and list/token references cannot ride a
 # throwaway lane; the group-of-groups edge is offline-plan-proven at
 # e2e/group-of-groups-plan.yaml (a group fixture for a group would be a
@@ -28,6 +29,9 @@ spec:
         email: e2e-proof@planton.dev
     - emailDomain:
         domain: planton.dev
+    - serviceTokenTag:
+        key: team
+        value: planton-e2e
   exclude:
     - ip:
         ip: 203.0.113.0/24

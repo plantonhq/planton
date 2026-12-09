@@ -135,9 +135,23 @@ message CloudflareZoneTlsSettingsHostnameSetting {
 
 // One certificate-authority hostname association list.
 message CloudflareZoneTlsSettingsCaHostnameAssociation {
-  // The hostnames the certificate authority may issue for. An explicit empty
-  // list is not sendable -- provide at least one hostname per managed row.
-  repeated string hostnames = 1 [(buf.validate.field).repeated.min_items = 1];
+  // The hostnames the certificate authority may issue for, as an unordered
+  // set: order carries no meaning and each hostname appears once. Cloudflare
+  // stores hostnames as lowercase punycode, so write them that way (an
+  // internationalized name in its xn-- form): a hostname with uppercase
+  // letters or non-ASCII characters would read back different from the
+  // manifest and re-plan on every apply. An explicit empty list is not
+  // sendable -- provide at least one hostname per managed row. Changes apply
+  // in place.
+  repeated string hostnames = 1 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).cel = {
+      id: "hostnames.lowercase_punycode"
+      message: "hostnames must be lowercase ASCII (punycode for internationalized names, such as xn--bcher-kva.example), the form Cloudflare stores them in"
+      expression: "this.all(h, h.matches('^[\\x21-\\x7e]+$') && !h.matches('[A-Z]'))"
+    }
+  ];
 
   // The mTLS certificate whose hostname associations this row manages. Leave
   // unset to manage the zone's managed-CA association list instead. Accepts a

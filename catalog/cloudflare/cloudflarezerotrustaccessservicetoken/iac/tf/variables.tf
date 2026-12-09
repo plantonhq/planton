@@ -20,5 +20,7 @@ variable "spec" {
     duration                          = optional(string, "")
     client_secret_version             = optional(number)
     previous_client_secret_expires_at = optional(string, "")
+    tags                              = optional(map(string), {})
+    enabled                           = optional(bool)
   })
 }

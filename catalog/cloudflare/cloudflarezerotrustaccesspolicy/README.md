@@ -54,7 +54,9 @@ spec:
 | `connectionRules` | no | RDP clipboard constraints (infrastructure apps) |
 | `mfaConfig` | no | Per-policy MFA requirements |
 
-The access-rule variants are the same set documented on `CloudflareZeroTrustAccessGroup`.
+The access-rule variants are the same set documented on `CloudflareZeroTrustAccessGroup`,
+including `serviceTokenTag` (`key` and `value`), which matches every Access service token
+carrying that tag. Cloudflare accepts it only in a `non_identity` policy.
 
 ## Composition
 

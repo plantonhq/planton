@@ -74,6 +74,12 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessInfrastructureTargetSpec Custo
 			gomega.Expect(protovalidate.Validate(validTarget(spec))).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept key-value tags", func() {
+			spec := baseSpec()
+			spec.Tags = map[string]string{"env": "prod", "role": "db"}
+			gomega.Expect(protovalidate.Validate(validTarget(spec))).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a dotted hostname", func() {
 			spec := baseSpec()
 			spec.Hostname = "db1.internal.example"

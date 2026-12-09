@@ -44,6 +44,9 @@ spec:
   ip:
     ipv4:
       ipAddr: 10.0.10.5
+  tags:
+    env: prod
+    role: db
 ```
 
 ```shell
@@ -81,6 +84,8 @@ These are the most important decisions when configuring an infrastructure target
 **The default virtual network is a real choice** — omitting `virtualNetworkId` places the address in the account's default virtual network: fine for a flat estate, wrong for overlapping CIDRs. If two datacenters both use 10.0.10.0/24, each needs its own Cloudflare Zero Trust Tunnel Virtual Network, and every target must say which one it means. An omitted virtual network never drifts the plan — silence is stable, but it is still a choice.
 
 **Inventory, not connectivity** — registering a target does not make it reachable. SSH sessions ride the account's tunnels, and a tunnel must route the target's network in the same virtual network. Register the target, route its network, then point an infrastructure application at it — three resources, one path.
+
+**Tags are kept when omitted** — `tags` labels the target (`env: prod`). Declared tags replace the live set in place. Cloudflare keeps a target's tags when the field is left out, so an empty map keeps whatever tags the target has, and an adopted target keeps its dashboard tags. Removing every tag is a Zero Trust dashboard step (Networks → Targets → the target).
 
 **Address families** — declare the IPv4 arm, the IPv6 arm, or both; each binds one address inside one virtual network, and a declared family must carry its address. Destroy is a real delete: the target leaves the inventory immediately.
 

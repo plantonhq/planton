@@ -70,6 +70,13 @@ spec:
         - has_modules
         - last_deployed_from
         - modified_on
+      # force (sent only on Delete) and bindings_inherit (sent only on
+      # upload) are query parameters the provider never reads back
+      # (workers_script/model.go at v5.30.0), so a blind import holds null
+      # for both.
+      config_only_attributes:
+        - force
+        - bindings_inherit
     - terraform_type: cloudflare_workers_script_subdomain
       pulumi_type: cloudflare:index/workersScriptSubdomain:WorkersScriptSubdomain
       id_format: "{account_id}/{script_name}"
@@ -137,6 +144,10 @@ spec:
       # post-adoption apply rewrites formatting and nothing else.
       write_normalized_attributes:
         - metadata
+      # expiration_ttl is a query parameter on the PUT that the provider
+      # never reads back (workers_kv/model.go at v5.30.0).
+      config_only_attributes:
+        - expiration_ttl
     # --- D1 ---------------------------------------------------------------------
     - terraform_type: cloudflare_d1_database
       pulumi_type: cloudflare:index/d1Database:D1Database
@@ -846,6 +857,7 @@ spec:
       id_format: "{account_id}/{workflow_name}"
       write_normalized_attributes:
         - limits
+        - concurrency
       notes: >-
         Identity is the workflow NAME, not a UUID. Create is a PUT --
         importing an existing name and re-applying is always an adopt,
@@ -855,11 +867,17 @@ spec:
         (workflow/model.go) so import restores nothing for it (live-measured
         2026-08-27: the post-import plan re-asserts a configured limits) --
         the re-apply is the same-body upsert PUT, a no-op against the cloud.
-        default_retention is the same no_refresh class but stays undeclared
-        until an arm measures it (unused tolerances are never declared).
+        concurrency is the same no_refresh class at v5.30.0 and is declared
+        because the minimal arm sets it. default_retention is that class too
+        but stays undeclared until an arm measures it (unused tolerances are
+        never declared).
     - terraform_type: cloudflare_secrets_store
       pulumi_type: cloudflare:index/secretsStore:SecretsStore
       id_format: "{account_id}/{store_id}"
+      # force is a Delete-only query parameter the provider never reads back
+      # (secrets_store/model.go at v5.30.0); its schema Default of false
+      # plans null -> false after any blind import.
+      config_only_attributes: [force]
       notes: >-
         Every argument is create-only (the provider's Update is an empty
         stub), and Cloudflare allows one store per account -- import is how

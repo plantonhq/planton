@@ -6,7 +6,7 @@ Deploys a reusable Cloudflare Zero Trust Access policy: a decision (allow / deny
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Access Policy** — a reusable policy with a decision, three rule lists (`include`/`exclude`/`require`) of the 26 Cloudflare rule criteria, an optional session duration, approval workflow, browser-isolation and purpose-justification flags, RDP connection rules, and per-policy MFA
+- **Access Policy** — a reusable policy with a decision, three rule lists (`include`/`exclude`/`require`) of the 27 Cloudflare rule criteria, an optional session duration, approval workflow, browser-isolation and purpose-justification flags, RDP connection rules, and per-policy MFA
 
 ## Before You Deploy
 
@@ -79,7 +79,7 @@ These are the most important decisions when configuring a policy. Explore the fu
 
 **Decision** — What happens when the rules match: `allow` grants, `deny` blocks, `non_identity` permits service tokens / mTLS without a user, and `bypass` skips Access entirely (e.g. health checks). Bypass removes enforcement — use it only for unauthenticated paths.
 
-**Include / Exclude / Require rules** — The same 26-criterion rule model as Access groups: include is an OR (at least one required), exclude is a NOT (wins over include), require is an AND.
+**Include / Exclude / Require rules** — The same 27-criterion rule model as Access groups: include is an OR (at least one required), exclude is a NOT (wins over include), require is an AND. Machine clients are matched by token ID (`serviceToken`), by any valid token, or by tag (`serviceTokenTag`: every token whose tags hold a key with exactly that value).
 
 **Session duration** — How long a session is valid before re-authentication (e.g. `30m`, `24h`); `0s` forces auth on every request. Defaults to 24h.
 
@@ -112,6 +112,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 **Allow a team** — decision `allow`, include a `group` rule referencing an Access group. Start from the **Allow staff** preset.
 
 **Break-glass with approval** — decision `allow`, require approval with a security approval group and per-policy MFA. Start from the **Admins with approval and MFA** preset.
+
+**Service tokens by tag** — decision `non_identity`, include a `serviceTokenTag` rule (`team` = `platform`), so every token the team tags is admitted without listing token IDs.
 
 **Health-check bypass** — decision `bypass`, include an IP rule for your monitoring range.
 

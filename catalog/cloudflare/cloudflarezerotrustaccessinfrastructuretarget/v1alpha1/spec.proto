@@ -43,6 +43,17 @@ message CloudflareZeroTrustAccessInfrastructureTargetSpec {
   // The target's IP addressing. Declare the IPv4 arm, the IPv6 arm, or both
   // -- each binds one address inside one virtual network.
   CloudflareZeroTrustAccessInfrastructureTargetIp ip = 3 [(buf.validate.field).required = true];
+
+  // Key-value tags on the target (e.g. {"env": "prod", "team": "data"}).
+  // Keys and values are free-form strings. Tags label the inventory for
+  // people and tooling; they change in place.
+  //
+  // Cloudflare keeps a target's tags when the field is left out, so an
+  // empty map here means "keep whatever tags the target has", not "remove
+  // them": declared tags replace the live set, and an adopted target keeps
+  // its tags until the manifest declares some. Removing every tag is a
+  // Zero Trust dashboard step (Networks -> Targets -> the target).
+  map<string, string> tags = 4;
 }
 
 // CloudflareZeroTrustAccessInfrastructureTargetIp carries the target's

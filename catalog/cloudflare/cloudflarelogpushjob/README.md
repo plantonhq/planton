@@ -2,11 +2,12 @@
 
 ## Overview
 
-`CloudflareLogpushJob` creates a Logpush job: a continuous delivery pipeline that ships one Cloudflare log dataset (HTTP requests, firewall events, Zero Trust sessions, audit logs, and 30 more) to a destination you own -- R2, S3-compatible storage, Google Cloud Storage, Splunk, Datadog, or any HTTPS endpoint. A plain CRUD object -- real create, update, delete.
+`CloudflareLogpushJob` creates a Logpush job: a continuous delivery pipeline that ships one Cloudflare log dataset (HTTP requests, firewall events, Zero Trust sessions, audit logs, AI Gateway events, and 30 more) to a destination you own -- R2, S3-compatible storage, Google Cloud Storage, Splunk, Datadog, or any HTTPS endpoint. A plain CRUD object -- real create, update, delete.
 
 ## Key Features
 
-- **35 datasets** -- the provider's full list at the pinned version, enum-walled; zone datasets (http_requests, firewall_events, dns_logs, nel_reports, spectrum_events, page_shield_events, zaraz_events) and account datasets (audit logs, all the gateway and Zero Trust families, network analytics, Workers traces) alike
+- **38 datasets** -- the provider's full list at the pinned version, enum-walled; zone datasets (http_requests, firewall_events, dns_logs, nel_reports, spectrum_events, page_shield_events, zaraz_events, account_abuse_protection_events) and account datasets (audit logs, all the gateway and Zero Trust families, AI Gateway events, network analytics, Magic BGP logs, Workers traces) alike
+- **Attack-traffic filter** -- `filter_attack_traffic` keeps DDoS attack traffic out of the http_requests, firewall_events and network_analytics_logs datasets
 - **Dual scope** -- one job lives on the account or on a single zone, matching its dataset's scope; exactly one is set
 - **Record shaping** -- output format (ndjson or csv), explicit field lists, timestamp encoding, sampling, delimiters, prefixes/suffixes, and log4j-exploit redaction
 - **Upload tuning** -- batch size, interval, and record-count ceilings, each either Cloudflare-chosen (0) or inside the provider's accepted range
@@ -31,7 +32,7 @@
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `dataset` | string | Yes | Which log dataset ships (35 provider values, enum-walled). Immutable -- changing it replaces the job. |
+| `dataset` | string | Yes | Which log dataset ships (38 provider values, enum-walled). Immutable -- changing it replaces the job. |
 | `destination_conf` | string reference | Yes | The destination URI with credentials embedded, exactly as Cloudflare's API takes it. Sensitive. |
 | `account_id` or `zone_id` | string / reference | Exactly one | Account scope for account datasets, zone scope for zone datasets. |
 
@@ -49,6 +50,7 @@
 | `output_options` | object | Record format, field list, timestamp encoding, sampling, delimiters. |
 | `ownership_challenge` | string reference | The token proving destination ownership. Sensitive, write-only. |
 | `generate_ownership_challenge` | bool | Also perform the challenge-issuing step (one-shot; see GUIDE.md). |
+| `filter_attack_traffic` | bool | Keep DDoS attack traffic out of the logs. Only on `http_requests`, `firewall_events` and `network_analytics_logs`. Always sent; unset means false, so a dashboard value is reset unless declared. |
 
 ### Outputs
 

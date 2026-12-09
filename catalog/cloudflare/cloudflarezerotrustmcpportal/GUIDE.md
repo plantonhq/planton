@@ -26,6 +26,10 @@ Server rows are applied in the order the manifest declares them, and reordering 
 
 Import restores the portal's scalars but NOT its configured server rows: the GET returns server rows in a different shape than the config writes (no `server_id`, server-echoed defaults), so the first post-adoption apply re-asserts the declared rows -- an idempotent replace of the portal's server list, not a real change (live-measured; the import recipes tolerate exactly this).
 
+## Code Mode is an audience decision
+
+`code_mode` sets whether connecting clients may execute code against the portal's tools instead of calling them one at a time. `off` makes it unavailable; `opt_in` (where a new portal starts) leaves it off unless a client connects with `?codemode=search_and_execute`; `default_on` turns it on unless a client connects with `?codemode=off`; `enforced` keeps it on whatever the client asks. Code execution chains many tool calls in one step, so it suits engineering audiences who review what their agents run; choose `off` for audiences who should only ever see single, explicit tool calls. Leaving the field unset keeps the portal's current policy, including one set in the dashboard. Changing it updates the portal in place. In YAML, quote `"off"`: an unquoted `off` is read as the boolean false.
+
 ## on_behalf is a trust decision
 
 With `on_behalf: true` (Cloudflare's default), Cloudflare authenticates to the upstream FOR the user -- one upstream credential, held by Cloudflare, shared by every portal user. Set it false when the upstream must know WHICH user is calling (per-user audit or per-user entitlements upstream).

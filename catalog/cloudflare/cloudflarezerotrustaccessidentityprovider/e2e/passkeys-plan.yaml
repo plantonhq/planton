@@ -1,0 +1,16 @@
+# Offline-plan arm: the passkeys provider with the login page's passkey
+# auto-prompt on. Offline until a live run measures whether passkeys, like
+# onetimepin, is an account singleton: the shared test account may carry its
+# own, and a second create would then fail with a conflict rather than
+# prove anything. The plan proves the passkeys type and that
+# login_page_auto_prompt is sent.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessIdentityProvider
+metadata:
+  name: test-idp-passkeys
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: passkeys
+  type: passkeys
+  config:
+    login_page_auto_prompt: true

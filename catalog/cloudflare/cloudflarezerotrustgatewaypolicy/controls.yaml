@@ -29,7 +29,7 @@ spec:
       field_path: action
       evidence:
         type: spec_default
-        reference: action plus filter, traffic, identity, and device_posture decide what employee DNS/HTTP/network traffic is allowed, blocked, isolated, redirected, or overridden.
+        reference: action plus filter, traffic, identity, and device_posture decide what employee DNS/HTTP/network traffic is allowed, blocked, isolated, redirected, forwarded to a Worker, or overridden.
       notes: Production accounts should set enabled true explicitly -- Cloudflare defaults enabled to false, so an omitted toggle deploys a rule that filters nothing.
     - control_id: rbac
       status: configurable

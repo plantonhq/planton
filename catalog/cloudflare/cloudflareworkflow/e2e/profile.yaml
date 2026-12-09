@@ -20,5 +20,10 @@ spec:
   # blind import round-trip passed consuming exactly the declared limits
   # tolerance (no_refresh at v5.23.0 -- import restores nothing for it, the
   # re-assert is the same-body upsert PUT).
+  # Proven live 2026-12-09 at provider 5.30 on both engines, with the
+  # import round-trip: minimal's concurrency cap (never
+  # read back by the provider, the same class as limits, so the import
+  # round-trip re-asserts it) and the jurisdiction scenario (create-only,
+  # ignored after create by both modules).
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

@@ -1,0 +1,22 @@
+# Offline-plan arm: a SAML provider that reads its signing certificates from
+# the IdP's metadata URL (the alternative to pasted idp_public_certs, which
+# e2e/saml-plan.yaml covers), forces re-authentication on every request,
+# and caps the SSO redirect URL length. Offline for the same reason as the
+# other SAML arm: a live SAML provider adds no lifecycle coverage beyond the
+# OAuth and Duo arms, and Cloudflare may fetch the metadata URL at create,
+# which a throwaway lane has no real IdP to serve.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustAccessIdentityProvider
+metadata:
+  name: test-idp-saml-metadata
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: corp-saml-metadata
+  type: saml
+  config:
+    issuer_url: https://idp.example.com/entity
+    sso_target_url: https://idp.example.com/sso
+    metadata_url: https://idp.example.com/saml/metadata.xml
+    force_authn: true
+    max_sso_url_length: 2048
+    email_attribute_name: email

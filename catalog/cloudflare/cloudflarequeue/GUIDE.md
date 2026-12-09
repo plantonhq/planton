@@ -14,6 +14,10 @@ A `worker` (push) consumer is invoked by Cloudflare automatically — batching, 
 
 The DLQ is named by reference, not created on demand: point it at another CloudflareQueue that is already deployed, or the consumer's create fails. Ordering matters in charts — DLQ first, then the queue that names it.
 
+## Jurisdiction is decided at creation, and the DLQ follows it
+
+`jurisdiction` (`eu`, `us`, `fedramp`) keeps messages stored and processed inside that boundary; Workers can still produce and consume from anywhere. Cloudflare cannot add, change or remove the jurisdiction of an existing queue, and the provider does not replace the queue for you, so a later edit fails at apply. To move a queue, create a new one under a new name, switch producers to it, and drain the old one. A dead-letter queue must share its source queue's jurisdiction, so deploy the DLQ with the same value.
+
 ## Queues ride the Workers Paid plan
 
 Cloudflare has historically gated Queues behind the Workers Paid plan. On a free account the create call fails at the API, not at validation — budget the entitlement before wiring queues into a design, and remember R2 event notifications deliver INTO a queue, so they inherit this gate too.

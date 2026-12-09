@@ -12,10 +12,14 @@ spec:
   # never absence. Zero-orphan cleanup rides the run-scoped zone fixture's
   # own destroy. Scenario ordering is the revert discipline: fight-mode
   # sorts first, revert-off sorts last and turns the managed toggle back
-  # off before the lane ends. Live arms stick to the FREE field
-  # (fight_mode) -- the provider's own state-consistency test proves a
-  # fight_mode-only config plans clean on non-entitled zones. SBFM and
-  # Enterprise fields are plan-gated deferrals (offline-plan-proven at
+  # off before the lane ends. Live arms stick to the FREE fields: fight_mode
+  # (the provider's own state-consistency test proves a fight_mode-only
+  # config plans clean on non-entitled zones) and, in per-category-ai, the
+  # plan-independent AI crawler policies, Bot Preference Sync and the
+  # personal-agent actions. Every arm also sends is_robots_txt_managed and
+  # ai_bots_migration_opt_out as false (the provider's defaults). SBFM and
+  # Enterprise fields (jsd_api_results_enabled among them) and the
+  # migration opt-out are plan-gated deferrals (offline-plan-proven at
   # e2e/sbfm-plan.yaml): on non-entitled zones the API omits those fields
   # from responses entirely, the class behind the provider's own recorded
   # refresh-drift issue -- never set them live on the free fixture zone.

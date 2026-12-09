@@ -12,7 +12,7 @@ Import works by `{account_id}/{database_id}` and lands cleanly — including `re
 
 ## Region and jurisdiction are two answers to one question
 
-Both fix where the primary lives — region for latency, jurisdiction for data residency — so the spec forbids setting both. If a residency regime applies ("eu", "fedramp"), jurisdiction wins and the region choice belongs to Cloudflare within that boundary.
+Both fix where the primary lives — region for latency, jurisdiction for data residency — so the spec forbids setting both. If a residency regime applies ("eu", "us", "fedramp"), jurisdiction wins and the region choice belongs to Cloudflare within that boundary.
 
 ## Read replication changes the Worker's contract
 

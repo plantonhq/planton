@@ -76,6 +76,29 @@ func customProfile(
 		args.LanAllowSubnetSize = pulumi.Float64Ptr(float64(spec.GetLanAllowSubnetSize()))
 	}
 
+	// The provider resets the three toggles to false when unset, so they are
+	// always sent.
+	args.EnableDeviceCredentialAuthentication = pulumi.Bool(spec.EnableDeviceCredentialAuthentication)
+	args.EnableNetbt = pulumi.Bool(spec.EnableNetbt)
+	args.UninstallProtection = pulumi.Bool(spec.UninstallProtection)
+
+	// Fixed at create: a changed profile_type replaces the profile. Always
+	// sent (warp unless declared), matching the provider's default.
+	profileType := spec.GetProfileType()
+	if profileType == "" {
+		profileType = "warp"
+	}
+	args.ProfileType = pulumi.String(profileType)
+
+	// Present exactly on browser-extension profiles (spec validation
+	// enforces the pairing).
+	if spec.BrowserExtensionConfig != nil {
+		args.BrowserExtensionConfig = &zerotrustdevicecustomprofile.ZeroTrustDeviceCustomProfileBrowserExtensionConfigArgs{
+			ProxyControl: pulumi.String(spec.BrowserExtensionConfig.ProxyControl),
+			ProxyEnabled: pulumi.Bool(spec.BrowserExtensionConfig.ProxyEnabled),
+		}
+	}
+
 	// Split tunnel: exclude and include are mutually exclusive (spec
 	// validation enforces it). Each entry carries exactly one of address or
 	// host; the unset one is never sent.

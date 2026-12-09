@@ -39,6 +39,14 @@ var _ = ginkgo.Describe("CloudflareQueueSpec Validation", func() {
 			gomega.Expect(protovalidate.Validate(validQueue())).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts every jurisdiction", func() {
+			for _, j := range []string{"eu", "us", "fedramp"} {
+				in := validQueue()
+				in.Spec.Jurisdiction = j
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
+		})
+
 		ginkgo.It("accepts queue settings within range", func() {
 			q := validQueue()
 			q.Spec.Settings = &CloudflareQueueSettings{
@@ -84,6 +92,12 @@ var _ = ginkgo.Describe("CloudflareQueueSpec Validation", func() {
 			q := validQueue()
 			q.Spec.AccountId = "nope"
 			gomega.Expect(protovalidate.Validate(q)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an unknown jurisdiction", func() {
+			in := validQueue()
+			in.Spec.Jurisdiction = "EU-west"
+			gomega.Expect(protovalidate.Validate(in)).NotTo(gomega.BeNil())
 		})
 
 		ginkgo.It("rejects a missing queue_name", func() {

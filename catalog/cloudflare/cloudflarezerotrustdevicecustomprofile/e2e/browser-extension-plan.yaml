@@ -1,0 +1,21 @@
+# Offline-plan arm: a profile configuring the Cloudflare One browser
+# extension's proxy instead of the WARP client -- profile_type
+# browser_extension (create-only) and browser_extension_config. Offline
+# because the E2E account lacks the browser extension entitlement: the create
+# is refused with 403 code 2615 ("browser extension profiles are not enabled
+# for this account"), measured live 2026-12-09 -- an entitlement-gated
+# recorded deferral, never a silent skip. The shape is proven by offline
+# `tofu plan`.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareZeroTrustDeviceCustomProfile
+metadata:
+  name: test-device-custom-profile-browser-extension
+spec:
+  account_id: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  name: browser-extension-contractors
+  match: identity.email == "contractor@example.com"
+  precedence: 8700
+  profile_type: browser_extension
+  browser_extension_config:
+    proxy_control: locked
+    proxy_enabled: true

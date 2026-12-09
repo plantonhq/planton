@@ -1,7 +1,8 @@
 # Complete example manifest for CloudflareWorkflow. Registers a durable
 # workflow served by the OrderFulfillment class exported from a deployed
-# Worker script, with explicit retention, a step cap, and a nightly cron
-# trigger. The script must be deployed before the workflow registers.
+# Worker script, with explicit retention, a step cap, a concurrency cap, an
+# EU jurisdiction, and a nightly cron trigger. The script must be deployed
+# before the workflow registers.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareWorkflow
 metadata:
@@ -17,5 +18,8 @@ spec:
     success_retention: "86400000"
   limits:
     steps: 512
+  concurrency:
+    limit: 25
+  jurisdiction: eu
   schedules:
     - cron: "0 3 * * *"

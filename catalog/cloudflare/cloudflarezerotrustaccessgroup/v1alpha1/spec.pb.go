@@ -236,6 +236,7 @@ type CloudflareAccessRule struct {
 	//	*CloudflareAccessRule_LinkedAppToken
 	//	*CloudflareAccessRule_UserRiskScore
 	//	*CloudflareAccessRule_CloudflareAccountMember
+	//	*CloudflareAccessRule_ServiceTokenTag
 	Rule          isCloudflareAccessRule_Rule `protobuf_oneof:"rule"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -512,6 +513,15 @@ func (x *CloudflareAccessRule) GetCloudflareAccountMember() *AccessRuleCloudflar
 	return nil
 }
 
+func (x *CloudflareAccessRule) GetServiceTokenTag() *AccessRuleServiceTokenTag {
+	if x != nil {
+		if x, ok := x.Rule.(*CloudflareAccessRule_ServiceTokenTag); ok {
+			return x.ServiceTokenTag
+		}
+	}
+	return nil
+}
+
 type isCloudflareAccessRule_Rule interface {
 	isCloudflareAccessRule_Rule()
 }
@@ -646,6 +656,13 @@ type CloudflareAccessRule_CloudflareAccountMember struct {
 	CloudflareAccountMember *AccessRuleCloudflareAccountMember `protobuf:"bytes,26,opt,name=cloudflare_account_member,json=cloudflareAccountMember,proto3,oneof"`
 }
 
+type CloudflareAccessRule_ServiceTokenTag struct {
+	// Match any Access service token carrying a tag with this key and value
+	// (the token's `tags`). One tag rule admits every token that carries the
+	// tag, so a new token joins without editing the rule.
+	ServiceTokenTag *AccessRuleServiceTokenTag `protobuf:"bytes,27,opt,name=service_token_tag,json=serviceTokenTag,proto3,oneof"`
+}
+
 func (*CloudflareAccessRule_Email) isCloudflareAccessRule_Rule() {}
 
 func (*CloudflareAccessRule_EmailDomain) isCloudflareAccessRule_Rule() {}
@@ -697,6 +714,8 @@ func (*CloudflareAccessRule_LinkedAppToken) isCloudflareAccessRule_Rule() {}
 func (*CloudflareAccessRule_UserRiskScore) isCloudflareAccessRule_Rule() {}
 
 func (*CloudflareAccessRule_CloudflareAccountMember) isCloudflareAccessRule_Rule() {}
+
+func (*CloudflareAccessRule_ServiceTokenTag) isCloudflareAccessRule_Rule() {}
 
 // AccessRuleEmpty is a rule with no parameters (everyone / certificate /
 // any_valid_service_token). The presence of the variant is the entire criterion.
@@ -1865,6 +1884,64 @@ func (x *AccessRuleCloudflareAccountMember) GetAccountId() string {
 	return ""
 }
 
+// AccessRuleServiceTokenTag matches Access service tokens by one of their
+// tags. A token matches when its tags hold this key with exactly this value.
+type AccessRuleServiceTokenTag struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The tag key to match. Case-sensitive; Unicode letters and digits,
+	// underscores, periods and hyphens (e.g. "team", "env.tier").
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The tag value to match. Case-sensitive and whitespace is kept as
+	// written (e.g. "platform"). May not contain a NUL character.
+	Value         string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessRuleServiceTokenTag) Reset() {
+	*x = AccessRuleServiceTokenTag{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessRuleServiceTokenTag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessRuleServiceTokenTag) ProtoMessage() {}
+
+func (x *AccessRuleServiceTokenTag) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessRuleServiceTokenTag.ProtoReflect.Descriptor instead.
+func (*AccessRuleServiceTokenTag) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AccessRuleServiceTokenTag) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *AccessRuleServiceTokenTag) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
 var File_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_rawDesc = "" +
@@ -1881,7 +1958,7 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto
 	"\arequire\x18\x06 \x03(\v2T.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRuleR\arequire\x12\x1d\n" +
 	"\n" +
 	"is_default\x18\a \x01(\bR\tisDefault:t\xbaHq\x1ao\n" +
-	"\x15spec.account_xor_zone\x12(set exactly one of account_id or zone_id\x1a,(this.account_id != '') != has(this.zone_id)\"\xd5\x18\n" +
+	"\x15spec.account_xor_zone\x12(set exactly one of account_id or zone_id\x1a,(this.account_id != '') != has(this.zone_id)\"\xdf\x19\n" +
 	"\x14CloudflareAccessRule\x12g\n" +
 	"\x05email\x18\x01 \x01(\v2O.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleEmailH\x00R\x05email\x12z\n" +
 	"\femail_domain\x18\x02 \x01(\v2U.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleEmailDomainH\x00R\vemailDomain\x12r\n" +
@@ -1912,7 +1989,8 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto
 	"\x17any_valid_service_token\x18\x17 \x01(\v2O.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleEmptyH\x00R\x14anyValidServiceToken\x12\x84\x01\n" +
 	"\x10linked_app_token\x18\x18 \x01(\v2X.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLinkedAppTokenH\x00R\x0elinkedAppToken\x12\x81\x01\n" +
 	"\x0fuser_risk_score\x18\x19 \x01(\v2W.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScoreH\x00R\ruserRiskScore\x12\x9f\x01\n" +
-	"\x19cloudflare_account_member\x18\x1a \x01(\v2a.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleCloudflareAccountMemberH\x00R\x17cloudflareAccountMemberB\r\n" +
+	"\x19cloudflare_account_member\x18\x1a \x01(\v2a.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleCloudflareAccountMemberH\x00R\x17cloudflareAccountMember\x12\x87\x01\n" +
+	"\x11service_token_tag\x18\x1b \x01(\v2Y.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceTokenTagH\x00R\x0fserviceTokenTagB\r\n" +
 	"\x04rule\x12\x05\xbaH\x02\b\x01\"\x11\n" +
 	"\x0fAccessRuleEmpty\"3\n" +
 	"\x0fAccessRuleEmail\x12 \n" +
@@ -1985,7 +2063,12 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto
 	"!AccessRuleCloudflareAccountMember\x12\xb3\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x93\x01\xbaH\x8f\x01\xba\x01\x8b\x01\n" +
-	"*cloudflare_account_member.account_id_hex32\x12,account_id must be a 32-character hex string\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\taccountIdB\xec\x03\n" +
+	"*cloudflare_account_member.account_id_hex32\x12,account_id must be a 32-character hex string\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\taccountId\"\xfa\x02\n" +
+	"\x19AccessRuleServiceTokenTag\x12\xc7\x01\n" +
+	"\x03key\x18\x01 \x01(\tB\xb4\x01\xbaH\xb0\x01\xba\x01\xa9\x01\n" +
+	"\x1bservice_token_tag.key_shape\x12dservice_token_tag key may contain only letters, digits, underscores, periods and hyphens (e.g. team)\x1a$this.matches('^[\\\\p{L}\\\\p{N}_.-]+$')\xc8\x01\x01R\x03key\x12\x92\x01\n" +
+	"\x05value\x18\x02 \x01(\tB|\xbaHy\xba\x01s\n" +
+	"\x1eservice_token_tag.value_no_nul\x127service_token_tag value may not contain a NUL character\x1a\x18!this.contains('\\u0000')\xc8\x01\x01R\x05valueB\xec\x03\n" +
 	"Bcom.dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1B\tSpecProtoP\x01Z~github.com/plantonhq/planton/catalog/cloudflare/cloudflarezerotrustaccessgroup/v1alpha1;cloudflarezerotrustaccessgroupv1alpha1\xa2\x02\x04DPCC\xaa\x02>Dev.Planton.Cloudflare.Cloudflarezerotrustaccessgroup.V1alpha1\xca\x02>Dev\\Planton\\Cloudflare\\Cloudflarezerotrustaccessgroup\\V1alpha1\xe2\x02JDev\\Planton\\Cloudflare\\Cloudflarezerotrustaccessgroup\\V1alpha1\\GPBMetadata\xea\x02BDev::Planton::Cloudflare::Cloudflarezerotrustaccessgroup::V1alpha1b\x06proto3"
 
 var (
@@ -2001,7 +2084,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_
 }
 
 var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_goTypes = []any{
 	(AccessRuleUserRiskScore_Level)(0),         // 0: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore.Level
 	(*CloudflareZeroTrustAccessGroupSpec)(nil), // 1: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec
@@ -2029,10 +2112,11 @@ var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_g
 	(*AccessRuleLinkedAppToken)(nil),           // 23: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLinkedAppToken
 	(*AccessRuleUserRiskScore)(nil),            // 24: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore
 	(*AccessRuleCloudflareAccountMember)(nil),  // 25: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleCloudflareAccountMember
-	(*v1.StringValueOrRef)(nil),                // 26: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AccessRuleServiceTokenTag)(nil),          // 26: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceTokenTag
+	(*v1.StringValueOrRef)(nil),                // 27: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_depIdxs = []int32{
-	26, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2,  // 1: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec.include:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule
 	2,  // 2: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec.exclude:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule
 	2,  // 3: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareZeroTrustAccessGroupSpec.require:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule
@@ -2062,25 +2146,26 @@ var file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_d
 	23, // 27: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule.linked_app_token:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLinkedAppToken
 	24, // 28: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule.user_risk_score:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore
 	25, // 29: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule.cloudflare_account_member:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleCloudflareAccountMember
-	26, // 30: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleListRef.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 31: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGroupRef.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 32: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleAzureAd.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 33: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGithubOrganization.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 34: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGsuite.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 35: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleOkta.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 36: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleSaml.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 37: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleOidc.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 38: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleAuthContext.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 39: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleDevicePosture.integration_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 40: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLoginMethod.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 41: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceToken.token_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 42: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLinkedAppToken.app_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	0,  // 43: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore.user_risk_score:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore.Level
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	26, // 30: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.CloudflareAccessRule.service_token_tag:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceTokenTag
+	27, // 31: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleListRef.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 32: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGroupRef.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 33: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleAzureAd.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 34: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGithubOrganization.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 35: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleGsuite.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 36: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleOkta.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 37: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleSaml.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 38: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleOidc.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 39: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleAuthContext.identity_provider_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 40: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleDevicePosture.integration_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 41: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLoginMethod.id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 42: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceToken.token_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 43: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleLinkedAppToken.app_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	0,  // 44: dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore.user_risk_score:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleUserRiskScore.Level
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_init() }
@@ -2115,6 +2200,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_
 		(*CloudflareAccessRule_LinkedAppToken)(nil),
 		(*CloudflareAccessRule_UserRiskScore)(nil),
 		(*CloudflareAccessRule_CloudflareAccountMember)(nil),
+		(*CloudflareAccessRule_ServiceTokenTag)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2122,7 +2208,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   25,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

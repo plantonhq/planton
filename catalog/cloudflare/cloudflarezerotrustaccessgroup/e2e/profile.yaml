@@ -11,7 +11,8 @@ spec:
   # verify-destroyed on both provisioners. Two scenarios: `minimal` (include:
   # everyone -- the smallest valid group) and `rule-mix` (include/exclude/
   # require lists over the self-contained rule types email, email_domain, ip,
-  # geo -- the variants needing no IdP, list, or token setup). The
+  # geo, service_token_tag -- the variants needing no IdP, list, or token
+  # setup). The
   # group-of-groups edge cannot ride a live lane (a group fixture for a group
   # is a self-kind fixture the framework rejects) -- it is proven by a real
   # offline plan at e2e/group-of-groups-plan.yaml. Entitlement: requires the

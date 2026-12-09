@@ -5,13 +5,16 @@ metadata:
 spec:
   # A Workers KV namespace under live E2E: account-scoped, no prerequisites --
   # deploy -> GET accounts/{account_id}/storage/kv/namespaces/{namespace_id}
-  # verify -> destroy -> verify-destroyed on both provisioners. The minimal
-  # scenario creates one namespace with a run-scoped title (titles are unique
-  # within an account, so concurrent lanes must not collide). The spec surface
-  # is title + account only, so the single scenario covers the whole kind;
-  # entries are seeded through CloudflareWorkersKvPair, whose lane installs
-  # THIS kind's e2e/prerequisite.yaml as its fixture. Objects create in
-  # seconds at zero cost (Workers Free includes KV).
+  # verify -> destroy -> verify-destroyed on both provisioners. Two
+  # scenarios: `minimal` (title + account) and `jurisdiction` (pinned to
+  # "eu"), each with a run-scoped title (titles are unique within an
+  # account, so concurrent lanes must not collide). Deliberately not live:
+  # mode "instant" -- KV Instant is in private beta and the test account
+  # holds no enrollment on record, so a create would be refused; it is
+  # proven by a real offline plan at e2e/instant-plan.yaml. Entries are
+  # seeded through CloudflareWorkersKvPair, whose lane installs THIS kind's
+  # e2e/prerequisite.yaml as its fixture. Objects create in seconds at zero
+  # cost (Workers Free includes KV).
   tier: 1
   # Proven live 2026-08-26: both engines ran minimal through the full
   # lifecycle (deploy -> REST-API verify -> destroy -> verify-absent) with

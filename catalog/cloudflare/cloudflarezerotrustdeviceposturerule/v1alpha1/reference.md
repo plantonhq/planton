@@ -354,9 +354,12 @@ Days within which the antivirus must have updated (antivirus check).
 `string`
 
 Required compliance state reported by the MDM (intune and
-workspace_one checks).
+workspace_one checks): compliant, noncompliant, unknown, notapplicable,
+ingraceperiod, error, conflict (the MDM holds conflicting policies for
+the device) or configmanager (compliance is managed by Configuration
+Manager co-management).
 
-- rule: compliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error
+- rule: compliance_status must be one of compliant, noncompliant, unknown, notapplicable, ingraceperiod, error, conflict, configmanager
 
 ### spec.input.connectionId
 

@@ -178,6 +178,13 @@ func buildRuleSettingsArgs(
 			Enabled: pulumi.BoolPtr(ruleSettings.ForensicCopy.GetEnabled()),
 		}
 	}
+	// The Worker reference is resolved to its literal public id before the
+	// module runs.
+	if ruleSettings.Forward != nil {
+		settingsArgs.Forward = &zerotrustgatewaypolicy.ZeroTrustGatewayPolicyRuleSettingsForwardArgs{
+			WorkerId: pulumi.String(ruleSettings.Forward.WorkerId.GetValue()),
+		}
+	}
 	if ruleSettings.IgnoreCnameCategoryMatches != nil {
 		settingsArgs.IgnoreCnameCategoryMatches = pulumi.BoolPtr(*ruleSettings.IgnoreCnameCategoryMatches)
 	}

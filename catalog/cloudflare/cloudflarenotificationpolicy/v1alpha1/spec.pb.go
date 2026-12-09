@@ -32,19 +32,24 @@ const (
 //
 // The `filters` message narrows WHICH events of the alert type fire the
 // policy. Which filter fields a given alert type reads is owned by
-// Cloudflare's API (69 types x 43 filter fields is an API-side pairing);
+// Cloudflare's API (91 types x 53 filter fields is an API-side pairing);
 // each filter field's comment names the alert families that use it, with
 // the provider's own wording. Many alert types are themselves gated by plan
 // or product subscription -- the gate is Cloudflare's, surfaced at create
-// time.
+// time; GET /accounts/{account_id}/alerting/v3/available_alerts lists the
+// types a given account can create. Where the provider states that an
+// alert type requires a filter, the spec enforces it.
 type CloudflareNotificationPolicySpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The Cloudflare account the policy belongs to.
 	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	// The policy's name, shown in the dashboard's notifications list.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// The event class this policy watches. The 69 values are the provider's
-	// own list at v5.23.0.
+	// The event class this policy watches. The accepted values are the
+	// provider's own list at the pinned version, which names every alert type
+	// rather than the ones a given account can create: some depend on
+	// entitlements or the account type, and Cloudflare refuses those at
+	// create time. Changes apply in place.
 	AlertType string `protobuf:"bytes,3,opt,name=alert_type,json=alertType,proto3" json:"alert_type,omitempty"`
 	// A description of what the policy watches, shown in the dashboard.
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
@@ -223,7 +228,7 @@ func (x *CloudflareNotificationPolicyMechanisms) GetWebhookIds() []*v1.StringVal
 // Every field is a list of string values (Cloudflare's own grammar -- even
 // numeric thresholds and booleans travel as strings); which fields a given
 // alert_type reads is the API's pairing, and each comment carries the
-// provider's own guidance at v5.23.0.
+// provider's own guidance.
 type CloudflareNotificationPolicyFilters struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Usage depends on specific alert type.
@@ -313,7 +318,53 @@ type CloudflareNotificationPolicyFilters struct {
 	// Usage depends on specific alert type.
 	Where []string `protobuf:"bytes,42,rep,name=where,proto3" json:"where,omitempty"`
 	// Usage depends on specific alert type (the zones the policy watches).
-	Zones         []string `protobuf:"bytes,43,rep,name=zones,proto3" json:"zones,omitempty"`
+	Zones []string `protobuf:"bytes,43,rep,name=zones,proto3" json:"zones,omitempty"`
+	// The long evaluation window, as a duration such as "4h". Takes at most
+	// one value. custom_analytics requires it when alert_trigger_preferences
+	// is slo, zscore_spike, zscore_drop or zscore_spike_and_drop; there it
+	// must be at most 24h, and for the z-score types at least six times
+	// alert_trigger_preferences_short_window.
+	AlertTriggerPreferencesLongWindow []string `protobuf:"bytes,44,rep,name=alert_trigger_preferences_long_window,json=alertTriggerPreferencesLongWindow,proto3" json:"alert_trigger_preferences_long_window,omitempty"`
+	// The minimum value the alert considers, as a number in a string (for
+	// example "10"). Takes at most one value; usage depends on the alert
+	// type.
+	AlertTriggerPreferencesMinimumThreshold []string `protobuf:"bytes,45,rep,name=alert_trigger_preferences_minimum_threshold,json=alertTriggerPreferencesMinimumThreshold,proto3" json:"alert_trigger_preferences_minimum_threshold,omitempty"`
+	// The operator that compares the query result with
+	// alert_trigger_preferences_value: <, >, <=, >=, == or !=. Used for
+	// custom_analytics, which requires exactly one value; it must be < unless
+	// alert_trigger_preferences is threshold.
+	AlertTriggerPreferencesOperator []string `protobuf:"bytes,46,rep,name=alert_trigger_preferences_operator,json=alertTriggerPreferencesOperator,proto3" json:"alert_trigger_preferences_operator,omitempty"`
+	// The short evaluation window, as a duration such as "5m". Takes at most
+	// one value. custom_analytics requires it (at least 1m there), and so does
+	// queues_lag_alert (at least 5m).
+	AlertTriggerPreferencesShortWindow []string `protobuf:"bytes,47,rep,name=alert_trigger_preferences_short_window,json=alertTriggerPreferencesShortWindow,proto3" json:"alert_trigger_preferences_short_window,omitempty"`
+	// Magic endpoint health check IDs, each a UUID. Used for configuring
+	// magic_endpoint_healthcheck_alert, which requires check_id together with
+	// alert_trigger_preferences set to slo, a numeric
+	// alert_trigger_preferences_value, and selectors set to failures.
+	CheckId []string `protobuf:"bytes,48,rep,name=check_id,json=checkId,proto3" json:"check_id,omitempty"`
+	// How often the alert's query runs, as a duration in whole seconds such as
+	// "5m". Used for configuring custom_analytics when source is sql_api
+	// (other sources reject it). Takes at most one value, never shorter than
+	// the query's minimum: 1m, or 10m for Log Explorer datasets. Unset keeps
+	// the stored interval, which Cloudflare sets to that minimum on create.
+	ExecutionInterval []string `protobuf:"bytes,49,rep,name=execution_interval,json=executionInterval,proto3" json:"execution_interval,omitempty"`
+	// The saved query ID. Used for configuring
+	// stakeout_saved_query_daily_digest_alert and
+	// stakeout_saved_query_immediate_alert, which require exactly one value.
+	QueryId []string `protobuf:"bytes,50,rep,name=query_id,json=queryId,proto3" json:"query_id,omitempty"`
+	// The dataset the alert queries: workers_analytics_engine or sql_api. Used
+	// for configuring custom_analytics, which requires exactly one value.
+	Source []string `protobuf:"bytes,51,rep,name=source,proto3" json:"source,omitempty"`
+	// The budget threshold in US dollars, as a number greater than zero in a
+	// string (for example "500"). Used for configuring billing_budget_alert,
+	// which requires exactly one value.
+	TotalSpendDollars []string `protobuf:"bytes,52,rep,name=total_spend_dollars,json=totalSpendDollars,proto3" json:"total_spend_dollars,omitempty"`
+	// The Access service tokens expiring_service_token_alert watches, by
+	// service token ID. Leave it empty to watch every current and future
+	// service token.
+	// When using value_from, defaults to CloudflareZeroTrustAccessServiceToken kind and status.outputs.service_token_id field path.
+	TokenId       []*v1.StringValueOrRef `protobuf:"bytes,53,rep,name=token_id,json=tokenId,proto3" json:"token_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -649,26 +700,101 @@ func (x *CloudflareNotificationPolicyFilters) GetZones() []string {
 	return nil
 }
 
+func (x *CloudflareNotificationPolicyFilters) GetAlertTriggerPreferencesLongWindow() []string {
+	if x != nil {
+		return x.AlertTriggerPreferencesLongWindow
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetAlertTriggerPreferencesMinimumThreshold() []string {
+	if x != nil {
+		return x.AlertTriggerPreferencesMinimumThreshold
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetAlertTriggerPreferencesOperator() []string {
+	if x != nil {
+		return x.AlertTriggerPreferencesOperator
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetAlertTriggerPreferencesShortWindow() []string {
+	if x != nil {
+		return x.AlertTriggerPreferencesShortWindow
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetCheckId() []string {
+	if x != nil {
+		return x.CheckId
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetExecutionInterval() []string {
+	if x != nil {
+		return x.ExecutionInterval
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetQueryId() []string {
+	if x != nil {
+		return x.QueryId
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetSource() []string {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetTotalSpendDollars() []string {
+	if x != nil {
+		return x.TotalSpendDollars
+	}
+	return nil
+}
+
+func (x *CloudflareNotificationPolicyFilters) GetTokenId() []*v1.StringValueOrRef {
+	if x != nil {
+		return x.TokenId
+	}
+	return nil
+}
+
 var File_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ccatalog/cloudflare/cloudflarenotificationpolicy/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x94'\n" +
+	"Ccatalog/cloudflare/cloudflarenotificationpolicy/v1alpha1/spec.proto\x12<dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x99>\n" +
 	" CloudflareNotificationPolicySpec\x12\x8b\x01\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBl\xbaHi\xba\x01c\n" +
 	"\x10account_id.hex32\x12,account_id must be a 32-character hex string\x1a!this.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01R\taccountId\x12\x1a\n" +
-	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\xc5\"\n" +
+	"\x04name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\xb2-\n" +
 	"\n" +
-	"alert_type\x18\x03 \x01(\tB\xa5\"\xbaH\xa1\"\xba\x01\x9a\"\n" +
-	"\x11alert_type.values\x12\xde\x10alert_type must be one of the provider's notification alert types at v5.23.0 (abuse_report_alert, access_custom_certificate_expiration_type, advanced_ddos_attack_l4_alert, advanced_ddos_attack_l7_alert, advanced_http_alert_error, bgp_hijack_notification, billing_usage_alert, block_notification_block_removed, block_notification_new_block, block_notification_review_rejected, bot_traffic_basic_alert, brand_protection_alert, brand_protection_digest, clickhouse_alert_fw_anomaly, clickhouse_alert_fw_ent_anomaly, cloudforce_one_request_notification, cni_maintenance_notification, custom_analytics, custom_bot_detection_alert, custom_ssl_certificate_event_type, dedicated_ssl_certificate_event_type, device_connectivity_anomaly_alert, dos_attack_l4, dos_attack_l7, expiring_service_token_alert, failing_logpush_job_disabled_alert, fbm_auto_advertisement, fbm_dosd_attack, fbm_volumetric_attack, health_check_status_notification, hostname_aop_custom_certificate_expiration_type, http_alert_edge_error, http_alert_origin_error, image_notification, image_resizing_notification, incident_alert, load_balancing_health_alert, load_balancing_pool_enablement_alert, logo_match_alert, magic_tunnel_health_check_event, magic_wan_tunnel_health, maintenance_event_notification, mtls_certificate_store_certificate_expiration_type, pages_event_alert, radar_notification, real_origin_monitoring, scriptmonitor_alert_new_code_change_detections, scriptmonitor_alert_new_hosts, scriptmonitor_alert_new_malicious_hosts, scriptmonitor_alert_new_malicious_scripts, scriptmonitor_alert_new_malicious_url, scriptmonitor_alert_new_max_length_resource_url, scriptmonitor_alert_new_resources, secondary_dns_all_primaries_failing, secondary_dns_primaries_failing, secondary_dns_warning, secondary_dns_zone_successfully_updated, secondary_dns_zone_validation_warning, security_insights_alert, sentinel_alert, stream_live_notifications, synthetic_test_latency_alert, synthetic_test_low_availability_alert, traffic_anomalies_alert, tunnel_health_event, tunnel_update_event, universal_ssl_event_type, web_analytics_metrics_update, zone_aop_custom_certificate_expiration_type)\x1a\xa3\x11this in ['abuse_report_alert', 'access_custom_certificate_expiration_type', 'advanced_ddos_attack_l4_alert', 'advanced_ddos_attack_l7_alert', 'advanced_http_alert_error', 'bgp_hijack_notification', 'billing_usage_alert', 'block_notification_block_removed', 'block_notification_new_block', 'block_notification_review_rejected', 'bot_traffic_basic_alert', 'brand_protection_alert', 'brand_protection_digest', 'clickhouse_alert_fw_anomaly', 'clickhouse_alert_fw_ent_anomaly', 'cloudforce_one_request_notification', 'cni_maintenance_notification', 'custom_analytics', 'custom_bot_detection_alert', 'custom_ssl_certificate_event_type', 'dedicated_ssl_certificate_event_type', 'device_connectivity_anomaly_alert', 'dos_attack_l4', 'dos_attack_l7', 'expiring_service_token_alert', 'failing_logpush_job_disabled_alert', 'fbm_auto_advertisement', 'fbm_dosd_attack', 'fbm_volumetric_attack', 'health_check_status_notification', 'hostname_aop_custom_certificate_expiration_type', 'http_alert_edge_error', 'http_alert_origin_error', 'image_notification', 'image_resizing_notification', 'incident_alert', 'load_balancing_health_alert', 'load_balancing_pool_enablement_alert', 'logo_match_alert', 'magic_tunnel_health_check_event', 'magic_wan_tunnel_health', 'maintenance_event_notification', 'mtls_certificate_store_certificate_expiration_type', 'pages_event_alert', 'radar_notification', 'real_origin_monitoring', 'scriptmonitor_alert_new_code_change_detections', 'scriptmonitor_alert_new_hosts', 'scriptmonitor_alert_new_malicious_hosts', 'scriptmonitor_alert_new_malicious_scripts', 'scriptmonitor_alert_new_malicious_url', 'scriptmonitor_alert_new_max_length_resource_url', 'scriptmonitor_alert_new_resources', 'secondary_dns_all_primaries_failing', 'secondary_dns_primaries_failing', 'secondary_dns_warning', 'secondary_dns_zone_successfully_updated', 'secondary_dns_zone_validation_warning', 'security_insights_alert', 'sentinel_alert', 'stream_live_notifications', 'synthetic_test_latency_alert', 'synthetic_test_low_availability_alert', 'traffic_anomalies_alert', 'tunnel_health_event', 'tunnel_update_event', 'universal_ssl_event_type', 'web_analytics_metrics_update', 'zone_aop_custom_certificate_expiration_type']\xc8\x01\x01R\talertType\x12 \n" +
+	"alert_type\x18\x03 \x01(\tB\x92-\xbaH\x8e-\xba\x01\x87-\n" +
+	"\x11alert_type.values\x12\xf9\x15alert_type must be one of the provider's notification alert types (abuse_report_alert, access_custom_certificate_expiration_type, advanced_ddos_attack_l4_alert, advanced_ddos_attack_l7_alert, advanced_http_alert_error, attack_lifecycle, bgp_advertisement_change, bgp_hijack_notification, billing_budget_alert, billing_usage_alert, block_notification_block_removed, block_notification_new_block, block_notification_review_rejected, bot_traffic_basic_alert, brand_protection_alert, brand_protection_digest, casb_weekly_digest, clickhouse_alert_fw_anomaly, clickhouse_alert_fw_ent_anomaly, closed_port_scan_alert, cloudforce_one_request_notification, cmd_managed_defense_notification, cni_maintenance_notification, containers_security_alert, custom_analytics, custom_bot_detection_alert, custom_ssl_certificate_event_type, dedicated_ssl_certificate_event_type, device_connectivity_anomaly_alert, dex_device_connectivity_alert, dex_synthetic_test_availability_alert, dex_synthetic_test_latency_alert, dos_attack_l4, dos_attack_l7, executive_communications, expiring_service_token_alert, failing_logpush_job_disabled_alert, fbm_auto_advertisement, fbm_dosd_attack, fbm_volumetric_attack, health_check_status_notification, hostname_aop_custom_certificate_expiration_type, http_alert_edge_error, http_alert_origin_error, image_notification, image_resizing_notification, incident_alert, leaked_service_token_alert, load_balancing_health_alert, load_balancing_pool_enablement_alert, log_explorer_ingest_rate_limit, log_explorer_scheduled_query_results_alert, logo_match_alert, magic_endpoint_healthcheck_alert, magic_tunnel_health_check_event, magic_wan_tunnel_health, maintenance_event_notification, mtls_certificate_store_certificate_expiration_type, open_port_scan_alert, pages_event_alert, radar_notification, real_origin_monitoring, scriptmonitor_alert_new_code_change_detections, scriptmonitor_alert_new_hosts, scriptmonitor_alert_new_malicious_hosts, scriptmonitor_alert_new_malicious_scripts, scriptmonitor_alert_new_malicious_url, scriptmonitor_alert_new_max_length_resource_url, scriptmonitor_alert_new_resources, secondary_dns_all_primaries_failing, secondary_dns_primaries_failing, secondary_dns_warning, secondary_dns_zone_successfully_updated, secondary_dns_zone_validation_warning, security_insights_alert, sentinel_alert, stakeout_credential_leak_alert, stakeout_saved_query_daily_digest_alert, stakeout_saved_query_immediate_alert, stream_live_notifications, synthetic_test_latency_alert, synthetic_test_low_availability_alert, traffic_anomalies_alert, tunnel_health_event, tunnel_update_event, universal_ssl_event_type, web_analytics_metrics_update, workers_for_platforms_security_alert, workers_observability_alert, workers_observability_real_time_issue, zone_aop_custom_certificate_expiration_type)\x1a\xf5\x16this in ['abuse_report_alert', 'access_custom_certificate_expiration_type', 'advanced_ddos_attack_l4_alert', 'advanced_ddos_attack_l7_alert', 'advanced_http_alert_error', 'attack_lifecycle', 'bgp_advertisement_change', 'bgp_hijack_notification', 'billing_budget_alert', 'billing_usage_alert', 'block_notification_block_removed', 'block_notification_new_block', 'block_notification_review_rejected', 'bot_traffic_basic_alert', 'brand_protection_alert', 'brand_protection_digest', 'casb_weekly_digest', 'clickhouse_alert_fw_anomaly', 'clickhouse_alert_fw_ent_anomaly', 'closed_port_scan_alert', 'cloudforce_one_request_notification', 'cmd_managed_defense_notification', 'cni_maintenance_notification', 'containers_security_alert', 'custom_analytics', 'custom_bot_detection_alert', 'custom_ssl_certificate_event_type', 'dedicated_ssl_certificate_event_type', 'device_connectivity_anomaly_alert', 'dex_device_connectivity_alert', 'dex_synthetic_test_availability_alert', 'dex_synthetic_test_latency_alert', 'dos_attack_l4', 'dos_attack_l7', 'executive_communications', 'expiring_service_token_alert', 'failing_logpush_job_disabled_alert', 'fbm_auto_advertisement', 'fbm_dosd_attack', 'fbm_volumetric_attack', 'health_check_status_notification', 'hostname_aop_custom_certificate_expiration_type', 'http_alert_edge_error', 'http_alert_origin_error', 'image_notification', 'image_resizing_notification', 'incident_alert', 'leaked_service_token_alert', 'load_balancing_health_alert', 'load_balancing_pool_enablement_alert', 'log_explorer_ingest_rate_limit', 'log_explorer_scheduled_query_results_alert', 'logo_match_alert', 'magic_endpoint_healthcheck_alert', 'magic_tunnel_health_check_event', 'magic_wan_tunnel_health', 'maintenance_event_notification', 'mtls_certificate_store_certificate_expiration_type', 'open_port_scan_alert', 'pages_event_alert', 'radar_notification', 'real_origin_monitoring', 'scriptmonitor_alert_new_code_change_detections', 'scriptmonitor_alert_new_hosts', 'scriptmonitor_alert_new_malicious_hosts', 'scriptmonitor_alert_new_malicious_scripts', 'scriptmonitor_alert_new_malicious_url', 'scriptmonitor_alert_new_max_length_resource_url', 'scriptmonitor_alert_new_resources', 'secondary_dns_all_primaries_failing', 'secondary_dns_primaries_failing', 'secondary_dns_warning', 'secondary_dns_zone_successfully_updated', 'secondary_dns_zone_validation_warning', 'security_insights_alert', 'sentinel_alert', 'stakeout_credential_leak_alert', 'stakeout_saved_query_daily_digest_alert', 'stakeout_saved_query_immediate_alert', 'stream_live_notifications', 'synthetic_test_latency_alert', 'synthetic_test_low_availability_alert', 'traffic_anomalies_alert', 'tunnel_health_event', 'tunnel_update_event', 'universal_ssl_event_type', 'web_analytics_metrics_update', 'workers_for_platforms_security_alert', 'workers_observability_alert', 'workers_observability_real_time_issue', 'zone_aop_custom_certificate_expiration_type']\xc8\x01\x01R\talertType\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x1d\n" +
 	"\aenabled\x18\x05 \x01(\bH\x00R\aenabled\x88\x01\x01\x12%\n" +
 	"\x0ealert_interval\x18\x06 \x01(\tR\ralertInterval\x12\x8c\x01\n" +
 	"\n" +
 	"mechanisms\x18\a \x01(\v2d.dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyMechanismsB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"mechanisms\x12{\n" +
-	"\afilters\x18\b \x01(\v2a.dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyFiltersR\afiltersB\n" +
+	"\afilters\x18\b \x01(\v2a.dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyFiltersR\afilters:\x95\f\xbaH\x91\f\x1a\x9e\x03\n" +
+	"!custom_analytics.required_filters\x12\x97\x01custom_analytics requires filters.source, filters.alert_trigger_preferences_operator and filters.alert_trigger_preferences_short_window, one value each\x1a\xde\x01this.alert_type != 'custom_analytics' || (has(this.filters) && size(this.filters.source) == 1 && size(this.filters.alert_trigger_preferences_operator) == 1 && size(this.filters.alert_trigger_preferences_short_window) == 1)\x1a\xf7\x01\n" +
+	"%billing_budget_alert.required_filters\x12]billing_budget_alert requires filters.total_spend_dollars, the budget threshold in US dollars\x1aothis.alert_type != 'billing_budget_alert' || (has(this.filters) && size(this.filters.total_spend_dollars) == 1)\x1a\xcd\x02\n" +
+	"%stakeout_saved_query.required_filters\x12}stakeout_saved_query_daily_digest_alert and stakeout_saved_query_immediate_alert require filters.query_id, the saved query ID\x1a\xa4\x01!(this.alert_type in ['stakeout_saved_query_daily_digest_alert', 'stakeout_saved_query_immediate_alert']) || (has(this.filters) && size(this.filters.query_id) == 1)\x1a\xff\x01\n" +
+	"1magic_endpoint_healthcheck_alert.required_filters\x12Ymagic_endpoint_healthcheck_alert requires filters.check_id (one or more health check IDs)\x1aothis.alert_type != 'magic_endpoint_healthcheck_alert' || (has(this.filters) && size(this.filters.check_id) > 0)\x1a\xa1\x02\n" +
+	"\x1fexecution_interval.sql_api_only\x12jfilters.execution_interval applies only to custom_analytics with source sql_api -- other sources reject it\x1a\x91\x01!has(this.filters) || size(this.filters.execution_interval) == 0 || (this.alert_type == 'custom_analytics' && this.filters.source == ['sql_api'])B\n" +
 	"\n" +
 	"\b_enabled\"\xae\x03\n" +
 	"&CloudflareNotificationPolicyMechanisms\x12\x16\n" +
@@ -676,7 +802,7 @@ const file_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto_r
 	"\rpagerduty_ids\x18\x02 \x03(\tR\fpagerdutyIds\x12w\n" +
 	"\vwebhook_ids\x18\x03 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xd48\x92\xd4a\x19status.outputs.webhook_idR\n" +
 	"webhookIds:\xcd\x01\xbaH\xc9\x01\x1a\xc6\x01\n" +
-	"\x17mechanisms.at_least_one\x12Vdeclare at least one destination (an email address, a PagerDuty service, or a webhook)\x1aSsize(this.emails) > 0 || size(this.pagerduty_ids) > 0 || size(this.webhook_ids) > 0\"\xf1\x0e\n" +
+	"\x17mechanisms.at_least_one\x12Vdeclare at least one destination (an email address, a PagerDuty service, or a webhook)\x1aSsize(this.emails) > 0 || size(this.pagerduty_ids) > 0 || size(this.webhook_ids) > 0\"\x94\x1a\n" +
 	"#CloudflareNotificationPolicyFilters\x12\x18\n" +
 	"\aactions\x18\x01 \x03(\tR\aactions\x12#\n" +
 	"\raffected_asns\x18\x02 \x03(\tR\faffectedAsns\x12/\n" +
@@ -728,7 +854,22 @@ const file_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto_r
 	"tunnelName\x12\x12\n" +
 	"\x04type\x18) \x03(\tR\x04type\x12\x14\n" +
 	"\x05where\x18* \x03(\tR\x05where\x12\x14\n" +
-	"\x05zones\x18+ \x03(\tR\x05zonesB\xde\x03\n" +
+	"\x05zones\x18+ \x03(\tR\x05zones\x12Z\n" +
+	"%alert_trigger_preferences_long_window\x18, \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x01R!alertTriggerPreferencesLongWindow\x12\xbb\x02\n" +
+	"+alert_trigger_preferences_minimum_threshold\x18- \x03(\tB\xdc\x01\xbaH\xd8\x01\xba\x01\xcf\x01\n" +
+	"2alert_trigger_preferences_minimum_threshold.number\x12galert_trigger_preferences_minimum_threshold must be a number written as a string, such as \"10\" or \"0.5\"\x1a0this.all(v, v.matches('^-?[0-9]+(\\\\.[0-9]+)?$'))\x92\x01\x02\x10\x01R'alertTriggerPreferencesMinimumThreshold\x12\x84\x02\n" +
+	"\"alert_trigger_preferences_operator\x18. \x03(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xa9\x01\n" +
+	")alert_trigger_preferences_operator.values\x12Falert_trigger_preferences_operator must be one of <, >, <=, >=, ==, !=\x1a4this.all(v, v in ['<', '>', '<=', '>=', '==', '!='])\x92\x01\x02\x10\x01R\x1falertTriggerPreferencesOperator\x12\\\n" +
+	"&alert_trigger_preferences_short_window\x18/ \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x01R\"alertTriggerPreferencesShortWindow\x12(\n" +
+	"\bcheck_id\x180 \x03(\tB\r\xbaH\n" +
+	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\acheckId\x127\n" +
+	"\x12execution_interval\x181 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x01R\x11executionInterval\x12#\n" +
+	"\bquery_id\x182 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10\x01R\aqueryId\x12\xa3\x01\n" +
+	"\x06source\x183 \x03(\tB\x8a\x01\xbaH\x86\x01\xba\x01~\n" +
+	"\rsource.values\x122source must be workers_analytics_engine or sql_api\x1a9this.all(v, v in ['workers_analytics_engine', 'sql_api'])\x92\x01\x02\x10\x01R\x06source\x12\xfa\x01\n" +
+	"\x13total_spend_dollars\x184 \x03(\tB\xc9\x01\xbaH\xc5\x01\xba\x01\xbc\x01\n" +
+	"\x1ctotal_spend_dollars.positive\x12Ytotal_spend_dollars must be a number greater than zero written as a string, such as \"500\"\x1aAthis.all(v, v.matches('^[0-9]+(\\\\.[0-9]+)?$') && double(v) > 0.0)\x92\x01\x02\x10\x01R\x11totalSpendDollars\x12w\n" +
+	"\btoken_id\x185 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB(\x88\xd4a\xf76\x92\xd4a\x1fstatus.outputs.service_token_idR\atokenIdB\xde\x03\n" +
 	"@com.dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1B\tSpecProtoP\x01Zzgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarenotificationpolicy/v1alpha1;cloudflarenotificationpolicyv1alpha1\xa2\x02\x04DPCC\xaa\x02<Dev.Planton.Cloudflare.Cloudflarenotificationpolicy.V1alpha1\xca\x02<Dev\\Planton\\Cloudflare\\Cloudflarenotificationpolicy\\V1alpha1\xe2\x02HDev\\Planton\\Cloudflare\\Cloudflarenotificationpolicy\\V1alpha1\\GPBMetadata\xea\x02@Dev::Planton::Cloudflare::Cloudflarenotificationpolicy::V1alpha1b\x06proto3"
 
 var (
@@ -754,11 +895,12 @@ var file_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto_dep
 	1, // 0: dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicySpec.mechanisms:type_name -> dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyMechanisms
 	2, // 1: dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicySpec.filters:type_name -> dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyFilters
 	3, // 2: dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyMechanisms.webhook_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	3, // 3: dev.planton.cloudflare.cloudflarenotificationpolicy.v1alpha1.CloudflareNotificationPolicyFilters.token_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarenotificationpolicy_v1alpha1_spec_proto_init() }

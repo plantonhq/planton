@@ -19,3 +19,6 @@ resources:
       # configurable leaf; the spec models it under the same nested name.
       - spec: spec.read_replication.mode
         arg: read_replication
+    exclusions:
+      - arg: fields
+        reason: a read-only query parameter that trims which attributes the provider's GET returns -- it configures nothing on the database, and narrowing it would only hide attributes from state

@@ -77,6 +77,72 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessIdentityProviderSpec Custom Va
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept a Duo provider with its OIDC client and issuer URL", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-duo",
+				Type:      "duo",
+				Config: &CloudflareZeroTrustAccessIdentityProviderConfig{
+					ClientId:     "DIXXXXXXXXXXXXXXXXXX",
+					ClientSecret: literalRef("example-client-secret"),
+					IssuerUrl:    "https://sso-abc123.sso.duosecurity.com/oidc/DIXXXXXXXXXXXXXXXXXX",
+				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept a passkeys provider with the login page auto-prompt", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "passkeys",
+				Type:      "passkeys",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{LoginPageAutoPrompt: true},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept a SAML provider reading certificates from a metadata URL, with forced sign-in and a URL length limit", func() {
+			maxLen := int32(2048)
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-saml",
+				Type:      "saml",
+				Config: &CloudflareZeroTrustAccessIdentityProviderConfig{
+					IssuerUrl:       "https://idp.example.com/entity",
+					SsoTargetUrl:    "https://idp.example.com/sso",
+					MetadataUrl:     "https://idp.example.com/metadata.xml",
+					ForceAuthn:      boolPtr(true),
+					MaxSsoUrlLength: &maxLen,
+				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept a Google Workspace provider with the login hint", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-google",
+				Type:      "google-apps",
+				Config: &CloudflareZeroTrustAccessIdentityProviderConfig{
+					ClientId:     "example-client-id",
+					ClientSecret: literalRef("example-client-secret"),
+					AppsDomain:   "example.com",
+					UseLoginHint: boolPtr(true),
+				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept the consent prompt on an azureAD provider", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-entra",
+				Type:      "azureAD",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{Prompt: "consent"},
+			})
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a SAML provider with encryption and its certificate set", func() {
 			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
 				AccountId: testAccountId,
@@ -231,6 +297,88 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessIdentityProviderSpec Custom Va
 				Config: &CloudflareZeroTrustAccessIdentityProviderConfig{
 					Prompt: "always",
 				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+		ginkgo.It("should reject issuer_url on a provider other than saml or duo", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-oidc",
+				Type:      "oidc",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{IssuerUrl: "https://idp.example.com"},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject SAML-only fields on a Duo provider", func() {
+			maxLen := int32(4096)
+			for _, cfg := range []*CloudflareZeroTrustAccessIdentityProviderConfig{
+				{MetadataUrl: "https://idp.example.com/metadata.xml"},
+				{ForceAuthn: boolPtr(true)},
+				{MaxSsoUrlLength: &maxLen},
+			} {
+				input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+					AccountId: testAccountId,
+					Name:      "corp-duo",
+					Type:      "duo",
+					Config:    cfg,
+				})
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should reject both idp_public_certs and metadata_url", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-saml",
+				Type:      "saml",
+				Config: &CloudflareZeroTrustAccessIdentityProviderConfig{
+					IdpPublicCerts: []string{"-----BEGIN CERTIFICATE-----"},
+					MetadataUrl:    "https://idp.example.com/metadata.xml",
+				},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a metadata_url that is not https", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "corp-saml",
+				Type:      "saml",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{MetadataUrl: "http://idp.example.com/metadata.xml"},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject a max_sso_url_length outside 512..100000", func() {
+			for _, v := range []int32{511, 100001} {
+				maxLen := v
+				input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+					AccountId: testAccountId,
+					Name:      "corp-saml",
+					Type:      "saml",
+					Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{MaxSsoUrlLength: &maxLen},
+				})
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should reject use_login_hint on a provider other than google-apps", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "google",
+				Type:      "google",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{UseLoginHint: boolPtr(true)},
+			})
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject the login page auto-prompt on a provider other than passkeys", func() {
+			input := validIdp(&CloudflareZeroTrustAccessIdentityProviderSpec{
+				AccountId: testAccountId,
+				Name:      "email-pin",
+				Type:      "onetimepin",
+				Config:    &CloudflareZeroTrustAccessIdentityProviderConfig{LoginPageAutoPrompt: true},
 			})
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})

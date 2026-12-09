@@ -41,6 +41,10 @@ variable "spec" {
     # (Optional) Regions to run health checks from (empty = everywhere).
     check_regions = optional(list(string), [])
 
+    # (Optional) Health sources: empty (local, then global) or exactly
+    # ["regional", "global"]. Empty is sent as null.
+    health_sources = optional(list(string), [])
+
     description     = optional(string, "")
     enabled         = optional(bool)
     minimum_origins = optional(number, 0)

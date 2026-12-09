@@ -42,6 +42,20 @@ message CloudflareQueueSpec {
   // duplicate create with error 11004 (measured 2026-08-26), and the consumer has
   // no import path at provider v5.23.0.
   CloudflareQueueConsumer consumer = 4;
+
+  // Data-residency jurisdiction: messages are stored and processed only
+  // inside it. One of "eu" (European Union), "us" (United States) or
+  // "fedramp" (FedRAMP Moderate data centers). Workers can still produce to
+  // and consume from the queue from anywhere. A dead-letter queue must share
+  // its source queue's jurisdiction. Leave empty for no residency constraint.
+  // Create-only: Cloudflare cannot add, change or remove the jurisdiction of
+  // an existing queue, so a later change fails at apply; to move a queue,
+  // create a new one under a new name and switch producers to it.
+  string jurisdiction = 5 [(buf.validate.field).cel = {
+    id: "jurisdiction.valid"
+    message: "jurisdiction must be one of \"eu\", \"us\", \"fedramp\" (or left empty)"
+    expression: "this == '' || this in ['eu', 'us', 'fedramp']"
+  }];
 }
 
 // CloudflareQueueSettings holds queue-level delivery configuration.

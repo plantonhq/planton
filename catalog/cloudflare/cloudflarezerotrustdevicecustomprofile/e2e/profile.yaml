@@ -15,7 +15,10 @@ spec:
   # token credential never 403'd -- the ambush stayed stale here too.
   # Standing watch item: precedence is FIXED per scenario (8500/8600), so
   # two concurrent runs of the SAME scenario collide (the tunnel-route
-  # fixed-CIDR class); the one-live-lane-process rule covers it.
+  # fixed-CIDR class); the one-live-lane-process rule covers it. The
+  # profile_type and browser_extension_config are proven offline in
+  # browser-extension-plan.yaml: the account lacks the browser extension
+  # entitlement (403 code 2615, measured live 2026-12-09).
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

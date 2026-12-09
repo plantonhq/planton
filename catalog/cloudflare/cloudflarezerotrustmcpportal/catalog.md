@@ -79,7 +79,7 @@ These are the most important decisions when configuring an MCP portal. Explore t
 
 **Rows keep their order; some overrides are write-only** — server rows are applied in the order declared, and reordering them is an in-place update. Within a row's prompt/tool overrides, `alias` and `description` are write-only per portal: they cannot drift, and they land empty on import — re-assert them from configuration.
 
-**Code mode is on by default** — `allowCodeMode` lets connecting clients execute code against portal tools. Cloudflare defaults it to enabled; turn it off for non-engineering audiences.
+**Code mode is opt-in by default** — `codeMode` decides whether connecting clients may execute code against portal tools: `off` (never), `opt_in` (off unless the client connects with `?codemode=search_and_execute`), `default_on` (on unless the client connects with `?codemode=off`), or `enforced` (always on). A new portal starts at `opt_in`; leaving the field unset keeps whatever policy the portal holds. Choose `off` for non-engineering audiences.
 
 **Destroy removes only the endpoint** — deleting the portal is a real delete of the published endpoint, but the server registrations it published are untouched and stay available to other portals.
 

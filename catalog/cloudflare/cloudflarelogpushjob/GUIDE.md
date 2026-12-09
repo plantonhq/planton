@@ -30,9 +30,11 @@ Cloudflare creates jobs DISABLED by default. That default makes a declared-but-i
 
 `http_requests` on a busy zone is a firehose, and the bill lands on your destination, not on Cloudflare. Two knobs bound it before the first byte ships: `filter` (a Cloudflare filter expression -- restrict to a hostname, a status class, a path prefix) and `output_options.sample_rate` (0.1 ships a tenth). Both are cheaper to set now than to discover on next month's storage invoice.
 
+During a DDoS attack the same firehose fills with attack traffic. `filter_attack_traffic: true` keeps it out of the logs, on the three datasets that carry it: `http_requests`, `firewall_events` and `network_analytics_logs` (validation refuses it on any other). It is always sent: the provider defaults it to false and sends that when the manifest leaves it out, so a filter turned on in the Cloudflare dashboard is turned off on the next apply unless the manifest declares it. Leave it off when the logs feed attack forensics.
+
 ## Scope must match the dataset
 
-Zone datasets (`http_requests`, `firewall_events`, `dns_logs`, `nel_reports`, `spectrum_events`, `page_shield_events`, `zaraz_events`) need `zone_id`; everything else needs `account_id`. The spec enforces exactly-one, but it cannot know which one a given dataset wants -- a mismatch fails at the API. Note the provider silently prefers the account when both are set, which is exactly the ambiguity this spec's exactly-one rule removes.
+Zone datasets (`http_requests`, `firewall_events`, `dns_logs`, `nel_reports`, `spectrum_events`, `page_shield_events`, `zaraz_events`, `account_abuse_protection_events`) need `zone_id`; everything else needs `account_id`. The spec enforces exactly-one, but it cannot know which one a given dataset wants -- a mismatch fails at the API. Note the provider silently prefers the account when both are set, which is exactly the ambiguity this spec's exactly-one rule removes.
 
 ## Deleting the job is silent
 

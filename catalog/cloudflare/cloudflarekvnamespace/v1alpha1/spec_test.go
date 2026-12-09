@@ -37,6 +37,48 @@ var _ = ginkgo.Describe("CloudflareKvNamespaceSpec Custom Validation Tests", fun
 		})
 	})
 
+	ginkgo.Describe("Create-time jurisdiction and mode", func() {
+		valid := func() *CloudflareKvNamespace {
+			return &CloudflareKvNamespace{
+				ApiVersion: "cloudflare.planton.dev/v1alpha1",
+				Kind:       "CloudflareKvNamespace",
+				Metadata:   &shared.CatalogObjectMetadata{Name: "test-kv-namespace"},
+				Spec: &CloudflareKvNamespaceSpec{
+					NamespaceName: "test-namespace",
+					AccountId:     "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d",
+				},
+			}
+		}
+
+		ginkgo.It("accepts every jurisdiction", func() {
+			for _, j := range []string{"eu", "us", "fedramp"} {
+				in := valid()
+				in.Spec.Jurisdiction = j
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("rejects an unknown jurisdiction", func() {
+			in := valid()
+			in.Spec.Jurisdiction = "apac"
+			gomega.Expect(protovalidate.Validate(in)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts the instant mode, alone or with a jurisdiction", func() {
+			in := valid()
+			in.Spec.Mode = "instant"
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			in.Spec.Jurisdiction = "eu"
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an unknown mode", func() {
+			in := valid()
+			in.Spec.Mode = "classic"
+			gomega.Expect(protovalidate.Validate(in)).NotTo(gomega.BeNil())
+		})
+	})
+
 	ginkgo.Describe("When invalid input is passed", func() {
 		ginkgo.Context("cloudflare_kv_namespace", func() {
 

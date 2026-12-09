@@ -12,6 +12,9 @@ spec:
   # whose header records the measured walls (no read returns them; route
   # elements come back only under version.data; model nodes REQUIRE
   # outputs.fallback + properties.timeout + properties.retries, 400/7001).
+  # The multi-provider, BYOK-only and log-classification toggles and the
+  # unified Workers AI billing mode ride that offline plan too, so the
+  # tuned live scenario keeps only surfaces already measured convergent.
   # Both modules always-send authentication/logpush/zdr and the
   # log-management pair (Cloudflare echoes false/100000/DELETE_OLDEST for
   # unset -- the omitted-send drift class, live-measured 2026-08-27).

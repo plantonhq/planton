@@ -11,7 +11,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Automatic Origin TLS Key Exchange Setting** — created only when `autoOriginTlsKex` is set; lets Cloudflare negotiate the strongest key exchange the origin supports (no delete at Cloudflare)
 - **Origin TLS Compliance Modes** — created only when `originTlsComplianceModes` is non-empty; requires the listed modes on Cloudflare-to-origin connections (real delete — destroy clears the requirement)
 - **Per-Hostname TLS Settings** — one API object per set attribute per hostname row: a `minTlsVersion` override, an `http2` override, and a `ciphers` override each become their own object keyed by hostname (real delete — destroy removes the overrides and hostnames fall back to zone-wide settings)
-- **CA Hostname Associations** — one object per `caHostnameAssociations` row: a row without `mtlsCertificateId` manages the zone's managed-CA list, and each row with one manages that mTLS certificate's hostname list (no delete at Cloudflare)
+- **CA Hostname Associations** — one object per `caHostnameAssociations` row: a row without `mtlsCertificateId` manages the zone's managed-CA list, and each row with one manages that mTLS certificate's hostname list (no delete at Cloudflare). Hostnames are a unique set written as lowercase punycode, the form Cloudflare stores them in
 
 ## Before You Deploy
 

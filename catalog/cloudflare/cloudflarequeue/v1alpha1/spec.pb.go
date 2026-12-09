@@ -100,7 +100,16 @@ type CloudflareQueueSpec struct {
 	// omit this field): Cloudflare enforces one consumer per queue and refuses a
 	// duplicate create with error 11004 (measured 2026-08-26), and the consumer has
 	// no import path at provider v5.23.0.
-	Consumer      *CloudflareQueueConsumer `protobuf:"bytes,4,opt,name=consumer,proto3" json:"consumer,omitempty"`
+	Consumer *CloudflareQueueConsumer `protobuf:"bytes,4,opt,name=consumer,proto3" json:"consumer,omitempty"`
+	// Data-residency jurisdiction: messages are stored and processed only
+	// inside it. One of "eu" (European Union), "us" (United States) or
+	// "fedramp" (FedRAMP Moderate data centers). Workers can still produce to
+	// and consume from the queue from anywhere. A dead-letter queue must share
+	// its source queue's jurisdiction. Leave empty for no residency constraint.
+	// Create-only: Cloudflare cannot add, change or remove the jurisdiction of
+	// an existing queue, so a later change fails at apply; to move a queue,
+	// create a new one under a new name and switch producers to it.
+	Jurisdiction  string `protobuf:"bytes,5,opt,name=jurisdiction,proto3" json:"jurisdiction,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -161,6 +170,13 @@ func (x *CloudflareQueueSpec) GetConsumer() *CloudflareQueueConsumer {
 		return x.Consumer
 	}
 	return nil
+}
+
+func (x *CloudflareQueueSpec) GetJurisdiction() string {
+	if x != nil {
+		return x.Jurisdiction
+	}
+	return ""
 }
 
 // CloudflareQueueSettings holds queue-level delivery configuration.
@@ -409,14 +425,16 @@ var File_catalog_cloudflare_cloudflarequeue_v1alpha1_spec_proto protoreflect.Fil
 
 const file_catalog_cloudflare_cloudflarequeue_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/cloudflare/cloudflarequeue/v1alpha1/spec.proto\x12/dev.planton.cloudflare.cloudflarequeue.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xe9\x02\n" +
+	"6catalog/cloudflare/cloudflarequeue/v1alpha1/spec.proto\x12/dev.planton.cloudflare.cloudflarequeue.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x9f\x04\n" +
 	"\x13CloudflareQueueSpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x12G\n" +
 	"\n" +
 	"queue_name\x18\x02 \x01(\tB(\xbaH%\xc8\x01\x01r \x10\x01\x18?2\x1a^[a-zA-Z0-9][a-zA-Z0-9-]*$R\tqueueName\x12d\n" +
 	"\bsettings\x18\x03 \x01(\v2H.dev.planton.cloudflare.cloudflarequeue.v1alpha1.CloudflareQueueSettingsR\bsettings\x12d\n" +
-	"\bconsumer\x18\x04 \x01(\v2H.dev.planton.cloudflare.cloudflarequeue.v1alpha1.CloudflareQueueConsumerR\bconsumer\"\xeb\x03\n" +
+	"\bconsumer\x18\x04 \x01(\v2H.dev.planton.cloudflare.cloudflarequeue.v1alpha1.CloudflareQueueConsumerR\bconsumer\x12\xb3\x01\n" +
+	"\fjurisdiction\x18\x05 \x01(\tB\x8e\x01\xbaH\x8a\x01\xba\x01\x86\x01\n" +
+	"\x12jurisdiction.valid\x12Ajurisdiction must be one of \"eu\", \"us\", \"fedramp\" (or left empty)\x1a-this == '' || this in ['eu', 'us', 'fedramp']R\fjurisdiction\"\xeb\x03\n" +
 	"\x17CloudflareQueueSettings\x12\xa9\x01\n" +
 	"\x0edelivery_delay\x18\x01 \x01(\x03B\x81\x01\xbaH~\xba\x01{\n" +
 	"#settings_delivery_delay.valid_range\x128delivery_delay must be between 0 and 86400 seconds (24h)\x1a\x1athis >= 0 && this <= 86400R\rdeliveryDelay\x12'\n" +

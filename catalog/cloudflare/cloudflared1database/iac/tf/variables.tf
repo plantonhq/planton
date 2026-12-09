@@ -35,8 +35,9 @@ variable "spec" {
       mode = string
     }))
 
-    # (Optional) Data-residency jurisdiction ("eu" or "fedramp"). Mutually
-    # exclusive with region; fixed at creation.
+    # (Optional) Data-residency jurisdiction ("eu", "us" or "fedramp").
+    # Mutually exclusive with region; fixed at creation (a change replaces
+    # the database).
     jurisdiction = optional(string)
   })
 }

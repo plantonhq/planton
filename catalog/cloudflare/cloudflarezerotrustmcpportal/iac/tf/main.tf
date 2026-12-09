@@ -12,7 +12,9 @@ resource "cloudflare_zero_trust_access_ai_controls_mcp_portal" "main" {
 
   description = try(var.spec.description, "") != "" ? var.spec.description : null
 
-  allow_code_mode    = try(var.spec.allow_code_mode, null)
+  # code_mode is sent only when declared: a new portal then starts at
+  # opt_in, and an existing portal keeps the policy it holds.
+  code_mode          = try(var.spec.code_mode, null)
   secure_web_gateway = try(var.spec.secure_web_gateway, null)
 
   # Published-server rows: omitted booleans are not sent -- Cloudflare's

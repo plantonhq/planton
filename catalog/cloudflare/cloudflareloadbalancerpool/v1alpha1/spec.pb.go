@@ -157,8 +157,15 @@ type CloudflareLoadBalancerPoolSpec struct {
 	OriginSteering *CloudflareLoadBalancerPoolOriginSteering `protobuf:"bytes,13,opt,name=origin_steering,json=originSteering,proto3" json:"origin_steering,omitempty"`
 	// Filters pool/origin health-status notifications. Omit to use account defaults.
 	NotificationFilter *CloudflareLoadBalancerPoolNotificationFilter `protobuf:"bytes,14,opt,name=notification_filter,json=notificationFilter,proto3" json:"notification_filter,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Health sources, highest priority first, used to judge each origin's and
+	// the pool's health. Cloudflare accepts exactly two shapes. Empty (the
+	// default) judges health locally and falls back to the global view.
+	// ["regional", "global"] makes each check region steer on its own health,
+	// falling back to the global decision when a region has no fresh data; it
+	// requires at least one check_regions entry. Changes apply in place.
+	HealthSources []string `protobuf:"bytes,15,rep,name=health_sources,json=healthSources,proto3" json:"health_sources,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloudflareLoadBalancerPoolSpec) Reset() {
@@ -278,6 +285,13 @@ func (x *CloudflareLoadBalancerPoolSpec) GetOriginSteering() *CloudflareLoadBala
 func (x *CloudflareLoadBalancerPoolSpec) GetNotificationFilter() *CloudflareLoadBalancerPoolNotificationFilter {
 	if x != nil {
 		return x.NotificationFilter
+	}
+	return nil
+}
+
+func (x *CloudflareLoadBalancerPoolSpec) GetHealthSources() []string {
+	if x != nil {
+		return x.HealthSources
 	}
 	return nil
 }
@@ -643,7 +657,7 @@ var File_catalog_cloudflare_cloudflareloadbalancerpool_v1alpha1_spec_proto proto
 
 const file_catalog_cloudflare_cloudflareloadbalancerpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/cloudflare/cloudflareloadbalancerpool/v1alpha1/spec.proto\x12:dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x8a\f\n" +
+	"Acatalog/cloudflare/cloudflareloadbalancerpool/v1alpha1/spec.proto\x12:dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbc\x0f\n" +
 	"\x1eCloudflareLoadBalancerPoolSpec\x12=\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x162\x11^[0-9a-fA-F]{32}$\x98\x01 R\taccountId\x122\n" +
@@ -663,7 +677,10 @@ const file_catalog_cloudflare_cloudflareloadbalancerpool_v1alpha1_spec_proto_raw
 	"\x14pool.longitude_range\x12&longitude must be between -180 and 180\x1a\x1fthis >= -180.0 && this <= 180.0H\x02R\tlongitude\x88\x01\x01\x12\x87\x01\n" +
 	"\rload_shedding\x18\f \x01(\v2b.dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1.CloudflareLoadBalancerPoolLoadSheddingR\floadShedding\x12\x8d\x01\n" +
 	"\x0forigin_steering\x18\r \x01(\v2d.dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1.CloudflareLoadBalancerPoolOriginSteeringR\x0eoriginSteering\x12\x99\x01\n" +
-	"\x13notification_filter\x18\x0e \x01(\v2h.dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1.CloudflareLoadBalancerPoolNotificationFilterR\x12notificationFilterB\n" +
+	"\x13notification_filter\x18\x0e \x01(\v2h.dev.planton.cloudflare.cloudflareloadbalancerpool.v1alpha1.CloudflareLoadBalancerPoolNotificationFilterR\x12notificationFilter\x12\xbe\x01\n" +
+	"\x0ehealth_sources\x18\x0f \x03(\tB\x96\x01\xbaH\x92\x01\xba\x01\x8e\x01\n" +
+	"\x19pool.health_sources_shape\x12>health_sources must be empty or exactly [\"regional\", \"global\"]\x1a1size(this) == 0 || this == ['regional', 'global']R\rhealthSources:\xee\x01\xbaH\xea\x01\x1a\xe7\x01\n" +
+	"&pool.health_sources_need_check_regions\x12}health_sources requires at least one check_regions entry: regional health is computed from the regions that run health checks\x1a>size(this.health_sources) == 0 || size(this.check_regions) > 0B\n" +
 	"\n" +
 	"\b_enabledB\v\n" +
 	"\t_latitudeB\f\n" +

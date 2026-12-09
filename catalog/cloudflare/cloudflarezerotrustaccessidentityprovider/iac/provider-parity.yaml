@@ -45,6 +45,8 @@ resources:
         arg: config
       - spec: spec.config.enable_encryption
         arg: config
+      - spec: spec.config.force_authn
+        arg: config
       - spec: spec.config.header_attributes.attribute_name
         arg: config
       - spec: spec.config.header_attributes.header_name
@@ -52,6 +54,12 @@ resources:
       - spec: spec.config.idp_public_certs
         arg: config
       - spec: spec.config.issuer_url
+        arg: config
+      - spec: spec.config.login_page_auto_prompt
+        arg: config
+      - spec: spec.config.max_sso_url_length
+        arg: config
+      - spec: spec.config.metadata_url
         arg: config
       - spec: spec.config.okta_account
         arg: config
@@ -74,6 +82,8 @@ resources:
       - spec: spec.config.support_groups
         arg: config
       - spec: spec.config.token_url
+        arg: config
+      - spec: spec.config.use_login_hint
         arg: config
       - spec: spec.scim_config.enabled
         arg: scim_config

@@ -1,6 +1,6 @@
 # Cloudflare Bot Management
 
-Manages a zone's Bot Management configuration: the singleton switchboard deciding how Cloudflare treats automated traffic, from the free Bot Fight Mode toggle through Super Bot Fight Mode's per-category actions up to the Enterprise Bot Management knobs and the AI-crawler controls. A field left unset is not managed — the zone keeps whatever value it already carries. The surface has no delete at Cloudflare: destroying this resource abandons the last-applied values rather than reverting them, so every field you set becomes a value you own until you set it to something else.
+Manages a zone's Bot Management configuration: the singleton switchboard deciding how Cloudflare treats automated traffic, from the free Bot Fight Mode toggle through Super Bot Fight Mode's per-category actions up to the Enterprise Bot Management knobs and the AI-crawler controls. A field left unset is not managed — the zone keeps whatever value it already carries — except `isRobotsTxtManaged` and `aiBotsMigrationOptOut`, which default to false and are always sent. The surface has no delete at Cloudflare: destroying this resource abandons the last-applied values rather than reverting them, so every field you set becomes a value you own until you set it to something else.
 
 ## What Gets Created
 
@@ -18,7 +18,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Cloudflare Account
 
 - **A zone** for `zoneId` — typically a Cloudflare DNS Zone whose `zone_id` output this resource references.
-- **The right zone plan for gated fields** — `fightMode` is free; the `sbfm*` fields need Pro/Business (`sbfmLikelyAutomated` needs Business+); `autoUpdateModel`, `suppressSessionScore`, and `bmCookieEnabled` need Enterprise Bot Management. `enableJs` is writable on every plan — and required on-or-with `fightMode` when the zone's JavaScript detections are off (Cloudflare rejects Fight Mode alone with a 400 otherwise). Setting a field the plan does not include fails at the API, and non-entitled zones omit those fields from responses, which surfaces as perpetual refresh drift.
+- **The right zone plan for gated fields** — `fightMode` is free; the `sbfm*` fields need Pro/Business (`sbfmLikelyAutomated` needs Business+); `autoUpdateModel`, `suppressSessionScore`, `bmCookieEnabled`, and `jsdApiResultsEnabled` need Enterprise Bot Management. `enableJs` is writable on every plan — and required on-or-with `fightMode` when the zone's JavaScript detections are off (Cloudflare rejects Fight Mode alone with a 400 otherwise). Setting a field the plan does not include fails at the API, and non-entitled zones omit those fields from responses, which surfaces as perpetual refresh drift.
 
 ## Deploy
 
@@ -73,7 +73,7 @@ These are the most important decisions when configuring Bot Management. Explore 
 
 **Destroy restores nothing** — Cloudflare's Bot Management API has no delete. If you set `fightMode: true` and later destroy the resource, Fight Mode stays on indefinitely with nothing in your infrastructure declaring it. The discipline is revert-before-retire: set every managed field to the value the zone should keep, apply, and only then destroy.
 
-**Unset means unmanaged, by design** — every field is presence-tracked and the module never sends defaults; managing one field never overwrites the other fourteen. The floor is enforced: a spec with only `zoneId` is rejected, because a resource that manages nothing would deploy nothing.
+**Unset means unmanaged, with two exceptions** — almost every field is presence-tracked and the module never sends defaults of its own, so managing one field never overwrites the others. `isRobotsTxtManaged` and `aiBotsMigrationOptOut` are the exceptions: the provider defaults both to false and sends that when they are left out, so a managed robots.txt or a migration opt-out set in the dashboard is reset on the next apply unless the manifest declares `true`. The floor is enforced: a spec with only `zoneId` is rejected, because a resource that manages nothing would deploy nothing.
 
 **Fight Mode or SBFM, not both** — `fightMode` (free) is mutually exclusive with Super Bot Fight Mode at Cloudflare. Zones on SBFM plans manage the `sbfm*` fields instead.
 
@@ -84,6 +84,8 @@ These are the most important decisions when configuring Bot Management. Explore 
 **Plan walls are Cloudflare's, and they move** — the spec validates values, not entitlements. A field the zone's plan does not include fails at apply, and on non-entitled zones the API omits the field from responses, so the manifest refreshes as a perpetual diff. Manage only what the plan includes.
 
 **AI-crawler posture** — `aiBotsProtection: block` blocks AI scrapers zone-wide (`only_on_ad_pages` limits it to ad-carrying pages), `crawlerProtection: enabled` punishes them with a link maze instead of a plain block, and `contentBotsProtection: block` blocks low-scoring automated traffic while excluding Cloudflare's safe verified-bot categories.
+
+**One AI switch, or three per-category policies** — `aiTraining`, `aiUser`, and `aisearch` set a robots.txt policy each for model-training crawlers, assistant and agent crawlers, and AI search crawlers (`disabled`, `block`, `only_on_ad_pages`, and `disallow` for training). They replace `aiBotsProtection` rather than add to it: writing `aiTraining` resets `aiBotsProtection` to `disabled` at Cloudflare, so validation refuses `aiTraining` beside a blocking `aiBotsProtection`. `botPreferenceSyncEnabled` serves robots.txt content derived from the three policies, and `aiAgents` sets an action per personal AI agent (`anthropicAgent`, `googleAgent`, `instinct`, `muse`, `openaiAgent`), leaving any agent you omit as it is.
 
 ## Outputs and Dependencies
 

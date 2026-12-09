@@ -22,6 +22,17 @@
 # policies in the provider (the standalone policy resource carries RDP
 # rules only), so that sub-surface is unreachable by this design until
 # Cloudflare serves it on the standalone resource.
+# The inline policy's own mfa_config and session_duration are excluded
+# with the inline definition they belong to. The standalone
+# CloudflareZeroTrustAccessPolicy kind carries both, and the application's
+# own mfa_config (piv_key and ssh_fido2_key included, for infrastructure
+# apps) and session_duration are modeled here. Known asymmetry recorded:
+# the standalone policy resource accepts only totp, biometrics and
+# security_key, so per-POLICY SSH hardware-key MFA on an infrastructure
+# app exists only on inline policies and is unreachable by this design;
+# per-APPLICATION SSH hardware-key MFA is reachable. (These nested
+# exclusions are recorded in prose: the gate measures top-level arguments
+# only and rejects an exclusion naming a nested argument.)
 #
 # target_criteria: the provider's target_attributes map-of-lists is
 # restructured as a repeated {name, values} message (proto3 maps cannot
@@ -54,6 +65,10 @@ resources:
         arg: destinations
       - spec: spec.destinations.mcp_server_id
         arg: destinations
+      - spec: spec.destinations.overrides.behavior
+        arg: destinations
+      - spec: spec.destinations.overrides.path_pattern
+        arg: destinations
       - spec: spec.destinations.port_range
         arg: destinations
       - spec: spec.destinations.type
@@ -61,6 +76,8 @@ resources:
       - spec: spec.destinations.uri
         arg: destinations
       - spec: spec.destinations.vnet_id
+        arg: destinations
+      - spec: spec.destinations.worker_id
         arg: destinations
       - spec: spec.footer_links.name
         arg: footer_links

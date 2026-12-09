@@ -54,13 +54,35 @@ spec:
 
 `self_hosted`, `saas`, `ssh`, `vnc`, `app_launcher`, `warp`, `biso`, `bookmark`,
 `dash_sso`, `infrastructure`, `rdp`, `mcp`, `mcp_portal`, `proxy_endpoint`.
-`domain` is required for `self_hosted`/`ssh`/`vnc`/`rdp`.
+`self_hosted`/`ssh`/`vnc`/`rdp` need a `domain` or at least one destination.
+
+Protecting a Worker and its preview URLs, with a public health check:
+
+```yaml
+spec:
+  accountId: 0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d
+  name: orders-api
+  type: self_hosted
+  destinations:
+    - type: worker
+      workerId:
+        value: 023e105f4ecef8ad9ca31a8372d0c353
+      overrides:
+        - pathPattern: /health/*
+          behavior: public
+    - type: preview_worker
+      workerId:
+        value: 023e105f4ecef8ad9ca31a8372d0c353
+```
 
 ## Capability surface
 
 - **Policies** — referenced by ID with precedence.
-- **Destinations** — public URIs and private network targets (the modern
-  replacement for self-hosted domain lists).
+- **Destinations** — public URIs, private network targets, MCP servers behind a
+  portal, and Cloudflare Workers (`worker` and `preview_worker` with a
+  `workerId`, or `all_workers` / `all_preview_workers`); the modern replacement
+  for self-hosted domain lists. Public and Worker destinations take up to 25
+  `overrides` that make a path public (it skips Access).
 - **Access UX** — app-launcher visibility, logos/colors, landing page, footer links.
 - **Self-hosted controls** — WARP auth, iframe, CORS, cookie attributes,
   interstitial, custom deny pages.
@@ -68,7 +90,9 @@ spec:
   claims and signing/SSO outputs.
 - **SCIM** — provisioning (`scimConfig`) with authentication and mapping rules.
 - **Infrastructure** — `targetCriteria` for SSH/RDP targets.
-- **MFA & MCP** — application-level MFA and OAuth authorization-server settings.
+- **MFA & MCP** — application-level MFA (`totp`, `biometrics`, `security_key`;
+  `piv_key` and `ssh_fido2_key` on `infrastructure` apps) and OAuth
+  authorization-server settings.
 
 ## Outputs
 

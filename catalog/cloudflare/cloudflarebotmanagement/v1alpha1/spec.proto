@@ -10,11 +10,18 @@ import "shared/foreignkey/v1/foreign_key.proto";
 // from the free Bot Fight Mode toggle through Super Bot Fight Mode's per-category
 // actions up to the Enterprise Bot Management knobs and the AI-crawler controls.
 //
-// A field left unset is NOT MANAGED: the module never sends it and the zone keeps
-// whatever value it already carries. The configuration is a zone singleton with
-// NO DELETE at Cloudflare -- destroying this resource abandons the last-applied
-// values rather than reverting them (Cloudflare's own tooling warns the same).
-// To retire a setting, set it to its off value and apply BEFORE destroying.
+// Almost every field is presence-tracked: left unset it is NOT MANAGED, the
+// module never sends it, and the zone keeps whatever value it already carries.
+// Two fields are the exception, because Cloudflare's provider gives them a
+// default of false and sends it whenever they are left out:
+// is_robots_txt_managed and ai_bots_migration_opt_out are always sent, so a
+// value set in the Cloudflare dashboard is reset to false on the next apply
+// unless this manifest declares it.
+//
+// The configuration is a zone singleton with NO DELETE at Cloudflare --
+// destroying this resource abandons the last-applied values rather than
+// reverting them (Cloudflare's own tooling warns the same). To retire a
+// setting, set it to its off value and apply BEFORE destroying.
 //
 // Fields are gated by the zone's plan, in four families:
 //   - Free: fight_mode.
@@ -22,10 +29,11 @@ import "shared/foreignkey/v1/foreign_key.proto";
 //     sbfm_likely_automated (Business+), sbfm_verified_bots,
 //     sbfm_static_resource_protection, optimize_wordpress.
 //   - Enterprise Bot Management: auto_update_model, suppress_session_score,
-//     enable_js, bm_cookie_enabled.
+//     enable_js, bm_cookie_enabled, jsd_api_results_enabled.
 //   - AI & crawler controls (plan-independent rollout): ai_bots_protection,
 //     crawler_protection, content_bots_protection, cf_robots_variant,
-//     is_robots_txt_managed.
+//     is_robots_txt_managed, ai_training, ai_user, aisearch,
+//     bot_preference_sync_enabled, ai_agents, ai_bots_migration_opt_out.
 // Setting a field the zone's plan does not include fails at the API, not here --
 // the plan walls are Cloudflare's, and they move; the families above are the
 // provider-documented grouping.
@@ -33,7 +41,12 @@ message CloudflareBotManagementSpec {
   option (buf.validate.message).cel = {
     id: "spec.at_least_one_setting"
     message: "configure at least one bot-management setting -- a CloudflareBotManagement resource that manages nothing would deploy nothing"
-    expression: "has(this.fight_mode) || has(this.sbfm_definitely_automated) || has(this.sbfm_likely_automated) || has(this.sbfm_verified_bots) || has(this.sbfm_static_resource_protection) || has(this.optimize_wordpress) || has(this.auto_update_model) || has(this.suppress_session_score) || has(this.enable_js) || has(this.bm_cookie_enabled) || has(this.ai_bots_protection) || has(this.crawler_protection) || has(this.content_bots_protection) || has(this.cf_robots_variant) || has(this.is_robots_txt_managed)"
+    expression: "has(this.fight_mode) || has(this.sbfm_definitely_automated) || has(this.sbfm_likely_automated) || has(this.sbfm_verified_bots) || has(this.sbfm_static_resource_protection) || has(this.optimize_wordpress) || has(this.auto_update_model) || has(this.suppress_session_score) || has(this.enable_js) || has(this.bm_cookie_enabled) || has(this.ai_bots_protection) || has(this.crawler_protection) || has(this.content_bots_protection) || has(this.cf_robots_variant) || this.is_robots_txt_managed || has(this.ai_agents) || has(this.ai_training) || has(this.ai_user) || has(this.aisearch) || has(this.bot_preference_sync_enabled) || has(this.jsd_api_results_enabled) || this.ai_bots_migration_opt_out"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.ai_training_replaces_ai_bots_protection"
+    message: "ai_training cannot be combined with ai_bots_protection block or only_on_ad_pages: writing ai_training switches the zone to the per-category AI crawler policies and Cloudflare resets ai_bots_protection to disabled, so the manifest would never converge -- use ai_bots_protection alone, or the per-category ai_training, ai_user and aisearch policies"
+    expression: "!has(this.ai_training) || !has(this.ai_bots_protection) || this.ai_bots_protection == 'disabled'"
   };
 
   // The zone whose Bot Management configuration is managed.
@@ -112,7 +125,10 @@ message CloudflareBotManagementSpec {
   optional bool bm_cookie_enabled = 11;
 
   // AI crawler control: block AI scrapers and crawlers. only_on_ad_pages limits
-  // the block to pages carrying ads.
+  // the block to pages carrying ads. The per-category policies (ai_training,
+  // ai_user, aisearch) are the finer-grained alternative: writing ai_training
+  // resets this setting to disabled at Cloudflare, so the two never combine
+  // (see the spec-level rule).
   optional string ai_bots_protection = 12 [(buf.validate.field).string = {
     in: [
       "block",
@@ -150,6 +166,128 @@ message CloudflareBotManagementSpec {
   }];
 
   // Serve a Cloudflare-managed robots.txt (prepended to any existing robots.txt
-  // the origin serves).
-  optional bool is_robots_txt_managed = 16;
+  // the origin serves). Always sent: unset means false, the provider's
+  // default, so a managed robots.txt turned on in the Cloudflare dashboard is
+  // turned off on the next apply unless this manifest declares true. Changes
+  // apply in place.
+  bool is_robots_txt_managed = 16;
+
+  // Per-agent actions for the personal AI agents Cloudflare recognizes
+  // (agents that browse on a person's behalf). Each agent left unset keeps
+  // its current action on the zone. Changes apply in place.
+  CloudflareBotManagementAiAgents ai_agents = 17;
+
+  // The robots.txt policy for AI model-training crawlers: disabled (no
+  // policy), disallow (a robots.txt Disallow only), block (Disallow plus a
+  // block at the edge), or only_on_ad_pages (the block limited to pages
+  // carrying ads). Writing it switches the zone to per-category AI crawler
+  // policies and resets ai_bots_protection to disabled, so it cannot be
+  // combined with ai_bots_protection block or only_on_ad_pages. While
+  // ai_bots_protection blocks, Cloudflare reports a disabled policy here as
+  // disallow. Unset keeps the zone's current policy. Changes apply in place.
+  optional string ai_training = 18 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "disallow",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // The robots.txt policy for AI assistant and agent crawlers that fetch
+  // pages to answer a person's request: disabled, block, or only_on_ad_pages.
+  // Unset keeps the zone's current policy. Changes apply in place.
+  optional string ai_user = 19 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // The robots.txt policy for AI search crawlers that index pages for
+  // AI-powered search: disabled, block, or only_on_ad_pages. Unset keeps the
+  // zone's current policy. Changes apply in place.
+  optional string aisearch = 20 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // Bot Preference Sync: let Cloudflare serve robots.txt content derived
+  // from the zone's ai_training, ai_user and aisearch policies. Unset keeps
+  // the zone's current setting. Changes apply in place.
+  optional bool bot_preference_sync_enabled = 21;
+
+  // Enterprise Bot Management: use JavaScript Detection results submitted
+  // through the API for this zone (in addition to the in-page detections
+  // enable_js runs). Unset keeps the zone's current setting. Changes apply in
+  // place.
+  optional bool jsd_api_results_enabled = 22;
+
+  // Opt the zone out of Cloudflare's migration of AI-bot managed rules (a
+  // transitional flag Cloudflare uses while it moves zones to its updated AI
+  // bot rules). Always sent: unset means false, the provider's default, so an
+  // opt-out recorded in the dashboard is cleared on the next apply unless
+  // this manifest declares true. Changes apply in place.
+  bool ai_bots_migration_opt_out = 23;
+}
+
+// CloudflareBotManagementAiAgents sets the action Cloudflare applies to each
+// supported personal AI agent: disabled (no action), block, or
+// only_on_ad_pages (block only on pages carrying ads). An agent left unset
+// keeps its current action.
+message CloudflareBotManagementAiAgents {
+  option (buf.validate.message).cel = {
+    id: "ai_agents.at_least_one"
+    message: "ai_agents must set at least one agent (anthropic_agent, google_agent, instinct, muse or openai_agent) -- omit ai_agents to leave every agent as it is"
+    expression: "has(this.anthropic_agent) || has(this.google_agent) || has(this.instinct) || has(this.muse) || has(this.openai_agent)"
+  };
+
+  // Anthropic's agent.
+  optional string anthropic_agent = 1 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // Google's agent.
+  optional string google_agent = 2 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // The agent Cloudflare lists as Instinct.
+  optional string instinct = 3 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // The agent Cloudflare lists as Muse.
+  optional string muse = 4 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
+
+  // OpenAI's agent.
+  optional string openai_agent = 5 [(buf.validate.field).string = {
+    in: [
+      "disabled",
+      "block",
+      "only_on_ad_pages"
+    ]
+  }];
 }

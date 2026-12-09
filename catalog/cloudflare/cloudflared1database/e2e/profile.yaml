@@ -9,7 +9,7 @@ spec:
   # database, Cloudflare picks placement) and `replicated` (region hint weur +
   # read replication auto -- the placement and replication surfaces in one
   # arm). Database names are unique within an account, so both carry the run
-  # id. Deliberately not live: jurisdiction ("eu"/"fedramp") -- it is
+  # id. Deliberately not live: jurisdiction ("eu"/"us"/"fedramp") -- it is
   # mutually exclusive with region so it cannot ride the replicated arm, and
   # a data-residency placement adds no lifecycle surface beyond the minimal
   # arm; the module path is offline-plan-proven via the kind's e2e manifest

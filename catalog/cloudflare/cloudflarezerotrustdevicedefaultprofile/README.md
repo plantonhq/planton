@@ -44,6 +44,9 @@
 | `zone_certificates` | object | The folded per-zone certificate provisioning toggle (`zone_id` reference + explicit `enabled`). |
 | `switch_locked`, `allowed_to_leave`, ... | bool | The toggle body; unset never sends, keeping Cloudflare's default. |
 | `lan_allow_minutes`, `lan_allow_subnet_size` | int | The LAN access window and subnet size. |
+| `description` | string | The profile's description. The manifest owns it: empty clears a dashboard-set description. |
+| `enable_device_credential_authentication` | bool | Silent re-authentication with Microsoft Entra device credentials. Always sent; false by default. |
+| `enable_netbt`, `uninstall_protection` | bool | Windows only: NetBIOS over TCP/IP on the WARP interface, and an override code to uninstall WARP. Always sent; false by default. |
 
 ### Outputs
 
