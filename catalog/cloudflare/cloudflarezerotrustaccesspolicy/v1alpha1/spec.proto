@@ -425,6 +425,15 @@ message AccessRuleDevicePosture {
   // The device-posture integration UID whose result must pass, as a literal or a
   // reference to another resource's output.
   dev.planton.shared.foreignkey.v1.StringValueOrRef integration_uid = 1 [(buf.validate.field).required = true];
+
+  // The Cloudflare account ID that owns the device-posture integration. Omit it
+  // when the integration belongs to the account that owns this policy; unset
+  // sends nothing.
+  string account_id = 2 [(buf.validate.field).cel = {
+    id: "device_posture.account_id_hex32"
+    message: "account_id must be a 32-character hex string"
+    expression: "this == '' || this.matches('^[0-9a-fA-F]{32}$')"
+  }];
 }
 
 // AccessRuleExternalEvaluation delegates the decision to an external service.

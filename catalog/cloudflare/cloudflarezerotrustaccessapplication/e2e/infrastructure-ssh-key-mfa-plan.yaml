@@ -4,7 +4,8 @@
 # allows those authenticators, an account-wide setting a throwaway lane must
 # not change, and the arm also needs an infrastructure target behind a
 # tunnel. tofu plan against this file proves the module sends the
-# infrastructure type, its target criteria, and the SSH-key authenticators.
+# infrastructure type, its rule-format target criteria (hostname and tag
+# selectors), and the SSH-key authenticators.
 # Values are literals (no run tokens): a plan needs shape, not a live
 # account.
 apiVersion: cloudflare.planton.dev/v1alpha1
@@ -20,10 +21,18 @@ spec:
   targetCriteria:
     - port: 22
       protocol: SSH
-      targetAttributes:
-        - name: hostname
-          values:
+      include:
+        targetAttributes:
+          hostname:
             - prod-db-1
+        tags:
+          - key: env
+            values:
+              - prod
+      exclude:
+        targetAttributes:
+          hostname:
+            - prod-db-legacy
   mfaConfig:
     allowedAuthenticators:
       - piv_key

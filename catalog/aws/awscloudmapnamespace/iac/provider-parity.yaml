@@ -105,3 +105,9 @@ resources:
 specExclusions:
   - field: spec.type
     reason: derived discriminator -- selects WHICH of the three namespace resources (http/private_dns/public_dns) the modules render; no provider argument carries it
+  # The provider's health_check_custom_config block holds only
+  # failure_threshold, which the provider schema deprecates (AWS fixes it at
+  # 1), so the block carries no argument under accounting; the module
+  # renders it when this field is set.
+  - field: spec.services.health_check_custom_config
+    reason: renders the provider's health_check_custom_config block, whose only child (failure_threshold) is deprecated in the provider schema -- no argument under accounting remains for it to reach

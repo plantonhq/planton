@@ -20,7 +20,9 @@ A `spec` matching `CloudflareZeroTrustAccessApplicationSpec`. Set exactly one of
 `account_id` or `zone_id`; `domain` is required for self_hosted/ssh/vnc/rdp.
 `policies[].policy` carries the referenced policy ID (mapped to the provider's `id`),
 and `target_criteria.target_attributes` is rebuilt into the provider's
-`{name => values}` map.
+`{name => values}` map. In the rule format, each of `include`, `require` and
+`exclude` passes its hostname selector through and rebuilds its `tags` list into
+the provider's `{key => values}` map; an unset format or selector sends null.
 
 ## Outputs
 

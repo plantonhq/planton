@@ -194,12 +194,22 @@ type rawBlock struct {
 }
 
 type rawAttribute struct {
-	Type       json.RawMessage `json:"type"`
-	Required   bool            `json:"required"`
-	Optional   bool            `json:"optional"`
-	Computed   bool            `json:"computed"`
-	Sensitive  bool            `json:"sensitive"`
-	Deprecated bool            `json:"deprecated"`
+	Type json.RawMessage `json:"type"`
+	// NestedType is the plugin framework's nested attribute: an argument
+	// whose value is structured, described by child attributes instead of a
+	// type expression. Dropping it would make every child invisible to depth
+	// accounting.
+	NestedType *rawNestedType `json:"nested_type"`
+	Required   bool           `json:"required"`
+	Optional   bool           `json:"optional"`
+	Computed   bool           `json:"computed"`
+	Sensitive  bool           `json:"sensitive"`
+	Deprecated bool           `json:"deprecated"`
+}
+
+type rawNestedType struct {
+	Attributes  map[string]rawAttribute `json:"attributes"`
+	NestingMode string                  `json:"nesting_mode"`
 }
 
 type rawBlockType struct {
@@ -209,19 +219,7 @@ type rawBlockType struct {
 
 func distillBlock(rb rawBlock) *providerparity.Block {
 	b := &providerparity.Block{Deprecated: rb.Deprecated}
-	if len(rb.Attributes) > 0 {
-		b.Attributes = map[string]*providerparity.Attribute{}
-		for name, a := range rb.Attributes {
-			b.Attributes[name] = &providerparity.Attribute{
-				Type:       a.Type,
-				Required:   a.Required,
-				Optional:   a.Optional,
-				Computed:   a.Computed,
-				Sensitive:  a.Sensitive,
-				Deprecated: a.Deprecated,
-			}
-		}
-	}
+	b.Attributes = distillAttributes(rb.Attributes)
 	if len(rb.BlockTypes) > 0 {
 		b.Blocks = map[string]*providerparity.NestedBlock{}
 		for name, bt := range rb.BlockTypes {
@@ -232,6 +230,31 @@ func distillBlock(rb rawBlock) *providerparity.Block {
 		}
 	}
 	return b
+}
+
+func distillAttributes(raw map[string]rawAttribute) map[string]*providerparity.Attribute {
+	if len(raw) == 0 {
+		return nil
+	}
+	attrs := make(map[string]*providerparity.Attribute, len(raw))
+	for name, a := range raw {
+		attr := &providerparity.Attribute{
+			Type:       a.Type,
+			Required:   a.Required,
+			Optional:   a.Optional,
+			Computed:   a.Computed,
+			Sensitive:  a.Sensitive,
+			Deprecated: a.Deprecated,
+		}
+		if a.NestedType != nil {
+			attr.NestedType = &providerparity.NestedAttributes{
+				NestingMode: a.NestedType.NestingMode,
+				Attributes:  distillAttributes(a.NestedType.Attributes),
+			}
+		}
+		attrs[name] = attr
+	}
+	return attrs
 }
 
 func fatal(format string, args ...any) {

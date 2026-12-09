@@ -132,9 +132,27 @@ spec:
 | `spec.targetCriteria` | `[]CloudflareZeroTrustAccessApplicationTargetCriteria` |  |  |  |
 | `spec.targetCriteria[].port` | `uint32` | yes |  |  |
 | `spec.targetCriteria[].protocol` | `enum` | yes |  |  |
-| `spec.targetCriteria[].targetAttributes` | `[]CloudflareZeroTrustAccessApplicationTargetAttribute` | yes |  |  |
+| `spec.targetCriteria[].targetAttributes` | `[]CloudflareZeroTrustAccessApplicationTargetAttribute` |  |  |  |
 | `spec.targetCriteria[].targetAttributes[].name` | `string` | yes |  |  |
 | `spec.targetCriteria[].targetAttributes[].values` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].include` | `CloudflareZeroTrustAccessApplicationTargetRule` |  |  |  |
+| `spec.targetCriteria[].include.tags` | `[]CloudflareZeroTrustAccessApplicationTargetTag` |  |  |  |
+| `spec.targetCriteria[].include.tags[].key` | `string` | yes |  |  |
+| `spec.targetCriteria[].include.tags[].values` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].include.targetAttributes` | `CloudflareZeroTrustAccessApplicationTargetHostnames` |  |  |  |
+| `spec.targetCriteria[].include.targetAttributes.hostname` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].require` | `CloudflareZeroTrustAccessApplicationTargetRule` |  |  |  |
+| `spec.targetCriteria[].require.tags` | `[]CloudflareZeroTrustAccessApplicationTargetTag` |  |  |  |
+| `spec.targetCriteria[].require.tags[].key` | `string` | yes |  |  |
+| `spec.targetCriteria[].require.tags[].values` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].require.targetAttributes` | `CloudflareZeroTrustAccessApplicationTargetHostnames` |  |  |  |
+| `spec.targetCriteria[].require.targetAttributes.hostname` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].exclude` | `CloudflareZeroTrustAccessApplicationTargetRule` |  |  |  |
+| `spec.targetCriteria[].exclude.tags` | `[]CloudflareZeroTrustAccessApplicationTargetTag` |  |  |  |
+| `spec.targetCriteria[].exclude.tags[].key` | `string` | yes |  |  |
+| `spec.targetCriteria[].exclude.tags[].values` | `[]string` | yes |  |  |
+| `spec.targetCriteria[].exclude.targetAttributes` | `CloudflareZeroTrustAccessApplicationTargetHostnames` |  |  |  |
+| `spec.targetCriteria[].exclude.targetAttributes.hostname` | `[]string` | yes |  |  |
 | `spec.saasApp` | `CloudflareZeroTrustAccessSaasApp` |  |  |  |
 | `spec.saasApp.authType` | `enum` |  |  |  |
 | `spec.saasApp.consumerServiceUrl` | `string` |  |  |  |
@@ -818,6 +836,9 @@ Session duration (e.g. "24h").
 Target selection criteria for rdp/infrastructure applications (which targets,
 ports, and attributes this application brokers).
 
+- rule: set either include (the rule format) or target_attributes (the legacy format), not both
+- rule: require and exclude belong to the rule format and need include
+
 ### spec.targetCriteria[].port
 
 `uint32` · required
@@ -843,12 +864,13 @@ Allowed values (use exactly as shown):
 
 ### spec.targetCriteria[].targetAttributes
 
-`[]CloudflareZeroTrustAccessApplicationTargetAttribute` · required
+`[]CloudflareZeroTrustAccessApplicationTargetAttribute`
 
-Target attributes (e.g. "hostname" -> ["db-1","db-2"]) used to match the
-brokered targets. At least one attribute is required.
-
-- rule: {"repeated":{"minItems":"1"}}
+Legacy format: target attributes (e.g. "hostname" -> ["db-1","db-2"]) used
+to match the brokered targets. New or changed maps may carry only
+hostname; to match targets by tag, use the rule format's tags instead
+(include, require, exclude). Cloudflare still accepts an unchanged legacy
+map with other attribute names. Leave it empty when include is set.
 
 ### spec.targetCriteria[].targetAttributes[].name
 
@@ -865,6 +887,159 @@ The attribute name (e.g. "hostname").
 The attribute values.
 
 - rule: {"repeated":{"minItems":"1"}}
+
+### spec.targetCriteria[].include
+
+`CloudflareZeroTrustAccessApplicationTargetRule`
+
+Rule format: a target is brokered when any selector in this rule matches.
+Required for the rule format; set it instead of target_attributes.
+
+- rule: a target rule needs target_attributes (hostnames) or tags
+
+### spec.targetCriteria[].include.tags
+
+`[]CloudflareZeroTrustAccessApplicationTargetTag`
+
+Tag selector: each entry is a target tag key and the values it may hold.
+Values within one key are OR'd (e.g. "env" -> ["prod","staging"] matches
+a target tagged env=prod or env=staging). 1-50 keys, each listed once.
+
+- rule: each tag key may appear only once in a rule
+- rule: {"repeated":{"maxItems":"50"}}
+
+### spec.targetCriteria[].include.tags[].key
+
+`string` · required
+
+The target tag key (e.g. "env").
+
+- rule: {"required":true}
+
+### spec.targetCriteria[].include.tags[].values
+
+`[]string` · required
+
+The tag values that match (OR'd), 1-50 non-empty values.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"50","items":{"string":{"minLen":"1"}}}}
+
+### spec.targetCriteria[].include.targetAttributes
+
+`CloudflareZeroTrustAccessApplicationTargetHostnames`
+
+Hostname selector: the target hostnames this rule matches.
+
+### spec.targetCriteria[].include.targetAttributes.hostname
+
+`[]string` · required
+
+The target hostnames to match (e.g. ["db-1","db-2"]), 1-5000 non-empty
+names.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"5000","items":{"string":{"minLen":"1"}}}}
+
+### spec.targetCriteria[].require
+
+`CloudflareZeroTrustAccessApplicationTargetRule`
+
+Rule format: a target is brokered only when every selector in this rule
+also matches. Optional; needs include.
+
+- rule: a target rule needs target_attributes (hostnames) or tags
+
+### spec.targetCriteria[].require.tags
+
+`[]CloudflareZeroTrustAccessApplicationTargetTag`
+
+Tag selector: each entry is a target tag key and the values it may hold.
+Values within one key are OR'd (e.g. "env" -> ["prod","staging"] matches
+a target tagged env=prod or env=staging). 1-50 keys, each listed once.
+
+- rule: each tag key may appear only once in a rule
+- rule: {"repeated":{"maxItems":"50"}}
+
+### spec.targetCriteria[].require.tags[].key
+
+`string` · required
+
+The target tag key (e.g. "env").
+
+- rule: {"required":true}
+
+### spec.targetCriteria[].require.tags[].values
+
+`[]string` · required
+
+The tag values that match (OR'd), 1-50 non-empty values.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"50","items":{"string":{"minLen":"1"}}}}
+
+### spec.targetCriteria[].require.targetAttributes
+
+`CloudflareZeroTrustAccessApplicationTargetHostnames`
+
+Hostname selector: the target hostnames this rule matches.
+
+### spec.targetCriteria[].require.targetAttributes.hostname
+
+`[]string` · required
+
+The target hostnames to match (e.g. ["db-1","db-2"]), 1-5000 non-empty
+names.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"5000","items":{"string":{"minLen":"1"}}}}
+
+### spec.targetCriteria[].exclude
+
+`CloudflareZeroTrustAccessApplicationTargetRule`
+
+Rule format: a target is left out when any selector in this rule matches,
+even if include matches it. Optional; needs include.
+
+- rule: a target rule needs target_attributes (hostnames) or tags
+
+### spec.targetCriteria[].exclude.tags
+
+`[]CloudflareZeroTrustAccessApplicationTargetTag`
+
+Tag selector: each entry is a target tag key and the values it may hold.
+Values within one key are OR'd (e.g. "env" -> ["prod","staging"] matches
+a target tagged env=prod or env=staging). 1-50 keys, each listed once.
+
+- rule: each tag key may appear only once in a rule
+- rule: {"repeated":{"maxItems":"50"}}
+
+### spec.targetCriteria[].exclude.tags[].key
+
+`string` · required
+
+The target tag key (e.g. "env").
+
+- rule: {"required":true}
+
+### spec.targetCriteria[].exclude.tags[].values
+
+`[]string` · required
+
+The tag values that match (OR'd), 1-50 non-empty values.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"50","items":{"string":{"minLen":"1"}}}}
+
+### spec.targetCriteria[].exclude.targetAttributes
+
+`CloudflareZeroTrustAccessApplicationTargetHostnames`
+
+Hostname selector: the target hostnames this rule matches.
+
+### spec.targetCriteria[].exclude.targetAttributes.hostname
+
+`[]string` · required
+
+The target hostnames to match (e.g. ["db-1","db-2"]), 1-5000 non-empty
+names.
+
+- rule: {"repeated":{"minItems":"1","maxItems":"5000","items":{"string":{"minLen":"1"}}}}
 
 ### spec.saasApp
 

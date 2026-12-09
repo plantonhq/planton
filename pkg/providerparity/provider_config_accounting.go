@@ -138,7 +138,7 @@ func buildProviderConfigAccounting(cloudProvider string, configPaths []string, b
 			pc.ModuleOwnedArgs++
 			continue
 		}
-		derived, mapped := matcher.derive(arg.Path)
+		derived, _, mapped := matcher.derive(arg.Path)
 		matchedAny := false
 		for _, d := range derived {
 			if configSet[d] {
@@ -171,7 +171,7 @@ func buildProviderConfigAccounting(cloudProvider string, configPaths []string, b
 		if moduleOwned(arg) || matcher.excluded(arg) || patternExcluded(arg) {
 			continue
 		}
-		derived, _ := matcher.derive(arg)
+		derived, _, _ := matcher.derive(arg)
 		reachesConfig := false
 		for _, d := range derived {
 			if configSet[d] {

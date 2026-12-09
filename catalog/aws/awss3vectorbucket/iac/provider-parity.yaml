@@ -13,13 +13,8 @@ resources:
       # to spec.region.
       - arg: region
         spec: spec.region
-      # The provider leaves encryption_configuration UNTYPED (an
-      # ObjectAttribute awaiting plugin protocol v6), so the argument
-      # is one opaque leaf at the pin; the spec types its two fields.
       - arg: encryption_configuration
-        spec: spec.encryption.sse_type
-      - arg: encryption_configuration
-        spec: spec.encryption.kms_key_arn
+        spec: spec.encryption
     exclusions:
       - arg: vector_bucket_name
         reason: metadata.name is the bucket name on both engines -- never free-form spec surface
@@ -43,13 +38,8 @@ resources:
         spec: spec.indexes.dimension
       - arg: distance_metric
         spec: spec.indexes.distance_metric
-      # The provider leaves encryption_configuration UNTYPED (an
-      # ObjectAttribute awaiting plugin protocol v6) - one opaque leaf
-      # at the pin, typed by the spec.
       - arg: encryption_configuration
-        spec: spec.indexes.encryption.sse_type
-      - arg: encryption_configuration
-        spec: spec.indexes.encryption.kms_key_arn
+        spec: spec.indexes.encryption
       - arg: metadata_configuration.non_filterable_metadata_keys
         spec: spec.indexes.non_filterable_metadata_keys
     exclusions:

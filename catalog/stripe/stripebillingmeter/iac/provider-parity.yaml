@@ -8,24 +8,24 @@
 #
 # The meter's arguments match by exact name except the customer mapping's
 # type. Each alert is its own stripe_billing_alert, which the module creates
-# per spec.alerts entry, keyed by title; usage_threshold is a nested
-# attribute, which distills to one provider argument, so fan-in mappings
-# record every spec leaf it realizes.
+# per spec.alerts entry, keyed by title; the alert's usage_threshold settings
+# sit flat on each spec.alerts entry.
 resources:
   stripe_billing_meter:
     exclusions:
       - arg: customer_mapping.type
         reason: set by the module to by_id, the only customer mapping Stripe offers (the provider validates exactly that one value) -- the spec names only the payload key
   stripe_billing_alert:
+    specRoot: spec.alerts
     mappings:
-      - spec: spec.alerts.title
-        arg: title
-      - spec: spec.alerts.gte
-        arg: usage_threshold
-      - spec: spec.alerts.recurrence
+      - spec: spec.alerts
         arg: usage_threshold
       - spec: spec.alerts.customer
-        arg: usage_threshold
+        arg: usage_threshold.filters.customer
     exclusions:
       - arg: alert_type
         reason: set by the module to usage_threshold, the only alert type Stripe offers (the provider validates exactly that one value) -- a field of its own could only restate it
+      - arg: usage_threshold.meter
+        reason: wired by the module to the meter this kind creates -- an alert always watches its own meter
+      - arg: usage_threshold.filters.type
+        reason: set by the module to customer, the only filter type Stripe offers -- the spec names the customer directly

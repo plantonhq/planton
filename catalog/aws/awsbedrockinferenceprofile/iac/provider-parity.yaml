@@ -11,8 +11,6 @@ resources:
     mappings:
       # The provider nests the source ARN under a one-element model_source
       # block (copy_from); the spec carries the ARN leaf directly.
-      - arg: model_source
-        spec: spec.source_arn
       - arg: model_source.copy_from
         spec: spec.source_arn
     exclusions:

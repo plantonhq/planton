@@ -6,19 +6,7 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# The provider's `rules` is one nested attribute (one configurable
-# argument); the spec models each row as a typed {expression, snippet_name,
-# description, enabled} message. Fan-in mappings record every spec leaf
-# the argument realizes.
-
-resources:
-  cloudflare_snippet_rules:
-    mappings:
-      - spec: spec.rules.expression
-        arg: rules
-      - spec: spec.rules.snippet_name
-        arg: rules
-      - spec: spec.rules.description
-        arg: rules
-      - spec: spec.rules.enabled
-        arg: rules
+# This kind carries ZERO divergences: zone_id and every rule field
+# (expression, snippet_name, description, enabled) match their spec fields
+# by exact name.
+resources: {}

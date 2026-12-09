@@ -533,8 +533,14 @@ func (m argMatcher) excluded(argPath string) bool {
 // e.g. a map-typed limits argument realizing several honest spec fields)
 // derives to every mapped path. Only the longest matching arg prefix
 // contributes, preserving the longest-mapping-wins contract.
-func (m argMatcher) derive(argPath string) ([]string, bool) {
+//
+// It also returns the mappings that produced the paths, so the caller can
+// flag a mapping no argument derives through: once a longer mapping or an
+// exclusion overtakes every argument under it, the entry is a judgment that
+// governs nothing and would mislead the next reader.
+func (m argMatcher) derive(argPath string) ([]string, []Mapping, bool) {
 	var specs []string
+	var used []Mapping
 	matchLen := -1
 	for _, mp := range m.mappings { // sorted by arg length, longest first
 		if matchLen >= 0 && len(mp.Arg) < matchLen {
@@ -542,6 +548,7 @@ func (m argMatcher) derive(argPath string) ([]string, bool) {
 		}
 		if argPath == mp.Arg {
 			specs = append(specs, mp.Spec)
+			used = append(used, mp)
 			matchLen = len(mp.Arg)
 		} else if strings.HasPrefix(argPath, mp.Arg+".") {
 			if mp.Collapse {
@@ -551,13 +558,14 @@ func (m argMatcher) derive(argPath string) ([]string, bool) {
 			} else {
 				specs = append(specs, mp.Spec+argPath[len(mp.Arg):])
 			}
+			used = append(used, mp)
 			matchLen = len(mp.Arg)
 		}
 	}
 	if len(specs) > 0 {
-		return specs, true
+		return specs, used, true
 	}
-	return []string{m.specRoot + "." + argPath}, false
+	return []string{m.specRoot + "." + argPath}, nil, false
 }
 
 // resolveResourceSchema names the loaded schema that serves a resource type:
@@ -685,8 +693,20 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 		matcher := newArgMatcher(rm)
 
 		argPaths := map[string]bool{}
+		derivedThrough := map[Mapping]bool{}
 		for _, arg := range block.ConfigurableArgs("") {
-			if arg.Deprecated || isMachineryArg(arg.Path) {
+			if isMachineryArg(arg.Path) {
+				continue
+			}
+			if arg.Deprecated {
+				// Outside accounting, but a mapping that names it still
+				// governs it, so it is not a dead judgment.
+				if !matcher.excluded(arg.Path) {
+					_, used, _ := matcher.derive(arg.Path)
+					for _, mp := range used {
+						derivedThrough[mp] = true
+					}
+				}
 				continue
 			}
 			argPaths[arg.Path] = true
@@ -695,7 +715,10 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 				ka.ExcludedArgs++
 				continue
 			}
-			derived, mapped := matcher.derive(arg.Path)
+			derived, used, mapped := matcher.derive(arg.Path)
+			for _, mp := range used {
+				derivedThrough[mp] = true
+			}
 			// A fan-in argument covers every mapped spec field that
 			// exists; per-entry manifest hygiene below still flags any
 			// mapping whose spec side has gone stale.
@@ -733,9 +756,13 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 				fmt.Sprintf("%s: specRoot %s matches no spec field", res, rm.SpecRoot))
 		}
 		for _, mp := range rm.Mappings {
-			if !underPath(sortedArgs, mp.Arg) {
+			switch {
+			case !underPath(sortedArgs, mp.Arg):
 				ka.ManifestStale = append(ka.ManifestStale,
 					fmt.Sprintf("%s: mapping arg %s matches no configurable argument at the pin", res, mp.Arg))
+			case !derivedThrough[mp]:
+				ka.ManifestStale = append(ka.ManifestStale,
+					fmt.Sprintf("%s: mapping %s -> %s governs no argument -- longer mappings or exclusions cover everything under it; remove it", res, mp.Arg, mp.Spec))
 			}
 			if !underPath(kindSpecPaths, mp.Spec) {
 				ka.ManifestStale = append(ka.ManifestStale,
@@ -808,6 +835,16 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 		case manifestOnly[ex.Field]:
 			ka.ManifestStale = append(ka.ManifestStale,
 				fmt.Sprintf("specExclusions: %s is manifest_only in the proto, which already excludes it -- remove the entry", ex.Field))
+		default:
+			// An exclusion says a spec field reaches no provider argument.
+			// When an argument does reach it, the recorded reason is false.
+			for _, p := range kindSpecPaths {
+				if coveredSpec[p] && (p == ex.Field || strings.HasPrefix(p, ex.Field+".")) {
+					ka.ManifestStale = append(ka.ManifestStale,
+						fmt.Sprintf("specExclusions: %s excludes %s, which a provider argument reaches -- remove the entry or narrow it", ex.Field, p))
+					break
+				}
+			}
 		}
 	}
 

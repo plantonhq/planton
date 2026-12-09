@@ -56,7 +56,9 @@ spec:
 
 The access-rule variants are the same set documented on `CloudflareZeroTrustAccessGroup`,
 including `serviceTokenTag` (`key` and `value`), which matches every Access service token
-carrying that tag. Cloudflare accepts it only in a `non_identity` policy.
+carrying that tag. Cloudflare accepts it only in a `non_identity` policy. A `devicePosture`
+rule names the posture integration by `integrationUid`; set `accountId` only when that
+integration belongs to a different account than the one that owns this policy.
 
 ## Composition
 

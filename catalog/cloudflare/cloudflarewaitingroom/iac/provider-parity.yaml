@@ -6,31 +6,18 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# cookie_attributes and additional_routes are nested provider attributes;
-# the spec models each as a typed message. bypass_rules is a spec list
-# that fans into the folded cloudflare_waiting_room_rules resource's
-# `rules` argument (the module supplies action = bypass_waiting_room).
+# cookie_attributes and additional_routes mirror the provider's nested
+# attributes and match by exact name. bypass_rules is a spec list that maps
+# onto the folded cloudflare_waiting_room_rules resource's `rules` argument;
+# its rows match the provider's rule fields by name.
 
 resources:
-  cloudflare_waiting_room:
-    mappings:
-      - spec: spec.cookie_attributes.samesite
-        arg: cookie_attributes
-      - spec: spec.cookie_attributes.secure
-        arg: cookie_attributes
-      - spec: spec.additional_routes.host
-        arg: additional_routes
-      - spec: spec.additional_routes.path
-        arg: additional_routes
   cloudflare_waiting_room_rules:
     mappings:
-      - spec: spec.bypass_rules.expression
-        arg: rules
-      - spec: spec.bypass_rules.description
-        arg: rules
-      - spec: spec.bypass_rules.enabled
+      - spec: spec.bypass_rules
         arg: rules
     exclusions:
       - arg: waiting_room_id
         reason: wired by the module to the room it creates
-
+      - arg: rules.action
+        reason: the provider accepts exactly one value (bypass_waiting_room), which the module supplies; the spec names the list bypass_rules instead of carrying a knob with one legal position

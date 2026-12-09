@@ -1,0 +1,36 @@
+# Offline-only cache-settings plan: a zone entry-point ruleset in the
+# http_request_cache_settings phase with one set_cache_settings rule that
+# caches a marker path and turns origin range requests on. Not under
+# e2e/scenarios/: the test account's API token is refused on this phase --
+# POST zones/{zone_id}/rulesets answers 403 "request is not authorized" on
+# the sanctioned active zone, on both engines and on a direct dry-run probe,
+# while the same token creates http_request_firewall_custom and
+# http_config_settings rulesets on the same zone (measured 2026-12-09; the
+# http_request_origin phase answers the same 403). The wall is the token's
+# permission groups, not the zone's plan: cache rules are a Free-plan
+# product. The live arm returns once the token carries the cache rules
+# permission group. tofu plan against this file proves the module sends the
+# set_cache_settings rule with cache and origin_range_requests.mode. Values
+# are literals (no run tokens): a plan needs shape, not a live account.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareRuleset
+metadata:
+  name: planton-oss-e2e-cloudflareruleset-cache
+  org: planton-oss
+  env: e2e
+spec:
+  zone_id:
+    value: "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"
+  ruleset_kind: zone
+  phase: http_request_cache_settings
+  name: planton-e2e-cache-settings
+  rules:
+    - ref: cache-marker-path
+      expression: 'starts_with(http.request.uri.path, "/planton-e2e-cache")'
+      action: set_cache_settings
+      description: planton e2e cache rule with origin range requests on
+      enabled: true
+      action_parameters:
+        cache: true
+        origin_range_requests:
+          mode: "on"

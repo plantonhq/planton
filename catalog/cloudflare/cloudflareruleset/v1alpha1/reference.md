@@ -268,6 +268,8 @@ spec:
 | `spec.rules[].actionParameters.webmcpEnabled` | `bool` |  |  |  |
 | `spec.rules[].actionParameters.webmcpPacks` | `CloudflareRulesetStringList` |  |  |  |
 | `spec.rules[].actionParameters.webmcpPacks.values` | `[]string` |  |  |  |
+| `spec.rules[].actionParameters.originRangeRequests` | `CloudflareRulesetOriginRangeRequests` |  |  |  |
+| `spec.rules[].actionParameters.originRangeRequests.mode` | `string` |  |  |  |
 | `spec.rules[].ratelimit` | `CloudflareRulesetRatelimit` |  |  |  |
 | `spec.rules[].ratelimit.characteristics` | `[]string` | yes |  |  |
 | `spec.rules[].ratelimit.period` | `int64` |  |  |  |
@@ -1816,6 +1818,30 @@ place.
 `[]string`
 
 The list of string values.
+
+### spec.rules[].actionParameters.originRangeRequests
+
+`CloudflareRulesetOriginRangeRequests`
+
+Whether Cloudflare fetches a large asset from the origin as a series of
+cache-aligned byte ranges instead of one whole-body request. A cache
+rule setting (set_cache_settings, phase http_request_cache_settings).
+It does not make a response cacheable on its own, file-size limits
+apply to the whole object rather than the requested range, and Cache
+Reserve does not use origin range requests. Unset leaves the setting
+out of the rule, so the zone keeps its platform default.
+
+### spec.rules[].actionParameters.originRangeRequests.mode
+
+`string`
+
+Whether to use origin range requests: on (fetch matching, eligible GET
+requests from the origin in byte ranges), off (never generate origin
+range requests; Cloudflare can still serve ranges from a complete
+cached file), or default (no override; the zone gets Cloudflare's
+platform default). Required whenever origin_range_requests is set.
+
+- rule: origin_range_requests mode must be one of on, off, default
 
 ### spec.rules[].ratelimit
 

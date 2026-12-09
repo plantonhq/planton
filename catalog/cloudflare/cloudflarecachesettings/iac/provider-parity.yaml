@@ -1,5 +1,5 @@
 # Provider-parity manifest: recorded modeling judgment for CloudflareCacheSettings
-# against the cloudflare@5.23.0 distilled schema. Only divergences are recorded;
+# against the pinned cloudflare provider. Only divergences are recorded;
 # everything else must exact-name-match.
 #
 # The kind wraps six zone-singleton cache resources. Each provider resource
@@ -36,27 +36,8 @@ resources:
         arg: value
   cloudflare_zone_cache_variants:
     mappings:
-      # Fan-in: the provider nests the eleven per-extension MIME lists under
-      # one `value` object; the spec models them as the cache_variants message.
-      - spec: spec.cache_variants.avif
-        arg: value
-      - spec: spec.cache_variants.bmp
-        arg: value
-      - spec: spec.cache_variants.gif
-        arg: value
-      - spec: spec.cache_variants.jp2
-        arg: value
-      - spec: spec.cache_variants.jpeg
-        arg: value
-      - spec: spec.cache_variants.jpg
-        arg: value
-      - spec: spec.cache_variants.jpg2
-        arg: value
-      - spec: spec.cache_variants.png
-        arg: value
-      - spec: spec.cache_variants.tif
-        arg: value
-      - spec: spec.cache_variants.tiff
-        arg: value
-      - spec: spec.cache_variants.webp
+      # The provider nests the eleven per-extension MIME lists under one
+      # `value` object; the spec's cache_variants message mirrors it, so each
+      # extension matches by name below the subtree.
+      - spec: spec.cache_variants
         arg: value

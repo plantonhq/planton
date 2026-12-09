@@ -9,44 +9,13 @@
 resources:
   cloudflare_zero_trust_device_custom_profile:
     mappings:
-      # exclude is a nested-attribute list; fan-in of every spec leaf.
-      - spec: spec.exclude.address
-        arg: exclude
-      - spec: spec.exclude.host
-        arg: exclude
-      - spec: spec.exclude.description
-        arg: exclude
-      # include is a nested-attribute list; fan-in of every spec leaf.
-      - spec: spec.include.address
-        arg: include
-      - spec: spec.include.host
-        arg: include
-      - spec: spec.include.description
-        arg: include
-      # service_mode_v2 is a nested attribute; fan-in of every spec leaf.
-      - spec: spec.service_mode_v2.mode
-        arg: service_mode_v2
-      - spec: spec.service_mode_v2.port
-        arg: service_mode_v2
-      # virtual_networks is a nested attribute; fan-in of every spec leaf.
       # The provider names the default-vnet attribute "default"; the spec
-      # names it default_virtual_network_id for clarity.
-      - spec: spec.virtual_networks.allowed
-        arg: virtual_networks
+      # names it default_virtual_network_id for clarity. Every other leaf
+      # of the nested attributes (exclude, include, service_mode_v2,
+      # virtual_networks, dns_search_suffixes, browser_extension_config)
+      # matches the spec by exact name.
       - spec: spec.virtual_networks.default_virtual_network_id
-        arg: virtual_networks
-      # dns_search_suffixes is a nested-attribute list; fan-in of every
-      # spec leaf.
-      - spec: spec.dns_search_suffixes.suffix
-        arg: dns_search_suffixes
-      - spec: spec.dns_search_suffixes.description
-        arg: dns_search_suffixes
-      # browser_extension_config is a nested attribute; fan-in of every spec
-      # leaf.
-      - spec: spec.browser_extension_config.proxy_control
-        arg: browser_extension_config
-      - spec: spec.browser_extension_config.proxy_enabled
-        arg: browser_extension_config
+        arg: virtual_networks.default
     exclusions:
       # China-network Global Acceleration endpoints: Cloudflare enables the
       # feature per account through an account representative, so no
@@ -61,12 +30,8 @@ resources:
   # load-bearing, not a convenience.
   cloudflare_zero_trust_device_custom_profile_local_domain_fallback:
     mappings:
-      # domains is a nested-attribute set; fan-in of every spec leaf.
-      - spec: spec.fallback_domains.suffix
-        arg: domains
-      - spec: spec.fallback_domains.description
-        arg: domains
-      - spec: spec.fallback_domains.dns_server
+      # The spec's fallback_domains mirrors domains below its root.
+      - spec: spec.fallback_domains
         arg: domains
     exclusions:
       # The module wires the companion to the profile it just created; a

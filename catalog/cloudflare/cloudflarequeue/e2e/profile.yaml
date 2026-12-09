@@ -31,6 +31,10 @@ spec:
   # live consumer exists); the pull-consumer scenario carries the
   # reason-carrying import-roundtrip-skip and the GUIDE teaches the
   # delete-first adoption path.
+  # Proven live 2026-12-09: both engines ran minimal + pull-consumer +
+  # jurisdiction through the full lifecycle with the apply-idempotency
+  # re-plan green, plus the queue's blind import round-trip on the Terraform
+  # lanes (pull-consumer carries its skip).
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

@@ -68,21 +68,21 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
-| StripeBillingMeter | 10 | 6 | 2 | 2 | 0 | ✅ | ✅ tofu |
-| StripeBillingPortalConfiguration | 7 | 4 | 3 | 0 | 0 | ✅ | ✅ tofu |
+| StripeBillingMeter | 14 | 7 | 3 | 4 | 0 | ✅ | ✅ tofu |
+| StripeBillingPortalConfiguration | 29 | 29 | 0 | 0 | 0 | ✅ | ✅ tofu |
 | StripeCoupon | 12 | 9 | 2 | 1 | 0 | ✅ | ✅ tofu |
 | StripeEntitlementFeature | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ tofu |
-| StripeEventDestination | 13 | 10 | 1 | 2 | 0 | ✅ | ✅ tofu |
-| StripePaymentLink | 32 | 13 | 19 | 0 | 0 | ✅ | ✅ tofu |
+| StripeEventDestination | 15 | 13 | 0 | 2 | 0 | ✅ | ✅ tofu |
+| StripePaymentLink | 101 | 81 | 1 | 19 | 0 | ✅ | ✅ tofu |
 | StripePaymentMethodConfiguration | 62 | 3 | 59 | 0 | 0 | ✅ | ✅ tofu |
 | StripePaymentMethodDomain | 2 | 2 | 0 | 0 | 0 | ✅ | ✅ tofu |
-| StripePrice | 43 | 31 | 2 | 10 | 0 | ✅ | ✅ tofu |
-| StripeProduct | 38 | 16 | 1 | 21 | 0 | ✅ | ✅ tofu |
+| StripePrice | 48 | 38 | 0 | 10 | 0 | ✅ | ✅ tofu |
+| StripeProduct | 42 | 16 | 1 | 25 | 0 | ✅ | ✅ tofu |
 | StripePromotionCode | 14 | 10 | 2 | 2 | 0 | ✅ | ✅ tofu |
 | StripeRadarValueList | 6 | 4 | 1 | 1 | 0 | ✅ | ✅ tofu |
 | StripeShippingRate | 15 | 13 | 0 | 2 | 0 | ✅ | ✅ tofu |
 | StripeTaxRate | 10 | 10 | 0 | 0 | 0 | ✅ | ✅ tofu |
-| StripeTaxRegistration | 4 | 3 | 1 | 0 | 0 | ✅ | ✅ tofu |
+| StripeTaxRegistration | 166 | 3 | 163 | 0 | 0 | ✅ | ✅ tofu |
 | StripeWebhookEndpoint | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ tofu |
 
 ## Breadth: every GA resource, one disposition

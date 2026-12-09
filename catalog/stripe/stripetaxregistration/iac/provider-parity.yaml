@@ -6,23 +6,335 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# country_options is a nested attribute holding one block per country, which
-# distills to a single provider argument. The spec is flat: fan-in mappings
-# record every spec leaf the module writes into the declared country's block.
+# country_options holds one nested block per country, and Stripe takes
+# exactly the block of the registration's country. The spec is flat: the
+# module writes the spec's type and the settings that refine it into the
+# declared country's block, so each country's settings map onto the same
+# spec fields.
 resources:
   stripe_tax_registration:
     mappings:
-      - spec: spec.type
-        arg: country_options
       - spec: spec.place_of_supply_scheme
-        arg: country_options
+        arg: country_options.ae.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ae.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.al.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.al.type
+      - spec: spec.type
+        arg: country_options.am.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ao.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ao.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.at.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.at.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.au.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.au.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.aw.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.aw.type
+      - spec: spec.type
+        arg: country_options.az.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ba.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ba.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bb.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bb.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bd.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bd.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.be.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.be.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bf.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bf.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bg.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bg.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bh.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bh.type
+      - spec: spec.type
+        arg: country_options.bj.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.bs.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.bs.type
+      - spec: spec.type
+        arg: country_options.by.type
       - spec: spec.province
-        arg: country_options
-      - spec: spec.state
-        arg: country_options
+        arg: country_options.ca.province_standard.province
+      - spec: spec.type
+        arg: country_options.ca.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.cd.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.cd.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ch.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ch.type
+      - spec: spec.type
+        arg: country_options.cl.type
+      - spec: spec.type
+        arg: country_options.cm.type
+      - spec: spec.type
+        arg: country_options.co.type
+      - spec: spec.type
+        arg: country_options.cr.type
+      - spec: spec.type
+        arg: country_options.cv.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.cy.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.cy.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.cz.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.cz.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.de.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.de.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.dk.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.dk.type
+      - spec: spec.type
+        arg: country_options.ec.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ee.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ee.type
+      - spec: spec.type
+        arg: country_options.eg.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.es.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.es.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.et.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.et.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.fi.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.fi.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.fr.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.fr.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.gb.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.gb.type
+      - spec: spec.type
+        arg: country_options.ge.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.gn.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.gn.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.gr.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.gr.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.hr.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.hr.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.hu.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.hu.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ie.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ie.type
+      - spec: spec.type
+        arg: country_options.in.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.is.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.is.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.it.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.it.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.jp.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.jp.type
+      - spec: spec.type
+        arg: country_options.ke.type
+      - spec: spec.type
+        arg: country_options.kg.type
+      - spec: spec.type
+        arg: country_options.kh.type
+      - spec: spec.type
+        arg: country_options.kr.type
+      - spec: spec.type
+        arg: country_options.kz.type
+      - spec: spec.type
+        arg: country_options.la.type
+      - spec: spec.type
+        arg: country_options.lk.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.lt.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.lt.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.lu.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.lu.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.lv.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.lv.type
+      - spec: spec.type
+        arg: country_options.ma.type
+      - spec: spec.type
+        arg: country_options.md.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.me.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.me.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.mk.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.mk.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.mr.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.mr.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.mt.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.mt.type
+      - spec: spec.type
+        arg: country_options.mx.type
+      - spec: spec.type
+        arg: country_options.my.type
+      - spec: spec.type
+        arg: country_options.ng.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.nl.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.nl.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.no.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.no.type
+      - spec: spec.type
+        arg: country_options.np.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.nz.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.nz.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.om.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.om.type
+      - spec: spec.type
+        arg: country_options.pe.type
+      - spec: spec.type
+        arg: country_options.ph.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.pl.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.pl.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.pt.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.pt.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.ro.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.ro.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.rs.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.rs.type
+      - spec: spec.type
+        arg: country_options.ru.type
+      - spec: spec.type
+        arg: country_options.sa.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.se.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.se.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.sg.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.sg.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.si.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.si.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.sk.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.sk.type
+      - spec: spec.type
+        arg: country_options.sn.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.sr.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.sr.type
+      - spec: spec.type
+        arg: country_options.th.type
+      - spec: spec.type
+        arg: country_options.tj.type
+      - spec: spec.type
+        arg: country_options.tr.type
+      - spec: spec.type
+        arg: country_options.tw.type
+      - spec: spec.type
+        arg: country_options.tz.type
+      - spec: spec.type
+        arg: country_options.ua.type
+      - spec: spec.type
+        arg: country_options.ug.type
       - spec: spec.jurisdiction
-        arg: country_options
-      - spec: spec.state_sales_tax_elections.type
-        arg: country_options
-      - spec: spec.state_sales_tax_elections.jurisdiction
-        arg: country_options
+        arg: country_options.us.local_amusement_tax.jurisdiction
+      - spec: spec.jurisdiction
+        arg: country_options.us.local_lease_tax.jurisdiction
+      - spec: spec.state
+        arg: country_options.us.state
+      - spec: spec.state_sales_tax_elections
+        arg: country_options.us.state_sales_tax.elections
+      - spec: spec.type
+        arg: country_options.us.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.uy.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.uy.type
+      - spec: spec.type
+        arg: country_options.uz.type
+      - spec: spec.type
+        arg: country_options.vn.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.za.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.za.type
+      - spec: spec.type
+        arg: country_options.zm.type
+      - spec: spec.place_of_supply_scheme
+        arg: country_options.zw.standard.place_of_supply_scheme
+      - spec: spec.type
+        arg: country_options.zw.type

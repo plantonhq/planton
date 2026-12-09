@@ -120,6 +120,28 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessApplicationSpec Custom Validat
 			}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+		ginkgo.It("accepts an infrastructure app whose target criteria use the rule format", func() {
+			in := validApp()
+			in.Spec.Type = CloudflareZeroTrustAccessApplicationType_infrastructure
+			in.Spec.Domain = ""
+			in.Spec.TargetCriteria = []*CloudflareZeroTrustAccessApplicationTargetCriteria{
+				{
+					Port:     22,
+					Protocol: CloudflareZeroTrustAccessApplicationTargetCriteria_SSH,
+					Include: &CloudflareZeroTrustAccessApplicationTargetRule{
+						Tags: []*CloudflareZeroTrustAccessApplicationTargetTag{{Key: "env", Values: []string{"prod", "staging"}}},
+					},
+					Require: &CloudflareZeroTrustAccessApplicationTargetRule{
+						Tags: []*CloudflareZeroTrustAccessApplicationTargetTag{{Key: "team", Values: []string{"data"}}},
+					},
+					Exclude: &CloudflareZeroTrustAccessApplicationTargetRule{
+						TargetAttributes: &CloudflareZeroTrustAccessApplicationTargetHostnames{Hostname: []string{"db-legacy"}},
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts a self-hosted app protecting Workers through destinations, with no domain", func() {
 			in := validApp()
 			in.Spec.Domain = ""
@@ -213,6 +235,76 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessApplicationSpec Custom Validat
 				},
 			}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.Describe("target criteria formats", func() {
+			infra := func(tc *CloudflareZeroTrustAccessApplicationTargetCriteria) *CloudflareZeroTrustAccessApplication {
+				in := validApp()
+				in.Spec.Type = CloudflareZeroTrustAccessApplicationType_infrastructure
+				in.Spec.Domain = ""
+				tc.Port = 22
+				tc.Protocol = CloudflareZeroTrustAccessApplicationTargetCriteria_SSH
+				in.Spec.TargetCriteria = []*CloudflareZeroTrustAccessApplicationTargetCriteria{tc}
+				return in
+			}
+			hostnames := func(h ...string) *CloudflareZeroTrustAccessApplicationTargetRule {
+				return &CloudflareZeroTrustAccessApplicationTargetRule{TargetAttributes: &CloudflareZeroTrustAccessApplicationTargetHostnames{Hostname: h}}
+			}
+			legacy := []*CloudflareZeroTrustAccessApplicationTargetAttribute{{Name: "hostname", Values: []string{"db-1"}}}
+
+			ginkgo.It("rejects a criterion that sets both include and the legacy target_attributes", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					TargetAttributes: legacy,
+					Include:          hostnames("db-1"),
+				}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects a criterion that sets neither format", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects require or exclude without include", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					TargetAttributes: legacy,
+					Exclude:          hostnames("db-2"),
+				}))).ToNot(gomega.BeNil())
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Require: hostnames("db-2"),
+				}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects a rule with no selector", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: &CloudflareZeroTrustAccessApplicationTargetRule{},
+				}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects a tag key listed twice in one rule", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: &CloudflareZeroTrustAccessApplicationTargetRule{Tags: []*CloudflareZeroTrustAccessApplicationTargetTag{
+						{Key: "env", Values: []string{"prod"}},
+						{Key: "env", Values: []string{"staging"}},
+					}},
+				}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects a tag with no values or an empty value", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: &CloudflareZeroTrustAccessApplicationTargetRule{Tags: []*CloudflareZeroTrustAccessApplicationTargetTag{{Key: "env"}}},
+				}))).ToNot(gomega.BeNil())
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: &CloudflareZeroTrustAccessApplicationTargetRule{Tags: []*CloudflareZeroTrustAccessApplicationTargetTag{{Key: "env", Values: []string{""}}}},
+				}))).ToNot(gomega.BeNil())
+			})
+
+			ginkgo.It("rejects a hostname selector with no hostnames or an empty hostname", func() {
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: hostnames(),
+				}))).ToNot(gomega.BeNil())
+				gomega.Expect(protovalidate.Validate(infra(&CloudflareZeroTrustAccessApplicationTargetCriteria{
+					Include: hostnames(""),
+				}))).ToNot(gomega.BeNil())
+			})
 		})
 
 		ginkgo.It("rejects a policy ref without a policy id", func() {

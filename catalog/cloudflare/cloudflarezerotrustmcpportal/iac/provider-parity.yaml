@@ -2,33 +2,9 @@
 # Records only divergences from exact-name matching against
 # cloudflare_zero_trust_access_ai_controls_mcp_portal at the pinned provider
 # version. Unlisted arguments (account_id, hostname, name, description,
-# code_mode, secure_web_gateway) match spec fields by exact name.
-resources:
-  cloudflare_zero_trust_access_ai_controls_mcp_portal:
-    mappings:
-      # servers is a nested list attribute; fan-in of every spec leaf.
-      - spec: spec.servers.server_id
-        arg: servers
-      - spec: spec.servers.default_disabled
-        arg: servers
-      - spec: spec.servers.on_behalf
-        arg: servers
-      - spec: spec.servers.updated_prompts.name
-        arg: servers
-      - spec: spec.servers.updated_prompts.alias
-        arg: servers
-      - spec: spec.servers.updated_prompts.description
-        arg: servers
-      - spec: spec.servers.updated_prompts.enabled
-        arg: servers
-      - spec: spec.servers.updated_tools.name
-        arg: servers
-      - spec: spec.servers.updated_tools.alias
-        arg: servers
-      - spec: spec.servers.updated_tools.description
-        arg: servers
-      - spec: spec.servers.updated_tools.enabled
-        arg: servers
+# code_mode, secure_web_gateway, and every child of servers, including each
+# server's updated_prompts and updated_tools) match spec fields by exact name.
+resources: {}
 specExclusions:
   # The portal's user-supplied identity: the module wires it into the
   # provider's resource id (not an accounted argument).

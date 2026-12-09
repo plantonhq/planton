@@ -52,13 +52,10 @@ resources:
       # through destination_name - see specExclusions).
       - arg: delivery_destination_arn
         spec: spec.vended.deliveries.destination_arn
-      # The provider's object-typed attribute censuses as ONE leaf (its
-      # members are not separate arguments at the pin); the spec models
-      # the two members honestly - suffix_path carries the mapping and
-      # enable_hive_compatible_path is its second home (see
-      # specExclusions - the one-arg-two-homes class).
+      # The spec drops the provider's delivery_ infix; the members match
+      # by name.
       - arg: s3_delivery_configuration
-        spec: spec.vended.deliveries.s3_configuration.suffix_path
+        spec: spec.vended.deliveries.s3_configuration
     exclusions:
       # The fold's parent linkage: deliveries always ride this
       # instance's source.
@@ -95,7 +92,3 @@ specExclusions:
     reason: the fold key - Planton-side identity for the for_each entry and the delivery_ids/delivery_arns output maps, never an AWS argument
   - field: spec.vended.deliveries.destination_name
     reason: second home of delivery_destination_arn -- an owned destination referenced by name resolves to its created ARN in the modules
-  # The other member of the s3_delivery_configuration object attribute
-  # (censused as one leaf; suffix_path carries the mapping).
-  - field: spec.vended.deliveries.s3_configuration.enable_hive_compatible_path
-    reason: second home of s3_delivery_configuration -- the provider's object-typed attribute censuses as one leaf and both members render from it

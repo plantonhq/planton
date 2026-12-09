@@ -13,20 +13,14 @@ resources:
       # to spec.region.
       - arg: region
         spec: spec.region
-      # The provider leaves encryption_configuration and
-      # maintenance_configuration UNTYPED (ObjectAttributes awaiting
-      # plugin protocol v6) - each is one opaque leaf at the pin,
-      # typed by the spec.
       - arg: encryption_configuration
-        spec: spec.encryption.sse_algorithm
-      - arg: encryption_configuration
-        spec: spec.encryption.kms_key_arn
-      - arg: maintenance_configuration
+        spec: spec.encryption
+      # The maintenance job's enabled/disabled status reads as the spec's
+      # disabled switch; its settings sit directly on the spec message.
+      - arg: maintenance_configuration.iceberg_unreferenced_file_removal.status
         spec: spec.unreferenced_file_removal.disabled
-      - arg: maintenance_configuration
-        spec: spec.unreferenced_file_removal.non_current_days
-      - arg: maintenance_configuration
-        spec: spec.unreferenced_file_removal.unreferenced_days
+      - arg: maintenance_configuration.iceberg_unreferenced_file_removal.settings
+        spec: spec.unreferenced_file_removal
     exclusions:
       - arg: name
         reason: metadata.name is the bucket name on both engines -- never free-form spec surface
@@ -67,24 +61,18 @@ resources:
       # Tables fold in as the name-keyed list under their namespace.
       - arg: name
         spec: spec.namespaces.tables.name
-      # The provider leaves encryption_configuration and
-      # maintenance_configuration UNTYPED (ObjectAttributes awaiting
-      # plugin protocol v6) - each is one opaque leaf at the pin,
-      # typed by the spec.
       - arg: encryption_configuration
-        spec: spec.namespaces.tables.encryption.sse_algorithm
-      - arg: encryption_configuration
-        spec: spec.namespaces.tables.encryption.kms_key_arn
-      - arg: maintenance_configuration
+        spec: spec.namespaces.tables.encryption
+      # Each maintenance job's enabled/disabled status reads as the spec's
+      # disabled switch; its settings sit directly on the spec message.
+      - arg: maintenance_configuration.iceberg_compaction.status
         spec: spec.namespaces.tables.compaction.disabled
-      - arg: maintenance_configuration
-        spec: spec.namespaces.tables.compaction.target_file_size_mb
-      - arg: maintenance_configuration
+      - arg: maintenance_configuration.iceberg_compaction.settings
+        spec: spec.namespaces.tables.compaction
+      - arg: maintenance_configuration.iceberg_snapshot_management.status
         spec: spec.namespaces.tables.snapshot_management.disabled
-      - arg: maintenance_configuration
-        spec: spec.namespaces.tables.snapshot_management.max_snapshot_age_hours
-      - arg: maintenance_configuration
-        spec: spec.namespaces.tables.snapshot_management.min_snapshots_to_keep
+      - arg: maintenance_configuration.iceberg_snapshot_management.settings
+        spec: spec.namespaces.tables.snapshot_management
       - arg: metadata.iceberg.properties
         spec: spec.namespaces.tables.properties
       - arg: metadata.iceberg.schema.field.name

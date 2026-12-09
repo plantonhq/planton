@@ -11,37 +11,22 @@
 # are wired by the module, never user surface.
 
 resources:
-  cloudflare_queue:
-    mappings:
-      # The provider's settings is one nested object attribute (a single
-      # configurable argument); the spec models its contents as a typed
-      # message under the same nested names. Fan-in mappings record every
-      # spec leaf the argument realizes.
-      - spec: spec.settings.delivery_delay
-        arg: settings
-      - spec: spec.settings.delivery_paused
-        arg: settings
-      - spec: spec.settings.message_retention_period
-        arg: settings
   cloudflare_queue_consumer:
     specRoot: spec.consumer
-    mappings:
-      # Same nested-object fan-in as the queue's settings: the consumer's
-      # tuning knobs live in one settings argument.
-      - spec: spec.consumer.settings.batch_size
-        arg: settings
-      - spec: spec.consumer.settings.max_concurrency
-        arg: settings
-      - spec: spec.consumer.settings.max_retries
-        arg: settings
-      - spec: spec.consumer.settings.max_wait_time_ms
-        arg: settings
-      - spec: spec.consumer.settings.retry_delay
-        arg: settings
-      - spec: spec.consumer.settings.visibility_timeout_ms
-        arg: settings
     exclusions:
       - arg: account_id
         reason: shared account scope -- wired by the module from the same credential-resolved account the queue uses
       - arg: queue_id
         reason: wired by the module to the queue this kind just created -- the consumer has no independent target
+      # The provider's schema carries a third consumer type, "notification",
+      # whose destinations these are. Cloudflare's Queues API refuses that
+      # type: creating a consumer with {"type":"notification"} answers 400
+      # code 10026 "Could not parse request body" while {"type":"http_pull"}
+      # creates (measured on a test account). A field for them would be a
+      # setting that can never apply.
+      - arg: settings.email
+        reason: destination of the notification consumer type, which Cloudflare's Queues API refuses (400 code 10026) -- model it once Cloudflare accepts the type
+      - arg: settings.pagerduty
+        reason: destination of the notification consumer type, which Cloudflare's Queues API refuses (400 code 10026) -- model it once Cloudflare accepts the type
+      - arg: settings.webhooks
+        reason: destination of the notification consumer type, which Cloudflare's Queues API refuses (400 code 10026) -- model it once Cloudflare accepts the type

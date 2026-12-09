@@ -8,13 +8,11 @@ resources:
     mappings:
       # The provider's config is a list constrained to exactly one element
       # per resource; the spec's association rows fan out one resource per
-      # row, so every row leaf realizes the config argument.
-      - spec: spec.hostname_associations.hostname
+      # row, so each row mirrors config. hostname and enabled match by name.
+      - spec: spec.hostname_associations
         arg: config
       - spec: spec.hostname_associations.certificate_id
-        arg: config
-      - spec: spec.hostname_associations.enabled
-        arg: config
+        arg: config.cert_id
   cloudflare_authenticated_origin_pulls_settings:
     mappings:
       # The zone-wide toggle folds in as zone_enabled -- a plain "enabled"

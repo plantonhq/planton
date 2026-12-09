@@ -19,8 +19,6 @@ resources:
       # The provider nests query parameters under config_parameter blocks
       # with parameter_key/parameter_value member names; the spec keeps the
       # catalog-wide name/value entry shape.
-      - spec: spec.config_parameters
-        arg: config_parameter
       - spec: spec.config_parameters.name
         arg: config_parameter.parameter_key
       - spec: spec.config_parameters.value

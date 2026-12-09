@@ -68,6 +68,8 @@ resources:
     exclusions:
       - arg: parent
         reason: wired by the module to the agent it creates -- a tool belongs to this agent and no other
+      - arg: data_store_spec.fallback_prompt
+        reason: Google's required fallback prompt block carries no settings -- the module always sends it empty with a data store tool
   # Tool versions are folded under their tool.
   google_dialogflow_cx_tool_version:
     specRoot: spec.tools.versions
@@ -77,6 +79,8 @@ resources:
     exclusions:
       - arg: parent
         reason: wired by the module to the tool the version is declared under -- a version belongs to that tool and no other
+      - arg: tool.data_store_spec.fallback_prompt
+        reason: Google's required fallback prompt block carries no settings -- the module always sends it empty with a data store tool
   google_dialogflow_cx_version:
     specRoot: spec.versions
     mappings:

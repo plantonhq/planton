@@ -9,16 +9,26 @@
 resources:
   aws_security_group:
     mappings:
-      # The inline rule sets are each ONE provider argument in the schema
-      # artifact (the provider declares them attribute-mode). One provider
-      # argument, many spec homes -- the redrive-policy pattern: the rule's
-      # required core (protocol) carries the mapping; every sibling member
-      # is recorded under specExclusions with the inline member it renders
-      # to.
-      - spec: spec.ingress.protocol
-        arg: ingress
-      - spec: spec.egress.protocol
-        arg: egress
+      # The inline rule members the spec names for what they hold: CIDR
+      # lists by address family, the self flag as a self reference, and
+      # the peer groups by the direction they face (sources on ingress,
+      # destinations on egress). The other members match by name.
+      - spec: spec.ingress.ipv4_cidrs
+        arg: ingress.cidr_blocks
+      - spec: spec.ingress.ipv6_cidrs
+        arg: ingress.ipv6_cidr_blocks
+      - spec: spec.ingress.source_security_group_ids
+        arg: ingress.security_groups
+      - spec: spec.ingress.self_reference
+        arg: ingress.self
+      - spec: spec.egress.ipv4_cidrs
+        arg: egress.cidr_blocks
+      - spec: spec.egress.ipv6_cidrs
+        arg: egress.ipv6_cidr_blocks
+      - spec: spec.egress.destination_security_group_ids
+        arg: egress.security_groups
+      - spec: spec.egress.self_reference
+        arg: egress.self
     exclusions:
       - arg: name
         reason: wired by the module from metadata.name -- the group name is platform naming, never free-form spec surface
@@ -40,43 +50,9 @@ resources:
         reason: wired by the module to the id of the group this kind creates -- never free-form user surface
 
 specExclusions:
-  # One provider argument, many spec homes: every member of a rule entry
-  # renders into the group's ingress (or egress) inline argument. The
-  # identity member (protocol) carries the mapping above; each sibling is
-  # recorded here with the inline member it renders to.
-  - field: spec.ingress.from_port
-    reason: renders into the ingress inline rule (from_port)
-  - field: spec.ingress.to_port
-    reason: renders into the ingress inline rule (to_port)
-  - field: spec.ingress.ipv4_cidrs
-    reason: renders into the ingress inline rule (cidr_blocks)
-  - field: spec.ingress.ipv6_cidrs
-    reason: renders into the ingress inline rule (ipv6_cidr_blocks)
-  - field: spec.ingress.prefix_list_ids
-    reason: renders into the ingress inline rule (prefix_list_ids)
-  - field: spec.ingress.source_security_group_ids
-    reason: renders into the ingress inline rule (security_groups)
+  # The rule message is shared by both directions; each direction's peer
+  # field for the other side reaches no argument.
   - field: spec.ingress.destination_security_group_ids
     reason: egress-direction field on the shared rule message -- CEL forbids it on ingress rules (dead-config guard); renders nowhere in this direction
-  - field: spec.ingress.self_reference
-    reason: renders into the ingress inline rule (self)
-  - field: spec.ingress.description
-    reason: renders into the ingress inline rule (description)
-  - field: spec.egress.from_port
-    reason: renders into the egress inline rule (from_port)
-  - field: spec.egress.to_port
-    reason: renders into the egress inline rule (to_port)
-  - field: spec.egress.ipv4_cidrs
-    reason: renders into the egress inline rule (cidr_blocks)
-  - field: spec.egress.ipv6_cidrs
-    reason: renders into the egress inline rule (ipv6_cidr_blocks)
-  - field: spec.egress.prefix_list_ids
-    reason: renders into the egress inline rule (prefix_list_ids)
-  - field: spec.egress.destination_security_group_ids
-    reason: renders into the egress inline rule (security_groups)
   - field: spec.egress.source_security_group_ids
     reason: ingress-direction field on the shared rule message -- CEL forbids it on egress rules (dead-config guard); renders nowhere in this direction
-  - field: spec.egress.self_reference
-    reason: renders into the egress inline rule (self)
-  - field: spec.egress.description
-    reason: renders into the egress inline rule (description)

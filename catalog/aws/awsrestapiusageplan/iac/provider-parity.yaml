@@ -20,28 +20,12 @@ resources:
       # The per-method throttle set pluralizes descriptively in the spec.
       - arg: api_stages.throttle
         spec: spec.api_stages.method_throttles
-      - arg: api_stages.throttle.path
-        spec: spec.api_stages.method_throttles.path
-      - arg: api_stages.throttle.burst_limit
-        spec: spec.api_stages.method_throttles.burst_limit
-      - arg: api_stages.throttle.rate_limit
-        spec: spec.api_stages.method_throttles.rate_limit
       # The provider's settings wrappers; the spec names the concepts
       # directly.
       - arg: quota_settings
         spec: spec.quota
-      - arg: quota_settings.limit
-        spec: spec.quota.limit
-      - arg: quota_settings.period
-        spec: spec.quota.period
-      - arg: quota_settings.offset
-        spec: spec.quota.offset
       - arg: throttle_settings
         spec: spec.throttle
-      - arg: throttle_settings.burst_limit
-        spec: spec.throttle.burst_limit
-      - arg: throttle_settings.rate_limit
-        spec: spec.throttle.rate_limit
     exclusions:
       - arg: name
         reason: metadata.name is the naming basis on both engines -- never free-form spec surface

@@ -31,7 +31,7 @@ how far that has progressed.
 | Supporting schema (pinned by this catalog's modules) | `aws@6.69.1` |
 | Kinds in the catalog | 66 |
 | Distinct provider resources consumed | 113 |
-| Spec fields authored across all kinds | 2231 |
+| Spec fields authored across all kinds | 2265 |
 | Module pins on `aws` | `~> 6.58` × 1 |
 | Module pins on `cloudflare` | `~> 5.30` × 66 |
 | Module pins on `tls` | `~> 4.0` × 1 |
@@ -71,71 +71,71 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
-| CloudflareAccountApiToken | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareAiGateway | 30 | 18 | 12 | 0 | 0 | ✅ | — |
-| CloudflareAuthenticatedOriginPulls | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareAccountApiToken | 10 | 6 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareAiGateway | 98 | 73 | 25 | 0 | 0 | ✅ | — |
+| CloudflareAuthenticatedOriginPulls | 6 | 2 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareAuthenticatedOriginPullsCertificate | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareBotManagement | 23 | 22 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareCacheSettings | 12 | 6 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareBotManagement | 27 | 27 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareCacheSettings | 22 | 6 | 16 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCertificatePack | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareCustomHostname | 6 | 5 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareCustomHostname | 21 | 21 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareCustomHostnameFallbackOrigin | 2 | 2 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareCustomSslCertificate | 9 | 8 | 1 | 0 | 0 | ✅ | — |
-| CloudflareD1Database | 6 | 2 | 3 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareDnsRecord | 13 | 11 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareDnsZone | 38 | 21 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareCustomSslCertificate | 9 | 9 | 0 | 0 | 0 | ✅ | — |
+| CloudflareD1Database | 6 | 3 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareDnsRecord | 50 | 14 | 36 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareDnsZone | 84 | 35 | 44 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareEmailRoutingAddress | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareEmailRoutingRule | 8 | 4 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareEmailRoutingZone | 12 | 4 | 4 | 4 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareHealthcheck | 14 | 11 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareHyperdriveConfig | 7 | 3 | 4 | 0 | 0 | ✅ | — |
-| CloudflareIpAccessRule | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareEmailRoutingRule | 11 | 8 | 1 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareEmailRoutingZone | 13 | 4 | 5 | 4 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareHealthcheck | 22 | 20 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareHyperdriveConfig | 19 | 18 | 1 | 0 | 0 | ✅ | — |
+| CloudflareIpAccessRule | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareKvNamespace | 4 | 3 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareList | 5 | 4 | 0 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareListItem | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareLoadBalancer | 21 | 11 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareList | 16 | 4 | 0 | 12 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareListItem | 14 | 14 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareLoadBalancer | 70 | 62 | 8 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareLoadBalancerMonitor | 17 | 16 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareLoadBalancerPool | 16 | 10 | 4 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareLogpushJob | 17 | 13 | 4 | 0 | 0 | ✅ | — |
+| CloudflareLoadBalancerPool | 29 | 26 | 1 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareLogpushJob | 29 | 26 | 3 | 0 | 0 | ✅ | — |
 | CloudflareMtlsCertificate | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareNotificationPolicy | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareNotificationPolicy | 62 | 59 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareNotificationWebhook | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareOriginCaCertificate | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflarePagesProject | 9 | 4 | 5 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareQueue | 10 | 6 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareR2Bucket | 35 | 23 | 12 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareRuleset | 7 | 5 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflarePagesProject | 75 | 41 | 28 | 6 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareQueue | 20 | 15 | 0 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareR2Bucket | 59 | 23 | 34 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareRuleset | 176 | 166 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSecretsStore | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareSecretsStoreSecret | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareSnippet | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareSnippetRules | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareSnippet | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareSnippetRules | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareTurnstileWidget | 9 | 9 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareWaitingRoom | 25 | 21 | 3 | 1 | 0 | ✅ | — |
+| CloudflareWaitingRoom | 30 | 25 | 3 | 2 | 0 | ✅ | — |
 | CloudflareWaitingRoomEvent | 17 | 17 | 0 | 0 | 0 | ✅ | — |
 | CloudflareWebAnalyticsSite | 12 | 6 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareWorker | 46 | 14 | 22 | 10 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareWorker | 152 | 75 | 60 | 17 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareWorkersKvPair | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareWorkflow | 9 | 5 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessApplication | 39 | 29 | 10 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessGroup | 7 | 4 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessIdentityProvider | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessInfrastructureTarget | 4 | 3 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustAccessPolicy | 15 | 9 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareWorkflow | 10 | 10 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessApplication | 246 | 121 | 5 | 120 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessGroup | 127 | 127 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessIdentityProvider | 45 | 45 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessInfrastructureTarget | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustAccessPolicy | 140 | 140 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessServiceToken | 8 | 8 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDeviceCustomProfile | 34 | 25 | 7 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDeviceDefaultProfile | 29 | 20 | 8 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDevicePostureRule | 8 | 6 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustDnsLocation | 9 | 6 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustGatewayPolicy | 13 | 9 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustGatewaySettings | 10 | 3 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustList | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustMcpPortal | 7 | 6 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustMcpServer | 11 | 9 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustOrganization | 25 | 19 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZeroTrustTunnel | 8 | 5 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDeviceCustomProfile | 49 | 38 | 4 | 7 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDeviceDefaultProfile | 43 | 31 | 6 | 6 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDevicePostureRule | 51 | 51 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustDnsLocation | 17 | 17 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustGatewayPolicy | 78 | 75 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustGatewaySettings | 52 | 38 | 11 | 3 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustList | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustMcpPortal | 17 | 17 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustMcpServer | 17 | 17 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustOrganization | 39 | 38 | 0 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZeroTrustTunnel | 44 | 5 | 38 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustTunnelRoute | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustTunnelVirtualNetwork | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareZoneSettings | 16 | 5 | 9 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareZoneSettings | 18 | 9 | 7 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZoneTlsSettings | 16 | 6 | 9 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 
 ## Breadth: every GA resource, one disposition

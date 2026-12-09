@@ -81,8 +81,6 @@ resources:
       - arg: connection_id
         spec: spec.routes.integration.vpc_link_id
       # The single-flag TLS wrapper flattens to its one leaf.
-      - arg: tls_config
-        spec: spec.routes.integration.tls_insecure_skip_verification
       - arg: tls_config.insecure_skip_verification
         spec: spec.routes.integration.tls_insecure_skip_verification
     exclusions:
@@ -223,10 +221,6 @@ resources:
         spec: spec.stage.client_certificate.existing_certificate_id
       - arg: access_log_settings
         spec: spec.stage.access_log
-      - arg: access_log_settings.destination_arn
-        spec: spec.stage.access_log.destination_arn
-      - arg: access_log_settings.format
-        spec: spec.stage.access_log.format
     exclusions:
       - arg: rest_api_id
         reason: module-wired parent linkage to the API created in the same plan
@@ -255,26 +249,6 @@ resources:
       # The provider's settings wrapper; the spec names the knobs directly.
       - arg: settings
         spec: spec.stage.method_settings
-      - arg: settings.metrics_enabled
-        spec: spec.stage.method_settings.metrics_enabled
-      - arg: settings.logging_level
-        spec: spec.stage.method_settings.logging_level
-      - arg: settings.data_trace_enabled
-        spec: spec.stage.method_settings.data_trace_enabled
-      - arg: settings.throttling_burst_limit
-        spec: spec.stage.method_settings.throttling_burst_limit
-      - arg: settings.throttling_rate_limit
-        spec: spec.stage.method_settings.throttling_rate_limit
-      - arg: settings.caching_enabled
-        spec: spec.stage.method_settings.caching_enabled
-      - arg: settings.cache_ttl_in_seconds
-        spec: spec.stage.method_settings.cache_ttl_in_seconds
-      - arg: settings.cache_data_encrypted
-        spec: spec.stage.method_settings.cache_data_encrypted
-      - arg: settings.require_authorization_for_cache_control
-        spec: spec.stage.method_settings.require_authorization_for_cache_control
-      - arg: settings.unauthorized_cache_control_header_strategy
-        spec: spec.stage.method_settings.unauthorized_cache_control_header_strategy
     exclusions:
       - arg: rest_api_id
         reason: module-wired parent linkage to the API created in the same plan
@@ -293,13 +267,9 @@ resources:
         reason: provider-side merge of resource and provider-default tags -- reflects tags, carries no configuration of its own
 
 specExclusions:
-  # The definition-source discriminators and reference names the modules
-  # resolve to provider IDs.
+  # The definition-source discriminators the modules resolve into
+  # derived resources.
   - field: spec.routes.path
     reason: drives the DERIVED aws_api_gateway_resource tree (module plumbing above) and each method's resource placement
-  - field: spec.routes.authorizer_name
-    reason: resolved by the module to the created authorizer's ID (mapped on aws_api_gateway_method.authorizer_id)
-  - field: spec.routes.request_validator_name
-    reason: resolved by the module to the created validator's ID (mapped on aws_api_gateway_method.request_validator_id)
   - field: spec.stage.client_certificate.generate
     reason: drives whether the module creates aws_api_gateway_client_certificate or references an existing one

@@ -9,23 +9,11 @@
 resources:
   aws_bedrock_guardrail:
     mappings:
-      # The provider suffixes every policy family "_config"; the spec drops
-      # the redundant suffix. Exact matching resumes below each subtree.
-      - arg: content_policy_config
-        spec: spec.content_policy
-      - arg: topic_policy_config
-        spec: spec.topic_policy
-      - arg: word_policy_config
-        spec: spec.word_policy
-      - arg: sensitive_information_policy_config
-        spec: spec.sensitive_information_policy
-      - arg: contextual_grounding_policy_config
-        spec: spec.contextual_grounding_policy
       # The provider nests each safeguard tier under a one-element
       # tier_config block; the spec carries the tier leaf directly.
-      - arg: content_policy_config.tier_config
+      - arg: content_policy_config.tier_config.tier_name
         spec: spec.content_policy.tier
-      - arg: topic_policy_config.tier_config
+      - arg: topic_policy_config.tier_config.tier_name
         spec: spec.topic_policy.tier
       # Repeated families drop the provider's "_config" suffix too.
       - arg: content_policy_config.filters_config
@@ -44,8 +32,6 @@ resources:
         spec: spec.contextual_grounding_policy.filters
       # The provider nests the cross-region profile ARN under a
       # one-element block; the spec carries the ARN leaf directly.
-      - arg: cross_region_config
-        spec: spec.cross_region_profile
       - arg: cross_region_config.guardrail_profile_identifier
         spec: spec.cross_region_profile
     exclusions:

@@ -11,129 +11,124 @@
 # fields loosened to floats and CAA flags to a dynamic type. The spec
 # restructures that union into thirteen typed per-record-type messages
 # inside a oneof, with CEL rules tying each block to its record type --
-# the same payloads, strongly typed. Fan-in mappings record every spec
-# leaf the one data argument realizes.
+# the same payloads, strongly typed. Each data leaf therefore fans in to
+# every per-record-type field of the same name. settings matches by exact
+# name.
 
 resources:
   cloudflare_dns_record:
     mappings:
-      - spec: spec.caa.flags
-        arg: data
-      - spec: spec.caa.tag
-        arg: data
-      - spec: spec.caa.value
-        arg: data
       - spec: spec.cert.algorithm
-        arg: data
-      - spec: spec.cert.certificate
-        arg: data
-      - spec: spec.cert.key_tag
-        arg: data
-      - spec: spec.cert.type
-        arg: data
+        arg: data.algorithm
       - spec: spec.dnskey.algorithm
-        arg: data
-      - spec: spec.dnskey.flags
-        arg: data
-      - spec: spec.dnskey.protocol
-        arg: data
-      - spec: spec.dnskey.public_key
-        arg: data
+        arg: data.algorithm
       - spec: spec.ds.algorithm
-        arg: data
-      - spec: spec.ds.digest
-        arg: data
-      - spec: spec.ds.digest_type
-        arg: data
-      - spec: spec.ds.key_tag
-        arg: data
-      - spec: spec.https.priority
-        arg: data
-      - spec: spec.https.target
-        arg: data
-      - spec: spec.https.value
-        arg: data
-      - spec: spec.loc.altitude
-        arg: data
-      - spec: spec.loc.lat_degrees
-        arg: data
-      - spec: spec.loc.lat_direction
-        arg: data
-      - spec: spec.loc.lat_minutes
-        arg: data
-      - spec: spec.loc.lat_seconds
-        arg: data
-      - spec: spec.loc.long_degrees
-        arg: data
-      - spec: spec.loc.long_direction
-        arg: data
-      - spec: spec.loc.long_minutes
-        arg: data
-      - spec: spec.loc.long_seconds
-        arg: data
-      - spec: spec.loc.precision_horz
-        arg: data
-      - spec: spec.loc.precision_vert
-        arg: data
-      - spec: spec.loc.size
-        arg: data
-      - spec: spec.naptr.flags
-        arg: data
-      - spec: spec.naptr.order
-        arg: data
-      - spec: spec.naptr.preference
-        arg: data
-      - spec: spec.naptr.regex
-        arg: data
-      - spec: spec.naptr.replacement
-        arg: data
-      - spec: spec.naptr.service
-        arg: data
-      - spec: spec.settings.flatten_cname
-        arg: settings
-      - spec: spec.settings.ipv4_only
-        arg: settings
-      - spec: spec.settings.ipv6_only
-        arg: settings
-      - spec: spec.smimea.certificate
-        arg: data
-      - spec: spec.smimea.matching_type
-        arg: data
-      - spec: spec.smimea.selector
-        arg: data
-      - spec: spec.smimea.usage
-        arg: data
-      - spec: spec.srv.port
-        arg: data
-      - spec: spec.srv.priority
-        arg: data
-      - spec: spec.srv.target
-        arg: data
-      - spec: spec.srv.weight
-        arg: data
+        arg: data.algorithm
       - spec: spec.sshfp.algorithm
-        arg: data
-      - spec: spec.sshfp.fingerprint
-        arg: data
-      - spec: spec.sshfp.type
-        arg: data
-      - spec: spec.svcb.priority
-        arg: data
-      - spec: spec.svcb.target
-        arg: data
-      - spec: spec.svcb.value
-        arg: data
+        arg: data.algorithm
+      - spec: spec.loc.altitude
+        arg: data.altitude
+      - spec: spec.cert.certificate
+        arg: data.certificate
+      - spec: spec.smimea.certificate
+        arg: data.certificate
       - spec: spec.tlsa.certificate
-        arg: data
+        arg: data.certificate
+      - spec: spec.ds.digest
+        arg: data.digest
+      - spec: spec.ds.digest_type
+        arg: data.digest_type
+      - spec: spec.sshfp.fingerprint
+        arg: data.fingerprint
+      - spec: spec.caa.flags
+        arg: data.flags
+      - spec: spec.dnskey.flags
+        arg: data.flags
+      - spec: spec.naptr.flags
+        arg: data.flags
+      - spec: spec.cert.key_tag
+        arg: data.key_tag
+      - spec: spec.ds.key_tag
+        arg: data.key_tag
+      - spec: spec.loc.lat_degrees
+        arg: data.lat_degrees
+      - spec: spec.loc.lat_direction
+        arg: data.lat_direction
+      - spec: spec.loc.lat_minutes
+        arg: data.lat_minutes
+      - spec: spec.loc.lat_seconds
+        arg: data.lat_seconds
+      - spec: spec.loc.long_degrees
+        arg: data.long_degrees
+      - spec: spec.loc.long_direction
+        arg: data.long_direction
+      - spec: spec.loc.long_minutes
+        arg: data.long_minutes
+      - spec: spec.loc.long_seconds
+        arg: data.long_seconds
+      - spec: spec.smimea.matching_type
+        arg: data.matching_type
       - spec: spec.tlsa.matching_type
-        arg: data
-      - spec: spec.tlsa.selector
-        arg: data
-      - spec: spec.tlsa.usage
-        arg: data
+        arg: data.matching_type
+      - spec: spec.naptr.order
+        arg: data.order
+      - spec: spec.srv.port
+        arg: data.port
+      - spec: spec.loc.precision_horz
+        arg: data.precision_horz
+      - spec: spec.loc.precision_vert
+        arg: data.precision_vert
+      - spec: spec.naptr.preference
+        arg: data.preference
+      - spec: spec.https.priority
+        arg: data.priority
+      - spec: spec.srv.priority
+        arg: data.priority
+      - spec: spec.svcb.priority
+        arg: data.priority
       - spec: spec.uri.priority
-        arg: data
+        arg: data.priority
+      - spec: spec.dnskey.protocol
+        arg: data.protocol
+      - spec: spec.dnskey.public_key
+        arg: data.public_key
+      - spec: spec.naptr.regex
+        arg: data.regex
+      - spec: spec.naptr.replacement
+        arg: data.replacement
+      - spec: spec.smimea.selector
+        arg: data.selector
+      - spec: spec.tlsa.selector
+        arg: data.selector
+      - spec: spec.naptr.service
+        arg: data.service
+      - spec: spec.loc.size
+        arg: data.size
+      - spec: spec.caa.tag
+        arg: data.tag
+      - spec: spec.https.target
+        arg: data.target
+      - spec: spec.srv.target
+        arg: data.target
+      - spec: spec.svcb.target
+        arg: data.target
       - spec: spec.uri.target
-        arg: data
+        arg: data.target
+      - spec: spec.cert.type
+        arg: data.type
+      - spec: spec.sshfp.type
+        arg: data.type
+      - spec: spec.smimea.usage
+        arg: data.usage
+      - spec: spec.tlsa.usage
+        arg: data.usage
+      - spec: spec.caa.value
+        arg: data.value
+      - spec: spec.https.value
+        arg: data.value
+      - spec: spec.svcb.value
+        arg: data.value
+      - spec: spec.srv.weight
+        arg: data.weight
       - spec: spec.uri.weight
-        arg: data
+        arg: data.weight

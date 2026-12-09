@@ -821,7 +821,7 @@ func (x *CloudflareRulesetExposedCredentialCheck) GetPasswordExpression() string
 //	compress_response: algorithms
 //	serve_error:       asset_name, content, content_type, status_code
 //	set_config:        ssl, security_level, autominify, polish, rocket_loader, bic, webmcp_*, ... (see fields)
-//	set_cache_settings: cache, edge_ttl, browser_ttl, serve_stale, cache_key, cache_reserve, vary, ...
+//	set_cache_settings: cache, edge_ttl, browser_ttl, serve_stale, cache_key, cache_reserve, vary, origin_range_requests, ...
 //	set_cache_control: max_age, s_maxage, stale_while_revalidate, private, no_cache, ...
 //	set_cache_tags:    operation, values, expression
 //	log_custom_field:  cookie_fields, request_fields, response_fields, ...
@@ -1001,9 +1001,17 @@ type CloudflareRulesetActionParameters struct {
 	// at most 100 packs. This does not turn the WebMCP bridge itself on (see
 	// webmcp_enabled). Allowed only on set_config rules. Changes apply in
 	// place.
-	WebmcpPacks   *CloudflareRulesetStringList `protobuf:"bytes,81,opt,name=webmcp_packs,json=webmcpPacks,proto3" json:"webmcp_packs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WebmcpPacks *CloudflareRulesetStringList `protobuf:"bytes,81,opt,name=webmcp_packs,json=webmcpPacks,proto3" json:"webmcp_packs,omitempty"`
+	// Whether Cloudflare fetches a large asset from the origin as a series of
+	// cache-aligned byte ranges instead of one whole-body request. A cache
+	// rule setting (set_cache_settings, phase http_request_cache_settings).
+	// It does not make a response cacheable on its own, file-size limits
+	// apply to the whole object rather than the requested range, and Cache
+	// Reserve does not use origin range requests. Unset leaves the setting
+	// out of the rule, so the zone keeps its platform default.
+	OriginRangeRequests *CloudflareRulesetOriginRangeRequests `protobuf:"bytes,82,opt,name=origin_range_requests,json=originRangeRequests,proto3" json:"origin_range_requests,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CloudflareRulesetActionParameters) Reset() {
@@ -1599,6 +1607,13 @@ func (x *CloudflareRulesetActionParameters) GetWebmcpEnabled() bool {
 func (x *CloudflareRulesetActionParameters) GetWebmcpPacks() *CloudflareRulesetStringList {
 	if x != nil {
 		return x.WebmcpPacks
+	}
+	return nil
+}
+
+func (x *CloudflareRulesetActionParameters) GetOriginRangeRequests() *CloudflareRulesetOriginRangeRequests {
+	if x != nil {
+		return x.OriginRangeRequests
 	}
 	return nil
 }
@@ -3406,6 +3421,57 @@ func (x *CloudflareRulesetCacheReserve) GetMinimumFileSize() int64 {
 	return 0
 }
 
+// CloudflareRulesetOriginRangeRequests controls origin range requests for
+// large assets.
+type CloudflareRulesetOriginRangeRequests struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether to use origin range requests: on (fetch matching, eligible GET
+	// requests from the origin in byte ranges), off (never generate origin
+	// range requests; Cloudflare can still serve ranges from a complete
+	// cached file), or default (no override; the zone gets Cloudflare's
+	// platform default). Required whenever origin_range_requests is set.
+	Mode          string `protobuf:"bytes,1,opt,name=mode,proto3" json:"mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareRulesetOriginRangeRequests) Reset() {
+	*x = CloudflareRulesetOriginRangeRequests{}
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareRulesetOriginRangeRequests) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareRulesetOriginRangeRequests) ProtoMessage() {}
+
+func (x *CloudflareRulesetOriginRangeRequests) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareRulesetOriginRangeRequests.ProtoReflect.Descriptor instead.
+func (*CloudflareRulesetOriginRangeRequests) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *CloudflareRulesetOriginRangeRequests) GetMode() string {
+	if x != nil {
+		return x.Mode
+	}
+	return ""
+}
+
 // CloudflareRulesetVary configures how response Vary headers contribute to
 // the cache key: a default treatment plus per-header overrides.
 type CloudflareRulesetVary struct {
@@ -3421,7 +3487,7 @@ type CloudflareRulesetVary struct {
 
 func (x *CloudflareRulesetVary) Reset() {
 	*x = CloudflareRulesetVary{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[36]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3433,7 +3499,7 @@ func (x *CloudflareRulesetVary) String() string {
 func (*CloudflareRulesetVary) ProtoMessage() {}
 
 func (x *CloudflareRulesetVary) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[36]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3446,7 +3512,7 @@ func (x *CloudflareRulesetVary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareRulesetVary.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetVary) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{36}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CloudflareRulesetVary) GetDefault() *CloudflareRulesetVaryDefault {
@@ -3475,7 +3541,7 @@ type CloudflareRulesetVaryDefault struct {
 
 func (x *CloudflareRulesetVaryDefault) Reset() {
 	*x = CloudflareRulesetVaryDefault{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[37]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3487,7 +3553,7 @@ func (x *CloudflareRulesetVaryDefault) String() string {
 func (*CloudflareRulesetVaryDefault) ProtoMessage() {}
 
 func (x *CloudflareRulesetVaryDefault) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[37]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3500,7 +3566,7 @@ func (x *CloudflareRulesetVaryDefault) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareRulesetVaryDefault.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetVaryDefault) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{37}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *CloudflareRulesetVaryDefault) GetAction() string {
@@ -3527,7 +3593,7 @@ type CloudflareRulesetVaryHeader struct {
 
 func (x *CloudflareRulesetVaryHeader) Reset() {
 	*x = CloudflareRulesetVaryHeader{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[38]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3539,7 +3605,7 @@ func (x *CloudflareRulesetVaryHeader) String() string {
 func (*CloudflareRulesetVaryHeader) ProtoMessage() {}
 
 func (x *CloudflareRulesetVaryHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[38]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3552,7 +3618,7 @@ func (x *CloudflareRulesetVaryHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareRulesetVaryHeader.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetVaryHeader) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{38}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CloudflareRulesetVaryHeader) GetAction() string {
@@ -3587,7 +3653,7 @@ type CloudflareRulesetLogField struct {
 
 func (x *CloudflareRulesetLogField) Reset() {
 	*x = CloudflareRulesetLogField{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[39]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3599,7 +3665,7 @@ func (x *CloudflareRulesetLogField) String() string {
 func (*CloudflareRulesetLogField) ProtoMessage() {}
 
 func (x *CloudflareRulesetLogField) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[39]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3612,7 +3678,7 @@ func (x *CloudflareRulesetLogField) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareRulesetLogField.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetLogField) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{39}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CloudflareRulesetLogField) GetName() string {
@@ -3635,7 +3701,7 @@ type CloudflareRulesetLogResponseField struct {
 
 func (x *CloudflareRulesetLogResponseField) Reset() {
 	*x = CloudflareRulesetLogResponseField{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[40]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3647,7 +3713,7 @@ func (x *CloudflareRulesetLogResponseField) String() string {
 func (*CloudflareRulesetLogResponseField) ProtoMessage() {}
 
 func (x *CloudflareRulesetLogResponseField) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[40]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3660,7 +3726,7 @@ func (x *CloudflareRulesetLogResponseField) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareRulesetLogResponseField.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetLogResponseField) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{40}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CloudflareRulesetLogResponseField) GetName() string {
@@ -3693,7 +3759,7 @@ type CloudflareRulesetCacheControlValue struct {
 
 func (x *CloudflareRulesetCacheControlValue) Reset() {
 	*x = CloudflareRulesetCacheControlValue{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[41]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3705,7 +3771,7 @@ func (x *CloudflareRulesetCacheControlValue) String() string {
 func (*CloudflareRulesetCacheControlValue) ProtoMessage() {}
 
 func (x *CloudflareRulesetCacheControlValue) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[41]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3718,7 +3784,7 @@ func (x *CloudflareRulesetCacheControlValue) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CloudflareRulesetCacheControlValue.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetCacheControlValue) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{41}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CloudflareRulesetCacheControlValue) GetOperation() string {
@@ -3758,7 +3824,7 @@ type CloudflareRulesetCacheControlQualifiers struct {
 
 func (x *CloudflareRulesetCacheControlQualifiers) Reset() {
 	*x = CloudflareRulesetCacheControlQualifiers{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[42]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3770,7 +3836,7 @@ func (x *CloudflareRulesetCacheControlQualifiers) String() string {
 func (*CloudflareRulesetCacheControlQualifiers) ProtoMessage() {}
 
 func (x *CloudflareRulesetCacheControlQualifiers) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[42]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3783,7 +3849,7 @@ func (x *CloudflareRulesetCacheControlQualifiers) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use CloudflareRulesetCacheControlQualifiers.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetCacheControlQualifiers) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{42}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *CloudflareRulesetCacheControlQualifiers) GetOperation() string {
@@ -3821,7 +3887,7 @@ type CloudflareRulesetCacheControlFlag struct {
 
 func (x *CloudflareRulesetCacheControlFlag) Reset() {
 	*x = CloudflareRulesetCacheControlFlag{}
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[43]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3833,7 +3899,7 @@ func (x *CloudflareRulesetCacheControlFlag) String() string {
 func (*CloudflareRulesetCacheControlFlag) ProtoMessage() {}
 
 func (x *CloudflareRulesetCacheControlFlag) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[43]
+	mi := &file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3846,7 +3912,7 @@ func (x *CloudflareRulesetCacheControlFlag) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CloudflareRulesetCacheControlFlag.ProtoReflect.Descriptor instead.
 func (*CloudflareRulesetCacheControlFlag) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{43}
+	return file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *CloudflareRulesetCacheControlFlag) GetOperation() string {
@@ -3969,7 +4035,7 @@ const file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDesc = ""
 	"\b_enabled\"\x9c\x02\n" +
 	"'CloudflareRulesetExposedCredentialCheck\x128\n" +
 	"\x13username_expression\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x12usernameExpression\x12\xb6\x01\n" +
-	"\x13password_expression\x18\x02 \x01(\tB\x84\x01\xbaH\x04r\x02\x10\x01\xaa\xa6\x1dya wirefilter expression locating the password field in the request (e.g. http.request.body.form[...]), not a secret valueR\x12passwordExpression\"\xd8D\n" +
+	"\x13password_expression\x18\x02 \x01(\tB\x84\x01\xbaH\x04r\x02\x10\x01\xaa\xa6\x1dya wirefilter expression locating the password field in the request (e.g. http.request.body.form[...]), not a secret valueR\x12passwordExpression\"\xe6E\n" +
 	"!CloudflareRulesetActionParameters\x12\x1f\n" +
 	"\vhost_header\x18\x01 \x01(\tR\n" +
 	"hostHeader\x12b\n" +
@@ -4076,7 +4142,8 @@ const file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDesc = ""
 	"expression\x12*\n" +
 	"\x0ewebmcp_enabled\x18P \x01(\bH\x15R\rwebmcpEnabled\x88\x01\x01\x12\x9a\x03\n" +
 	"\fwebmcp_packs\x18Q \x01(\v2N.dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringListB\xa6\x02\xbaH\xa2\x02\xba\x01\x9e\x02\n" +
-	"$action_parameters_webmcp_packs.valid\x12hwebmcp_packs: at most 100 unique pack names, each 1 to 128 characters of letters, digits and . _ : / @ -\x1a\x8b\x01size(this.values) <= 100 && this.values.unique() && this.values.all(v, size(v) >= 1 && size(v) <= 128 && v.matches('^[A-Za-z0-9._:/@-]+$'))R\vwebmcpPacks\x1a\x86\x01\n" +
+	"$action_parameters_webmcp_packs.valid\x12hwebmcp_packs: at most 100 unique pack names, each 1 to 128 characters of letters, digits and . _ : / @ -\x1a\x8b\x01size(this.values) <= 100 && this.values.unique() && this.values.all(v, size(v) >= 1 && size(v) <= 128 && v.matches('^[A-Za-z0-9._:/@-]+$'))R\vwebmcpPacks\x12\x8b\x01\n" +
+	"\x15origin_range_requests\x18R \x01(\v2W.dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOriginRangeRequestsR\x13originRangeRequests\x1a\x86\x01\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12`\n" +
 	"\x05value\x18\x02 \x01(\v2J.dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetHeaderR\x05value:\x028\x01\x1a\x88\x01\n" +
@@ -4250,7 +4317,10 @@ const file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDesc = ""
 	"\x05_lang\"g\n" +
 	"\x1dCloudflareRulesetCacheReserve\x12\x1a\n" +
 	"\beligible\x18\x01 \x01(\bR\beligible\x12*\n" +
-	"\x11minimum_file_size\x18\x02 \x01(\x03R\x0fminimumFileSize\"\x88\x03\n" +
+	"\x11minimum_file_size\x18\x02 \x01(\x03R\x0fminimumFileSize\"\xc7\x01\n" +
+	"$CloudflareRulesetOriginRangeRequests\x12\x9e\x01\n" +
+	"\x04mode\x18\x01 \x01(\tB\x89\x01\xbaH\x85\x01\xba\x01\x81\x01\n" +
+	"!origin_range_requests.mode.values\x12:origin_range_requests mode must be one of on, off, default\x1a this in ['on', 'off', 'default']R\x04mode\"\x88\x03\n" +
 	"\x15CloudflareRulesetVary\x12q\n" +
 	"\adefault\x18\x01 \x01(\v2O.dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryDefaultB\x06\xbaH\x03\xc8\x01\x01R\adefault\x12o\n" +
 	"\aheaders\x18\x02 \x03(\v2U.dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntryR\aheaders\x1a\x8a\x01\n" +
@@ -4302,7 +4372,7 @@ func file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDescGZIP()
 }
 
 var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_goTypes = []any{
 	(CloudflareRulesetSpec_RulesetKind)(0),             // 0: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.RulesetKind
 	(CloudflareRulesetSpec_Phase)(0),                   // 1: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.Phase
@@ -4343,22 +4413,23 @@ var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_goTypes = []an
 	(*CloudflareRulesetCacheKeyQueryStringFilter)(nil), // 36: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryStringFilter
 	(*CloudflareRulesetCacheKeyUser)(nil),              // 37: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyUser
 	(*CloudflareRulesetCacheReserve)(nil),              // 38: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheReserve
-	(*CloudflareRulesetVary)(nil),                      // 39: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary
-	(*CloudflareRulesetVaryDefault)(nil),               // 40: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryDefault
-	(*CloudflareRulesetVaryHeader)(nil),                // 41: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryHeader
-	(*CloudflareRulesetLogField)(nil),                  // 42: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
-	(*CloudflareRulesetLogResponseField)(nil),          // 43: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
-	(*CloudflareRulesetCacheControlValue)(nil),         // 44: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
-	(*CloudflareRulesetCacheControlQualifiers)(nil),    // 45: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
-	(*CloudflareRulesetCacheControlFlag)(nil),          // 46: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	nil,                         // 47: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry
-	nil,                         // 48: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry
-	nil,                         // 49: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry
-	nil,                         // 50: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry
-	(*v1.StringValueOrRef)(nil), // 51: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareRulesetOriginRangeRequests)(nil),       // 39: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOriginRangeRequests
+	(*CloudflareRulesetVary)(nil),                      // 40: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary
+	(*CloudflareRulesetVaryDefault)(nil),               // 41: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryDefault
+	(*CloudflareRulesetVaryHeader)(nil),                // 42: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryHeader
+	(*CloudflareRulesetLogField)(nil),                  // 43: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
+	(*CloudflareRulesetLogResponseField)(nil),          // 44: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
+	(*CloudflareRulesetCacheControlValue)(nil),         // 45: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
+	(*CloudflareRulesetCacheControlQualifiers)(nil),    // 46: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
+	(*CloudflareRulesetCacheControlFlag)(nil),          // 47: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	nil,                         // 48: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry
+	nil,                         // 49: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry
+	nil,                         // 50: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry
+	nil,                         // 51: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry
+	(*v1.StringValueOrRef)(nil), // 52: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_depIdxs = []int32{
-	51, // 0: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	52, // 0: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	0,  // 1: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.ruleset_kind:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.RulesetKind
 	1,  // 2: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.phase:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.Phase
 	4,  // 3: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.rules:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetRule
@@ -4371,9 +4442,9 @@ var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_depIdxs = []in
 	10, // 10: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.sni:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSni
 	11, // 11: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.response:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetResponse
 	12, // 12: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.uri:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUri
-	47, // 13: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.headers:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry
+	48, // 13: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.headers:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry
 	15, // 14: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.from_value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetFromValue
-	48, // 15: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.rules:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry
+	49, // 15: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.rules:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry
 	21, // 16: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.overrides:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOverrides
 	24, // 17: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.edge_ttl:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetEdgeTtl
 	27, // 18: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.browser_ttl:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetBrowserTtl
@@ -4384,54 +4455,55 @@ var file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_depIdxs = []in
 	20, // 23: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.autominify:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetAutominify
 	29, // 24: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.cache_key:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKey
 	38, // 25: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.cache_reserve:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheReserve
-	39, // 26: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.vary:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary
-	42, // 27: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.cookie_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
-	43, // 28: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.raw_response_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
-	42, // 29: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.request_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
-	43, // 30: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.response_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
-	42, // 31: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.transformed_request_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
-	44, // 32: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.max_age:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
-	44, // 33: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.s_maxage:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
-	44, // 34: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.stale_while_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
-	44, // 35: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.stale_if_error:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
-	45, // 36: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.private:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
-	45, // 37: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_cache:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
-	46, // 38: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.must_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 39: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.proxy_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 40: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.must_understand:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 41: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_transform:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 42: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.immutable:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 43: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_store:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
-	46, // 44: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.public:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	40, // 26: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.vary:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary
+	43, // 27: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.cookie_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
+	44, // 28: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.raw_response_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
+	43, // 29: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.request_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
+	44, // 30: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.response_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogResponseField
+	43, // 31: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.transformed_request_fields:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetLogField
+	45, // 32: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.max_age:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
+	45, // 33: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.s_maxage:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
+	45, // 34: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.stale_while_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
+	45, // 35: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.stale_if_error:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlValue
+	46, // 36: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.private:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
+	46, // 37: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_cache:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlQualifiers
+	47, // 38: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.must_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 39: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.proxy_revalidate:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 40: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.must_understand:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 41: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_transform:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 42: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.immutable:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 43: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.no_store:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
+	47, // 44: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.public:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheControlFlag
 	33, // 45: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.webmcp_packs:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringList
-	13, // 46: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUri.path:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUriComponent
-	13, // 47: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUri.query:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUriComponent
-	16, // 48: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetFromValue.target_url:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetTargetUrl
-	51, // 49: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetFromList.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	22, // 50: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOverrides.categories:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCategoryOverride
-	23, // 51: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOverrides.rules:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetRuleOverride
-	25, // 52: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetEdgeTtl.status_code_ttls:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeTtl
-	26, // 53: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeTtl.status_code_range:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeRange
-	30, // 54: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKey.custom_key:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey
-	31, // 55: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.cookie:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCookie
-	32, // 56: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.header:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader
-	34, // 57: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.host:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHost
-	35, // 58: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.query_string:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString
-	37, // 59: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.user:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyUser
-	49, // 60: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.contains:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry
-	36, // 61: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString.include:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryStringFilter
-	36, // 62: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString.exclude:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryStringFilter
-	40, // 63: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.default:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryDefault
-	50, // 64: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.headers:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry
-	14, // 65: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetHeader
-	33, // 66: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringList
-	33, // 67: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringList
-	41, // 68: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryHeader
-	69, // [69:69] is the sub-list for method output_type
-	69, // [69:69] is the sub-list for method input_type
-	69, // [69:69] is the sub-list for extension type_name
-	69, // [69:69] is the sub-list for extension extendee
-	0,  // [0:69] is the sub-list for field type_name
+	39, // 46: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.origin_range_requests:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOriginRangeRequests
+	13, // 47: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUri.path:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUriComponent
+	13, // 48: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUri.query:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetUriComponent
+	16, // 49: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetFromValue.target_url:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetTargetUrl
+	52, // 50: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetFromList.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	22, // 51: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOverrides.categories:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCategoryOverride
+	23, // 52: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetOverrides.rules:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetRuleOverride
+	25, // 53: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetEdgeTtl.status_code_ttls:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeTtl
+	26, // 54: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeTtl.status_code_range:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStatusCodeRange
+	30, // 55: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKey.custom_key:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey
+	31, // 56: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.cookie:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCookie
+	32, // 57: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.header:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader
+	34, // 58: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.host:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHost
+	35, // 59: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.query_string:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString
+	37, // 60: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyCustomKey.user:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyUser
+	50, // 61: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.contains:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry
+	36, // 62: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString.include:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryStringFilter
+	36, // 63: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryString.exclude:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyQueryStringFilter
+	41, // 64: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.default:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryDefault
+	51, // 65: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.headers:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry
+	14, // 66: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.HeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetHeader
+	33, // 67: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetActionParameters.RulesEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringList
+	33, // 68: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetCacheKeyHeader.ContainsEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetStringList
+	42, // 69: dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVary.HeadersEntry.value:type_name -> dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetVaryHeader
+	70, // [70:70] is the sub-list for method output_type
+	70, // [70:70] is the sub-list for method input_type
+	70, // [70:70] is the sub-list for extension type_name
+	70, // [70:70] is the sub-list for extension extendee
+	0,  // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_init() }
@@ -4455,7 +4527,7 @@ func file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflareruleset_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

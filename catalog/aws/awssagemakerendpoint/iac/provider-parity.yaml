@@ -25,8 +25,6 @@ resources:
       - arg: production_variants.serverless_config.memory_size_in_mb
         spec: spec.production_variants.serverless.memory_size_mb
       # The single-entry routing wrapper flattens to one enum field.
-      - arg: production_variants.routing_config
-        spec: spec.production_variants.routing_strategy
       - arg: production_variants.routing_config.routing_strategy
         spec: spec.production_variants.routing_strategy
       - arg: production_variants.core_dump_config
@@ -35,8 +33,6 @@ resources:
         spec: spec.production_variants.core_dump.kms_key_arn
       # The reservation block flattens to the ARN (its preference member
       # is excluded below).
-      - arg: production_variants.capacity_reservation_config
-        spec: spec.production_variants.ml_capacity_reservation_arn
       - arg: production_variants.capacity_reservation_config.ml_reservation_arn
         spec: spec.production_variants.ml_capacity_reservation_arn
       # The shadow tree mirrors the production tree onto one shared
@@ -55,23 +51,15 @@ resources:
         spec: spec.shadow_variants.serverless
       - arg: shadow_production_variants.serverless_config.memory_size_in_mb
         spec: spec.shadow_variants.serverless.memory_size_mb
-      - arg: shadow_production_variants.routing_config
-        spec: spec.shadow_variants.routing_strategy
       - arg: shadow_production_variants.routing_config.routing_strategy
         spec: spec.shadow_variants.routing_strategy
       - arg: shadow_production_variants.core_dump_config
         spec: spec.shadow_variants.core_dump
       - arg: shadow_production_variants.core_dump_config.kms_key_id
         spec: spec.shadow_variants.core_dump.kms_key_arn
-      - arg: shadow_production_variants.capacity_reservation_config
-        spec: spec.shadow_variants.ml_capacity_reservation_arn
       - arg: shadow_production_variants.capacity_reservation_config.ml_reservation_arn
         spec: spec.shadow_variants.ml_capacity_reservation_arn
       # The async block flattens its two single-member wrappers.
-      - arg: async_inference_config
-        spec: spec.async_inference
-      - arg: async_inference_config.output_config
-        spec: spec.async_inference
       - arg: async_inference_config.output_config.s3_output_path
         spec: spec.async_inference.output_s3_path
       - arg: async_inference_config.output_config.s3_failure_path
@@ -84,27 +72,17 @@ resources:
         spec: spec.async_inference.success_topic_arn
       - arg: async_inference_config.output_config.notification_config.error_topic
         spec: spec.async_inference.error_topic_arn
-      - arg: async_inference_config.output_config.notification_config.include_inference_response_in
-        spec: spec.async_inference.include_inference_response_in
       - arg: async_inference_config.client_config
         spec: spec.async_inference
-      - arg: async_inference_config.client_config.max_concurrent_invocations_per_instance
-        spec: spec.async_inference.max_concurrent_invocations_per_instance
       # The capture block flattens its header wrapper and mode list.
       - arg: data_capture_config
         spec: spec.data_capture
       - arg: data_capture_config.kms_key_id
         spec: spec.data_capture.kms_key_arn
-      - arg: data_capture_config.capture_options
-        spec: spec.data_capture.capture_modes
       - arg: data_capture_config.capture_options.capture_mode
         spec: spec.data_capture.capture_modes
       - arg: data_capture_config.capture_content_type_header
         spec: spec.data_capture
-      - arg: data_capture_config.capture_content_type_header.csv_content_types
-        spec: spec.data_capture.csv_content_types
-      - arg: data_capture_config.capture_content_type_header.json_content_types
-        spec: spec.data_capture.json_content_types
     exclusions:
       - arg: name
         reason: the modules mint suffixed configuration names from metadata.name (create-before-destroy config rolling -- AWS's own update pattern); never user surface
@@ -123,20 +101,12 @@ resources:
     mappings:
       # The deployment block's two policies flatten their nested
       # single-member wrappers onto the spec's strategy messages.
-      - arg: deployment_config
-        spec: spec.deployment
-      - arg: deployment_config.blue_green_update_policy
-        spec: spec.deployment.blue_green
       - arg: deployment_config.blue_green_update_policy.traffic_routing_configuration
         spec: spec.deployment.blue_green
       - arg: deployment_config.blue_green_update_policy.traffic_routing_configuration.type
         spec: spec.deployment.blue_green.traffic_routing_type
       - arg: deployment_config.blue_green_update_policy.traffic_routing_configuration.wait_interval_in_seconds
         spec: spec.deployment.blue_green.wait_interval_seconds
-      - arg: deployment_config.blue_green_update_policy.traffic_routing_configuration.canary_size
-        spec: spec.deployment.blue_green.canary_size
-      - arg: deployment_config.blue_green_update_policy.traffic_routing_configuration.linear_step_size
-        spec: spec.deployment.blue_green.linear_step_size
       - arg: deployment_config.blue_green_update_policy.termination_wait_in_seconds
         spec: spec.deployment.blue_green.termination_wait_seconds
       - arg: deployment_config.blue_green_update_policy.maximum_execution_timeout_in_seconds
@@ -148,10 +118,6 @@ resources:
       - arg: deployment_config.rolling_update_policy.maximum_execution_timeout_in_seconds
         spec: spec.deployment.rolling.maximum_execution_timeout_seconds
       # The alarm list flattens to alarm names.
-      - arg: deployment_config.auto_rollback_configuration
-        spec: spec.deployment.auto_rollback_alarm_names
-      - arg: deployment_config.auto_rollback_configuration.alarms
-        spec: spec.deployment.auto_rollback_alarm_names
       - arg: deployment_config.auto_rollback_configuration.alarms.alarm_name
         spec: spec.deployment.auto_rollback_alarm_names
     exclusions:

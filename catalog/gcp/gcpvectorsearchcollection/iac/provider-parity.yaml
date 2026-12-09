@@ -17,16 +17,6 @@ resources:
       # names the list for what it is. Matching resumes below the subtree.
       - spec: spec.vector_schemas
         arg: vector_schema
-      - spec: spec.vector_schemas.field_name
-        arg: vector_schema.field_name
-      - spec: spec.vector_schemas.dense_vector.dimensions
-        arg: vector_schema.dense_vector.dimensions
-      - spec: spec.vector_schemas.dense_vector.vertex_embedding_config.model_id
-        arg: vector_schema.dense_vector.vertex_embedding_config.model_id
-      - spec: spec.vector_schemas.dense_vector.vertex_embedding_config.task_type
-        arg: vector_schema.dense_vector.vertex_embedding_config.task_type
-      - spec: spec.vector_schemas.dense_vector.vertex_embedding_config.text_template
-        arg: vector_schema.dense_vector.vertex_embedding_config.text_template
   # The indexes are folded: one collection owns them, nothing else in the
   # catalog references one, and they share the collection's lifecycle.
   google_vector_search_index:
@@ -50,10 +40,3 @@ resources:
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
 
-specExclusions:
-  - field: spec.vector_schemas.sparse_vector
-    reason: >-
-      the provider expresses a sparse vector field as an EMPTY marker block
-      (sparse_vector {}) with no settings of its own; the spec carries it as
-      a presence bool and the modules emit the marker block from it (the
-      established marker-block judgment)

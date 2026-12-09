@@ -1553,8 +1553,12 @@ type AccessRuleDevicePosture struct {
 	// The device-posture integration UID whose result must pass, as a literal or a
 	// reference to another resource's output.
 	IntegrationUid *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=integration_uid,json=integrationUid,proto3" json:"integration_uid,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The Cloudflare account ID that owns the device-posture integration. Omit it
+	// when the integration belongs to the account that owns this group; unset
+	// sends nothing.
+	AccountId     string `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AccessRuleDevicePosture) Reset() {
@@ -1592,6 +1596,13 @@ func (x *AccessRuleDevicePosture) GetIntegrationUid() *v1.StringValueOrRef {
 		return x.IntegrationUid
 	}
 	return nil
+}
+
+func (x *AccessRuleDevicePosture) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
 }
 
 // AccessRuleExternalEvaluation delegates the decision to an external service.
@@ -2038,9 +2049,12 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessgroup_v1alpha1_spec_proto
 	"\vcommon_name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
 	"commonName\"?\n" +
 	"\rAccessRuleGeo\x12.\n" +
-	"\fcountry_code\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\x98\x01\x02R\vcountryCode\"~\n" +
+	"\fcountry_code\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\x98\x01\x02R\vcountryCode\"\xa9\x02\n" +
 	"\x17AccessRuleDevicePosture\x12c\n" +
-	"\x0fintegration_uid\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x06\xbaH\x03\xc8\x01\x01R\x0eintegrationUid\"l\n" +
+	"\x0fintegration_uid\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x06\xbaH\x03\xc8\x01\x01R\x0eintegrationUid\x12\xa8\x01\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tB\x88\x01\xbaH\x84\x01\xba\x01\x80\x01\n" +
+	"\x1fdevice_posture.account_id_hex32\x12,account_id must be a 32-character hex string\x1a/this == '' || this.matches('^[0-9a-fA-F]{32}$')R\taccountId\"l\n" +
 	"\x1cAccessRuleExternalEvaluation\x12)\n" +
 	"\fevaluate_url\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vevaluateUrl\x12!\n" +
 	"\bkeys_url\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\akeysUrl\"c\n" +

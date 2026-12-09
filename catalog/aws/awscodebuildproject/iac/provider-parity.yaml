@@ -51,8 +51,6 @@ resources:
     mappings:
       # The provider names the repeated blocks in the singular; the spec
       # uses the catalog's plural list convention.
-      - spec: spec.webhook.filter_groups
-        arg: filter_group
       - spec: spec.webhook.filter_groups.filters
         arg: filter_group.filter
 

@@ -20,8 +20,6 @@ resources:
       - arg: pipeline_definition_s3_location
         spec: spec.definition_s3_location
       # The single-member parallelism wrapper flattens to one field.
-      - arg: parallelism_configuration
-        spec: spec.parallelism_max_steps
       - arg: parallelism_configuration.max_parallel_execution_steps
         spec: spec.parallelism_max_steps
     exclusions:

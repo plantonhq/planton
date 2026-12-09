@@ -14,6 +14,12 @@ spec:
   # gate (4/4 lane runs — standard Docker repo with the additive IAM
   # member, and the Docker Hub pull-through remote with upstream
   # validation ON).
+  #
+  # Live-proven again 2026-12-09 after remote_repository_config gained
+  # no_cache: docker-standard + remote-docker-hub ran the full lifecycle on
+  # both engines under the apply-idempotency gate (4/4 lane runs). no_cache
+  # itself is not live: it belongs to a Docker connector repository, which
+  # needs upstream credentials the test project does not hold.
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

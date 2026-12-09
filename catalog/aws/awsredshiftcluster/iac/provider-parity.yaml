@@ -115,14 +115,6 @@ resources:
       # spec flattens the arms onto the entry with an exactly-one CEL.
       - spec: spec.scheduled_actions.resize_cluster
         arg: target_action.resize_cluster
-      - spec: spec.scheduled_actions.resize_cluster.classic
-        arg: target_action.resize_cluster.classic
-      - spec: spec.scheduled_actions.resize_cluster.cluster_type
-        arg: target_action.resize_cluster.cluster_type
-      - spec: spec.scheduled_actions.resize_cluster.node_type
-        arg: target_action.resize_cluster.node_type
-      - spec: spec.scheduled_actions.resize_cluster.number_of_nodes
-        arg: target_action.resize_cluster.number_of_nodes
     exclusions:
       - arg: target_action.pause_cluster.cluster_identifier
         reason: wired by the module to the cluster it creates -- actions always target this cluster

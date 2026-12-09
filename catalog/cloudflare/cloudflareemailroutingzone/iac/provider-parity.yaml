@@ -22,13 +22,15 @@ resources:
         arg: enabled
       - spec: spec.catch_all.name
         arg: name
-      # The actions list is ONE argument; the typed per-action leaves fan in.
-      - spec: spec.catch_all.actions.type
+      # Each action row lives under spec.catch_all; its type matches by
+      # name below the subtree, while the generic value list fans in to the
+      # typed per-action foreign keys.
+      - spec: spec.catch_all.actions
         arg: actions
       - spec: spec.catch_all.actions.forward_to
-        arg: actions
+        arg: actions.value
       - spec: spec.catch_all.actions.worker
-        arg: actions
+        arg: actions.value
     exclusions:
       - arg: matchers
         reason: the provider accepts exactly one matcher shape on the catch-all ({type = "all"} -- its schema validator permits no other value), so the module supplies it; a spec field would be a knob with one legal position

@@ -4,38 +4,10 @@
 # at the pinned provider version. Unlisted arguments (account_id, zone_id,
 # dataset, destination_conf, name, enabled, filter, kind, max_upload_bytes,
 # max_upload_interval_seconds, max_upload_records, ownership_challenge,
-# filter_attack_traffic) match spec fields by exact name. The deprecated logpull_options and frequency
-# arguments are out of checker scope automatically.
+# filter_attack_traffic, and every output_options leaf) match spec fields by
+# exact name. The deprecated logpull_options and frequency arguments are out
+# of checker scope automatically.
 resources:
-  cloudflare_logpush_job:
-    mappings:
-      # output_options is a nested attribute; fan-in of every spec leaf.
-      - spec: spec.output_options.output_type
-        arg: output_options
-      - spec: spec.output_options.field_names
-        arg: output_options
-      - spec: spec.output_options.timestamp_format
-        arg: output_options
-      - spec: spec.output_options.sample_rate
-        arg: output_options
-      - spec: spec.output_options.batch_prefix
-        arg: output_options
-      - spec: spec.output_options.batch_suffix
-        arg: output_options
-      - spec: spec.output_options.record_prefix
-        arg: output_options
-      - spec: spec.output_options.record_suffix
-        arg: output_options
-      - spec: spec.output_options.record_delimiter
-        arg: output_options
-      - spec: spec.output_options.record_template
-        arg: output_options
-      - spec: spec.output_options.field_delimiter
-        arg: output_options
-      - spec: spec.output_options.merge_subrequests
-        arg: output_options
-      - spec: spec.output_options.cve_2021_44228
-        arg: output_options
   # The ownership-challenge issuing step, folded as the
   # generate_ownership_challenge arm: a one-shot POST (no read, no delete,
   # no import) whose scope and destination are the job's own spec fields.

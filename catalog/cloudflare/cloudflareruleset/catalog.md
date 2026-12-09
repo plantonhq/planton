@@ -124,7 +124,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Origin routing** — `route` rules in `http_request_origin` that send application paths to one origin while the DNS-configured default serves everything else. Start from the **Origin Rule — Split Traffic Between Origins** preset.
 
-**Cache policy** — `set_cache_settings` rules with aggressive TTLs for static assets and explicit bypass for dynamic API endpoints; the advanced variant takes full control of the cache key and Cache Reserve. Start from the **Cache Settings — Static Assets + API Bypass** preset, or **Advanced cache key and Cache Reserve** for the cache-key work.
+**Cache policy** — `set_cache_settings` rules with aggressive TTLs for static assets and explicit bypass for dynamic API endpoints; the advanced variant takes full control of the cache key and Cache Reserve. For large media, `originRangeRequests { mode: on }` has Cloudflare fetch the asset from the origin in cache-aligned byte ranges instead of one whole-body request; it does not make a response cacheable on its own, and Cache Reserve does not use it. Start from the **Cache Settings — Static Assets + API Bypass** preset, or **Advanced cache key and Cache Reserve** for the cache-key work.
 
 **Rate limiting** — `http_ratelimit` rules counting requests per characteristics (buckets) over a period, applying the action when the threshold trips. Start from the **Rate limiting rules** preset.
 

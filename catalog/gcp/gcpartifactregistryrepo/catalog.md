@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Artifact Registry API enablement** (`artifactregistry.googleapis.com`) on the target project (never disabled on destroy)
 - **Artifact Registry Repository** — in the chosen project and location, with the declared format and serving mode
-- **Remote upstream configuration** — for `REMOTE_REPOSITORY` mode: exactly one upstream (Docker Hub, Maven Central, npmjs, PyPI, an Apt/Yum mirror, or a custom registry URI/AR repository), optionally with authenticated credentials referencing a Secret Manager version
+- **Remote upstream configuration** — for `REMOTE_REPOSITORY` mode: exactly one upstream (Docker Hub, Maven Central, npmjs, PyPI, an Apt/Yum mirror, or a custom registry URI/AR repository), optionally with authenticated credentials referencing a Secret Manager version; a Docker remote repository can instead run as a non-caching connector (`noCache`)
 - **Virtual upstream policies** — for `VIRTUAL_REPOSITORY` mode: the priority-ordered Artifact Registry repositories the endpoint serves from
 - **Cleanup policies** — DELETE policies remove matching versions; KEEP policies protect matches from every DELETE (KEEP wins on overlap); dry-run rehearses policies in Cloud Audit Logs before anything deletes
 - **IAM grants** — one `google_artifact_registry_repository_iam_member` per `iamMembers` entry; additive, composing safely with grants made elsewhere
@@ -101,6 +101,8 @@ These are the most important decisions when configuring a repository. Explore th
 **Format and location (immutable)** — `format` is the package type (`DOCKER`, `MAVEN`, `NPM`, `PYTHON`, `GO`, `APT`, `YUM`, `GENERIC`, ...; GCP adds formats over time, so any API-accepted value works). `location` is a region (co-locate with builds/runtimes for pull latency and egress cost) or a multi-region (`us`, `europe`, `asia`). Both — along with the project, repository ID, and CMEK key — destroy and recreate the repository (and everything in it) if changed.
 
 **Serving mode (immutable)** — Leave `mode` unset for a standard push repository. `REMOTE_REPOSITORY` requires `remoteRepositoryConfig` with exactly one upstream; `VIRTUAL_REPOSITORY` requires `virtualRepositoryConfig` with at least one prioritized upstream. The production trio composes all three.
+
+**Connector (immutable)** — Set `remoteRepositoryConfig.noCache: true` on a Docker remote repository to make it a connector: every pull is proxied to the upstream and nothing is cached in Artifact Registry, for teams whose policy forbids keeping copies of third-party images or who need the upstream to audit every pull. A connector requires `remoteRepositoryConfig.upstreamCredentials` and gives up the cache's insulation from upstream outages and rate limits.
 
 **Cleanup policies (mutable)** — Without them, CI-pushed repositories grow without bound. The classic Docker pair: DELETE untagged versions older than 30 days + KEEP the 10 most recent versions per package. Set `cleanupPolicyDryRun: true` to rehearse against real traffic first.
 

@@ -39,6 +39,12 @@ resources:
         arg: document_processing_config.parsing_config_overrides.layout_parsing_config.structured_content_types
       - spec: spec.document_processing_config.parsing_config_overrides.parsing_config.ocr_parsing_config.use_native_text
         arg: document_processing_config.parsing_config_overrides.ocr_parsing_config.use_native_text
+      # Google's digital parser is an empty marker block; the spec carries
+      # it as a presence bool and the modules emit the block from it.
+      - spec: spec.document_processing_config.default_parsing_config.digital_parsing
+        arg: document_processing_config.default_parsing_config.digital_parsing_config
+      - spec: spec.document_processing_config.parsing_config_overrides.parsing_config.digital_parsing
+        arg: document_processing_config.parsing_config_overrides.digital_parsing_config
   # The schema is folded: one per store (Google keeps exactly one), nothing
   # else in the catalog references it, and it shares the store's lifecycle.
   google_discovery_engine_schema:
@@ -96,15 +102,3 @@ resources:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
-
-specExclusions:
-  - field: spec.document_processing_config.default_parsing_config.digital_parsing
-    reason: >-
-      the provider expresses the digital parser as an EMPTY marker block
-      (digital_parsing_config {}) beside the configured layout and OCR
-      parsers; the spec carries it as a presence bool and the modules emit
-      the marker block from it (the established marker-block judgment)
-  - field: spec.document_processing_config.parsing_config_overrides.parsing_config.digital_parsing
-    reason: >-
-      the same empty digital_parsing_config marker block, inside a
-      per-file-type override

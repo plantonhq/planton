@@ -86,9 +86,25 @@ var _ = ginkgo.Describe("CloudflareZeroTrustAccessPolicySpec Custom Validation T
 			in.Spec.Require = []*CloudflareAccessRule{tag("équipe_1-a", "Data Platform")}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
+		ginkgo.It("accepts device_posture rules with and without an owning account_id", func() {
+			in := validPolicy()
+			posture := func(accountID string) *CloudflareAccessRule {
+				return &CloudflareAccessRule{Rule: &CloudflareAccessRule_DevicePosture{DevicePosture: &AccessRuleDevicePosture{IntegrationUid: ref("posture-integration-uid"), AccountId: accountID}}}
+			}
+			in.Spec.Require = []*CloudflareAccessRule{posture(""), posture(validAccountID)}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+		ginkgo.It("rejects a device_posture rule whose account_id is not a 32-character hex string", func() {
+			in := validPolicy()
+			in.Spec.Require = []*CloudflareAccessRule{
+				{Rule: &CloudflareAccessRule_DevicePosture{DevicePosture: &AccessRuleDevicePosture{IntegrationUid: ref("posture-integration-uid"), AccountId: "not-a-valid-account-id-string!!!"}}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
 		ginkgo.It("rejects a missing account_id", func() {
 			in := validPolicy()
 			in.Spec.AccountId = ""

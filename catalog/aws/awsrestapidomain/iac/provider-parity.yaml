@@ -39,10 +39,6 @@ resources:
         spec: spec.endpoint_configuration.type
       - arg: mutual_tls_authentication
         spec: spec.mutual_tls
-      - arg: mutual_tls_authentication.truststore_uri
-        spec: spec.mutual_tls.truststore_uri
-      - arg: mutual_tls_authentication.truststore_version
-        spec: spec.mutual_tls.truststore_version
     exclusions:
       - arg: tags
         reason: wired by the module from metadata (the canonical identity tag map) -- never free-form user surface

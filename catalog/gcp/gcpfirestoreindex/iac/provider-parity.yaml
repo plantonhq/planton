@@ -13,6 +13,9 @@ resources:
       # provider inherits the terser API name.
       - spec: spec.project_id
         arg: project
+    exclusions:
+      - arg: fields.vector_config.flat
+        reason: flat is the only vector index layout Firestore offers -- an empty block the module always sends with a vector field, so there is no choice to model
 
   google_project_service:
     internal: >-

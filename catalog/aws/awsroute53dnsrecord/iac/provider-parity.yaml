@@ -33,8 +33,6 @@ resources:
         arg: weighted_routing_policy
       - spec: spec.routing_policy.latency
         arg: latency_routing_policy
-      - spec: spec.routing_policy.failover
-        arg: failover_routing_policy
       # The one leaf rename inside the arms: the spec says what the value
       # selects (failover_type); the provider's bare "type" is already
       # taken by the record's own type.
@@ -46,12 +44,11 @@ resources:
         arg: geoproximity_routing_policy
       - spec: spec.routing_policy.cidr
         arg: cidr_routing_policy
-    exclusions:
       # Block-presence semantics: the multivalue arm is an empty policy
-      # message (its presence IS the configuration), rendered by the module
-      # as the provider's bare boolean.
-      - arg: multivalue_answer_routing_policy
-        reason: derived by the module from the routing_policy.multivalue_answer arm's presence -- the empty policy message IS the flag (parameterless by AWS's contract)
+      # message (its presence IS the configuration, parameterless by AWS's
+      # contract), rendered by the module as the provider's bare boolean.
+      - spec: spec.routing_policy.multivalue_answer
+        arg: multivalue_answer_routing_policy
 
 specExclusions:
   # Route 53 is global -- aws_route53_record takes no region argument; the

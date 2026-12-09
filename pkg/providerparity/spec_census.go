@@ -160,6 +160,14 @@ func (w *specWalk) walk(md protoreflect.MessageDescriptor, prefix string, underM
 			switch {
 			case isOpaqueLeafMessage(string(fd.Message().FullName())):
 				w.leaf(path, manifestOnly)
+			case fd.Message().Fields().Len() == 0:
+				// A message with no fields is a presence flag: setting it is
+				// the whole configuration (an Access rule's `everyone: {}`,
+				// the provider's empty nested attribute). It is one leaf,
+				// exactly as the provider census counts an empty structured
+				// attribute; walking it would record nothing and hide a
+				// setting the author makes.
+				w.leaf(path, manifestOnly)
 			case w.visited[fd.Message().FullName()]:
 				// Recursive re-entry: the field's message is an ancestor on
 				// the current walk path (a recursive grammar, e.g. WAF's

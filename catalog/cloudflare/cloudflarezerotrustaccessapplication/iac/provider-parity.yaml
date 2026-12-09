@@ -8,220 +8,73 @@
 #
 # Every nested tree here (CORS, SaaS SAML/OIDC, SCIM, OAuth dynamic client
 # registration, private-app destinations, infrastructure target criteria)
-# is one nested provider attribute realized by a typed spec message under
-# the provider's own names; fan-in mappings record every spec leaf each
-# argument realizes.
-#
-# policies: the provider's list accepts either full inline policy
-# definitions or references to existing policies with a precedence. The
-# spec models the reference form -- a {policy ref, precedence} pair
-# pointing at the CloudflareZeroTrustAccessPolicy kind -- which is
-# Cloudflare's own recommendation for reusable policies; inline
-# definitions are deliberately not modeled (composition covers them).
-# Known asymmetry recorded: SSH connection rules exist ONLY on inline app
-# policies in the provider (the standalone policy resource carries RDP
-# rules only), so that sub-surface is unreachable by this design until
-# Cloudflare serves it on the standalone resource.
-# The inline policy's own mfa_config and session_duration are excluded
-# with the inline definition they belong to. The standalone
-# CloudflareZeroTrustAccessPolicy kind carries both, and the application's
-# own mfa_config (piv_key and ssh_fido2_key included, for infrastructure
-# apps) and session_duration are modeled here. Known asymmetry recorded:
-# the standalone policy resource accepts only totp, biometrics and
-# security_key, so per-POLICY SSH hardware-key MFA on an infrastructure
-# app exists only on inline policies and is unreachable by this design;
-# per-APPLICATION SSH hardware-key MFA is reachable. (These nested
-# exclusions are recorded in prose: the gate measures top-level arguments
-# only and rejects an exclusion naming a nested argument.)
-#
-# target_criteria: the provider's target_attributes map-of-lists is
-# restructured as a repeated {name, values} message (proto3 maps cannot
-# hold repeated values) -- same shape, fully representable.
+# is realized by a typed spec message under the provider's own names, so its
+# children match by exact name.
 
 resources:
   cloudflare_zero_trust_access_application:
     mappings:
-      - spec: spec.cors_headers.allow_all_headers
-        arg: cors_headers
-      - spec: spec.cors_headers.allow_all_methods
-        arg: cors_headers
-      - spec: spec.cors_headers.allow_all_origins
-        arg: cors_headers
-      - spec: spec.cors_headers.allow_credentials
-        arg: cors_headers
-      - spec: spec.cors_headers.allowed_headers
-        arg: cors_headers
-      - spec: spec.cors_headers.allowed_methods
-        arg: cors_headers
-      - spec: spec.cors_headers.allowed_origins
-        arg: cors_headers
-      - spec: spec.cors_headers.max_age
-        arg: cors_headers
-      - spec: spec.destinations.cidr
-        arg: destinations
-      - spec: spec.destinations.hostname
-        arg: destinations
-      - spec: spec.destinations.l4_protocol
-        arg: destinations
-      - spec: spec.destinations.mcp_server_id
-        arg: destinations
-      - spec: spec.destinations.overrides.behavior
-        arg: destinations
-      - spec: spec.destinations.overrides.path_pattern
-        arg: destinations
-      - spec: spec.destinations.port_range
-        arg: destinations
-      - spec: spec.destinations.type
-        arg: destinations
-      - spec: spec.destinations.uri
-        arg: destinations
-      - spec: spec.destinations.vnet_id
-        arg: destinations
-      - spec: spec.destinations.worker_id
-        arg: destinations
-      - spec: spec.footer_links.name
-        arg: footer_links
-      - spec: spec.footer_links.url
-        arg: footer_links
-      - spec: spec.landing_page_design.button_color
-        arg: landing_page_design
-      - spec: spec.landing_page_design.button_text_color
-        arg: landing_page_design
-      - spec: spec.landing_page_design.image_url
-        arg: landing_page_design
-      - spec: spec.landing_page_design.message
-        arg: landing_page_design
-      - spec: spec.landing_page_design.title
-        arg: landing_page_design
-      - spec: spec.mfa_config.allowed_authenticators
-        arg: mfa_config
-      - spec: spec.mfa_config.mfa_disabled
-        arg: mfa_config
-      - spec: spec.mfa_config.session_duration
-        arg: mfa_config
-      - spec: spec.oauth_configuration.dynamic_client_registration.allow_any_on_localhost
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.dynamic_client_registration.allow_any_on_loopback
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.dynamic_client_registration.allowed_uris
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.dynamic_client_registration.enabled
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.enabled
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.grant.access_token_lifetime
-        arg: oauth_configuration
-      - spec: spec.oauth_configuration.grant.session_duration
-        arg: oauth_configuration
+      # policies: the provider's list accepts either full inline policy
+      # definitions or references to existing policies with a precedence.
+      # The spec models the reference form -- a {policy ref, precedence}
+      # pair pointing at the CloudflareZeroTrustAccessPolicy kind -- which
+      # is Cloudflare's own recommendation for reusable policies. The
+      # reference is the policy's id; precedence matches by name.
       - spec: spec.policies.policy
-        arg: policies
-      - spec: spec.policies.precedence
-        arg: policies
-      - spec: spec.saas_app.access_token_lifetime
-        arg: saas_app
-      - spec: spec.saas_app.allow_pkce_without_client_secret
-        arg: saas_app
-      - spec: spec.saas_app.app_launcher_url
-        arg: saas_app
-      - spec: spec.saas_app.auth_type
-        arg: saas_app
-      - spec: spec.saas_app.consumer_service_url
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.friendly_name
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.name
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.name_format
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.required
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.source.name
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.source.name_by_idp.idp_id
-        arg: saas_app
-      - spec: spec.saas_app.custom_attributes.source.name_by_idp.source_name
-        arg: saas_app
-      - spec: spec.saas_app.custom_claims.name
-        arg: saas_app
-      - spec: spec.saas_app.custom_claims.required
-        arg: saas_app
-      - spec: spec.saas_app.custom_claims.scope
-        arg: saas_app
-      - spec: spec.saas_app.custom_claims.source.name
-        arg: saas_app
-      - spec: spec.saas_app.custom_claims.source.name_by_idp
-        arg: saas_app
-      - spec: spec.saas_app.default_relay_state
-        arg: saas_app
-      - spec: spec.saas_app.grant_types
-        arg: saas_app
-      - spec: spec.saas_app.group_filter_regex
-        arg: saas_app
-      - spec: spec.saas_app.hybrid_and_implicit_options.return_access_token_from_authorization_endpoint
-        arg: saas_app
-      - spec: spec.saas_app.hybrid_and_implicit_options.return_id_token_from_authorization_endpoint
-        arg: saas_app
-      - spec: spec.saas_app.name_id_format
-        arg: saas_app
-      - spec: spec.saas_app.name_id_transform_jsonata
-        arg: saas_app
-      - spec: spec.saas_app.redirect_uris
-        arg: saas_app
-      - spec: spec.saas_app.refresh_token_options.lifetime
-        arg: saas_app
-      - spec: spec.saas_app.saml_attribute_transform_jsonata
-        arg: saas_app
-      - spec: spec.saas_app.scopes
-        arg: saas_app
-      - spec: spec.saas_app.sp_entity_id
-        arg: saas_app
-      - spec: spec.scim_config.authentication.authorization_url
-        arg: scim_config
-      - spec: spec.scim_config.authentication.client_id
-        arg: scim_config
-      - spec: spec.scim_config.authentication.client_secret
-        arg: scim_config
-      - spec: spec.scim_config.authentication.password
-        arg: scim_config
-      - spec: spec.scim_config.authentication.scheme
-        arg: scim_config
-      - spec: spec.scim_config.authentication.scopes
-        arg: scim_config
-      - spec: spec.scim_config.authentication.token
-        arg: scim_config
-      - spec: spec.scim_config.authentication.token_url
-        arg: scim_config
-      - spec: spec.scim_config.authentication.user
-        arg: scim_config
-      - spec: spec.scim_config.deactivate_on_delete
-        arg: scim_config
-      - spec: spec.scim_config.enabled
-        arg: scim_config
-      - spec: spec.scim_config.idp_uid
-        arg: scim_config
-      - spec: spec.scim_config.mappings.enabled
-        arg: scim_config
-      - spec: spec.scim_config.mappings.filter
-        arg: scim_config
-      - spec: spec.scim_config.mappings.operations.create
-        arg: scim_config
-      - spec: spec.scim_config.mappings.operations.delete
-        arg: scim_config
-      - spec: spec.scim_config.mappings.operations.update
-        arg: scim_config
-      - spec: spec.scim_config.mappings.schema
-        arg: scim_config
-      - spec: spec.scim_config.mappings.strictness
-        arg: scim_config
-      - spec: spec.scim_config.mappings.transform_jsonata
-        arg: scim_config
-      - spec: spec.scim_config.remote_uri
-        arg: scim_config
-      - spec: spec.target_criteria.port
-        arg: target_criteria
-      - spec: spec.target_criteria.protocol
-        arg: target_criteria
+        arg: policies.id
+      # target_criteria.target_attributes (the legacy format) is a map of
+      # lists at the provider; the spec restructures it as a repeated
+      # {name, values} message (proto3 maps cannot hold repeated values) --
+      # same shape, fully representable. One map argument realizes both
+      # leaves.
       - spec: spec.target_criteria.target_attributes.name
-        arg: target_criteria
+        arg: target_criteria.target_attributes
       - spec: spec.target_criteria.target_attributes.values
-        arg: target_criteria
+        arg: target_criteria.target_attributes
+      # Each target rule's tags is a map of lists too, restructured the same
+      # way as a repeated {key, values} message. The rule's hostname selector
+      # (target_attributes.hostname) matches by name.
+      - spec: spec.target_criteria.include.tags.key
+        arg: target_criteria.include.tags
+      - spec: spec.target_criteria.include.tags.values
+        arg: target_criteria.include.tags
+      - spec: spec.target_criteria.require.tags.key
+        arg: target_criteria.require.tags
+      - spec: spec.target_criteria.require.tags.values
+        arg: target_criteria.require.tags
+      - spec: spec.target_criteria.exclude.tags.key
+        arg: target_criteria.exclude.tags
+      - spec: spec.target_criteria.exclude.tags.values
+        arg: target_criteria.exclude.tags
+    exclusions:
+      # The inline policy definition: every policy setting is modeled by the
+      # standalone CloudflareZeroTrustAccessPolicy kind and attached here by
+      # reference. Known asymmetries of this design: SSH connection rules
+      # exist only on inline application policies (the standalone policy
+      # resource carries RDP rules only), and the standalone policy accepts
+      # only totp, biometrics and security_key as MFA authenticators, so
+      # per-policy SSH hardware-key MFA on an infrastructure application
+      # exists only inline. Per-application SSH hardware-key MFA is
+      # reachable through the application's own mfa_config.
+      - arg: policies.name
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.decision
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.include
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.exclude
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.require
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.connection_rules
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence (SSH connection rules exist only on inline policies at the provider)"
+      - arg: policies.mfa_config
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      - arg: policies.session_duration
+        reason: "inline policy definition; policies are modeled by CloudflareZeroTrustAccessPolicy and referenced by id and precedence"
+      # Cloudflare is the SAML identity provider for a SaaS application and
+      # generates these two values; the kind exports each as an output.
+      - arg: saas_app.idp_entity_id
+        reason: "Cloudflare assigns it as the SAML identity provider; read back as the kind's saas_idp_entity_id output"
+      - arg: saas_app.sso_endpoint
+        reason: "Cloudflare assigns it as the SAML identity provider; read back as the kind's saas_sso_endpoint output"

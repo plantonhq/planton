@@ -377,6 +377,13 @@ func buildActionParameters(ap *cloudflarerulesetv1alpha1.CloudflareRulesetAction
 		}
 		args.CacheReserve = cr
 	}
+	// Unset leaves the argument out, so the rule carries no override and the
+	// zone keeps Cloudflare's platform default for origin range requests.
+	if orr := ap.OriginRangeRequests; orr != nil {
+		args.OriginRangeRequests = &cfruleset.RulesetRuleActionParametersOriginRangeRequestsArgs{
+			Mode: pulumi.String(orr.Mode),
+		}
+	}
 	args.OriginCacheControl = optBool(ap.OriginCacheControl)
 	args.OriginErrorPagePassthru = optBool(ap.OriginErrorPagePassthru)
 	if ap.ReadTimeout > 0 {

@@ -25,6 +25,11 @@ spec:
   # with the apply-idempotency re-plan green, plus blind import round-trips
   # on the Terraform lanes (tolerating the declared is_default
   # import-restore gap -- see the import catalog row).
+  # Proven live 2026-12-09: both engines ran minimal + rule-mix through the
+  # full lifecycle with the apply-idempotency re-plan green, plus blind
+  # import round-trips on the Terraform lanes. Offline: device_posture with
+  # account_id (e2e/device-posture-plan.yaml) -- the test account holds no
+  # device posture integration.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

@@ -19,17 +19,5 @@ resources:
       # The spec drops the provider's psc_connection wrapper: a connection
       # IS its PSC connection, so the spec's connection fields sit one
       # level up. Matching resumes exactly below the subtree.
-      - spec: spec.endpoints
-        arg: cluster_endpoints
-      - spec: spec.endpoints.connections.forwarding_rule
-        arg: cluster_endpoints.connections.psc_connection.forwarding_rule
-      - spec: spec.endpoints.connections.psc_connection_id
-        arg: cluster_endpoints.connections.psc_connection.psc_connection_id
-      - spec: spec.endpoints.connections.address
-        arg: cluster_endpoints.connections.psc_connection.address
-      - spec: spec.endpoints.connections.network
-        arg: cluster_endpoints.connections.psc_connection.network
-      - spec: spec.endpoints.connections.service_attachment
-        arg: cluster_endpoints.connections.psc_connection.service_attachment
-      - spec: spec.endpoints.connections.project_id
-        arg: cluster_endpoints.connections.psc_connection.project_id
+      - spec: spec.endpoints.connections
+        arg: cluster_endpoints.connections.psc_connection

@@ -71,8 +71,8 @@
 //
 // The accounting also renders the PUBLIC parity report (publicreport.go +
 // e2eproof.go): a committed, drift-tested markdown page per provider at
-// catalog/<provider>/terraform-parity.md, carried onto the docs site by the
-// site build. Generated, never hand-authored -- the page and the CI gate
+// catalog/<provider>/terraform-parity.md, read where the repository is
+// published. Generated, never hand-authored -- the page and the CI gate
 // render from the same accounting, so the published numbers can never
 // disagree with the check.
 package providerparity

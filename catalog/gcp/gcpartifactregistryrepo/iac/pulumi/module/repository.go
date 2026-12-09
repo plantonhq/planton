@@ -153,9 +153,9 @@ func repository(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) 
 		args.CleanupPolicies = policies
 	}
 
-	// REMOTE_REPOSITORY: a pull-through cache of exactly one upstream. The
-	// spec enforces mode↔config coherence and exactly-one-upstream
-	// pre-deploy.
+	// REMOTE_REPOSITORY: a pull-through cache of exactly one upstream (or,
+	// with no_cache, a connector that proxies without caching). The spec
+	// enforces mode↔config coherence and exactly-one-upstream pre-deploy.
 	if spec.RemoteRepositoryConfig != nil {
 		remote := spec.RemoteRepositoryConfig
 		remoteArgs := &artifactregistry.RepositoryRemoteRepositoryConfigArgs{
@@ -216,6 +216,12 @@ func repository(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) 
 					PasswordSecretVersion: pulumi.StringPtr(remote.UpstreamCredentials.PasswordSecretVersion),
 				},
 			}
+		}
+		// Connector mode: the empty no_cache block turns the remote
+		// repository into a proxy that caches nothing. Sent only when
+		// chosen, so a pull-through cache plans no change.
+		if remote.NoCache {
+			remoteArgs.NoCache = &artifactregistry.RepositoryRemoteRepositoryConfigNoCacheArgs{}
 		}
 		args.RemoteRepositoryConfig = remoteArgs
 	}

@@ -24,7 +24,7 @@ This kind models the full v5 `cloudflare_ruleset` surface — every phase and ac
 - **Configuration Rules**: `set_config` per-path settings — SSL mode, security level, Rocket Loader, Polish, auto-minify, email obfuscation, the WebMCP bridge and its tool packs, and the rest
 - **Origin Override**: Route traffic to different origins with custom Host headers and SNI
 - **Managed WAF Integration**: Execute Cloudflare's managed rulesets with per-rule and per-category overrides; `exposed_credential_check` for leaked-credential detection
-- **Advanced Cache Control**: Custom cache keys (cookie/header/host/query-string/user), Cache Reserve, edge/browser TTLs, vary, set-cache-control directives, and serve-stale
+- **Advanced Cache Control**: Custom cache keys (cookie/header/host/query-string/user), Cache Reserve, edge/browser TTLs, vary, origin range requests, set-cache-control directives, and serve-stale
 - **Validation**: Built-in protobuf/CEL validation for required fields, enum value sets, and mutual-exclusion constraints
 - **Zone or Account Scope**: Create rulesets at zone level (single domain) or account level (all domains)
 
@@ -167,7 +167,7 @@ spec:
 | `score` | `increment` |
 | `compress_response` | `algorithms [{ name }]` |
 | `serve_error` | `assetName`, `content`, `contentType`, `statusCode` |
-| `set_cache_settings` | `cache`, `edgeTtl`, `browserTtl`, `serveStale`, `cacheKey`, `cacheReserve`, `vary`, `additionalCacheablePorts`, strip/respect toggles |
+| `set_cache_settings` | `cache`, `edgeTtl`, `browserTtl`, `serveStale`, `cacheKey`, `cacheReserve`, `vary`, `originRangeRequests { mode }`, `additionalCacheablePorts`, strip/respect toggles |
 | `set_cache_control` | `maxAge`, `sMaxage`, `staleWhileRevalidate`, `private`, `noCache`, `mustRevalidate`, `immutable`, `noStore`, `public`, … |
 | `set_cache_tags` | `operation`, `values`, `expression` |
 | `set_config` | `ssl`, `securityLevel`, `polish`, `rocketLoader`, `autominify`, `bic`, `emailObfuscation`, `webmcpEnabled`, `webmcpPacks { values }`, … |

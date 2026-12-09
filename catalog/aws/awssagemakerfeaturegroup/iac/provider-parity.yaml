@@ -17,10 +17,6 @@ resources:
         spec: spec.feature_definitions.type
       # The two-level single-member vector wrapper flattens to one
       # dimension field (paired with the Vector collection type by CEL).
-      - arg: feature_definition.collection_config
-        spec: spec.feature_definitions.vector_dimension
-      - arg: feature_definition.collection_config.vector_config
-        spec: spec.feature_definitions.vector_dimension
       - arg: feature_definition.collection_config.vector_config.dimension
         spec: spec.feature_definitions.vector_dimension
       - arg: online_store_config
@@ -28,8 +24,6 @@ resources:
       - arg: online_store_config.enable_online_store
         spec: spec.online_store.enabled
       # The single-member security wrapper flattens to the key ARN.
-      - arg: online_store_config.security_config
-        spec: spec.online_store.kms_key_arn
       - arg: online_store_config.security_config.kms_key_id
         spec: spec.online_store.kms_key_arn
       - arg: online_store_config.ttl_duration
@@ -39,8 +33,6 @@ resources:
       # The single-member S3 wrapper flattens onto the store message.
       - arg: offline_store_config.s3_storage_config
         spec: spec.offline_store
-      - arg: offline_store_config.s3_storage_config.s3_uri
-        spec: spec.offline_store.s3_uri
       - arg: offline_store_config.s3_storage_config.kms_key_id
         spec: spec.offline_store.kms_key_arn
       - arg: offline_store_config.data_catalog_config

@@ -1,6 +1,7 @@
 # Provider-parity manifest: recorded modeling judgment for CloudflareZoneSettings
-# against the cloudflare@5.23.0 distilled schema. Only divergences are recorded;
-# everything else must exact-name-match.
+# against the pinned cloudflare provider. Only divergences are recorded;
+# everything else must exact-name-match (cloudflare_managed_transforms carries
+# none: its managed request and response header lists match by exact name).
 #
 # The kind wraps five provider resources. cloudflare_zone_setting is a FAN-OUT:
 # one provider instance per setting id, driven by a typed spec field per id --
@@ -163,21 +164,12 @@ resources:
       # field emits one zone_setting with its id. User input never supplies it.
       - arg: setting_id
         reason: "realized by the typed fan-out itself -- the module derives the setting id from which spec field is set; a user-supplied setting id would be the untyped escape hatch the design rejects"
-      # The provider's schema requires `value` even for ssl_recommender (its
-      # documented enabled-attribute form fails validation at v5.23.0), so the
-      # module writes the on/off value form and never sets `enabled`.
+      # `enabled` is the ssl_recommender enrollment flag, an alternative write
+      # form for that one setting. The provider schema requires `value` on every
+      # zone setting, ssl_recommender included, so the module writes the on/off
+      # value form and never sets `enabled`.
       - arg: enabled
-        reason: "write-path alternative to value that the v5.23.0 schema rejects in practice (value stays Required even for ssl_recommender, whose docs suggest enabled); the module sends value on/off for every setting including ssl_recommender"
-  cloudflare_managed_transforms:
-    mappings:
-      - spec: spec.managed_request_headers.id
-        arg: managed_request_headers
-      - spec: spec.managed_request_headers.enabled
-        arg: managed_request_headers
-      - spec: spec.managed_response_headers.id
-        arg: managed_response_headers
-      - spec: spec.managed_response_headers.enabled
-        arg: managed_response_headers
+        reason: "ssl_recommender-only alternative to value: the provider schema requires value on every zone setting, ssl_recommender included, so spec.ssl_recommender travels as value on/off and a second field for the same enrollment would only let the two disagree"
   cloudflare_url_normalization_settings:
     mappings:
       # The provider's bare scope/type args live under the spec's

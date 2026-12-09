@@ -611,15 +611,19 @@ retrofitting it later means re-deriving every naming decision:
    enablement, module-wired parent linkage) -- the resource-level `internal`
    disposition. For every uncovered spec field, either fix the mapping or
    record a `specExclusions` entry (platform-level fields).
-   An OBJECT-TYPED attribute (a provider attribute whose type is a list of
-   objects, common in plugin-framework resources: `network_configuration`,
-   `scaling_target`) is ONE argument to the accounting -- its fields are not
-   walked -- so one mapping cannot reach the spec leaves that model them.
-   Fan it in instead: one `mappings` entry per spec leaf, each naming the
-   same `arg` (the accounting credits a fan-in argument to every mapped leaf
-   that exists). The same fan-in records a provider list the spec renders
-   from per-entry sources (a `secret.value_from` filled by several typed
-   arms of one variable entry).
+   A STRUCTURED attribute -- a plugin-framework nested attribute (Cloudflare
+   and Stripe use them almost everywhere) or an attribute typed as an object
+   or a list, set or map of objects (`network_configuration`,
+   `scaling_target`) -- is walked leaf by leaf like a nested block, so each
+   child is its own argument. Map the parent once as a subtree where the
+   proto mirrors it (`config` -> `spec.associations`) and add an exact
+   mapping for each renamed child (`config.cert_id` ->
+   `spec.associations.certificate_id`); never map the parent once per spec
+   leaf, which derives doubled paths that match nothing. Fan-in (several
+   `mappings` entries naming the same `arg`) stays for a genuinely
+   many-to-one realization: a map-typed limits argument several spec fields
+   fill, or a provider list the spec renders from per-entry sources (a
+   `secret.value_from` filled by several typed arms of one variable entry).
    An argument that makes the provider create a SECOND object inline -- a
    `*_data` block such as a product's `default_price_data` (a price) or a
    price's `product_data` (a product), or a file's inline link -- is never

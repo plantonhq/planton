@@ -231,6 +231,25 @@ var _ = ginkgo.Describe("CloudflareRulesetSpec Validation", func() {
 			gomega.Expect(protovalidate.Validate(r)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts a cache rule setting origin range requests in every mode", func() {
+			for _, mode := range []string{"on", "off", "default"} {
+				r := validResource()
+				r.Spec.Phase = CloudflareRulesetSpec_http_request_cache_settings
+				r.Spec.Rules = []*CloudflareRulesetRule{
+					{
+						Expression: "http.request.uri.path.extension eq \"mp4\"",
+						Action:     CloudflareRulesetRule_set_cache_settings,
+						Enabled:    boolPtr(true),
+						ActionParameters: &CloudflareRulesetActionParameters{
+							Cache:               true,
+							OriginRangeRequests: &CloudflareRulesetOriginRangeRequests{Mode: mode},
+						},
+					},
+				}
+				gomega.Expect(protovalidate.Validate(r)).To(gomega.BeNil(), "mode %q", mode)
+			}
+		})
+
 		ginkgo.It("accepts a set_cache_control rule with directives", func() {
 			r := validResource()
 			r.Spec.Phase = CloudflareRulesetSpec_http_response_headers_transform
@@ -462,6 +481,18 @@ var _ = ginkgo.Describe("CloudflareRulesetSpec Validation", func() {
 			err := protovalidate.Validate(r)
 			gomega.Expect(err).ToNot(gomega.BeNil())
 			gomega.Expect(err.Error()).To(gomega.ContainSubstring("mode"))
+		})
+
+		ginkgo.It("rejects origin range requests with a missing or unknown mode", func() {
+			for _, mode := range []string{"", "auto", "ON"} {
+				r := validResource()
+				r.Spec.Rules[0].ActionParameters = &CloudflareRulesetActionParameters{
+					OriginRangeRequests: &CloudflareRulesetOriginRangeRequests{Mode: mode},
+				}
+				err := protovalidate.Validate(r)
+				gomega.Expect(err).ToNot(gomega.BeNil(), "mode %q", mode)
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("origin_range_requests mode must be one of on, off, default"))
+			}
 		})
 
 		ginkgo.It("rejects a skip rules map with a non-hex ruleset id key", func() {

@@ -6,17 +6,12 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# The provider's `files` is one nested attribute (one configurable
-# argument); the spec models each entry as a typed {name, content}
-# message. `main_module` is a spec leaf; the provider argument is the
-# nested `metadata` object that wraps it.
+# The provider's `files` entries match the spec's {name, content} rows by
+# exact name. `main_module` is a spec leaf; the provider nests it under a
+# `metadata` object.
 
 resources:
   cloudflare_snippet:
     mappings:
-      - spec: spec.files.name
-        arg: files
-      - spec: spec.files.content
-        arg: files
       - spec: spec.main_module
-        arg: metadata
+        arg: metadata.main_module

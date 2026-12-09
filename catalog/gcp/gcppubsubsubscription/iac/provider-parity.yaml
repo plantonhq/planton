@@ -26,3 +26,11 @@ resources:
       API enablement plumbing -- the module enables pubsub.googleapis.com
       with fixed arguments (disable_on_destroy false so destroying one
       subscription never disables the API project-wide); not spec surface.
+
+specExclusions:
+  - field: spec.push_config.pubsub_wrapper
+    reason: >-
+      the explicit wrapped-envelope arm of the Pub/Sub API's wrapper union;
+      the provider serves only the no_wrapper arm, and a push config without
+      it delivers the same wrapped envelope, so the modules render nothing
+      for this choice

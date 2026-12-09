@@ -120,18 +120,13 @@ resources:
       # The provider nests the OUTPUT payload format inside the
       # destination element; the spec keeps input and output side by side
       # on the pipeline where practitioners reason about the conversion.
-      # (The JSON forms are EMPTY marker blocks -- see specExclusions.)
-      - spec: spec.pipelines.output_payload_format.avro.schema_definition
-        arg: destinations.output_payload_format.avro.schema_definition
+      # Below each format the spec mirrors the provider (avro, protobuf,
+      # and the empty json marker block) by name.
+      - spec: spec.pipelines.output_payload_format
+        arg: destinations.output_payload_format
 
-      - spec: spec.pipelines.output_payload_format.protobuf.schema_definition
-        arg: destinations.output_payload_format.protobuf.schema_definition
-
-      - spec: spec.pipelines.input_payload_format.avro.schema_definition
-        arg: input_payload_format.avro.schema_definition
-
-      - spec: spec.pipelines.input_payload_format.protobuf.schema_definition
-        arg: input_payload_format.protobuf.schema_definition
+      - spec: spec.pipelines.input_payload_format
+        arg: input_payload_format
 
       # The API allows at most ONE mediation (transformation) per pipeline
       # (the provider's own schema note) -- the spec models the single
@@ -200,17 +195,3 @@ resources:
       eventarc.googleapis.com with fixed arguments (disable_on_destroy
       false so destroying one bus never disables Eventarc project-wide);
       not spec surface.
-
-specExclusions:
-  - field: spec.pipelines.input_payload_format.json
-    reason: >-
-      the provider expresses the JSON payload format as an EMPTY marker
-      block carrying no arguments to map onto; the spec models the choice
-      as a presence bool and the modules emit the marker block from it
-      (the established marker-block judgment)
-  - field: spec.pipelines.output_payload_format.json
-    reason: >-
-      the provider expresses the JSON payload format as an EMPTY marker
-      block (nested inside the destination element) carrying no arguments
-      to map onto; the spec models the choice as a presence bool and the
-      modules emit the marker block from it

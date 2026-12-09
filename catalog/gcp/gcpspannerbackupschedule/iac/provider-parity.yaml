@@ -20,17 +20,16 @@ resources:
       # the cron string, so the spec carries it as one field.
       - spec: spec.cron
         arg: spec.cron_spec.text
+      # The provider takes the backup kind as a pair of empty marker blocks;
+      # the spec carries the choice as one enum and the modules emit exactly
+      # one of the blocks from it (fan-in onto the enum).
+      - spec: spec.backup_type
+        arg: full_backup_spec
+      - spec: spec.backup_type
+        arg: incremental_backup_spec
 
   google_project_service:
     internal: >-
       API enablement plumbing -- the module enables spanner.googleapis.com
       with fixed arguments (disable_on_destroy false so destroying one
       schedule never disables the API project-wide); not spec surface.
-
-specExclusions:
-  - field: spec.backup_type
-    reason: >-
-      the provider expresses the backup kind as a pair of EMPTY marker
-      blocks (full_backup_spec / incremental_backup_spec) carrying no
-      arguments to map onto; the spec collapses the choice to one enum
-      and the modules emit exactly one marker block from it

@@ -32,6 +32,18 @@ spec:
   # free-plan expression-grammar wall: operator-form starts_with is rejected
   # (400 code 20127), function-form starts_with() deploys -- the scenario
   # and every committed example use the function form.
+  # Proven live 2026-12-09: both engines ran custom-firewall + webmcp-config
+  # through the full lifecycle with the apply-idempotency re-plan green, plus
+  # the blind import round-trip on both Terraform lanes. Offline: the
+  # origin_range_requests arm (e2e/cache-settings-plan.yaml). not performed:
+  # credentials -- the test account's API token is refused on the
+  # http_request_cache_settings phase: POST zones/{zone_id}/rulesets answers
+  # 403 "request is not authorized" on the active test zone on both engines
+  # and on a direct dry-run probe, while the same token creates
+  # http_request_firewall_custom and http_config_settings rulesets there
+  # (http_request_origin answers the same 403). Cache rules are a Free-plan
+  # product, so the unblock is the cache rules permission group on the
+  # token, not a plan.
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

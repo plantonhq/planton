@@ -62,15 +62,32 @@ type Block struct {
 // neither Required nor Optional) are provider outputs, not configuration --
 // they are kept in the artifact for output-parity work but excluded from the
 // configurable surface.
+//
+// An attribute carries exactly one of Type and NestedType. The Terraform
+// plugin framework describes a structured argument as a NESTED ATTRIBUTE
+// (`nested_type`: child attributes plus a nesting mode) where the older SDK
+// used a nested block; Cloudflare's and Stripe's providers use it almost
+// everywhere. An attribute whose Type is an object (or a list, set or map of
+// objects) is structured too. Both shapes are configuration a kind must
+// account for leaf by leaf, exactly like a nested block's attributes.
 type Attribute struct {
 	// Type is the provider's own type expression, passed through verbatim
 	// (a JSON string like "string" or an array like ["list","string"]).
-	Type       json.RawMessage `json:"type,omitempty"`
-	Required   bool            `json:"required,omitempty"`
-	Optional   bool            `json:"optional,omitempty"`
-	Computed   bool            `json:"computed,omitempty"`
-	Sensitive  bool            `json:"sensitive,omitempty"`
-	Deprecated bool            `json:"deprecated,omitempty"`
+	Type json.RawMessage `json:"type,omitempty"`
+	// NestedType holds a nested attribute's children; nil for a typed one.
+	NestedType *NestedAttributes `json:"nestedType,omitempty"`
+	Required   bool              `json:"required,omitempty"`
+	Optional   bool              `json:"optional,omitempty"`
+	Computed   bool              `json:"computed,omitempty"`
+	Sensitive  bool              `json:"sensitive,omitempty"`
+	Deprecated bool              `json:"deprecated,omitempty"`
+}
+
+// NestedAttributes is a nested attribute's children and its nesting mode
+// ("single", "list", "set", "map").
+type NestedAttributes struct {
+	NestingMode string                `json:"nestingMode,omitempty"`
+	Attributes  map[string]*Attribute `json:"attributes,omitempty"`
 }
 
 // NestedBlock is a named nested configuration block and its nesting mode
@@ -92,7 +109,11 @@ type Arg struct {
 
 // ConfigurableArgs flattens a block's configurable surface (Required or
 // Optional attributes; computed-only excluded) into sorted dotted paths,
-// descending nested blocks. prefix is empty for a resource's root block.
+// descending nested blocks, nested attributes and object-typed attributes
+// alike, so a setting is a leaf whatever shape the provider declares it in.
+// A collection's elements carry no index or key in the path
+// ("rules.action", never "rules.0.action"), matching how the spec census
+// walks repeated and map fields. prefix is empty for a resource's root block.
 func (b *Block) ConfigurableArgs(prefix string) []Arg {
 	var args []Arg
 	b.collectArgs(prefix, b.Deprecated, &args)
@@ -100,30 +121,119 @@ func (b *Block) ConfigurableArgs(prefix string) []Arg {
 	return args
 }
 
+func joinPath(prefix, name string) string {
+	if prefix == "" {
+		return name
+	}
+	return prefix + "." + name
+}
+
 func (b *Block) collectArgs(prefix string, deprecated bool, out *[]Arg) {
-	join := func(name string) string {
-		if prefix == "" {
-			return name
-		}
-		return prefix + "." + name
-	}
-	for name, a := range b.Attributes {
-		if !a.Required && !a.Optional {
-			continue // computed-only: an output, not configuration
-		}
-		*out = append(*out, Arg{
-			Path:       join(name),
-			Required:   a.Required,
-			Sensitive:  a.Sensitive,
-			Deprecated: deprecated || a.Deprecated,
-		})
-	}
+	collectAttributeArgs(b.Attributes, prefix, deprecated, false, out)
 	for name, nb := range b.Blocks {
 		if nb.Block == nil {
 			continue
 		}
-		nb.Block.collectArgs(join(name), deprecated || nb.Block.Deprecated, out)
+		path := joinPath(prefix, name)
+		dep := deprecated || nb.Block.Deprecated
+		before := len(*out)
+		nb.Block.collectArgs(path, dep, out)
+		if len(*out) == before {
+			// A block with nothing configurable inside is a presence flag
+			// (Google's `pubsub_wrapper {}`): declaring it is the whole
+			// setting, so it is one leaf, as an empty message is in the
+			// spec census.
+			*out = append(*out, Arg{Path: path, Deprecated: dep})
+		}
 	}
+}
+
+// collectAttributeArgs emits each configurable attribute as a leaf, or, when
+// it is structured and has configurable children, descends into the children
+// instead: the children are the settings, and a parent the accounting could
+// match as one opaque leaf would hide every one of them. A structured
+// attribute whose children are all computed stays a leaf -- setting it at all
+// is the configuration. Computed-only attributes are outputs and are skipped
+// with their whole subtree. Deprecation and sensitivity flow down.
+func collectAttributeArgs(attrs map[string]*Attribute, prefix string, deprecated, sensitive bool, out *[]Arg) {
+	for name, a := range attrs {
+		if !a.Required && !a.Optional {
+			continue // computed-only: an output, not configuration
+		}
+		path := joinPath(prefix, name)
+		dep := deprecated || a.Deprecated
+		sens := sensitive || a.Sensitive
+		if children := a.Children(); hasConfigurable(children) {
+			collectAttributeArgs(children, path, dep, sens, out)
+			continue
+		}
+		*out = append(*out, Arg{
+			Path:       path,
+			Required:   a.Required,
+			Sensitive:  sens,
+			Deprecated: dep,
+		})
+	}
+}
+
+func hasConfigurable(attrs map[string]*Attribute) bool {
+	for _, a := range attrs {
+		if a.Required || a.Optional {
+			return true
+		}
+	}
+	return false
+}
+
+// Children returns a structured attribute's child attributes: a nested
+// attribute's own children, or the fields of an object type expression
+// (`["object",{...}]`, optionally wrapped once in list, set or map). An
+// object type's fields inherit the parent's configurability: a field named in
+// the object's optional-attribute list (the type expression's third element)
+// is optional, every other field is as required as its parent. Returns nil
+// for a scalar or a collection of scalars.
+func (a *Attribute) Children() map[string]*Attribute {
+	if a.NestedType != nil {
+		return a.NestedType.Attributes
+	}
+	return objectFields(a.Type, a.Required)
+}
+
+func objectFields(typ json.RawMessage, required bool) map[string]*Attribute {
+	var expr []json.RawMessage
+	if len(typ) == 0 || json.Unmarshal(typ, &expr) != nil || len(expr) < 2 {
+		return nil
+	}
+	var kind string
+	if json.Unmarshal(expr[0], &kind) != nil {
+		return nil
+	}
+	switch kind {
+	case "list", "set", "map":
+		return objectFields(expr[1], required)
+	case "object":
+	default:
+		return nil
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(expr[1], &fields) != nil {
+		return nil
+	}
+	optional := map[string]bool{}
+	if len(expr) > 2 {
+		var names []string
+		if json.Unmarshal(expr[2], &names) == nil {
+			for _, n := range names {
+				optional[n] = true
+			}
+		}
+	}
+	children := make(map[string]*Attribute, len(fields))
+	for name, ft := range fields {
+		opt := optional[name] || !required
+		children[name] = &Attribute{Type: ft, Required: !opt, Optional: opt}
+	}
+	return children
 }
 
 // ConfigurableArgCount is the size of the non-deprecated configurable

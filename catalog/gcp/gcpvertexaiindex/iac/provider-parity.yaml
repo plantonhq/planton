@@ -29,13 +29,14 @@ resources:
         arg: metadata.is_complete_overwrite
       - spec: spec.config
         arg: metadata.config
-      # The spec additionally flattens the provider's single-child
-      # algorithm_config wrapper: the algorithm arms are already
-      # mutually exclusive in the spec (CEL), so the extra nesting
-      # level records nothing. Longest-mapping-wins places the tree-AH
-      # children here, not under the config mapping above.
-      - spec: spec.config.tree_ah_config
-        arg: metadata.config.algorithm_config.tree_ah_config
+      # The spec additionally flattens the provider's algorithm_config
+      # wrapper: the algorithm arms (tree_ah_config and the empty
+      # brute_force_config marker) are already mutually exclusive in the
+      # spec (CEL), so the extra nesting level records nothing. Both arms
+      # match by name below it; longest-mapping-wins places them here, not
+      # under the config mapping above.
+      - spec: spec.config
+        arg: metadata.config.algorithm_config
 
   google_project_service:
     internal: >-

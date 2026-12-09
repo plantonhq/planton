@@ -60,12 +60,32 @@ parity instrument must make impossible. Two argument classes sit outside
 accounting by standing rule: Terraform's own machinery (`id`, `timeouts.*`
 — the tool's surface, not the resource's) and schema-deprecated arguments.
 
-**What depth does not yet see.** The distiller keeps a schema's nested
-blocks (`block_types`) but not nested attributes (`nested_type`, the
-Terraform plugin framework's form). For providers whose resources nest
-attributes, Cloudflare and Stripe among them, depth accounting therefore
-covers each resource's top-level arguments only: a setting inside a nested
-attribute is neither matched nor flagged.
+**What an argument is.** Every leaf setting, at any depth. A provider
+declares structured configuration in three shapes, and the census walks all
+three the same way: nested blocks (`block_types`), the Terraform plugin
+framework's nested attributes (`nested_type`, which Cloudflare and Stripe
+use almost everywhere), and attributes typed as an object or a list, set or
+map of objects. A child appears in the path without an index or key
+(`rules.action_parameters.id`), the same way the spec census walks repeated
+and map fields. A computed child is an output and is skipped; a structured
+attribute whose children are all computed stays one leaf. A presence flag is
+one leaf on both sides: a nested block with nothing configurable inside
+(`pubsub_wrapper {}`) in the provider census, and a message with no fields
+(an Access rule's `everyone: {}`) in the spec census.
+
+Two consequences shape every manifest:
+
+- **A mapping names the leaf it governs, never a parent standing in for its
+  children.** `derive` keeps the rest of the path below a mapped prefix, so
+  a parent mapped once per spec leaf derives `spec.x.hostname.hostname` and
+  matches nothing. Write one subtree mapping where the proto mirrors the
+  provider below it (`config` -> `spec.associations`) plus an exact mapping
+  for each renamed child (`config.cert_id` ->
+  `spec.associations.certificate_id`).
+- **A judgment that governs nothing is stale.** A mapping whose every
+  argument a longer mapping or an exclusion takes, and a `specExclusions`
+  entry on a field a provider argument reaches, are findings: each would
+  tell the next reader something false.
 
 **The per-kind manifest** (`catalog/<provider>/<kind>/iac/provider-parity.yaml`,
 beside `import-map.yaml`; file presence IS enrollment, no allowlist):
@@ -210,8 +230,8 @@ The same accounting renders the published parity page — the artifact that
 makes the coverage claim verifiable instead of trusted:
 
 - **Home:** `catalog/<provider>/terraform-parity.md`, a COMMITTED generated
-  file (the `reference-index.md` grain). The site build's copy script
-  carries it to the docs site and links it from the provider index.
+  file (the `reference-index.md` grain), read where the repository is
+  published.
 - **Content:** the measurement baseline (pinned schema versions, pin
   distribution), the per-kind depth accounting with live-proof status, the
   breadth disposition totals, and the full enumerated per-resource record.

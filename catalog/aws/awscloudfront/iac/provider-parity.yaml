@@ -63,8 +63,6 @@ resources:
       # Origin groups: the group's own ID is origin_group_id in the spec
       # (the provider reuses origin_id); members flatten to an ID list and
       # the failover_criteria wrapper to one list.
-      - spec: spec.origin_groups
-        arg: origin_group
       - spec: spec.origin_groups.origin_group_id
         arg: origin_group.origin_id
       - spec: spec.origin_groups.failover_status_codes
@@ -151,8 +149,6 @@ resources:
         arg: staging_distribution_dns_names.items
       - spec: spec.continuous_deployment.single_weight
         arg: traffic_config.single_weight_config
-      - spec: spec.continuous_deployment.single_weight.session_stickiness
-        arg: traffic_config.single_weight_config.session_stickiness_config
       - spec: spec.continuous_deployment.single_weight.session_stickiness.idle_ttl_seconds
         arg: traffic_config.single_weight_config.session_stickiness_config.idle_ttl
       - spec: spec.continuous_deployment.single_weight.session_stickiness.maximum_ttl_seconds

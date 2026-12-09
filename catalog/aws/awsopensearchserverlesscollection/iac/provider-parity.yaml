@@ -11,7 +11,7 @@ resources:
     mappings:
       # The provider nests the single vector toggle under a one-element
       # block; the spec carries the leaf directly.
-      - arg: vector_options
+      - arg: vector_options.serverless_vector_acceleration
         spec: spec.serverless_vector_acceleration
     exclusions:
       - arg: name

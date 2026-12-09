@@ -15,16 +15,17 @@ resources:
       # catalog calls it location, and the modules pin one to the other.
       - spec: spec.location
         arg: region
+      # The provider takes the tier as exactly one of three empty marker
+      # blocks under rag_managed_db_config; the spec carries the choice as
+      # one enum and both modules emit the matching block (fan-in onto the
+      # enum).
+      - spec: spec.tier
+        arg: rag_managed_db_config.basic
+      - spec: spec.tier
+        arg: rag_managed_db_config.scaled
+      - spec: spec.tier
+        arg: rag_managed_db_config.unprovisioned
   google_project_service:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
-
-specExclusions:
-  - field: spec.tier
-    reason: >-
-      the provider expresses the tier as exactly one of three EMPTY marker
-      blocks under rag_managed_db_config (basic / scaled / unprovisioned)
-      with no settings of their own; the spec carries the choice as an enum
-      and both modules emit the matching block (the established
-      marker-block judgment, here as a selector over three markers)

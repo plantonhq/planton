@@ -331,6 +331,110 @@ func TestBuildAccounting_FanInMappings(t *testing.T) {
 	}
 }
 
+// TestBuildAccounting_NestedAttributes proves a nested attribute's children
+// are accounted leaf by leaf: a subtree mapping carries the children that
+// match by name, a longer mapping renames one child, and a parent mapped as
+// if it were one opaque leaf derives a doubled path that matches nothing.
+func TestBuildAccounting_NestedAttributes(t *testing.T) {
+	schemas := map[string]*Schema{"cloudflare": {
+		Provider: "cloudflare",
+		Source:   "cloudflare/cloudflare",
+		Version:  "5.30.0",
+		Resources: map[string]*Block{
+			"cloudflare_origin_pull": {
+				Attributes: map[string]*Attribute{
+					"zone_id": {Type: json.RawMessage(`"string"`), Required: true},
+					"config": {Required: true, NestedType: &NestedAttributes{
+						NestingMode: "list",
+						Attributes: map[string]*Attribute{
+							"hostname": {Type: json.RawMessage(`"string"`), Optional: true},
+							"cert_id":  {Type: json.RawMessage(`"string"`), Optional: true},
+						},
+					}},
+				},
+			},
+		},
+	}}
+	spec := []KindCensus{{Kind: "TestPull", SpecFieldPaths: []string{
+		"spec.zone_id",
+		"spec.associations.hostname",
+		"spec.associations.certificate_id",
+	}}}
+	modules := []ModuleCensus{{Kind: "TestPull", Resources: []string{"cloudflare_origin_pull"},
+		Pins: map[string]string{"cloudflare": "~> 5.30"}}}
+
+	subtree := map[string]*Manifest{"TestPull": {Resources: map[string]*ResourceManifest{
+		"cloudflare_origin_pull": {Mappings: []Mapping{
+			{Spec: "spec.associations", Arg: "config"},
+			{Spec: "spec.associations.certificate_id", Arg: "config.cert_id"},
+		}},
+	}}}
+	acc := buildAccounting("cloudflare", spec, modules, schemas, "cloudflare", subtree, nil, nil)
+	if k := kindByName(t, acc, "TestPull"); !k.Accounted() {
+		t.Errorf("subtree mapping plus one rename must reach total accounting; got unaccounted=%v uncovered=%v stale=%v",
+			k.UnaccountedArgs, k.UncoveredSpecFields, k.ManifestStale)
+	}
+
+	opaque := map[string]*Manifest{"TestPull": {Resources: map[string]*ResourceManifest{
+		"cloudflare_origin_pull": {Mappings: []Mapping{
+			{Spec: "spec.associations.hostname", Arg: "config"},
+			{Spec: "spec.associations.certificate_id", Arg: "config"},
+		}},
+	}}}
+	acc = buildAccounting("cloudflare", spec, modules, schemas, "cloudflare", opaque, nil, nil)
+	k := kindByName(t, acc, "TestPull")
+	if k.Accounted() || len(k.UnaccountedArgs) != 2 {
+		t.Errorf("a parent mapped as one opaque leaf must leave both children unaccounted; got %v", k.UnaccountedArgs)
+	}
+}
+
+// TestBuildAccounting_DeadJudgments proves the two judgments that govern
+// nothing are stale: a mapping every argument under which a longer mapping
+// takes, and a spec exclusion on a field a provider argument reaches. Both
+// would tell the next reader something false.
+func TestBuildAccounting_DeadJudgments(t *testing.T) {
+	schemas := map[string]*Schema{"google": {
+		Provider: "google",
+		Source:   "hashicorp/google",
+		Version:  "7.43.0",
+		Resources: map[string]*Block{
+			"google_box": {
+				Attributes: map[string]*Attribute{"name": {Required: true}},
+				Blocks: map[string]*NestedBlock{"policy": {NestingMode: "single", Block: &Block{
+					Attributes: map[string]*Attribute{"mode": {Optional: true}},
+				}}},
+			},
+		},
+	}}
+	spec := []KindCensus{{Kind: "TestBox", SpecFieldPaths: []string{"spec.name", "spec.rule.kind"}}}
+	modules := []ModuleCensus{{Kind: "TestBox", Resources: []string{"google_box"},
+		Pins: map[string]string{"google": "~> 7.43"}}}
+	manifests := map[string]*Manifest{"TestBox": {
+		Resources: map[string]*ResourceManifest{"google_box": {Mappings: []Mapping{
+			{Spec: "spec.rule", Arg: "policy"},
+			{Spec: "spec.rule.kind", Arg: "policy.mode"},
+		}}},
+		SpecExclusions: []SpecExclusion{{Field: "spec.rule.kind", Reason: "renders elsewhere"}},
+	}}
+	acc := buildAccounting("gcp", spec, modules, schemas, "google", manifests, nil, nil)
+	box := kindByName(t, acc, "TestBox")
+	for _, want := range []string{
+		"mapping policy -> spec.rule governs no argument",
+		"specExclusions: spec.rule.kind excludes spec.rule.kind, which a provider argument reaches",
+	} {
+		found := false
+		for _, s := range box.ManifestStale {
+			if strings.Contains(s, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("ManifestStale misses %q; got %v", want, box.ManifestStale)
+		}
+	}
+}
+
 // TestBuildAccounting_LedgerShadowsComputedClasses proves the computed
 // classes always win over the ledger AND that a shadowed entry is a
 // staleness finding: judgment duplicating what the instrument derives on
@@ -980,6 +1084,53 @@ resources:
 // enrollments -- a single provider's findings against the shared baseline
 // would misreport every other provider's entries as stale. This test IS the
 // CI lane (lint.provider-parity.yaml).
+// TestNestedSettingIsMeasured pins depth accounting's reach into a nested
+// attribute on the committed tree: an identity provider's config.force_authn
+// lives inside the plugin framework's nested `config` attribute, and it must
+// be a measured argument that the kind accounts for by matching or mapping,
+// never by an exclusion.
+func TestNestedSettingIsMeasured(t *testing.T) {
+	root := repoRoot(t)
+	if _, err := os.Stat(filepath.Join(root, catalogRoot)); err != nil {
+		t.Skip("catalog source tree not present (bazel sandbox); runs under go test")
+	}
+	schemas, err := LoadSchemas("schemas")
+	if err != nil {
+		t.Fatalf("committed schemas: %v", err)
+	}
+	const resource, arg = "cloudflare_zero_trust_access_identity_provider", "config.force_authn"
+	block := schemas["cloudflare"].Resources[resource]
+	if block == nil {
+		t.Fatalf("%s missing from the committed cloudflare schema", resource)
+	}
+	measured := false
+	for _, a := range block.ConfigurableArgs("") {
+		measured = measured || a.Path == arg
+	}
+	if !measured {
+		t.Fatalf("%s.%s is not a measured argument -- nested attributes are invisible to depth accounting", resource, arg)
+	}
+	manifest, err := LoadManifest(filepath.Join(root, catalogRoot, "cloudflare", "cloudflarezerotrustaccessidentityprovider", "iac", "provider-parity.yaml"))
+	if err != nil {
+		t.Fatalf("identity provider manifest: %v", err)
+	}
+	if newArgMatcher(manifest.Resources[resource]).excluded(arg) {
+		t.Errorf("%s.%s is excluded; it is a real setting the kind models", resource, arg)
+	}
+	accountings, err := EnrolledAccountings(root, schemas)
+	if err != nil {
+		t.Fatalf("accounting: %v", err)
+	}
+	for _, acc := range accountings {
+		for _, k := range acc.Kinds {
+			if k.Kind == "CloudflareZeroTrustAccessIdentityProvider" && !k.Accounted() {
+				t.Errorf("CloudflareZeroTrustAccessIdentityProvider is not at total accounting: unaccounted=%v uncovered=%v stale=%v",
+					k.UnaccountedArgs, k.UncoveredSpecFields, k.ManifestStale)
+			}
+		}
+	}
+}
+
 func TestProviderParityGate(t *testing.T) {
 	root := repoRoot(t)
 	if _, err := os.Stat(filepath.Join(root, catalogRoot)); err != nil {

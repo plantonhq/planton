@@ -63,8 +63,6 @@ resources:
       # The provider's destination blocks carry the spec's destinations
       # list; the cloudwatch_logs and filters wrappers flatten onto
       # each entry.
-      - arg: destination
-        spec: spec.query_logging.destinations
       - arg: destination.cloudwatch_logs.log_group_arn
         spec: spec.query_logging.destinations.log_group_arn
       - arg: destination.filters.qsp_threshold

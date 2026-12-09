@@ -19,21 +19,25 @@ resources:
       - arg: definition.node.output
         spec: spec.definition.nodes.outputs
       # Node configuration union members ride a configuration wrapper; the
-      # spec carries each class's arm directly on the node (the wrapper --
-      # including the EMPTY input/output/iterator/collector members -- is
-      # derived from the node type by the modules).
+      # spec carries each class's arm directly on the node. The EMPTY
+      # input/output/iterator/collector members carry no settings: the
+      # modules render the one matching the node's type.
+      - arg: definition.node.configuration.input
+        spec: spec.definition.nodes.type
+      - arg: definition.node.configuration.output
+        spec: spec.definition.nodes.type
+      - arg: definition.node.configuration.iterator
+        spec: spec.definition.nodes.type
+      - arg: definition.node.configuration.collector
+        spec: spec.definition.nodes.type
       - arg: definition.node.configuration.agent
         spec: spec.definition.nodes.agent
-      - arg: definition.node.configuration.condition
-        spec: spec.definition.nodes.condition
       - arg: definition.node.configuration.condition.condition
         spec: spec.definition.nodes.condition.conditions
       - arg: definition.node.configuration.inline_code
         spec: spec.definition.nodes.inline_code
       - arg: definition.node.configuration.knowledge_base
         spec: spec.definition.nodes.knowledge_base
-      - arg: definition.node.configuration.knowledge_base.guardrail_configuration
-        spec: spec.definition.nodes.knowledge_base.guardrail
       - arg: definition.node.configuration.knowledge_base.guardrail_configuration.guardrail_identifier
         spec: spec.definition.nodes.knowledge_base.guardrail.guardrail_id
       - arg: definition.node.configuration.knowledge_base.guardrail_configuration.guardrail_version
@@ -46,10 +50,6 @@ resources:
         spec: spec.definition.nodes.lambda_function
       - arg: definition.node.configuration.lex
         spec: spec.definition.nodes.lex
-      - arg: definition.node.configuration.prompt
-        spec: spec.definition.nodes.prompt
-      - arg: definition.node.configuration.prompt.guardrail_configuration
-        spec: spec.definition.nodes.prompt.guardrail
       - arg: definition.node.configuration.prompt.guardrail_configuration.guardrail_identifier
         spec: spec.definition.nodes.prompt.guardrail.guardrail_id
       - arg: definition.node.configuration.prompt.guardrail_configuration.guardrail_version
@@ -57,8 +57,6 @@ resources:
       # The prompt source rides a source_configuration wrapper with
       # resource XOR inline members; the spec carries prompt_arn and the
       # inline arm directly.
-      - arg: definition.node.configuration.prompt.source_configuration.resource
-        spec: spec.definition.nodes.prompt.prompt_arn
       - arg: definition.node.configuration.prompt.source_configuration.resource.prompt_arn
         spec: spec.definition.nodes.prompt.prompt_arn
       - arg: definition.node.configuration.prompt.source_configuration.inline
@@ -84,8 +82,6 @@ resources:
         spec: spec.definition.nodes.prompt.inline.chat.system.cache_point
       - arg: definition.node.configuration.prompt.source_configuration.inline.template_configuration.chat.input_variable.name
         spec: spec.definition.nodes.prompt.inline.chat.input_variables
-      - arg: definition.node.configuration.prompt.source_configuration.inline.template_configuration.chat.tool_configuration.tool
-        spec: spec.definition.nodes.prompt.inline.chat.tool_configuration.tools
       - arg: definition.node.configuration.prompt.source_configuration.inline.template_configuration.chat.tool_configuration.tool.tool_spec
         spec: spec.definition.nodes.prompt.inline.chat.tool_configuration.tools.spec
       - arg: definition.node.configuration.prompt.source_configuration.inline.template_configuration.chat.tool_configuration.tool.tool_spec.input_schema.json
@@ -121,12 +117,3 @@ resources:
         reason: wired by the module (Python_3 is the only language AWS defines at the pin) -- a single-value vocabulary is a constant, not configuration
       - arg: definition.node.configuration.prompt.source_configuration.inline.template_type
         reason: wired by the module -- derived from which template arm (text/chat) the entry sets
-
-specExclusions:
-  # The model's tool-choice modes ANY and AUTO are EMPTY provider blocks
-  # (no argument leaves to map); the spec models each as a bool and the
-  # modules render the matching empty block.
-  - field: spec.definition.nodes.prompt.inline.chat.tool_configuration.tool_choice.any
-    reason: renders the provider's empty tool_choice.any block -- block presence IS the value; no argument leaf exists to map
-  - field: spec.definition.nodes.prompt.inline.chat.tool_configuration.tool_choice.auto
-    reason: renders the provider's empty tool_choice.auto block -- block presence IS the value; no argument leaf exists to map

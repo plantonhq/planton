@@ -97,6 +97,74 @@ func TestConfigurableArgs(t *testing.T) {
 	}
 }
 
+// TestConfigurableArgs_StructuredAttributes proves the two attribute shapes
+// that carry structured configuration are walked leaf by leaf like nested
+// blocks: a plugin-framework nested attribute (nested_type) and an
+// object-typed attribute (an object, or a list/set/map of objects). A child
+// that is computed-only is skipped; a structured attribute whose children are
+// all computed stays one leaf (setting it is the configuration); deprecation
+// and sensitivity flow down; and an object type's optional-attribute list
+// decides which fields are optional. A block with nothing configurable
+// inside is one leaf: declaring it is the setting.
+func TestConfigurableArgs_StructuredAttributes(t *testing.T) {
+	block := &Block{Attributes: map[string]*Attribute{
+		"config": {Optional: true, Sensitive: true, NestedType: &NestedAttributes{
+			NestingMode: "single",
+			Attributes: map[string]*Attribute{
+				"force_authn": {Type: json.RawMessage(`"bool"`), Optional: true},
+				"issuer":      {Type: json.RawMessage(`"string"`), Computed: true},
+				"scopes": {Optional: true, NestedType: &NestedAttributes{
+					NestingMode: "list",
+					Attributes: map[string]*Attribute{
+						"name": {Type: json.RawMessage(`"string"`), Required: true},
+					},
+				}},
+			},
+		}},
+		"legacy": {Optional: true, Deprecated: true, NestedType: &NestedAttributes{
+			NestingMode: "single",
+			Attributes:  map[string]*Attribute{"value": {Type: json.RawMessage(`"string"`), Optional: true}},
+		}},
+		"status": {Optional: true, NestedType: &NestedAttributes{
+			NestingMode: "single",
+			Attributes:  map[string]*Attribute{"state": {Type: json.RawMessage(`"string"`), Computed: true}},
+		}},
+		"outputs": {Computed: true, NestedType: &NestedAttributes{
+			NestingMode: "single",
+			Attributes:  map[string]*Attribute{"url": {Type: json.RawMessage(`"string"`), Optional: true}},
+		}},
+		"ingress": {Required: true, Type: json.RawMessage(
+			`["set",["object",{"from_port":"number","description":"string"},["description"]]]`)},
+		"tags": {Optional: true, Type: json.RawMessage(`["map","string"]`)},
+	}, Blocks: map[string]*NestedBlock{
+		// A block with nothing configurable inside is a presence flag.
+		"no_wrapper": {NestingMode: "list", Block: &Block{}},
+	}}
+
+	got := map[string]Arg{}
+	for _, a := range block.ConfigurableArgs("") {
+		got[a.Path] = a
+	}
+	want := map[string]Arg{
+		"config.force_authn":  {Path: "config.force_authn", Sensitive: true},
+		"config.scopes.name":  {Path: "config.scopes.name", Required: true, Sensitive: true},
+		"legacy.value":        {Path: "legacy.value", Deprecated: true},
+		"status":              {Path: "status"},
+		"ingress.from_port":   {Path: "ingress.from_port", Required: true},
+		"ingress.description": {Path: "ingress.description"},
+		"tags":                {Path: "tags"},
+		"no_wrapper":          {Path: "no_wrapper"},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("args = %v, want exactly %v (computed children and computed-only parents are outputs)", got, want)
+	}
+	for path, w := range want {
+		if got[path] != w {
+			t.Errorf("arg %s = %+v, want %+v", path, got[path], w)
+		}
+	}
+}
+
 func TestSchemaFileRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	s := fixtureSchema()
@@ -209,7 +277,47 @@ func TestCommittedArtifacts(t *testing.T) {
 		if len(s.ProviderConfig.ConfigurableArgs("")) == 0 {
 			t.Errorf("%s: provider block carries no configurable argument -- the block was dropped; regenerate with the current distiller", name)
 		}
+		// Every configurable attribute declares its shape: a type
+		// expression or nested children. One with neither was distilled by
+		// a build that dropped a schema shape, and its children would be
+		// invisible to depth accounting -- the blind spot this guards.
+		for resource, block := range s.Resources {
+			if path := untypedAttribute(block, ""); path != "" {
+				t.Errorf("%s: %s.%s carries neither a type nor nested attributes -- regenerate with the current distiller", name, resource, path)
+			}
+		}
 	}
+}
+
+func untypedAttribute(b *Block, prefix string) string {
+	if p := untypedIn(b.Attributes, prefix); p != "" {
+		return p
+	}
+	for name, nb := range b.Blocks {
+		if nb.Block == nil {
+			continue
+		}
+		if p := untypedAttribute(nb.Block, joinPath(prefix, name)); p != "" {
+			return p
+		}
+	}
+	return ""
+}
+
+func untypedIn(attrs map[string]*Attribute, prefix string) string {
+	for name, a := range attrs {
+		path := joinPath(prefix, name)
+		if a.NestedType != nil {
+			if p := untypedIn(a.NestedType.Attributes, path); p != "" {
+				return p
+			}
+			continue
+		}
+		if (a.Required || a.Optional) && len(a.Type) == 0 {
+			return path
+		}
+	}
+	return ""
 }
 
 // TestCommittedArtifactsMatchCanonicalLock holds every committed schema to the

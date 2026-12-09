@@ -262,6 +262,22 @@ var _ = ginkgo.Describe("GcpArtifactRegistryRepoSpec", func() {
 		gomega.Expect(err).ToNot(gomega.HaveOccurred())
 	})
 
+	ginkgo.It("should accept a Docker connector (no_cache) with upstream credentials", func() {
+		msg := minimal()
+		msg.Spec.Format = "docker"
+		msg.Spec.Mode = "REMOTE_REPOSITORY"
+		msg.Spec.RemoteRepositoryConfig = &GcpArtifactRegistryRepoRemoteConfig{
+			DockerPublicRepository: "DOCKER_HUB",
+			UpstreamCredentials: &GcpArtifactRegistryRepoRemoteUpstreamCredentials{
+				Username:              "ci-bot",
+				PasswordSecretVersion: "projects/my-project/secrets/dockerhub-token/versions/latest",
+			},
+			NoCache: true,
+		}
+		err := validator.Validate(msg)
+		gomega.Expect(err).ToNot(gomega.HaveOccurred())
+	})
+
 	ginkgo.It("should accept a VIRTUAL_REPOSITORY with prioritized upstreams", func() {
 		msg := minimal()
 		msg.Spec.Mode = "VIRTUAL_REPOSITORY"
@@ -462,6 +478,35 @@ var _ = ginkgo.Describe("GcpArtifactRegistryRepoSpec", func() {
 		}
 		err := validator.Validate(msg)
 		gomega.Expect(err).To(gomega.HaveOccurred())
+	})
+
+	ginkgo.It("should reject no_cache without upstream credentials", func() {
+		msg := minimal()
+		msg.Spec.Mode = "REMOTE_REPOSITORY"
+		msg.Spec.RemoteRepositoryConfig = &GcpArtifactRegistryRepoRemoteConfig{
+			DockerPublicRepository: "DOCKER_HUB",
+			NoCache:                true,
+		}
+		err := validator.Validate(msg)
+		gomega.Expect(err).To(gomega.HaveOccurred())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("a connector cannot be unauthenticated"))
+	})
+
+	ginkgo.It("should reject no_cache on a non-Docker remote repository", func() {
+		msg := minimal()
+		msg.Spec.Format = "MAVEN"
+		msg.Spec.Mode = "REMOTE_REPOSITORY"
+		msg.Spec.RemoteRepositoryConfig = &GcpArtifactRegistryRepoRemoteConfig{
+			MavenPublicRepository: "MAVEN_CENTRAL",
+			UpstreamCredentials: &GcpArtifactRegistryRepoRemoteUpstreamCredentials{
+				Username:              "ci-bot",
+				PasswordSecretVersion: "projects/p/secrets/s/versions/latest",
+			},
+			NoCache: true,
+		}
+		err := validator.Validate(msg)
+		gomega.Expect(err).To(gomega.HaveOccurred())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("is only supported for DOCKER format"))
 	})
 
 	ginkgo.It("should reject an unknown maven version policy", func() {

@@ -15,8 +15,6 @@ resources:
       # The agent execution target rides a two-level single-member wrapper
       # (gen_ai_resource.agent.agent_identifier); the spec carries the
       # alias ARN leaf directly.
-      - arg: variant.gen_ai_resource
-        spec: spec.variants.agent_alias_arn
       - arg: variant.gen_ai_resource.agent.agent_identifier
         spec: spec.variants.agent_alias_arn
       # Inference settings ride a one-element text wrapper; the spec
@@ -53,8 +51,6 @@ resources:
       # repeated string.
       - arg: variant.template_configuration.chat.input_variable.name
         spec: spec.variants.chat.input_variables
-      - arg: variant.template_configuration.chat.tool_configuration.tool
-        spec: spec.variants.chat.tool_configuration.tools
       - arg: variant.template_configuration.chat.tool_configuration.tool.tool_spec
         spec: spec.variants.chat.tool_configuration.tools.spec
       - arg: variant.template_configuration.chat.tool_configuration.tool.cache_point.type
@@ -79,12 +75,3 @@ resources:
         reason: wired by the module from metadata (the canonical identity tag map) -- never free-form user surface
       - arg: variant.template_type
         reason: wired by the module -- derived from which template arm (text/chat) the entry sets; a leaf that must agree with structure is drift surface, not configuration
-
-specExclusions:
-  # The model's tool-choice modes ANY and AUTO are EMPTY provider blocks
-  # (no argument leaves to map); the spec models each as a bool and the
-  # modules render the matching empty block.
-  - field: spec.variants.chat.tool_configuration.tool_choice.any
-    reason: renders the provider's empty tool_choice.any block -- block presence IS the value; no argument leaf exists to map
-  - field: spec.variants.chat.tool_configuration.tool_choice.auto
-    reason: renders the provider's empty tool_choice.auto block -- block presence IS the value; no argument leaf exists to map

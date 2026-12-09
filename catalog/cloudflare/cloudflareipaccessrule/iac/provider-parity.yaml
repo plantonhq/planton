@@ -6,14 +6,7 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# The provider's `configuration` is one nested attribute (one configurable
-# argument); the spec models it as a typed {target, value} message. Fan-in
-# mappings record both spec leaves the argument realizes.
-
-resources:
-  cloudflare_access_rule:
-    mappings:
-      - spec: spec.configuration.target
-        arg: configuration
-      - spec: spec.configuration.value
-        arg: configuration
+# This kind carries ZERO divergences: zone_id, account_id, mode, notes and
+# the nested configuration.target and configuration.value match their spec
+# fields by exact name.
+resources: {}

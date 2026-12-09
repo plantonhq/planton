@@ -244,6 +244,8 @@ resources:
         reason: wired by the module to the bucket it creates
       - arg: region
         reason: wired by the module -- every bucket satellite follows the bucket's spec.region through the provider connection
+      - arg: target_object_key_format.simple_prefix
+        reason: selects the simple (flat) log-object key format, which is AWS's default when target_object_key_format is absent -- the module omits the wrapper when partitioned_prefix_date_source is empty
       - arg: target_grant.grantee.email_address
         reason: legacy ACL-based log-delivery grants -- ownership-enforced target buckets grant log delivery via bucket policy instead
       - arg: target_grant.grantee.id
@@ -412,6 +414,10 @@ resources:
         arg: destination.bucket.prefix
       - spec: spec.inventory_configurations.destination.sse_kms_key_id
         arg: destination.bucket.encryption.sse_kms.key_id
+      # The provider's empty sse_s3 block is the SSE-S3 arm; the module
+      # renders it when the spec's bool is set.
+      - spec: spec.inventory_configurations.destination.sse_s3
+        arg: destination.bucket.encryption.sse_s3
     exclusions:
       - arg: bucket
         reason: wired by the module to the bucket it creates
@@ -460,11 +466,3 @@ resources:
         reason: wired by the module to the bucket it creates
       - arg: region
         reason: wired by the module -- every bucket satellite follows the bucket's spec.region through the provider connection
-
-specExclusions:
-  # The provider's sse_s3 encryption arm is a presence-only marker block
-  # with an empty schema (no leaf arguments), so the census has no argument
-  # to pair with the spec's flag; the module renders the empty block when
-  # the flag is set.
-  - field: spec.inventory_configurations.destination.sse_s3
-    reason: renders the provider's empty sse_s3 marker block (SSE-S3 report encryption) -- the block has no arguments for the census to pair with

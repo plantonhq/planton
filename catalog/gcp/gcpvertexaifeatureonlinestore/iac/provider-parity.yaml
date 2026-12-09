@@ -41,12 +41,3 @@ resources:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
-
-specExclusions:
-  - field: spec.optimized
-    reason: >-
-      the provider expresses Optimized storage as an EMPTY marker block
-      (optimized {}) with no settings of its own, exclusive with the
-      configured bigtable block; the spec carries it as a presence bool and
-      the modules emit the marker block from it (the established
-      marker-block judgment)

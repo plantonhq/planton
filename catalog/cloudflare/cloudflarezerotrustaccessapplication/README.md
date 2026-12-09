@@ -89,7 +89,10 @@ spec:
 - **SaaS** — full SAML and OIDC federation (`saasApp`), with custom attributes /
   claims and signing/SSO outputs.
 - **SCIM** — provisioning (`scimConfig`) with authentication and mapping rules.
-- **Infrastructure** — `targetCriteria` for SSH/RDP targets.
+- **Infrastructure** — `targetCriteria` for SSH/RDP targets: per port and
+  protocol, an `include` rule (with optional `require` and `exclude`) that
+  selects targets by hostname (`targetAttributes.hostname`) or by tag
+  (`tags`, values OR'd within a key), or the legacy `targetAttributes` map.
 - **MFA & MCP** — application-level MFA (`totp`, `biometrics`, `security_key`;
   `piv_key` and `ssh_fido2_key` on `infrastructure` apps) and OAuth
   authorization-server settings.

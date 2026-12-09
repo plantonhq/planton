@@ -96,6 +96,11 @@ resources:
           Derived by the provider from the bucket's full resource name the
           module passes; setting it separately is redundant with (and can
           only contradict) the bucket argument.
+      - arg: bigquery_dataset
+        reason: >-
+          Output, not configuration: the block's only child (dataset_id) is
+          computed by Google when the link is created, and the module reads
+          it back as a stack output.
 
   google_logging_folder_settings:
     # disable_default_sink and storage_location match name-for-name under

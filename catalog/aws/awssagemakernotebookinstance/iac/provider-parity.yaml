@@ -17,8 +17,6 @@ resources:
       - arg: security_groups
         spec: spec.security_group_ids
       # The single-member IMDS wrapper flattens to one enum field.
-      - arg: instance_metadata_service_configuration
-        spec: spec.imds_minimum_version
       - arg: instance_metadata_service_configuration.minimum_instance_metadata_service_version
         spec: spec.imds_minimum_version
     exclusions:

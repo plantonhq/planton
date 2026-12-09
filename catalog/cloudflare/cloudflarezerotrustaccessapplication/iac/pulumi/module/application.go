@@ -274,19 +274,45 @@ func application(
 		args.OauthConfiguration = oc
 	}
 
-	// Target criteria for rdp/infrastructure apps.
+	// Target criteria for rdp/infrastructure apps. Each criterion carries
+	// either the rule format (include, with optional require/exclude) or the
+	// legacy target_attributes map; the unset format sends nothing.
 	if len(spec.TargetCriteria) > 0 {
 		var criteria zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaArray
 		for _, tc := range spec.TargetCriteria {
-			attrs := pulumi.StringArrayMap{}
-			for _, a := range tc.TargetAttributes {
-				attrs[a.Name] = pulumi.ToStringArray(a.Values)
+			c := &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaArgs{
+				Port:     pulumi.Int(int(tc.Port)),
+				Protocol: pulumi.String(tc.Protocol.String()),
 			}
-			criteria = append(criteria, &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaArgs{
-				Port:             pulumi.Int(int(tc.Port)),
-				Protocol:         pulumi.String(tc.Protocol.String()),
-				TargetAttributes: attrs,
-			})
+			if len(tc.TargetAttributes) > 0 {
+				attrs := pulumi.StringArrayMap{}
+				for _, a := range tc.TargetAttributes {
+					attrs[a.Name] = pulumi.ToStringArray(a.Values)
+				}
+				c.TargetAttributes = attrs
+			}
+			if r := tc.Include; r != nil {
+				in := &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaIncludeArgs{Tags: targetTags(r.Tags)}
+				if h := r.TargetAttributes; h != nil {
+					in.TargetAttributes = &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaIncludeTargetAttributesArgs{Hostnames: pulumi.ToStringArray(h.Hostname)}
+				}
+				c.Include = in
+			}
+			if r := tc.Require; r != nil {
+				req := &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaRequireArgs{Tags: targetTags(r.Tags)}
+				if h := r.TargetAttributes; h != nil {
+					req.TargetAttributes = &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaRequireTargetAttributesArgs{Hostnames: pulumi.ToStringArray(h.Hostname)}
+				}
+				c.Require = req
+			}
+			if r := tc.Exclude; r != nil {
+				ex := &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaExcludeArgs{Tags: targetTags(r.Tags)}
+				if h := r.TargetAttributes; h != nil {
+					ex.TargetAttributes = &zerotrustaccessapplication.ZeroTrustAccessApplicationTargetCriteriaExcludeTargetAttributesArgs{Hostnames: pulumi.ToStringArray(h.Hostname)}
+				}
+				c.Exclude = ex
+			}
+			criteria = append(criteria, c)
 		}
 		args.TargetCriterias = criteria
 	}
@@ -321,6 +347,20 @@ func application(
 	ctx.Export(OpSaasIdpEntityId, created.SaasApp.IdpEntityId())
 
 	return created, nil
+}
+
+// targetTags rebuilds a target rule's tag map ({key => values}) from the
+// proto's [{key, values}] list (proto maps can't carry repeated values). No
+// tags sends nothing.
+func targetTags(tags []*cloudflarezerotrustaccessapplicationv1alpha1.CloudflareZeroTrustAccessApplicationTargetTag) pulumi.StringArrayMapInput {
+	if len(tags) == 0 {
+		return nil
+	}
+	m := pulumi.StringArrayMap{}
+	for _, t := range tags {
+		m[t.Key] = pulumi.ToStringArray(t.Values)
+	}
+	return m
 }
 
 func strPtrOrNil(s string) pulumi.StringPtrInput {

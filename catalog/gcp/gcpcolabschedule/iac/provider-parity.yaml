@@ -45,11 +45,3 @@ resources:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
-
-specExclusions:
-  - field: spec.notebook_execution_job.workbench_runtime
-    reason: >-
-      the provider expresses a Workbench runtime as an EMPTY marker block
-      (workbench_runtime {}) with no settings of its own; the spec carries it
-      as a presence bool and both modules emit the marker block from it (the
-      established marker-block judgment)

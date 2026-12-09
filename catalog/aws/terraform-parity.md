@@ -30,7 +30,7 @@ how far that has progressed.
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
 | Distinct provider resources consumed | 518 |
-| Spec fields authored across all kinds | 7452 |
+| Spec fields authored across all kinds | 7455 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 1 |
 
@@ -85,22 +85,22 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsBatchJobDefinition | 67 | 12 | 49 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBatchJobQueue | 12 | 5 | 5 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBatchSchedulingPolicy | 8 | 1 | 4 | 3 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsBedrockAgent | 55 | 15 | 25 | 15 | 0 | ✅ | — |
-| AwsBedrockAgentCoreEvaluation | 144 | 10 | 101 | 3 | 41 | ❌ | ✅ pulumi, terraform |
-| AwsBedrockAgentCoreGateway | 200 | 7 | 156 | 4 | 33 | ❌ | ✅ pulumi, terraform |
-| AwsBedrockAgentCoreIdentity | 135 | 10 | 26 | 23 | 76 | ❌ | ✅ pulumi, terraform |
-| AwsBedrockAgentCoreMemory | 43 | 7 | 18 | 2 | 16 | ❌ | ✅ pulumi, terraform |
-| AwsBedrockAgentCoreRuntime | 59 | 7 | 48 | 3 | 1 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgent | 69 | 15 | 38 | 16 | 0 | ✅ | — |
+| AwsBedrockAgentCoreEvaluation | 150 | 10 | 101 | 3 | 97 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgentCoreGateway | 201 | 7 | 157 | 4 | 51 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgentCoreIdentity | 135 | 10 | 26 | 23 | 78 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgentCoreMemory | 43 | 7 | 18 | 2 | 21 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgentCoreRuntime | 60 | 7 | 47 | 3 | 25 | ❌ | ✅ pulumi, terraform |
 | AwsBedrockAgentCoreTokenVault | 4 | 1 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockAgentCoreTools | 30 | 11 | 16 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockCustomModel | 14 | 7 | 5 | 2 | 0 | ✅ | — |
-| AwsBedrockFlow | 64 | 4 | 55 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsBedrockFlow | 70 | 4 | 61 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockGuardrail | 53 | 6 | 42 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockInferenceProfile | 5 | 2 | 1 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockInvocationLogging | 11 | 0 | 11 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsBedrockKnowledgeBase | 159 | 6 | 130 | 18 | 5 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockKnowledgeBase | 161 | 6 | 130 | 18 | 15 | ❌ | ✅ pulumi, terraform |
 | AwsBedrockModelAccess | 4 | 2 | 1 | 1 | 0 | ✅ | — |
-| AwsBedrockPrompt | 31 | 4 | 24 | 3 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsBedrockPrompt | 33 | 4 | 26 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockProvisionedThroughput | 6 | 4 | 0 | 2 | 0 | ✅ | — |
 | AwsBudget | 175 | 23 | 146 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCertManagerCert | 18 | 7 | 7 | 4 | 0 | ✅ | ✅ pulumi, terraform |
@@ -114,10 +114,10 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsCloudwatchDashboard | 3 | 3 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCloudwatchLogAccountPolicy | 6 | 5 | 0 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCloudwatchLogAnomalyDetector | 9 | 7 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsCloudwatchLogDelivery | 31 | 13 | 10 | 8 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsCloudwatchLogDelivery | 32 | 13 | 11 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCloudwatchLogGroup | 100 | 19 | 70 | 11 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCloudwatchLogResourcePolicy | 4 | 4 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsCloudwatchSynthetics | 37 | 18 | 11 | 7 | 1 | ❌ | ✅ pulumi, terraform |
+| AwsCloudwatchSynthetics | 37 | 18 | 11 | 7 | 2 | ❌ | ✅ pulumi, terraform |
 | AwsCodeBuildProject | 115 | 96 | 12 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCodePipeline | 84 | 4 | 75 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsCognitoIdentityProvider | 7 | 6 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -139,7 +139,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsEcrRegistrySettings | 36 | 7 | 25 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcrRepo | 17 | 5 | 7 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcsCluster | 81 | 7 | 64 | 9 | 1 | ❌ | ✅ pulumi, terraform |
-| AwsEcsExpressGatewayService | 22 | 10 | 9 | 3 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsEcsExpressGatewayService | 27 | 16 | 8 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEcsService | 101 | 53 | 34 | 11 | 3 | ❌ | ✅ pulumi, terraform |
 | AwsEcsTaskDefinition | 56 | 13 | 22 | 21 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsEfsAccessPoint | 11 | 9 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
@@ -204,10 +204,10 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsMwaaEnvironment | 38 | 32 | 3 | 3 | 0 | ✅ | partial: pulumi, terraform |
 | AwsNatGateway | 15 | 10 | 3 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsNeptuneCluster | 88 | 35 | 13 | 40 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsNetworkAcl | 7 | 3 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsNetworkAcl | 23 | 21 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsNlb | 68 | 10 | 10 | 48 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsOpenSearchDomain | 90 | 51 | 30 | 9 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsOpenSearchServerlessCollection | 24 | 8 | 4 | 12 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsOpenSearchServerlessCollection | 25 | 8 | 4 | 13 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsOrganization | 10 | 6 | 1 | 3 | 0 | ✅ | — |
 | AwsOrganizationAccount | 31 | 20 | 5 | 6 | 0 | ✅ | — |
 | AwsOrganizationPolicy | 10 | 3 | 2 | 5 | 0 | ✅ | — |
@@ -225,17 +225,17 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsRestApiGateway | 151 | 61 | 51 | 39 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRestApiUsagePlan | 24 | 7 | 12 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRestApiVpcLink | 6 | 1 | 2 | 3 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsRoute53DnsRecord | 25 | 7 | 17 | 1 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsRoute53DnsRecord | 25 | 7 | 18 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53HealthCheck | 23 | 17 | 2 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverEndpoint | 28 | 5 | 15 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverFirewall | 31 | 0 | 21 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53ResolverQueryLog | 8 | 1 | 3 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsRoute53Zone | 17 | 5 | 5 | 7 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsS3Bucket | 204 | 24 | 102 | 78 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsS3Bucket | 206 | 24 | 103 | 79 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsS3DirectoryBucket | 8 | 2 | 3 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsS3ObjectSet | 74 | 36 | 16 | 22 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsS3TableBucket | 37 | 2 | 22 | 13 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsS3VectorBucket | 17 | 2 | 9 | 6 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsS3TableBucket | 45 | 2 | 30 | 13 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsS3VectorBucket | 19 | 2 | 11 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSagemakerDomain | 299 | 184 | 104 | 11 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSagemakerEndpoint | 85 | 14 | 61 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSagemakerFeatureGroup | 28 | 5 | 19 | 4 | 0 | ✅ | ✅ pulumi, terraform |
@@ -247,7 +247,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsSagemakerNotebookInstance | 23 | 9 | 7 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSagemakerPipeline | 12 | 2 | 7 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSecretsManagerSecret | 35 | 14 | 12 | 8 | 1 | ❌ | ✅ pulumi, terraform |
-| AwsSecurityGroup | 13 | 5 | 3 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsSecurityGroup | 29 | 15 | 9 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsServerlessElasticache | 19 | 12 | 4 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSesAccountSettings | 6 | 0 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSesConfigurationSet | 27 | 6 | 16 | 5 | 0 | ✅ | ✅ pulumi, terraform |
@@ -261,7 +261,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsSsmParameter | 16 | 7 | 4 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSsmPatchBaseline | 29 | 8 | 17 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsStepFunction | 21 | 6 | 8 | 7 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsSubnet | 33 | 22 | 0 | 11 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsSubnet | 46 | 22 | 0 | 24 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsTransitGateway | 14 | 12 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsTransitGatewayRouteTable | 27 | 11 | 6 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsTransitGatewayVpcAttachment | 12 | 8 | 2 | 2 | 0 | ✅ | ✅ pulumi, terraform |
@@ -270,7 +270,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsVpcPeering | 17 | 7 | 5 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsWafIpSet | 9 | 5 | 0 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsWafRegexPatternSet | 8 | 3 | 1 | 4 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsWafWebAcl | 10525 | 7 | 10465 | 35 | 18 | ❌ | ✅ pulumi, terraform |
+| AwsWafWebAcl | 13306 | 7 | 13235 | 35 | 69 | ❌ | ✅ pulumi, terraform |
 
 ## Breadth: every GA resource, one disposition
 

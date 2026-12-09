@@ -94,6 +94,8 @@ These are the most important decisions when configuring a Zero Trust Access appl
 
 **Public paths (`destinations[].overrides`)** — Up to 25 path patterns per public or Worker destination whose requests skip Access entirely (`behavior: public`), for a health check or a webhook. A pattern covers only what it names: `/health` is `/health` alone, `/health/*` is everything below it, and each path segment takes at most one `*`. The declared list is the whole set.
 
+**Infrastructure targets (`targetCriteria`)** — Each criterion names a port and protocol (SSH or RDP) and selects the targets the application brokers there. The rule format is the one to use: `include` matches a target when any of its selectors matches, `require` additionally demands every one of its selectors, and `exclude` drops a target any of its selectors matches. A rule selects by hostname (`targetAttributes.hostname`, up to 5000 names) or by target tag (`tags`: up to 50 keys, each with up to 50 values OR'd together), or both. The legacy `targetAttributes` list of `{name, values}` still works, but a new or changed list may carry only `hostname`; match by tag with the rule format instead. A criterion uses one format, never both.
+
 **MFA (`mfaConfig`)** — Application-level second factor for self-hosted, ssh, vnc, rdp and infrastructure applications. Infrastructure applications take the SSH hardware keys `piv_key` and `ssh_fido2_key`; every other type takes `totp`, `biometrics` and `security_key`.
 
 **Identity providers (`allowedIdps`, `autoRedirectToIdentity`)** — Empty allows every configured IdP. Restricting to one IdP and setting `autoRedirectToIdentity` skips the chooser page, which is the polished single-IdP experience but locks sign-in to that provider's availability.

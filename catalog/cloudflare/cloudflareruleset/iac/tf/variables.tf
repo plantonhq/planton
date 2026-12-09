@@ -258,6 +258,9 @@ variable "spec" {
           eligible          = bool
           minimum_file_size = optional(number, 0)
         }))
+        origin_range_requests = optional(object({
+          mode = string
+        }))
         origin_cache_control       = optional(bool)
         origin_error_page_passthru = optional(bool)
         read_timeout               = optional(number, 0)

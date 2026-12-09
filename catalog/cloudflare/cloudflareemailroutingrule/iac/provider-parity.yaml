@@ -14,21 +14,13 @@
 resources:
   cloudflare_email_routing_rule:
     mappings:
-      # The actions list is ONE argument; the typed per-action leaves fan in.
-      - spec: spec.actions.type
-        arg: actions
+      # An action's type matches by name; the generic value list fans in to
+      # the typed per-action foreign keys. Matchers are modeled 1:1 ({type,
+      # field, value}) and match by name.
       - spec: spec.actions.forward_to
-        arg: actions
+        arg: actions.value
       - spec: spec.actions.worker
-        arg: actions
-      # Matchers are modeled 1:1 ({type, field, value}); the nested leaves fan
-      # into the one matchers argument.
-      - spec: spec.matchers.type
-        arg: matchers
-      - spec: spec.matchers.field
-        arg: matchers
-      - spec: spec.matchers.value
-        arg: matchers
+        arg: actions.value
     exclusions:
       - arg: owner_worker_tag
         reason: wrangler rule-ownership bookkeeping -- meaningful only with source=wrangler, which an IaC-managed rule never is

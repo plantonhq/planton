@@ -55,8 +55,6 @@ resources:
         spec: spec.target_parameters.batch_job
       - arg: target_parameters.redshift_data_parameters
         spec: spec.target_parameters.redshift_data
-      - arg: target_parameters.sagemaker_pipeline_parameters
-        spec: spec.target_parameters.sagemaker_pipeline
       # The provider's singular block name vs the spec's honest plural.
       - arg: target_parameters.sagemaker_pipeline_parameters.pipeline_parameter
         spec: spec.target_parameters.sagemaker_pipeline.pipeline_parameters
@@ -112,10 +110,6 @@ resources:
         spec: spec.log_configuration.firehose
       - arg: log_configuration.s3_log_destination
         spec: spec.log_configuration.s3
-      - arg: log_configuration.cloudwatch_logs_log_destination.log_group_arn
-        spec: spec.log_configuration.cloudwatch_logs.log_group_arn
-      - arg: log_configuration.firehose_log_destination.delivery_stream_arn
-        spec: spec.log_configuration.firehose.delivery_stream_arn
       # The one-value list renders from the spec's bool (["ALL"]).
       - arg: log_configuration.include_execution_data
         spec: spec.log_configuration.include_execution_data

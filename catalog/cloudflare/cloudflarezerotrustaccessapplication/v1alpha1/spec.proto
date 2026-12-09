@@ -543,8 +543,22 @@ message CloudflareZeroTrustAccessApplicationOauthGrant {
 }
 
 // CloudflareZeroTrustAccessApplicationTargetCriteria selects infrastructure /
-// RDP targets the application brokers.
+// RDP targets the application brokers. Targets are selected in one of two
+// formats, never both: the rule format (include, with optional require and
+// exclude), which matches by hostname or by target tag, or the legacy
+// target_attributes map.
 message CloudflareZeroTrustAccessApplicationTargetCriteria {
+  option (buf.validate.message).cel = {
+    id: "target_criteria.one_format"
+    message: "set either include (the rule format) or target_attributes (the legacy format), not both"
+    expression: "has(this.include) != (size(this.target_attributes) > 0)"
+  };
+  option (buf.validate.message).cel = {
+    id: "target_criteria.rule_format_needs_include"
+    message: "require and exclude belong to the rule format and need include"
+    expression: "has(this.include) || (!has(this.require) && !has(this.exclude))"
+  };
+
   // The protocol this criterion applies to.
   enum Protocol {
     // Unspecified (invalid).
@@ -572,9 +586,76 @@ message CloudflareZeroTrustAccessApplicationTargetCriteria {
     }
   ];
 
-  // Target attributes (e.g. "hostname" -> ["db-1","db-2"]) used to match the
-  // brokered targets. At least one attribute is required.
-  repeated CloudflareZeroTrustAccessApplicationTargetAttribute target_attributes = 3 [(buf.validate.field).repeated.min_items = 1];
+  // Legacy format: target attributes (e.g. "hostname" -> ["db-1","db-2"]) used
+  // to match the brokered targets. New or changed maps may carry only
+  // hostname; to match targets by tag, use the rule format's tags instead
+  // (include, require, exclude). Cloudflare still accepts an unchanged legacy
+  // map with other attribute names. Leave it empty when include is set.
+  repeated CloudflareZeroTrustAccessApplicationTargetAttribute target_attributes = 3;
+
+  // Rule format: a target is brokered when any selector in this rule matches.
+  // Required for the rule format; set it instead of target_attributes.
+  CloudflareZeroTrustAccessApplicationTargetRule include = 4;
+
+  // Rule format: a target is brokered only when every selector in this rule
+  // also matches. Optional; needs include.
+  CloudflareZeroTrustAccessApplicationTargetRule require = 5;
+
+  // Rule format: a target is left out when any selector in this rule matches,
+  // even if include matches it. Optional; needs include.
+  CloudflareZeroTrustAccessApplicationTargetRule exclude = 6;
+}
+
+// CloudflareZeroTrustAccessApplicationTargetRule is one rule of the target
+// criteria's rule format: a hostname selector, a tag selector, or both. At
+// least one of them is required.
+message CloudflareZeroTrustAccessApplicationTargetRule {
+  option (buf.validate.message).cel = {
+    id: "target_rule.selector_required"
+    message: "a target rule needs target_attributes (hostnames) or tags"
+    expression: "has(this.target_attributes) || size(this.tags) > 0"
+  };
+
+  // Tag selector: each entry is a target tag key and the values it may hold.
+  // Values within one key are OR'd (e.g. "env" -> ["prod","staging"] matches
+  // a target tagged env=prod or env=staging). 1-50 keys, each listed once.
+  repeated CloudflareZeroTrustAccessApplicationTargetTag tags = 1 [
+    (buf.validate.field).repeated.max_items = 50,
+    (buf.validate.field).cel = {
+      id: "target_rule.tags_unique_keys"
+      message: "each tag key may appear only once in a rule"
+      expression: "this.map(t, t.key).unique()"
+    }
+  ];
+
+  // Hostname selector: the target hostnames this rule matches.
+  CloudflareZeroTrustAccessApplicationTargetHostnames target_attributes = 2;
+}
+
+// CloudflareZeroTrustAccessApplicationTargetTag is one target tag key with the
+// values that match it, rebuilt into the provider's tag map by the modules.
+message CloudflareZeroTrustAccessApplicationTargetTag {
+  // The target tag key (e.g. "env").
+  string key = 1 [(buf.validate.field).required = true];
+
+  // The tag values that match (OR'd), 1-50 non-empty values.
+  repeated string values = 2 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.max_items = 50,
+    (buf.validate.field).repeated.items.string.min_len = 1
+  ];
+}
+
+// CloudflareZeroTrustAccessApplicationTargetHostnames is the rule format's
+// hostname selector.
+message CloudflareZeroTrustAccessApplicationTargetHostnames {
+  // The target hostnames to match (e.g. ["db-1","db-2"]), 1-5000 non-empty
+  // names.
+  repeated string hostname = 1 [
+    (buf.validate.field).repeated.min_items = 1,
+    (buf.validate.field).repeated.max_items = 5000,
+    (buf.validate.field).repeated.items.string.min_len = 1
+  ];
 }
 
 // CloudflareZeroTrustAccessApplicationTargetAttribute is one named attribute with

@@ -23,6 +23,12 @@ resources:
       - spec: spec.build_config.build_environment_variables
         arg: build_config.environment_variables
 
+      # Runtime base-image patching: the provider takes the choice as a pair
+      # of empty marker blocks; the spec carries it as one enum, and the
+      # module renders on_deploy_update_policy for ON_DEPLOY.
+      - spec: spec.build_config.update_policy
+        arg: build_config.on_deploy_update_policy
+
       # The trigger wrapper: the spec groups the trigger choice
       # (trigger_type) with the event configuration; the provider takes
       # the event block at the top level. Children match by name below
@@ -36,6 +42,9 @@ resources:
         arg: service_config.min_instance_count
       - spec: spec.service_config.scaling.max_instance_count
         arg: service_config.max_instance_count
+    exclusions:
+      - arg: build_config.automatic_update_policy
+        reason: AUTOMATIC is the API default the module expresses by omitting the block
 
   google_cloud_run_service_iam_member:
     # Instantiated by the allow_unauthenticated toggle: the boolean IS the
@@ -115,10 +124,3 @@ specExclusions:
       sent and EVENT_TRIGGER requires one (enforced by CEL); the provider
       has no argument carrying the choice, it is implied by the
       event_trigger block's presence
-  - field: spec.build_config.update_policy
-    reason: >-
-      the provider expresses the runtime-patching choice as a pair of
-      marker blocks carrying no configurable arguments between them
-      (automatic_update_policy is empty; on_deploy_update_policy has only
-      the computed runtime_version); the spec collapses the choice to one
-      enum and the modules emit the matching marker block

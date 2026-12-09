@@ -6,16 +6,6 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 
-specExclusions:
-  # The provider expresses "back up every day" as an ARGUMENT-LESS block
-  # (daily_recurrence has no attributes -- presence is the whole signal),
-  # so there is no argument for this field to map to.
-  - field: spec.daily
-    reason: >-
-      drives the presence of the provider's argument-less daily_recurrence
-      block -- the daily/weekly choice is real provider surface, but the
-      daily arm contributes zero arguments to the census
-
 resources:
   google_firestore_backup_schedule:
     mappings:
@@ -23,6 +13,11 @@ resources:
       # provider inherits the terser API name.
       - spec: spec.project_id
         arg: project
+      # The provider's daily arm is an empty presence block; the spec
+      # carries it as a bool beside the weekly_recurrence message, and the
+      # module renders the block when it is set.
+      - spec: spec.daily
+        arg: daily_recurrence
 
   google_project_service:
     internal: >-

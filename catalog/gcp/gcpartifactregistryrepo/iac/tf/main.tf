@@ -89,8 +89,9 @@ resource "google_artifact_registry_repository" "this" {
     }
   }
 
-  # REMOTE_REPOSITORY: a pull-through cache of exactly one upstream. The
-  # spec enforces mode↔config coherence and exactly-one-upstream pre-deploy.
+  # REMOTE_REPOSITORY: a pull-through cache of exactly one upstream (or,
+  # with no_cache, a connector that proxies without caching). The spec
+  # enforces mode↔config coherence and exactly-one-upstream pre-deploy.
   dynamic "remote_repository_config" {
     for_each = var.spec.remote_repository_config != null ? [var.spec.remote_repository_config] : []
     content {
@@ -163,6 +164,14 @@ resource "google_artifact_registry_repository" "this" {
             password_secret_version = upstream_credentials.value.password_secret_version
           }
         }
+      }
+
+      # Connector mode: the empty no_cache block turns the remote repository
+      # into a proxy that caches nothing. Sent only when chosen, so a
+      # pull-through cache plans no change.
+      dynamic "no_cache" {
+        for_each = remote_repository_config.value.no_cache ? [1] : []
+        content {}
       }
     }
   }

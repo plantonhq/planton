@@ -99,6 +99,7 @@ spec:
 | `spec.include[].geo.countryCode` | `string` | yes |  |  |
 | `spec.include[].devicePosture` | `AccessRuleDevicePosture` |  |  |  |
 | `spec.include[].devicePosture.integrationUid` | `string \| valueFrom` | yes |  |  |
+| `spec.include[].devicePosture.accountId` | `string` |  |  |  |
 | `spec.include[].externalEvaluation` | `AccessRuleExternalEvaluation` |  |  |  |
 | `spec.include[].externalEvaluation.evaluateUrl` | `string` | yes |  |  |
 | `spec.include[].externalEvaluation.keysUrl` | `string` | yes |  |  |
@@ -164,6 +165,7 @@ spec:
 | `spec.exclude[].geo.countryCode` | `string` | yes |  |  |
 | `spec.exclude[].devicePosture` | `AccessRuleDevicePosture` |  |  |  |
 | `spec.exclude[].devicePosture.integrationUid` | `string \| valueFrom` | yes |  |  |
+| `spec.exclude[].devicePosture.accountId` | `string` |  |  |  |
 | `spec.exclude[].externalEvaluation` | `AccessRuleExternalEvaluation` |  |  |  |
 | `spec.exclude[].externalEvaluation.evaluateUrl` | `string` | yes |  |  |
 | `spec.exclude[].externalEvaluation.keysUrl` | `string` | yes |  |  |
@@ -229,6 +231,7 @@ spec:
 | `spec.require[].geo.countryCode` | `string` | yes |  |  |
 | `spec.require[].devicePosture` | `AccessRuleDevicePosture` |  |  |  |
 | `spec.require[].devicePosture.integrationUid` | `string \| valueFrom` | yes |  |  |
+| `spec.require[].devicePosture.accountId` | `string` |  |  |  |
 | `spec.require[].externalEvaluation` | `AccessRuleExternalEvaluation` |  |  |  |
 | `spec.require[].externalEvaluation.evaluateUrl` | `string` | yes |  |  |
 | `spec.require[].externalEvaluation.keysUrl` | `string` | yes |  |  |
@@ -640,6 +643,16 @@ reference to another resource's output.
 
 - rule: {"required":true}
 - rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+
+### spec.include[].devicePosture.accountId
+
+`string`
+
+The Cloudflare account ID that owns the device-posture integration. Omit it
+when the integration belongs to the account that owns this group; unset
+sends nothing.
+
+- rule: account_id must be a 32-character hex string
 
 ### spec.include[].externalEvaluation
 
@@ -1144,6 +1157,16 @@ reference to another resource's output.
 - rule: {"required":true}
 - rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
 
+### spec.exclude[].devicePosture.accountId
+
+`string`
+
+The Cloudflare account ID that owns the device-posture integration. Omit it
+when the integration belongs to the account that owns this group; unset
+sends nothing.
+
+- rule: account_id must be a 32-character hex string
+
 ### spec.exclude[].externalEvaluation
 
 `AccessRuleExternalEvaluation`
@@ -1647,6 +1670,16 @@ reference to another resource's output.
 
 - rule: {"required":true}
 - rule: write as {value: <literal>} or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}} -- a bare string does not parse
+
+### spec.require[].devicePosture.accountId
+
+`string`
+
+The Cloudflare account ID that owns the device-posture integration. Omit it
+when the integration belongs to the account that owns this group; unset
+sends nothing.
+
+- rule: account_id must be a 32-character hex string
 
 ### spec.require[].externalEvaluation
 

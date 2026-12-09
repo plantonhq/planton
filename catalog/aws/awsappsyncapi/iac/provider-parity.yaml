@@ -349,7 +349,7 @@ resources:
         spec: spec.graphql.merged.source_apis.source_api_id
       - arg: description
         spec: spec.graphql.merged.source_apis.description
-      - arg: source_api_association_config
+      - arg: source_api_association_config.merge_type
         spec: spec.graphql.merged.source_apis.merge_type
     exclusions:
       - arg: merged_api_id
@@ -375,7 +375,5 @@ specExclusions:
     reason: the for_each key on both engines, mirroring the name AWS derives from the definition -- part of the type's import ID, no provider argument carries it
   - field: spec.graphql.merged.source_apis.name
     reason: the for_each key on both engines and the source_api_association_ids output-map key -- module bookkeeping, no provider argument carries it
-  - field: spec.datasources.http.sigv4
-    reason: arm-presence toggle -- selects WHETHER the modules render http_config.authorization_config with the pinned AWS_IAM type; its leaves map to the aws_iam_config arguments
   - field: spec.graphql.additional_auth_providers.user_pool.default_action
     reason: the shared Cognito message's primary-only field -- AWS's additionalAuthenticationProviders carry no defaultAction, and a CEL forbids it on additionals; the primary's copy maps to user_pool_config.default_action

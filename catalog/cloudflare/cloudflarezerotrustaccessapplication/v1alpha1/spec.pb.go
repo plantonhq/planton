@@ -427,7 +427,7 @@ func (x CloudflareZeroTrustAccessSaasApp_AuthType) Number() protoreflect.EnumNum
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasApp_AuthType.Descriptor instead.
 func (CloudflareZeroTrustAccessSaasApp_AuthType) EnumDescriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{13, 0}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{16, 0}
 }
 
 // SAML NameID format.
@@ -480,7 +480,7 @@ func (x CloudflareZeroTrustAccessSaasApp_NameIdFormat) Number() protoreflect.Enu
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasApp_NameIdFormat.Descriptor instead.
 func (CloudflareZeroTrustAccessSaasApp_NameIdFormat) EnumDescriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{13, 1}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{16, 1}
 }
 
 // OIDC grant types.
@@ -540,7 +540,7 @@ func (x CloudflareZeroTrustAccessSaasApp_GrantType) Number() protoreflect.EnumNu
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasApp_GrantType.Descriptor instead.
 func (CloudflareZeroTrustAccessSaasApp_GrantType) EnumDescriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{13, 2}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{16, 2}
 }
 
 // The authentication scheme.
@@ -601,7 +601,7 @@ func (x CloudflareZeroTrustAccessScimAuthentication_Scheme) Number() protoreflec
 
 // Deprecated: Use CloudflareZeroTrustAccessScimAuthentication_Scheme.Descriptor instead.
 func (CloudflareZeroTrustAccessScimAuthentication_Scheme) EnumDescriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{22, 0}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{25, 0}
 }
 
 // Strictness of the mapping.
@@ -654,7 +654,7 @@ func (x CloudflareZeroTrustAccessScimMapping_Strictness) Number() protoreflect.E
 
 // Deprecated: Use CloudflareZeroTrustAccessScimMapping_Strictness.Descriptor instead.
 func (CloudflareZeroTrustAccessScimMapping_Strictness) EnumDescriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{23, 0}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{26, 0}
 }
 
 // CloudflareZeroTrustAccessApplicationSpec defines a Cloudflare Zero Trust Access
@@ -1870,18 +1870,33 @@ func (x *CloudflareZeroTrustAccessApplicationOauthGrant) GetSessionDuration() st
 }
 
 // CloudflareZeroTrustAccessApplicationTargetCriteria selects infrastructure /
-// RDP targets the application brokers.
+// RDP targets the application brokers. Targets are selected in one of two
+// formats, never both: the rule format (include, with optional require and
+// exclude), which matches by hostname or by target tag, or the legacy
+// target_attributes map.
 type CloudflareZeroTrustAccessApplicationTargetCriteria struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The target port.
 	Port uint32 `protobuf:"varint,1,opt,name=port,proto3" json:"port,omitempty"`
 	// The protocol.
 	Protocol CloudflareZeroTrustAccessApplicationTargetCriteria_Protocol `protobuf:"varint,2,opt,name=protocol,proto3,enum=dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria_Protocol" json:"protocol,omitempty"`
-	// Target attributes (e.g. "hostname" -> ["db-1","db-2"]) used to match the
-	// brokered targets. At least one attribute is required.
+	// Legacy format: target attributes (e.g. "hostname" -> ["db-1","db-2"]) used
+	// to match the brokered targets. New or changed maps may carry only
+	// hostname; to match targets by tag, use the rule format's tags instead
+	// (include, require, exclude). Cloudflare still accepts an unchanged legacy
+	// map with other attribute names. Leave it empty when include is set.
 	TargetAttributes []*CloudflareZeroTrustAccessApplicationTargetAttribute `protobuf:"bytes,3,rep,name=target_attributes,json=targetAttributes,proto3" json:"target_attributes,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Rule format: a target is brokered when any selector in this rule matches.
+	// Required for the rule format; set it instead of target_attributes.
+	Include *CloudflareZeroTrustAccessApplicationTargetRule `protobuf:"bytes,4,opt,name=include,proto3" json:"include,omitempty"`
+	// Rule format: a target is brokered only when every selector in this rule
+	// also matches. Optional; needs include.
+	Require *CloudflareZeroTrustAccessApplicationTargetRule `protobuf:"bytes,5,opt,name=require,proto3" json:"require,omitempty"`
+	// Rule format: a target is left out when any selector in this rule matches,
+	// even if include matches it. Optional; needs include.
+	Exclude       *CloudflareZeroTrustAccessApplicationTargetRule `protobuf:"bytes,6,opt,name=exclude,proto3" json:"exclude,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloudflareZeroTrustAccessApplicationTargetCriteria) Reset() {
@@ -1935,6 +1950,190 @@ func (x *CloudflareZeroTrustAccessApplicationTargetCriteria) GetTargetAttributes
 	return nil
 }
 
+func (x *CloudflareZeroTrustAccessApplicationTargetCriteria) GetInclude() *CloudflareZeroTrustAccessApplicationTargetRule {
+	if x != nil {
+		return x.Include
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetCriteria) GetRequire() *CloudflareZeroTrustAccessApplicationTargetRule {
+	if x != nil {
+		return x.Require
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetCriteria) GetExclude() *CloudflareZeroTrustAccessApplicationTargetRule {
+	if x != nil {
+		return x.Exclude
+	}
+	return nil
+}
+
+// CloudflareZeroTrustAccessApplicationTargetRule is one rule of the target
+// criteria's rule format: a hostname selector, a tag selector, or both. At
+// least one of them is required.
+type CloudflareZeroTrustAccessApplicationTargetRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Tag selector: each entry is a target tag key and the values it may hold.
+	// Values within one key are OR'd (e.g. "env" -> ["prod","staging"] matches
+	// a target tagged env=prod or env=staging). 1-50 keys, each listed once.
+	Tags []*CloudflareZeroTrustAccessApplicationTargetTag `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Hostname selector: the target hostnames this rule matches.
+	TargetAttributes *CloudflareZeroTrustAccessApplicationTargetHostnames `protobuf:"bytes,2,opt,name=target_attributes,json=targetAttributes,proto3" json:"target_attributes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetRule) Reset() {
+	*x = CloudflareZeroTrustAccessApplicationTargetRule{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustAccessApplicationTargetRule) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetRule) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustAccessApplicationTargetRule.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustAccessApplicationTargetRule) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetRule) GetTags() []*CloudflareZeroTrustAccessApplicationTargetTag {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetRule) GetTargetAttributes() *CloudflareZeroTrustAccessApplicationTargetHostnames {
+	if x != nil {
+		return x.TargetAttributes
+	}
+	return nil
+}
+
+// CloudflareZeroTrustAccessApplicationTargetTag is one target tag key with the
+// values that match it, rebuilt into the provider's tag map by the modules.
+type CloudflareZeroTrustAccessApplicationTargetTag struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The target tag key (e.g. "env").
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The tag values that match (OR'd), 1-50 non-empty values.
+	Values        []string `protobuf:"bytes,2,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetTag) Reset() {
+	*x = CloudflareZeroTrustAccessApplicationTargetTag{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetTag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustAccessApplicationTargetTag) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetTag) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustAccessApplicationTargetTag.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustAccessApplicationTargetTag) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetTag) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetTag) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+// CloudflareZeroTrustAccessApplicationTargetHostnames is the rule format's
+// hostname selector.
+type CloudflareZeroTrustAccessApplicationTargetHostnames struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The target hostnames to match (e.g. ["db-1","db-2"]), 1-5000 non-empty
+	// names.
+	Hostname      []string `protobuf:"bytes,1,rep,name=hostname,proto3" json:"hostname,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetHostnames) Reset() {
+	*x = CloudflareZeroTrustAccessApplicationTargetHostnames{}
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetHostnames) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareZeroTrustAccessApplicationTargetHostnames) ProtoMessage() {}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetHostnames) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareZeroTrustAccessApplicationTargetHostnames.ProtoReflect.Descriptor instead.
+func (*CloudflareZeroTrustAccessApplicationTargetHostnames) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *CloudflareZeroTrustAccessApplicationTargetHostnames) GetHostname() []string {
+	if x != nil {
+		return x.Hostname
+	}
+	return nil
+}
+
 // CloudflareZeroTrustAccessApplicationTargetAttribute is one named attribute with
 // one or more values, rebuilt into the provider's attribute map by the modules.
 type CloudflareZeroTrustAccessApplicationTargetAttribute struct {
@@ -1949,7 +2148,7 @@ type CloudflareZeroTrustAccessApplicationTargetAttribute struct {
 
 func (x *CloudflareZeroTrustAccessApplicationTargetAttribute) Reset() {
 	*x = CloudflareZeroTrustAccessApplicationTargetAttribute{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1961,7 +2160,7 @@ func (x *CloudflareZeroTrustAccessApplicationTargetAttribute) String() string {
 func (*CloudflareZeroTrustAccessApplicationTargetAttribute) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessApplicationTargetAttribute) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1974,7 +2173,7 @@ func (x *CloudflareZeroTrustAccessApplicationTargetAttribute) ProtoReflect() pro
 
 // Deprecated: Use CloudflareZeroTrustAccessApplicationTargetAttribute.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessApplicationTargetAttribute) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CloudflareZeroTrustAccessApplicationTargetAttribute) GetName() string {
@@ -2037,7 +2236,7 @@ type CloudflareZeroTrustAccessSaasApp struct {
 
 func (x *CloudflareZeroTrustAccessSaasApp) Reset() {
 	*x = CloudflareZeroTrustAccessSaasApp{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2049,7 +2248,7 @@ func (x *CloudflareZeroTrustAccessSaasApp) String() string {
 func (*CloudflareZeroTrustAccessSaasApp) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasApp) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2062,7 +2261,7 @@ func (x *CloudflareZeroTrustAccessSaasApp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasApp.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasApp) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CloudflareZeroTrustAccessSaasApp) GetAuthType() CloudflareZeroTrustAccessSaasApp_AuthType {
@@ -2211,7 +2410,7 @@ type CloudflareZeroTrustAccessSaasCustomAttribute struct {
 
 func (x *CloudflareZeroTrustAccessSaasCustomAttribute) Reset() {
 	*x = CloudflareZeroTrustAccessSaasCustomAttribute{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2223,7 +2422,7 @@ func (x *CloudflareZeroTrustAccessSaasCustomAttribute) String() string {
 func (*CloudflareZeroTrustAccessSaasCustomAttribute) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasCustomAttribute) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2236,7 +2435,7 @@ func (x *CloudflareZeroTrustAccessSaasCustomAttribute) ProtoReflect() protorefle
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasCustomAttribute.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasCustomAttribute) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CloudflareZeroTrustAccessSaasCustomAttribute) GetName() string {
@@ -2288,7 +2487,7 @@ type CloudflareZeroTrustAccessSaasAttributeSource struct {
 
 func (x *CloudflareZeroTrustAccessSaasAttributeSource) Reset() {
 	*x = CloudflareZeroTrustAccessSaasAttributeSource{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2300,7 +2499,7 @@ func (x *CloudflareZeroTrustAccessSaasAttributeSource) String() string {
 func (*CloudflareZeroTrustAccessSaasAttributeSource) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasAttributeSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2313,7 +2512,7 @@ func (x *CloudflareZeroTrustAccessSaasAttributeSource) ProtoReflect() protorefle
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasAttributeSource.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasAttributeSource) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CloudflareZeroTrustAccessSaasAttributeSource) GetName() string {
@@ -2345,7 +2544,7 @@ type CloudflareZeroTrustAccessSaasSourceNameByIdp struct {
 
 func (x *CloudflareZeroTrustAccessSaasSourceNameByIdp) Reset() {
 	*x = CloudflareZeroTrustAccessSaasSourceNameByIdp{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2357,7 +2556,7 @@ func (x *CloudflareZeroTrustAccessSaasSourceNameByIdp) String() string {
 func (*CloudflareZeroTrustAccessSaasSourceNameByIdp) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasSourceNameByIdp) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2370,7 +2569,7 @@ func (x *CloudflareZeroTrustAccessSaasSourceNameByIdp) ProtoReflect() protorefle
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasSourceNameByIdp.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasSourceNameByIdp) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CloudflareZeroTrustAccessSaasSourceNameByIdp) GetIdpId() *v1.StringValueOrRef {
@@ -2404,7 +2603,7 @@ type CloudflareZeroTrustAccessSaasCustomClaim struct {
 
 func (x *CloudflareZeroTrustAccessSaasCustomClaim) Reset() {
 	*x = CloudflareZeroTrustAccessSaasCustomClaim{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2416,7 +2615,7 @@ func (x *CloudflareZeroTrustAccessSaasCustomClaim) String() string {
 func (*CloudflareZeroTrustAccessSaasCustomClaim) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasCustomClaim) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2429,7 +2628,7 @@ func (x *CloudflareZeroTrustAccessSaasCustomClaim) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasCustomClaim.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasCustomClaim) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CloudflareZeroTrustAccessSaasCustomClaim) GetName() string {
@@ -2474,7 +2673,7 @@ type CloudflareZeroTrustAccessSaasClaimSource struct {
 
 func (x *CloudflareZeroTrustAccessSaasClaimSource) Reset() {
 	*x = CloudflareZeroTrustAccessSaasClaimSource{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2486,7 +2685,7 @@ func (x *CloudflareZeroTrustAccessSaasClaimSource) String() string {
 func (*CloudflareZeroTrustAccessSaasClaimSource) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasClaimSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2499,7 +2698,7 @@ func (x *CloudflareZeroTrustAccessSaasClaimSource) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasClaimSource.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasClaimSource) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CloudflareZeroTrustAccessSaasClaimSource) GetName() string {
@@ -2530,7 +2729,7 @@ type CloudflareZeroTrustAccessSaasHybridImplicitOptions struct {
 
 func (x *CloudflareZeroTrustAccessSaasHybridImplicitOptions) Reset() {
 	*x = CloudflareZeroTrustAccessSaasHybridImplicitOptions{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2542,7 +2741,7 @@ func (x *CloudflareZeroTrustAccessSaasHybridImplicitOptions) String() string {
 func (*CloudflareZeroTrustAccessSaasHybridImplicitOptions) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasHybridImplicitOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2555,7 +2754,7 @@ func (x *CloudflareZeroTrustAccessSaasHybridImplicitOptions) ProtoReflect() prot
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasHybridImplicitOptions.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasHybridImplicitOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CloudflareZeroTrustAccessSaasHybridImplicitOptions) GetReturnAccessTokenFromAuthorizationEndpoint() bool {
@@ -2583,7 +2782,7 @@ type CloudflareZeroTrustAccessSaasRefreshTokenOptions struct {
 
 func (x *CloudflareZeroTrustAccessSaasRefreshTokenOptions) Reset() {
 	*x = CloudflareZeroTrustAccessSaasRefreshTokenOptions{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2595,7 +2794,7 @@ func (x *CloudflareZeroTrustAccessSaasRefreshTokenOptions) String() string {
 func (*CloudflareZeroTrustAccessSaasRefreshTokenOptions) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessSaasRefreshTokenOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2608,7 +2807,7 @@ func (x *CloudflareZeroTrustAccessSaasRefreshTokenOptions) ProtoReflect() protor
 
 // Deprecated: Use CloudflareZeroTrustAccessSaasRefreshTokenOptions.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessSaasRefreshTokenOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CloudflareZeroTrustAccessSaasRefreshTokenOptions) GetLifetime() string {
@@ -2642,7 +2841,7 @@ type CloudflareZeroTrustAccessScimConfig struct {
 
 func (x *CloudflareZeroTrustAccessScimConfig) Reset() {
 	*x = CloudflareZeroTrustAccessScimConfig{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2654,7 +2853,7 @@ func (x *CloudflareZeroTrustAccessScimConfig) String() string {
 func (*CloudflareZeroTrustAccessScimConfig) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessScimConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2667,7 +2866,7 @@ func (x *CloudflareZeroTrustAccessScimConfig) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CloudflareZeroTrustAccessScimConfig.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessScimConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CloudflareZeroTrustAccessScimConfig) GetIdpUid() *v1.StringValueOrRef {
@@ -2739,7 +2938,7 @@ type CloudflareZeroTrustAccessScimAuthentication struct {
 
 func (x *CloudflareZeroTrustAccessScimAuthentication) Reset() {
 	*x = CloudflareZeroTrustAccessScimAuthentication{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2751,7 +2950,7 @@ func (x *CloudflareZeroTrustAccessScimAuthentication) String() string {
 func (*CloudflareZeroTrustAccessScimAuthentication) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessScimAuthentication) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2764,7 +2963,7 @@ func (x *CloudflareZeroTrustAccessScimAuthentication) ProtoReflect() protoreflec
 
 // Deprecated: Use CloudflareZeroTrustAccessScimAuthentication.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessScimAuthentication) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CloudflareZeroTrustAccessScimAuthentication) GetScheme() CloudflareZeroTrustAccessScimAuthentication_Scheme {
@@ -2851,7 +3050,7 @@ type CloudflareZeroTrustAccessScimMapping struct {
 
 func (x *CloudflareZeroTrustAccessScimMapping) Reset() {
 	*x = CloudflareZeroTrustAccessScimMapping{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2863,7 +3062,7 @@ func (x *CloudflareZeroTrustAccessScimMapping) String() string {
 func (*CloudflareZeroTrustAccessScimMapping) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessScimMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2876,7 +3075,7 @@ func (x *CloudflareZeroTrustAccessScimMapping) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CloudflareZeroTrustAccessScimMapping.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessScimMapping) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CloudflareZeroTrustAccessScimMapping) GetSchema() string {
@@ -2936,7 +3135,7 @@ type CloudflareZeroTrustAccessScimMappingOperations struct {
 
 func (x *CloudflareZeroTrustAccessScimMappingOperations) Reset() {
 	*x = CloudflareZeroTrustAccessScimMappingOperations{}
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2948,7 +3147,7 @@ func (x *CloudflareZeroTrustAccessScimMappingOperations) String() string {
 func (*CloudflareZeroTrustAccessScimMappingOperations) ProtoMessage() {}
 
 func (x *CloudflareZeroTrustAccessScimMappingOperations) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2961,7 +3160,7 @@ func (x *CloudflareZeroTrustAccessScimMappingOperations) ProtoReflect() protoref
 
 // Deprecated: Use CloudflareZeroTrustAccessScimMappingOperations.ProtoReflect.Descriptor instead.
 func (*CloudflareZeroTrustAccessScimMappingOperations) Descriptor() ([]byte, []int) {
-	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
+	return file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CloudflareZeroTrustAccessScimMappingOperations) GetCreate() bool {
@@ -3126,16 +3325,33 @@ const file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec
 	"\fallowed_uris\x18\x04 \x03(\tR\vallowedUris\"\xd5\x01\n" +
 	".CloudflareZeroTrustAccessApplicationOauthGrant\x12x\n" +
 	"\x15access_token_lifetime\x18\x01 \x01(\tBD\xaa\xa6\x1d@a duration string controlling token lifetime, not a secret valueR\x13accessTokenLifetime\x12)\n" +
-	"\x10session_duration\x18\x02 \x01(\tR\x0fsessionDuration\"\xc4\x04\n" +
+	"\x10session_duration\x18\x02 \x01(\tR\x0fsessionDuration\"\xd4\n" +
+	"\n" +
 	"2CloudflareZeroTrustAccessApplicationTargetCriteria\x12 \n" +
 	"\x04port\x18\x01 \x01(\rB\f\xbaH\t\xc8\x01\x01*\x04\x18\xff\xff\x03R\x04port\x12\x80\x02\n" +
 	"\bprotocol\x18\x02 \x01(\x0e2\x81\x01.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.ProtocolB`\xbaH]\xba\x01R\n" +
-	"(target_criteria.protocol_not_unspecified\x12\x1bprotocol must be SSH or RDP\x1a\tthis != 0\xc8\x01\x01\x82\x01\x02\x10\x01R\bprotocol\x12\xb0\x01\n" +
-	"\x11target_attributes\x18\x03 \x03(\v2y.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttributeB\b\xbaH\x05\x92\x01\x02\b\x01R\x10targetAttributes\"6\n" +
+	"(target_criteria.protocol_not_unspecified\x12\x1bprotocol must be SSH or RDP\x1a\tthis != 0\xc8\x01\x01\x82\x01\x02\x10\x01R\bprotocol\x12\xa6\x01\n" +
+	"\x11target_attributes\x18\x03 \x03(\v2y.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttributeR\x10targetAttributes\x12\x8e\x01\n" +
+	"\ainclude\x18\x04 \x01(\v2t.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRuleR\ainclude\x12\x8e\x01\n" +
+	"\arequire\x18\x05 \x01(\v2t.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRuleR\arequire\x12\x8e\x01\n" +
+	"\aexclude\x18\x06 \x01(\v2t.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRuleR\aexclude\"6\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14protocol_unspecified\x10\x00\x12\a\n" +
 	"\x03SSH\x10\x01\x12\a\n" +
-	"\x03RDP\x10\x02\"s\n" +
+	"\x03RDP\x10\x02:\xe4\x02\xbaH\xe0\x02\x1a\xae\x01\n" +
+	"\x1atarget_criteria.one_format\x12Wset either include (the rule format) or target_attributes (the legacy format), not both\x1a7has(this.include) != (size(this.target_attributes) > 0)\x1a\xac\x01\n" +
+	")target_criteria.rule_format_needs_include\x12>require and exclude belong to the rule format and need include\x1a?has(this.include) || (!has(this.require) && !has(this.exclude))\"\xf0\x04\n" +
+	".CloudflareZeroTrustAccessApplicationTargetRule\x12\xfc\x01\n" +
+	"\x04tags\x18\x01 \x03(\v2s.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetTagBs\xbaHp\xba\x01h\n" +
+	"\x1ctarget_rule.tags_unique_keys\x12+each tag key may appear only once in a rule\x1a\x1bthis.map(t, t.key).unique()\x92\x01\x02\x102R\x04tags\x12\xa6\x01\n" +
+	"\x11target_attributes\x18\x02 \x01(\v2y.dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetHostnamesR\x10targetAttributes:\x95\x01\xbaH\x91\x01\x1a\x8e\x01\n" +
+	"\x1dtarget_rule.selector_required\x129a target rule needs target_attributes (hostnames) or tags\x1a2has(this.target_attributes) || size(this.tags) > 0\"s\n" +
+	"-CloudflareZeroTrustAccessApplicationTargetTag\x12\x18\n" +
+	"\x03key\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\x12(\n" +
+	"\x06values\x18\x02 \x03(\tB\x10\xbaH\r\x92\x01\n" +
+	"\b\x01\x102\"\x04r\x02\x10\x01R\x06values\"d\n" +
+	"3CloudflareZeroTrustAccessApplicationTargetHostnames\x12-\n" +
+	"\bhostname\x18\x01 \x03(\tB\x11\xbaH\x0e\x92\x01\v\b\x01\x10\x88'\"\x04r\x02\x10\x01R\bhostname\"s\n" +
 	"3CloudflareZeroTrustAccessApplicationTargetAttribute\x12\x1a\n" +
 	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12 \n" +
 	"\x06values\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\x06values\"\x8c\x11\n" +
@@ -3298,7 +3514,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_
 }
 
 var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_goTypes = []any{
 	(CloudflareZeroTrustAccessApplicationType)(0),                    // 0: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationType
 	(CloudflareZeroTrustAccessSaasScope)(0),                          // 1: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasScope
@@ -3322,70 +3538,78 @@ var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_p
 	(*CloudflareZeroTrustAccessApplicationOauthDcr)(nil),             // 19: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthDcr
 	(*CloudflareZeroTrustAccessApplicationOauthGrant)(nil),           // 20: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthGrant
 	(*CloudflareZeroTrustAccessApplicationTargetCriteria)(nil),       // 21: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria
-	(*CloudflareZeroTrustAccessApplicationTargetAttribute)(nil),      // 22: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttribute
-	(*CloudflareZeroTrustAccessSaasApp)(nil),                         // 23: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp
-	(*CloudflareZeroTrustAccessSaasCustomAttribute)(nil),             // 24: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute
-	(*CloudflareZeroTrustAccessSaasAttributeSource)(nil),             // 25: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource
-	(*CloudflareZeroTrustAccessSaasSourceNameByIdp)(nil),             // 26: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp
-	(*CloudflareZeroTrustAccessSaasCustomClaim)(nil),                 // 27: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim
-	(*CloudflareZeroTrustAccessSaasClaimSource)(nil),                 // 28: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource
-	(*CloudflareZeroTrustAccessSaasHybridImplicitOptions)(nil),       // 29: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasHybridImplicitOptions
-	(*CloudflareZeroTrustAccessSaasRefreshTokenOptions)(nil),         // 30: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasRefreshTokenOptions
-	(*CloudflareZeroTrustAccessScimConfig)(nil),                      // 31: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig
-	(*CloudflareZeroTrustAccessScimAuthentication)(nil),              // 32: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication
-	(*CloudflareZeroTrustAccessScimMapping)(nil),                     // 33: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping
-	(*CloudflareZeroTrustAccessScimMappingOperations)(nil),           // 34: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMappingOperations
-	nil,                         // 35: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.NameByIdpEntry
-	(*v1.StringValueOrRef)(nil), // 36: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*CloudflareZeroTrustAccessApplicationTargetRule)(nil),           // 22: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule
+	(*CloudflareZeroTrustAccessApplicationTargetTag)(nil),            // 23: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetTag
+	(*CloudflareZeroTrustAccessApplicationTargetHostnames)(nil),      // 24: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetHostnames
+	(*CloudflareZeroTrustAccessApplicationTargetAttribute)(nil),      // 25: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttribute
+	(*CloudflareZeroTrustAccessSaasApp)(nil),                         // 26: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp
+	(*CloudflareZeroTrustAccessSaasCustomAttribute)(nil),             // 27: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute
+	(*CloudflareZeroTrustAccessSaasAttributeSource)(nil),             // 28: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource
+	(*CloudflareZeroTrustAccessSaasSourceNameByIdp)(nil),             // 29: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp
+	(*CloudflareZeroTrustAccessSaasCustomClaim)(nil),                 // 30: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim
+	(*CloudflareZeroTrustAccessSaasClaimSource)(nil),                 // 31: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource
+	(*CloudflareZeroTrustAccessSaasHybridImplicitOptions)(nil),       // 32: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasHybridImplicitOptions
+	(*CloudflareZeroTrustAccessSaasRefreshTokenOptions)(nil),         // 33: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasRefreshTokenOptions
+	(*CloudflareZeroTrustAccessScimConfig)(nil),                      // 34: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig
+	(*CloudflareZeroTrustAccessScimAuthentication)(nil),              // 35: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication
+	(*CloudflareZeroTrustAccessScimMapping)(nil),                     // 36: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping
+	(*CloudflareZeroTrustAccessScimMappingOperations)(nil),           // 37: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMappingOperations
+	nil,                         // 38: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.NameByIdpEntry
+	(*v1.StringValueOrRef)(nil), // 39: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_depIdxs = []int32{
-	36, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	39, // 0: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	0,  // 1: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.type:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationType
 	11, // 2: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.policies:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationPolicyRef
 	12, // 3: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.destinations:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationDestination
-	36, // 4: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.allowed_idps:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	39, // 4: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.allowed_idps:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	14, // 5: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.landing_page_design:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationLandingPageDesign
 	15, // 6: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.footer_links:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationFooterLink
 	16, // 7: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.cors_headers:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationCorsHeaders
 	17, // 8: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.mfa_config:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationMfaConfig
 	18, // 9: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.oauth_configuration:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthConfiguration
 	21, // 10: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.target_criteria:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria
-	23, // 11: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.saas_app:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp
-	31, // 12: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.scim_config:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig
-	36, // 13: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationPolicyRef.policy:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	36, // 14: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationDestination.worker_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	26, // 11: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.saas_app:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp
+	34, // 12: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationSpec.scim_config:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig
+	39, // 13: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationPolicyRef.policy:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	39, // 14: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationDestination.worker_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	13, // 15: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationDestination.overrides:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationDestinationOverride
 	2,  // 16: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationCorsHeaders.allowed_methods:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationCorsHeaders.Method
 	3,  // 17: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationMfaConfig.allowed_authenticators:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationMfaConfig.Authenticator
 	19, // 18: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthConfiguration.dynamic_client_registration:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthDcr
 	20, // 19: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthConfiguration.grant:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationOauthGrant
 	4,  // 20: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.protocol:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.Protocol
-	22, // 21: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.target_attributes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttribute
-	5,  // 22: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.auth_type:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.AuthType
-	6,  // 23: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.name_id_format:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.NameIdFormat
-	24, // 24: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.custom_attributes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute
-	7,  // 25: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.grant_types:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.GrantType
-	1,  // 26: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.scopes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasScope
-	27, // 27: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.custom_claims:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim
-	29, // 28: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.hybrid_and_implicit_options:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasHybridImplicitOptions
-	30, // 29: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.refresh_token_options:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasRefreshTokenOptions
-	25, // 30: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute.source:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource
-	26, // 31: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource.name_by_idp:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp
-	36, // 32: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp.idp_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 33: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim.scope:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasScope
-	28, // 34: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim.source:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource
-	35, // 35: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.name_by_idp:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.NameByIdpEntry
-	36, // 36: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.idp_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 37: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.authentication:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication
-	33, // 38: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.mappings:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping
-	8,  // 39: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication.scheme:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication.Scheme
-	9,  // 40: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.strictness:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.Strictness
-	34, // 41: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.operations:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMappingOperations
-	42, // [42:42] is the sub-list for method output_type
-	42, // [42:42] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	25, // 21: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.target_attributes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetAttribute
+	22, // 22: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.include:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule
+	22, // 23: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.require:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule
+	22, // 24: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetCriteria.exclude:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule
+	23, // 25: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule.tags:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetTag
+	24, // 26: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetRule.target_attributes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessApplicationTargetHostnames
+	5,  // 27: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.auth_type:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.AuthType
+	6,  // 28: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.name_id_format:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.NameIdFormat
+	27, // 29: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.custom_attributes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute
+	7,  // 30: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.grant_types:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.GrantType
+	1,  // 31: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.scopes:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasScope
+	30, // 32: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.custom_claims:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim
+	32, // 33: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.hybrid_and_implicit_options:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasHybridImplicitOptions
+	33, // 34: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasApp.refresh_token_options:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasRefreshTokenOptions
+	28, // 35: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomAttribute.source:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource
+	29, // 36: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasAttributeSource.name_by_idp:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp
+	39, // 37: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasSourceNameByIdp.idp_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 38: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim.scope:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasScope
+	31, // 39: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasCustomClaim.source:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource
+	38, // 40: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.name_by_idp:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessSaasClaimSource.NameByIdpEntry
+	39, // 41: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.idp_uid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	35, // 42: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.authentication:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication
+	36, // 43: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimConfig.mappings:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping
+	8,  // 44: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication.scheme:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimAuthentication.Scheme
+	9,  // 45: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.strictness:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.Strictness
+	37, // 46: dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMapping.operations:type_name -> dev.planton.cloudflare.cloudflarezerotrustaccessapplication.v1alpha1.CloudflareZeroTrustAccessScimMappingOperations
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_init() }
@@ -3400,7 +3624,7 @@ func file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDesc), len(file_catalog_cloudflare_cloudflarezerotrustaccessapplication_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   26,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

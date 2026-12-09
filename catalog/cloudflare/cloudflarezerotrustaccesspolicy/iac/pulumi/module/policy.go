@@ -157,7 +157,11 @@ func policyIncludes(rules []*cloudflarezerotrustaccesspolicyv1alpha1.CloudflareA
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_Geo:
 			e.Geo = &zerotrustaccesspolicy.ZeroTrustAccessPolicyIncludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &zerotrustaccesspolicy.ZeroTrustAccessPolicyIncludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			posture := &zerotrustaccesspolicy.ZeroTrustAccessPolicyIncludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			if v.DevicePosture.AccountId != "" {
+				posture.AccountId = pulumi.String(v.DevicePosture.AccountId)
+			}
+			e.DevicePosture = posture
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_ExternalEvaluation:
 			e.ExternalEvaluation = &zerotrustaccesspolicy.ZeroTrustAccessPolicyIncludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_LoginMethod:
@@ -233,7 +237,11 @@ func policyExcludes(rules []*cloudflarezerotrustaccesspolicyv1alpha1.CloudflareA
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_Geo:
 			e.Geo = &zerotrustaccesspolicy.ZeroTrustAccessPolicyExcludeGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &zerotrustaccesspolicy.ZeroTrustAccessPolicyExcludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			posture := &zerotrustaccesspolicy.ZeroTrustAccessPolicyExcludeDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			if v.DevicePosture.AccountId != "" {
+				posture.AccountId = pulumi.String(v.DevicePosture.AccountId)
+			}
+			e.DevicePosture = posture
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_ExternalEvaluation:
 			e.ExternalEvaluation = &zerotrustaccesspolicy.ZeroTrustAccessPolicyExcludeExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_LoginMethod:
@@ -309,7 +317,11 @@ func policyRequires(rules []*cloudflarezerotrustaccesspolicyv1alpha1.CloudflareA
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_Geo:
 			e.Geo = &zerotrustaccesspolicy.ZeroTrustAccessPolicyRequireGeoArgs{CountryCode: pulumi.String(v.Geo.CountryCode)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_DevicePosture:
-			e.DevicePosture = &zerotrustaccesspolicy.ZeroTrustAccessPolicyRequireDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			posture := &zerotrustaccesspolicy.ZeroTrustAccessPolicyRequireDevicePostureArgs{IntegrationUid: pulumi.String(v.DevicePosture.IntegrationUid.GetValue())}
+			if v.DevicePosture.AccountId != "" {
+				posture.AccountId = pulumi.String(v.DevicePosture.AccountId)
+			}
+			e.DevicePosture = posture
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_ExternalEvaluation:
 			e.ExternalEvaluation = &zerotrustaccesspolicy.ZeroTrustAccessPolicyRequireExternalEvaluationArgs{EvaluateUrl: pulumi.String(v.ExternalEvaluation.EvaluateUrl), KeysUrl: pulumi.String(v.ExternalEvaluation.KeysUrl)}
 		case *cloudflarezerotrustaccesspolicyv1alpha1.CloudflareAccessRule_LoginMethod:

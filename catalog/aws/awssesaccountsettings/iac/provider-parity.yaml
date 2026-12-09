@@ -27,12 +27,8 @@ resources:
         spec: spec.vdm.enabled
       # The provider's one-member dashboard/guardian wrappers collapse to
       # the spec's presence-typed leaves.
-      - arg: dashboard_attributes
-        spec: spec.vdm.engagement_metrics
       - arg: dashboard_attributes.engagement_metrics
         spec: spec.vdm.engagement_metrics
-      - arg: guardian_attributes
-        spec: spec.vdm.optimized_shared_delivery
       - arg: guardian_attributes.optimized_shared_delivery
         spec: spec.vdm.optimized_shared_delivery
 

@@ -17,7 +17,9 @@ import "shared/foreignkey/v1/foreign_key.proto";
 //   - REMOTE_REPOSITORY: a pull-through cache of an upstream registry
 //     (Docker Hub, Maven Central, npmjs, PyPI, OS mirrors, or a custom
 //     registry). Artifacts are fetched and cached on first pull — insulating
-//     builds from upstream outages and rate limits.
+//     builds from upstream outages and rate limits. With
+//     remote_repository_config.no_cache, a Docker remote repository is
+//     instead a connector that proxies every pull and caches nothing.
 //   - VIRTUAL_REPOSITORY: a single aggregated endpoint that serves from
 //     multiple upstream Artifact Registry repositories by priority. Lets
 //     consumers use one URL while artifacts live in per-team standard repos
@@ -47,6 +49,12 @@ message GcpArtifactRegistryRepoSpec {
     id: "remote_mode_requires_remote_config"
     expression: "this.mode != 'REMOTE_REPOSITORY' || has(this.remote_repository_config)"
     message: "mode REMOTE_REPOSITORY requires remote_repository_config to define the upstream source"
+  };
+  // A connector (remote_repository_config.no_cache) exists only for Docker.
+  option (buf.validate.message).cel = {
+    id: "no_cache_requires_docker_format"
+    expression: "!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('^(?i)docker$')"
+    message: "remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format"
   };
   option (buf.validate.message).cel = {
     id: "virtual_config_requires_virtual_mode"
@@ -374,6 +382,13 @@ message GcpArtifactRegistryRepoRemoteConfig {
     expression: "[has(this.apt_repository), has(this.common_repository), this.docker_public_repository != '', this.maven_public_repository != '', this.npm_public_repository != '', this.python_public_repository != '', has(this.yum_repository)].filter(x, x).size() == 1"
     message: "exactly one upstream source must be set: apt_repository, yum_repository, common_repository, or one of the docker/maven/npm/python public repository arms"
   };
+  // A connector proxies every pull with the upstream's own credentials;
+  // Artifact Registry refuses an unauthenticated connector.
+  option (buf.validate.message).cel = {
+    id: "no_cache_requires_upstream_credentials"
+    expression: "!this.no_cache || has(this.upstream_credentials)"
+    message: "no_cache (a connector repository) requires upstream_credentials -- a connector cannot be unauthenticated"
+  };
 
   // Human-readable description of the upstream source. Immutable.
   string description = 1;
@@ -434,6 +449,15 @@ message GcpArtifactRegistryRepoRemoteConfig {
   // from the control plane but will be reachable at pull time. Mutable in
   // place.
   bool disable_upstream_validation = 10;
+
+  // If true, the repository is a connector: it proxies every request to the
+  // upstream and caches nothing in Artifact Registry, so each pull reaches
+  // the upstream and the upstream's own audit trail sees it. Use it where
+  // policy forbids keeping copies of third-party artifacts. Only DOCKER
+  // format supports it, and it requires upstream_credentials (a connector
+  // cannot be unauthenticated). Defaults to false: a pull-through cache that
+  // stores each artifact on first pull. Immutable.
+  bool no_cache = 11;
 }
 
 // A public Apt mirror upstream.

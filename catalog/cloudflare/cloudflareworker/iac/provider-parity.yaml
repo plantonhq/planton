@@ -6,369 +6,264 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# Bindings, migrations, observability, assets, placement, limits,
-# cache_options, exports, package_dependencies, annotations,
-# tail_consumers, code_update_strategy, and files are each ONE nested
-# provider argument. The spec models
-# those trees as typed messages (and bindings as wrangler.toml-grain
-# lists). Fan-in mappings record every spec leaf each argument realizes.
+# The provider's bindings is one list of type-tagged binding objects; the
+# spec splits it into one typed list per binding class (wrangler.toml
+# grain), plus the vars map and the assets binding name. Each binding child
+# argument therefore realizes the matching field of every class that
+# carries it, recorded as fan-in mappings below. Every other nested setting
+# (migrations, observability, placement, limits, cache_options, exports,
+# package_dependencies, annotations, tail_consumers, code_update_strategy,
+# and the assets config) matches the spec by exact name.
 
 resources:
   cloudflare_workers_script:
     mappings:
       - spec: spec.worker_name
         arg: script_name
+      # The script reaches the provider as content: inline as written, or the
+      # pre-built bundle the module reads from R2.
       - spec: spec.content
         arg: content
       - spec: spec.r2_bundle.bucket
         arg: content
       - spec: spec.r2_bundle.path
         arg: content
+      # Every binding's name: the vars map key, each class's name, and the
+      # assets binding name.
       - spec: spec.vars
-        arg: bindings
+        arg: bindings.name
       - spec: spec.secrets.name
-        arg: bindings
-      - spec: spec.secrets.value
-        arg: bindings
+        arg: bindings.name
       - spec: spec.kv_namespaces.name
-        arg: bindings
-      - spec: spec.kv_namespaces.namespace_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.r2_buckets.name
-        arg: bindings
-      - spec: spec.r2_buckets.bucket_name
-        arg: bindings
-      - spec: spec.r2_buckets.jurisdiction
-        arg: bindings
+        arg: bindings.name
       - spec: spec.d1_databases.name
-        arg: bindings
-      - spec: spec.d1_databases.database_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.hyperdrive_configs.name
-        arg: bindings
-      - spec: spec.hyperdrive_configs.config_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.services.name
-        arg: bindings
-      - spec: spec.services.service
-        arg: bindings
-      - spec: spec.services.environment
-        arg: bindings
-      - spec: spec.services.entrypoint
-        arg: bindings
+        arg: bindings.name
       - spec: spec.queues.name
-        arg: bindings
-      - spec: spec.queues.queue_name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.durable_objects.name
-        arg: bindings
-      - spec: spec.durable_objects.class_name
-        arg: bindings
-      - spec: spec.durable_objects.script_name
-        arg: bindings
-      - spec: spec.durable_objects.environment
-        arg: bindings
-      - spec: spec.durable_objects.namespace_id
-        arg: bindings
-      - spec: spec.durable_objects.dispatch_namespace
-        arg: bindings
-      - spec: spec.durable_objects.retry.max_attempts
-        arg: bindings
-      - spec: spec.durable_objects.retry.timeout_ms
-        arg: bindings
+        arg: bindings.name
       - spec: spec.analytics_engine_datasets.name
-        arg: bindings
-      - spec: spec.analytics_engine_datasets.dataset
-        arg: bindings
+        arg: bindings.name
       - spec: spec.vectorize_indexes.name
-        arg: bindings
-      - spec: spec.vectorize_indexes.index_name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.ai.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.version_metadata.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.mtls_certificates.name
-        arg: bindings
-      - spec: spec.mtls_certificates.certificate_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.dispatch_namespaces.name
-        arg: bindings
-      - spec: spec.dispatch_namespaces.namespace
-        arg: bindings
-      - spec: spec.dispatch_namespaces.outbound.params
-        arg: bindings
-      - spec: spec.dispatch_namespaces.outbound.worker.service
-        arg: bindings
-      - spec: spec.dispatch_namespaces.outbound.worker.environment
-        arg: bindings
-      - spec: spec.dispatch_namespaces.outbound.worker.entrypoint
-        arg: bindings
+        arg: bindings.name
       - spec: spec.rate_limits.name
-        arg: bindings
-      - spec: spec.rate_limits.namespace
-        arg: bindings
-      - spec: spec.rate_limits.simple.limit
-        arg: bindings
-      - spec: spec.rate_limits.simple.period
-        arg: bindings
-      - spec: spec.rate_limits.simple.mitigation_timeout
-        arg: bindings
+        arg: bindings.name
       - spec: spec.send_email.name
-        arg: bindings
-      - spec: spec.send_email.destination_address
-        arg: bindings
-      - spec: spec.send_email.allowed_destination_addresses
-        arg: bindings
-      - spec: spec.send_email.allowed_sender_addresses
-        arg: bindings
+        arg: bindings.name
       - spec: spec.secrets_store_secrets.name
-        arg: bindings
-      - spec: spec.secrets_store_secrets.store_id
-        arg: bindings
-      - spec: spec.secrets_store_secrets.secret_name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.secret_keys.name
-        arg: bindings
-      - spec: spec.secret_keys.algorithm
-        arg: bindings
-      - spec: spec.secret_keys.format
-        arg: bindings
-      - spec: spec.secret_keys.usages
-        arg: bindings
-      - spec: spec.secret_keys.key_base64
-        arg: bindings
-      - spec: spec.secret_keys.key_jwk
-        arg: bindings
+        arg: bindings.name
       - spec: spec.workflows.name
-        arg: bindings
-      - spec: spec.workflows.workflow_name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.pipelines.name
-        arg: bindings
-      - spec: spec.pipelines.pipeline
-        arg: bindings
+        arg: bindings.name
       - spec: spec.json_bindings.name
-        arg: bindings
-      - spec: spec.json_bindings.json
-        arg: bindings
+        arg: bindings.name
       - spec: spec.inherit_bindings.name
-        arg: bindings
-      - spec: spec.inherit_bindings.old_name
-        arg: bindings
-      - spec: spec.inherit_bindings.version_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.data_blobs.name
-        arg: bindings
-      - spec: spec.data_blobs.part
-        arg: bindings
+        arg: bindings.name
       - spec: spec.text_blobs.name
-        arg: bindings
-      - spec: spec.text_blobs.part
-        arg: bindings
+        arg: bindings.name
       - spec: spec.browsers.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.ai_search.name
-        arg: bindings
-      - spec: spec.ai_search.instance_name
-        arg: bindings
-      - spec: spec.ai_search.namespace
-        arg: bindings
+        arg: bindings.name
       - spec: spec.ai_search_namespaces.name
-        arg: bindings
-      - spec: spec.ai_search_namespaces.namespace
-        arg: bindings
+        arg: bindings.name
       - spec: spec.images.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.media.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.wasm_modules.name
-        arg: bindings
-      - spec: spec.wasm_modules.part
-        arg: bindings
+        arg: bindings.name
       - spec: spec.vpc_services.name
-        arg: bindings
-      - spec: spec.vpc_services.service_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.vpc_networks.name
-        arg: bindings
-      - spec: spec.vpc_networks.network_id
-        arg: bindings
-      - spec: spec.vpc_networks.tunnel_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.tail_consumer_bindings.name
-        arg: bindings
-      - spec: spec.tail_consumer_bindings.service
-        arg: bindings
+        arg: bindings.name
       - spec: spec.worker_loaders.name
-        arg: bindings
+        arg: bindings.name
       - spec: spec.messaging.name
-        arg: bindings
-      - spec: spec.messaging.namespace
-        arg: bindings
+        arg: bindings.name
       - spec: spec.artifacts.name
-        arg: bindings
-      - spec: spec.artifacts.namespace
-        arg: bindings
+        arg: bindings.name
       - spec: spec.k2.name
-        arg: bindings
-      - spec: spec.k2.stream
-        arg: bindings
+        arg: bindings.name
       - spec: spec.flagship.name
-        arg: bindings
-      - spec: spec.flagship.app_id
-        arg: bindings
+        arg: bindings.name
       - spec: spec.assets.binding_name
-        arg: bindings
-      - spec: spec.assets.directory
-        arg: assets
+        arg: bindings.name
+      # Each binding child argument and the class fields it realizes. A plain
+      # var and a secret both carry their value in text; D1 and Hyperdrive
+      # both carry their target in id.
+      - spec: spec.vars
+        arg: bindings.text
+      - spec: spec.secrets.value
+        arg: bindings.text
+      - spec: spec.kv_namespaces.namespace_id
+        arg: bindings.namespace_id
+      - spec: spec.durable_objects.namespace_id
+        arg: bindings.namespace_id
+      - spec: spec.r2_buckets.bucket_name
+        arg: bindings.bucket_name
+      - spec: spec.r2_buckets.jurisdiction
+        arg: bindings.jurisdiction
+      - spec: spec.d1_databases.database_id
+        arg: bindings.id
+      - spec: spec.hyperdrive_configs.config_id
+        arg: bindings.id
+      - spec: spec.services.service
+        arg: bindings.service
+      - spec: spec.tail_consumer_bindings.service
+        arg: bindings.service
+      - spec: spec.services.environment
+        arg: bindings.environment
+      - spec: spec.durable_objects.environment
+        arg: bindings.environment
+      - spec: spec.services.entrypoint
+        arg: bindings.entrypoint
+      - spec: spec.queues.queue_name
+        arg: bindings.queue_name
+      - spec: spec.durable_objects.class_name
+        arg: bindings.class_name
+      - spec: spec.durable_objects.script_name
+        arg: bindings.script_name
+      - spec: spec.durable_objects.dispatch_namespace
+        arg: bindings.dispatch_namespace
+      - spec: spec.durable_objects.retry
+        arg: bindings.retry
+      - spec: spec.analytics_engine_datasets.dataset
+        arg: bindings.dataset
+      - spec: spec.vectorize_indexes.index_name
+        arg: bindings.index_name
+      - spec: spec.mtls_certificates.certificate_id
+        arg: bindings.certificate_id
+      - spec: spec.dispatch_namespaces.namespace
+        arg: bindings.namespace
+      - spec: spec.rate_limits.namespace
+        arg: bindings.namespace
+      - spec: spec.ai_search.namespace
+        arg: bindings.namespace
+      - spec: spec.ai_search_namespaces.namespace
+        arg: bindings.namespace
+      - spec: spec.messaging.namespace
+        arg: bindings.namespace
+      - spec: spec.artifacts.namespace
+        arg: bindings.namespace
+      - spec: spec.dispatch_namespaces.outbound
+        arg: bindings.outbound
+      - spec: spec.dispatch_namespaces.outbound.params
+        arg: bindings.outbound.params.name
+      - spec: spec.rate_limits.simple
+        arg: bindings.simple
+      - spec: spec.send_email.destination_address
+        arg: bindings.destination_address
+      - spec: spec.send_email.allowed_destination_addresses
+        arg: bindings.allowed_destination_addresses
+      - spec: spec.send_email.allowed_sender_addresses
+        arg: bindings.allowed_sender_addresses
+      - spec: spec.secrets_store_secrets.store_id
+        arg: bindings.store_id
+      - spec: spec.secrets_store_secrets.secret_name
+        arg: bindings.secret_name
+      - spec: spec.secret_keys.algorithm
+        arg: bindings.algorithm
+      - spec: spec.secret_keys.format
+        arg: bindings.format
+      - spec: spec.secret_keys.usages
+        arg: bindings.usages
+      - spec: spec.secret_keys.key_base64
+        arg: bindings.key_base64
+      - spec: spec.secret_keys.key_jwk
+        arg: bindings.key_jwk
+      - spec: spec.workflows.workflow_name
+        arg: bindings.workflow_name
+      - spec: spec.pipelines.pipeline
+        arg: bindings.pipeline
+      - spec: spec.json_bindings.json
+        arg: bindings.json
+      - spec: spec.inherit_bindings.old_name
+        arg: bindings.old_name
+      - spec: spec.inherit_bindings.version_id
+        arg: bindings.version_id
+      - spec: spec.data_blobs.part
+        arg: bindings.part
+      - spec: spec.text_blobs.part
+        arg: bindings.part
+      - spec: spec.wasm_modules.part
+        arg: bindings.part
+      - spec: spec.ai_search.instance_name
+        arg: bindings.instance_name
+      - spec: spec.vpc_services.service_id
+        arg: bindings.service_id
+      - spec: spec.vpc_networks.network_id
+        arg: bindings.network_id
+      - spec: spec.vpc_networks.tunnel_id
+        arg: bindings.tunnel_id
+      - spec: spec.k2.stream
+        arg: bindings.stream
+      - spec: spec.flagship.app_id
+        arg: bindings.app_id
       # The R2 folder reaches the provider as assets.directory: Planton stages the
       # folder's objects onto the deploy machine before the engine runs and the
       # modules point directory at the staged folder (pkg/iac/stagedassets).
+      - spec: spec.assets.directory
+        arg: assets.directory
       - spec: spec.assets.r2.bucket
-        arg: assets
+        arg: assets.directory
       - spec: spec.assets.r2.prefix
-        arg: assets
-      - spec: spec.assets.config.html_handling
-        arg: assets
-      - spec: spec.assets.config.not_found_handling
-        arg: assets
-      - spec: spec.assets.config.headers
-        arg: assets
-      - spec: spec.assets.config.redirects
-        arg: assets
+        arg: assets.directory
+      # run_worker_first takes either a boolean or a list of path rules; the
+      # spec types the two forms as separate fields.
       - spec: spec.assets.config.run_worker_first
-        arg: assets
+        arg: assets.config.run_worker_first
       - spec: spec.assets.config.run_worker_first_rules
-        arg: assets
-      - spec: spec.assets.config.base_path
-        arg: assets
-      - spec: spec.migrations.deleted_classes
-        arg: migrations
-      - spec: spec.migrations.new_classes
-        arg: migrations
-      - spec: spec.migrations.new_sqlite_classes
-        arg: migrations
-      - spec: spec.migrations.new_tag
-        arg: migrations
-      - spec: spec.migrations.old_tag
-        arg: migrations
-      - spec: spec.migrations.renamed_classes.from
-        arg: migrations
-      - spec: spec.migrations.renamed_classes.to
-        arg: migrations
-      - spec: spec.migrations.transferred_classes.from
-        arg: migrations
-      - spec: spec.migrations.transferred_classes.from_script
-        arg: migrations
-      - spec: spec.migrations.transferred_classes.to
-        arg: migrations
-      - spec: spec.migrations.steps.deleted_classes
-        arg: migrations
-      - spec: spec.migrations.steps.new_classes
-        arg: migrations
-      - spec: spec.migrations.steps.new_sqlite_classes
-        arg: migrations
-      - spec: spec.migrations.steps.renamed_classes.from
-        arg: migrations
-      - spec: spec.migrations.steps.renamed_classes.to
-        arg: migrations
-      - spec: spec.migrations.steps.transferred_classes.from
-        arg: migrations
-      - spec: spec.migrations.steps.transferred_classes.from_script
-        arg: migrations
-      - spec: spec.migrations.steps.transferred_classes.to
-        arg: migrations
-      - spec: spec.observability.enabled
-        arg: observability
-      - spec: spec.observability.head_sampling_rate
-        arg: observability
-      - spec: spec.observability.logs.enabled
-        arg: observability
-      - spec: spec.observability.logs.invocation_logs
-        arg: observability
-      - spec: spec.observability.logs.destinations
-        arg: observability
-      - spec: spec.observability.logs.head_sampling_rate
-        arg: observability
-      - spec: spec.observability.logs.persist
-        arg: observability
-      - spec: spec.observability.traces.destinations
-        arg: observability
-      - spec: spec.observability.traces.enabled
-        arg: observability
-      - spec: spec.observability.traces.head_sampling_rate
-        arg: observability
-      - spec: spec.observability.traces.persist
-        arg: observability
-      - spec: spec.observability.traces.propagation_policy
-        arg: observability
-      - spec: spec.observability.agents.enabled
-        arg: observability
-      - spec: spec.observability.agents.head_sampling_rate
-        arg: observability
-      - spec: spec.observability.agents.persist
-        arg: observability
-      - spec: spec.observability.redact_query_string
-        arg: observability
-      - spec: spec.observability.issues.enabled
-        arg: observability
-      - spec: spec.placement.mode
-        arg: placement
-      - spec: spec.placement.target.region
-        arg: placement
-      - spec: spec.placement.target.hostname
-        arg: placement
-      - spec: spec.placement.target.host
-        arg: placement
-      - spec: spec.limits.cpu_ms
-        arg: limits
-      - spec: spec.limits.subrequests
-        arg: limits
-      - spec: spec.cache_options.enabled
-        arg: cache_options
-      - spec: spec.cache_options.cross_version_cache
-        arg: cache_options
-      - spec: spec.exports.type
-        arg: exports
-      - spec: spec.exports.cache.enabled
-        arg: exports
-      - spec: spec.package_dependencies.name
-        arg: package_dependencies
-      - spec: spec.package_dependencies.installed_version
-        arg: package_dependencies
-      - spec: spec.package_dependencies.package_json_version
-        arg: package_dependencies
-      - spec: spec.annotations.workers_message
-        arg: annotations
-      - spec: spec.annotations.workers_tag
-        arg: annotations
-      - spec: spec.tail_consumers.service
-        arg: tail_consumers
-      - spec: spec.tail_consumers.environment
-        arg: tail_consumers
-      - spec: spec.tail_consumers.namespace
-        arg: tail_consumers
-      - spec: spec.code_update_strategy.mode
-        arg: code_update_strategy
-      - spec: spec.code_update_strategy.max_delay
-        arg: code_update_strategy
+        arg: assets.config.run_worker_first
       # Each part reaches files.<name>.content_base64: inline as written, or
       # read from R2 by the module (as r2_bundle is) and passed on still
       # base64-encoded.
-      - spec: spec.files.content_type
-        arg: files
       - spec: spec.files.content_base64
-        arg: files
+        arg: files.content_base64
       - spec: spec.files.r2.bucket
-        arg: files
+        arg: files.content_base64
       - spec: spec.files.r2.path
-        arg: files
+        arg: files.content_base64
     exclusions:
       - arg: content_file
-        reason: composed via content (inline) or r2_bundle (fetched into content) — a second source path would fork the oneof
+        reason: composed via content (inline) or r2_bundle (fetched into content) -- a second source path would fork the oneof
       - arg: content_sha256
         reason: companion of content_file; the module hashes inline/R2 content itself when the provider needs a change trigger
+      - arg: files.content_file
+        reason: a path on the deploy machine; each part arrives inline in content_base64 or from R2, which the module reads into content_base64 -- a local path would fork the part's source
+      - arg: assets.jwt
+        reason: the completion token of an assets upload session run outside the provider; the module uploads the site through assets.directory, which registers the manifest and uploads the files itself
+      - arg: bindings.type
+        reason: derived by the module from the spec list each binding comes from -- the typed list is the binding's class
+      - arg: bindings.database_id
+        reason: a second spelling of the D1 binding's database identifier; the module sends d1_databases.database_id as id, the argument D1 and Hyperdrive bindings share
+      - arg: placement.host
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the host in placement.target, which the spec models
+      - arg: placement.hostname
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the hostname in placement.target, which the spec models
+      - arg: placement.region
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the region in placement.target, which the spec models
   cloudflare_workers_script_subdomain:
     specRoot: spec.workers_dev
     mappings:
@@ -407,8 +302,10 @@ resources:
         reason: wired by the module to the script this kind just created
   cloudflare_workers_cron_trigger:
     mappings:
+      # The spec's schedules is a list of cron expressions; the provider wraps
+      # each in a {cron} object.
       - spec: spec.schedules
-        arg: schedules
+        arg: schedules.cron
     exclusions:
       - arg: account_id
         reason: shared account scope -- wired by the module from the same credential-resolved account the script uses

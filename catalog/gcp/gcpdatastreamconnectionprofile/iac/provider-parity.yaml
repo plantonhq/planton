@@ -20,19 +20,3 @@ resources:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a
       fresh project works on the first deploy; not a knob of the kind.
-
-specExclusions:
-  - field: spec.bigquery_profile
-    reason: >-
-      the provider expresses the BigQuery destination as an EMPTY marker
-      block (bigquery_profile {}) with no settings of its own, exclusive
-      with the other profile types; the spec carries it as a presence bool
-      and the modules emit the marker block from it (the established
-      marker-block judgment)
-  - field: spec.mongodb_profile.srv_connection_format
-    reason: >-
-      the provider expresses the SRV connection format as an EMPTY marker
-      block (srv_connection_format {}), exclusive with
-      standard_connection_format; the spec carries it as a presence bool and
-      the modules emit the marker block from it (the established
-      marker-block judgment)

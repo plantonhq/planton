@@ -10,8 +10,6 @@ resources:
   aws_sagemaker_model:
     mappings:
       # The single-member wrapper flattens to one enum field.
-      - arg: inference_execution_config
-        spec: spec.inference_execution_mode
       - arg: inference_execution_config.mode
         spec: spec.inference_execution_mode
       # The pipeline form (repeated containers).
@@ -22,12 +20,8 @@ resources:
         spec: spec.containers.model_package_arn
       # The single-valued s3_data_source wrapper flattens (upstream's
       # expander reads index 0 only).
-      - arg: container.model_data_source
-        spec: spec.containers.model_data_source
       - arg: container.model_data_source.s3_data_source
         spec: spec.containers.model_data_source
-      - arg: container.model_data_source.s3_data_source.model_access_config
-        spec: spec.containers.model_data_source.accept_eula
       - arg: container.model_data_source.s3_data_source.model_access_config.accept_eula
         spec: spec.containers.model_data_source.accept_eula
       # The provider's singular block name; the spec pluralizes the list.
@@ -35,45 +29,29 @@ resources:
         spec: spec.containers.additional_model_data_sources
       - arg: container.additional_model_data_source.s3_data_source
         spec: spec.containers.additional_model_data_sources.source
-      - arg: container.additional_model_data_source.s3_data_source.model_access_config
-        spec: spec.containers.additional_model_data_sources.source.accept_eula
       - arg: container.additional_model_data_source.s3_data_source.model_access_config.accept_eula
         spec: spec.containers.additional_model_data_sources.source.accept_eula
       # The one-field wrapper flattens to one enum field.
-      - arg: container.multi_model_config
-        spec: spec.containers.multi_model_cache
       - arg: container.multi_model_config.model_cache_setting
         spec: spec.containers.multi_model_cache
       # The one-field auth wrapper flattens to the Lambda ARN.
-      - arg: container.image_config.repository_auth_config
-        spec: spec.containers.image_config.repository_credentials_provider_arn
       - arg: container.image_config.repository_auth_config.repository_credentials_provider_arn
         spec: spec.containers.image_config.repository_credentials_provider_arn
       # Same shape on the single-container form.
       - arg: primary_container.model_package_name
         spec: spec.primary_container.model_package_arn
-      - arg: primary_container.model_data_source
-        spec: spec.primary_container.model_data_source
       - arg: primary_container.model_data_source.s3_data_source
         spec: spec.primary_container.model_data_source
-      - arg: primary_container.model_data_source.s3_data_source.model_access_config
-        spec: spec.primary_container.model_data_source.accept_eula
       - arg: primary_container.model_data_source.s3_data_source.model_access_config.accept_eula
         spec: spec.primary_container.model_data_source.accept_eula
       - arg: primary_container.additional_model_data_source
         spec: spec.primary_container.additional_model_data_sources
       - arg: primary_container.additional_model_data_source.s3_data_source
         spec: spec.primary_container.additional_model_data_sources.source
-      - arg: primary_container.additional_model_data_source.s3_data_source.model_access_config
-        spec: spec.primary_container.additional_model_data_sources.source.accept_eula
       - arg: primary_container.additional_model_data_source.s3_data_source.model_access_config.accept_eula
         spec: spec.primary_container.additional_model_data_sources.source.accept_eula
-      - arg: primary_container.multi_model_config
-        spec: spec.primary_container.multi_model_cache
       - arg: primary_container.multi_model_config.model_cache_setting
         spec: spec.primary_container.multi_model_cache
-      - arg: primary_container.image_config.repository_auth_config
-        spec: spec.primary_container.image_config.repository_credentials_provider_arn
       - arg: primary_container.image_config.repository_auth_config.repository_credentials_provider_arn
         spec: spec.primary_container.image_config.repository_credentials_provider_arn
       # The provider calls the subnet list "subnets".

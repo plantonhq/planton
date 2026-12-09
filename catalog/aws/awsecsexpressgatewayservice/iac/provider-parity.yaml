@@ -19,25 +19,10 @@ resources:
         spec: spec.task_role
       - arg: primary_container.repository_credentials.credentials_parameter
         spec: spec.primary_container.repository_credentials
-      # network_configuration, scaling_target and aws_logs_configuration are
-      # object-typed attributes at the pin: each is one argument whose
-      # fields the spec models as leaves, so each fans in to them.
+      # The spec drops the provider's _configuration suffix on the network
+      # settings; their members match by name.
       - arg: network_configuration
-        spec: spec.network.subnets
-      - arg: network_configuration
-        spec: spec.network.security_groups
-      - arg: scaling_target
-        spec: spec.scaling_target.auto_scaling_metric
-      - arg: scaling_target
-        spec: spec.scaling_target.auto_scaling_target_value
-      - arg: scaling_target
-        spec: spec.scaling_target.min_task_count
-      - arg: scaling_target
-        spec: spec.scaling_target.max_task_count
-      - arg: primary_container.aws_logs_configuration
-        spec: spec.primary_container.aws_logs_configuration.log_group
-      - arg: primary_container.aws_logs_configuration
-        spec: spec.primary_container.aws_logs_configuration.log_stream_prefix
+        spec: spec.network
       # The provider lists plain variables and secret references apart; the
       # spec gives each variable one entry with one source, and the module
       # renders every secret-sourced entry into the provider's secret list:

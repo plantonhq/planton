@@ -22,12 +22,9 @@ main.go (entrypoint)
 
 ## Engine parity note
 
-One `action_parameters` field — `vary` (variant caching keyed on response headers) — is modeled in the
-proto and provisioned by the Terraform module, but the pulumi-cloudflare SDK (v6.17.0) does not expose a
-`vary` field on `RulesetRuleActionParametersArgs`, so this module omits it (see the inline note in
-`module/ruleset.go` and `pkg/iac/MODULE_PARITY.md`). When a newer Pulumi SDK adds
-`RulesetRuleActionParameters.Vary`, map it and remove the note. Every other ruleset field is at full
-tofu↔Pulumi parity on provider v5.
+Every ruleset field, `vary` and `origin_range_requests` included, is at full tofu↔Pulumi parity on
+provider v5: both modules build the rule through the same provider, and the Pulumi module reaches it
+through `pkg/cloudflare/cloudflaresdk/ruleset`.
 
 ## Local Development
 

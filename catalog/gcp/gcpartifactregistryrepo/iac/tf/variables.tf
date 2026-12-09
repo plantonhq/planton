@@ -269,6 +269,12 @@ variable "spec" {
       # from the control plane but will be reachable at pull time. Mutable in
       # place.
       disable_upstream_validation = optional(bool, false)
+
+      # If true, the repository is a connector: it proxies every request to the
+      # upstream and caches nothing in Artifact Registry. Only DOCKER format
+      # supports it, and it requires upstream_credentials. Defaults to false
+      # (a pull-through cache). Immutable.
+      no_cache = optional(bool, false)
     }))
 
     # Upstream aggregation configuration for VIRTUAL_REPOSITORY mode — which

@@ -8,7 +8,7 @@
 #
 # Seven provider resources compose into this one kind; the satellites'
 # repeated account_id/bucket_name arguments match the kind's top-level
-# fields directly, so only renames and nested-object fan-ins appear here.
+# fields directly, so only renames and the satellites' rule subtrees appear here.
 
 resources:
   cloudflare_r2_bucket:
@@ -19,19 +19,10 @@ resources:
         arg: name
   cloudflare_r2_bucket_cors:
     mappings:
-      # rules is one nested list attribute (a single configurable argument);
-      # fan-in mappings record every spec leaf it realizes.
-      - spec: spec.cors.rules.allowed.headers
-        arg: rules
-      - spec: spec.cors.rules.allowed.methods
-        arg: rules
-      - spec: spec.cors.rules.allowed.origins
-        arg: rules
-      - spec: spec.cors.rules.expose_headers
-        arg: rules
-      - spec: spec.cors.rules.id
-        arg: rules
-      - spec: spec.cors.rules.max_age_seconds
+      # The bucket's satellite resources nest their rules under the kind's
+      # cors, event_notifications, lifecycle, and lock fields; below each
+      # rules subtree the spec mirrors the provider by name.
+      - spec: spec.cors.rules
         arg: rules
   cloudflare_r2_bucket_event_notification:
     mappings:
@@ -39,54 +30,29 @@ resources:
       # (resolved to its ID), where the provider takes the raw queue_id.
       - spec: spec.event_notifications.queue
         arg: queue_id
-      - spec: spec.event_notifications.rules.actions
-        arg: rules
-      - spec: spec.event_notifications.rules.description
-        arg: rules
-      - spec: spec.event_notifications.rules.prefix
-        arg: rules
-      - spec: spec.event_notifications.rules.suffix
+      - spec: spec.event_notifications.rules
         arg: rules
   cloudflare_r2_bucket_lifecycle:
     mappings:
-      # Two implied-only-valid-value restructures inside this tree: the
-      # spec's abort_multipart_uploads_transition drops the condition type
-      # (the API accepts only "Age" there) and storage_class_transitions
-      # drops the target storage class (R2 transitions only to Infrequent
-      # Access) -- the module supplies both constants.
+      - spec: spec.lifecycle.rules
+        arg: rules
+      # Renames: the spec names each age by its unit (max_age_seconds), and
+      # the abort transition's age sits directly on the transition because
+      # its condition has no other configurable meaning.
       - spec: spec.lifecycle.rules.abort_multipart_uploads_transition.max_age_seconds
-        arg: rules
-      - spec: spec.lifecycle.rules.conditions.prefix
-        arg: rules
-      - spec: spec.lifecycle.rules.delete_objects_transition.condition.date
-        arg: rules
+        arg: rules.abort_multipart_uploads_transition.condition.max_age
       - spec: spec.lifecycle.rules.delete_objects_transition.condition.max_age_seconds
-        arg: rules
-      - spec: spec.lifecycle.rules.delete_objects_transition.condition.type
-        arg: rules
-      - spec: spec.lifecycle.rules.enabled
-        arg: rules
-      - spec: spec.lifecycle.rules.id
-        arg: rules
-      - spec: spec.lifecycle.rules.storage_class_transitions.condition.date
-        arg: rules
+        arg: rules.delete_objects_transition.condition.max_age
       - spec: spec.lifecycle.rules.storage_class_transitions.condition.max_age_seconds
-        arg: rules
-      - spec: spec.lifecycle.rules.storage_class_transitions.condition.type
-        arg: rules
+        arg: rules.storage_class_transitions.condition.max_age
+    exclusions:
+      - arg: rules.abort_multipart_uploads_transition.condition.type
+        reason: the API accepts only "Age" for an abort-multipart-uploads condition, so the module supplies that one valid value
+      - arg: rules.storage_class_transitions.storage_class
+        reason: R2 transitions objects only to "InfrequentAccess", so the module supplies that one valid target class
   cloudflare_r2_bucket_lock:
     mappings:
-      - spec: spec.lock.rules.condition.date
-        arg: rules
-      - spec: spec.lock.rules.condition.max_age_seconds
-        arg: rules
-      - spec: spec.lock.rules.condition.type
-        arg: rules
-      - spec: spec.lock.rules.enabled
-        arg: rules
-      - spec: spec.lock.rules.id
-        arg: rules
-      - spec: spec.lock.rules.prefix
+      - spec: spec.lock.rules
         arg: rules
   cloudflare_r2_custom_domain:
     mappings:

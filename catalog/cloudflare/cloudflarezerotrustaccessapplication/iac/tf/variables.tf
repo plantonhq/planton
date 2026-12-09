@@ -115,12 +115,41 @@ variable "spec" {
       }))
     }))
 
+    # Either the rule format (include, with optional require/exclude) or the
+    # legacy target_attributes list is set per criterion, never both.
     target_criteria = optional(list(object({
       port     = number
       protocol = string
-      target_attributes = list(object({
+      target_attributes = optional(list(object({
         name   = string
         values = list(string)
+      })), [])
+      include = optional(object({
+        tags = optional(list(object({
+          key    = string
+          values = list(string)
+        })), [])
+        target_attributes = optional(object({
+          hostname = list(string)
+        }))
+      }))
+      require = optional(object({
+        tags = optional(list(object({
+          key    = string
+          values = list(string)
+        })), [])
+        target_attributes = optional(object({
+          hostname = list(string)
+        }))
+      }))
+      exclude = optional(object({
+        tags = optional(list(object({
+          key    = string
+          values = list(string)
+        })), [])
+        target_attributes = optional(object({
+          hostname = list(string)
+        }))
       }))
     })), [])
 

@@ -248,6 +248,12 @@ resource "cloudflare_ruleset" "main" {
           minimum_file_size = r.action_parameters.cache_reserve.minimum_file_size > 0 ? r.action_parameters.cache_reserve.minimum_file_size : null
         }
 
+        # Unset sends null, so the rule carries no override and the zone keeps
+        # Cloudflare's platform default for origin range requests.
+        origin_range_requests = r.action_parameters.origin_range_requests == null ? null : {
+          mode = r.action_parameters.origin_range_requests.mode
+        }
+
         origin_cache_control       = r.action_parameters.origin_cache_control
         origin_error_page_passthru = r.action_parameters.origin_error_page_passthru
         read_timeout               = r.action_parameters.read_timeout > 0 ? r.action_parameters.read_timeout : null

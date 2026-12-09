@@ -20,7 +20,9 @@ A repository has one of three serving modes:
   - REMOTE_REPOSITORY: a pull-through cache of an upstream registry
     (Docker Hub, Maven Central, npmjs, PyPI, OS mirrors, or a custom
     registry). Artifacts are fetched and cached on first pull — insulating
-    builds from upstream outages and rate limits.
+    builds from upstream outages and rate limits. With
+    remote_repository_config.no_cache, a Docker remote repository is
+    instead a connector that proxies every pull and caches nothing.
   - VIRTUAL_REPOSITORY: a single aggregated endpoint that serves from
     multiple upstream Artifact Registry repositories by priority. Lets
     consumers use one URL while artifacts live in per-team standard repos
@@ -117,6 +119,7 @@ spec:
 | `spec.remoteRepositoryConfig.upstreamCredentials.username` | `string` | yes |  |  |
 | `spec.remoteRepositoryConfig.upstreamCredentials.passwordSecretVersion` | `string` | yes |  |  |
 | `spec.remoteRepositoryConfig.disableUpstreamValidation` | `bool` |  |  |  |
+| `spec.remoteRepositoryConfig.noCache` | `bool` |  |  |  |
 | `spec.virtualRepositoryConfig` | `GcpArtifactRegistryRepoVirtualConfig` |  |  |  |
 | `spec.virtualRepositoryConfig.upstreamPolicies` | `[]GcpArtifactRegistryRepoVirtualUpstreamPolicy` | yes |  |  |
 | `spec.virtualRepositoryConfig.upstreamPolicies[].id` | `string` | yes |  |  |
@@ -425,6 +428,7 @@ upstream_credentials and disable_upstream_validation, which update in
 place (credential rotation never recreates the cache).
 
 - rule: exactly one upstream source must be set: apt_repository, yum_repository, common_repository, or one of the docker/maven/npm/python public repository arms
+- rule: no_cache (a connector repository) requires upstream_credentials -- a connector cannot be unauthenticated
 
 ### spec.remoteRepositoryConfig.description
 
@@ -582,6 +586,18 @@ If true, skip validating the upstream URL and credentials at
 create/update time. Useful when the upstream is temporarily unreachable
 from the control plane but will be reachable at pull time. Mutable in
 place.
+
+### spec.remoteRepositoryConfig.noCache
+
+`bool`
+
+If true, the repository is a connector: it proxies every request to the
+upstream and caches nothing in Artifact Registry, so each pull reaches
+the upstream and the upstream's own audit trail sees it. Use it where
+policy forbids keeping copies of third-party artifacts. Only DOCKER
+format supports it, and it requires upstream_credentials (a connector
+cannot be unauthenticated). Defaults to false: a pull-through cache that
+stores each artifact on first pull. Immutable.
 
 ### spec.virtualRepositoryConfig
 
@@ -741,6 +757,7 @@ plain bindings — they are always removed with the destroy):
 
 - `remote_config_requires_remote_mode`: remote_repository_config can only be set when mode is REMOTE_REPOSITORY
 - `remote_mode_requires_remote_config`: mode REMOTE_REPOSITORY requires remote_repository_config to define the upstream source
+- `no_cache_requires_docker_format`: remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format
 - `virtual_config_requires_virtual_mode`: virtual_repository_config can only be set when mode is VIRTUAL_REPOSITORY
 - `virtual_mode_requires_virtual_config`: mode VIRTUAL_REPOSITORY requires virtual_repository_config to define the upstream policies
 

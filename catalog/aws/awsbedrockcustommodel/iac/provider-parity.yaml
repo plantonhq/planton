@@ -18,20 +18,12 @@ resources:
         spec: spec.custom_model_kms_key_arn
       # The provider nests each S3 location under a one-element block; the
       # spec carries the URI leaves directly.
-      - arg: training_data_config
-        spec: spec.training_data_s3_uri
       - arg: training_data_config.s3_uri
         spec: spec.training_data_s3_uri
-      - arg: output_data_config
-        spec: spec.output_data_s3_uri
       - arg: output_data_config.s3_uri
         spec: spec.output_data_s3_uri
       # The provider nests up to ten validator blocks two levels deep; the
       # spec carries the URI list directly.
-      - arg: validation_data_config
-        spec: spec.validation_data_s3_uris
-      - arg: validation_data_config.validator
-        spec: spec.validation_data_s3_uris
       - arg: validation_data_config.validator.s3_uri
         spec: spec.validation_data_s3_uris
     exclusions:

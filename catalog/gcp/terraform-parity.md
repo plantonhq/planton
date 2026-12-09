@@ -31,7 +31,7 @@ how far that has progressed.
 | Supporting schema (pinned by this catalog's modules) | `google-beta@8.7.0` |
 | Kinds in the catalog | 186 |
 | Distinct provider resources consumed | 311 |
-| Spec fields authored across all kinds | 6399 |
+| Spec fields authored across all kinds | 6405 |
 | Module pins on `google` | `~> 8.3` × 186 |
 | Module pins on `google-beta` | `~> 8.3` × 7 |
 | Module pins on `random` | `~> 3.6` × 1 |
@@ -89,11 +89,11 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpAlloydbInstance | 30 | 22 | 8 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpAlloydbUser | 8 | 6 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpApiKey | 13 | 10 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpArtifactRegistryRepo | 52 | 33 | 12 | 7 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpArtifactRegistryRepo | 53 | 34 | 12 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpBackendBucket | 29 | 22 | 6 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpBackendService | 226 | 174 | 45 | 5 | 2 | ❌ | ✅ pulumi, terraform |
 | GcpBigQueryCapacityCommitment | 9 | 8 | 1 | 0 | 0 | ✅ | — |
-| GcpBigQueryConnection | 31 | 21 | 8 | 0 | 2 | ❌ | ✅ pulumi, terraform |
+| GcpBigQueryConnection | 32 | 22 | 8 | 0 | 3 | ❌ | ✅ pulumi, terraform |
 | GcpBigQueryDataset | 39 | 33 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpBigQueryReservation | 19 | 11 | 8 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpBigQueryReservationGroup | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -116,7 +116,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpCloudComposerEnvironment | 89 | 3 | 67 | 19 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudComposerUserWorkloadsConfigMap | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudComposerUserWorkloadsSecret | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpCloudFunction | 73 | 43 | 16 | 14 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpCloudFunction | 75 | 43 | 17 | 15 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudIdentityGroup | 15 | 6 | 8 | 1 | 0 | ✅ | — |
 | GcpCloudRun | 153 | 27 | 102 | 18 | 6 | ❌ | ✅ pulumi, terraform |
 | GcpCloudRunDomainMapping | 10 | 1 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -129,35 +129,35 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpCloudTasksQueue | 29 | 22 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpColabRuntime | 10 | 7 | 3 | 0 | 0 | ✅ | — |
 | GcpColabRuntimeTemplate | 26 | 20 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpColabSchedule | 57 | 11 | 44 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpColabSchedule | 58 | 11 | 45 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpComputeDisk | 40 | 18 | 14 | 4 | 4 | ❌ | ✅ pulumi, terraform |
 | GcpComputeImage | 41 | 21 | 12 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpComputeInstance | 129 | 50 | 64 | 11 | 4 | ❌ | ✅ pulumi, terraform |
-| GcpComputeMig | 423 | 70 | 316 | 29 | 8 | ❌ | ✅ pulumi, terraform |
+| GcpComputeMig | 423 | 70 | 316 | 29 | 10 | ❌ | ✅ pulumi, terraform |
 | GcpDataprocAutoscalingPolicy | 16 | 15 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDataprocCluster | 172 | 89 | 77 | 0 | 12 | ❌ | ✅ pulumi, terraform |
-| GcpDatastreamConnectionProfile | 58 | 56 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpDatastreamConnectionProfile | 60 | 58 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDatastreamPrivateConnection | 10 | 9 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpDatastreamStream | 159 | 158 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpDatastreamStream | 169 | 160 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDeliveryPipeline | 123 | 116 | 6 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDeployCustomTargetType | 26 | 24 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDeployPolicy | 39 | 37 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDeployTarget | 33 | 31 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpDialogflowCxAgent | 161 | 138 | 15 | 8 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpDialogflowCxAgent | 163 | 138 | 15 | 10 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDialogflowCxSecuritySettings | 16 | 14 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDnsRecord | 49 | 43 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDnsZone | 23 | 18 | 2 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDocumentAiProcessor | 8 | 5 | 2 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpEventarcMessageBus | 56 | 12 | 42 | 2 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpEventarcMessageBus | 58 | 12 | 44 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpEventarcTrigger | 35 | 22 | 12 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFilestoreInstance | 36 | 14 | 22 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirebaseAndroidApp | 15 | 9 | 4 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirebaseAppleApp | 20 | 12 | 5 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirebaseProject | 13 | 5 | 8 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirebaseWebApp | 17 | 9 | 5 | 3 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpFirestoreBackupSchedule | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpFirestoreBackupSchedule | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreDatabase | 15 | 11 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpFirestoreIndex | 17 | 16 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpFirestoreIndex | 18 | 16 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirewallRule | 20 | 13 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFolder | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpGcsBucket | 78 | 39 | 31 | 8 | 0 | ✅ | ✅ pulumi, terraform |
@@ -185,7 +185,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpKmsKeyHandle | 4 | 2 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpKmsKeyIamMember | 6 | 6 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpKmsKeyRing | 3 | 1 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpLogBucket | 59 | 38 | 17 | 4 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpLogBucket | 60 | 38 | 17 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpLogMetric | 23 | 21 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpLoggingSink | 54 | 38 | 16 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpManagedKafkaAcl | 9 | 8 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -215,8 +215,8 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpProjectIamMember | 6 | 5 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpPscServiceAttachment | 20 | 14 | 4 | 1 | 1 | ❌ | ✅ pulumi, terraform |
 | GcpPubSubSchema | 5 | 3 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpPubSubSubscription | 44 | 41 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpPubSubTopic | 44 | 41 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpPubSubSubscription | 45 | 42 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpPubSubTopic | 46 | 43 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpPubSubTopicIamMember | 7 | 3 | 0 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpRedisCluster | 36 | 29 | 4 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpRedisClusterEndpointSet | 10 | 2 | 8 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -234,7 +234,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpServiceNetworkingConnection | 5 | 5 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpSharedVpcHost | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpSharedVpcServiceProject | 3 | 1 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpSpannerBackupSchedule | 10 | 7 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpSpannerBackupSchedule | 12 | 7 | 5 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpSpannerDatabase | 12 | 10 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpSpannerInstance | 28 | 21 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpSslCertificate | 19 | 9 | 4 | 6 | 0 | ✅ | ✅ pulumi, terraform |
@@ -248,21 +248,21 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpTpuQueuedResource | 14 | 2 | 11 | 1 | 0 | ✅ | — |
 | GcpTpuVm | 31 | 27 | 4 | 0 | 0 | ✅ | — |
 | GcpUrlMap | 558 | 124 | 429 | 1 | 4 | ❌ | ✅ pulumi, terraform |
-| GcpVectorSearchCollection | 30 | 18 | 12 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpVectorSearchCollection | 31 | 18 | 13 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiAgentEngine | 104 | 50 | 41 | 13 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiDataset | 7 | 4 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiDeployedIndex | 16 | 12 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiEndpoint | 19 | 8 | 9 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiFeatureGroup | 16 | 7 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpVertexAiFeatureOnlineStore | 27 | 18 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpVertexAiIndex | 17 | 5 | 12 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpVertexAiFeatureOnlineStore | 28 | 19 | 9 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpVertexAiIndex | 18 | 5 | 13 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiIndexEndpoint | 13 | 10 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiModelGardenDeployment | 90 | 87 | 3 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiNotebook | 46 | 9 | 36 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiPersistentResource | 23 | 19 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpVertexAiRagEngineConfig | 3 | 1 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpVertexAiRagEngineConfig | 6 | 1 | 5 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiSearchDataConnector | 34 | 27 | 1 | 0 | 6 | ❌ | — |
-| GcpVertexAiSearchDataStore | 53 | 23 | 30 | 0 | 0 | ✅ | ✅ pulumi, terraform |
+| GcpVertexAiSearchDataStore | 55 | 23 | 32 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVertexAiSearchEngine | 160 | 124 | 29 | 2 | 5 | ❌ | ✅ pulumi, terraform |
 | GcpVertexAiTensorboard | 25 | 11 | 12 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpVpcNetwork | 17 | 10 | 6 | 1 | 0 | ✅ | ✅ pulumi, terraform |

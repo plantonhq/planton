@@ -16,10 +16,6 @@ resources:
       # it for what it is.
       - spec: spec.endpoint_config.private_service_connect_config.psc_automation_config
         arg: endpoint_config.private_service_connect_config.psc_automation_configs
-      - spec: spec.endpoint_config.private_service_connect_config.psc_automation_config.project_id
-        arg: endpoint_config.private_service_connect_config.psc_automation_configs.project_id
-      - spec: spec.endpoint_config.private_service_connect_config.psc_automation_config.network
-        arg: endpoint_config.private_service_connect_config.psc_automation_configs.network
   google_project_service:
     internal: >-
       API enablement plumbing -- the module enables the owning API so a

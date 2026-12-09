@@ -35,7 +35,9 @@ const (
 //   - REMOTE_REPOSITORY: a pull-through cache of an upstream registry
 //     (Docker Hub, Maven Central, npmjs, PyPI, OS mirrors, or a custom
 //     registry). Artifacts are fetched and cached on first pull — insulating
-//     builds from upstream outages and rate limits.
+//     builds from upstream outages and rate limits. With
+//     remote_repository_config.no_cache, a Docker remote repository is
+//     instead a connector that proxies every pull and caches nothing.
 //   - VIRTUAL_REPOSITORY: a single aggregated endpoint that serves from
 //     multiple upstream Artifact Registry repositories by priority. Lets
 //     consumers use one URL while artifacts live in per-team standard repos
@@ -733,8 +735,16 @@ type GcpArtifactRegistryRepoRemoteConfig struct {
 	// from the control plane but will be reachable at pull time. Mutable in
 	// place.
 	DisableUpstreamValidation bool `protobuf:"varint,10,opt,name=disable_upstream_validation,json=disableUpstreamValidation,proto3" json:"disable_upstream_validation,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	// If true, the repository is a connector: it proxies every request to the
+	// upstream and caches nothing in Artifact Registry, so each pull reaches
+	// the upstream and the upstream's own audit trail sees it. Use it where
+	// policy forbids keeping copies of third-party artifacts. Only DOCKER
+	// format supports it, and it requires upstream_credentials (a connector
+	// cannot be unauthenticated). Defaults to false: a pull-through cache that
+	// stores each artifact on first pull. Immutable.
+	NoCache       bool `protobuf:"varint,11,opt,name=no_cache,json=noCache,proto3" json:"no_cache,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GcpArtifactRegistryRepoRemoteConfig) Reset() {
@@ -833,6 +843,13 @@ func (x *GcpArtifactRegistryRepoRemoteConfig) GetUpstreamCredentials() *GcpArtif
 func (x *GcpArtifactRegistryRepoRemoteConfig) GetDisableUpstreamValidation() bool {
 	if x != nil {
 		return x.DisableUpstreamValidation
+	}
+	return false
+}
+
+func (x *GcpArtifactRegistryRepoRemoteConfig) GetNoCache() bool {
+	if x != nil {
+		return x.NoCache
 	}
 	return false
 }
@@ -1331,7 +1348,7 @@ var File_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto protoreflect.Fi
 
 const file_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"7catalog/gcp/gcpartifactregistryrepo/v1alpha1/spec.proto\x120dev.planton.gcp.gcpartifactregistryrepo.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xc4\x18\n" +
+	"7catalog/gcp/gcpartifactregistryrepo/v1alpha1/spec.proto\x120dev.planton.gcp.gcpartifactregistryrepo.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xbf\x1a\n" +
 	"\x1bGcpArtifactRegistryRepoSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12\xf8\x01\n" +
@@ -1361,9 +1378,10 @@ const file_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto_rawDesc = "" 
 	"\x15valid_deletion_policy\x128deletion_policy must be one of: DELETE, PREVENT, ABANDON\x1a6this == '' || this in ['DELETE', 'PREVENT', 'ABANDON']R\x0edeletionPolicy\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x92\x06\xbaH\x8e\x06\x1a\xb6\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8d\b\xbaH\x89\b\x1a\xb6\x01\n" +
 	"\"remote_config_requires_remote_mode\x12Gremote_repository_config can only be set when mode is REMOTE_REPOSITORY\x1aG!has(this.remote_repository_config) || this.mode == 'REMOTE_REPOSITORY'\x1a\xc4\x01\n" +
-	"\"remote_mode_requires_remote_config\x12Vmode REMOTE_REPOSITORY requires remote_repository_config to define the upstream source\x1aFthis.mode != 'REMOTE_REPOSITORY' || has(this.remote_repository_config)\x1a\xbc\x01\n" +
+	"\"remote_mode_requires_remote_config\x12Vmode REMOTE_REPOSITORY requires remote_repository_config to define the upstream source\x1aFthis.mode != 'REMOTE_REPOSITORY' || has(this.remote_repository_config)\x1a\xf8\x01\n" +
+	"\x1fno_cache_requires_docker_format\x12^remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format\x1au!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('^(?i)docker$')\x1a\xbc\x01\n" +
 	"$virtual_config_requires_virtual_mode\x12Ivirtual_repository_config can only be set when mode is VIRTUAL_REPOSITORY\x1aI!has(this.virtual_repository_config) || this.mode == 'VIRTUAL_REPOSITORY'\x1a\xcc\x01\n" +
 	"$virtual_mode_requires_virtual_config\x12Zmode VIRTUAL_REPOSITORY requires virtual_repository_config to define the upstream policies\x1aHthis.mode != 'VIRTUAL_REPOSITORY' || has(this.virtual_repository_config)\"L\n" +
 	"#GcpArtifactRegistryRepoDockerConfig\x12%\n" +
@@ -1395,7 +1413,7 @@ const file_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto_rawDesc = "" 
 	"6GcpArtifactRegistryRepoCleanupPolicyMostRecentVersions\x12&\n" +
 	"\n" +
 	"keep_count\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\tkeepCount\x122\n" +
-	"\x15package_name_prefixes\x18\x02 \x03(\tR\x13packageNamePrefixes\"\x9e\x10\n" +
+	"\x15package_name_prefixes\x18\x02 \x03(\tR\x13packageNamePrefixes\"\x80\x12\n" +
 	"#GcpArtifactRegistryRepoRemoteConfig\x12 \n" +
 	"\vdescription\x18\x01 \x01(\tR\vdescription\x12\xf1\x01\n" +
 	"\x18docker_public_repository\x18\x02 \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
@@ -1411,8 +1429,10 @@ const file_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto_rawDesc = "" 
 	"\x11common_repository\x18\b \x01(\v2_.dev.planton.gcp.gcpartifactregistryrepo.v1alpha1.GcpArtifactRegistryRepoRemoteCommonRepositoryR\x10commonRepository\x12\x95\x01\n" +
 	"\x14upstream_credentials\x18\t \x01(\v2b.dev.planton.gcp.gcpartifactregistryrepo.v1alpha1.GcpArtifactRegistryRepoRemoteUpstreamCredentialsR\x13upstreamCredentials\x12>\n" +
 	"\x1bdisable_upstream_validation\x18\n" +
-	" \x01(\bR\x19disableUpstreamValidation:\xb5\x03\xbaH\xb1\x03\x1a\xae\x03\n" +
-	"\x14exactly_one_upstream\x12\x98\x01exactly one upstream source must be set: apt_repository, yum_repository, common_repository, or one of the docker/maven/npm/python public repository arms\x1a\xfa\x01[has(this.apt_repository), has(this.common_repository), this.docker_public_repository != '', this.maven_public_repository != '', this.npm_public_repository != '', this.python_public_repository != '', has(this.yum_repository)].filter(x, x).size() == 1\"\xa2\x02\n" +
+	" \x01(\bR\x19disableUpstreamValidation\x12\x19\n" +
+	"\bno_cache\x18\v \x01(\bR\anoCache:\xfc\x04\xbaH\xf8\x04\x1a\xae\x03\n" +
+	"\x14exactly_one_upstream\x12\x98\x01exactly one upstream source must be set: apt_repository, yum_repository, common_repository, or one of the docker/maven/npm/python public repository arms\x1a\xfa\x01[has(this.apt_repository), has(this.common_repository), this.docker_public_repository != '', this.maven_public_repository != '', this.npm_public_repository != '', this.python_public_repository != '', has(this.yum_repository)].filter(x, x).size() == 1\x1a\xc4\x01\n" +
+	"&no_cache_requires_upstream_credentials\x12hno_cache (a connector repository) requires upstream_credentials -- a connector cannot be unauthenticated\x1a0!this.no_cache || has(this.upstream_credentials)\"\xa2\x02\n" +
 	"*GcpArtifactRegistryRepoRemoteAptRepository\x12\xc2\x01\n" +
 	"\x0frepository_base\x18\x01 \x01(\tB\x98\x01\xbaH\x94\x01\xba\x01\x8d\x01\n" +
 	"\x19valid_apt_repository_base\x12?repository_base must be one of: DEBIAN, UBUNTU, DEBIAN_SNAPSHOT\x1a/this in ['DEBIAN', 'UBUNTU', 'DEBIAN_SNAPSHOT']\xc8\x01\x01R\x0erepositoryBase\x12/\n" +

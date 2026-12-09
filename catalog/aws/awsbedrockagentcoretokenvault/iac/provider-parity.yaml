@@ -17,7 +17,3 @@ resources:
       # no identity of its own -- the spec flattens it to the root.
       - arg: kms_configuration
         spec: spec
-      - arg: kms_configuration.key_type
-        spec: spec.key_type
-      - arg: kms_configuration.kms_key_arn
-        spec: spec.kms_key_arn

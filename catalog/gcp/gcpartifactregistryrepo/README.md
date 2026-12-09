@@ -7,7 +7,7 @@ Deploys a Google Cloud Artifact Registry repository (`google_artifact_registry_r
 Three serving modes define the operational model:
 
 - **STANDARD_REPOSITORY** (default) — a regular repository CI pushes artifacts to; the store behind every `{location}-docker.pkg.dev` image reference.
-- **REMOTE_REPOSITORY** — a pull-through cache of one upstream registry (Docker Hub, Maven Central, npmjs, PyPI, OS mirrors, or any custom registry): artifacts are fetched on first pull and served locally thereafter, insulating builds from upstream outages and rate limits.
+- **REMOTE_REPOSITORY** — a pull-through cache of one upstream registry (Docker Hub, Maven Central, npmjs, PyPI, OS mirrors, or any custom registry): artifacts are fetched on first pull and served locally thereafter, insulating builds from upstream outages and rate limits. With `remoteRepositoryConfig.noCache`, a Docker remote repository is instead a connector that proxies every pull and caches nothing.
 - **VIRTUAL_REPOSITORY** — one aggregated endpoint serving from multiple Artifact Registry repositories by priority, so consumers use a single URL while artifacts live in per-team standard repos and shared caches.
 
 `format`, `mode`, `location`, `project`, and the CMEK key are all immutable — changing any of them replaces the repository and everything stored in it. Cleanup policies keep busy repositories from growing without bound: DELETE policies remove matching versions, KEEP policies protect them (KEEP always wins on overlap).
@@ -60,7 +60,7 @@ This creates a private Docker repository at `us-central1-docker.pkg.dev/{project
 | `mavenConfig` | object | No | `versionPolicy` (`RELEASE`/`SNAPSHOT`) + `allowSnapshotOverwrites`. Effectively immutable |
 | `cleanupPolicies` | list | No | DELETE/KEEP policies over age, tag state, and prefixes. Mutable |
 | `cleanupPolicyDryRun` | bool | No | Log matches without deleting. Mutable |
-| `remoteRepositoryConfig` | object | No | Upstream source for REMOTE mode (one arm exactly); credentials rotate in place, everything else immutable |
+| `remoteRepositoryConfig` | object | No | Upstream source for REMOTE mode (one arm exactly); credentials rotate in place, everything else immutable. `noCache: true` makes a Docker remote repository a non-caching connector (requires `upstreamCredentials`) |
 | `virtualRepositoryConfig` | object | No | Priority-ordered upstream policies for VIRTUAL mode. Mutable |
 | `vulnerabilityScanningEnablement` | string | No | `INHERITED` (default) or `DISABLED`. Mutable |
 | `iamMembers` | list | No | Additive grants: `role` + `member` (+ optional IAM condition) |

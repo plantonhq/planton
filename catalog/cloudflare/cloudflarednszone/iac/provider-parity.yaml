@@ -9,11 +9,9 @@
 # The kind composes the zone with its zone-singleton satellites (dns settings,
 # dnssec, hold, subscription) and an inline records list. Each satellite's
 # zone_id is wired by the module from the zone it just created, never user
-# surface. The v5 Stainless provider nests exclusively via nested attributes,
-# which distill to single flat args -- so the record's `data` and `settings`,
-# the dns-settings' `soa`/`nameservers`/`internal_dns`, and the subscription's
-# `rate_plan` are each ONE provider argument covered by fan-in mappings (one
-# entry per spec leaf the argument realizes).
+# surface. The dns-settings' `soa`/`nameservers`/`internal_dns` and the
+# records' `settings` mirror the provider's nested attributes and match by
+# exact name under their spec roots.
 
 resources:
   cloudflare_zone:
@@ -25,33 +23,10 @@ resources:
       # The provider wraps the owning account in a one-field nested object
       # (account.id); the spec keeps the flat identifier.
       - spec: spec.account_id
-        arg: account
+        arg: account.id
 
   cloudflare_zone_dns_settings:
     specRoot: spec.dns_settings
-    mappings:
-      - spec: spec.dns_settings.soa.expire
-        arg: soa
-      - spec: spec.dns_settings.soa.min_ttl
-        arg: soa
-      - spec: spec.dns_settings.soa.mname
-        arg: soa
-      - spec: spec.dns_settings.soa.refresh
-        arg: soa
-      - spec: spec.dns_settings.soa.retry
-        arg: soa
-      - spec: spec.dns_settings.soa.rname
-        arg: soa
-      - spec: spec.dns_settings.soa.ttl
-        arg: soa
-      - spec: spec.dns_settings.nameservers.ns_set
-        arg: nameservers
-      - spec: spec.dns_settings.nameservers.type
-        arg: nameservers
-      - spec: spec.dns_settings.nameservers.nameserver_set_id
-        arg: nameservers
-      - spec: spec.dns_settings.internal_dns.reference_zone_id
-        arg: internal_dns
     exclusions:
       - arg: zone_id
         reason: wired by the module to the zone this kind just created -- the settings resource has no independent target
@@ -79,133 +54,125 @@ resources:
   cloudflare_dns_record:
     specRoot: spec.records
     mappings:
-      # The provider's `data` is one union-of-everything nested argument (36
+      # The provider's `data` is one union-of-everything nested object (36
       # leaves where CAA's tag sits next to LOC's lat_degrees); the spec
       # models it as 13 typed per-record-type messages in a oneof, mirroring
-      # the standalone CloudflareDnsRecord kind. Fan-in mappings record every
-      # spec leaf the argument realizes.
-      - spec: spec.records.caa.flags
-        arg: data
-      - spec: spec.records.caa.tag
-        arg: data
-      - spec: spec.records.caa.value
-        arg: data
-      - spec: spec.records.cert.type
-        arg: data
-      - spec: spec.records.cert.key_tag
-        arg: data
+      # the standalone CloudflareDnsRecord kind. Each data leaf fans in to
+      # every per-record-type field of the same name.
       - spec: spec.records.cert.algorithm
-        arg: data
-      - spec: spec.records.cert.certificate
-        arg: data
-      - spec: spec.records.dnskey.flags
-        arg: data
-      - spec: spec.records.dnskey.protocol
-        arg: data
+        arg: data.algorithm
       - spec: spec.records.dnskey.algorithm
-        arg: data
-      - spec: spec.records.dnskey.public_key
-        arg: data
-      - spec: spec.records.ds.key_tag
-        arg: data
+        arg: data.algorithm
       - spec: spec.records.ds.algorithm
-        arg: data
-      - spec: spec.records.ds.digest_type
-        arg: data
-      - spec: spec.records.ds.digest
-        arg: data
-      - spec: spec.records.https.priority
-        arg: data
-      - spec: spec.records.https.target
-        arg: data
-      - spec: spec.records.https.value
-        arg: data
-      - spec: spec.records.loc.lat_direction
-        arg: data
-      - spec: spec.records.loc.lat_degrees
-        arg: data
-      - spec: spec.records.loc.lat_minutes
-        arg: data
-      - spec: spec.records.loc.lat_seconds
-        arg: data
-      - spec: spec.records.loc.long_direction
-        arg: data
-      - spec: spec.records.loc.long_degrees
-        arg: data
-      - spec: spec.records.loc.long_minutes
-        arg: data
-      - spec: spec.records.loc.long_seconds
-        arg: data
-      - spec: spec.records.loc.altitude
-        arg: data
-      - spec: spec.records.loc.size
-        arg: data
-      - spec: spec.records.loc.precision_horz
-        arg: data
-      - spec: spec.records.loc.precision_vert
-        arg: data
-      - spec: spec.records.naptr.order
-        arg: data
-      - spec: spec.records.naptr.preference
-        arg: data
-      - spec: spec.records.naptr.flags
-        arg: data
-      - spec: spec.records.naptr.service
-        arg: data
-      - spec: spec.records.naptr.regex
-        arg: data
-      - spec: spec.records.naptr.replacement
-        arg: data
-      - spec: spec.records.smimea.usage
-        arg: data
-      - spec: spec.records.smimea.selector
-        arg: data
-      - spec: spec.records.smimea.matching_type
-        arg: data
-      - spec: spec.records.smimea.certificate
-        arg: data
-      - spec: spec.records.srv.priority
-        arg: data
-      - spec: spec.records.srv.weight
-        arg: data
-      - spec: spec.records.srv.port
-        arg: data
-      - spec: spec.records.srv.target
-        arg: data
+        arg: data.algorithm
       - spec: spec.records.sshfp.algorithm
-        arg: data
-      - spec: spec.records.sshfp.type
-        arg: data
-      - spec: spec.records.sshfp.fingerprint
-        arg: data
-      - spec: spec.records.svcb.priority
-        arg: data
-      - spec: spec.records.svcb.target
-        arg: data
-      - spec: spec.records.svcb.value
-        arg: data
-      - spec: spec.records.tlsa.usage
-        arg: data
-      - spec: spec.records.tlsa.selector
-        arg: data
-      - spec: spec.records.tlsa.matching_type
-        arg: data
+        arg: data.algorithm
+      - spec: spec.records.loc.altitude
+        arg: data.altitude
+      - spec: spec.records.cert.certificate
+        arg: data.certificate
+      - spec: spec.records.smimea.certificate
+        arg: data.certificate
       - spec: spec.records.tlsa.certificate
-        arg: data
+        arg: data.certificate
+      - spec: spec.records.ds.digest
+        arg: data.digest
+      - spec: spec.records.ds.digest_type
+        arg: data.digest_type
+      - spec: spec.records.sshfp.fingerprint
+        arg: data.fingerprint
+      - spec: spec.records.caa.flags
+        arg: data.flags
+      - spec: spec.records.dnskey.flags
+        arg: data.flags
+      - spec: spec.records.naptr.flags
+        arg: data.flags
+      - spec: spec.records.cert.key_tag
+        arg: data.key_tag
+      - spec: spec.records.ds.key_tag
+        arg: data.key_tag
+      - spec: spec.records.loc.lat_degrees
+        arg: data.lat_degrees
+      - spec: spec.records.loc.lat_direction
+        arg: data.lat_direction
+      - spec: spec.records.loc.lat_minutes
+        arg: data.lat_minutes
+      - spec: spec.records.loc.lat_seconds
+        arg: data.lat_seconds
+      - spec: spec.records.loc.long_degrees
+        arg: data.long_degrees
+      - spec: spec.records.loc.long_direction
+        arg: data.long_direction
+      - spec: spec.records.loc.long_minutes
+        arg: data.long_minutes
+      - spec: spec.records.loc.long_seconds
+        arg: data.long_seconds
+      - spec: spec.records.smimea.matching_type
+        arg: data.matching_type
+      - spec: spec.records.tlsa.matching_type
+        arg: data.matching_type
+      - spec: spec.records.naptr.order
+        arg: data.order
+      - spec: spec.records.srv.port
+        arg: data.port
+      - spec: spec.records.loc.precision_horz
+        arg: data.precision_horz
+      - spec: spec.records.loc.precision_vert
+        arg: data.precision_vert
+      - spec: spec.records.naptr.preference
+        arg: data.preference
+      - spec: spec.records.https.priority
+        arg: data.priority
+      - spec: spec.records.srv.priority
+        arg: data.priority
+      - spec: spec.records.svcb.priority
+        arg: data.priority
       - spec: spec.records.uri.priority
-        arg: data
-      - spec: spec.records.uri.weight
-        arg: data
+        arg: data.priority
+      - spec: spec.records.dnskey.protocol
+        arg: data.protocol
+      - spec: spec.records.dnskey.public_key
+        arg: data.public_key
+      - spec: spec.records.naptr.regex
+        arg: data.regex
+      - spec: spec.records.naptr.replacement
+        arg: data.replacement
+      - spec: spec.records.smimea.selector
+        arg: data.selector
+      - spec: spec.records.tlsa.selector
+        arg: data.selector
+      - spec: spec.records.naptr.service
+        arg: data.service
+      - spec: spec.records.loc.size
+        arg: data.size
+      - spec: spec.records.caa.tag
+        arg: data.tag
+      - spec: spec.records.https.target
+        arg: data.target
+      - spec: spec.records.srv.target
+        arg: data.target
+      - spec: spec.records.svcb.target
+        arg: data.target
       - spec: spec.records.uri.target
-        arg: data
-      # The provider's settings is one nested object attribute; the spec
-      # models its contents as a typed message under the same nested names.
-      - spec: spec.records.settings.ipv4_only
-        arg: settings
-      - spec: spec.records.settings.ipv6_only
-        arg: settings
-      - spec: spec.records.settings.flatten_cname
-        arg: settings
+        arg: data.target
+      - spec: spec.records.cert.type
+        arg: data.type
+      - spec: spec.records.sshfp.type
+        arg: data.type
+      - spec: spec.records.smimea.usage
+        arg: data.usage
+      - spec: spec.records.tlsa.usage
+        arg: data.usage
+      - spec: spec.records.caa.value
+        arg: data.value
+      - spec: spec.records.https.value
+        arg: data.value
+      - spec: spec.records.svcb.value
+        arg: data.value
+      - spec: spec.records.srv.weight
+        arg: data.weight
+      - spec: spec.records.uri.weight
+        arg: data.weight
     exclusions:
       - arg: zone_id
         reason: wired by the module to the zone this kind just created -- inline records live in that zone by definition
@@ -222,9 +189,9 @@ resources:
       # The provider wraps the plan choice in a nested rate_plan object whose
       # only settable leaves are id and scope; the spec keeps them flat.
       - spec: spec.subscription.rate_plan
-        arg: rate_plan
+        arg: rate_plan.id
       - spec: spec.subscription.scope
-        arg: rate_plan
+        arg: rate_plan.scope
     exclusions:
       - arg: zone_id
         reason: wired by the module to the zone this kind just created -- the subscription resource has no independent target

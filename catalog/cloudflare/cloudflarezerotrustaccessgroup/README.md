@@ -55,7 +55,9 @@ variant (its "type"):
   `azureAd`, `githubOrganization`, `gsuite`, `okta`, `saml`, `oidc`,
   `authContext`, `loginMethod`, `cloudflareAccountMember`.
 - Network / device: `ip`, `ipList`, `geo`, `devicePosture`, `certificate`,
-  `commonName`.
+  `commonName`. A `devicePosture` rule names the posture integration by
+  `integrationUid`; set `accountId` only when that integration belongs to a
+  different account than the one that owns this group.
 - Service / tokens: `serviceToken` (one token by ID), `serviceTokenTag`
   (every token carrying a tag `key` and `value`), `anyValidServiceToken`,
   `linkedAppToken`.
