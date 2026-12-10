@@ -138,7 +138,6 @@ func TestOtherPeoplesWordsAreAllowed(t *testing.T) {
 		{"pkg/x.go", "service account of a google_cloud_resource"},
 		{"catalog/gcp/gcpbigqueryconnection/iac/pulumi/module/connection.go", "args.CloudResource = &bigquery.ConnectionCloudResourceArgs{}"},
 		{"catalog/kubernetes/kubernetespostgres/iac/x.go", "BarmanCloudObjectStore"},
-		{"docs/x.md", "the multi-cloud-catalog skill"},
 		{"docs/x.md", "every Google Cloud resource in the project"},
 		{"docs/x.md", "the InfraStack Input tab and every InfraStack job"},
 		{"pkg/x.go", "est := InfraComponentCostEstimate{}"},

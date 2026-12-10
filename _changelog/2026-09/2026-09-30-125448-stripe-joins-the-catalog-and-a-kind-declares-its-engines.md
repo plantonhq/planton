@@ -23,7 +23,7 @@
   - `planton module verify`, `planton module eject` and E2E profile discovery refuse an undeclared engine.
   - The duplicated engine-to-module-family switch in the CLI is now `ModuleFamily()`.
 - **OpenFGA:** its kinds declare `["tofu", "terraform"]`. Their Pulumi placeholders are deleted and `openfga` leaves the Pulumi module release matrix. Its protos, READMEs and catalog page describe the engines it runs on and how to choose, instead of a `--provisioner` flag that does not exist.
-- **Teaching:** the provider forge rule's stale steps are fixed (`ProviderConfigProto`, the display-name and credentials-required arms, Bazel deps, `putIfSet` and the empty-config test, where a credential guard belongs). The kind forge rule, flow rule 014, `architecture/`, `MODULE_PARITY.md`, the catalog bundle's comment and the multi-cloud-catalog skill describe kinds that declare fewer engines. The proto-docs index and the reference tree are regenerated; the Kubernetes workload references list OpenFGA's new enum comment.
+- **Teaching:** the provider forge rule's stale steps are fixed (`ProviderConfigProto`, the display-name and credentials-required arms, Bazel deps, `putIfSet` and the empty-config test, where a credential guard belongs). The kind forge rule, flow rule 014, `architecture/`, `MODULE_PARITY.md`, the catalog bundle's comment and the planton-infra-catalog skill describe kinds that declare fewer engines. The proto-docs index and the reference tree are regenerated; the Kubernetes workload references list OpenFGA's new enum comment.
 - **Generator output:** gazelle, run by `make protos`, adds a missing test dependency to AzureFrontDoorOrigin's `v1alpha1/BUILD.bazel`.
 
 ## Verification

@@ -22,7 +22,7 @@ in the same agent context, so a split buys no context savings — it buys two
 doctrine documents that WILL drift apart, and the agent reconciling them
 mid-conversation is the failure mode.
 
-`multi-cloud-catalog` is the one deliberate exception, and the reasons are
+`planton-infra-catalog` is the one deliberate exception, and the reasons are
 its admission test: its content is GENERATED at package time (the kind
 reference pack assembled from `catalog/`, far too large to author or review
 as prose) and it is a research layer other skills read from rather than a
@@ -188,7 +188,7 @@ pages beside each kind's protos (`catalog/...`), and the verified
 data layer (cost fact-sheets with generated estimates, control posture,
 provisioning-permission manifests) lives in the catalog's committed
 sidecars and central `_pricing/`/`_compliance/` trees — both are composed
-into agents by reference (the multi-cloud-catalog skill's reference pack
+into agents by reference (the planton-infra-catalog skill's reference pack
 teaches reading them as files), never duplicated into a skill's prose,
 where they would rot.
 

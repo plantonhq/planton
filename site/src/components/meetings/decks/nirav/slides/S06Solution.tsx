@@ -36,7 +36,7 @@ export default function S06Solution(_props: SlideComponentProps) {
         </Card>
         <Card className="text-center">
           <div className="text-3xl mb-2">🌐</div>
-          <CardTitle className="!text-sm sm:!text-base mb-1">Multi-Cloud Catalog</CardTitle>
+          <CardTitle className="!text-sm sm:!text-base mb-1">Infra Catalog</CardTitle>
           <CardText>AWS, GCP, Azure, Kubernetes, Cloudflare, and 9 more providers — all in one unified catalog.</CardText>
         </Card>
       </div>

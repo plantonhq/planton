@@ -2,11 +2,11 @@
 
 **Date**: September 14, 2026
 **Type**: Documentation
-**Components**: KubernetesOpenBao (spec comments, reference page, guide), the stateful-kind disaster-recovery pattern, the multi-cloud-catalog skill (research recipes, pack layout, contributing guide), catalog-kind update rule
+**Components**: KubernetesOpenBao (spec comments, reference page, guide), the stateful-kind disaster-recovery pattern, the planton-infra-catalog skill (research recipes, pack layout, contributing guide), catalog-kind update rule
 
 ## Summary
 
-An agent reading the packaged multi-cloud-catalog skill can now answer "back up our OpenBao and tell me what can go wrong" without opening module code. Four truths that only the Pulumi and Terraform modules knew — the name budget once `backup` is declared, the pod state a restore Job shows while it waits for the operator's token, what happens when a snapshot install fails part-way and how to recover, and the DNS name the jobs need in a TLS certificate — are now facts on the spec fields they belong to, rendered into the reference page. The guide gains the day-2 judgment around them, the pattern gains what "restore again" means per kind, and the skill's references stop pointing agents at files the pack does not carry.
+An agent reading the packaged planton-infra-catalog skill can now answer "back up our OpenBao and tell me what can go wrong" without opening module code. Four truths that only the Pulumi and Terraform modules knew — the name budget once `backup` is declared, the pod state a restore Job shows while it waits for the operator's token, what happens when a snapshot install fails part-way and how to recover, and the DNS name the jobs need in a TLS certificate — are now facts on the spec fields they belong to, rendered into the reference page. The guide gains the day-2 judgment around them, the pattern gains what "restore again" means per kind, and the skill's references stop pointing agents at files the pack does not carry.
 
 ## What Changed
 

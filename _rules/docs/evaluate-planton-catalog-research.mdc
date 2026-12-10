@@ -24,7 +24,7 @@ alwaysApply: false
 | Arm | Allowed tools | Forbidden |
 |---|---|---|
 | **CLI** | `planton explain` invocations only (`--list`, kind pages, dotted field drill-down, `-o json`) | Reading any catalog file; web search |
-| **Pack** | Reading/searching files under the reference pack only (reference pages, indexes, graph, commons, guides, patterns), following the multi-cloud-catalog skill's workflow | `planton explain`; web search |
+| **Pack** | Reading/searching files under the reference pack only (reference pages, indexes, graph, commons, guides, patterns), following the planton-infra-catalog skill's workflow | `planton explain`; web search |
 
 ## Runner requirements
 

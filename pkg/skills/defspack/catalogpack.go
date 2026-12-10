@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// The multi-cloud-catalog skill ships SELF-CONTAINED: its archive carries
+// The planton-infra-catalog skill ships SELF-CONTAINED: its archive carries
 // the kind reference pack -- the generated reference pages, the
 // indexes, the cross-reference graph, the commons page, the authored
 // GUIDE.md / patterns wisdom layer, and the verified fact-sheet layer
@@ -24,7 +24,7 @@ import (
 // pack's files, and nothing is copied into skills/. Assembly happens only
 // here, inside the deterministic packager, so the CDN release, the hosted
 // engine, and every local engine carry byte-identical content.
-const catalogPackSkillSlug = "multi-cloud-catalog"
+const catalogPackSkillSlug = "planton-infra-catalog"
 
 // packDirName is the directory inside the skill archive that receives the
 // assembled pack. Paths below it are catalog-relative, preserving the

@@ -11,7 +11,7 @@
 // byte the files beside this one, so a check that passes here passes against
 // what agents load.
 //
-// Only authored text is embedded. The multi-cloud-catalog skill's kind
+// Only authored text is embedded. The planton-infra-catalog skill's kind
 // pack is assembled from catalog/ at release time (pkg/skills/defspack) and
 // is not part of this package.
 //
@@ -26,7 +26,7 @@ import (
 )
 
 //go:embed planton/SKILL.md planton/references/*.md
-//go:embed multi-cloud-catalog/SKILL.md multi-cloud-catalog/references/*.md
+//go:embed planton-infra-catalog/SKILL.md planton-infra-catalog/references/*.md
 var files embed.FS
 
 // Document is one authored skill file: its path under skills/ (for example

@@ -255,8 +255,6 @@ allow:
     reason: CloudNativePG's Barman Cloud object store
   - pattern: '(?i)cloud[ _-]?object[ _-]?stor'
     reason: the industry's own phrase for object storage in the cloud
-  - pattern: '(?i)multi[ _-]?cloud[ _-]?catalog'
-    reason: the multi-cloud-catalog skill's name
   - pattern: '(?i)pulumi stack output'
     reason: the Pulumi CLI's own command
   - pattern: '(?i)kube[ _-]?prometheus[ _-]?stack[ _-]?outputs?'

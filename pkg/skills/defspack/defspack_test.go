@@ -666,8 +666,8 @@ func validFixtureTree() map[string]string {
 // and a _test fixture that must be excluded.
 func catalogFixtureTree() map[string]string {
 	files := validFixtureTree()
-	files["skills/multi-cloud-catalog/SKILL.md"] = "---\nname: multi-cloud-catalog\ndescription: Research the catalog pack.\n---\n\n# Catalog\n\nRead `references/pack-layout.md` first.\n"
-	files["skills/multi-cloud-catalog/references/pack-layout.md"] = "The pack lives in kinds/.\n"
+	files["skills/planton-infra-catalog/SKILL.md"] = "---\nname: planton-infra-catalog\ndescription: Research the catalog pack.\n---\n\n# Catalog\n\nRead `references/pack-layout.md` first.\n"
+	files["skills/planton-infra-catalog/references/pack-layout.md"] = "The pack lives in kinds/.\n"
 	files["catalog/_docs/reference-commons.md"] = "The manifest grammar.\n"
 	files["catalog/_docs/reference-index.md"] = "| provider | kinds |\n"
 	files["catalog/_docs/reference-graph.yaml"] = "edges: []\n"

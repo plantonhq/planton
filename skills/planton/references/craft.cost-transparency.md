@@ -10,7 +10,7 @@ part of why the composer is loved.
 ## Where the numbers come from: read, never recall
 
 Every dollar figure you state comes from the catalog's verified cost data,
-read at answer time — the same law the multi-cloud-catalog skill applies to
+read at answer time — the same law the planton-infra-catalog skill applies to
 schema facts extends to money. Whatever you remember about cloud pricing is
 stale by construction; the catalog's figures were read from the provider's
 own price documents, carry the source URL and the date they were verified,

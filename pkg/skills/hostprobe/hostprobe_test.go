@@ -20,7 +20,7 @@ import (
 //
 //	PLANTON_SKILL_HOST_PROBE_CONTENT   the planton skill directory under proof
 //	                                   (default: ../../../skills/planton)
-//	PLANTON_SKILL_HOST_PROBE_CATALOG   a multi-cloud-catalog skill directory,
+//	PLANTON_SKILL_HOST_PROBE_CATALOG   a planton-infra-catalog skill directory,
 //	                                   ideally a packaged copy carrying
 //	                                   kinds/ (default: the working
 //	                                   tree's, which has no pack)
@@ -41,7 +41,7 @@ func TestCodingAgentJourney(t *testing.T) {
 	}
 	content := Content{
 		Planton: envOr("PLANTON_SKILL_HOST_PROBE_CONTENT", filepath.Join("..", "..", "..", "skills", "planton")),
-		Catalog: envOr("PLANTON_SKILL_HOST_PROBE_CATALOG", filepath.Join("..", "..", "..", "skills", "multi-cloud-catalog")),
+		Catalog: envOr("PLANTON_SKILL_HOST_PROBE_CATALOG", filepath.Join("..", "..", "..", "skills", "planton-infra-catalog")),
 	}
 	baseline := os.Getenv("PLANTON_SKILL_HOST_PROBE_BASELINE")
 	only := os.Getenv("PLANTON_SKILL_HOST_PROBE_HOSTS")

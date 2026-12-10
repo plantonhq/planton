@@ -1,9 +1,9 @@
 ---
-name: multi-cloud-catalog
+name: planton-infra-catalog
 description: Research Planton's Infra Catalog from the file-based reference pack shipped inside this skill -- generated per-kind pages (spec fields, validation rules, outputs, wiring, a validated example), provider indexes, the foreign-key graph, the authored wisdom layer, and verified fact-sheets (cost estimates, security postures, runner permission manifests). Use when composing or reviewing an architecture and you need kind facts (what exists for a provider, what a kind requires or exports, what can reference what, what it costs), judgment between kinds, or a compatible alternative -- and for giving wisdom back through the contribution workflow. The discipline is absolute -- every schema claim, price, posture, and permission is read from a pack file at answer time, never recalled from memory; with no pack reachable, fall back to planton explain and say what that cannot see. Not for editing schemas or generated pages, and not for deploying -- this is the research layer.
 ---
 
-# Multi-Cloud Catalog
+# Planton Infra Catalog
 
 Planton's deployable building blocks -- catalog kinds spanning AWS, GCP,
 Azure, Kubernetes, and every other supported provider -- are documented as a

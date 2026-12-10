@@ -2,7 +2,7 @@
 
 **Date**: September 15, 2026
 **Type**: Documentation
-**Components**: `catalog/kubernetes/kubernetesopenbao/GUIDE.md`, `catalog/_patterns/stateful-kind-disaster-recovery.md`, `skills/multi-cloud-catalog/references/research-recipes.md`, `pkg/explain/refgen/eval_questions.yaml`, `pkg/explain/refgen/commons.md` (and the regenerated `catalog/_docs/reference-commons.md`), `catalog/_patterns/README.md`
+**Components**: `catalog/kubernetes/kubernetesopenbao/GUIDE.md`, `catalog/_patterns/stateful-kind-disaster-recovery.md`, `skills/planton-infra-catalog/references/research-recipes.md`, `pkg/explain/refgen/eval_questions.yaml`, `pkg/explain/refgen/commons.md` (and the regenerated `catalog/_docs/reference-commons.md`), `catalog/_patterns/README.md`
 
 ## Summary
 

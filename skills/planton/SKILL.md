@@ -179,7 +179,7 @@ silently taken is a bug; an assumption named is an invitation to refine.
    split. When the user mentions environments, read
    `references/infra.environments.md` BEFORE proposing cluster counts --
    one cluster serving many environments is the default.
-2. Map each resource to its catalog kind. The multi-cloud-catalog
+2. Map each resource to its catalog kind. The planton-infra-catalog
    skill is your research layer: its provider indexes answer what exists
    (400+ kinds, PascalCase like `AwsVpc`), its per-kind pages answer
    what a kind requires and exports, its reference graph answers what can

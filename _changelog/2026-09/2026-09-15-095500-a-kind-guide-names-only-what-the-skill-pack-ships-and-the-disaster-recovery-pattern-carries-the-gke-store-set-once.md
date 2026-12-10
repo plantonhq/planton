@@ -2,11 +2,11 @@
 
 **Date**: September 15, 2026
 **Type**: Documentation
-**Components**: The stateful-kind disaster-recovery pattern; the KubernetesOpenBao, KubernetesPostgres, and KubernetesMongodb guides; the guide and pattern authoring and audit rules; the multi-cloud-catalog skill's references and its eval bank
+**Components**: The stateful-kind disaster-recovery pattern; the KubernetesOpenBao, KubernetesPostgres, and KubernetesMongodb guides; the guide and pattern authoring and audit rules; the planton-infra-catalog skill's references and its eval bank
 
 ## Summary
 
-An agent reading the packaged multi-cloud-catalog skill was sent, by three guides, to files the pack does not carry: the E2E fixtures and scenarios and the real-cluster proof batch that each guide named as "the validated manifests for this set". The pack ships a kind's reference page, guide, and fact sheets and the patterns library — never `e2e/`, `presets/`, or `iac/` — so every one of those pointers landed nowhere, and the skill forbids filling the gap from memory. The pointers are gone. The three GCP nodes every keyless GKE backup stands on (the identity, the bucket with its two roles, the Workload Identity binding) are embedded once, validated, in the disaster-recovery pattern; the OpenBao guide embeds the pieces that are the vault's alone — the Cloud KMS seal set with both grants, and the complete bad-day restore target — and the PostgreSQL and MongoDB guides point at the pattern and name their presets by slug. The authoring rules now state the law, and the skill's eval bank pins the OpenBao disaster-recovery facts so a future edit that drops one fails CI.
+An agent reading the packaged planton-infra-catalog skill was sent, by three guides, to files the pack does not carry: the E2E fixtures and scenarios and the real-cluster proof batch that each guide named as "the validated manifests for this set". The pack ships a kind's reference page, guide, and fact sheets and the patterns library — never `e2e/`, `presets/`, or `iac/` — so every one of those pointers landed nowhere, and the skill forbids filling the gap from memory. The pointers are gone. The three GCP nodes every keyless GKE backup stands on (the identity, the bucket with its two roles, the Workload Identity binding) are embedded once, validated, in the disaster-recovery pattern; the OpenBao guide embeds the pieces that are the vault's alone — the Cloud KMS seal set with both grants, and the complete bad-day restore target — and the PostgreSQL and MongoDB guides point at the pattern and name their presets by slug. The authoring rules now state the law, and the skill's eval bank pins the OpenBao disaster-recovery facts so a future edit that drops one fails CI.
 
 ## What Changed
 

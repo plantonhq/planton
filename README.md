@@ -116,7 +116,7 @@ npx skills add plantonhq/skills
 
 Two skills ship together: `planton` (the working craft, and the boundaries the
 agent never crosses — no mutation without your consent, never outside your
-repository) and `multi-cloud-catalog` (one reference page per kind, with
+repository) and `planton-infra-catalog` (one reference page per kind, with
 its cost, control posture, and runner permissions). Agents that want the
 platform's own operations reach them over MCP at `https://mcp.planton.ai/`.
 See [Coding Agents](https://planton.ai/docs/coding-agents).

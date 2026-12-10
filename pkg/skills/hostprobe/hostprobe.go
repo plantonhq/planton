@@ -136,8 +136,8 @@ app.listen(3000);
 	if err := copyTree(content.Planton, filepath.Join(skills, "planton")); err != nil {
 		return nil, fmt.Errorf("installing planton skill: %w", err)
 	}
-	if err := copyTree(content.Catalog, filepath.Join(skills, "multi-cloud-catalog")); err != nil {
-		return nil, fmt.Errorf("installing multi-cloud-catalog skill: %w", err)
+	if err := copyTree(content.Catalog, filepath.Join(skills, "planton-infra-catalog")); err != nil {
+		return nil, fmt.Errorf("installing planton-infra-catalog skill: %w", err)
 	}
 	for _, args := range [][]string{
 		{"init", "-q"},

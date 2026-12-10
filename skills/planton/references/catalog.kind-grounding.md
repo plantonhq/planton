@@ -7,7 +7,7 @@ author a chart correctly.
 
 ## Two instruments, one division of work
 
-- **The multi-cloud-catalog skill is the research layer.** For discovery
+- **The planton-infra-catalog skill is the research layer.** For discovery
   ("what exists for this provider?"), kind depth (required fields,
   outputs, a validated example), wiring questions in BOTH directions ("what
   can reference this?"), and per-kind judgment, read the catalog
@@ -179,7 +179,7 @@ no network? The explain report alone is sufficient for correct composition.
 ## Composition doctrine (per-kind knowledge)
 
 You do **not** install hundreds of kind skills — one workflow skill
-(this one) plus the multi-cloud-catalog research skill cover the whole
+(this one) plus the planton-infra-catalog research skill cover the whole
 catalog. Kind facts and per-kind wisdom live in the catalog
 skill's pack and are READ AT ANSWER TIME, never recalled from memory —
 whatever you remember about a kind's schema is stale by construction.

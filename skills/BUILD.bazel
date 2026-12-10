@@ -7,8 +7,8 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 _SKILL_TEXT = glob([
     "planton/SKILL.md",
     "planton/references/*.md",
-    "multi-cloud-catalog/SKILL.md",
-    "multi-cloud-catalog/references/*.md",
+    "planton-infra-catalog/SKILL.md",
+    "planton-infra-catalog/references/*.md",
 ])
 
 go_library(

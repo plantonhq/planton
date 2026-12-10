@@ -107,7 +107,7 @@ routes:
 
 ## Finding output field paths
 
-The multi-cloud-catalog skill answers this class fastest: the producer
+The planton-infra-catalog skill answers this class fastest: the producer
 kind's reference page lists every output leaf in its `## Outputs` table,
 and its `## References` / `## Referenced By` tables answer the wiring
 question in BOTH directions — what this kind can point at, and what can

@@ -55,4 +55,4 @@ Both facts are now data on every entry, derived and gated against the providers'
 
   Each was proven to fail on a deliberately broken manifest.
 - **Passing:** `go test` for `pkg/iac/permissions`, `pkg/iac/actioninventory`, `pkg/catalogbundle`, `pkg/skills/...`, `pkg/anatomy`, `pkg/vocabulary`, `pkg/finops/...`, `pkg/compliance/...` and `pkg/specpath/...`.
-- **Rules:** the forge, update and audit rules, `architecture/catalog-kind.md`, `CONTRIBUTING.md` and the multi-cloud-catalog skill teach the new fields.
+- **Rules:** the forge, update and audit rules, `architecture/catalog-kind.md`, `CONTRIBUTING.md` and the planton-infra-catalog skill teach the new fields.

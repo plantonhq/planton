@@ -166,7 +166,7 @@ export const VALUE_MATRIX: MatrixCategory[] = [
     category: 'Deployments & Infrastructure',
     rows: [
       {
-        feature: 'Multi-Cloud Catalog',
+        feature: 'Infra Catalog',
         description: `${PLATFORM_STATS.DEPLOYMENT_MODULE_COUNT} catalog kinds across AWS, Google Cloud, Azure, Kubernetes, and more`,
         cells: everywhere,
       },

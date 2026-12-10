@@ -35,7 +35,7 @@ Two skills ship together:
 | Skill | What it carries |
 |-------|-----------------|
 | `planton` | The working craft: Infra Charts and manifest sets, the compile loop, deployed Infra Stacks, service registration, push-to-deploy, CI/CD, and the boundaries (no mutation without consent, never outside your repository). |
-| `multi-cloud-catalog` | The kind reference pack, shipped inside the skill: one page per catalog kind across every supported provider, the catalog-wide reference graph, and verified fact sheets for cost, security posture, and runner permissions. |
+| `planton-infra-catalog` | The kind reference pack, shipped inside the skill: one page per catalog kind across every supported provider, the catalog-wide reference graph, and verified fact sheets for cost, security posture, and runner permissions. |
 
 ## Install the skills
 
@@ -65,7 +65,7 @@ Inside Claude Code:
 
 ### Manual
 
-Clone [github.com/plantonhq/skills](https://github.com/plantonhq/skills) and copy or symlink `skills/planton` and `skills/multi-cloud-catalog` into your agent's skills directory: `~/.cursor/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, or `.agents/skills/` inside a project. `SKILL.md` must sit directly inside each skill folder.
+Clone [github.com/plantonhq/skills](https://github.com/plantonhq/skills) and copy or symlink `skills/planton` and `skills/planton-infra-catalog` into your agent's skills directory: `~/.cursor/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, or `.agents/skills/` inside a project. `SKILL.md` must sit directly inside each skill folder.
 
 ## Install and sign in to the CLI
 

@@ -45,7 +45,7 @@ func TestDocumentsAreTheFilesOnDisk(t *testing.T) {
 	}
 
 	onDisk := map[string]bool{}
-	for _, slug := range []string{"planton", "multi-cloud-catalog"} {
+	for _, slug := range []string{"planton", "planton-infra-catalog"} {
 		onDisk[slug+"/SKILL.md"] = true
 		refs, err := os.ReadDir(filepath.Join(slug, "references"))
 		if err != nil {

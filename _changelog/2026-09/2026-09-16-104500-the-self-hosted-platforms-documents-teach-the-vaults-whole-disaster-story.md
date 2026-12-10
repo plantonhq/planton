@@ -2,7 +2,7 @@
 
 **Date**: September 16, 2026
 **Type**: Documentation
-**Components**: The platform kind's guide (`catalog/kubernetes/kubernetesplantonplatform/GUIDE.md`), the disaster-recovery pattern (`catalog/_patterns/stateful-kind-disaster-recovery.md`) and the patterns index, the multi-cloud-catalog skill's research recipes and eval bank, the public self-hosting pages
+**Components**: The platform kind's guide (`catalog/kubernetes/kubernetesplantonplatform/GUIDE.md`), the disaster-recovery pattern (`catalog/_patterns/stateful-kind-disaster-recovery.md`) and the patterns index, the planton-infra-catalog skill's research recipes and eval bank, the public self-hosting pages
 
 ## Summary
 
@@ -22,7 +22,7 @@ Frontmatter gains `KubernetesPlantonPlatform`; the introduction names the fourth
 
 ### The skill
 
-`skills/multi-cloud-catalog/references/research-recipes.md`: `### Self-hosted Planton: one archive for records and secrets` -- three reads on the platform's page and guide and a seven-line checklist, every line a rule the pack states. `pkg/explain/refgen/eval_questions.yaml`: q20 (the GKE set and its two bindings), q21 (the bare-metal posture and the refusal), q22 (the bad-day runbook per seal and what a restore never brings back), each pinned to the guide, the reference page, and the pattern by durable text.
+`skills/planton-infra-catalog/references/research-recipes.md`: `### Self-hosted Planton: one archive for records and secrets` -- three reads on the platform's page and guide and a seven-line checklist, every line a rule the pack states. `pkg/explain/refgen/eval_questions.yaml`: q20 (the GKE set and its two bindings), q21 (the bare-metal posture and the refusal), q22 (the bad-day runbook per seal and what a restore never brings back), each pinned to the guide, the reference page, and the pattern by durable text.
 
 ### The public pages
 

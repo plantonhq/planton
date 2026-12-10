@@ -203,7 +203,7 @@ The copywriter ranked A first (8/10), B and D next (7.5), C (7), E (6.5), and su
 
 - **35 the Enterprise column**: “Enterprise (a fifth column)” → removed (no enterprise plan exists)
 - **171-184 AI Assistant rows**: “Built-in AI Assistant · Prepaid AI Credits with Spend Protection” → removed (the Assistant is not offered)
-- **211 Multi-Cloud Catalog**: “700+ catalog kinds across AWS, GCP, Azure, Kubernetes, and more” → “850+ catalog kinds across AWS, Google Cloud, Azure, Kubernetes, and more” (re-counted 2026-11-24)
+- **211 Infra Catalog**: “700+ catalog kinds across AWS, GCP, Azure, Kubernetes, and more” → “850+ catalog kinds across AWS, Google Cloud, Azure, Kubernetes, and more” (re-counted 2026-11-24)
 - **228-238 Runners in Your Own Network; Credentials Stay in Your Environment**: “Free: Unlimited · Team: Unlimited / Free: included · Team: included” → “Free: Coming Soon · Team: Coming Soon (self-hosted columns unchanged)” (your own runner on hosted is not released)
 - **281-291 SCIM, Access Transparency, Compliance Reporting**: “rows whose only cell is the Enterprise column” → removed (no enterprise plan exists)
 

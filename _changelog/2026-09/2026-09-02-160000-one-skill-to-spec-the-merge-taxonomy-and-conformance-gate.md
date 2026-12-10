@@ -78,4 +78,4 @@ one doctrine to drift from — none.
   against the pre-cleanup tree (three description caps, one body ceiling)
   are exactly the measurements that drove the cleanup.
 - `planton` SKILL.md: 500 lines, description 1,010 characters;
-  `multi-cloud-catalog` description 1,003 characters — all within spec.
+  `planton-infra-catalog` description 1,003 characters — all within spec.

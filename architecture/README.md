@@ -233,7 +233,7 @@ Provision and manage third-party SaaS platforms:
 
 ```
 planton/
-├── catalog/                     # The multi-cloud catalog
+├── catalog/                     # The Infra Catalog
 │   ├── <provider>/<kind>/       # One folder per kind (aws, gcp, azure,
 │   │                            #   kubernetes, digitalocean, cloudflare,
 │   │                            #   auth0, openfga)
@@ -247,7 +247,7 @@ planton/
 ├── pkg/                         # Go libraries (generators, gates, engines)
 ├── operator/                    # The Planton Kubernetes operator (own Go module; self-hosted installs)
 ├── helm/                        # Helm charts that install Planton itself (operator, umbrella, runner)
-├── skills/                      # Agent skills (incl. the multi-cloud-catalog skill)
+├── skills/                      # Agent skills (incl. the planton-infra-catalog skill)
 ├── site/                        # planton.ai website, docs, and blog
 ├── architecture/                # Architecture documentation
 │   ├── README.md                # This file
