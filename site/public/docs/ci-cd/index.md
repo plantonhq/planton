@@ -44,7 +44,7 @@ How your code gets built into a container image. Options include Cloud Native Bu
 
 ### Deployment Targets
 
-Where your services run. Service Hub deploys to Kubernetes (EKS, GKE, AKS), Google Cloud Run, and Amazon ECS.
+Where your services run. Service Hub deploys to Kubernetes (EKS, GKE, AKS), Google Cloud Run and Cloud Run worker pools, Amazon ECS and ECS Express Mode, Azure Container Apps, and Cloudflare Workers.
 
 [Learn about Deployment Targets](/docs/ci-cd/deployment-targets)
 

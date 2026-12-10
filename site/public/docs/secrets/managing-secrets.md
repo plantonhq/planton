@@ -84,8 +84,10 @@ The Runner hands the resolved value to the resource being deployed, and the reso
 | Workload | Configuration (anyone who can view the resource reads it) | Secrets (kept in a secret store the workload reads by reference) |
 |---|---|---|
 | Kubernetes workloads | `env.variables` | `env.secrets` — a Kubernetes Secret the workload owns |
-| Cloud Run services and jobs | an env entry's `value` | the entry's `secretValue` — a Secret Manager secret the service owns |
+| Cloud Run services, jobs and worker pools | an env entry's `value` | the entry's `secretValue` — a Secret Manager secret the workload owns |
 | ECS task definitions | `environment` | `secretEnvironment` — a Secrets Manager secret only the task's execution role reads |
+| ECS Express services | an `environment` entry's `value` | the entry's `secretValue` — a Secrets Manager secret the service owns, which its execution role reads |
+| Azure Container Apps | an env entry's `value` | the entry's `secretValue` — one of the app's own secrets, which the revision reads by reference |
 
 ```yaml
 # Cloud Run container

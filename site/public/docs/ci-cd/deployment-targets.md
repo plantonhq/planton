@@ -1,6 +1,6 @@
 ---
 title: "Deployment Targets"
-description: "Where services run — supported cloud platforms, deployment configuration models, and per-environment targeting."
+description: "Where services run, who writes each environment's configuration, and the order environments deploy in."
 icon: cloud
 order: 40
 tags:
@@ -11,19 +11,9 @@ tags:
 
 # Deployment Targets
 
-A deployment target defines where a service runs for a given environment. Service Hub supports deploying to multiple cloud platforms, and each environment in your deployment pipeline can target a different provider and resource type.
+A deployment target is where a service runs in one environment. The console's guided setup runs every environment of a service on one runtime. A `service.yaml` or a `_kustomize` tree can run each environment somewhere different: a Kubernetes cluster for dev, Cloud Run for production.
 
-## Why Two Deployment Models
-
-Service Hub originally supported only Git-based deployment configuration through Kustomize directories. This approach works well for teams comfortable with GitOps workflows, but it creates a split onboarding experience: you configure the service in the web console, then switch to your terminal to create deployment manifests in Git, commit, push, and wait for the pipeline to discover any YAML errors.
-
-The insight that led to inline deployment configuration came from user feedback: the `_kustomize` directory ultimately produces catalog object manifests — the same manifests users already create through Planton's UI for infrastructure deployment. There is no technical reason deployment configuration cannot be captured during service onboarding.
-
-Inline deployment targets close this gap. They enable complete service onboarding through the web console — from Git repository to deployed service — without creating any files in your repository. The choice between Git-based and inline is made per service, not per environment: pick one approach and use it consistently.
-
-## Supported Platforms
-
-The web console's creation wizard offers these targets, each picked from what your cloud account already runs:
+## Where Services Run
 
 | Provider | Target | What you get |
 |----------|--------|--------------|
@@ -31,94 +21,96 @@ The web console's creation wizard offers these targets, each picked from what yo
 | AWS | Amazon ECS (Express Mode) | One Fargate service; AWS runs the cluster, the HTTPS load balancer, its certificate and autoscaling, and the service answers at its own HTTPS address |
 | AWS | Amazon ECS | Fargate tasks on the cluster and load balancer you already run |
 | Google Cloud | Cloud Run | Serverless containers that scale with traffic and serve a URL from the first deploy |
+| Google Cloud | Cloud Run Worker Pool | Always-on workers that pull work from a queue or stream, run at the instance count you set, and serve no URL |
 | Azure | Container Apps | An app in a Container Apps environment you already run |
+| Cloudflare | Workers | A Worker on Cloudflare's network, built and configured by your repository's Wrangler config ([Cloudflare Workers](/docs/ci-cd/cloudflare-workers)) |
 
-Any of these can also be written in a Git-based `_kustomize` tree, as can the other workload kinds Service Hub deploys (a Cloud Run worker pool, for example).
+Each environment deploys through its default connection to that cloud, into your own account. On Amazon ECS, Amazon ECS (Express Mode) and Azure Container Apps, the console places it on what that account already runs. A Worker deploys through the Cloudflare connection its build settings name.
 
-## Git-Based Deployment (Kustomize)
-
-The default model. Deployment configuration lives in a `_kustomize` directory in your Git repository:
-
-```
-_kustomize/
-  base/
-    kustomization.yaml
-    deployment.yaml
-  overlays/
-    dev/
-      kustomization.yaml
-      patch.yaml
-    staging/
-      ...
-    production/
-      ...
+```mermaid
+flowchart LR
+  A[Configure Here] --> E
+  B[From the Repository<br/>_kustomize tree] --> E
+  C[From your Wrangler config] --> E
+  E[One entry per environment<br/>its full manifests] --> D[Each push deploys<br/>in your Promotion Paths' order]
 ```
 
-Each overlay directory represents an environment. During the pipeline's build stage, a kustomize-build task processes each overlay and produces catalog object manifests. The deploy stage then provisions those manifests through Planton's infrastructure layer.
+## Who Writes the Configuration
 
-**When to use**: Teams that prefer GitOps workflows, want deployment configuration version-controlled in Git, or need full control over resource manifests with complex per-environment customization.
+A service keeps every environment's configuration in one place: one entry per environment, holding the full resource manifests that deploy there. What differs between services is who writes those entries. When you register a container service, the console asks:
 
-The web console wizard labels this option **"Git-Based (GitOps)"**.
+- **Configure Here.** Pick where the service runs and size each environment with a few dials. Planton writes the configuration, and you change it later from the service's page.
+- **From the Repository.** A `_kustomize` directory in the repository declares each environment's configuration, and pushes keep each environment in sync.
+- **Configure Later.** Register and build now, and add the deployment configuration any time from the service's page. Until then, pushes build the image and deploy nothing.
 
-## Inline Deployment (UI-Based)
+For a Cloudflare Worker, the console offers **From your Wrangler config**, which writes each environment's Worker at every push, or **Configure Later**. A Worker registered for later builds nothing until it has a configuration.
 
-Deployment targets are defined directly in the Service configuration. No `_kustomize` directory is needed in the repository.
+### Configure Here
 
-Each target specifies:
+The console asks one thing per step, then shows a Review: **Runtime** (where it runs, skipped when your catalog offers one), **Environments**, **Placement** (where each environment runs in your cloud; skipped on Kubernetes, whose connection places it), **Image Access** (how each environment pulls the image, shown when the registry or the connection leaves a decision; on Amazon ECS (Express Mode) it is **Roles**) and **Settings** (instances or replicas, CPU, memory, the port where the runtime serves one (a worker pool has none), and the variables). Every value starts at a working default. Register, and the next push to the repository builds the service and deploys each environment that pushes reach (see below).
 
-- **Environment**: The deployment environment name (e.g., dev, staging, production)
-- **Cloud provider**: Which provider to deploy to (Kubernetes, AWS, GCP, Cloudflare)
-- **Resource type**: The specific resource type for this provider (e.g., Deployment, ECS Service, Cloud Run)
-- **Resource configuration**: The complete Infra Component specification as a structured object
-- **Manual approval**: Whether the pipeline should pause for approval before deploying to this environment
+A Cloud Run service or worker pool runs as a Google account of its own, which holds no roles. A worker that pulls from a Pub/Sub subscription needs `roles/pubsub.subscriber` on that subscription, and Settings hands you the one command that grants it.
 
-The resource configuration supports template variables that are substituted during pipeline execution:
+### The Configuration in YAML
 
-- `{{ .Image }}` — The built container image reference
-- `{{ .CommitSHA }}` — The Git commit SHA that triggered the pipeline
-
-**When to use**: Getting started quickly, teams that prefer UI-based configuration, or rapid iteration without code changes. The web console wizard labels this option **"UI-Based (Configure Here)"** and marks it as recommended.
-
-<!-- SCREENSHOT: Deployment target configuration wizard
-  Page: /orgs/{org}/services (deploy wizard, deployment config step)
-  Action: Show the AddTargetModal with environment, provider, and kind selection
-  Focus: The multi-step target modal showing environment name, provider cards, and kind dropdown
-  Alt: Deployment target wizard showing environment name field, cloud provider selection cards, and resource kind options
--->
-
-## Per-Environment Targeting
-
-A key capability of inline deployment targets is per-environment provider flexibility. Different environments can deploy to different cloud platforms:
+The same entries, as `service.yaml` holds them. Here dev runs on a Kubernetes cluster and production runs as a Cloud Run worker pool with a Google account of its own. The container's image is left blank: each deploy fills it with the image the pipeline built.
 
 ```yaml
-deployment_targets:
-  - env: dev
-    provider: kubernetes
-    kind: KubernetesDeployment
-    catalog_object: { ... }
-  - env: staging
-    provider: gcp
-    kind: GcpCloudRun
-    catalog_object: { ... }
-  - env: production
-    provider: aws
-    kind: AwsEcsService
-    catalog_object: { ... }
+spec:
+  deploy:
+    environments:
+      - env: dev
+        resources:
+          - apiVersion: kubernetes.planton.dev/v1alpha1
+            kind: KubernetesDeployment
+            metadata:
+              name: orders-worker-dev
+              env: dev
+            spec:
+              namespace:
+                value: orders-worker
+              createNamespace: true
+              container:
+                app: {}
+      - env: production
+        resources:
+          - apiVersion: gcp.planton.dev/v1alpha1
+            kind: GcpServiceAccount
+            metadata:
+              name: orders-worker-runtime-production
+              env: production
+            spec:
+              projectId:
+                value: acme-production
+              serviceAccountId: orders-worker-production
+          - apiVersion: gcp.planton.dev/v1alpha1
+            kind: GcpCloudRunWorkerPool
+            metadata:
+              name: orders-worker-production
+              env: production
+            spec:
+              projectId:
+                value: acme-production
+              region: us-central1
+              containers:
+                - name: app
+                  resources:
+                    cpu: "1"
+                    memory: 512Mi
+              scaling:
+                scalingMode: MANUAL
+                manualInstanceCount: 2
+              serviceAccount:
+                valueFrom:
+                  kind: GcpServiceAccount
+                  name: orders-worker-runtime-production
+                  fieldPath: status.outputs.email
+              deletionProtection: false # deleting the service in Planton removes the pool
 ```
 
-This enables incremental migration between cloud providers or using cost-optimized platforms for non-production environments.
+A `_kustomize` tree renders exactly these entries. Either way, an environment may declare any catalog resource your organization's catalog allows beside the workload (a Pub/Sub topic, a target group), each checked against its kind's rules when the service is saved.
 
-## Build-Only Services
-
-Both models support services with no deployment targets. When the deployment target list is empty, the pipeline builds and packages the artifact but skips deployment. This is useful for:
-
-- Services where infrastructure is still being provisioned
-- Library packages that only need to be built and published to a registry
-- Services in early development where deployment will be configured later
-
-The web console displays a note: "No deployment targets configured. Pipelines will build your artifact but skip deployment."
-
-## Manual Approval Gates
+## Approval Gates
 
 A deployment target into a **protected environment** waits for approval before the pipeline deploys there. Protection is a property of the environment, set once on it, so every service that deploys there inherits the gate; a deployment target carries no approval setting of its own.
 
@@ -139,19 +131,7 @@ planton service resolve-env-manual-gate my-service 130 prod reject
 
 Deployment targets run in the order your organization's [Promotion Paths](/docs/ci-cd/deployment-environments#promotion-paths-the-order-a-push-walks) place their environments, not in the order the targets are listed in the Service configuration. Each path is a product line's stages, first to last (e.g., dev, then staging, then production), and an environment may sit on several paths. Together the paths set one push order: a push walks it, each environment once, and stops where the rest is Promotion Only. A target whose environment sits on no path is skipped by a push, with the reason and how to place it, because Planton never guesses where an environment belongs. The paths decide the order only; protection decides who must approve.
 
-## Configuring Deployment Targets
-
-### Web Console
-
-During service creation, the deployment configuration step allows adding targets:
-
-1. **Environment name**: Free-text with suggestions (dev, staging, production).
-2. **Cloud provider**: Filtered by artifact type — container images show Kubernetes, AWS, GCP; Cloudflare Workers show Cloudflare only.
-3. **Resource type**: Provider-specific options (e.g., Deployment or StatefulSet for Kubernetes).
-
-Targets appear as cards that can be edited or removed. After creation, targets are managed in the service details page.
-
-### CLI
+## From the CLI
 
 Deployment targets are configured as part of the Service spec: edit the service's `service.yaml` and register it with `planton service register -f service.yaml`, which validates the whole manifest before sending it.
 
@@ -170,5 +150,6 @@ planton service kustomize eject <service>
 - [What is a Service?](/docs/ci-cd/what-is-a-service) — Service configuration overview
 - [Build Methods](/docs/ci-cd/build-methods) — How artifacts are built
 - [Pipelines](/docs/ci-cd/pipelines) — The pipeline execution model including deploy stage
+- [Cloudflare Workers](/docs/ci-cd/cloudflare-workers) — A Worker built and configured by its own Wrangler config
 - [Secrets](/docs/secrets) — Secrets management and configuration variables injected into deployments
 - [Ingress](/docs/ci-cd/ingress) — Making deployed services accessible

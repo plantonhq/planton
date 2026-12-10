@@ -46,7 +46,7 @@ A GHCR connection that pushes through a GitHub connection has no long-lived logi
 
 These are the providers' rules, not the catalog's, and no field on the target changes them:
 
-- **Cloud Run / Cloud Run Jobs**: private images only from Artifact Registry (public Docker Hub and GHCR images deploy directly). The service wizard warns at authoring time when the registry is anything else; the deploy says it again.
+- **Cloud Run services, jobs and worker pools**: private images only from Artifact Registry (public Docker Hub and GHCR images deploy directly). The service wizard warns at authoring time when the registry is anything else; the deploy says it again.
 - **Cloud Run pulling from another project's Artifact Registry** (one repository in staging's project, production in its own): production's Cloud Run service agent (`service-<project number>@serverless-robot-prod.iam.gserviceaccount.com`) and the identity production's connection deploys as each need `roles/artifactregistry.reader` on the repository. The run names both before the production gate, with the commands, as **Image Pull Needs a Grant**; it cannot tell whether they were already made, so a team that made them sees the reminder and can ignore it. Declare the agent's grant with the repository (`GcpArtifactRegistryRepo` `iam_members`) so it lives beside the repository it opens.
 - **Lambda** container images: ECR in the same account and Region only.
 - **ECS**: ECR with the task execution role; any other registry with the Secrets Manager credential the task definition itself declares (`repositoryCredentialsSecretArn`).
@@ -59,7 +59,7 @@ The remedy is upstream: push to the provider's registry, or declare a pull-throu
 
 ## The service wizard's dial
 
-The wizard's Environments step, for a Kubernetes target, shows **How It Pulls**: the target's posture from the catalog, the registry connection's arm hint (fills / fills nothing and why), the Cloud Run warning when it applies, and the **Private image?** dial — for an image in a registry OTHER than the service's registry (a sidecar from Quay, say): server, username, and a password picked from organization secrets, never typed. The same login rides every environment. The dial is never needed for the service's own registry when the connection holds a login.
+The wizard says how the image is pulled in two places. The Runtime step's side panel ends, for the chosen runtime, with **How It Pulls**: on Kubernetes, that the deploy fills the login from the Push Registry when a cluster can keep it; on Cloud Run and a Cloud Run worker pool, that private images come from Artifact Registry; on ECS, ECS Express Mode and Azure Container Apps, how that runtime pulls from the Push Registry at hand. The **Image Access** step carries the rest. For a Kubernetes target it is always asked: the target's posture from the catalog, or the registry connection's arm hint (fills / fills nothing and why), and the **Private image?** dial — for an image in a registry OTHER than the service's registry (a sidecar from Quay, say): server, username, and a password picked from organization secrets, never typed. The same login rides every environment. The dial is never needed for the service's own registry when the connection holds a login. For Cloud Run and a worker pool, Image Access appears only when the Push Registry is one Cloud Run can't pull from, and says so as **Cloud Run Can't Pull From This Registry**, with the door to the registry connection.
 
 ## The sentences to quote back, and the fix for each
 

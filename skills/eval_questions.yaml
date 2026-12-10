@@ -1390,3 +1390,43 @@ questions:
       - skill: planton
         file: references/service.cloudflare-workers.md
         pattern: 'the run reads \*\*Blocked\*\*'
+
+  - id: developer-sets-up-a-pubsub-consumer-on-google-cloud
+    persona: developer with a Pub/Sub consumer
+    question: >
+      Can I set up my Pub/Sub consumer on Google Cloud from the Planton
+      console, and what does it need to read its subscription?
+    answer: >
+      Yes. The console's guided creation offers Google Cloud Run Worker Pool
+      beside Cloud Run, for a service that pulls its work and answers no
+      requests. It asks the region once (one region, never global) and each
+      environment's Google Cloud project, then the instances (1 by default,
+      always running; 0 parks the pool), CPU and memory, and the variables;
+      there is no port, no invoker and no instance cap, and the service page
+      edits the same dials later. Each environment's pool runs as its own
+      Google account, which Planton creates with the pool and grants no
+      roles, so the consumer needs one grant: roles/pubsub.subscriber on the
+      subscription it reads, given after the environment's first deploy
+      creates the account. The console hands over that command in the
+      Settings step's side panel (Reading From Pub/Sub) and as Copy Pub/Sub
+      Grant on the account's row of the Configuration tab; only the
+      subscription is left to fill.
+    checks:
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: 'The console''s guided creation offers Google Cloud Run Worker Pool beside Cloud Run'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: 'it asks no port, no invoker and no instance cap'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: 'a Cloud Run worker pool, alone or with its account, where the dials are its instances'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: '\*\*The pool''s own account holds no roles\.\*\*'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: '`roles/pubsub\.subscriber` on the subscription it reads, given after the environment''s first deploy creates the account'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: '\*\*Copy Pub/Sub Grant\*\* in the menu of the account''s row'
