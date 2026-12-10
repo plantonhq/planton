@@ -111,8 +111,8 @@ spec:
     - name: FLAGS
       appId: app-checkout
   # Worker Loader (Dynamic Workers) needs a paid Workers plan ("In order to
-  # use Dynamic Workers, you must switch to a paid plan") -- measured live, so
-  # it is offline-only here.
+  # use Dynamic Workers, you must switch to a paid plan"); it runs live in
+  # e2e/scenarios/worker-loader.yaml.
   workerLoaders:
     - name: LOADER
 ```
