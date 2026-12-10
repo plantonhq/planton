@@ -1,6 +1,6 @@
 // Package ateapi is Agent Substrate's control-plane API client, the two
 // generated files of github.com/agent-substrate/substrate/api/ateapi/v1
-// copied byte for byte at the release the catalog composes (v1.0.0, Apache
+// copied byte for byte at the release the catalog composes (v1.0.1, Apache
 // License 2.0). The KubernetesAgentSubstrate verifier calls the installed API
 // with it, so a lane proves the API answers in upstream's own contract.
 //

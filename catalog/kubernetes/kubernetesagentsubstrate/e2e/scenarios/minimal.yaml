@@ -3,7 +3,7 @@
 # reference, the key in a Secret in ate-system), credential injection off.
 # A KubernetesNamespace owns ate-system so the Secret can be there first.
 # The verifier asserts every workload rolled out, the definitions stamped
-# with v1.0.0, the release stamps on, and then calls the API from the
+# with v1.0.1, the release stamps on, and then calls the API from the
 # outputs alone: an atespace created, read and deleted.
 #
 # THE KEEP-AND-READOPT PROOF: crds.keepOnUninstall defaults true, so the

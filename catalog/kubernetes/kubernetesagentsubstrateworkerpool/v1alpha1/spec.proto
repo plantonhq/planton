@@ -17,7 +17,7 @@ import "shared/options/options.proto";
 //
 // 100% fidelity with the upstream WorkerPool custom resource
 // (ate.dev/v1), pinned to the definition of the Agent Substrate release
-// KubernetesAgentSubstrate composes (v1.0.0) and held to it by the mirror
+// KubernetesAgentSubstrate composes (v1.0.1) and held to it by the mirror
 // test. The upstream spec follows the Planton envelope directly:
 // the size, the worker image, the worker pods' placement and resources, and
 // the sandbox class the pool runs.

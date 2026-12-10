@@ -608,7 +608,7 @@ func TestImagesMoveToTheMirrorKeepingPathAndDigest(t *testing.T) {
 		t.Errorf("a Docker Hub path keeps its namespace: %s", got)
 	}
 	out := outputValues(s, c.images)
-	if !strings.HasPrefix(out[OpGvisorWorkerImage], "mirror.example.com/agent-substrate/substrate/ateworker-gvisor:v1.0.0@sha256:") {
+	if !strings.HasPrefix(out[OpGvisorWorkerImage], "mirror.example.com/agent-substrate/substrate/ateworker-gvisor:v1.0.1@sha256:") {
 		t.Errorf("the worker image output follows the mirror: %s", out[OpGvisorWorkerImage])
 	}
 }
@@ -1115,7 +1115,7 @@ func fullSurfaceSpec() *v1.KubernetesAgentSubstrateSpec {
 			WorkerLogsExporters:    []string{"otlp"},
 		},
 		IdentityServer:              &v1.KubernetesAgentSubstrateIdentityServer{Replicas: i32(3), Resources: resources("50m"), LogLevel: v1.LogLevel_debug, DrainGrace: str("10s")},
-		Version:                     str("v1.0.0"),
+		Version:                     str("v1.0.1"),
 		PreviewGates:                []string{"ExternalVolumes"},
 		ClusterSize:                 v1.KubernetesAgentSubstrateSpec_size10,
 		CordonSystemInfraComponents: true,

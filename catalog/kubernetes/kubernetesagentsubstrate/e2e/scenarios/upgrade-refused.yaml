@@ -1,6 +1,6 @@
 # THE MINOR-RELEASE REFUSAL, from the API server: an earlier installation of
 # this kind recorded v0.6.0 on the API server (the fixture). A release before
-# 1.0 is a reinstall to reach v1.0.0, because the API server migrates the
+# 1.0 is a reinstall to reach v1.0.1, because the API server migrates the
 # database irreversibly on its first start, so the deploy must be refused
 # at plan with the back-up, destroy and clear steps; the verifier asserts
 # the three parts and that the stamp still reads v0.6.0.

@@ -91,7 +91,7 @@ The API server reads its authentication file once, the credential provider reads
 
 ## The version
 
-`version` picks the Agent Substrate release to install, any release upstream publishes, and defaults to v1.0.0.
+`version` picks the Agent Substrate release to install, any release upstream publishes, and defaults to v1.0.1.
 
 The modules install straight from what upstream publishes: the tag's own manifests (`manifests/ate-install/`), resource definitions (`manifests/ate-install/generated/`) and database setup script (`pkg/postgressetup/setup.sql`), read from `raw.githubusercontent.com` at deploy time, and every image upstream's manifests name pinned by the digest `ghcr.io` serves for the tag, as upstream's own installer pins them. Nothing is copied or republished.
 
@@ -99,7 +99,7 @@ The modules install straight from what upstream publishes: the tag's own manifes
 
 - **Observed:** Agent Substrate v1.2.0 has no manifests/ate-install/components/cordon-system-infra-components/kustomization.yaml.
 - **Meaning:** v1.2.0 is not a release upstream published, or upstream moved a file this module's composition reads.
-- **Next step:** set spec.version to a published release, or leave it empty for v1.0.0; a published release that moved this file needs a catalog update.
+- **Next step:** set spec.version to a published release, or leave it empty for v1.0.1; a published release that moved this file needs a catalog update.
 
 A release that removes a flag the modules set fails the component's rollout instead, since nothing short of running it shows that. The resource definitions are the release's own, so a release that changes them installs its changes; a rollback one minor back restores that release's definitions, as upstream's rollback does (`docs/guides/upgrade.md`).
 
@@ -117,8 +117,8 @@ Upstream's policy: the API server migrates its database schema irreversibly on i
 
 An apply that breaks the policy stops at plan time, before anything changes:
 
-- **Observed:** Deployment ate-system/ate-api-server records Agent Substrate v0.6.0 on this cluster, and this KubernetesAgentSubstrate installs v1.0.0.
-- **Meaning:** Agent Substrate does not move from v0.6.0 to v1.0.0 in place: before 1.0 every minor release is a reinstall.
+- **Observed:** Deployment ate-system/ate-api-server records Agent Substrate v0.6.0 on this cluster, and this KubernetesAgentSubstrate installs v1.0.1.
+- **Meaning:** Agent Substrate does not move from v0.6.0 to v1.0.1 in place: before 1.0 every minor release is a reinstall.
 - **Next step:** back up what you need, destroy this resource, clear the database it used (`kubectl -n ate-system delete pvc data-postgres-0` for the bundled one, or drop the schema of an external one), replace every node that ran v0.6.0, and apply again; or set `version` back to the installed release.
 
 When this catalog later composes a new shape, an installation of the old one is re-applied from it only when the upgrade rule allows the move: the next minor from 1.0 moves in place, while a skipped minor, a new major or a release before 1.0 is a reinstall.
@@ -139,7 +139,7 @@ Destroy runs in reverse: the default SandboxConfig first, while the controller t
 
 ## Parity accounting
 
-Built for 100% parity with every setting upstream's installer and its components offer at v1.0.0. A setting left unset keeps upstream's value: the module writes a flag only when it differs from upstream's default, except the three upstream's installer always writes (the API server's bootstrap owners, the identity server's issuer, the Envoy router's allowed clients).
+Built for 100% parity with every setting upstream's installer and its components offer at v1.0.1. A setting left unset keeps upstream's value: the module writes a flag only when it differs from upstream's default, except the three upstream's installer always writes (the API server's bootstrap owners, the identity server's issuer, the Envoy router's allowed clients).
 
 ### Installer settings
 

@@ -148,7 +148,7 @@ spec:
     tracesSamplerRatio: 0.5
     workerLogsExporters:
       - console
-  version: v1.0.0
+  version: v1.0.1
   previewGates:
     - GoldenEgressPolicy
   identityServer:

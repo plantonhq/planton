@@ -2,7 +2,7 @@
 # Deployment as this kind leaves it, carrying the kind's ownership label and
 # the release stamp of v0.6.0, the last release before 1.0. Upstream squashed
 # its migrations up to v0.6.0, so a v0.x installation is a reinstall to reach
-# the pinned v1.0.0, and the deploy must refuse at plan with the
+# the pinned v1.0.1, and the deploy must refuse at plan with the
 # backup, destroy and clear steps, and leave the stamp as it was. The
 # fixture owns the namespace, so the control plane runs with
 # createNamespace off. A pause container is enough: the refusal reads the

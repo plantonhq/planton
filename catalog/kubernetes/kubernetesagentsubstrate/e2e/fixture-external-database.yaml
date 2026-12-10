@@ -58,7 +58,7 @@ spec:
                 - -q
                 - -O
                 - /setup/setup.sql
-                - https://raw.githubusercontent.com/agent-substrate/substrate/v1.0.0/pkg/postgressetup/setup.sql
+                - https://raw.githubusercontent.com/agent-substrate/substrate/v1.0.1/pkg/postgressetup/setup.sql
               volumeMounts:
                 - name: setup
                   mountPath: /setup

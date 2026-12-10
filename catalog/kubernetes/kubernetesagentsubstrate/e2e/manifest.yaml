@@ -203,7 +203,7 @@ spec:
   imageRegistry: mirror.example.com/substrate
   imagePullSecrets:
     - mirror-pull
-  version: v1.0.0
+  version: v1.0.1
   previewGates:
     - ALL
   identityServer:

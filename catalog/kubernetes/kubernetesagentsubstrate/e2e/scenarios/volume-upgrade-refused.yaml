@@ -1,6 +1,6 @@
 # THE MINOR-RELEASE REFUSAL, from the database volume: the bundled
 # database's volume (the fixture) was written by minor 0.6 and outlived its
-# installation. Installing v1.0.0 over it would misread that data
+# installation. Installing v1.0.1 over it would misread that data
 # irreversibly, so the deploy must be refused at plan, naming the volume
 # and how to clear it.
 apiVersion: kubernetes.planton.dev/v1alpha1

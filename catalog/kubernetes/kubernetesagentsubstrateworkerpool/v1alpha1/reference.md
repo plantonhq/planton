@@ -18,7 +18,7 @@ which is how a pool serves more actors than it holds at once.
 
 100% fidelity with the upstream WorkerPool custom resource
 (ate.dev/v1), pinned to the definition of the Agent Substrate release
-KubernetesAgentSubstrate composes (v1.0.0) and held to it by the mirror
+KubernetesAgentSubstrate composes (v1.0.1) and held to it by the mirror
 test. The upstream spec follows the Planton envelope directly:
 the size, the worker image, the worker pods' placement and resources, and
 the sandbox class the pool runs.
@@ -48,7 +48,7 @@ adds a NetworkPolicy that admits only Substrate's router to the workers.
 # The full surface, for offline proofs (tofu plan, pulumi preview, a server
 # dry run): every field of the pool, with literal values where the lanes
 # reference fixtures (the worker image the control plane publishes for
-# v1.0.0, the ServiceAccount, the PriorityClass and a SandboxConfig).
+# v1.0.1, the ServiceAccount, the PriorityClass and a SandboxConfig).
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesAgentSubstrateWorkerPool
 metadata:
@@ -62,7 +62,7 @@ spec:
     planton.dev/e2e-note: full-surface
   replicas: 2
   workerImage:
-    value: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.0.0@sha256:f8987236c6256f58c4b2625e543b43f4ae4bdded6ee6821c03d966effb7c0f17
+    value: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.0.1@sha256:fd0c6a46d6c69d485856171e632906e774594bea9d00011a4d7038be3e084a2a
   template:
     labels:
       team: platform

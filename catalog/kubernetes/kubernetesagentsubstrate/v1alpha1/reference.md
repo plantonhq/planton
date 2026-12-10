@@ -284,7 +284,7 @@ spec:
   imageRegistry: mirror.example.com/substrate
   imagePullSecrets:
     - mirror-pull
-  version: v1.0.0
+  version: v1.0.1
   previewGates:
     - ALL
   identityServer:
@@ -532,7 +532,7 @@ spec:
 | `spec.cordonSystemInfraComponents` | `bool` |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
-| `spec.version` | `string` |  | `v1.0.0` |  |
+| `spec.version` | `string` |  | `v1.0.1` |  |
 | `spec.previewGates` | `[]string` |  |  |  |
 | `spec.identityServer` | `KubernetesAgentSubstrateIdentityServer` |  |  |  |
 | `spec.identityServer.replicas` | `int32` |  | `2` |  |
@@ -2534,7 +2534,7 @@ is a reinstall, refused over an existing installation. Redeploy worker
 pools after a move, so their workers run the new release's worker
 image.
 
-- default: `v1.0.0`
+- default: `v1.0.1`
 - rule: {"string":{"pattern":"^v[0-9]+\\.[0-9]+\\.[0-9]+$"}}
 
 ### spec.previewGates

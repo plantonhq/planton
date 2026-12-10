@@ -1,7 +1,7 @@
 # Least-privilege permissions the IaC runner's Kubernetes principal needs to
 # provision, update, and destroy this component with the platform modules.
 # Every entry is `derived` (static analysis of the module sources plus the
-# document census of upstream's v1.0.0 release, the one the modules are
+# document census of upstream's v1.0.1 release, the one the modules are
 # written against, cited in
 # notes) until the live capture lane upgrades it to `proven`. Schema:
 # iac/catalogkindpermissions/v1.

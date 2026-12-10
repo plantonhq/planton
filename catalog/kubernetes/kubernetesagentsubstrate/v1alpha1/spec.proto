@@ -242,7 +242,7 @@ message KubernetesAgentSubstrateSpec {
    * image.
    */
   optional string version = 18 [
-    (dev.planton.shared.options.default) = "v1.0.0",
+    (dev.planton.shared.options.default) = "v1.0.1",
     (buf.validate.field).string.pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
   ];
 

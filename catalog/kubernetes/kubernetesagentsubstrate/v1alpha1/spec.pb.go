@@ -3925,7 +3925,7 @@ const file_catalog_kubernetes_kubernetesagentsubstrate_v1alpha1_spec_proto_rawDe
 	"\x0eimage_registry\x18\x10 \x01(\tB\xbb\x01\xbaH\xb7\x01\xba\x01\xb0\x01\n" +
 	"\x15image_registry_format\x12iimage_registry is a registry root such as \"mirror.example.com/substrate\": no scheme and no trailing slash\x1a,!this.endsWith('/') && !this.contains('://')\xd8\x01\x01R\rimageRegistry\x12x\n" +
 	"\x12image_pull_secrets\x18\x11 \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12I\n" +
-	"\aversion\x18\x12 \x01(\tB*\xbaH\x1dr\x1b2\x19^v[0-9]+\\.[0-9]+\\.[0-9]+$\x8a\xa6\x1d\x06v1.0.0H\x00R\aversion\x88\x01\x01\x12x\n" +
+	"\aversion\x18\x12 \x01(\tB*\xbaH\x1dr\x1b2\x19^v[0-9]+\\.[0-9]+\\.[0-9]+$\x8a\xa6\x1d\x06v1.0.1H\x00R\aversion\x88\x01\x01\x12x\n" +
 	"\rpreview_gates\x18\x13 \x03(\tBS\xbaHP\x92\x01M\x18\x01\"IrGR\x03ALLR\x0fExternalVolumesR\x12GoldenEgressPolicyR\x1bPerTemplateSnapshotLocationR\fpreviewGates\x12\x89\x01\n" +
 	"\x0fidentity_server\x18\x14 \x01(\v2`.dev.planton.kubernetes.kubernetesagentsubstrate.v1alpha1.KubernetesAgentSubstrateIdentityServerR\x0eidentityServer\"$\n" +
 	"\vClusterSize\x12\t\n" +

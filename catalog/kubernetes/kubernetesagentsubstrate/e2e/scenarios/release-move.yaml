@@ -1,0 +1,48 @@
+# THE IN-PLACE RELEASE MOVE: install the release before the kind's default,
+# then redeploy from release-move.to.yaml, which names no version, so the
+# same installation moves to the default in place. Upstream moves a patch,
+# and from 1.0 the next minor, without a reinstall; the verifier asserts after
+# each act that every workload rolled out, the definitions and the API server
+# carry that act's release, and the API answers from the outputs alone. When
+# the kind's default moves, this act's version moves to the release it
+# replaced.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesAgentSubstrate
+metadata:
+  name: e2e-ate-move
+  annotations:
+    planton.dev/e2e-cluster-profile: "pod-certificates"
+    planton.dev/e2e-upgrade-manifest: release-move.to.yaml
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-namespace.yaml, catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-s3-store.yaml, catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-s3-credentials.yaml"
+spec:
+  version: v1.0.0
+  namespace:
+    value: ate-system
+  # Only minimal.yaml keeps definitions behind on the shared cluster.
+  crds:
+    keepOnUninstall: false
+  platform:
+    generic:
+      serviceAccountIssuer: https://kubernetes.default.svc.cluster.local
+  database:
+    bundled:
+      volumeSize: 2Gi
+  storage:
+    s3:
+      endpoint:
+        valueFrom:
+          name: e2e-ate-s3
+      bucket: substrate-snapshots
+      credentials:
+        secretName:
+          value: substrate-s3
+  apiServer:
+    authorization:
+      bootstrapOwners:
+        - system:serviceaccount:e2e-ate-probe:e2e-ate-client
+  router:
+    allowedClientSpiffeIds:
+      - spiffe://cluster.local/ns/e2e-ate-probe/sa/e2e-ate-client
+  egress:
+    credentialProvider:
+      disabled: {}

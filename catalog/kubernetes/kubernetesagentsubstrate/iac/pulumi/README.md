@@ -1,6 +1,6 @@
 # KubernetesAgentSubstrate Pulumi Module
 
-Installs the Agent Substrate control plane of the release `spec.version` names (v1.0.0 when unset) straight from what upstream publishes: the tag's own files and definitions, and every image pinned by the digest upstream's registry serves (`module/release.go`), composed the way upstream's installer composes them, with the typed spec applied onto upstream's own objects. A new upstream release needs nothing from Planton; `release.go` says what does. The exact semantic twin of the Terraform module (`../tf/`).
+Installs the Agent Substrate control plane of the release `spec.version` names (v1.0.1 when unset) straight from what upstream publishes: the tag's own files and definitions, and every image pinned by the digest upstream's registry serves (`module/release.go`), composed the way upstream's installer composes them, with the typed spec applied onto upstream's own objects. A new upstream release needs nothing from Planton; `release.go` says what does. The exact semantic twin of the Terraform module (`../tf/`).
 
 ## Layout
 

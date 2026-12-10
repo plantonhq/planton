@@ -31,11 +31,11 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 	}
 	type lane struct {
 		create, bundled, agentgateway, keep, refused, policy, gcs bool
-		provider, installed                                       string
+		provider, installed, release                              string
 		grants                                                    []agentSubstrateGrant
 		crds                                                      []string
 	}
-	kind := lane{bundled: true, policy: true, provider: "disabled", crds: agentSubstrateCrds}
+	kind := lane{bundled: true, policy: true, provider: "disabled", release: agentSubstrateRelease, crds: agentSubstrateCrds}
 	with := func(edit func(*lane)) lane { l := kind; edit(&l); return l }
 	cases := map[string]lane{
 		"minimal.yaml":                     with(func(l *lane) { l.keep = true }),
@@ -53,6 +53,8 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 		}),
 		"upgrade-refused.yaml":        with(func(l *lane) { l.keep, l.refused, l.installed = true, true, "v0.6.0" }),
 		"volume-upgrade-refused.yaml": with(func(l *lane) { l.keep, l.refused, l.installed = true, true, "v0.6" }),
+		"release-move.yaml":           with(func(l *lane) { l.release = "v1.0.0" }),
+		"release-move.to.yaml":        kind,
 	}
 	files, err := filepath.Glob(filepath.Join(agentSubstrateScenarios, "*.yaml"))
 	if err != nil || len(files) != len(cases) {
@@ -64,13 +66,13 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 			got := lane{
 				create: v.CreateNamespace, bundled: v.BundledDatabase, agentgateway: v.Agentgateway,
 				keep: v.KeepOnUninstall, refused: v.DeployRefused, policy: v.EnforcesNetworkPolicy, gcs: v.GcsBucket != "",
-				provider: v.CredentialProvider, installed: v.ExpectedVersion, grants: v.Grants, crds: v.CRDs,
+				provider: v.CredentialProvider, installed: v.ExpectedVersion, release: v.ChartVersion, grants: v.Grants, crds: v.CRDs,
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("read %+v, want %+v", got, want)
 			}
-			if v.ChartVersion != agentSubstrateRelease || v.SourceLabel != agentSubstrateBundle {
-				t.Errorf("stamps version=%q source=%q, want %s %s", v.ChartVersion, v.SourceLabel, agentSubstrateRelease, agentSubstrateBundle)
+			if v.SourceLabel != agentSubstrateBundle {
+				t.Errorf("stamps source=%q, want %s", v.SourceLabel, agentSubstrateBundle)
 			}
 		})
 	}

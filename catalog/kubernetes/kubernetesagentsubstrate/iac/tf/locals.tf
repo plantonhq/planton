@@ -21,7 +21,7 @@ locals {
   # installs with this module as long as upstream keeps what the composition
   # reads (release.go says what a new release needs: nothing from Planton).
   # MUST equal the Pulumi module's vars.Release (a test holds them equal).
-  release                    = "v1.0.0"
+  release                    = "v1.0.1"
   bundle_name                = "agent-substrate"
   namespace                  = "ate-system"
   pod_certificates_namespace = "podcertificate-controller-system"

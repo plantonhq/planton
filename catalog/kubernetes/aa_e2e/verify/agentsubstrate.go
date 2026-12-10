@@ -24,7 +24,7 @@ import (
 // version a manifest that sets none installs).
 const (
 	agentSubstrateKind               = "KubernetesAgentSubstrate"
-	agentSubstrateRelease            = "v1.0.0"
+	agentSubstrateRelease            = "v1.0.1"
 	agentSubstrateBundle             = "agent-substrate"
 	agentSubstrateNamespace          = "ate-system"
 	agentSubstratePodCertNamespace   = "podcertificate-controller-system"
@@ -173,7 +173,9 @@ func newAgentSubstrateVerifier(manifestPath string) *AgentSubstrateVerifier {
 	if expected := manifestAnnotation(manifestPath, "planton.dev/e2e-expect-crds"); expected != "" {
 		crds = strings.Split(expected, ",")
 	}
-	v.helmCRDLifecycle = readHelmCRDLifecycle(manifestPath, agentSubstrateRelease, agentSubstrateBundle, crds)
+	// The definitions carry the release this manifest installs, which is the
+	// kind's default only when the manifest names none.
+	v.helmCRDLifecycle = readHelmCRDLifecycle(manifestPath, v.Version, agentSubstrateBundle, crds)
 	return v
 }
 

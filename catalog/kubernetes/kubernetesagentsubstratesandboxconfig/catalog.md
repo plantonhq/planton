@@ -1,6 +1,6 @@
 # Agent Substrate Sandbox Config
 
-Declares an Agent Substrate SandboxConfig: the exact sandbox runtime an actor boots with — the gVisor release, or a microVM's hypervisor, kernel and root filesystem — as versions of files checked by SHA-256, rolled forward and back by moving the default. Worker pools resolve the config and keep it from deletion, and the actors on them boot its default version. The spec is faithful to the upstream `ate.dev/v1` SandboxConfig (pinned to Agent Substrate v1.0.0) — this is how a team pins, rolls out and rolls back the runtime its agents run in.
+Declares an Agent Substrate SandboxConfig: the exact sandbox runtime an actor boots with — the gVisor release, or a microVM's hypervisor, kernel and root filesystem — as versions of files checked by SHA-256, rolled forward and back by moving the default. Worker pools resolve the config and keep it from deletion, and the actors on them boot its default version. The spec is faithful to the upstream `ate.dev/v1` SandboxConfig (pinned to Agent Substrate v1.0.1) — this is how a team pins, rolls out and rolls back the runtime its agents run in.
 
 ## What Gets Created
 
