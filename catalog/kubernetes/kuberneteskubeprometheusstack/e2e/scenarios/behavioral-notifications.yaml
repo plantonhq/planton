@@ -10,6 +10,8 @@
 #     the catch-all channel route after it, the Discord channel, titled
 #     "[e2e] notification-proof: E2ENotificationProof" with no trace of
 #     "acme" (the root receiver alone would never see a claimed alert);
+#   - the message shows the declared detail labels, one line per alert
+#     ("• checkout-api · read"), and still never the undeclared ones;
 #   - an alert with neither a component nor a job label reaches the channel
 #     titled "[e2e] cluster: E2EClusterWideProof" (it is about the cluster);
 #   - a rotated credential is picked up with no restart.
@@ -64,6 +66,10 @@ spec:
                 operator: matches_regex
                 value: .+
             receiver: channel
+      message:
+        detail_labels:
+          - subject
+          - phase
       heartbeat:
         url: http://notification-sink.e2e-kps-notify.svc.cluster.local:8080/heartbeat/e2e
         bearer_token:

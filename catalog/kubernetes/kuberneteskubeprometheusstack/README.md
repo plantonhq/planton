@@ -111,7 +111,8 @@ pre-loaded with the matching dashboards.
 - **`spec.alertmanager`**: enabled, replicas (3 = quorum HA),
   retention, disk_size, `notifications` (typed delivery: Discord,
   Pushover and webhook receivers, a routing tree, a dead-man's-switch
-  heartbeat; every credential a managed-secret reference the module
+  heartbeat, the message's title labels and the detail labels it shows
+  per alert; every credential a managed-secret reference the module
   mounts from its own Secret), or `config_yaml` for integrations not
   typed yet (never inline a credential there)
 - **`spec.grafana`**: enabled (default true), `admin_secret`

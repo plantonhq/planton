@@ -297,6 +297,7 @@ locals {
 
   notification_env_label       = local.notifications == null ? "" : try(coalesce(local.notifications.message.environment_label), "environment")
   notification_component_label = local.notifications == null ? "" : try(coalesce(local.notifications.message.component_label), "component")
+  notification_detail_labels   = local.notifications == null ? [] : try(local.notifications.message.detail_labels, null) == null ? [] : local.notifications.message.detail_labels
 
   # Deterministic Secret keys: <receiver>-<integration>-<index>-<field>,
   # plus heartbeat-bearer-token (twin: the Pulumi module's key format).
@@ -317,18 +318,31 @@ locals {
   notification_title = "{{ template \"planton.title\" . }}"
   notification_text  = "{{ template \"planton.text\" . }}"
 
+  # One line per alert (the first ten) with its values for the declared
+  # detail labels, in order, joined by " · "; an alert carrying none of them
+  # gets no line, and no declared labels means no text at all (twin:
+  # notificationDetails, held equal by template_twin_test.go). The names are
+  # validated to [a-zA-Z_][a-zA-Z0-9_]*, so quoting them is safe.
+  notification_detail_names = join(" ", [for name in local.notification_detail_labels : "\"${name}\""])
+  notification_detail_line  = <<EOT
+{{ range $i, $a := .Alerts }}{{ if lt $i 10 }}{{ $line := "" }}{{ range $name := stringSlice ${local.notification_detail_names} }}{{ with index $a.Labels $name }}{{ if $line }}{{ $line = printf "%s · %s" $line . }}{{ else }}{{ $line = . }}{{ end }}{{ end }}{{ end }}{{ with $line }}
+• {{ . }}{{ end }}{{ end }}{{ end }}
+EOT
+  notification_details      = length(local.notification_detail_labels) == 0 ? "" : trimsuffix(local.notification_detail_line, "\n")
+
   # The one message shape every Discord and Pushover notification carries
   # (twin: notificationTemplate, byte for byte, held equal by the Pulumi
   # module's template_twin_test.go). The title leads with environment and
   # component (else the scrape job, else "cluster": the alert is about the
   # whole cluster); the body is the first alert's customer_impact (else
-  # summary, else name), a count when the group holds more, and the runbook.
-  # It renders ONLY those labels and annotations: never description,
-  # namespace or pod, because on a shared cluster a namespace can name a
+  # summary, else name), a count when the group holds more, the detail
+  # lines, and the runbook. It renders ONLY those labels and annotations:
+  # never description, namespace or pod unless the manifest names one as a
+  # detail label, because on a shared cluster a namespace can name a
   # customer and upstream rule descriptions interpolate it.
   notification_template = <<EOT
 {{ define "planton.title" }}{{ if eq .Status "resolved" }}[RESOLVED] {{ end }}[{{ or (index .CommonLabels "${local.notification_env_label}") "unknown" }}] {{ or (index .CommonLabels "${local.notification_component_label}") .CommonLabels.job "cluster" }}: {{ .CommonLabels.alertname }}{{ end }}
-{{ define "planton.text" }}{{ with index .Alerts 0 }}{{ or .Annotations.customer_impact .Annotations.summary .Labels.alertname }}{{ end }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }} alerts){{ end }}{{ with (index .Alerts 0).Annotations.runbook_url }}
+{{ define "planton.text" }}{{ with index .Alerts 0 }}{{ or .Annotations.customer_impact .Annotations.summary .Labels.alertname }}{{ end }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }} alerts){{ end }}${local.notification_details}{{ with (index .Alerts 0).Annotations.runbook_url }}
 Runbook: {{ . }}{{ end }}{{ end }}
 EOT
 

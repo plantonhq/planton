@@ -158,6 +158,7 @@ variable "spec" {
         message = optional(object({
           environment_label = optional(string)
           component_label   = optional(string)
+          detail_labels     = optional(list(string), [])
         }))
       }))
     }))

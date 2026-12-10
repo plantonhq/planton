@@ -621,11 +621,13 @@ message KubernetesKubePrometheusStackAlertmanager {
  * and info for the same alert in the same namespace) are kept.
  *
  * THE MESSAGE: every Discord and Pushover notification carries the title
- * `[<environment>] <component>: <alertname>` and, per alert, its
- * `customer_impact` annotation (else its `summary`) and `runbook_url`. Only
- * those labels and annotations are rendered — never `description`,
- * `namespace` or `pod`, because on a shared cluster a namespace can name a
- * customer and upstream rule descriptions interpolate it.
+ * `[<environment>] <component>: <alertname>`, the first alert's
+ * `customer_impact` annotation (else its `summary`), and its `runbook_url`;
+ * under the first line, one line per alert with the values of the labels
+ * `message.detail_labels` names. Only those labels and annotations are
+ * rendered — never `description`, `namespace` or `pod` unless declared,
+ * because on a shared cluster a namespace can name a customer and upstream
+ * rule descriptions interpolate it.
  */
 message KubernetesKubePrometheusStackAlertNotifications {
   /**
@@ -988,8 +990,9 @@ message KubernetesKubePrometheusStackAlertHeartbeat {
 }
 
 /**
- * Which alert labels name the environment and the component in every
- * message title.
+ * What every Discord and Pushover message shows: which alert labels name the
+ * environment and the component in its title, and which labels it may show
+ * under its first line, one line per alert.
  */
 message KubernetesKubePrometheusStackAlertMessage {
   /**
@@ -1009,6 +1012,30 @@ message KubernetesKubePrometheusStackAlertMessage {
     (dev.planton.shared.options.default) = "component",
     (buf.validate.field).string.pattern = "^[a-zA-Z_][a-zA-Z0-9_]*$"
   ];
+
+  /**
+   * The labels a message may show, so the person reading it learns which
+   * thing broke without opening a dashboard: one line per alert in the
+   * notification (the first ten), its values for these labels in this
+   * order, joined by " · " (`• prod-db · eu-west-1`). A label an alert
+   * lacks is skipped; an alert with none of them gets no line. Empty (the
+   * default): no lines, only the title, the first alert's customer_impact
+   * or summary, a count and the runbook.
+   *
+   * Every value of a label named here is sent to every receiver's channel,
+   * so name only labels whose values never carry what the channel's
+   * readers may not see: a customer's name, a tenant's namespace, an
+   * address, a secret. A label your own rules fill from a closed set (a
+   * page pattern, an error type, a service name) is the intended use;
+   * `namespace`, `pod` and `instance` on a shared cluster are not.
+   */
+  repeated string detail_labels = 3 [(buf.validate.field).repeated = {
+    unique: true
+    max_items: 12
+    items: {
+      string: {pattern: "^[a-zA-Z_][a-zA-Z0-9_]*$"}
+    }
+  }];
 }
 
 /**

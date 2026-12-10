@@ -62,6 +62,7 @@ func buildNotifications(locals *Locals) *notifications {
 		return nil
 	}
 	envLabel, componentLabel := notificationLabels(n)
+	detailLabels := n.GetMessage().GetDetailLabels()
 	secretFile := func(key string) string {
 		return alertmanagerSecretsRoot + "/" + locals.NotificationsSecretName + "/" + key
 	}
@@ -142,7 +143,7 @@ func buildNotifications(locals *Locals) *notifications {
 			"receivers": receivers,
 		},
 		TemplateFiles: map[string]interface{}{
-			notificationsTemplateFile: notificationTemplate(envLabel, componentLabel),
+			notificationsTemplateFile: notificationTemplate(envLabel, componentLabel, detailLabels),
 		},
 		SecretData: data,
 	}
@@ -235,18 +236,43 @@ func notificationLabels(n *kuberneteskubeprometheusstackv1alpha1.KubernetesKubeP
 // alert with no component is titled by its scrape job, and one with neither,
 // such as an overcommit sum, by "cluster": it is about the whole cluster);
 // the body is the first alert's customer_impact (else summary, else name), a
-// count when the group holds more, and the runbook. It renders ONLY those
-// labels and annotations: never description, namespace or pod, because on a
-// shared cluster a namespace can name a customer and upstream rule
-// descriptions interpolate it. The label names are validated to
-// [a-zA-Z_][a-zA-Z0-9_]*, so interpolating them is safe. The OpenTofu
-// module's notification_template is its byte-for-byte twin
-// (template_twin_test.go).
-func notificationTemplate(envLabel, componentLabel string) string {
+// count when the group holds more, one line per alert with its declared
+// detail labels (notificationDetails), and the runbook. It renders ONLY
+// those labels and annotations: never description, namespace or pod unless
+// the manifest names one as a detail label, because on a shared cluster a
+// namespace can name a customer and upstream rule descriptions interpolate
+// it. The label names are validated to [a-zA-Z_][a-zA-Z0-9_]*, so
+// interpolating them is safe. The OpenTofu module's notification_template is
+// its byte-for-byte twin (template_twin_test.go).
+func notificationTemplate(envLabel, componentLabel string, detailLabels []string) string {
 	return `{{ define "planton.title" }}{{ if eq .Status "resolved" }}[RESOLVED] {{ end }}[{{ or (index .CommonLabels "` + envLabel + `") "unknown" }}] {{ or (index .CommonLabels "` + componentLabel + `") .CommonLabels.job "cluster" }}: {{ .CommonLabels.alertname }}{{ end }}
-{{ define "planton.text" }}{{ with index .Alerts 0 }}{{ or .Annotations.customer_impact .Annotations.summary .Labels.alertname }}{{ end }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }} alerts){{ end }}{{ with (index .Alerts 0).Annotations.runbook_url }}
+{{ define "planton.text" }}{{ with index .Alerts 0 }}{{ or .Annotations.customer_impact .Annotations.summary .Labels.alertname }}{{ end }}{{ if gt (len .Alerts) 1 }} ({{ len .Alerts }} alerts){{ end }}` + notificationDetails(detailLabels) + `{{ with (index .Alerts 0).Annotations.runbook_url }}
 Runbook: {{ . }}{{ end }}{{ end }}
 `
+}
+
+// notificationDetails renders spec.alertmanager.notifications.message.
+// detail_labels: for each of the notification's first ten alerts, one line
+// of its values for those labels, in their declared order, joined by " · ";
+// an alert carrying none of them gets no line. No labels, no text: the
+// message is exactly the shape it has without the field. The OpenTofu
+// module's notification_detail_line is its twin (template_twin_test.go).
+func notificationDetails(detailLabels []string) string {
+	if len(detailLabels) == 0 {
+		return ""
+	}
+	return `{{ range $i, $a := .Alerts }}{{ if lt $i 10 }}{{ $line := "" }}{{ range $name := stringSlice ` + quotedLabelNames(detailLabels) + ` }}{{ with index $a.Labels $name }}{{ if $line }}{{ $line = printf "%s · %s" $line . }}{{ else }}{{ $line = . }}{{ end }}{{ end }}{{ end }}{{ with $line }}
+• {{ . }}{{ end }}{{ end }}{{ end }}`
+}
+
+// quotedLabelNames renders label names as template string literals, space
+// separated: the arguments of stringSlice.
+func quotedLabelNames(names []string) string {
+	quoted := make([]string, 0, len(names))
+	for _, name := range names {
+		quoted = append(quoted, `"`+name+`"`)
+	}
+	return strings.Join(quoted, " ")
 }
 
 // pushoverPriority renders the priority as a template: a firing alert

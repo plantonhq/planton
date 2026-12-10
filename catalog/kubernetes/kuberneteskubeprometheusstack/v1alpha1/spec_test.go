@@ -1,6 +1,7 @@
 package kuberneteskubeprometheusstackv1alpha1
 
 import (
+	"fmt"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -464,6 +465,30 @@ var _ = ginkgo.Describe("KubernetesKubePrometheusStack Validation Tests", func()
 
 			ginkgo.It("an environment label with a dot should fail", func() {
 				n.Message = &KubernetesKubePrometheusStackAlertMessage{EnvironmentLabel: stringPtr("planton.env")}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("detail labels naming what broke should be valid", func() {
+				n.Message = &KubernetesKubePrometheusStackAlertMessage{DetailLabels: []string{"app", "route", "rpc", "code"}}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+			})
+
+			ginkgo.It("a detail label with a dot should fail", func() {
+				n.Message = &KubernetesKubePrometheusStackAlertMessage{DetailLabels: []string{"app.kubernetes.io/name"}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("a detail label named twice should fail", func() {
+				n.Message = &KubernetesKubePrometheusStackAlertMessage{DetailLabels: []string{"route", "route"}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("more than twelve detail labels should fail", func() {
+				labels := make([]string, 13)
+				for i := range labels {
+					labels[i] = fmt.Sprintf("label_%d", i)
+				}
+				n.Message = &KubernetesKubePrometheusStackAlertMessage{DetailLabels: labels}
 				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 			})
 		})

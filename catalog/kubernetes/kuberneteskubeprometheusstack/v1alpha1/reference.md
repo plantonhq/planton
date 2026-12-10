@@ -394,6 +394,7 @@ spec:
 | `spec.alertmanager.notifications.message` | `KubernetesKubePrometheusStackAlertMessage` |  |  |  |
 | `spec.alertmanager.notifications.message.environmentLabel` | `string` |  | `environment` |  |
 | `spec.alertmanager.notifications.message.componentLabel` | `string` |  | `component` |  |
+| `spec.alertmanager.notifications.message.detailLabels` | `[]string` |  |  |  |
 | `spec.grafana` | `KubernetesKubePrometheusStackGrafana` |  |  |  |
 | `spec.grafana.enabled` | `bool` |  | `true` |  |
 | `spec.grafana.adminSecret` | `KubernetesKubePrometheusStackGrafanaAdminSecret` |  |  |  |
@@ -1458,6 +1459,27 @@ neither (an overcommit sum, a cluster-wide aggregate) by `cluster`.
 
 - default: `component`
 - rule: {"string":{"pattern":"^[a-zA-Z_][a-zA-Z0-9_]*$"}}
+
+### spec.alertmanager.notifications.message.detailLabels
+
+`[]string`
+
+The labels a message may show, so the person reading it learns which
+thing broke without opening a dashboard: one line per alert in the
+notification (the first ten), its values for these labels in this
+order, joined by " · " (`• prod-db · eu-west-1`). A label an alert
+lacks is skipped; an alert with none of them gets no line. Empty (the
+default): no lines, only the title, the first alert's customer_impact
+or summary, a count and the runbook.
+
+Every value of a label named here is sent to every receiver's channel,
+so name only labels whose values never carry what the channel's
+readers may not see: a customer's name, a tenant's namespace, an
+address, a secret. A label your own rules fill from a closed set (a
+page pattern, an error type, a service name) is the intended use;
+`namespace`, `pod` and `instance` on a shared cluster are not.
+
+- rule: {"repeated":{"maxItems":"12","unique":true,"items":{"string":{"pattern":"^[a-zA-Z_][a-zA-Z0-9_]*$"}}}}
 
 ### spec.grafana
 

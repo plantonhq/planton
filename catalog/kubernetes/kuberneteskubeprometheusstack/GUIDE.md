@@ -179,6 +179,15 @@ same day. Five things decide whether it works:
   shared cluster a namespace can name a customer. Put `environment` on
   every alert through `prometheus.external_labels`, and `component` on
   your own rules.
+- **Show which thing broke with `message.detail_labels`.** A title says
+  what kind of failure it is; the detail labels say where. Name the
+  labels your own rules fill from a closed set (a service, a page
+  pattern, an error type) and every message gains one line per alert,
+  `• checkout-api · read`, for the first ten alerts it carries (proven
+  live on both engines). Every value of a named label reaches every
+  receiver's channel, so never name one that can carry a customer or a
+  tenant: on a shared cluster that rules out `namespace`, `pod` and
+  `instance`.
 - **Pushover's emergency priority repeats until acknowledged**, even
   after the alert resolves: Alertmanager cannot cancel it (proven live:
   it kept ringing after the resolve and after the resolved notice, which

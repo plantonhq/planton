@@ -161,7 +161,7 @@ func TestNotificationsWithoutHeartbeatDropTheWatchdog(t *testing.T) {
 }
 
 func TestNotificationTemplateRendersNoCustomerLabel(t *testing.T) {
-	tmpl := notificationTemplate("environment", "component")
+	tmpl := notificationTemplate("environment", "component", nil)
 	for _, forbidden := range []string{"description", "namespace", ".pod", "SortedPairs", ".Labels.Values", "CommonAnnotations"} {
 		if strings.Contains(tmpl, forbidden) {
 			t.Errorf("the message template reads %q, which can carry a customer's name", forbidden)
@@ -172,6 +172,28 @@ func TestNotificationTemplateRendersNoCustomerLabel(t *testing.T) {
 	}
 	if !strings.Contains(tmpl, `.CommonLabels.job "cluster" }}`) {
 		t.Error("an alert with neither a component nor a job must be titled by its subject, the cluster")
+	}
+}
+
+func TestNotificationDetailsRenderOnlyTheDeclaredLabels(t *testing.T) {
+	if got := notificationDetails(nil); got != "" {
+		t.Errorf("no detail labels must render no text, got %q", got)
+	}
+	plain := notificationTemplate("environment", "component", nil)
+	detailed := notificationTemplate("environment", "component", []string{"app", "route"})
+	if strings.Contains(plain, "stringSlice") {
+		t.Error("a message without detail labels must not read any alert's labels")
+	}
+	if !strings.Contains(detailed, `stringSlice "app" "route"`) {
+		t.Errorf("the detail line must read exactly the declared labels, in order:\n%s", detailed)
+	}
+	if !strings.Contains(detailed, `{{ if lt $i 10 }}`) {
+		t.Error("the detail lines must stop at ten alerts, so a burst cannot outgrow a Discord message")
+	}
+	for _, forbidden := range []string{"SortedPairs", ".Labels.Values", "namespace", ".pod"} {
+		if strings.Contains(detailed, forbidden) {
+			t.Errorf("the detail line reads %q beyond the declared labels", forbidden)
+		}
 	}
 }
 

@@ -21,8 +21,9 @@ import (
 //   - amtool accepts the configuration Alertmanager actually loaded;
 //   - a synthetic page-class alert carrying customer-like labels reaches
 //     the pager webhook with its token and the Discord channel through the
-//     continuing route, titled with environment and component, with no
-//     trace of the customer (the message template's allowlist);
+//     continuing route, titled with environment and component, showing
+//     its declared detail labels on their own line, with no trace of the
+//     customer (the message template's allowlist);
 //   - an alert with neither a component nor a job label (the shape of a
 //     cluster-wide sum) is titled by its subject, the cluster;
 //   - a rotated credential is picked up with no restart (Alertmanager reads
@@ -46,6 +47,7 @@ const (
 	notifyExpectedTitle     = "[e2e] notification-proof: E2ENotificationProof"
 	notifyExpectedSummary   = "Synthetic notification proof."
 	notifyCustomerMarker    = "acme"
+	notifyExpectedDetail    = "• checkout-api · read"
 	notifyClusterWideAlert  = "E2EClusterWideProof"
 	notifyClusterWideTitle  = "[e2e] cluster: E2EClusterWideProof"
 	notifyAlertmanagerURL   = "http://localhost:9093"
@@ -96,6 +98,7 @@ func (v *KubePrometheusStackVerifier) proveNotifications(ctx context.Context, ku
 	if out, err := v.amtool(ctx, kubeconfig, alertmanagerPod, "alert", "add",
 		"alertname="+notifyProofAlert, "environment=e2e", "component=notification-proof",
 		"severity=page", "namespace=acme-corp", "pod=acme-corp-checkout-0",
+		"subject=checkout-api", "phase=read",
 		"--annotation=summary="+notifyExpectedSummary,
 		"--annotation=description=acme-corp checkout is failing for every acme-corp customer",
 		"--annotation=runbook_url=https://runbooks.example.com/e2e-notification-proof",
@@ -122,6 +125,9 @@ func (v *KubePrometheusStackVerifier) proveNotifications(ctx context.Context, ku
 	}
 	if !strings.Contains(discord.Body, notifyExpectedTitle) || !strings.Contains(discord.Body, notifyExpectedSummary) {
 		return errors.Errorf("NOTIFICATIONS: the Discord message does not lead with environment and component and the summary: %s", discord.Body)
+	}
+	if !strings.Contains(discord.Body, notifyExpectedDetail) {
+		return errors.Errorf("NOTIFICATIONS: the Discord message does not show the declared detail labels as %q: %s", notifyExpectedDetail, discord.Body)
 	}
 	if strings.Contains(strings.ToLower(discord.Body), notifyCustomerMarker) {
 		return errors.Errorf("NOTIFICATIONS: the Discord message carries a customer's name: %s", discord.Body)

@@ -1318,11 +1318,13 @@ func (x *KubernetesKubePrometheusStackAlertmanager) GetNotifications() *Kubernet
 // and info for the same alert in the same namespace) are kept.
 //
 // THE MESSAGE: every Discord and Pushover notification carries the title
-// `[<environment>] <component>: <alertname>` and, per alert, its
-// `customer_impact` annotation (else its `summary`) and `runbook_url`. Only
-// those labels and annotations are rendered — never `description`,
-// `namespace` or `pod`, because on a shared cluster a namespace can name a
-// customer and upstream rule descriptions interpolate it.
+// `[<environment>] <component>: <alertname>`, the first alert's
+// `customer_impact` annotation (else its `summary`), and its `runbook_url`;
+// under the first line, one line per alert with the values of the labels
+// `message.detail_labels` names. Only those labels and annotations are
+// rendered — never `description`, `namespace` or `pod` unless declared,
+// because on a shared cluster a namespace can name a customer and upstream
+// rule descriptions interpolate it.
 type KubernetesKubePrometheusStackAlertNotifications struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -2002,8 +2004,9 @@ func (x *KubernetesKubePrometheusStackAlertHeartbeat) GetInterval() string {
 }
 
 // *
-// Which alert labels name the environment and the component in every
-// message title.
+// What every Discord and Pushover message shows: which alert labels name the
+// environment and the component in its title, and which labels it may show
+// under its first line, one line per alert.
 type KubernetesKubePrometheusStackAlertMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -2014,8 +2017,24 @@ type KubernetesKubePrometheusStackAlertMessage struct {
 	// without it is titled by its scrape `job` instead, and one with
 	// neither (an overcommit sum, a cluster-wide aggregate) by `cluster`.
 	ComponentLabel *string `protobuf:"bytes,2,opt,name=component_label,json=componentLabel,proto3,oneof" json:"component_label,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// *
+	// The labels a message may show, so the person reading it learns which
+	// thing broke without opening a dashboard: one line per alert in the
+	// notification (the first ten), its values for these labels in this
+	// order, joined by " · " (`• prod-db · eu-west-1`). A label an alert
+	// lacks is skipped; an alert with none of them gets no line. Empty (the
+	// default): no lines, only the title, the first alert's customer_impact
+	// or summary, a count and the runbook.
+	//
+	// Every value of a label named here is sent to every receiver's channel,
+	// so name only labels whose values never carry what the channel's
+	// readers may not see: a customer's name, a tenant's namespace, an
+	// address, a secret. A label your own rules fill from a closed set (a
+	// page pattern, an error type, a service name) is the intended use;
+	// `namespace`, `pod` and `instance` on a shared cluster are not.
+	DetailLabels  []string `protobuf:"bytes,3,rep,name=detail_labels,json=detailLabels,proto3" json:"detail_labels,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesKubePrometheusStackAlertMessage) Reset() {
@@ -2060,6 +2079,13 @@ func (x *KubernetesKubePrometheusStackAlertMessage) GetComponentLabel() string {
 		return *x.ComponentLabel
 	}
 	return ""
+}
+
+func (x *KubernetesKubePrometheusStackAlertMessage) GetDetailLabels() []string {
+	if x != nil {
+		return x.DetailLabels
+	}
+	return nil
 }
 
 // *
@@ -3041,10 +3067,11 @@ const file_catalog_kubernetes_kuberneteskubeprometheusstack_v1alpha1_spec_proto_
 	"-spec.alertmanager.notifications.heartbeat.url\x12/a heartbeat url starts with http:// or https://\x1a9this.startsWith('https://') || this.startsWith('http://')\xc8\x01\x01R\x03url\x12[\n" +
 	"\fbearer_token\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\vbearerToken\x12=\n" +
 	"\binterval\x18\x03 \x01(\tB\x1c\xbaH\x13r\x112\x0f^[0-9]+(s|m|h)$\x8a\xa6\x1d\x021mH\x00R\binterval\x88\x01\x01B\v\n" +
-	"\t_interval\"\x93\x02\n" +
+	"\t_interval\"\xe2\x02\n" +
 	")KubernetesKubePrometheusStackAlertMessage\x12`\n" +
 	"\x11environment_label\x18\x01 \x01(\tB.\xbaH\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$\x8a\xa6\x1d\venvironmentH\x00R\x10environmentLabel\x88\x01\x01\x12Z\n" +
-	"\x0fcomponent_label\x18\x02 \x01(\tB,\xbaH\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$\x8a\xa6\x1d\tcomponentH\x01R\x0ecomponentLabel\x88\x01\x01B\x14\n" +
+	"\x0fcomponent_label\x18\x02 \x01(\tB,\xbaH\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$\x8a\xa6\x1d\tcomponentH\x01R\x0ecomponentLabel\x88\x01\x01\x12M\n" +
+	"\rdetail_labels\x18\x03 \x03(\tB(\xbaH%\x92\x01\"\x10\f\x18\x01\"\x1cr\x1a2\x18^[a-zA-Z_][a-zA-Z0-9_]*$R\fdetailLabelsB\x14\n" +
 	"\x12_environment_labelB\x12\n" +
 	"\x10_component_label\"\xac\x04\n" +
 	"$KubernetesKubePrometheusStackGrafana\x12'\n" +
