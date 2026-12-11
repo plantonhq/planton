@@ -15,9 +15,20 @@ import "shared/options/options.proto";
 //
 // Supported connection strategies:
 // - Database: auth0, Username-Password-Authentication
-// - Social: google-oauth2, facebook, github, linkedin, twitter, microsoft-account
+// - Social: google-oauth2, facebook, github, linkedin, twitter, windowslive, apple
 // - Enterprise: samlp, oidc, ad, adfs, waad
 message Auth0ConnectionSpec {
+  option (buf.validate.message).cel = {
+    id: "spec.apple_requires_team_and_key_id"
+    message: "strategy apple needs social_options.team_id and social_options.key_id -- Auth0 signs every request it sends to Apple with the key those two name, and without them no one can sign in with Apple"
+    expression: "this.strategy != 'apple' || (has(this.social_options) && this.social_options.team_id != '' && this.social_options.key_id != '')"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.team_and_key_id_are_apple_only"
+    message: "social_options.team_id and social_options.key_id apply only to strategy apple -- every other provider ignores them"
+    expression: "this.strategy == 'apple' || !has(this.social_options) || (this.social_options.team_id == '' && this.social_options.key_id == '')"
+  };
+
   // strategy is the identity provider strategy/type for this connection.
   // This determines how users authenticate and what additional configuration is required.
   //
@@ -30,8 +41,8 @@ message Auth0ConnectionSpec {
   // - "github": GitHub OAuth
   // - "linkedin": LinkedIn OAuth
   // - "twitter": Twitter OAuth
-  // - "microsoft-account": Microsoft Account (personal)
-  // - "apple": Sign in with Apple
+  // - "windowslive": Microsoft Account (personal Microsoft sign-in; Auth0's name for it)
+  // - "apple": Sign in with Apple (social_options.team_id and key_id are required)
   //
   // Enterprise strategies:
   // - "samlp": SAML Protocol
@@ -51,7 +62,7 @@ message Auth0ConnectionSpec {
         "github",
         "linkedin",
         "twitter",
-        "microsoft-account",
+        "windowslive",
         "apple",
         "samlp",
         "oidc",
@@ -109,7 +120,8 @@ message Auth0ConnectionSpec {
   Auth0DatabaseOptions database_options = 10;
 
   // social_options configures social identity provider connections.
-  // Only applicable when strategy is a social provider (google-oauth2, facebook, github, etc.).
+  // Only applicable when strategy is a social provider (google-oauth2, facebook,
+  // github, linkedin, twitter, windowslive, apple).
   Auth0SocialOptions social_options = 11;
 
   // saml_options configures SAML enterprise connections.
@@ -288,16 +300,23 @@ message Auth0EmailSignupVerification {
   bool active = 1;
 }
 
-// Auth0SocialOptions configures social identity provider connections (Google, Facebook, GitHub, etc.).
-// These credentials are obtained from the respective social provider's developer console.
+// Auth0SocialOptions configures social identity provider connections (Google, Facebook,
+// GitHub, LinkedIn, Twitter, Microsoft Account, Apple). The credentials come from the
+// provider's own developer console; for Apple, from the Apple Developer account's
+// Certificates, Identifiers & Profiles.
 message Auth0SocialOptions {
-  // client_id is the OAuth client ID from the social provider.
-  // This is obtained from the provider's developer console.
+  // client_id is the OAuth client ID the provider issued for this connection.
+  // For Apple it is the Services ID (an identifier such as "com.example.signin",
+  // registered under Identifiers with Sign in with Apple enabled and Auth0's
+  // callback URL among its return URLs) -- not the app's bundle ID.
   // Required for all social connections.
   string client_id = 1 [(buf.validate.field).required = true];
 
-  // client_secret is the OAuth client secret from the social provider.
-  // This is obtained from the provider's developer console.
+  // client_secret is the OAuth client secret the provider issued for this connection.
+  // For Apple it is the Sign in with Apple private key: the full PEM text of the
+  // .p8 file Apple lets you download once when the key is created
+  // ("-----BEGIN PRIVATE KEY-----" ... "-----END PRIVATE KEY-----"). Auth0 signs
+  // the client secret it sends to Apple with this key, naming key_id and team_id.
   // Required for all social connections.
   string client_secret = 2 [
     (buf.validate.field).required = true,
@@ -307,7 +326,8 @@ message Auth0SocialOptions {
   // scopes is a list of OAuth scopes to request from the social provider.
   // These determine what user information Auth0 can access.
   // If not specified, default scopes for the strategy will be used.
-  // Example for Google: ["openid", "profile", "email"]
+  // Example for Google: ["openid", "profile", "email"]. Apple offers two, "name"
+  // and "email", and shares the person's name only on their first sign-in.
   repeated string scopes = 3;
 
   // allowed_audiences restricts which audiences (applications) can use this connection.
@@ -318,6 +338,50 @@ message Auth0SocialOptions {
   // Useful for provider-specific features like login hints or prompt types.
   // Example: {"login_hint": "user@example.com", "prompt": "select_account"}
   map<string, string> upstream_params = 5;
+
+  // team_id is the Apple Developer account's Team ID: ten uppercase letters and
+  // digits, shown under Membership details in the Apple Developer account.
+  // Required when strategy is "apple"; refused for every other strategy, which
+  // ignores it.
+  string team_id = 6 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.pattern = "^[A-Z0-9]{10}$"
+  ];
+
+  // key_id is the Key ID of the Sign in with Apple private key in client_secret:
+  // ten uppercase letters and digits, shown on the key's page under Keys and in
+  // the downloaded file's name (AuthKey_<key_id>.p8). Rotating the key means a
+  // new client_secret and a new key_id together.
+  // Required when strategy is "apple"; refused for every other strategy, which
+  // ignores it.
+  string key_id = 7 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.pattern = "^[A-Z0-9]{10}$"
+  ];
+
+  // set_user_root_attributes decides when Auth0 copies the provider's profile
+  // (name, given_name, family_name, nickname, picture) onto the Auth0 user:
+  // - "on_each_login": at every sign-in (Auth0's default)
+  // - "on_first_login": once, when the user is created; later edits to the
+  //   user's profile in Auth0 are kept
+  // - "never_on_login": never; the profile is set only through Auth0
+  // Empty sends nothing, so Auth0 keeps the connection's current value (its
+  // default, on_each_login, for a new connection).
+  string set_user_root_attributes = 8 [(buf.validate.field).string = {
+    in: [
+      "",
+      "on_each_login",
+      "on_first_login",
+      "never_on_login"
+    ]
+  }];
+
+  // non_persistent_attrs lists the provider's profile attributes Auth0 must not
+  // store on the user (for example "ethnicity" or "gender"): they reach rules
+  // and actions during a sign-in and are then dropped.
+  // Empty sends nothing: Auth0 keeps the list the connection already holds, so
+  // removing every entry here does not clear it in Auth0.
+  repeated string non_persistent_attrs = 9;
 }
 
 // Auth0SamlOptions configures SAML enterprise connections.

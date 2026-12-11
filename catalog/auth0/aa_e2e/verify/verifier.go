@@ -89,7 +89,7 @@ func (v *apiPathVerifier) formatPath(id string) string {
 // verifiers maps kind name to the Management API path used for verification.
 var verifiers = map[string]Verifier{
 	"auth0client":         &apiPathVerifier{kind: "auth0client", pathFormat: "clients/%s"},
-	"auth0connection":     &apiPathVerifier{kind: "auth0connection", pathFormat: "connections/%s"},
+	"auth0connection":     newConnectionVerifier(),
 	"auth0resourceserver": &apiPathVerifier{kind: "auth0resourceserver", pathFormat: "resource-servers/%s"},
 	"auth0action":         &apiPathVerifier{kind: "auth0action", pathFormat: "actions/actions/%s"},
 	"auth0eventstream":    &apiPathVerifier{kind: "auth0eventstream", pathFormat: "event-streams/%s"},

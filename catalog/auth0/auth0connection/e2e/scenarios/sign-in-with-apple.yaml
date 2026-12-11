@@ -1,0 +1,38 @@
+# Auth0Connection scenario: Sign in with Apple, then the key rotation every
+# Apple connection lives through. The first act creates the connection with
+# Apple's four values (the Services ID, the .p8 signing key, the Team ID and
+# the Key ID); the upgrade act rotates to a new key and Key ID in place and
+# moves the profile refresh to the first sign-in. After each act the lane
+# reads the connection back from the Management API and compares the Team ID,
+# Key ID, profile options and scopes with this manifest, so an engine that
+# drops a field fails here.
+#
+# The signing keys are throwaway P-256 keys the proving session mints and
+# never commits (Apple's .p8 keys are P-256 PKCS#8 PEM):
+#   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256
+# exported as PLANTON_E2E_AUTH0_APPLE_SIGNING_KEY and ..._NEXT. The Services
+# ID, Team ID and Key IDs are throwaway literals: nothing here talks to Apple,
+# and Auth0 signs with the key only when a person signs in. Free: a connection
+# bills nothing on its own.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: e2e-sign-in-with-apple
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-required-env: PLANTON_E2E_AUTH0_APPLE_SIGNING_KEY,PLANTON_E2E_AUTH0_APPLE_SIGNING_KEY_NEXT
+    planton.dev/e2e-upgrade-manifest: sign-in-with-apple.to.yaml # the rotation: a new key and Key ID in place
+spec:
+  strategy: apple
+  display_name: E2E Sign in with Apple
+  social_options:
+    client_id: dev.planton.e2e.signin
+    client_secret: ${E2E_ENV:PLANTON_E2E_AUTH0_APPLE_SIGNING_KEY}
+    team_id: E2ETEAM001
+    key_id: E2EKEY0001
+    scopes:
+      - name
+      - email
+    non_persistent_attrs:
+      - gender

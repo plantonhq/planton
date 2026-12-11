@@ -81,9 +81,18 @@ resource "auth0_connection" "this" {
     }
 
     # Social connection options (google-oauth2, facebook, github, etc.)
-    client_id     = local.is_social_strategy ? try(local.social_options.client_id, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_id, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_id, null) : null))
-    client_secret = local.is_social_strategy ? try(local.social_options.client_secret, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_secret, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_secret, null) : null))
-    scopes        = local.is_social_strategy ? try(local.social_options.scopes, null) : (local.is_oidc_strategy ? try(local.oidc_options.scopes, null) : null)
+    client_id         = local.is_social_strategy ? try(local.social_options.client_id, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_id, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_id, null) : null))
+    client_secret     = local.is_social_strategy ? try(local.social_options.client_secret, null) : (local.is_oidc_strategy ? try(local.oidc_options.client_secret, null) : (local.is_waad_strategy ? try(local.azure_ad_options.client_secret, null) : null))
+    scopes            = local.is_social_strategy ? try(local.social_options.scopes, null) : (local.is_oidc_strategy ? try(local.oidc_options.scopes, null) : null)
+    allowed_audiences = local.is_social_strategy ? try(length(local.social_options.allowed_audiences) > 0 ? local.social_options.allowed_audiences : null, null) : null
+    upstream_params   = local.is_social_strategy ? try(length(local.social_options.upstream_params) > 0 ? jsonencode(local.social_options.upstream_params) : null, null) : null
+    # Sign in with Apple: Auth0 signs the client secret it sends to Apple with the
+    # .p8 key in client_secret, naming these two. Sent only for strategy apple.
+    team_id = local.strategy == "apple" ? try(local.social_options.team_id, null) : null
+    key_id  = local.strategy == "apple" ? try(local.social_options.key_id, null) : null
+    # Optional and computed at the provider: null sends nothing, so Auth0 keeps its own value.
+    set_user_root_attributes = local.is_social_strategy ? try(local.social_options.set_user_root_attributes != "" ? local.social_options.set_user_root_attributes : null, null) : null
+    non_persistent_attrs     = local.is_social_strategy ? try(length(local.social_options.non_persistent_attrs) > 0 ? local.social_options.non_persistent_attrs : null, null) : null
 
     # SAML connection options (samlp strategy)
     sign_in_endpoint    = local.is_saml_strategy ? try(local.saml_options.sign_in_endpoint, null) : null

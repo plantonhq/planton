@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "client.go",
         "harness.go",
+        "manifest.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/auth0/aa_e2e",
     visibility = ["//visibility:public"],
@@ -12,5 +13,6 @@ go_library(
         "//catalog/auth0/aa_e2e/verify",
         "//e2e/framework/provider",
         "@com_github_pkg_errors//:errors",
+        "@io_k8s_sigs_yaml//:yaml",
     ],
 )

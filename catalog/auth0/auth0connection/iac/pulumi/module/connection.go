@@ -122,7 +122,7 @@ func buildConnectionOptions(locals *Locals) *auth0.ConnectionOptionsArgs {
 			}
 		}
 
-	case "google-oauth2", "facebook", "github", "linkedin", "twitter", "microsoft-account", "apple":
+	case "google-oauth2", "facebook", "github", "linkedin", "twitter", "windowslive", "apple":
 		// Social connection options
 		if locals.SocialOptions != nil {
 			hasOptions = true
@@ -151,6 +151,25 @@ func buildConnectionOptions(locals *Locals) *auth0.ConnectionOptionsArgs {
 				// Convert map to JSON string for upstream params
 				jsonBytes, _ := json.Marshal(social.UpstreamParams)
 				options.UpstreamParams = pulumi.String(string(jsonBytes))
+			}
+
+			// Sign in with Apple: Auth0 signs the client secret it sends to Apple
+			// with the .p8 key in client_secret, naming these two. The spec admits
+			// them only for strategy apple.
+			if social.TeamId != "" {
+				options.TeamId = pulumi.String(social.TeamId)
+			}
+			if social.KeyId != "" {
+				options.KeyId = pulumi.String(social.KeyId)
+			}
+
+			// Both profile options are optional and computed at the provider: an
+			// unset value is sent as nothing, so Auth0 keeps the connection's own.
+			if social.SetUserRootAttributes != "" {
+				options.SetUserRootAttributes = pulumi.String(social.SetUserRootAttributes)
+			}
+			if len(social.NonPersistentAttrs) > 0 {
+				options.NonPersistentAttrs = pulumi.ToStringArray(social.NonPersistentAttrs)
 			}
 		}
 

@@ -89,7 +89,24 @@ func (h *Harness) VerifyDeployed(ctx context.Context, kindDir string, outputs ma
 	h.deployedIDs[key] = id
 	h.mu.Unlock()
 
-	return v.VerifyExists(h.client, id)
+	if err := v.VerifyExists(h.client, id); err != nil {
+		return err
+	}
+
+	// A verifier that can read back what the manifest declared does so, with
+	// the manifest this apply used (the upgrade manifest after an update).
+	if sv, ok := v.(verify.SocialOptionsVerifier); ok {
+		if manifestPath, _ := ctx.Value(provider.ManifestPathKey{}).(string); manifestPath != "" {
+			declared, declares, err := declaredSocialOptions(manifestPath)
+			if err != nil {
+				return errors.Wrapf(err, "%s: reading what the manifest declares", kindDir)
+			}
+			if declares {
+				return sv.VerifySocialOptions(h.client, id, declared)
+			}
+		}
+	}
+	return nil
 }
 
 // VerifyDestroyed confirms that the previously deployed Auth0 resource no longer exists.

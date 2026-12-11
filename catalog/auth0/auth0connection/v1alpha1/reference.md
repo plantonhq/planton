@@ -17,7 +17,7 @@ with sensible defaults while exposing the essential configuration options.
 
 Supported connection strategies:
 - Database: auth0, Username-Password-Authentication
-- Social: google-oauth2, facebook, github, linkedin, twitter, microsoft-account
+- Social: google-oauth2, facebook, github, linkedin, twitter, windowslive, apple
 - Enterprise: samlp, oidc, ad, adfs, waad
 
 ## Example
@@ -90,6 +90,10 @@ spec:
 | `spec.socialOptions.scopes` | `[]string` |  |  |  |
 | `spec.socialOptions.allowedAudiences` | `[]string` |  |  |  |
 | `spec.socialOptions.upstreamParams` | `map<string, string>` |  |  |  |
+| `spec.socialOptions.teamId` | `string` |  |  |  |
+| `spec.socialOptions.keyId` | `string` |  |  |  |
+| `spec.socialOptions.setUserRootAttributes` | `string` |  |  |  |
+| `spec.socialOptions.nonPersistentAttrs` | `[]string` |  |  |  |
 | `spec.samlOptions` | `Auth0SamlOptions` |  |  |  |
 | `spec.samlOptions.signInEndpoint` | `string` | yes |  |  |
 | `spec.samlOptions.signingCert` | `string` | yes |  |  |
@@ -140,8 +144,8 @@ Social strategies:
 - "github": GitHub OAuth
 - "linkedin": LinkedIn OAuth
 - "twitter": Twitter OAuth
-- "microsoft-account": Microsoft Account (personal)
-- "apple": Sign in with Apple
+- "windowslive": Microsoft Account (personal Microsoft sign-in; Auth0's name for it)
+- "apple": Sign in with Apple (social_options.team_id and key_id are required)
 
 Enterprise strategies:
 - "samlp": SAML Protocol
@@ -152,7 +156,7 @@ Enterprise strategies:
 
 https://registry.terraform.io/providers/auth0/auth0/latest/docs/resources/connection#strategy
 
-- rule: {"required":true,"string":{"in":["auth0","google-oauth2","facebook","github","linkedin","twitter","microsoft-account","apple","samlp","oidc","waad","ad","adfs"]}}
+- rule: {"required":true,"string":{"in":["auth0","google-oauth2","facebook","github","linkedin","twitter","windowslive","apple","samlp","oidc","waad","ad","adfs"]}}
 
 ### spec.displayName
 
@@ -394,14 +398,17 @@ email attribute to a connection that already exists without one.
 `Auth0SocialOptions`
 
 social_options configures social identity provider connections.
-Only applicable when strategy is a social provider (google-oauth2, facebook, github, etc.).
+Only applicable when strategy is a social provider (google-oauth2, facebook,
+github, linkedin, twitter, windowslive, apple).
 
 ### spec.socialOptions.clientId
 
 `string` · required
 
-client_id is the OAuth client ID from the social provider.
-This is obtained from the provider's developer console.
+client_id is the OAuth client ID the provider issued for this connection.
+For Apple it is the Services ID (an identifier such as "com.example.signin",
+registered under Identifiers with Sign in with Apple enabled and Auth0's
+callback URL among its return URLs) -- not the app's bundle ID.
 Required for all social connections.
 
 - rule: {"required":true}
@@ -410,8 +417,11 @@ Required for all social connections.
 
 `string` · required · sensitive
 
-client_secret is the OAuth client secret from the social provider.
-This is obtained from the provider's developer console.
+client_secret is the OAuth client secret the provider issued for this connection.
+For Apple it is the Sign in with Apple private key: the full PEM text of the
+.p8 file Apple lets you download once when the key is created
+("-----BEGIN PRIVATE KEY-----" ... "-----END PRIVATE KEY-----"). Auth0 signs
+the client secret it sends to Apple with this key, naming key_id and team_id.
 Required for all social connections.
 
 - rule: {"required":true}
@@ -423,7 +433,8 @@ Required for all social connections.
 scopes is a list of OAuth scopes to request from the social provider.
 These determine what user information Auth0 can access.
 If not specified, default scopes for the strategy will be used.
-Example for Google: ["openid", "profile", "email"]
+Example for Google: ["openid", "profile", "email"]. Apple offers two, "name"
+and "email", and shares the person's name only on their first sign-in.
 
 ### spec.socialOptions.allowedAudiences
 
@@ -439,6 +450,55 @@ Only applicable for providers that support audience restrictions.
 upstream_params are custom parameters to pass to the upstream social provider.
 Useful for provider-specific features like login hints or prompt types.
 Example: {"login_hint": "user@example.com", "prompt": "select_account"}
+
+### spec.socialOptions.teamId
+
+`string`
+
+team_id is the Apple Developer account's Team ID: ten uppercase letters and
+digits, shown under Membership details in the Apple Developer account.
+Required when strategy is "apple"; refused for every other strategy, which
+ignores it.
+
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[A-Z0-9]{10}$"}}
+
+### spec.socialOptions.keyId
+
+`string`
+
+key_id is the Key ID of the Sign in with Apple private key in client_secret:
+ten uppercase letters and digits, shown on the key's page under Keys and in
+the downloaded file's name (AuthKey_<key_id>.p8). Rotating the key means a
+new client_secret and a new key_id together.
+Required when strategy is "apple"; refused for every other strategy, which
+ignores it.
+
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[A-Z0-9]{10}$"}}
+
+### spec.socialOptions.setUserRootAttributes
+
+`string`
+
+set_user_root_attributes decides when Auth0 copies the provider's profile
+(name, given_name, family_name, nickname, picture) onto the Auth0 user:
+- "on_each_login": at every sign-in (Auth0's default)
+- "on_first_login": once, when the user is created; later edits to the
+  user's profile in Auth0 are kept
+- "never_on_login": never; the profile is set only through Auth0
+Empty sends nothing, so Auth0 keeps the connection's current value (its
+default, on_each_login, for a new connection).
+
+- rule: {"string":{"in":["","on_each_login","on_first_login","never_on_login"]}}
+
+### spec.socialOptions.nonPersistentAttrs
+
+`[]string`
+
+non_persistent_attrs lists the provider's profile attributes Auth0 must not
+store on the user (for example "ethnicity" or "gender"): they reach rules
+and actions during a sign-in and are then dropped.
+Empty sends nothing: Auth0 keeps the list the connection already holds, so
+removing every entry here does not clear it in Auth0.
 
 ### spec.samlOptions
 
@@ -713,6 +773,11 @@ api_enable_users enables the ability to retrieve users from the Azure AD directo
 When true, you can use Auth0's Management API to list users from Azure AD.
 Requires additional Azure AD permissions (Directory.Read.All).
 Default: false
+
+## Validation Rules
+
+- `spec.apple_requires_team_and_key_id`: strategy apple needs social_options.team_id and social_options.key_id -- Auth0 signs every request it sends to Apple with the key those two name, and without them no one can sign in with Apple
+- `spec.team_and_key_id_are_apple_only`: social_options.team_id and social_options.key_id apply only to strategy apple -- every other provider ignores them
 
 ## Outputs
 

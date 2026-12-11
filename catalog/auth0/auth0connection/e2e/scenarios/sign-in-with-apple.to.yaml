@@ -1,0 +1,26 @@
+# The upgrade act of sign-in-with-apple.yaml: the Sign in with Apple key is
+# rotated (a new .p8 key and its Key ID, together), and Auth0 now copies the
+# person's profile only on their first sign-in. The same connection is updated
+# in place.
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: e2e-sign-in-with-apple
+  org: e2e-org
+  env: testing
+  annotations:
+    planton.dev/e2e-second-act: sign-in-with-apple.yaml # not a scenario of its own
+spec:
+  strategy: apple
+  display_name: E2E Sign in with Apple
+  social_options:
+    client_id: dev.planton.e2e.signin
+    client_secret: ${E2E_ENV:PLANTON_E2E_AUTH0_APPLE_SIGNING_KEY_NEXT}
+    team_id: E2ETEAM001
+    key_id: E2EKEY0002
+    scopes:
+      - name
+      - email
+    set_user_root_attributes: on_first_login
+    non_persistent_attrs:
+      - gender

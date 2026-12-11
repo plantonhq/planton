@@ -233,7 +233,7 @@ Auth0 connection names must be unique within a tenant. Either:
 ### "Error: Invalid strategy"
 
 Ensure the strategy value is one of the supported types:
-- auth0, google-oauth2, facebook, github, linkedin, twitter, microsoft-account, apple
+- auth0, google-oauth2, facebook, github, linkedin, twitter, windowslive, apple
 - samlp, oidc, waad, ad, adfs
 
 ## Related Documentation

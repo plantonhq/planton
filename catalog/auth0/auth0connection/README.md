@@ -110,6 +110,32 @@ spec:
       - email
 ```
 
+### Sign in with Apple
+
+Apple needs four values, all from the Apple Developer account's Certificates, Identifiers & Profiles: the Services ID (the `client_id`), the Sign in with Apple private key (the `.p8` file's PEM text, the `client_secret`, kept as a secret), the Team ID and the key's Key ID. Auth0 signs every request it sends to Apple with that key.
+
+```yaml
+apiVersion: auth0.planton.dev/v1alpha1
+kind: Auth0Connection
+metadata:
+  name: apple-login
+  org: my-organization
+  env: production
+spec:
+  strategy: apple
+  display_name: Continue with Apple
+  enabled_clients:
+    - value: "my-web-app-client-id"
+  social_options:
+    client_id: "com.example.signin"
+    client_secret: "$secret/apple-signin-key"
+    team_id: "A1B2C3D4E5"
+    key_id: "K9J8H7G6F5"
+    scopes:
+      - name
+      - email
+```
+
 ### Deploy
 
 ```bash
@@ -134,6 +160,10 @@ planton apply --manifest auth0-connection.yaml \
 | `google-oauth2` | Google login | `social_options` |
 | `facebook` | Facebook login | `social_options` |
 | `github` | GitHub login | `social_options` |
+| `linkedin` | LinkedIn login | `social_options` |
+| `twitter` | Twitter / X login | `social_options` |
+| `windowslive` | Microsoft Account (personal) login | `social_options` |
+| `apple` | Sign in with Apple | `social_options` with `team_id` and `key_id` |
 | `samlp` | SAML enterprise SSO | `saml_options` |
 | `oidc` | OpenID Connect SSO | `oidc_options` |
 | `waad` | Azure AD / Entra ID | `azure_ad_options` |

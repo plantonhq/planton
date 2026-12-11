@@ -20,7 +20,7 @@ variable "spec" {
   type = object({
     # strategy is the identity provider strategy/type for this connection.
     # Required. One of: auth0, google-oauth2, facebook, github, linkedin, twitter,
-    # microsoft-account, apple, samlp, oidc, waad, ad, adfs
+    # windowslive, apple, samlp, oidc, waad, ad, adfs
     strategy = string
 
     # display_name is the human-readable name shown in the Auth0 Universal Login page.
@@ -109,6 +109,18 @@ variable "spec" {
 
       # upstream_params are custom parameters to pass to the upstream social provider.
       upstream_params = optional(map(string))
+
+      # team_id is the Apple Developer account's Team ID (strategy apple only).
+      team_id = optional(string)
+
+      # key_id is the Key ID of the Sign in with Apple key in client_secret (strategy apple only).
+      key_id = optional(string)
+
+      # set_user_root_attributes: on_each_login, on_first_login or never_on_login.
+      set_user_root_attributes = optional(string)
+
+      # non_persistent_attrs lists profile attributes Auth0 must not store on the user.
+      non_persistent_attrs = optional(list(string))
     }))
 
     # saml_options configures SAML enterprise connections (strategy: samlp)

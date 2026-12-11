@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "verify",
     srcs = [
+        "connection.go",
         "settings.go",
         "signin.go",
         "verifier.go",
@@ -15,6 +16,7 @@ go_library(
 go_test(
     name = "verify_test",
     srcs = [
+        "connection_test.go",
         "signin_test.go",
         "verifier_test.go",
     ],

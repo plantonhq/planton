@@ -33,7 +33,7 @@ const (
 //
 // Supported connection strategies:
 // - Database: auth0, Username-Password-Authentication
-// - Social: google-oauth2, facebook, github, linkedin, twitter, microsoft-account
+// - Social: google-oauth2, facebook, github, linkedin, twitter, windowslive, apple
 // - Enterprise: samlp, oidc, ad, adfs, waad
 type Auth0ConnectionSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -49,8 +49,8 @@ type Auth0ConnectionSpec struct {
 	// - "github": GitHub OAuth
 	// - "linkedin": LinkedIn OAuth
 	// - "twitter": Twitter OAuth
-	// - "microsoft-account": Microsoft Account (personal)
-	// - "apple": Sign in with Apple
+	// - "windowslive": Microsoft Account (personal Microsoft sign-in; Auth0's name for it)
+	// - "apple": Sign in with Apple (social_options.team_id and key_id are required)
 	//
 	// Enterprise strategies:
 	// - "samlp": SAML Protocol
@@ -98,7 +98,8 @@ type Auth0ConnectionSpec struct {
 	// Only applicable when strategy is "auth0" (Auth0 database).
 	DatabaseOptions *Auth0DatabaseOptions `protobuf:"bytes,10,opt,name=database_options,json=databaseOptions,proto3" json:"database_options,omitempty"`
 	// social_options configures social identity provider connections.
-	// Only applicable when strategy is a social provider (google-oauth2, facebook, github, etc.).
+	// Only applicable when strategy is a social provider (google-oauth2, facebook,
+	// github, linkedin, twitter, windowslive, apple).
 	SocialOptions *Auth0SocialOptions `protobuf:"bytes,11,opt,name=social_options,json=socialOptions,proto3" json:"social_options,omitempty"`
 	// saml_options configures SAML enterprise connections.
 	// Only applicable when strategy is "samlp".
@@ -627,22 +628,30 @@ func (x *Auth0EmailSignupVerification) GetActive() bool {
 	return false
 }
 
-// Auth0SocialOptions configures social identity provider connections (Google, Facebook, GitHub, etc.).
-// These credentials are obtained from the respective social provider's developer console.
+// Auth0SocialOptions configures social identity provider connections (Google, Facebook,
+// GitHub, LinkedIn, Twitter, Microsoft Account, Apple). The credentials come from the
+// provider's own developer console; for Apple, from the Apple Developer account's
+// Certificates, Identifiers & Profiles.
 type Auth0SocialOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// client_id is the OAuth client ID from the social provider.
-	// This is obtained from the provider's developer console.
+	// client_id is the OAuth client ID the provider issued for this connection.
+	// For Apple it is the Services ID (an identifier such as "com.example.signin",
+	// registered under Identifiers with Sign in with Apple enabled and Auth0's
+	// callback URL among its return URLs) -- not the app's bundle ID.
 	// Required for all social connections.
 	ClientId string `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	// client_secret is the OAuth client secret from the social provider.
-	// This is obtained from the provider's developer console.
+	// client_secret is the OAuth client secret the provider issued for this connection.
+	// For Apple it is the Sign in with Apple private key: the full PEM text of the
+	// .p8 file Apple lets you download once when the key is created
+	// ("-----BEGIN PRIVATE KEY-----" ... "-----END PRIVATE KEY-----"). Auth0 signs
+	// the client secret it sends to Apple with this key, naming key_id and team_id.
 	// Required for all social connections.
 	ClientSecret string `protobuf:"bytes,2,opt,name=client_secret,json=clientSecret,proto3" json:"client_secret,omitempty"`
 	// scopes is a list of OAuth scopes to request from the social provider.
 	// These determine what user information Auth0 can access.
 	// If not specified, default scopes for the strategy will be used.
-	// Example for Google: ["openid", "profile", "email"]
+	// Example for Google: ["openid", "profile", "email"]. Apple offers two, "name"
+	// and "email", and shares the person's name only on their first sign-in.
 	Scopes []string `protobuf:"bytes,3,rep,name=scopes,proto3" json:"scopes,omitempty"`
 	// allowed_audiences restricts which audiences (applications) can use this connection.
 	// Only applicable for providers that support audience restrictions.
@@ -651,8 +660,36 @@ type Auth0SocialOptions struct {
 	// Useful for provider-specific features like login hints or prompt types.
 	// Example: {"login_hint": "user@example.com", "prompt": "select_account"}
 	UpstreamParams map[string]string `protobuf:"bytes,5,rep,name=upstream_params,json=upstreamParams,proto3" json:"upstream_params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// team_id is the Apple Developer account's Team ID: ten uppercase letters and
+	// digits, shown under Membership details in the Apple Developer account.
+	// Required when strategy is "apple"; refused for every other strategy, which
+	// ignores it.
+	TeamId string `protobuf:"bytes,6,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	// key_id is the Key ID of the Sign in with Apple private key in client_secret:
+	// ten uppercase letters and digits, shown on the key's page under Keys and in
+	// the downloaded file's name (AuthKey_<key_id>.p8). Rotating the key means a
+	// new client_secret and a new key_id together.
+	// Required when strategy is "apple"; refused for every other strategy, which
+	// ignores it.
+	KeyId string `protobuf:"bytes,7,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
+	// set_user_root_attributes decides when Auth0 copies the provider's profile
+	// (name, given_name, family_name, nickname, picture) onto the Auth0 user:
+	//   - "on_each_login": at every sign-in (Auth0's default)
+	//   - "on_first_login": once, when the user is created; later edits to the
+	//     user's profile in Auth0 are kept
+	//   - "never_on_login": never; the profile is set only through Auth0
+	//
+	// Empty sends nothing, so Auth0 keeps the connection's current value (its
+	// default, on_each_login, for a new connection).
+	SetUserRootAttributes string `protobuf:"bytes,8,opt,name=set_user_root_attributes,json=setUserRootAttributes,proto3" json:"set_user_root_attributes,omitempty"`
+	// non_persistent_attrs lists the provider's profile attributes Auth0 must not
+	// store on the user (for example "ethnicity" or "gender"): they reach rules
+	// and actions during a sign-in and are then dropped.
+	// Empty sends nothing: Auth0 keeps the list the connection already holds, so
+	// removing every entry here does not clear it in Auth0.
+	NonPersistentAttrs []string `protobuf:"bytes,9,rep,name=non_persistent_attrs,json=nonPersistentAttrs,proto3" json:"non_persistent_attrs,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Auth0SocialOptions) Reset() {
@@ -716,6 +753,34 @@ func (x *Auth0SocialOptions) GetAllowedAudiences() []string {
 func (x *Auth0SocialOptions) GetUpstreamParams() map[string]string {
 	if x != nil {
 		return x.UpstreamParams
+	}
+	return nil
+}
+
+func (x *Auth0SocialOptions) GetTeamId() string {
+	if x != nil {
+		return x.TeamId
+	}
+	return ""
+}
+
+func (x *Auth0SocialOptions) GetKeyId() string {
+	if x != nil {
+		return x.KeyId
+	}
+	return ""
+}
+
+func (x *Auth0SocialOptions) GetSetUserRootAttributes() string {
+	if x != nil {
+		return x.SetUserRootAttributes
+	}
+	return ""
+}
+
+func (x *Auth0SocialOptions) GetNonPersistentAttrs() []string {
+	if x != nil {
+		return x.NonPersistentAttrs
 	}
 	return nil
 }
@@ -1151,9 +1216,9 @@ var File_catalog_auth0_auth0connection_v1alpha1_spec_proto protoreflect.FileDesc
 
 const file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"1catalog/auth0/auth0connection/v1alpha1/spec.proto\x12*dev.planton.auth0.auth0connection.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xea\b\n" +
-	"\x13Auth0ConnectionSpec\x12\x96\x01\n" +
-	"\bstrategy\x18\x01 \x01(\tBz\xbaHw\xc8\x01\x01rrR\x05auth0R\rgoogle-oauth2R\bfacebookR\x06githubR\blinkedinR\atwitterR\x11microsoft-accountR\x05appleR\x05samlpR\x04oidcR\x04waadR\x02adR\x04adfsR\bstrategy\x12!\n" +
+	"1catalog/auth0/auth0connection/v1alpha1/spec.proto\x12*dev.planton.auth0.auth0connection.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf6\r\n" +
+	"\x13Auth0ConnectionSpec\x12\x90\x01\n" +
+	"\bstrategy\x18\x01 \x01(\tBt\xbaHq\xc8\x01\x01rlR\x05auth0R\rgoogle-oauth2R\bfacebookR\x06githubR\blinkedinR\atwitterR\vwindowsliveR\x05appleR\x05samlpR\x04oidcR\x04waadR\x02adR\x04adfsR\bstrategy\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12~\n" +
 	"\x0fenabled_clients\x18\x03 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\xc1>\x92\xd4a\x18status.outputs.client_idR\x0eenabledClients\x120\n" +
 	"\x14is_domain_connection\x18\x04 \x01(\bR\x12isDomainConnection\x12\x16\n" +
@@ -1168,7 +1233,9 @@ const file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc = "" +
 	"\x10azure_ad_options\x18\x0e \x01(\v2?.dev.planton.auth0.auth0connection.v1alpha1.Auth0AzureAdOptionsR\x0eazureAdOptions\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc9\x06\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8f\x05\xbaH\x8b\x05\x1a\xe9\x02\n" +
+	"#spec.apple_requires_team_and_key_id\x12\xc0\x01strategy apple needs social_options.team_id and social_options.key_id -- Auth0 signs every request it sends to Apple with the key those two name, and without them no one can sign in with Apple\x1a\x7fthis.strategy != 'apple' || (has(this.social_options) && this.social_options.team_id != '' && this.social_options.key_id != '')\x1a\x9c\x02\n" +
+	"#spec.team_and_key_id_are_apple_only\x12rsocial_options.team_id and social_options.key_id apply only to strategy apple -- every other provider ignores them\x1a\x80\x01this.strategy == 'apple' || !has(this.social_options) || (this.social_options.team_id == '' && this.social_options.key_id == '')\"\xc9\x06\n" +
 	"\x14Auth0DatabaseOptions\x12R\n" +
 	"\x0fpassword_policy\x18\x01 \x01(\tB)\xbaH&r$R\x00R\x04noneR\x03lowR\x04fairR\x04goodR\texcellentR\x0epasswordPolicy\x12+\n" +
 	"\x11requires_username\x18\x02 \x01(\bR\x10requiresUsername\x12%\n" +
@@ -1196,14 +1263,18 @@ const file_catalog_auth0_auth0connection_v1alpha1_spec_proto_rawDesc = "" +
 	"\x10Auth0EmailSignup\x12l\n" +
 	"\fverification\x18\x01 \x01(\v2H.dev.planton.auth0.auth0connection.v1alpha1.Auth0EmailSignupVerificationR\fverification\"6\n" +
 	"\x1cAuth0EmailSignupVerification\x12\x16\n" +
-	"\x06active\x18\x01 \x01(\bR\x06active\"\xef\x02\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\"\xf6\x04\n" +
 	"\x12Auth0SocialOptions\x12#\n" +
 	"\tclient_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bclientId\x12/\n" +
 	"\rclient_secret\x18\x02 \x01(\tB\n" +
 	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\fclientSecret\x12\x16\n" +
 	"\x06scopes\x18\x03 \x03(\tR\x06scopes\x12+\n" +
 	"\x11allowed_audiences\x18\x04 \x03(\tR\x10allowedAudiences\x12{\n" +
-	"\x0fupstream_params\x18\x05 \x03(\v2R.dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntryR\x0eupstreamParams\x1aA\n" +
+	"\x0fupstream_params\x18\x05 \x03(\v2R.dev.planton.auth0.auth0connection.v1alpha1.Auth0SocialOptions.UpstreamParamsEntryR\x0eupstreamParams\x121\n" +
+	"\ateam_id\x18\x06 \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x102\x0e^[A-Z0-9]{10}$R\x06teamId\x12/\n" +
+	"\x06key_id\x18\a \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x102\x0e^[A-Z0-9]{10}$R\x05keyId\x12o\n" +
+	"\x18set_user_root_attributes\x18\b \x01(\tB6\xbaH3r1R\x00R\ron_each_loginR\x0eon_first_loginR\x0enever_on_loginR\x15setUserRootAttributes\x120\n" +
+	"\x14non_persistent_attrs\x18\t \x03(\tR\x12nonPersistentAttrs\x1aA\n" +
 	"\x13UpstreamParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfd\x05\n" +

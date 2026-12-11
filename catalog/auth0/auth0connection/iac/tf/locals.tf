@@ -25,7 +25,7 @@ locals {
   is_database_strategy = var.spec.strategy == "auth0"
   is_social_strategy = contains([
     "google-oauth2", "facebook", "github", "linkedin",
-    "twitter", "microsoft-account", "apple"
+    "twitter", "windowslive", "apple"
   ], var.spec.strategy)
   is_saml_strategy = var.spec.strategy == "samlp"
   is_oidc_strategy = var.spec.strategy == "oidc"
@@ -58,6 +58,13 @@ locals {
     scopes            = coalesce(var.spec.social_options.scopes, [])
     allowed_audiences = coalesce(var.spec.social_options.allowed_audiences, [])
     upstream_params   = coalesce(var.spec.social_options.upstream_params, {})
+    # Sign in with Apple's Team ID and Key ID (the spec admits them only for
+    # strategy apple), and the two profile options; each is null when unset,
+    # so the provider sends nothing and Auth0 keeps the connection's own value.
+    team_id                  = try(var.spec.social_options.team_id, null)
+    key_id                   = try(var.spec.social_options.key_id, null)
+    set_user_root_attributes = try(var.spec.social_options.set_user_root_attributes, null)
+    non_persistent_attrs     = coalesce(var.spec.social_options.non_persistent_attrs, [])
   } : null
 
   # SAML options

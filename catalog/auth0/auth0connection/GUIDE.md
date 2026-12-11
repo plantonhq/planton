@@ -28,6 +28,17 @@ Auth0's published certifications and security standards:
 
 Social connections require OAuth client_id and client_secret pairs from each identity provider (Google, GitHub, Facebook, etc.). These credentials are stored encrypted in Auth0's configuration store. Treat them as sensitive secrets -- leaking a social provider's client_secret allows impersonation of your application to that provider.
 
+For Sign in with Apple the secret is a private key: the `.p8` file Apple lets you download once, when the key is created. Keep the file in your secret store the moment it exists; a lost key cannot be downloaded again, only replaced by a new key with a new Key ID, and `client_secret` and `key_id` change together.
+
+Two duties of Sign in with Apple sit outside this connection:
+
+- **Private Email Relay.** A person may hide their address behind an `@privaterelay.appleid.com` one. Mail your application sends to it is delivered only from domains and addresses registered with Apple's relay service (https://developer.apple.com/help/account/capabilities/configure-private-email-relay-service).
+- **Token revocation.** An application that lets a person delete their account revokes that person's Apple tokens when it deletes it (https://developer.apple.com/documentation/signinwithapplerestapi/revoke-tokens).
+
+### Profile Data Kept by Auth0
+
+`set_user_root_attributes` decides when Auth0 copies the provider's profile onto the user: at every sign-in (Auth0's default), only at the first, or never. `non_persistent_attrs` names the provider's attributes Auth0 must not store. Both are kept by Auth0 when the manifest leaves them out: removing every entry from `non_persistent_attrs` does not clear the list Auth0 holds, so a list is emptied in Auth0 itself.
+
 ### Database Connections
 
 Database connections store password hashes using bcrypt (10 salt rounds by default). Auth0 never stores plaintext passwords. Custom database connections that delegate to an external user store must use secure HTTPS endpoints for the connection scripts.

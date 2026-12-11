@@ -42,6 +42,34 @@ func emailCodeAtSignup() *Auth0ConnectionAttributes {
 	}
 }
 
+// socialConnection returns a social connection with the given strategy and
+// options, the shape every Sign in with Apple and profile-option case varies.
+func socialConnection(strategy string, options *Auth0SocialOptions) *Auth0Connection {
+	return &Auth0Connection{
+		ApiVersion: "auth0.planton.dev/v1alpha1",
+		Kind:       "Auth0Connection",
+		Metadata: &shared.CatalogObjectMetadata{
+			Name: "social-sign-in",
+		},
+		Spec: &Auth0ConnectionSpec{
+			Strategy:      strategy,
+			SocialOptions: options,
+		},
+	}
+}
+
+// signInWithApple is Apple's whole option set: the Services ID, the .p8 key's
+// PEM text, and the Team ID and Key ID Auth0 signs its requests to Apple with.
+func signInWithApple() *Auth0SocialOptions {
+	return &Auth0SocialOptions{
+		ClientId:     "com.example.signin",
+		ClientSecret: "-----BEGIN PRIVATE KEY-----\nMIGTAgEA\n-----END PRIVATE KEY-----",
+		TeamId:       "A1B2C3D4E5",
+		KeyId:        "K9J8H7G6F5",
+		Scopes:       []string{"name", "email"},
+	}
+}
+
 var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 
 	ginkgo.Describe("When valid input is passed", func() {
@@ -292,6 +320,30 @@ var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 							Unique:             &unique,
 						},
 					},
+				})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+			})
+		})
+		ginkgo.Context("Sign in with Apple with its Team ID and Key ID", func() {
+			ginkgo.It("should not return a validation error", func() {
+				gomega.Expect(protovalidate.Validate(socialConnection("apple", signInWithApple()))).To(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("Microsoft Account under Auth0's strategy name", func() {
+			ginkgo.It("should not return a validation error", func() {
+				input := socialConnection("windowslive", &Auth0SocialOptions{ClientId: "ms-app-id", ClientSecret: "ms-secret"})
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("a social connection with both profile options", func() {
+			ginkgo.It("should not return a validation error", func() {
+				input := socialConnection("google-oauth2", &Auth0SocialOptions{
+					ClientId:              "google-client-id.apps.googleusercontent.com",
+					ClientSecret:          "google-client-secret",
+					SetUserRootAttributes: "on_first_login",
+					NonPersistentAttrs:    []string{"ethnicity", "gender"},
 				})
 				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 			})
@@ -769,6 +821,70 @@ var _ = ginkgo.Describe("Auth0Connection Validation Tests", func() {
 				attributes := emailCodeAtSignup()
 				attributes.Email.VerificationMethod = "sms"
 				input := databaseConnection(&Auth0DatabaseOptions{Attributes: attributes})
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+		})
+		ginkgo.Context("Sign in with Apple without a Team ID", func() {
+			ginkgo.It("should return a validation error", func() {
+				options := signInWithApple()
+				options.TeamId = ""
+				err := protovalidate.Validate(socialConnection("apple", options))
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("strategy apple needs social_options.team_id and social_options.key_id"))
+			})
+		})
+
+		ginkgo.Context("Sign in with Apple without a Key ID", func() {
+			ginkgo.It("should return a validation error", func() {
+				options := signInWithApple()
+				options.KeyId = ""
+				err := protovalidate.Validate(socialConnection("apple", options))
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("strategy apple needs social_options.team_id and social_options.key_id"))
+			})
+		})
+
+		ginkgo.Context("Sign in with Apple without social_options", func() {
+			ginkgo.It("should return a validation error", func() {
+				gomega.Expect(protovalidate.Validate(socialConnection("apple", nil))).NotTo(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("a Team ID that is not ten uppercase letters and digits", func() {
+			ginkgo.It("should return a validation error", func() {
+				options := signInWithApple()
+				options.TeamId = "a1b2c3"
+				gomega.Expect(protovalidate.Validate(socialConnection("apple", options))).NotTo(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("a Key ID that is not ten uppercase letters and digits", func() {
+			ginkgo.It("should return a validation error", func() {
+				options := signInWithApple()
+				options.KeyId = "K9J8H7G6F5X"
+				gomega.Expect(protovalidate.Validate(socialConnection("apple", options))).NotTo(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("Apple's Team ID and Key ID on another strategy", func() {
+			ginkgo.It("should return a validation error", func() {
+				err := protovalidate.Validate(socialConnection("google-oauth2", signInWithApple()))
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("apply only to strategy apple"))
+			})
+		})
+
+		ginkgo.Context("an unknown set_user_root_attributes value", func() {
+			ginkgo.It("should return a validation error", func() {
+				options := signInWithApple()
+				options.SetUserRootAttributes = "on_every_login"
+				gomega.Expect(protovalidate.Validate(socialConnection("apple", options))).NotTo(gomega.Succeed())
+			})
+		})
+
+		ginkgo.Context("microsoft-account, a strategy name Auth0 does not have", func() {
+			ginkgo.It("should return a validation error", func() {
+				input := socialConnection("microsoft-account", &Auth0SocialOptions{ClientId: "ms-app-id", ClientSecret: "ms-secret"})
 				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
 			})
 		})

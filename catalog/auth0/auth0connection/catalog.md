@@ -19,6 +19,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Auth0 Account
 
 - **OAuth credentials from the social provider** (only for social strategies) — a client ID and secret from the provider's developer console, set in `socialOptions`.
+- **An Apple Developer account** (only for `apple`) — a Services ID with Sign in with Apple enabled and Auth0's callback URL among its return URLs, a Sign in with Apple key (its `.p8` file and Key ID), and the account's Team ID.
 - **Identity Provider metadata** (only for enterprise strategies) — SAML sign-in endpoint and X.509 signing certificate for `samlOptions`, the issuer URL for `oidcOptions`, or the app registration credentials and tenant domain for `azureAdOptions`.
 - **Auth0 Client application IDs** (only for `enabledClients`) — provide client IDs directly or reference Auth0 Application (Client) Infra Components.
 - **Identifier First on the tenant** (only for an email code, `verificationMethod: otp`) — Universal Login must ask for the email on its own first screen: declare an Auth0 Prompt Infra Component with `identifierFirst: true`. Without it Auth0 refuses the connection with "Email verification using otp is only compatible with Identifier First". The Free plan includes both.
@@ -117,7 +118,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 **Self-serve sign-up with a confirmed email** — `strategy: auth0`, `disableSignup: false`, and the email attribute with a code at sign-up, beside an Auth0 Prompt with `identifierFirst: true`. Every account that exists has an address its owner proved they read.
 
-**Social login** — one connection per provider (`google-oauth2`, `github`, `facebook`) with that provider's OAuth credentials in `socialOptions`. The `scopes` list decides what profile data Auth0 receives; request only what the application reads.
+**Social login** — one connection per provider (`google-oauth2`, `github`, `facebook`, `linkedin`, `twitter`, `windowslive`, `apple`) with that provider's OAuth credentials in `socialOptions`. The `scopes` list decides what profile data Auth0 receives; request only what the application reads. `setUserRootAttributes` decides whether Auth0 refreshes the person's name and picture at every sign-in (its default) or only the first, and `nonPersistentAttrs` lists the attributes Auth0 must never store.
+
+**Sign in with Apple** — `strategy: apple`, with the Services ID as `clientId`, the Sign in with Apple key's `.p8` text as `clientSecret`, and the Apple Developer account's `teamId` and the key's `keyId`. Apple requires Sign in with Apple in an iPhone app that offers another social sign-in, such as Google. Rotating the key means a new `clientSecret` and `keyId` together, applied in place.
 
 **Enterprise SSO** — `samlp`, `oidc`, or `waad`, typically one connection per corporate IdP. In B2B setups, provision a new connection per customer rather than reworking an existing one — the strategy is immutable and each customer's IdP metadata is independent.
 
