@@ -322,6 +322,9 @@ func TestConvergence_FreshRealmAndIdempotency(t *testing.T) {
 		}
 	}
 
+	// Only an administrator edits a person's email.
+	assertEmailEditors(t, admin, "fresh")
+
 	// The users client's service account holds exactly the desired roles.
 	assertServiceAccountRoles(t, admin, "fresh",
 		resources.IdentityUsersClientID, resources.IdentityUsersServiceAccountRoles())
@@ -644,4 +647,27 @@ func findUserByUsername(t *testing.T, admin *AdminClient, realm, username string
 		t.Fatalf("expected exactly one user %s, got %d", username, len(users))
 	}
 	return users[0]
+}
+
+// assertEmailEditors fails unless the realm's user profile lets only an
+// administrator edit the email attribute.
+func assertEmailEditors(t *testing.T, admin *AdminClient, realm string) {
+	t.Helper()
+	profile, err := admin.GetUserProfile(context.Background(), realm)
+	if err != nil {
+		t.Fatal(err)
+	}
+	attributes, _ := profile["attributes"].([]any)
+	for _, entry := range attributes {
+		attribute, _ := entry.(map[string]any)
+		if attribute["name"] != userProfileEmailAttribute {
+			continue
+		}
+		permissions, _ := attribute["permissions"].(map[string]any)
+		if !jsonEqual(OwnedEmailEditors(), permissions["edit"]) {
+			t.Errorf("email editors = %v, want %v", permissions["edit"], OwnedEmailEditors())
+		}
+		return
+	}
+	t.Fatalf("realm %s user profile has no email attribute", realm)
 }

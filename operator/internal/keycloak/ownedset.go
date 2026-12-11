@@ -15,6 +15,10 @@ import (
 // same shared constants, so the import and this owned set cannot drift apart
 // (pinned by TestIdentityRealmImportAgreesWithOwnedSet).
 //
+// One key of the realm's user profile is owned too: who may edit the email
+// attribute (OwnedEmailEditors, converged by convergeUserProfile). Every other
+// attribute, group and policy of the profile is an admin's.
+//
 // Federation state a bound PlantonIdentityProvider declares is owned by NAME
 // under the same contract, enumerated where it is converged: the LDAP
 // component IdentityLDAPComponentName and its mappers, the broker instance
@@ -247,4 +251,18 @@ func (oc OwnedClient) createRepresentation() Representation {
 	}
 	rep["protocolMappers"] = mappers
 	return rep
+}
+
+// OwnedEmailEditors is who may edit a person's email on this realm: an
+// administrator, never the person. Planton opens an account only for an
+// address the identity server says is confirmed, and every realm user is
+// created confirmed with the address that was proved when they were made (the
+// first-run setup code, the manifest's declared admin, an invitation; a
+// directory user's address is the directory's). Keycloak un-confirms an
+// address its owner changes, so a person who edited theirs on the first
+// sign-in's profile screen, or in the account console, would be refused an
+// account; for the first administrator of a fresh install, refused forever.
+// Fixed here, the email is shown read-only on those screens.
+func OwnedEmailEditors() []any {
+	return []any{"admin"}
 }

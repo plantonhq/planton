@@ -144,6 +144,26 @@ func (c *AdminClient) UpdateRealm(ctx context.Context, realm string, rep Represe
 	return nil
 }
 
+// GetUserProfile reads the realm's declarative user profile: every user
+// attribute with who may view and who may edit it.
+func (c *AdminClient) GetUserProfile(ctx context.Context, realm string) (Representation, error) {
+	var rep Representation
+	if err := c.do(ctx, http.MethodGet, c.adminPath(realm, "/users/profile"), nil, http.StatusOK, &rep); err != nil {
+		return nil, fmt.Errorf("getting realm %s user profile: %w", realm, err)
+	}
+	return rep, nil
+}
+
+// UpdateUserProfile PUTs the user profile back. Callers pass the SAME map
+// GetUserProfile returned, mutated only on the owned key, so an admin's own
+// attributes, groups and policies ride through untouched.
+func (c *AdminClient) UpdateUserProfile(ctx context.Context, realm string, rep Representation) error {
+	if err := c.do(ctx, http.MethodPut, c.adminPath(realm, "/users/profile"), rep, http.StatusOK, nil); err != nil {
+		return fmt.Errorf("updating realm %s user profile: %w", realm, err)
+	}
+	return nil
+}
+
 // FindClientByClientID looks a client up by its clientId (the human name,
 // not the server UUID). Returns found=false when absent.
 func (c *AdminClient) FindClientByClientID(ctx context.Context, realm, clientID string) (Representation, bool, error) {

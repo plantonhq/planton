@@ -51,8 +51,9 @@ func (r *Report) repaired(format string, args ...any) {
 // Clean reports whether the pass found the realm already converged.
 func (r *Report) Clean() bool { return r.Writes == 0 }
 
-// Converge drives the live realm to the owned set: realm settings, each
-// owned client with its mappers and service-account roles, then the
+// Converge drives the live realm to the owned set: realm settings, the user
+// profile's email editors, each owned client with its mappers and
+// service-account roles, then the
 // federation state a bound identity provider declares (or its removal).
 // Reads everything, writes only what disagrees. Admin-created state is
 // structurally out of reach -- every loop iterates the owned enumeration,
@@ -75,6 +76,10 @@ func Converge(ctx context.Context, in ConvergeInput) (*Report, error) {
 	}
 
 	if err := convergeRealmSettings(ctx, admin, in.Realm, liveRealm, in.OwnedRealmInput, report); err != nil {
+		return report, err
+	}
+
+	if err := convergeUserProfile(ctx, admin, in.Realm, report); err != nil {
 		return report, err
 	}
 
