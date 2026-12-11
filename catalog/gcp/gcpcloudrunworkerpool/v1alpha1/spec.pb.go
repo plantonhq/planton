@@ -859,9 +859,11 @@ func (x *GcpCloudRunWorkerPoolSecretEnvSource) GetGrantRuntimeAccess() bool {
 // instance lifetime, so there is no idle-CPU lever here.
 type GcpCloudRunWorkerPoolContainerResources struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// CPU limit: "1", "2", "4", "6", "8" or a fraction like "0.5"/"500m".
-	// 4 CPU needs at least 2Gi of memory; 6 or more need 4Gi. GPU workers
-	// need at least "4".
+	// CPU limit: "1", "2", "4", "6" or "8" (or the same in millicores,
+	// "1000m"). Never below 1: a worker pool always runs on the second
+	// generation execution environment with CPU always allocated, which
+	// Google refuses below one CPU. 4 CPU needs at least 2Gi of memory; 6 or
+	// more need 4Gi. GPU workers need at least "4".
 	Cpu string `protobuf:"bytes,1,opt,name=cpu,proto3" json:"cpu,omitempty"`
 	// Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
 	// with CPU; GPU workers need at least "16Gi".
@@ -2372,9 +2374,10 @@ const file_catalog_gcp_gcpcloudrunworkerpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\x06secret\x18\x01 \x01(\tBp\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dbSecret Manager secret NAME/identifier only -- the secret material itself never appears in the specR\x06secret\x12$\n" +
 	"\aversion\x18\x02 \x01(\tB\n" +
 	"\x92\xa6\x1d\x06latestR\aversion\x120\n" +
-	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\xa5\x01\n" +
-	"'GcpCloudRunWorkerPoolContainerResources\x129\n" +
-	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
+	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\x9d\x03\n" +
+	"'GcpCloudRunWorkerPoolContainerResources\x12\xb0\x02\n" +
+	"\x03cpu\x18\x01 \x01(\tB\x9d\x02\xbaH\x99\x02\xba\x01\xf1\x01\n" +
+	"\x1aresources.cpu_at_least_one\x12\x9f\x01a worker pool needs at least 1 CPU: it always runs on the second generation execution environment with CPU always allocated, which Google refuses below one CPU\x1a1!this.matches('^(0+(\\\\.[0-9]+)?|0*[0-9]{1,3}m)$')\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
 	"\x06memory\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\x06memory\"\x8d\t\n" +
 	"!GcpCloudRunWorkerPoolStartupProbe\x12C\n" +
 	"\x15initial_delay_seconds\x18\x01 \x01(\x05B\n" +

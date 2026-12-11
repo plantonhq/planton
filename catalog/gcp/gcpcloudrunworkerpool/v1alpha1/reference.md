@@ -411,10 +411,13 @@ apply (1 CPU, 512Mi). CPU is always allocated on a worker pool.
 
 `string`
 
-CPU limit: "1", "2", "4", "6", "8" or a fraction like "0.5"/"500m".
-4 CPU needs at least 2Gi of memory; 6 or more need 4Gi. GPU workers
-need at least "4".
+CPU limit: "1", "2", "4", "6" or "8" (or the same in millicores,
+"1000m"). Never below 1: a worker pool always runs on the second
+generation execution environment with CPU always allocated, which
+Google refuses below one CPU. 4 CPU needs at least 2Gi of memory; 6 or
+more need 4Gi. GPU workers need at least "4".
 
+- rule: a worker pool needs at least 1 CPU: it always runs on the second generation execution environment with CPU always allocated, which Google refuses below one CPU
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^([0-9]+m|[0-9]+(\\.[0-9]+)?)$"}}
 
 ### spec.containers[].resources.memory

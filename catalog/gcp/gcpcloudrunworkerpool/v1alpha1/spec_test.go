@@ -332,6 +332,18 @@ var _ = ginkgo.Describe("GcpCloudRunWorkerPoolSpec", func() {
 		gomega.Expect(validator.Validate(msg)).ToNot(gomega.Succeed())
 	})
 
+	ginkgo.It("should refuse less than one CPU -- a worker pool always runs gen2 with CPU always allocated", func() {
+		msg := minimal()
+		for _, cpu := range []string{"0.5", "500m", "999m", "0", "0999m"} {
+			msg.Spec.Containers[0].Resources = &GcpCloudRunWorkerPoolContainerResources{Cpu: cpu}
+			gomega.Expect(validator.Validate(msg)).ToNot(gomega.Succeed(), "cpu %q", cpu)
+		}
+		for _, cpu := range []string{"1", "1000m", "2", "4", "6", "8"} {
+			msg.Spec.Containers[0].Resources = &GcpCloudRunWorkerPoolContainerResources{Cpu: cpu}
+			gomega.Expect(validator.Validate(msg)).To(gomega.Succeed(), "cpu %q", cpu)
+		}
+	})
+
 	ginkgo.It("should cap probe headers at one until the SDK widens", func() {
 		msg := minimal()
 		msg.Spec.Containers[0].LivenessProbe = &GcpCloudRunWorkerPoolLivenessProbe{
