@@ -2,7 +2,7 @@
 
 *Effective date: March 25, 2026*
 
-*Last updated: November 27, 2026*
+*Last updated: December 13, 2026*
 
 ## Introduction
 
@@ -15,6 +15,8 @@ This Policy does not apply where Planton acts as a data processor on behalf of c
 ### A. Data You Provide Directly
 
 - **Account Information.** When you create a Planton account, we collect identifiers such as your name, email address, profile picture, and organization name. Accounts are provisioned through our identity provider, which supports sign-in via email/password, Google, GitHub, and Microsoft.
+
+- **How You Reached Us.** When you create an account, we record how you reached Planton: the site that sent you, the campaign or reference named in the link you followed, the first page you landed on, and the app you signed up in.
 
 - **Payment Information.** If you subscribe to a paid plan, we collect billing details including your name, billing address, and payment method. Payment processing is handled by Stripe, Inc. We do not store full credit card numbers on our servers.
 
