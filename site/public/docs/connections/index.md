@@ -21,16 +21,16 @@ Connect eliminates this by giving credentials a single home at the organization 
 
 ## What You Can Connect
 
-The Connections page in the web console organizes integrations into four categories:
+In the web console, **New Connection** on the Connections page groups connectors into four categories: Clouds & Clusters, Source Control, Builds & Registries, and Managed Services. State backends live under **Settings**, in **State Backends**.
 
-### Infrastructure
+### Clouds & Clusters
 
 Cloud providers where Planton deploys and manages resources on your behalf.
 
 | Provider | What It Enables |
 |----------|----------------|
 | **AWS** | VPCs, EKS clusters, RDS databases, S3 buckets, Lambda functions, Route 53, and 40+ other resource types |
-| **GCP** | GKE clusters, Cloud SQL, GCS buckets, Cloud Run services, Cloud DNS, and more |
+| **Google Cloud** | GKE clusters, Cloud SQL, GCS buckets, Cloud Run services, Cloud DNS, and more |
 | **Azure** | AKS clusters, Azure SQL, Blob Storage, Container Instances, Application Gateways |
 | **DigitalOcean** | Kubernetes clusters (DOKS), Droplets, managed databases, Spaces object storage |
 | **Cloudflare** | DNS zones, CDN, Workers, R2 storage |
@@ -38,24 +38,29 @@ Cloud providers where Planton deploys and manages resources on your behalf.
 
 For details on connecting each provider, see [Cloud Providers](/docs/connections/cloud-providers) and [Kubernetes Clusters](/docs/connections/kubernetes-clusters).
 
-### DevOps Pipeline
+### Source Control
 
-Source control providers and artifact registries that power your build and deployment pipelines.
+Source control providers that power your build and deployment pipelines.
 
 | Integration | What It Enables |
 |-------------|----------------|
 | **GitHub** | Repository access for Service Hub builds and pull request deployments — as a GitHub App, or as the sign-in the machine running Planton already holds |
 | **GitLab** | Repository access and pipeline triggers (self-hosted GitLab supported) |
+
+### Builds & Registries
+
+Where builds run and where they push images.
+
+| Integration | What It Enables |
+|-------------|----------------|
+| **Tekton** | Runs your builds on a Tekton cluster of your own |
 | **Container Registry** | Where builds push images — GCP Artifact Registry, AWS ECR, Azure Container Registry, JFrog Artifactory, and GitHub Container Registry, signing in through a connection you already trust or with stored keys |
-| **NPM** | Private JavaScript/TypeScript package resolution during builds |
-| **Maven** | Private Java artifact resolution during builds |
-| **Cloudflare Wrangler** | R2 bucket for storing Cloudflare Worker script bundles during deployment |
 
 For details, see [Git Providers](/docs/connections/git-providers) and [Container Registries](/docs/connections/container-registries).
 
-### Infrastructure as Code
+### State Backends
 
-State backends that store the state files for Pulumi, Terraform, and OpenTofu deployments.
+State backends store the state files for Pulumi, Terraform, and OpenTofu deployments. You add them under **Settings** → **State Backends**, not on the Connections page.
 
 | Backend | What It Enables |
 |---------|----------------|
@@ -72,8 +77,10 @@ Third-party platforms that Planton can provision resources on.
 |---------|----------------|
 | **Auth0** | Identity and access management tenant integration |
 | **OpenFGA** | Fine-grained authorization server connection |
+| **Vault** | Short-lived credentials brokered from HashiCorp Vault or OpenBao |
+| **Stripe** | Products, prices, and webhooks on your Stripe account |
 
-Managed service credentials follow the same create-authorize-default workflow as cloud provider credentials. To connect a managed service, navigate to the **Managed Services** section of the Connections page and follow the setup wizard for your provider.
+Managed service credentials follow the same create-authorize-default workflow as cloud provider credentials. To connect a managed service, click **New Connection** on the Connections page, choose the service under **Managed Services**, and follow its setup.
 
 ## How Authentication Works
 
@@ -109,7 +116,7 @@ Some connections need no credential of their own because another connection alre
 
 **Best for**: Every registry a connection you already have can reach.
 
-Not every provider supports every mode. Cloud infrastructure providers (AWS, GCP, Azure) support keyless (OIDC), inline, runner-delegated, a Vault broker, and the sign-in on this machine; in the console the four cloud methods are named **Keyless**, **Stored Key**, **Runner Identity**, and **Vault Broker**, and every cloud connection also records what Planton may deploy through it (see [Cloud Providers](/docs/connections/cloud-providers#what-planton-may-deploy)). DigitalOcean and Cloudflare connect with a stored API token, or through a runner of your own (**Runner Identity**). GitHub signs in as an App or as the sign-in on this machine. Container registries sign in through a connection you already trust or with stored keys. GitLab, state backends, and managed services use inline credentials.
+Not every provider supports every mode. Cloud infrastructure providers (AWS, GCP, Azure) support keyless (OIDC), inline, runner-delegated, a Vault broker, and the sign-in on this machine; in the console the four cloud methods are named **Keyless**, **Stored Key**, **Runner Identity**, and **Vault Broker**, and every cloud connection also records what Planton may deploy through it (see [Cloud Providers](/docs/connections/cloud-providers#what-planton-may-deploy)). DigitalOcean and Cloudflare connect with a stored API token, or through a runner of your own (**Runner Identity**). GitHub signs in as an App or as the sign-in on this machine. Container registries sign in through a connection you already trust or with stored keys. GitLab and managed services use inline credentials. State backends sign in through a cloud connection, a stored key, the runner's own identity, or, for Terraform Cloud, a Vault broker (see [State Backends](/docs/connections/state-backends#authentication-mode)).
 
 ## Authorization and Defaults
 
@@ -140,18 +147,20 @@ The typical setup flow for a new organization:
 5. **Authorize for environments** — Decide which credentials can be used in which environments. See [Environment Mappings](/docs/connections/environment-mappings).
 6. **Set defaults** — Configure default credentials so deployments work without explicit credential selection. See [Default Connections](/docs/connections/default-connections).
 
-<!-- SCREENSHOT: Connections Mission Control page
-  Page: /orgs/{org}/connections
-  Action: Show the full Mission Control layout with all four categories visible
-  Focus: The complete grid of provider cards organized by category
-  Alt: Connections page showing Infrastructure, DevOps Pipeline, Infrastructure as Code, and Managed Services categories with provider cards
+<!-- SCREENSHOT: New Connection catalog
+  Page: /orgs/{org}/connections/create
+  Action: Show the New Connection page with the search field, the category chips, and every shelf visible
+  Focus: The Clouds & Clusters, Source Control, Builds & Registries, and Managed Services shelves, each connector with the line saying what Planton does with it
+  Alt: New Connection page listing connectors under Clouds & Clusters, Source Control, Builds & Registries, and Managed Services, with a search field above
 -->
 
 ## Managing Connections
 
 ### Using the Web Console
 
-Navigate to **Connections** in the sidebar to see the Mission Control layout. Click any provider card to start the connection wizard. Existing connections are listed in the "Connected Providers" tab on the right side of the page.
+Navigate to **Connections** in the sidebar to see your organization's connections as one list, with a search field and the same category chips. Click **New Connection** to open the catalog: search for a connector or browse its category, then click it to start its setup. An organization with no connections yet opens on **Connect Your First Cloud**, with AWS, Google Cloud, Azure, and Kubernetes one click away and the `planton connect aws` command to copy.
+
+Click a connection in the list to open its page. Its tabs are **Overview** (**Used By**, what the connection is used by, then **Verify**), **Permissions** (what Planton may do with it, on cloud connections), **Environments** (where it may be used and where it is the default, on cloud, cluster, and managed-service connections), and **Settings** (how Planton signs in, then the **Danger Zone**). The **More** menu at the right of the page's header holds **Manage Access**, **Copy Link**, **Copy Connection ID**, and **Delete** with the connection's name.
 
 ### Using the CLI
 

@@ -71,5 +71,5 @@ From this point forward, every push to a configured branch triggers a new pipeli
 - **[Build Methods](/docs/ci-cd/build-methods)** — Understand Buildpacks vs Dockerfile builds
 - **[Deployment Environments](/docs/ci-cd/deployment-environments)** — Control which environments a service deploys to
 - **[Secrets](/docs/secrets)** — Inject secrets and variables into deployments
-- **[Ingress](/docs/ci-cd/ingress)** — Make your service publicly accessible with a DNS domain
+- **[Ingress](/docs/ci-cd/ingress)** — Give your service a public address under each environment's serving domain
 - **[Monorepo Support](/docs/ci-cd/monorepo-support)** — Deploy multiple services from a single repository

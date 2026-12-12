@@ -43,7 +43,7 @@ Planton never uses a pasted personal access token as a connection. An App is Git
 
 ### The Sign-In on This Machine
 
-On a local instance, GitHub is a detected card on the Connections page, beside your cloud accounts. Click **GitHub** and Planton shows the account this machine is signed in as — *GitHub Account priya-dev · github.com · Signed in with gh* — and offers **Use This Account**. One click writes a connection that holds no token, then proves it: Planton reads the sign-in once and asks GitHub who it belongs to. The connection is called ready only when GitHub has answered.
+On a local instance, GitHub's setup starts from the sign-in this machine already holds. Click **New Connection** on the Connections page and choose **GitHub**, and Planton shows the account this machine is signed in as — *GitHub Account priya-dev · github.com · Signed in with gh* — and offers **Use This Account**. One click writes a connection that holds no token, then proves it: Planton reads the sign-in once and asks GitHub who it belongs to. The connection is called ready only when GitHub has answered.
 
 From the terminal, the same connection is one command:
 
@@ -90,7 +90,7 @@ Advantages of the App identity:
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **GitHub** card.
+1. Navigate to **Connections**, click **New Connection**, and choose **GitHub** under Source Control.
 2. On a local instance, the detected card offers the account this machine is signed in as — **Use This Account**. Otherwise (or with **Set Up Manually**), the wizard's **Identity** step asks how Planton should sign in: **Sign-In on This Machine**, **Planton GitHub App**, or **Your Own GitHub App**. An instance only offers the identities it can honor.
 3. For the Planton App, sign in with GitHub and pick the installation; for Your Own GitHub App, follow its setup steps; for the sign-in, you confirm the account.
 4. The connection's page shows **Verify Sign-In**: press it and read **Confirmed — GitHub attributes this sign-in to priya-dev**, or the exact sentence explaining what to fix.
@@ -135,7 +135,7 @@ GitLab connections use an access token and refresh token pair to authenticate. U
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **GitLab** card under DevOps Pipeline.
+1. Navigate to **Connections**, click **New Connection**, and choose **GitLab** under Source Control.
 2. **Name your connection** and provide the required credentials.
 3. **Create the connection**.
 

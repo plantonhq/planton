@@ -107,7 +107,7 @@ Signed in to planton.ai, Planton Desktop finds the gcloud, AWS CLI or Azure CLI 
 
 ### Steps in the Console
 
-1. Open **Connections** and click the **AWS** card under Infrastructure.
+1. Open **Connections**, click **New Connection**, and choose **AWS** under Clouds & Clusters.
 2. **Name** the connection, for example `acme-aws-prod`. The role's name is derived from it and your organization: `planton-acme-acme-aws-prod`.
 3. Choose **Keyless**.
 4. **Account**: enter the **AWS Account ID** and the **Default Region**.
@@ -160,7 +160,7 @@ A second connection in the same account, for example `acme-aws-staging`, gets it
 
 ### Steps in the Console
 
-1. Open **Connections** and click the **GCP** card under Infrastructure.
+1. Open **Connections**, click **New Connection**, and choose **Google Cloud** under Clouds & Clusters.
 2. **Name** the connection, for example `acme-gcp-prod`.
 3. Choose **Keyless**.
 4. **Project**: enter the **Project ID** (`acme-prod`). The console suggests the **Service Account** `planton-provisioner@acme-prod.iam.gserviceaccount.com`, which the setup creates if it does not exist; you can name an existing one instead. If you already run a workload identity pool, click **Use My Own Workload Identity Provider** and paste its full resource name.
@@ -210,7 +210,7 @@ Google limits provider IDs to 32 characters. For a long connection name, Planton
 
 ### Steps in the Console
 
-1. Open **Connections** and click the **Azure** card under Infrastructure.
+1. Open **Connections**, click **New Connection**, and choose **Azure** under Clouds & Clusters.
 2. **Name** the connection, for example `acme-azure-prod`.
 3. Choose **Keyless**.
 4. **Subscription**: enter the **Subscription ID**. **App Registration** names the app Planton signs in as, `planton-provisioner` by default; the setup creates it, or adopts it when it exists. Keep the default unless you bring your own app.

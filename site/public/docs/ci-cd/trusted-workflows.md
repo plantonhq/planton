@@ -168,7 +168,7 @@ Worth knowing:
 A trust's page shows the runs it started and what each shipped, when a workflow last used it, and its conditions. Two actions stop a trust, and both take effect at once:
 
 - **Pause Trust** keeps the trust and refuses its runs until someone chooses **Resume Trust**. The pause asks why, and whoever resumes it reads the reason on the trust's page.
-- **Remove Trust** deletes it. A provisioned service account goes with the last trust that uses it.
+- **Remove Trust for** the repository (for example, **Remove Trust for acme/checkout-api**), in the page's **More** menu, deletes it. A provisioned service account goes with the last trust that uses it.
 
 Either way, the credentials the trust already handed out stop working too, so a run in progress stops at its next call.
 

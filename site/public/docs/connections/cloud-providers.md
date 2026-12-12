@@ -154,7 +154,7 @@ AWS connections support Keyless, Stored Key (an access key pair), Runner Identit
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **AWS** card under Infrastructure.
+1. Navigate to **Connections**, click **New Connection**, and choose **AWS** under Clouds & Clusters.
 2. **Name your connection** — choose a descriptive name like "AWS Production" or "aws-dev-sandbox". The slug is derived from the name ("AWS Production" becomes `aws-production`), because a slug is lowercase letters and digits joined by single hyphens, like my-app-2.
 3. **Choose your authentication method**:
    - **Keyless** — Enter your account ID and region, choose what Planton may deploy, then click **Launch Stack in AWS** to build the role on AWS's own quick-create page, or run the AWS CLI script the console gives you, or upload the same template in the CloudFormation console. The script registers Planton's identity issuer in your account and creates a role only this connection can assume; the connection is created once AWS confirms the role trusts it. See [Keyless Cloud Connections](/docs/connections/keyless-cloud-connections#aws).
@@ -189,7 +189,7 @@ GCP connections support Keyless, Stored Key (a service account key), Runner Iden
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **GCP** card under Infrastructure.
+1. Navigate to **Connections**, click **New Connection**, and choose **Google Cloud** under Clouds & Clusters.
 2. **Name your connection** and choose an authentication method:
    - **Keyless** — Enter your project ID and choose what Planton may deploy, then build the trust by clicking **Set It Up for Me** or by running the `gcloud` script the console gives you; the connection is created once Google confirms the trust. See [Keyless Cloud Connections](/docs/connections/keyless-cloud-connections#google-cloud).
    - **Stored Key** — Choose what Planton may deploy, grant the role the Permissions step shows to the service account, then reference a secret holding the service account's JSON key.
@@ -227,7 +227,7 @@ Azure connections support Keyless, Stored Key (a service principal secret), Runn
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **Azure** card under Infrastructure.
+1. Navigate to **Connections**, click **New Connection**, and choose **Azure** under Clouds & Clusters.
 2. **Name your connection** and choose an authentication method:
    - **Keyless** — Enter the subscription ID and choose what Planton may deploy, then build the trust by clicking **Set It Up for Me** (one Microsoft consent) or by running the `az` scripts the console gives you and pasting back the tenant ID and client ID they print; the connection is created once Microsoft confirms the trust. No client secret exists. See [Keyless Cloud Connections](/docs/connections/keyless-cloud-connections#azure).
    - **Stored Key** — Enter the tenant ID, the subscription ID and the app registration's client ID, and select the secret that holds its client secret.

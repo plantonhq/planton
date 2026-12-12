@@ -70,12 +70,9 @@ See [Deployment Targets](/docs/ci-cd/deployment-targets) for the full list of su
 
 ### How to Reach It
 
-The ingress configuration determines whether a service is publicly accessible:
+A service carries one hostname label, `deploy.hostname` (its slug when empty). In an environment that declares a serving domain, the service serves at `{hostname}.{domain}`: Planton fills that hostname into the Ingress, HTTPRoute, Cloud Run domain mapping, or ALB listener rule you declare beside the workload, and probes the address on every rollout. An environment with no serving domain gets no composed hostname, which suits internal services, background workers, and cron jobs.
 
-- **Enabled**: The service is reachable from the internet through a configured DNS domain. Planton creates the appropriate ingress resources (Kubernetes Ingress, load balancer rules, etc.) based on the deployment target.
-- **Disabled** (default): The service is deployed but not publicly accessible. This is appropriate for internal services, background workers, and cron jobs.
-
-See [Ingress](/docs/ci-cd/ingress) for DNS domain configuration.
+See [Ingress](/docs/ci-cd/ingress) for serving domains and hostnames.
 
 ## Service Lifecycle
 
@@ -131,7 +128,7 @@ A Service does not operate in isolation. It connects to several other platform r
 - **Pipeline**: Each pipeline run is triggered by a Service. Pipelines track build and deployment progress per environment.
 - **Secret**: Sensitive configuration (API keys, passwords, tokens) stored provider-native in your organization's secret backend. Scoped to organization or environment. Referenced using `$secret/<slug>` syntax (`$secret/@<env>/<slug>` for environment-scoped secrets, with an optional `/<key>` for key-value secrets).
 - **Variable / Variable Group**: Non-sensitive configuration (endpoints, feature flags, port numbers). Scoped to organization or environment. Referenced using `$var/<slug>` or `$var/<group>/<entry>` syntax (`$var/@<env>/...` for environment-scoped variables). Both secrets and variables support dynamic references to infrastructure output fields.
-- **DNS Domain**: DNS domains configured for ingress. A Service's ingress references a DNS domain resource for routing.
+- **Environment**: Each environment the service deploys to can declare a serving domain, under which the service's hostname is composed.
 - **Tekton Pipeline**: Reusable pipeline definitions registered in the Tekton hub. Referenced by self-managed pipeline configurations.
 
 See [Secrets](/docs/secrets) for configuration management.

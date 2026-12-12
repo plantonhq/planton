@@ -72,10 +72,10 @@ The build cache lives at one stable reference beside the image, `<repository>:bu
 The final image is pushed to the container registry configured on the Service. The registry host and authentication come from the container registry credential referenced by the Service (see [Container Registries](/docs/connections/container-registries)).
 
 <!-- SCREENSHOT: Build configuration in service details
-  Page: /orgs/{org}/service/{serviceId} (Overview or Settings tab)
-  Action: Show the pipeline configuration section with image build method and repository path
-  Focus: The image build method radio group and image repository path field
-  Alt: Service pipeline configuration showing Buildpacks selected as build method with image repository path configured
+  Page: /{org}/service/{slug}?view=configuration
+  Action: Show the Configuration tab's Build Settings section
+  Focus: The Builder row and the Push Registry row
+  Alt: Service Configuration tab showing Build Settings with Buildpacks as the builder and the push registry configured
 -->
 
 ## Cloudflare Worker Builds
@@ -95,8 +95,6 @@ During service creation, the build configuration step presents:
 5. **Advanced settings** (collapsed): Dockerfile path, tag build toggles, and tag patterns.
 
 After creation, every one of these lives on the service's **Configuration** tab. **Build Settings** shows the builder (with the Dockerfile path and build context, or the custom pipeline and its params), the push registry and image path, the build cluster, the target platforms, and the project root; **Build Triggers** shows the builds switch, the trigger branches, the trigger paths, what pull requests do (and how long a preview lives), and what tag pushes do. Each row states its current value and what that value does for the service, and opens a dialog that says the rule before it saves — a branch cannot both trigger the full promotion walk and be mapped to a single environment, a target platform is written as `os/arch`, a preview lifetime is at most thirty days. A build that would fail on its next run — no builder chosen, or a Dockerfile build with no registry to push to — is called out at the top of the tab with the door that fixes it.
-
-After creation, build configuration is editable in the service's **Settings** tab under Pipeline Configuration.
 
 ### CLI
 

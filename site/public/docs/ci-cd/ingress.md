@@ -1,6 +1,6 @@
 ---
 title: "Ingress"
-description: "Control whether a service is publicly accessible and configure DNS domain routing."
+description: "How a service gets a public address: the environment's serving domain and the service's hostname."
 icon: settings
 order: 60
 tags:
@@ -12,85 +12,47 @@ tags:
 
 # Ingress
 
-Ingress configuration determines whether a deployed service is reachable from the internet. In Service Hub, ingress is a two-field toggle on the Service spec that connects a deployment to a configured DNS domain.
+Ingress determines the address a deployed service answers at. Two settings make it: the environment declares a serving domain, and the service carries one hostname label. In an environment that declares a serving domain, the service serves at `{hostname}.{domain}`. Planton fills that hostname into the resource that carries traffic beside your workload, lists the address on every deployment record, and probes it during rollout verification. It never writes DNS records itself and never creates resources you did not declare.
 
 ## Ingress Settings
 
-A Service's ingress configuration has two settings:
+| Setting | Where it lives | Purpose |
+|---------|----------------|---------|
+| Serving domain | The environment (`spec.servingDomain.domain`) | The domain hostnames are computed under, used as the suffix exactly as written. Staging declares `staging.acmecorp.com` and production declares `acmecorp.com`; Planton never inserts the environment's name. |
+| Hostname | The service (`deploy.hostname`) | One lowercase DNS label, such as `api`, for every environment. Empty means the service's slug. |
 
-| Setting | Purpose |
-|---------|---------|
-| Ingress enabled | Whether the service is publicly accessible. Disabled by default. |
-| DNS domain | The DNS domain to use for ingress routing. Required when ingress is enabled. |
+An environment with no serving domain gets no composed hostname: its deployments carry only the addresses their own resources report (see [How the URL Is Found](/docs/ci-cd/deployment-stage#how-the-url-is-found)). This is right for internal services that only talk to other services, background workers, and cron jobs.
 
-When ingress is enabled, Planton creates the appropriate ingress resources for the deployment target — Kubernetes Ingress objects, load balancer listener rules, or platform-specific routing — and configures the service to be accessible at a subdomain under the selected DNS domain.
+## Serving Domains
 
-When ingress is disabled (the default), the service is deployed but not publicly accessible. This is appropriate for:
+A serving domain is declared on each environment, not kept as a separate resource. It is either a literal domain name, with its DNS managed anywhere (outside Planton included), or a reference to a DNS zone managed through Planton, in which case the suffix is whatever the referenced zone says. A reference that does not resolve is refused at apply, naming the missing resource.
 
-- Internal services that communicate only with other services in the cluster
-- Background workers and cron jobs
-- Services in early development where public access is not yet needed
+A hostname is unique within an environment: two services that resolve to the same hostname in a shared environment are refused at apply, naming both.
 
-## DNS Domains
+### In the Web Console
 
-DNS domains are managed as a separate resource in Service Hub. Each domain has:
+In the web console, a service's ingress lives on its **Configuration** tab, in **Deploy Settings**:
 
-| Property | Purpose |
-|----------|---------|
-| Domain name | The DNS domain (e.g., `example.com`, `*.staging.example.com`) |
-| Description | Human-readable description of the domain's purpose |
-
-Domains are configured at the organization level and can be referenced by any service in the organization. A single domain can serve multiple services — each service receives its own subdomain.
-
-<!-- SCREENSHOT: Domains management page
-  Page: /orgs/{org}/domains
-  Action: Show the Domains tab with at least one configured domain
-  Focus: The domain list showing domain names and associated services
-  Alt: Domains management page in Service Hub showing configured DNS domains
--->
-
-### Managing DNS Domains
-
-#### Web Console
-
-The **Domains** tab on the Service Hub landing page provides:
-
-- List of all configured domains in the organization
-- Search and filter
-- Add new domains
-- Delete existing domains
-
-<!-- SCREENSHOT: DNS domains management
-  Page: /orgs/{org}/services (Domains tab)
-  Action: Show the domains list with at least 2 configured domains
-  Focus: The table showing domain name, description, created by, and actions
-  Alt: DNS domains management table showing configured domains with name, description, and delete action
--->
-
-#### Configuring Ingress on a Service
-
-In the web console, ingress is configured in the service details page under the **Overview** or **Settings** tab. The configuration provides:
-
-- An enable/disable toggle
-- A dropdown to select from configured DNS domains
+- **Serving Hostname** — the one label the service serves at in every environment; edit it from the row's menu. In an environment that declares a serving domain, the service serves at `{hostname}.{domain}`.
+- **Routes** — on a Cloudflare Worker service, in place of Serving Hostname: each environment's address, as the Worker's config routes it.
 
 <!-- SCREENSHOT: Service ingress configuration
-  Page: /orgs/{org}/service/{serviceId} (Overview tab, ingress section)
-  Action: Show the ingress configuration with the toggle enabled and a domain selected
-  Focus: The ingress toggle and DNS domain dropdown
-  Alt: Service ingress configuration showing enabled toggle and DNS domain selection dropdown
+  Page: /{org}/service/{slug}?view=configuration
+  Action: Show the Deploy Settings section with the Serving Hostname row
+  Focus: The Serving Hostname row and its value
+  Alt: Service Configuration tab showing Deploy Settings with the serving hostname the service answers at in every environment
 -->
 
 ## How Ingress Relates to Deployment Targets
 
-The behavior of ingress depends on the deployment target. When ingress is enabled:
+The composed hostname goes into the resource that carries traffic, which you declare beside the workload:
 
-- **Kubernetes deployments**: An Ingress resource or ingress controller configuration is created, routing traffic from the domain to the service's pods.
-- **AWS ECS**: Load balancer listener rules and target groups are configured.
-- **GCP Cloud Run**: The service is mapped to the domain through Cloud Run's domain mapping.
-- **Cloudflare Workers**: Workers are bound to routes under the configured domain.
+- **Kubernetes**: an Ingress or HTTPRoute with an empty host.
+- **GCP Cloud Run**: a Cloud Run domain mapping.
+- **AWS (load balancer)**: an ALB listener rule.
+- **Cloudflare Workers**: the Worker serves where its Wrangler config routes it, so the service page shows **Routes** instead of a serving hostname.
 
-The specific infrastructure provisioned is handled by the Infra Component deployed for each deployment target. The Service's ingress configuration is the same regardless of the deployment target — the abstraction is intentional.
+A workload alone, such as a Deployment, an ECS service, or a Cloud Function without a URL, is never an address. When an environment has none, the deployment says so and names the kinds that would give it one.
 
 Two things to know when the hostname is yours rather than composed. A route or ingress you author with its own hostname is an address the platform discovers after it applies (see [How the URL Is Found](/docs/ci-cd/deployment-stage#how-the-url-is-found)) — so it appears on the service page and in `planton service urls` and is probed like any other. And `deploy.hostname` is one label for every environment on purpose: environments differ by the serving DOMAIN they declare, so `api` under `dev.example.com` and `api` under `example.com` are the dev and production addresses of one service, while two environments sharing a domain would collide and are refused at save.
 

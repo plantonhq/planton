@@ -50,26 +50,28 @@ A connection must be [authorized](/docs/connections/environment-mappings) for an
 
 ## Setting Defaults via the Web Console
 
-### From the Provider Matrix
+### From the Providers View
 
-The Provider Matrix view shows both authorization and default status for every connection-environment combination. To set a default:
+The **Providers** view under **Environments** shows both authorization and default status for every connection-environment combination. To set a default:
 
-1. Navigate to **Connections** and open the Provider Matrix (or open a specific connection's detail page).
+1. Click **Environments** in the sidebar and open **Providers**.
 2. Find the cell for the connection and environment where you want to set the default.
-3. Click the cell and select **Set as Default** from the action menu.
+3. Click the cell and select **Set as default** from the action menu.
 
-<!-- SCREENSHOT: Provider Matrix with default action
-  Page: /orgs/{org}/connections or /{org}/connection/{kind}/{name}
-  Action: Show the Provider Matrix with a cell action popover showing "Set as Default" option
+<!-- SCREENSHOT: Providers view with default action
+  Page: /orgs/{org}/environments/providers
+  Action: Show the Provider Connections matrix with a cell action popover showing "Set as default"
   Focus: The action popover on a specific cell
-  Alt: Provider Matrix cell showing action menu with Set as Default, Remove Authorization, and other options
+  Alt: Provider Connections matrix cell showing an action menu with Set as default and Remove authorization
 -->
 
-### From a Connection Detail Page
+### From a Connection's Page
 
-1. Navigate to the connection's detail page.
-2. In the Environments section, click the status cell for the environment where you want to set the default.
-3. Select **Set as Default**.
+1. Open the connection's page and choose its **Environments** tab.
+2. For one environment, click its **Default Here** cell and confirm with **Set as Default**. A connection not yet authorized there offers **Authorize & Set Default** instead.
+3. For every environment, click **Make Default** on the **Organization Default** row. **Clear Default** on the same row removes it.
+
+The **New Resources Use** column then shows, for each environment, which connection a new resource that names none deploys through and why (*environment default* or *organization default*), or *No default* when neither exists.
 
 ## Setting Defaults via the CLI
 

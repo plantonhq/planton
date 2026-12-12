@@ -32,48 +32,50 @@ You choose one of two scopes when authorizing a connection:
 
 You can change the scope at any time. Narrowing from organization-wide to environment-specific does not affect in-flight deployments, but future deployments in unauthorized environments will fail.
 
-## The Provider Matrix
+## The Providers View
 
-The web console provides a Provider Matrix view that shows the authorization status of all connections across all environments at a glance.
+The web console's **Environments** section has a **Providers** view, titled **Provider Connections**, that shows the authorization status of all connections across all environments at a glance.
 
-<!-- SCREENSHOT: Provider Matrix view
-  Page: /orgs/{org}/connections (Provider Matrix tab or connection detail page)
+<!-- SCREENSHOT: Providers view
+  Page: /orgs/{org}/environments/providers
   Action: Show the matrix with multiple connections as rows and environments as columns, with various status indicators
-  Focus: The full matrix grid showing authorized, default, and not-authorized states
-  Alt: Provider Matrix showing connection authorization status across development, staging, and production environments
+  Focus: The full matrix grid showing default, ready, and not-authorized states
+  Alt: Provider Connections matrix showing connection authorization status across development, staging, and production environments
 -->
 
 Each cell in the matrix represents one connection in one environment. The cell shows one of four states:
 
 - **Not authorized** — The connection cannot be used in this environment. Click to authorize.
-- **Authorized** — The connection can be used in this environment, but it's not the default.
+- **Ready** — The connection can be used in this environment, but it's not the default.
 - **Default** — The connection is authorized and set as the default for this provider in this environment.
 - **Misconfigured** — The connection has an inconsistent state (e.g., set as default but not authorized). Follow the prompts to resolve.
+
+Each connection's name opens its page.
 
 ## Managing Authorization via the Web Console
 
 ### Authorizing a Connection
 
-1. Navigate to the connection's detail page (click the connection in the "Connected Providers" list, or click a cell in the Provider Matrix).
-2. The **Environments** section shows the current authorization state.
-3. Click **Configure Authorization** (if no authorization exists) or **Manage** (to modify an existing authorization).
-4. Choose your scope:
-   - **Organization-wide** — Authorize for all environments.
-   - **Environment-specific** — Select individual environments from the list.
-5. Save the authorization.
+1. Open the connection's page (click the connection in the **Connections** list, or its name in the **Providers** view) and choose its **Environments** tab.
+2. The **Authorized In** row says where the connection may be used today. The table below it shows each environment's **Authorized** and **Default Here** state, and **New Resources Use**: the connection a new resource in that environment would deploy through, and why.
+3. To authorize one environment, click its **Authorized** cell and confirm with **Authorize**. To change the scope, click **Manage** on the **Authorized In** row.
+4. Choose your scope in **Manage Authorization Scope**:
+   - **Organization-Wide** — Authorize for all environments, current and future.
+   - **Specific Environments** — Authorize only the environments you choose, each from its row in the table.
+5. Click **Save Scope** (or **Create Authorization** when the connection has none yet).
 
 <!-- SCREENSHOT: Manage Authorization dialog
-  Page: /{org}/connection/{kind}/{name}
-  Action: Show the Manage Scope dialog with organization-wide and environment-specific options
-  Focus: The scope selection and environment checkboxes
-  Alt: Authorization scope dialog showing organization-wide option and environment-specific option with environment list
+  Page: /{org}/connection/{kind}/{name}?view=environments
+  Action: Click Manage on the Authorized In row to open Manage Authorization Scope
+  Focus: The Organization-Wide and Specific Environments options
+  Alt: Manage Authorization Scope dialog showing the Organization-Wide and Specific Environments options
 -->
 
 ### Removing Authorization
 
-1. Navigate to the connection's detail page.
-2. In the Environments section, click the cell for the environment you want to deauthorize (or use the Manage dialog to change scope).
-3. Confirm the removal.
+1. Open the connection's page and choose its **Environments** tab.
+2. Click the **Authorized** cell for the environment you want to deauthorize (or use **Manage** to change scope).
+3. Confirm with **Remove Authorization**.
 
 Removing authorization immediately prevents the connection from being used in that environment. Any deployments currently in progress continue with the credentials they started with, but new deployments will fail if no alternative authorized credential exists.
 

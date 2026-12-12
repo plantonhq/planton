@@ -26,7 +26,7 @@ Already set up? Choose a path based on what you want to do.
 1. [Connect your Git provider](/docs/connections/git-providers) — link your GitHub or GitLab organization
 2. [Create a Service](/docs/ci-cd/what-is-a-service) — connect a repository and configure build settings
 3. [Push code and deploy](/docs/ci-cd/pipelines) — trigger automated builds and deployments
-4. [Configure ingress](/docs/ci-cd/ingress) — set up domains and routing for your service
+4. [Configure ingress](/docs/ci-cd/ingress) — give your service a public address under each environment's serving domain
 
 ## Work From Your Coding Agent
 

@@ -73,7 +73,7 @@ The import wizard guides you through a three-step process from the Infra Compone
 2. **Resource Form** — Provide the provisioner-specific identifiers. For Pulumi, you enter the resource type, logical name, and provider ID. For Terraform and OpenTofu, you enter the resource address and provider ID.
 3. **Confirmation** — Review a command preview showing exactly what will be executed, along with a summary of the Infra Component and state backend context.
 
-To start an import, click the **Import** button in the action bar on any Infra Component detail page. You can also reach the wizard from the **Settings** tab on the Infra Component.
+To start an import, open the Infra Component's **IaC** tab and click **Import** on the **Import Resources** row of its **State** section. An Infra Component that no job has run for yet also shows a **Not Deployed Yet** callout whose **Import Existing** opens the same wizard.
 
 <!-- SCREENSHOT: Import wizard introduction step
   Page: /[org]/infra-component/[env]/[resourceKind]/[resourceName]/import

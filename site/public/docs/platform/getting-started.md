@@ -146,25 +146,24 @@ planton context set --org acme-corp --env dev
 Before deploying infrastructure, connect your cloud provider account. This gives Planton the credentials to create and manage resources on your behalf.
 
 1. Click **Connections** in the sidebar
-2. Find your cloud provider card (AWS, GCP, Azure, or others) under the **Infrastructure** section
-3. Click **Connect** on the provider card
-4. Choose how Planton authenticates. For AWS, GCP, and Azure, the wizard lists **Keyless** first: your account trusts Planton's identity issuer, and Planton stores no credential. You say where the connection deploys and what Planton may deploy there, then build the trust in your account with one click (Google Cloud and Azure) or a setup script the wizard fills in; the wizard checks it with your cloud, and the connection is created once the trust works. See [Keyless Cloud Connections](/docs/connections/keyless-cloud-connections) for each cloud's steps. To store a credential instead, choose **Stored Key** and provide:
+2. Click **New Connection** and choose your cloud (AWS, Google Cloud, Azure, or others) under **Clouds & Clusters**. An organization with no connections yet shows **Connect Your First Cloud**, where AWS, Google Cloud, Azure, and Kubernetes are one click away.
+3. Choose how Planton authenticates. For AWS, GCP, and Azure, the wizard lists **Keyless** first: your account trusts Planton's identity issuer, and Planton stores no credential. You say where the connection deploys and what Planton may deploy there, then build the trust in your account with one click (Google Cloud and Azure) or a setup script the wizard fills in; the wizard checks it with your cloud, and the connection is created once the trust works. See [Keyless Cloud Connections](/docs/connections/keyless-cloud-connections) for each cloud's steps. To store a credential instead, choose **Stored Key** and provide:
    - **AWS**: Access Key ID and Secret Access Key
    - **GCP**: A service account key
    - **Azure**: Subscription ID, Tenant ID, Client ID, and Client Secret
 
    Every method has a **Permissions** step: keep **Everything Planton Can Deploy**, or pick the kinds you use.
-5. **Review & Create** — click **Create**. The next screen runs the connection's first Verify and says what it can deploy.
-6. Click **Choose Environments and Default**, keep **Authorize for all environments** and **Set as organization default** checked, and click **Complete Setup**.
+4. **Review & Create** — click **Create**. The next screen runs the connection's first Verify and says what it can deploy.
+5. Click **Choose Environments and Default**, keep **Authorize for all environments** and **Set as organization default** checked, and click **Complete Setup**.
 
 <!-- SCREENSHOT: AWS connection wizard - Permissions step
-  Page: /orgs/{org}/connections (AWS connect wizard, Permissions step)
+  Page: /orgs/{org}/connections/create/aws (Permissions step)
   Action: Choose Keyless, enter the account ID and region, open the Permissions step
   Focus: Everything Planton Can Deploy (Recommended) and Only What I Pick, the Organization Access switch, Access Granting reading None with its Choose Policies door, and Show the Policies
   Alt: AWS connection wizard Permissions step showing what Planton may deploy, Organization Access off, and Access Granting attaching no policies unless you choose them
 -->
 
-The connection now appears in the **Connected Providers** list and is ready for use.
+The connection now appears in the **Connections** list and is ready for use. **View Connection** opens its page.
 
 **Why environment authorization matters:** A connection exists at the organization level, but it must be explicitly authorized for each environment where it can be used. This prevents a production AWS account from being accidentally used during development. See [Environment Mappings](/docs/connections/environment-mappings) for details.
 
@@ -172,7 +171,7 @@ The connection now appears in the **Connected Providers** list and is ready for 
 
 With a cloud provider connected and authorized, you can deploy infrastructure.
 
-1. Open the **Infra Catalog** — click the store icon in the header (right side)
+1. Open the **Infrastructure Catalog** — click **Catalog** in the header (right side)
 2. Browse or search for a kind (e.g., search "VPC" and filter by your cloud provider)
 3. Click the kind to see its details
 4. Click **Deploy**
@@ -180,9 +179,9 @@ With a cloud provider connected and authorized, you can deploy infrastructure.
 6. Click **Deploy**
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /platform/deployment-store
+  Page: /infra-catalog
   Action: Show the kind catalog with provider filter active
-  Focus: The kind grid with deploy buttons
+  Focus: The kind grid and the provider chips
   Alt: Infra Catalog showing infrastructure kinds filterable by cloud provider
 -->
 

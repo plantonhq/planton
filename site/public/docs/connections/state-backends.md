@@ -38,11 +38,11 @@ Planton-managed backends are the default for new organizations. When an Infra Jo
 - Planton-managed backends are only available when using Planton-hosted runners. If you deploy a runner in your own infrastructure, you need a self-managed backend (S3, GCS, Azure Blob, Cloudflare R2, Terraform Cloud/Enterprise, or Pulumi Cloud) because a runner you operate cannot access Planton-managed storage. For the same reason, Planton refuses to make one of your runners the organization's default runner while any of your state lives in Planton-managed storage.
 - You do not control the storage location. Your state there is encrypted under a key Planton derives for your organization alone; to hold the key yourself, point the backend at your own KMS or Vault key ([State Encryption](/docs/connections/state-encryption)). If compliance requirements mandate that state files remain in your cloud account, configure a self-managed backend instead.
 
-To switch away from Planton-managed defaults, create a new state backend connection, configure it with your preferred storage, and mark it as the default for your organization. See [Switching from Planton-Managed to Self-Managed](#switching-from-planton-managed-to-self-managed) for details.
+To switch away from Planton-managed defaults, create a new state backend, configure it with your preferred storage, and mark it as the default for your organization. See [Switching from Planton-Managed to Self-Managed](#switching-from-planton-managed-to-self-managed) for details.
 
 ## Authentication Mode
 
-When you configure a self-managed state backend (S3, GCS, Azure Blob, Cloudflare R2, Terraform Cloud/Enterprise, or Pulumi Cloud), you choose how the runner authenticates with the storage provider. This choice appears as the first step in the connection wizard.
+When you configure a self-managed state backend (S3, GCS, Azure Blob, Cloudflare R2, Terraform Cloud/Enterprise, or Pulumi Cloud), you choose how the runner authenticates with the storage provider. This choice is the wizard's **Auth Mode** step, and it offers only the modes the backend type can use: **Cloud Connection** for Amazon S3, Google Cloud Storage, and Azure Blob Storage (selected first there), **Stored Key** and **Runner Identity** for every self-managed type, and **Vault Broker** for Terraform Cloud.
 
 ### Cloud Connection
 
@@ -84,19 +84,19 @@ flowchart LR
     Runner --> Storage["Your bucket or container"]
 ```
 
-### Provide Credentials
+### Stored Key
 
 Planton resolves credentials from the platform's secrets system at deploy time and injects them into the IaC engine. You store secrets (access keys, service account keys, access tokens) in Planton, and the runner receives them just before executing an Infra Job.
 
-This is the default mode. Use it when:
+It is selected first for the types no cloud connection reaches: Pulumi Cloud, Terraform Cloud, and Cloudflare R2. Use it when:
 
 - Credentials are managed centrally through Planton's [Secrets Manager](/docs/secrets)
 - You want the platform to handle credential injection without any runner-side configuration
 - The runner does not have direct access to the storage provider
 
-### Runner Environment
+### Runner Identity
 
-The runner authenticates using credentials already available in its own environment. Planton skips credential resolution entirely — only the storage location (bucket name, endpoint, region) is configured in the connection. The runner relies on mechanisms like:
+The runner authenticates using credentials already available in its own environment. Planton skips credential resolution entirely — only the storage location (bucket name, endpoint, region) is configured in the backend. The runner relies on mechanisms like:
 
 - **AWS S3**: IRSA (EKS), EC2 instance profile, ECS task role, or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` environment variables
 - **GCS**: Workload Identity (GKE), Application Default Credentials, or `GOOGLE_CREDENTIALS` environment variable
@@ -109,9 +109,13 @@ Use this mode when:
 - You prefer not to store state backend credentials in the platform
 - You use cloud-native identity federation (IRSA, Workload Identity) for least-privilege access
 
+### Vault Broker
+
+Terraform Cloud only. Your Vault or OpenBao mints a short-lived Terraform Cloud token at execution time through its Terraform Cloud secrets engine. Nothing is stored in Planton, and the token is revoked when the job ends. See Remote Backend under [Terraform and OpenTofu Backends](#terraform-and-opentofu-backends).
+
 ### Compatibility
 
-Planton-managed backends always handle their own authentication. The authentication mode choice applies only to self-managed backends. If you create a self-managed backend and select Runner Environment, the platform validates that the combination is valid — for example, you cannot pair a Planton-managed backend with runner-provided credentials.
+Planton-managed backends always handle their own authentication. The authentication mode choice applies only to self-managed backends. If you create a self-managed backend and select Runner Identity, the platform validates that the combination is valid — for example, you cannot pair a Planton-managed backend with runner-provided credentials.
 
 ```mermaid
 flowchart TB
@@ -119,18 +123,24 @@ flowchart TB
     BackendType{"State backend type?"}
     PlatformManaged["Planton handles storage and auth"]
     AuthMode{"Authentication mode?"}
+    ConnectionAuth["Runner signs in through your cloud connection"]
     InlineAuth["Planton resolves credentials from secrets"]
-    RunnerAuth["Runner uses environment credentials"]
+    RunnerAuth["Runner uses its own identity"]
+    BrokerAuth["Your Vault mints a short-lived token"]
     InfraJob["Infra Job executes"]
 
     Deploy --> BackendType
-    BackendType -->|"Platform Managed"| PlatformManaged
+    BackendType -->|"Planton-Managed"| PlatformManaged
     BackendType -->|"Self-managed"| AuthMode
-    AuthMode -->|"Provide Credentials"| InlineAuth
-    AuthMode -->|"Runner Environment"| RunnerAuth
+    AuthMode -->|"Cloud Connection"| ConnectionAuth
+    AuthMode -->|"Stored Key"| InlineAuth
+    AuthMode -->|"Runner Identity"| RunnerAuth
+    AuthMode -->|"Vault Broker"| BrokerAuth
     PlatformManaged --> InfraJob
+    ConnectionAuth --> InfraJob
     InlineAuth --> InfraJob
     RunnerAuth --> InfraJob
+    BrokerAuth --> InfraJob
 ```
 
 ## Pulumi Backends
@@ -261,19 +271,21 @@ Authentication supports three modes: a token stored as a Planton secret referenc
 
 ## Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **Pulumi** or **Terraform** card under Infrastructure as Code. (The Terraform card serves both Terraform and OpenTofu deployments.)
-2. **Name your connection**.
-3. **Select the backend type**. Choose **Platform Managed** to use Planton's built-in storage with no further configuration, or select a self-managed option (Pulumi Cloud, S3, GCS, Azure, or Cloudflare R2 for Pulumi; Terraform Cloud, S3, GCS, Azure RM, or Cloudflare R2 for Terraform/OpenTofu).
-4. **Choose the authentication mode** (self-managed backends only). Select **Provide Credentials** to store secrets in Planton, or **Runner Environment** if your runner already has access to the storage provider.
-5. **Provide the backend-specific credentials** if you selected Provide Credentials. This step is skipped when using Runner Environment or Platform Managed.
-6. **Choose the key** that encrypts the backend's state: Planton's key (the default, nothing to configure), a passphrase you hold, or your own cloud or Vault key through one of your connections. Combinations an engine cannot support are not offered.
-7. **Create the connection**.
+1. Open **Settings**, choose **State Backends**, and click **Add State Backend**.
+2. **IaC Tool**: choose **Pulumi** or **Terraform**. (Terraform serves both Terraform and OpenTofu deployments.)
+3. **Backend Type**: choose **Planton-Managed** to use Planton's built-in storage with no further configuration, or a self-managed option (Pulumi Cloud, Amazon S3, Google Cloud Storage, Azure Blob Storage, or Cloudflare R2 for Pulumi; Terraform Cloud, Amazon S3, Google Cloud Storage, Azure Blob Storage, or Cloudflare R2 for Terraform/OpenTofu).
+4. **Name** the backend.
+5. **Auth Mode** (self-managed backends only): **Cloud Connection** signs in through one of your connections and comes first for Amazon S3, Google Cloud Storage, and Azure Blob Storage; **Stored Key** stores the credentials in Planton; **Runner Identity** uses the access your runner already has. Terraform Cloud also offers **Vault Broker**.
+6. **Storage** and **Credentials**: where the state lives, and what the auth mode needs. **Test Connection** proves the backend can be reached before you create it.
+7. **Key**: choose the key that encrypts the backend's state: Planton's key (the default, nothing to configure), a passphrase you hold, or your own cloud or Vault key through one of your connections. Combinations an engine cannot support are shown but disabled, with the reason.
+8. **Default**: choose whether this backend is the default for its IaC tool.
+9. **Review**, then click **Create Backend**.
 
-<!-- SCREENSHOT: State backend connection form
-  Page: /orgs/{org}/connections/pulumi-backend/create
-  Action: Show the backend type selector with available options
-  Focus: The backend type selection and authentication mode cards
-  Alt: Pulumi state backend connection wizard showing backend type selection and authentication mode choice
+<!-- SCREENSHOT: State backend wizard
+  Page: /orgs/{org}/settings/state-backends/new
+  Action: Show the Backend Type step for Pulumi with the available options
+  Focus: The backend type options, Planton-Managed first
+  Alt: Create State Backend wizard showing the backend type choices for Pulumi, with Planton-Managed first
 -->
 
 ## The Cloudflare R2 Story
@@ -288,7 +300,7 @@ This isn't a recommendation — Pulumi Cloud and Terraform Cloud are excellent c
 
 ### One Backend Per IaC Engine
 
-You can configure separate state backends for Pulumi and Terraform/OpenTofu if your organization uses both provisioner families. Each has its own connection type and configuration. Terraform and OpenTofu share the same backend — you do not need separate connections for each.
+You can configure separate state backends for Pulumi and Terraform/OpenTofu if your organization uses both provisioner families. Each backend serves one IaC tool. Terraform and OpenTofu share the same backend — you do not need a separate one for each.
 
 ### State File Organization
 
@@ -304,12 +316,12 @@ A run Planton stops part-way, because you cancelled it or its runner restarted, 
 
 To move from the Planton-managed default to your own storage:
 
-1. Create a new state backend connection (Pulumi or Terraform/OpenTofu) through the web console or CLI.
+1. Create a new state backend (Pulumi or Terraform/OpenTofu) through the web console or CLI.
 2. Select your preferred backend type (S3, GCS, Azure Blob, Cloudflare R2, or Pulumi Cloud for Pulumi; Terraform Cloud, S3, GCS, Azure RM, or Cloudflare R2 for Terraform/OpenTofu).
-3. Choose the authentication mode and provide credentials if using Provide Credentials.
-4. Mark the new connection as the default for your organization.
+3. Choose the authentication mode, and provide credentials if you choose Stored Key.
+4. Mark the new backend as the default for its IaC tool.
 
-New deployments use the new default backend. The Planton-managed connection remains in your organization but is no longer used for new Infra Jobs. Existing resources keep their state in the Planton-managed backend until you move them. Move them all at once, from **Settings → State Backends** in the console or from the CLI:
+New deployments use the new default backend. The Planton-managed backend remains in your organization but is no longer used for new Infra Jobs. Existing resources keep their state in the Planton-managed backend until you move them. Move them all at once, from **Settings → State Backends** in the console or from the CLI:
 
 ```bash
 # See what still lives in Planton-managed storage
@@ -329,4 +341,4 @@ To move a single resource, use `planton tofu state migrate-backend <kind> <name>
 - [Infrastructure](/docs/infrastructure) — How infrastructure deployments use state backends
 - [Infrastructure: Infra Jobs](/docs/infrastructure/infra-jobs) — The atomic execution units that read and write state
 - [Importing Resources](/docs/infrastructure/importing-resources) — Import operations that write to the state backend
-- [Runner: Deployment](/docs/runner/deployment) — Deploying runners in your own infrastructure (relevant for Runner Environment auth mode)
+- [Runner: Deployment](/docs/runner/deployment) — Deploying runners in your own infrastructure (relevant for Runner Identity auth mode)

@@ -1,21 +1,17 @@
 ---
 title: "Container Registries"
-description: "Connect container image registries and package repositories so Planton can push build artifacts and resolve private dependencies"
+description: "Connect container image registries so Planton can push the images your builds produce and your clusters can pull them"
 icon: connect
 order: 40
 tags:
   - Connect
   - Container Registry
   - Docker
-  - NPM
-  - Maven
 ---
 
 # Container Registries
 
-When Service Hub builds your code, it produces artifacts — container images for most services, or script bundles for Cloudflare Workers. Those artifacts need to be stored somewhere accessible to the deployment target. Container registry connections tell Planton where to push those artifacts and how to authenticate with the registry.
-
-This page covers three types of registry connections: container image registries (for Docker/OCI images), NPM registries (for JavaScript/TypeScript packages), and Maven repositories (for Java artifacts).
+When Service Hub builds your code, it produces a container image for most services (a Cloudflare Worker's bundle goes to your R2 bucket instead; see [Cloudflare Workers](/docs/ci-cd/cloudflare-workers)). That image needs to be stored somewhere the deployment target can pull it from. Container registry connections tell Planton where to push it and how to authenticate with the registry.
 
 ## Container Image Registries
 
@@ -28,7 +24,7 @@ A registry connection describes how Planton signs in to a registry; it never hol
 - **A connection you already trust** — the registry names a connection your organization already has: a GitHub connection for GHCR, an AWS connection for ECR, a GCP connection for Artifact Registry, an Azure connection for ACR. The connection stores no key. At the moment a build pushes, the runner derives a short-lived registry token from that connection's own credential — the sign-in your laptop already holds, or the cloud identity a hosted runner already has. Sign out of the trusted connection and the registry stops working the same moment.
 - **Stored keys** — the registry references a secret you created: a service account key, IAM access keys, a service principal, a personal access token. The runner reads the secret at push time. This is the arm for JFrog Artifactory, and for any registry that sits outside the connections you have.
 
-The Container Registry card on the Connections page opens on **You Already Trust These** — one card per registry the connections in your organization can reach — and **Use This Registry** writes a connection that stores nothing. **Set Up Manually** reaches the wizard, whose **Credential** step asks the same question: **A Connection You Already Trust** or **Stored Keys**.
+Choosing **Container Registry** under **New Connection** on the Connections page opens on **You Already Trust These** — one card per registry the connections in your organization can reach — and **Use This Registry** writes a connection that stores nothing. **Set Up Manually** reaches the wizard, whose **Credential** step asks the same question: **A Connection You Already Trust** or **Stored Keys**.
 
 Planton supports five container image registry providers:
 
@@ -85,7 +81,7 @@ GitHub's container registry, tightly integrated with GitHub Packages.
 
 ### Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **Container Registry** card under Artifact Stores.
+1. Navigate to **Connections**, click **New Connection**, and choose **Container Registry** under Builds & Registries.
 2. **You Already Trust These** lists the registries your connections reach — *GHCR as priya-dev · via GitHub connection github-account-priya-dev*, *ECR us-east-1 for 123456789012 · via AWS connection aws-profile-acme-dev*. Fill in anything the connection cannot know (a region, a repository name) on the card, and click **Use This Registry**. Planton writes the connection and proves it: the runner derives the credential once and the registry accepts it, or you read the exact sentence saying why not.
 3. Or choose **Set Up Manually**: pick the provider, answer **Credential** (**A Connection You Already Trust** or **Stored Keys**), and provide the fields listed above.
 4. On the completed screen — and on the connection's page any time after — **Verify This Registry** (or `planton connect registry verify <slug>` from a terminal) asks the registry to accept the derived credential right now, and then whether it would accept a push: ACR's push grant (AcrPush, not AcrPull), Artifact Registry's repository and the Writer role on it, JFrog's Docker repository key, a GHCR token's `write:packages` scope. The verdict says what was established: **Push Proven** names who may push where; **Push Not Proven Yet** is ECR, which answers a push grant only for a named repository — name one under **Verify a Repository** (or pass `--repository`) to prove it; **Push Not Verifiable** is honesty about what the registry cannot answer (a GitHub package owner's setting), with why and a door to where that setting lives; a refusal names what to create or grant, with the command that does it on its own line to copy; **Registry Could Not Be Reached** names the runner that tried, and asks you to retry once its network path is open. Each build asks ECR before it builds, too: a repository that does not exist (with no create-on-push template covering it) or an identity without the push actions fails the build at once, naming what to create or grant.
@@ -151,62 +147,6 @@ The fill yields to one thing only: an `imageRegistries` entry the workload alrea
 **Targets that pull only from their own cloud's registry.** Cloud Run services, jobs and worker pools pull private images only from Artifact Registry (public Docker Hub and GHCR images excepted); Lambda container images only from ECR in the same Region. No field on the target changes that. Push to the provider's registry, or declare a pull-through repository that proxies the registry your image lives in: a `GcpArtifactRegistryRepo` in `REMOTE_REPOSITORY` mode, or `AwsEcrRegistrySettings.pullThroughCacheRules`. ECS pulls from ECR with the task execution role and from any other registry with the Secrets Manager credential the task definition declares.
 
 **When it cannot work, it says so.** A workload referencing a Secret that has no value yet is refused before an Infra Job is created, naming the field and the resource. A literal password is refused at apply, naming the `$secret/` grammar. A pod that still cannot pull shows the kubelet's own `ImagePullBackOff` line followed by the remedy: declare the login on the workload, or a pull secret beside it, or pull from a registry the cluster's own identity reaches.
-
----
-
-## NPM Registries
-
-NPM registry connections allow Service Hub builds to resolve private JavaScript and TypeScript packages. If your monorepo or service depends on internal packages published to a private NPM registry, you need this connection so the build stage can install dependencies.
-
-Planton supports three NPM registry providers:
-
-| Provider | What You Need |
-|----------|--------------|
-| **GCP Artifact Registry** | GCP Project ID, region, repository name, service account key |
-| **GitHub Packages** | GitHub username, personal access token with `read:packages` scope |
-| **JFrog Artifactory** | Configuration interface being implemented |
-
-### Connecting via the Web Console
-
-1. Navigate to **Connections** and click the **NPM** card under DevOps Pipeline.
-2. **Name your connection**, select your provider, and provide the credentials.
-3. **Create the connection**.
-
----
-
-## Maven Repositories
-
-Maven repository connections allow Service Hub builds to resolve private Java artifacts. If your services depend on internal libraries published to a private Maven repository, you need this connection.
-
-Planton supports three Maven repository providers:
-
-| Provider | What You Need |
-|----------|--------------|
-| **GCP Artifact Registry** | GCP Project ID, region, repository name, service account key |
-| **GitHub Packages** | GitHub username, personal access token with `read:packages` scope |
-| **JFrog Artifactory** | Configuration interface being implemented |
-
-### Connecting via the Web Console
-
-1. Navigate to **Connections** and click the **Maven** card under DevOps Pipeline.
-2. **Name your connection**, select your provider, and provide the credentials.
-3. **Create the connection**.
-
----
-
-## Cloudflare Worker Script Storage
-
-Cloudflare Workers are deployed differently from container-based services — they use script bundles stored in R2 buckets rather than container images. If you deploy Cloudflare Workers through Service Hub, you need a Wrangler connection that specifies the R2 bucket for storing script bundles.
-
-This connection appears under the DevOps Pipeline category as **Wrangler** in the Connections page.
-
-| Field | Description |
-|-------|-------------|
-| R2 Access Key ID | Access key for R2 API operations |
-| R2 Secret Access Key | Secret key for R2 API operations |
-| R2 Endpoint | Custom endpoint URL (optional) |
-
----
 
 ## Choosing Your Registry
 

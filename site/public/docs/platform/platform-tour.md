@@ -17,7 +17,7 @@ This page walks through the Planton web console section by section, explaining w
 
 The console has three main areas:
 
-- **Header** — context selector (top-left), search, Infra Catalog and IaC Module Registry (top-right)
+- **Header** — context selector (top-left), search (center), and **Catalog**, **Discord**, and **Docs** (top-right)
 - **Sidebar** — primary navigation to all platform sections
 - **Main content** — the active page, which changes based on your sidebar selection and context
 
@@ -38,7 +38,7 @@ Acme Corp / production
 Organization   Environment
 ```
 
-Clicking the context selector opens a dropdown that lists your organization and its environments. Selecting a different environment changes what resources, services, and connections are visible throughout the console. Organization-level pages (Connections, Billing, Settings) remain the same regardless of environment selection.
+Clicking the context selector opens a dropdown that lists your organization and its environments. Selecting a different environment changes what resources, services, and connections are visible throughout the console. Organization-level pages (Connections, Settings) remain the same regardless of environment selection.
 
 <!-- SCREENSHOT: Context selector expanded
   Page: /dashboard (header area)
@@ -72,114 +72,101 @@ The landing page after login. While your organization's setup is unfinished, Hom
   Alt: Planton dashboard showing resource summaries and recent deployment activity
 -->
 
-### Infra Hub
+### Map
 
-The infrastructure management section. The Infra Hub route activates for Infra Components, Infra Stacks, and environments.
+The Infrastructure Map: your organization's whole estate as one picture. Each cloud account with something deployed is a room, each environment a zone inside it, and every infra component and service sits where it runs. Filter by **Kind**, **Environment**, **Account**, or **Service**; the filters live in the address, so a narrowed map is a link. Click a component or a service to open its details beside the map.
 
-**Infra Components tab** — lists all deployed infrastructure in the current environment. Each row shows the resource name, kind (e.g., AWS VPC, GCP GKE Cluster), status, and last deployment timestamp. Click a resource to see its full configuration, Infra Job history, and outputs.
+### Environments
 
-**Infra Stacks tab** — lists Infra Chart deployments. Each Infra Stack groups multiple related Infra Components deployed as a coordinated unit. The detail view includes a DAG visualization showing resource dependencies and deployment progress.
+The organization's environments, in three views:
 
-**Environments tab** — lists environments in the organization with creation details, grouped by Promotion Path; an environment on several paths has one card listing every place it sits. Its **Promotion** page, **Promotion Paths & Protection**, sets the order each product line's work moves through your environments, in stages, and which environments are protected; an environment may sit on several paths, once on each, and every change is previewed, naming each stack and service it changes, before it is saved. Every service push and every Promote follows it.
+- **All Environments** — every environment, grouped by Promotion Path; an environment on several paths has one card listing every place it sits.
+- **Promotion** — **Promotion Paths & Protection** sets the order each product line's work moves through your environments, in stages, and which environments are protected. An environment may sit on several paths, once on each, and every change is previewed, naming each stack and service it changes, before it is saved. Every service push and every Promote follows it.
+- **Providers** — the **Provider Connections** matrix: which connection may be used, and which is the default, in each environment ([Environment Mappings](/docs/connections/environment-mappings)).
 
-<!-- SCREENSHOT: Infra Hub Infra Components
+[Learn more about Environments](/docs/ci-cd/deployment-environments)
+
+### Infrastructure
+
+Every infra component the organization runs, and the infra stacks that deploy them. The section has three tabs:
+
+- **Stacks** — Infra Chart deployments. Each Infra Stack groups related Infra Components deployed as a coordinated unit.
+- **Components** — every Infra Component. Click one to see its configuration, its Infra Job history, and its outputs.
+- **API Versions** — which catalog kind versions your organization writes, with an upgrade nudge when the platform serves a newer version.
+
+<!-- SCREENSHOT: Infrastructure Components
   Page: /orgs/{org}/infra-components
-  Action: Show the Infra Components tab with at least 2-3 resources listed
-  Focus: The resource list table with status indicators
-  Alt: Infra Hub showing Infra Components tab with deployed infrastructure listed in a table
+  Action: Show the Components tab with at least 2-3 resources listed
+  Focus: The resource list with status indicators
+  Alt: Infrastructure section showing the Components tab with deployed infrastructure listed
 -->
 
 [Learn more about Infrastructure](/docs/infrastructure)
 
-### Service Hub
+### Apps & Services
 
-The application deployment section. Service Hub manages the full lifecycle from Git repository to running service.
+Every app and service the organization builds, each following the Promotion Paths its environments are on. **Register a Service** adds one. Click a service to open its page, with its **Overview**, **Deployments**, **Runs**, **Configuration**, **Activity**, and **Map** tabs.
 
-The Service Hub route covers several tabs:
-
-- **Services** — list of connected Git repositories configured for deployment
-- **Variables** — environment variables grouped and scoped to services
-- **Secrets** — encrypted secrets managed through the Secrets Manager
-- **Domains** — DNS domains and ingress configuration
-- **Package Repositories** — NPM and Maven registries for build-time resolution
-- **Hosting Providers** — deployment targets for Cloudflare Workers (Wrangler credentials)
-
-<!-- SCREENSHOT: Service Hub
+<!-- SCREENSHOT: Apps & Services
   Page: /orgs/{org}/services
-  Action: Show the Services tab with at least one service listed
-  Focus: The services list with build and deployment status
-  Alt: Service Hub showing services list with Git repository connections and deployment status
+  Action: Show Apps & Services with at least one service listed
+  Focus: The services list with Register a Service at the top right
+  Alt: Apps & Services page listing the organization's services
 -->
 
 [Learn more about CI/CD](/docs/ci-cd)
 
-### Agent Fleet
-
-An AI agent management area for defining agents, skills, and reviewing execution sessions. Agent Fleet operates independently from infrastructure and application deployment.
-
 ### Connections
 
-Where you manage credentials and integrations with external services. The Connections page organizes providers into categories: Infrastructure (AWS, GCP, Azure, and others), DevOps Pipeline (GitHub, GitLab, container registries), Infrastructure as Code (state backends), and Managed Services.
+Where you manage credentials and integrations with external services. The Connections page lists your organization's connections in one searchable list. **New Connection** opens the catalog, grouped into Clouds & Clusters (AWS, Google Cloud, Azure, and others), Source Control (GitHub, GitLab), Builds & Registries (Tekton, container registries), and Managed Services. Each connection has its own page with **Overview**, **Environments**, and **Settings** tabs, and **Permissions** on cloud connections.
 
-The Connections route also includes a **Runners** tab, where you manage Runner deployments — the secure execution agents that run in your infrastructure.
+Runners live under **Settings**, in **Runners** and **Runner Tokens**, where you manage Runner deployments — the secure execution agents that run in your infrastructure. State backends are under **Settings** too, in **State Backends**.
 
 <!-- SCREENSHOT: Connections page
   Page: /orgs/{org}/connections
-  Action: Show the Connections page with provider cards
-  Focus: The grid of provider cards organized by category
-  Alt: Connections page showing provider cards for AWS, GCP, Azure, GitHub, and other integrations
+  Action: Show the Connections page with several connections listed
+  Focus: The connections list with its search field, category chips, and New Connection
+  Alt: Connections page listing an organization's AWS, Google Cloud, GitHub, and other connections, with New Connection at the top right
 -->
 
 [Learn more about Connections](/docs/connections) | [Learn more about Runner](/docs/runner)
 
-### Billing
-
-Subscription and usage management. Contains two sub-pages:
-
-- **Plans** — view available subscription tiers (Free, Plus, Pro) and your current plan
-- **Subscription** — manage payment methods and view billing history
-
-[Learn more about Billing](/docs/teams-and-access/billing)
-
 ### Settings
 
-Organization-wide configuration:
+Organization-wide configuration, in five groups:
 
-- **General** — organization name, description, contact email, and logo
-- **Manage Members** — invite new members via email, view current members and their roles, manage pending invitations
-- **Teams** — create teams, add members to teams, and manage team-level permissions
-- **Custom Domain** — serve the organization's console at your own address, such as `planton.acme.com`, on the Team plan ([Custom Domain](/docs/teams-and-access/custom-domain))
+- **General** — **General** (the organization's name and profile, who is in it, and how to refer to it), **Billing** on hosted Planton or **License** on a self-hosted install, **Custom Domain** on hosted Planton ([Custom Domain](/docs/teams-and-access/custom-domain)), and **Email** and **Branding** on a self-hosted install.
+- **Identity & Access** — **Members**, **Teams**, **Roles**, **Service Accounts**, **Trusted Workflows**, **Directory**, and **Access History**.
+- **Configuration** — **Variables** and **Secrets** ([Variables](/docs/variables), [Secrets](/docs/secrets)).
+- **Infrastructure** — **Catalog**, **State Backends**, **Secret Backends**, and **Custom Modules**.
+- **Runners** — **Runners** and **Runner Tokens** ([Runner](/docs/runner)).
 
 <!-- SCREENSHOT: Settings page
   Page: /orgs/{org}/settings
-  Action: Show the Settings page with the General tab active
-  Focus: The tab bar (General, Manage Members, Teams) and form fields
-  Alt: Organization settings page showing General tab with organization name and description fields
+  Action: Show the Settings page with General selected
+  Focus: The settings navigation with its five groups
+  Alt: Organization settings page showing the General, Identity & Access, Configuration, Infrastructure, and Runners groups
 -->
 
-[Learn more about Teams and Access](/docs/teams-and-access)
+[Learn more about Teams and Access](/docs/teams-and-access) | [Learn more about Billing](/docs/teams-and-access/billing)
 
 ## Header Actions
 
-Beyond the context selector, the header provides quick access to two important features:
+Beyond the context selector and search, the header offers **Catalog**, plus links to **Discord** and these **Docs**.
 
 ### Infra Catalog
 
-Click the store icon in the header (right side) to open the catalog of deployable infrastructure kinds. The store has two sections:
+Click **Catalog** in the header (right side) to open the **Infrastructure Catalog**, every kind of infrastructure you can deploy. It has two tabs:
 
-- **Catalog Kinds** — individual Infra Component templates (e.g., AWS VPC, GCP GKE Cluster, Azure AKS). Filter by cloud provider and search by name. Click **Deploy** on any kind to start the deployment wizard.
-- **Infra Charts** — pre-composed templates of catalog objects installed together as a coordinated unit (e.g., an AWS ECS environment with VPC, cluster, load balancer, and DNS).
+- **Catalog Kinds** — individual Infra Component templates (e.g., AWS VPC, GCP GKE Cluster, Azure AKS). Filter by cloud provider and search by name. Click a kind to open its page, then **Deploy** to start the deployment wizard.
+- **Charts** — pre-composed templates of catalog objects installed together as a coordinated unit (e.g., an AWS ECS environment with VPC, cluster, load balancer, and DNS).
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /platform/deployment-store
+  Page: /infra-catalog
   Action: Show the kind catalog with provider filter
-  Focus: The kind grid with deploy buttons
-  Alt: Infra Catalog showing infrastructure kinds filterable by cloud provider
+  Focus: The kind grid and the provider chips
+  Alt: Infrastructure Catalog showing infrastructure kinds filterable by cloud provider
 -->
-
-### IaC Module Registry
-
-Click the IaC Module Registry icon in the header to browse the Pulumi, Terraform, and OpenTofu modules that back each catalog kind. This is useful for understanding what infrastructure-as-code runs behind a deployment, or for referencing module parameters.
 
 ## Navigation Patterns
 
@@ -188,7 +175,7 @@ Click the IaC Module Registry icon in the header to browse the Pulumi, Terraform
 The console adapts based on your current context:
 
 - **No organization** — dashboard prompts you to create one
-- **Organization selected, no environment** — organization-level pages (Connections, Billing, Settings) are accessible; environment-scoped pages prompt you to create or select an environment
+- **Organization selected, no environment** — organization-level pages (Connections, Settings) are accessible; environment-scoped pages prompt you to create or select an environment
 - **Organization and environment selected** — all pages show content scoped to that environment
 
 ### Finding Resources

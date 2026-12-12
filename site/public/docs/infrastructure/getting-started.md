@@ -51,9 +51,9 @@ Select a resource type to start configuring it for deployment.
 See [Catalog Kinds](/docs/infrastructure/catalog-kinds) for an overview of the full catalog.
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /platform/deployment-store
+  Page: /infra-catalog
   Action: Show the catalog with resource types from multiple providers
-  Focus: The kind grid with provider branding and deploy buttons
+  Focus: The kind grid with provider branding
   Alt: Infra Catalog showing available infrastructure types organized by cloud provider
 -->
 

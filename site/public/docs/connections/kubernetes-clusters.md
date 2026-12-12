@@ -86,7 +86,7 @@ A cluster connection reaches only the environments its cloud connection may. If 
 
 ## Connecting via the Web Console
 
-1. Navigate to **Connections** and click the **Kubernetes** card under Infrastructure.
+1. Navigate to **Connections**, click **New Connection**, and choose **Kubernetes** under Clouds & Clusters.
 2. **Name your connection** — use a name that identifies the cluster (e.g., "prod-gke-us-east", "legacy-doks-cluster").
 3. **Select the provider** — GKE or DigitalOcean DOKS.
 4. **Provide the credentials** listed above for your provider.
