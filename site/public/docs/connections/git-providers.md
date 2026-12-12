@@ -66,7 +66,7 @@ The App path is a sign-in and a choice, never a credential you paste:
 3. Pick one, or install the App on GitHub first.
 4. Review and create. The connection's page then checks that GitHub accepts it.
 
-**Who can link an installation.** The account's own person, or someone who administers every repository the installation covers (organization owners always can). Anyone else sends an owner a request link. The owner sees who is asking and which Planton organization would get access, and approves by signing in with GitHub. They don't need a Planton account.
+**Who can link an installation.** The account's own person, or an owner of the organization. For an installation that covers selected repositories, someone who administers every one of them can link it too. Anyone else sends an owner a request link. The owner sees who is asking and which Planton organization would get access, and approves by signing in with GitHub. They don't need a Planton account.
 
 **Installed from GitHub's side?** GitHub returns the owner to Planton, which takes them straight into linking it.
 
