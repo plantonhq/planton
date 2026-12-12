@@ -2,6 +2,7 @@
 
 import { FC, ReactNode } from 'react';
 import Link from 'next/link';
+import { ConsoleDoorLink } from '@planton/website-shell';
 import { Box, Stack, Typography } from '@mui/material';
 import {
   Badge,
@@ -125,13 +126,13 @@ const PlanCard: FC<PlanCardData> = ({
       </Stack>
       <Stack className="gap-2 mt-2">
         {ctas.map((cta) => (
-          <Link key={cta.href} href={cta.href} target={cta.external ? '_blank' : '_self'}>
+          <ConsoleDoorLink key={cta.href} href={cta.href} target={cta.external ? '_blank' : '_self'}>
             {cta.primary ? (
               <PrimaryButton className="w-full">{cta.label}</PrimaryButton>
             ) : (
               <SecondaryButton className="w-full">{cta.label}</SecondaryButton>
             )}
-          </Link>
+          </ConsoleDoorLink>
         ))}
       </Stack>
     </Stack>

@@ -7,7 +7,7 @@
  * pass the buyer's pair.
  */
 import { Stack } from '@mui/material';
-import Link from 'next/link';
+import { ConsoleDoorLink } from '@planton/website-shell';
 import type { FC } from 'react';
 import { ArrowRightIcon } from './icons';
 import { PrimaryButton, SecondaryButton } from './buttons';
@@ -24,15 +24,16 @@ export const Doors: FC<DoorsProps> = ({ primary = START_DOORS.primary, secondary
   const beside = DOORS[secondary];
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} className={`gap-3 items-center ${className}`}>
-      <Link href={lead.href}>
+      {/* A door into the console carries how the visitor reached planton.ai; any other door is a plain link. */}
+      <ConsoleDoorLink href={lead.href}>
         <PrimaryButton className="text-sm px-8 py-3">
           {lead.label}
           <ArrowRightIcon />
         </PrimaryButton>
-      </Link>
-      <Link href={beside.href}>
+      </ConsoleDoorLink>
+      <ConsoleDoorLink href={beside.href}>
         <SecondaryButton className="text-sm px-8 py-3">{beside.label}</SecondaryButton>
-      </Link>
+      </ConsoleDoorLink>
     </Stack>
   );
 };

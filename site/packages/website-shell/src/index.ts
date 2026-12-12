@@ -3,3 +3,5 @@ export { WebsiteHeader } from './components/WebsiteHeader';
 export { WebsiteFooter } from './components/WebsiteFooter';
 export { WebsiteLogo } from './components/WebsiteLogo';
 export { WebsiteThemeProvider } from './providers/WebsiteThemeProvider';
+export { ConsoleDoorLink } from './components/links/ConsoleDoorLink';
+export { useConsoleDoorHref } from './hooks/useConsoleDoorHref';

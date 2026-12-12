@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import Link from 'next/link';
 import { Button } from '@mui/material';
 import { useLoggedIn } from '../../hooks/useLoggedIn';
+import { useConsoleDoorHref } from '../../hooks/useConsoleDoorHref';
 import { SIGN_IN, START_FREE } from '../../data/navigation';
 import { scopedTokens as tokens } from '../../theme/tokens';
 
@@ -33,6 +34,9 @@ type ActionProps = {
 /** Sign In, quiet, then Start Free; a signed-in visitor sees only the way back to the console. */
 export const DesktopAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => {
   const loggedIn = useLoggedIn();
+  // Both doors carry how the visitor reached planton.ai to the console.
+  const signInHref = useConsoleDoorHref(SIGN_IN.href);
+  const startFreeHref = useConsoleDoorHref(START_FREE.href);
 
   if (loggedIn) {
     return (
@@ -46,7 +50,7 @@ export const DesktopAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => 
     <>
       <Button
         LinkComponent={Link}
-        href={SIGN_IN.href}
+        href={signInHref}
         style={quietLinkStyle}
         sx={{
           display: { xs: 'none', sm: 'inline-flex' },
@@ -60,7 +64,7 @@ export const DesktopAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => 
       </Button>
       <Button
         LinkComponent={Link}
-        href={START_FREE.href}
+        href={startFreeHref}
         onClick={onSelfServiceAction}
         style={primaryStyle}
         sx={ctaSx}
@@ -82,6 +86,9 @@ const ctaFullWidthSx = {
 /** The same two doors, full width, at the foot of the mobile drawer. */
 export const MobileAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => {
   const loggedIn = useLoggedIn();
+  // Both doors carry how the visitor reached planton.ai to the console.
+  const signInHref = useConsoleDoorHref(SIGN_IN.href);
+  const startFreeHref = useConsoleDoorHref(START_FREE.href);
 
   if (loggedIn) {
     return (
@@ -95,7 +102,7 @@ export const MobileAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => {
     <>
       <Button
         LinkComponent={Link}
-        href={SIGN_IN.href}
+        href={signInHref}
         style={quietLinkStyle}
         sx={{
           width: '100%',
@@ -109,7 +116,7 @@ export const MobileAuthButtons: FC<ActionProps> = ({ onSelfServiceAction }) => {
       </Button>
       <Button
         LinkComponent={Link}
-        href={START_FREE.href}
+        href={startFreeHref}
         onClick={onSelfServiceAction}
         style={primaryStyle}
         sx={ctaFullWidthSx}

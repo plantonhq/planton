@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import Link from 'next/link';
+import { ConsoleDoorLink } from './links/ConsoleDoorLink';
 import { Box, Divider, Stack, Typography } from '@mui/material';
 import { WebsiteLogo } from './WebsiteLogo';
 import { footerGroups, footerTermsLinks, type FooterGroup } from '../data/navigation';
@@ -14,13 +15,14 @@ function FooterLinkGroup({ title, items }: FooterGroup) {
         {title}
       </Typography>
       {items.map((item) => (
-        <Link
+        // A group may hold a console door (Get Started's Start Free); the door link carries how the visitor arrived.
+        <ConsoleDoorLink
           href={item.href}
           key={item.href}
           style={{ fontSize: '0.75rem', fontWeight: 400, textDecoration: 'none', color: 'inherit' }}
         >
           {item.label}
-        </Link>
+        </ConsoleDoorLink>
       ))}
     </Stack>
   );

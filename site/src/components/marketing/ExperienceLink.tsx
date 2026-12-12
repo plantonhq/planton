@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { ConsoleDoorLink } from '@planton/website-shell';
 import { DOORS, type DoorId } from '@/data/doors';
 import { trackExperience, type DemoLocation } from '@/lib/demo-analytics';
 import styles from './homepage.module.css';
@@ -17,13 +17,13 @@ export function ExperienceLink({
   primary?: boolean;
 }) {
   return (
-    <Link
+    <ConsoleDoorLink
       className={primary ? styles.button : styles.textLink}
       href={DOORS[door].href}
       onClick={() => trackExperience('self_service_click', { location, door })}
     >
       {DOORS[door].label}
       <span aria-hidden="true">↗</span>
-    </Link>
+    </ConsoleDoorLink>
   );
 }
