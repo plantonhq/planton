@@ -25,6 +25,10 @@ spec:
     #!/bin/sh
     set -eu
     dir=/platform/cpu-pin
+    # The compiler names the steps it could not start through the pin.
+    if [ -n "${PLATFORM_UNPINNED_STEPS:-}" ]; then
+      echo "These steps run their image's own entrypoint, so they are capped at the build's CPUs but not pinned: $PLATFORM_UNPINNED_STEPS"
+    fi
     cp /bin/busybox "$dir/busybox"
     # Each wrapped step writes its own script here, as whichever user it runs as.
     mkdir -p "$dir/scripts"
@@ -69,8 +73,14 @@ spec:
       echo 0
     }
 
-    # The CPUs this step may use, one per line, from Cpus_allowed_list.
+    # The CPUs this step may use, one per line: the list read before the pin
+    # narrowed this process (PIN_ALLOWED), else Cpus_allowed_list. The watcher
+    # runs pinned, so its own list is only the CPUs the step already holds.
     allowed() {
+      if [ -n "${PIN_ALLOWED-}" ]; then
+        for c in $PIN_ALLOWED; do echo "$c"; done
+        return
+      fi
       run awk '/^Cpus_allowed_list/ {
         n = split($2, parts, ",")
         for (i = 1; i <= n; i++) {
@@ -200,6 +210,7 @@ spec:
     esac
 
     count=$(cap)
+    PIN_ALLOWED=$(allowed | run tr '\n' ' ')
     if [ "$count" -gt 0 ] && [ "$count" -lt "$(allowed | run wc -l)" ]; then
       tmp=$(run mktemp -d)
       run cat "$STAT" > "$tmp/a"; run sleep 1; run cat "$STAT" > "$tmp/b"

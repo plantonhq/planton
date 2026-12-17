@@ -157,6 +157,22 @@ func TestPin_aSecondBuildDoesNotFollowTheFirst(t *testing.T) {
 	}
 }
 
+// The watcher runs pinned, so its own Cpus_allowed_list is only the CPUs the
+// step holds; it chooses among the step's whole list, read before the pin.
+func TestPin_theWatcherChoosesAmongAllTheStepsCPUs(t *testing.T) {
+	f := newPinFixture(t, 8)
+	pinned := "Name:\tstep\nCpus_allowed_list:\t6-7\n"
+	if err := os.WriteFile(filepath.Join(f.dir, "status"), []byte(pinned), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.sample(t, "after", []float64{0, 0, 0, 0, 0, 0, 1, 1})
+	t.Setenv("PIN_ALLOWED", "0 1 2 3 4 5 6 7")
+	cpus, _ := f.choose(t, "build-b", "after", "2", "6,7", "1.0")
+	if cpus == "6,7" {
+		t.Fatalf("picked %s; the watcher must see the CPUs the step may use, not only those it holds", cpus)
+	}
+}
+
 // A step with no CPU cap (a laptop's build cluster) runs unpinned.
 func TestPin_aStepWithNoCapRunsUnpinned(t *testing.T) {
 	f := newPinFixture(t, 8)
