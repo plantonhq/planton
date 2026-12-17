@@ -6,7 +6,9 @@ locals {
   # Pinned OCI registry path and chart name (spec.chart_repository wins over
   # the path, mirroring the proto default); chart_version resolves to the
   # pinned default when unset — the version this catalog release was
-  # validated against (0.12.0: a stopping runner gets runner.stopGraceSeconds,
+  # validated against (0.13.0: build.allowPrivilegedSteps reaches the runner
+  # as BUILD_ALLOW_PRIVILEGED_STEPS, which lets build steps run privileged;
+  # 0.12.0: a stopping runner gets runner.stopGraceSeconds,
   # an hour by default, to finish its running infra jobs; 0.11.0: the memory
   # request equals the 2Gi limit,
   # which the runner admits IaC operations against; 0.10.0: the default
@@ -27,7 +29,7 @@ locals {
   default_chart_repository = "oci://ghcr.io/plantonhq/charts"
   chart_repository         = try(var.spec.chart_repository, "") != "" ? var.spec.chart_repository : local.default_chart_repository
   helm_chart_name          = "planton-runner"
-  default_chart_version    = "0.12.0"
+  default_chart_version    = "0.13.0"
   min_chart_version        = "0.4.0"
   chart_version            = try(var.spec.chart_version, "") != "" ? var.spec.chart_version : local.default_chart_version
 
@@ -122,7 +124,8 @@ locals {
   build_block = try(var.spec.build, null) == null || !try(var.spec.build.enabled, false) ? null : merge(
     { enabled = true },
     try(var.spec.build.tekton_namespace, "") != "" ? { tektonNamespace = var.spec.build.tekton_namespace } : {},
-    length(local.build_scheduling_block) > 0 ? { scheduling = local.build_scheduling_block } : {}
+    length(local.build_scheduling_block) > 0 ? { scheduling = local.build_scheduling_block } : {},
+    try(var.spec.build.allow_privileged_steps, false) ? { allowPrivilegedSteps = true } : {}
   )
 
   # ---- typed chart values (Pulumi twin: buildHelmValues) ------------------------------

@@ -123,6 +123,15 @@ build:
     # value, effect, tolerationSeconds), letting build pods onto tainted nodes.
     tolerations: []
 
+  # -- Let build steps run privileged. Off: a step, step template or sidecar
+  # asking for anything Kubernetes' baseline Pod Security level forbids
+  # (privileged, added capabilities, hostPath, hostPort, an unmasked /proc, a
+  # custom SELinux type, or an Unconfined seccomp or AppArmor profile on a
+  # step that names no non-root user) is refused when its pipeline is
+  # compiled. Turn it on only for a build cluster you own whose builds need
+  # it; a privileged step's memory is outside the build's size.
+  allowPrivilegedSteps: false
+
   # -- Port the Tekton CloudEvents webhook listens on inside the container.
   webhookPort: 8086
 

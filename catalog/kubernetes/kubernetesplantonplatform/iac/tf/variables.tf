@@ -233,6 +233,7 @@ variable "spec" {
           toleration_seconds = optional(number)
         })), [])
       }))
+      allow_privileged_steps = optional(bool, false)
     }))
     remote_runners = optional(object({
       enabled = optional(bool)

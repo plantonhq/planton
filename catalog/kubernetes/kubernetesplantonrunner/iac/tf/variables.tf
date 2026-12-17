@@ -46,6 +46,7 @@ variable "spec" {
           toleration_seconds = optional(number)
         })), [])
       }))
+      allow_privileged_steps = optional(bool, false)
     }))
     helm_values = optional(string, "")
   })

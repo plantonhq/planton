@@ -29,6 +29,10 @@ spec:
     if [ -n "${PLATFORM_UNPINNED_STEPS:-}" ]; then
       echo "These steps run their image's own entrypoint, so they are capped at the build's CPUs but not pinned: $PLATFORM_UNPINNED_STEPS"
     fi
+    # ...and the steps that run privileged because this cluster's owner allows it.
+    if [ -n "${PLATFORM_PRIVILEGED_STEPS:-}" ]; then
+      echo "These steps run privileged by this cluster's choice, so their memory is outside the build's size: $PLATFORM_PRIVILEGED_STEPS"
+    fi
     cp /bin/busybox "$dir/busybox"
     # Each wrapped step writes its own script here, as whichever user it runs as.
     mkdir -p "$dir/scripts"

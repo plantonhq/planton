@@ -14,7 +14,9 @@ var vars = struct {
 	// DefaultChartVersion is the chart this catalog release was validated
 	// against — the version installed when spec.chart_version is unset.
 	// Bump it together with a re-validation of the values contract below
-	// (enrollment block, resources, build block). 0.12.0 gives a stopping
+	// (enrollment block, resources, build block). 0.13.0 hands the runner
+	// build.allowPrivilegedSteps as BUILD_ALLOW_PRIVILEGED_STEPS, which lets
+	// build steps run privileged. 0.12.0 gives a stopping
 	// runner runner.stopGraceSeconds (an hour by default) to finish its
 	// running infra jobs, as the pod's termination grace and STOP_GRACE
 	// alike. 0.11.0 requests the
@@ -51,7 +53,7 @@ var vars = struct {
 }{
 	DefaultChartRepository: "oci://ghcr.io/plantonhq/charts",
 	HelmChartName:          "planton-runner",
-	DefaultChartVersion:    "0.12.0",
+	DefaultChartVersion:    "0.13.0",
 	MinChartVersion:        "0.4.0",
 	TokenSecretSuffix:      "-token",
 	TokenSecretKey:         "token",

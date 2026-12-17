@@ -124,6 +124,13 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 			gomega.Expect(err).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept privileged build steps on an installation that builds by default", func() {
+			input := minimalValidPlatform()
+			input.Spec.Build = &KubernetesPlantonPlatformBuild{AllowPrivilegedSteps: true}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a registry root and a runner image override", func() {
 			input := minimalValidPlatform()
 			input.Spec.ImageRegistry = "us-central1-docker.pkg.dev/plantonhq/planton"
@@ -699,6 +706,17 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 			err := protovalidate.Validate(input)
 			gomega.Expect(err).NotTo(gomega.BeNil())
 			gomega.Expect(err.Error()).To(gomega.ContainSubstring("cannot be set with build.enabled: false"))
+		})
+
+		ginkgo.It("should reject privileged build steps on a platform that turned builds off", func() {
+			input := minimalValidPlatform()
+			input.Spec.Build = &KubernetesPlantonPlatformBuild{
+				Enabled:              proto.Bool(false),
+				AllowPrivilegedSteps: true,
+			}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("build.allow_privileged_steps"))
 		})
 
 		ginkgo.It("should fail on a trace store address the exporter cannot use as a base", func() {

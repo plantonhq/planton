@@ -396,6 +396,30 @@ func TestRunnerDeployment_BuildOptOut(t *testing.T) {
 	}
 }
 
+// Privileged build steps reach the runner only when the platform allows them:
+// absent, the runner refuses every step the baseline Pod Security level
+// forbids; with builds off there is no build to allow them in.
+func TestRunnerDeployment_BuildAllowPrivilegedSteps(t *testing.T) {
+	envMap := envVarMap(RunnerDeployment(testRunnerConfig()).Spec.Template.Spec.Containers[0].Env)
+	if _, ok := envMap["BUILD_ALLOW_PRIVILEGED_STEPS"]; ok {
+		t.Error("BUILD_ALLOW_PRIVILEGED_STEPS must be absent when the platform does not allow privileged steps")
+	}
+
+	cfg := testRunnerConfig()
+	cfg.BuildAllowPrivilegedSteps = true
+	envMap = envVarMap(RunnerDeployment(cfg).Spec.Template.Spec.Containers[0].Env)
+	if got := envMap["BUILD_ALLOW_PRIVILEGED_STEPS"]; got != "true" {
+		t.Errorf("BUILD_ALLOW_PRIVILEGED_STEPS = %q, want true", got)
+	}
+
+	off := testRunnerConfigBuildsOff()
+	off.BuildAllowPrivilegedSteps = true
+	envMap = envVarMap(RunnerDeployment(off).Spec.Template.Spec.Containers[0].Env)
+	if _, ok := envMap["BUILD_ALLOW_PRIVILEGED_STEPS"]; ok {
+		t.Error("BUILD_ALLOW_PRIVILEGED_STEPS must be absent when builds are off")
+	}
+}
+
 // Build scheduling reaches the runner in Kubernetes' own JSON shapes, and is
 // absent, not empty, when the platform names none: the runner then leaves
 // builds wherever the scheduler puts them.

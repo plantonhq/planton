@@ -75,6 +75,20 @@ build:
 
 The runner puts both on every PipelineRun's pod template, so every task pod, and the helper pod Tekton uses to keep a run's pods together, lands only on that pool. Each image build step also declares what it uses, so the pool adds nodes as builds arrive and queues builds beyond its ceiling. Leave `build.scheduling` unset on a single-node cluster, where there is nowhere else to go.
 
+## Privileged build steps are refused unless you allow them
+
+Every build step runs unprivileged by default. A step, step template or sidecar that asks for anything Kubernetes' baseline Pod Security level forbids is refused when its pipeline is compiled, with a sentence naming the step: `privileged: true`, an added capability beyond the baseline set, a `hostPath` volume or `hostPort`, an unmasked `/proc`, a custom SELinux type, or an Unconfined seccomp or AppArmor profile on a step that does not name a non-root user (`runAsUser` other than 0, or `runAsNonRoot: true`). Rootless BuildKit, the shape the platform's own image builds use, passes.
+
+When builds on a cluster you own genuinely need privileges (Docker-in-Docker, a privileged BuildKit), allow them:
+
+```yaml
+build:
+  enabled: true
+  allowPrivilegedSteps: true
+```
+
+A privileged step's processes can leave its pod, so its memory is outside the build's size, and the build's log names every step that ran privileged. Planton's hosted build machines never allow privileged steps.
+
 ## In-cluster runner vs the hosted fleet
 
 Deploy this kind when the targets are reachable only from inside the

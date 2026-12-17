@@ -150,6 +150,19 @@ build:
         effect: NoSchedule
 ```
 
+## Privileged build steps are refused unless you allow them
+
+Every build step runs unprivileged by default. A step, step template or sidecar that asks for anything Kubernetes' baseline Pod Security level forbids is refused when its pipeline is compiled, with a sentence naming the step: `privileged: true`, an added capability beyond the baseline set, a `hostPath` volume or `hostPort`, an unmasked `/proc`, a custom SELinux type, or an Unconfined seccomp or AppArmor profile on a step that does not name a non-root user (`runAsUser` other than 0, or `runAsNonRoot: true`). Rootless BuildKit, the shape the platform's own image builds use, passes.
+
+When this installation's builds genuinely need privileges (Docker-in-Docker, a privileged BuildKit), allow them:
+
+```yaml
+build:
+  allowPrivilegedSteps: true
+```
+
+A privileged step's processes can leave its pod, so its memory is outside the build's size, and the build's log names every step that ran privileged. Needs operator 0.31.0 or newer.
+
 ## The runner is where cloud credentials DON'T live
 
 `runner.serviceAccountAnnotations` (workload identity — IRSA, GKE

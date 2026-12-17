@@ -152,5 +152,8 @@ On the platform-tools arm the twin is `validate_service_pipeline`, with three so
 - `dangling_result_reference` (subject: the reference) — fix `$(tasks.<task>.results.<result>)` to a task and result that exist.
 - `literal_secret_env` (subject: the task) — name the value as a build secret and read it from `$(workspaces.secrets.path)/<file>`.
 - `repo_file_unreadable` (subject: the path) — the file is not at that path at the built commit; fix `yamlFile` or commit the file.
+- `step_action_ref_unsupported` (subject: the step) — the step points at a StepAction (`ref:`); write the step inline.
+- `reserved_name` (subject: the step or volume) — `platform-cpu-pin` is the platform's own; rename yours.
+- `privileged_step` (subject: the task and step) — the step, its step template or a sidecar asks for something Kubernetes' baseline Pod Security level forbids, and this build cluster does not allow privileged steps. Remove the setting the message names; for an image build, run rootless BuildKit as a non-root user, the way the catalog's `buildkit-daemonless` does (`references/service.managed-pipelines.md`, sizes and the CPU pin). Planton's hosted build machines never allow it; on a cluster the organization owns, the runner's or installation's `build.allow_privileged_steps` does. Validate reports such a step as needing a cluster that allows privileged steps rather than refusing it, because it cannot know where the build will run.
 
 Verdicts land on the run record as an explained failure. A rerun of a compile-failed run recompiles from the repository at the SAME commit, so the path is: fix the file, validate, push a new commit — the push starts the run.

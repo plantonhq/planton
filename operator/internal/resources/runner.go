@@ -155,6 +155,11 @@ type RunnerConfig struct {
 	// puts them.
 	BuildNodeSelector map[string]string
 	BuildTolerations  []corev1.Toleration
+
+	// BuildAllowPrivilegedSteps lets build steps run privileged
+	// (spec.build.allowPrivilegedSteps). Unset, the runner refuses every step
+	// Kubernetes' baseline Pod Security level forbids.
+	BuildAllowPrivilegedSteps bool
 }
 
 // RunnerDeploymentName returns the Deployment name: "{crName}-runner".
@@ -580,6 +585,9 @@ func RunnerDeployment(cfg RunnerConfig) *appsv1.Deployment {
 		if len(cfg.BuildTolerations) > 0 {
 			tolerations, _ := json.Marshal(cfg.BuildTolerations)
 			env = append(env, corev1.EnvVar{Name: "BUILD_TOLERATIONS", Value: string(tolerations)})
+		}
+		if cfg.BuildAllowPrivilegedSteps {
+			env = append(env, corev1.EnvVar{Name: "BUILD_ALLOW_PRIVILEGED_STEPS", Value: "true"})
 		}
 	}
 

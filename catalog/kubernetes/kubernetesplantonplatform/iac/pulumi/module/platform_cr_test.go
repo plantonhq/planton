@@ -616,3 +616,22 @@ func TestPlatformSpecBody_BuildScheduling(t *testing.T) {
 		t.Errorf("build = %#v, want %#v", got, want)
 	}
 }
+
+// Privileged build steps reach the CR only when the manifest allows them, so
+// an installation that never names the setting keeps the operator's refusal.
+func TestPlatformSpecBody_BuildAllowPrivilegedSteps(t *testing.T) {
+	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{},
+	}))
+	if _, present := spec["build"]; present {
+		t.Errorf("build rendered for an empty build block: %#v", spec["build"])
+	}
+
+	spec = platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{AllowPrivilegedSteps: true},
+	}))
+	want := map[string]interface{}{"allowPrivilegedSteps": true}
+	if got := spec["build"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("build = %#v, want %#v", got, want)
+	}
+}

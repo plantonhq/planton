@@ -87,6 +87,7 @@ spec:
 | `spec.build.scheduling.tolerations[].value` | `string` |  |  |  |
 | `spec.build.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.build.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 | `spec.chartRepository` | `string` |  | `oci://ghcr.io/plantonhq/charts` |  |
 
@@ -241,6 +242,7 @@ container-image build pipelines through Tekton on this cluster.
 Requires Tekton Pipelines to be installed.
 
 - rule: build.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing
+- rule: build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing
 
 ### spec.build.enabled
 
@@ -321,6 +323,21 @@ Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
 
 For "NoExecute" taints only: how many seconds already-running pods stay bound
 after the taint appears. Unset means tolerate forever.
+
+### spec.build.allowPrivilegedSteps
+
+`bool`
+
+Lets build steps on this cluster run privileged. Off by default: a step,
+step template or sidecar that asks for anything Kubernetes' baseline Pod
+Security level forbids -- `privileged: true`, an added capability beyond
+the baseline set, a `hostPath` volume or `hostPort`, an unmasked `/proc`,
+a custom SELinux type, or an Unconfined seccomp or AppArmor profile on a
+step that does not name a non-root user -- is refused when the pipeline
+is compiled, with a sentence naming the step. Turn it on only for a build
+cluster you own whose builds need it (Docker-in-Docker, a privileged
+BuildKit). A privileged step's processes can leave its pod, so its memory
+is outside the build's size, and the build's log says so.
 
 ### spec.helmValues
 

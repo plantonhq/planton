@@ -193,6 +193,11 @@ message KubernetesPlantonRunnerBuild {
     message: "build.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing"
     expression: "!has(this.scheduling) || this.enabled"
   };
+  option (buf.validate.message).cel = {
+    id: "build.allow_privileged_steps_requires_enabled"
+    message: "build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing"
+    expression: "!this.allow_privileged_steps || this.enabled"
+  };
 
   /**
    * When true, the runner registers as a build worker and executes
@@ -223,6 +228,20 @@ message KubernetesPlantonRunnerBuild {
    * pods; `helm_values` still places the runner itself.
    */
   KubernetesPlantonRunnerBuildScheduling scheduling = 3;
+
+  /**
+   * Lets build steps on this cluster run privileged. Off by default: a step,
+   * step template or sidecar that asks for anything Kubernetes' baseline Pod
+   * Security level forbids -- `privileged: true`, an added capability beyond
+   * the baseline set, a `hostPath` volume or `hostPort`, an unmasked `/proc`,
+   * a custom SELinux type, or an Unconfined seccomp or AppArmor profile on a
+   * step that does not name a non-root user -- is refused when the pipeline
+   * is compiled, with a sentence naming the step. Turn it on only for a build
+   * cluster you own whose builds need it (Docker-in-Docker, a privileged
+   * BuildKit). A privileged step's processes can leave its pod, so its memory
+   * is outside the build's size, and the build's log says so.
+   */
+  bool allow_privileged_steps = 4;
 }
 
 /**

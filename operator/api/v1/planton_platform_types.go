@@ -473,6 +473,17 @@ type BuildSpec struct {
 	// right for a single-node cluster.
 	// +optional
 	Scheduling *BuildSchedulingSpec `json:"scheduling,omitempty"`
+
+	// allowPrivilegedSteps lets build steps on this installation run
+	// privileged. Off by default: the runner refuses, when it compiles a
+	// pipeline, every step, step template or sidecar asking for anything
+	// Kubernetes' baseline Pod Security level forbids (privileged, an added
+	// capability, hostPath, hostPort, an unmasked /proc, a custom SELinux
+	// type, or an Unconfined seccomp or AppArmor profile on a step that names
+	// no non-root user). A privileged step's processes can leave its pod, so
+	// its memory is outside the build's size.
+	// +optional
+	AllowPrivilegedSteps bool `json:"allowPrivilegedSteps,omitempty"`
 }
 
 // BuildSchedulingSpec is the node selector and tolerations every build pod

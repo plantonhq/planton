@@ -387,8 +387,9 @@ locals {
   }
   build_body = {
     for k, v in {
-      enabled    = try(var.spec.build.enabled, null)
-      scheduling = length(local.build_scheduling) > 0 ? local.build_scheduling : null
+      enabled              = try(var.spec.build.enabled, null)
+      scheduling           = length(local.build_scheduling) > 0 ? local.build_scheduling : null
+      allowPrivilegedSteps = try(var.spec.build.allow_privileged_steps, false) ? true : null
     } : k => v if v != null
   }
   remote_runners_body = {

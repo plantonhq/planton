@@ -66,6 +66,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if scheduling := buildSchedulingBlock(build.GetScheduling()); len(scheduling) > 0 {
 			buildBlock["scheduling"] = scheduling
 		}
+		if build.GetAllowPrivilegedSteps() {
+			buildBlock["allowPrivilegedSteps"] = true
+		}
 		values["build"] = buildBlock
 	}
 

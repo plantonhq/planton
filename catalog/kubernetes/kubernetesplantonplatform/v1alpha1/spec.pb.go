@@ -3482,9 +3482,23 @@ type KubernetesPlantonPlatformBuild struct {
 	// Unset keeps builds wherever the scheduler puts them, which is right for a
 	// single-node cluster. Needs operator 0.25.0 or newer; an older operator's
 	// definition drops the field without a word.
-	Scheduling    *KubernetesPlantonPlatformBuildScheduling `protobuf:"bytes,2,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Scheduling *KubernetesPlantonPlatformBuildScheduling `protobuf:"bytes,2,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
+	// *
+	// Lets build steps on this installation run privileged. Off by default: a
+	// step, step template or sidecar that asks for anything Kubernetes'
+	// baseline Pod Security level forbids -- `privileged: true`, an added
+	// capability beyond the baseline set, a `hostPath` volume or `hostPort`,
+	// an unmasked `/proc`, a custom SELinux type, or an Unconfined seccomp or
+	// AppArmor profile on a step that does not name a non-root user -- is
+	// refused when the pipeline is compiled, with a sentence naming the step.
+	// Turn it on only when this installation's builds need it
+	// (Docker-in-Docker, a privileged BuildKit). A privileged step's processes
+	// can leave its pod, so its memory is outside the build's size, and the
+	// build's log says so. Needs operator 0.31.0 or newer; an older operator's
+	// definition drops the field without a word.
+	AllowPrivilegedSteps bool `protobuf:"varint,3,opt,name=allow_privileged_steps,json=allowPrivilegedSteps,proto3" json:"allow_privileged_steps,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *KubernetesPlantonPlatformBuild) Reset() {
@@ -3529,6 +3543,13 @@ func (x *KubernetesPlantonPlatformBuild) GetScheduling() *KubernetesPlantonPlatf
 		return x.Scheduling
 	}
 	return nil
+}
+
+func (x *KubernetesPlantonPlatformBuild) GetAllowPrivilegedSteps() bool {
+	if x != nil {
+		return x.AllowPrivilegedSteps
+	}
+	return false
 }
 
 // *
@@ -5211,13 +5232,15 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
-	"\b_enabled\"\xbc\x03\n" +
+	"\b_enabled\"\xfa\x05\n" +
 	"\x1eKubernetesPlantonPlatformBuild\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x83\x01\n" +
 	"\n" +
 	"scheduling\x18\x02 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildSchedulingR\n" +
-	"scheduling:\xde\x01\xbaH\xda\x01\x1a\xd7\x01\n" +
-	"!build.scheduling_requires_enabled\x12ubuild.scheduling places build pods, so it cannot be set with build.enabled: false; without builds it would do nothing\x1a;!has(this.scheduling) || !has(this.enabled) || this.enabledB\n" +
+	"scheduling\x124\n" +
+	"\x16allow_privileged_steps\x18\x03 \x01(\bR\x14allowPrivilegedSteps:\xe6\x03\xbaH\xe2\x03\x1a\xd7\x01\n" +
+	"!build.scheduling_requires_enabled\x12ubuild.scheduling places build pods, so it cannot be set with build.enabled: false; without builds it would do nothing\x1a;!has(this.scheduling) || !has(this.enabled) || this.enabled\x1a\x85\x02\n" +
+	"-build.allow_privileged_steps_requires_enabled\x12\x8f\x01build.allow_privileged_steps lets build steps run privileged, so it cannot be set with build.enabled: false; without builds it would do nothing\x1aB!this.allow_privileged_steps || !has(this.enabled) || this.enabledB\n" +
 	"\n" +
 	"\b_enabled\"\xd6\x02\n" +
 	"(KubernetesPlantonPlatformBuildScheduling\x12\x9a\x01\n" +

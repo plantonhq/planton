@@ -183,6 +183,7 @@ helm install my-runner oci://ghcr.io/plantonhq/charts/planton-runner \
 | `build.tektonNamespace` | Namespace where builds land and the log streamer watches; empty uses the runner's own namespace | `""` |
 | `build.scheduling.nodeSelector` | Labels a node must carry for build pods to land on it | `{}` |
 | `build.scheduling.tolerations` | Kubernetes tolerations that let build pods onto tainted nodes | `[]` |
+| `build.allowPrivilegedSteps` | Let build steps run privileged on this cluster; off refuses every step Kubernetes' baseline Pod Security level forbids | `false` |
 | `build.webhookPort` | Container port for the Tekton CloudEvents webhook | `8086` |
 | `build.rbac.create` | Create the Role/RoleBinding the build capability needs | `true` |
 

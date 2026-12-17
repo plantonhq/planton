@@ -279,9 +279,21 @@ type KubernetesPlantonRunnerBuild struct {
 	// the cluster's other workloads. Unset keeps builds wherever the scheduler
 	// puts them, which is right for a single-node cluster. This places BUILD
 	// pods; `helm_values` still places the runner itself.
-	Scheduling    *KubernetesPlantonRunnerBuildScheduling `protobuf:"bytes,3,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Scheduling *KubernetesPlantonRunnerBuildScheduling `protobuf:"bytes,3,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
+	// *
+	// Lets build steps on this cluster run privileged. Off by default: a step,
+	// step template or sidecar that asks for anything Kubernetes' baseline Pod
+	// Security level forbids -- `privileged: true`, an added capability beyond
+	// the baseline set, a `hostPath` volume or `hostPort`, an unmasked `/proc`,
+	// a custom SELinux type, or an Unconfined seccomp or AppArmor profile on a
+	// step that does not name a non-root user -- is refused when the pipeline
+	// is compiled, with a sentence naming the step. Turn it on only for a build
+	// cluster you own whose builds need it (Docker-in-Docker, a privileged
+	// BuildKit). A privileged step's processes can leave its pod, so its memory
+	// is outside the build's size, and the build's log says so.
+	AllowPrivilegedSteps bool `protobuf:"varint,4,opt,name=allow_privileged_steps,json=allowPrivilegedSteps,proto3" json:"allow_privileged_steps,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *KubernetesPlantonRunnerBuild) Reset() {
@@ -333,6 +345,13 @@ func (x *KubernetesPlantonRunnerBuild) GetScheduling() *KubernetesPlantonRunnerB
 		return x.Scheduling
 	}
 	return nil
+}
+
+func (x *KubernetesPlantonRunnerBuild) GetAllowPrivilegedSteps() bool {
+	if x != nil {
+		return x.AllowPrivilegedSteps
+	}
+	return false
 }
 
 // *
@@ -426,15 +445,17 @@ const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDes
 	"\x17chart_repository_format\x12\x82\x01chart repository must be an OCI path such as \"oci://us-central1-docker.pkg.dev/plantonhq/charts\": oci:// scheme, no trailing slash\x1a0this.startsWith('oci://') && !this.endsWith('/')\x8a\xa6\x1d\x1eoci://ghcr.io/plantonhq/chartsH\x02R\x0fchartRepository\x88\x01\x01B\x11\n" +
 	"\x0f_runner_versionB\x13\n" +
 	"\x11_image_repositoryB\x13\n" +
-	"\x11_chart_repository\"\xfa\x04\n" +
+	"\x11_chart_repository\"\x94\a\n" +
 	"\x1cKubernetesPlantonRunnerBuild\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x81\x02\n" +
 	"\x10tekton_namespace\x18\x02 \x01(\tB\xd5\x01\xbaH\xd1\x01\xba\x01\xca\x01\n" +
 	"\x17tekton_namespace_format\x12ytekton namespace must be a valid Kubernetes namespace name: lowercase letters, digits, and hyphens, at most 63 characters\x1a4this.matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$')\xd8\x01\x01R\x0ftektonNamespace\x12\x7f\n" +
 	"\n" +
 	"scheduling\x18\x03 \x01(\v2_.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildSchedulingR\n" +
-	"scheduling:\xba\x01\xbaH\xb6\x01\x1a\xb3\x01\n" +
-	"!build.scheduling_requires_enabled\x12gbuild.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing\x1a%!has(this.scheduling) || this.enabled\"\xd0\x02\n" +
+	"scheduling\x124\n" +
+	"\x16allow_privileged_steps\x18\x04 \x01(\bR\x14allowPrivilegedSteps:\x9e\x03\xbaH\x9a\x03\x1a\xb3\x01\n" +
+	"!build.scheduling_requires_enabled\x12gbuild.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing\x1a%!has(this.scheduling) || this.enabled\x1a\xe1\x01\n" +
+	"-build.allow_privileged_steps_requires_enabled\x12\x81\x01build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing\x1a,!this.allow_privileged_steps || this.enabled\"\xd0\x02\n" +
 	"&KubernetesPlantonRunnerBuildScheduling\x12\x96\x01\n" +
 	"\rnode_selector\x18\x01 \x03(\v2q.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
 	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +

@@ -196,6 +196,17 @@ spec:
                   Enabled by default -- builds power Service Hub, and an install without
                   them is half a product; every field is optional.
                 properties:
+                  allowPrivilegedSteps:
+                    description: |-
+                      allowPrivilegedSteps lets build steps on this installation run
+                      privileged. Off by default: the runner refuses, when it compiles a
+                      pipeline, every step, step template or sidecar asking for anything
+                      Kubernetes' baseline Pod Security level forbids (privileged, an added
+                      capability, hostPath, hostPort, an unmasked /proc, a custom SELinux
+                      type, or an Unconfined seccomp or AppArmor profile on a step that names
+                      no non-root user). A privileged step's processes can leave its pod, so
+                      its memory is outside the build's size.
+                    type: boolean
                   enabled:
                     default: true
                     description: |-

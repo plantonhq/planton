@@ -22,6 +22,12 @@ without shipping build context out of the network.
   `tektonNamespace: tekton-pipelines` matches a stock install -- point it
   elsewhere if your Tekton lives in a different namespace (it defaults
   to the runner's own namespace when unset).
+- **Privileged steps stay refused** -- a build step asking for anything
+  Kubernetes' baseline Pod Security level forbids (Docker-in-Docker, a
+  privileged BuildKit) is refused when its pipeline is compiled. Add
+  `allowPrivilegedSteps: true` under `build` only when this cluster's
+  builds genuinely need it; a privileged step's memory is outside the
+  build's size
 - **Token as a managed-secret reference** -- the token authorizes
   joining only; the runner registers itself on first boot and receives
   its own individually revocable identity, and revoking the token never

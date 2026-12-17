@@ -50,7 +50,9 @@ runner, and the runner itself is destroyed last.
   that names the cause.
 - **Optional build worker** -- enable `build` and the runner also
   executes container-image build pipelines through Tekton on this
-  cluster (Tekton Pipelines must be installed).
+  cluster (Tekton Pipelines must be installed). Build steps run
+  unprivileged; `build.allowPrivilegedSteps` allows privileged steps on
+  a cluster whose builds need them.
 
 ## Example
 

@@ -318,6 +318,9 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 		if scheduling := buildSchedulingMap(b.GetScheduling()); len(scheduling) > 0 {
 			build["scheduling"] = scheduling
 		}
+		if b.GetAllowPrivilegedSteps() {
+			build["allowPrivilegedSteps"] = true
+		}
 		if len(build) > 0 {
 			out["build"] = build
 		}

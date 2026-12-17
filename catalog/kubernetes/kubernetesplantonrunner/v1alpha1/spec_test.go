@@ -115,6 +115,16 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 				gomega.Expect(err).To(gomega.BeNil())
 			})
 
+			ginkgo.It("should accept privileged build steps on a build cluster that allows them", func() {
+				input := minimalValidRunner()
+				input.Spec.Build = &KubernetesPlantonRunnerBuild{
+					Enabled:              true,
+					AllowPrivilegedSteps: true,
+				}
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).To(gomega.BeNil())
+			})
+
 			ginkgo.It("should accept a pinned runner version and a mirrored repository", func() {
 				input := minimalValidRunner()
 				input.Spec.RunnerVersion = stringPtr("v0.3.5")
@@ -184,6 +194,14 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).NotTo(gomega.BeNil())
 				gomega.Expect(err.Error()).To(gomega.ContainSubstring("needs build.enabled: true"))
+			})
+
+			ginkgo.It("should reject privileged build steps on a runner without builds", func() {
+				input := minimalValidRunner()
+				input.Spec.Build = &KubernetesPlantonRunnerBuild{AllowPrivilegedSteps: true}
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("build.allow_privileged_steps"))
 			})
 
 			ginkgo.It("should reject a build toleration with an unknown effect", func() {

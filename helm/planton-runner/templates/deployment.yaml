@@ -107,6 +107,13 @@ spec:
             - name: TEKTON_NAMESPACE
               value: {{ .Values.build.tektonNamespace | quote }}
             {{- end }}
+            {{- if .Values.build.allowPrivilegedSteps }}
+            # Privileged build steps: allowed only because this cluster's
+            # owner said so. Unset, the runner refuses every step Kubernetes'
+            # baseline Pod Security level forbids.
+            - name: BUILD_ALLOW_PRIVILEGED_STEPS
+              value: "true"
+            {{- end }}
             {{- with .Values.build.scheduling }}
             # Build scheduling: the nodes every build pod (and the helper pod
             # that keeps a run's pods together) may use, carried to the runner
