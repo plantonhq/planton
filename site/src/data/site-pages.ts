@@ -269,6 +269,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: '/branding/design-system', title: 'Design System', description: 'The visual laws every Planton surface follows: monochrome chrome, color only where it carries meaning, one typeface, one palette.', group: 'company' },
   { path: '/legal/privacy', title: 'Privacy Policy', description: 'How Planton collects, uses, and protects your personal data when you use the platform.', group: 'legal' },
   { path: '/legal/terms', title: 'Terms of Service', description: 'The terms governing your use of the Planton platform.', group: 'legal' },
+  { path: '/legal/delete-account', title: 'Delete Your Planton Account', description: 'How to delete your Planton account in the Planton app or on the web, and what is deleted and kept.', group: 'legal' },
   { path: '/legal/refund-policy', title: 'Refund Policy', description: 'How refunds work for Planton team subscriptions, self-hosted licenses, and prepaid AI credits.', group: 'legal' },
 
   // Standalone surfaces: reachable by link, not search results

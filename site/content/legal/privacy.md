@@ -2,7 +2,7 @@
 
 *Effective date: March 25, 2026*
 
-*Last updated: December 13, 2026*
+*Last updated: December 17, 2026*
 
 ## Introduction
 
@@ -48,7 +48,21 @@ When you sign in to Planton using a third-party identity provider such as Google
 
 - **Microsoft Sign-In.** We receive your name, email address, and profile picture from your Microsoft account. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you. We do not request access to Microsoft 365, OneDrive, Outlook, or any other Microsoft service data beyond basic profile information.
 
-### D. Data We Do Not Collect
+### D. Data from the Planton App
+
+The Planton app for Android and iPhone signs you in to the same Planton account you use on the web and shows what your organizations already hold in Planton. Beyond your account, the app handles the following data:
+
+- **Push Notifications.** When you allow notifications, the app registers your phone so Planton can tell you when a run fails or waits for you. We store your phone's Firebase installation ID (from Google's Firebase Cloud Messaging), the app's version, and your phone's name with your account. The registration is removed when you sign out of the app or delete your account.
+
+- **Notes You Write.** When you request access or record a decision in the app, the note you write is kept with that request or decision, and the members of that organization can read it.
+
+- **Crash Reports.** When the app crashes, Firebase Crashlytics (Google) receives a report of what failed: the app's version, your phone's model and operating system, and error codes. Firebase also records when the app starts and goes to the background, to group crashes. These reports are not linked to your name, email, or account. We use them only to fix the app.
+
+- **Face, Fingerprint, or Passcode.** When you approve something, the app asks your phone to confirm it is you. Your phone checks it; neither the app nor Planton ever receives your face, fingerprint, or passcode.
+
+The app shows no ads and uses no analytics service: crash reports are the only diagnostics it sends, and nothing it collects is used to track you across other apps or websites. What you type into search is answered and not stored. Everything the app sends is encrypted in transit.
+
+### E. Data We Do Not Collect
 
 Planton does not knowingly collect sensitive or special-category personal information such as health data, biometric data, religious beliefs, or genetic data. The Service is not directed at children under the age of 18. If we learn that a user is under 18, we will take appropriate steps to delete the associated account and personal data.
 
@@ -132,7 +146,7 @@ We may aggregate or de-identify data so that it no longer identifies you, and us
 
 We may disclose personal data in the following circumstances:
 
-- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Slack and Discord (which deliver status messages to the channels you add), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), analytics services, and customer support tools. These parties process data only as necessary to perform services on our behalf.
+- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Google Firebase (which delivers the mobile app's push notifications and receives its crash reports), Slack and Discord (which deliver status messages to the channels you add), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), analytics services, and customer support tools. These parties process data only as necessary to perform services on our behalf.
 
 - **Business Transfers.** In the event of a merger, acquisition, or similar corporate transaction, personal data may be disclosed to counterparties and advisers as part of due diligence or transferred as part of the transaction.
 
@@ -220,6 +234,8 @@ Infrastructure deployment history, audit trails, and configuration versions are 
 
 Status page subscriptions are kept until you unsubscribe or remove Planton Status from the channel. The status page's database, which includes subscribers' addresses, is copied every hour for recovery, and each copy is deleted after 30 days, so an address you remove is gone from every copy within 30 days. When an email address bounces or draws a spam complaint, we keep a one-way fingerprint of it so that nothing more is sent to it.
 
+You can delete your account yourself, in the Planton app or on the web ([how](/legal/delete-account)). Deletion removes your sign-in, your memberships, your API keys, your phones' push registrations, and your notification preferences. Your activity history stays with the organizations it happened in, attributed to a deactivated account.
+
 When personal data is no longer needed, we follow procedures to delete, de-identify, or anonymize it in compliance with applicable law.
 
 ## 8. Security
@@ -241,7 +257,7 @@ Depending on your location and applicable law, you may have rights regarding you
 
 - **Access** — request a copy of the personal data we hold about you.
 - **Correction** — request that we correct inaccurate personal data.
-- **Deletion** — request that we delete your personal data, subject to certain exceptions.
+- **Deletion** — delete your account yourself in the Planton app or on the web ([how](/legal/delete-account)), or ask us to delete your personal data, subject to certain exceptions.
 - **Portability** — request your data in a structured, machine-readable format.
 - **Restriction** — request that we limit processing of your data in certain circumstances.
 - **Objection** — object to processing based on legitimate interests.

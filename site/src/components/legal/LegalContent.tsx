@@ -51,12 +51,14 @@ export function LegalContent({ content }: LegalContentProps) {
                 </HeadingWithAnchor>
               ),
               ul: ({ children }) => (
-                <ul className="list-disc list-inside text-[#454545] mb-4 space-y-2">{children}</ul>
+                <ul className="list-disc list-outside pl-6 text-[#454545] mb-4 space-y-2">{children}</ul>
               ),
               ol: ({ children }) => (
-                <ol className="list-decimal list-inside text-[#454545] mb-4 space-y-2">{children}</ol>
+                <ol className="list-decimal list-outside pl-6 text-[#454545] mb-4 space-y-2">{children}</ol>
               ),
-              li: ({ children }) => <li className="text-[#454545]">{children}</li>,
+              // Markers hang outside the text so wrapped lines align with it, and a loose list's paragraph
+              // (a blank line between items) stays on the marker's line instead of dropping below it.
+              li: ({ children }) => <li className="pl-1 text-[#454545] leading-relaxed [&>p]:mb-0">{children}</li>,
               blockquote: ({ children }) => (
                 <blockquote className="border-l-2 border-[#999996] pl-4 py-3 my-5 bg-[#eeeeeb] rounded-r text-[#454545] italic">
                   {children}
