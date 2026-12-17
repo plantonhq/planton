@@ -184,6 +184,7 @@ helm install my-runner oci://ghcr.io/plantonhq/charts/planton-runner \
 | `build.scheduling.nodeSelector` | Labels a node must carry for build pods to land on it | `{}` |
 | `build.scheduling.tolerations` | Kubernetes tolerations that let build pods onto tainted nodes | `[]` |
 | `build.allowPrivilegedSteps` | Let build steps run privileged on this cluster; off refuses every step Kubernetes' baseline Pod Security level forbids | `false` |
+| `build.largestSize` | The largest build size this cluster's build machines can hold (`small`, `medium`, `large` or `xlarge`); Planton grows no build past it and refuses a larger pinned size at once | `""` |
 | `build.webhookPort` | Container port for the Tekton CloudEvents webhook | `8086` |
 | `build.rbac.create` | Create the Role/RoleBinding the build capability needs | `true` |
 

@@ -635,3 +635,15 @@ func TestPlatformSpecBody_BuildAllowPrivilegedSteps(t *testing.T) {
 		t.Errorf("build = %#v, want %#v", got, want)
 	}
 }
+
+// The largest build size reaches the CR only when the manifest declares it, so
+// an installation that never names it keeps the runner's "unknown".
+func TestPlatformSpecBody_BuildLargestSize(t *testing.T) {
+	spec := platformSpecBody(localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
+		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{LargestSize: "large"},
+	}))
+	want := map[string]interface{}{"largestSize": "large"}
+	if got := spec["build"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("build = %#v, want %#v", got, want)
+	}
+}

@@ -234,6 +234,7 @@ variable "spec" {
         })), [])
       }))
       allow_privileged_steps = optional(bool, false)
+      largest_size           = optional(string, "")
     }))
     remote_runners = optional(object({
       enabled = optional(bool)

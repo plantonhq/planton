@@ -292,8 +292,22 @@ type KubernetesPlantonRunnerBuild struct {
 	// BuildKit). A privileged step's processes can leave its pod, so its memory
 	// is outside the build's size, and the build's log says so.
 	AllowPrivilegedSteps bool `protobuf:"varint,4,opt,name=allow_privileged_steps,json=allowPrivilegedSteps,proto3" json:"allow_privileged_steps,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// *
+	// The largest build size this cluster's build machines can hold: `small`
+	// (2 CPUs, 8 GiB), `medium` (4, 16), `large` (8, 32) or `xlarge` (16, 64).
+	// A size fits a machine only when the machine's allocatable CPU and memory
+	// exceed it, so an 8-CPU, 32 GiB machine holds `medium`, not `large`.
+	// Planton then never grows an Automatic build past it, says so when a build
+	// runs out of memory there, and refuses at once a service pinned to a larger
+	// size instead of letting it wait for a machine that never comes. Unset,
+	// Planton does not know: Automatic grows up to `large` and nothing is
+	// refused. It describes the cluster this runner runs in, so a build
+	// connection that names another cluster gets no largest size. Declared
+	// rather than read from the machines because build pools that scale from
+	// zero have no machine to read.
+	LargestSize   string `protobuf:"bytes,5,opt,name=largest_size,json=largestSize,proto3" json:"largest_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesPlantonRunnerBuild) Reset() {
@@ -352,6 +366,13 @@ func (x *KubernetesPlantonRunnerBuild) GetAllowPrivilegedSteps() bool {
 		return x.AllowPrivilegedSteps
 	}
 	return false
+}
+
+func (x *KubernetesPlantonRunnerBuild) GetLargestSize() string {
+	if x != nil {
+		return x.LargestSize
+	}
+	return ""
 }
 
 // *
@@ -445,7 +466,7 @@ const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDes
 	"\x17chart_repository_format\x12\x82\x01chart repository must be an OCI path such as \"oci://us-central1-docker.pkg.dev/plantonhq/charts\": oci:// scheme, no trailing slash\x1a0this.startsWith('oci://') && !this.endsWith('/')\x8a\xa6\x1d\x1eoci://ghcr.io/plantonhq/chartsH\x02R\x0fchartRepository\x88\x01\x01B\x11\n" +
 	"\x0f_runner_versionB\x13\n" +
 	"\x11_image_repositoryB\x13\n" +
-	"\x11_chart_repository\"\x94\a\n" +
+	"\x11_chart_repository\"\xae\t\n" +
 	"\x1cKubernetesPlantonRunnerBuild\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x81\x02\n" +
 	"\x10tekton_namespace\x18\x02 \x01(\tB\xd5\x01\xbaH\xd1\x01\xba\x01\xca\x01\n" +
@@ -453,9 +474,11 @@ const file_catalog_kubernetes_kubernetesplantonrunner_v1alpha1_spec_proto_rawDes
 	"\n" +
 	"scheduling\x18\x03 \x01(\v2_.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildSchedulingR\n" +
 	"scheduling\x124\n" +
-	"\x16allow_privileged_steps\x18\x04 \x01(\bR\x14allowPrivilegedSteps:\x9e\x03\xbaH\x9a\x03\x1a\xb3\x01\n" +
+	"\x16allow_privileged_steps\x18\x04 \x01(\bR\x14allowPrivilegedSteps\x12I\n" +
+	"\flargest_size\x18\x05 \x01(\tB&\xbaH#\xd8\x01\x01r\x1eR\x05smallR\x06mediumR\x05largeR\x06xlargeR\vlargestSize:\xed\x04\xbaH\xe9\x04\x1a\xb3\x01\n" +
 	"!build.scheduling_requires_enabled\x12gbuild.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing\x1a%!has(this.scheduling) || this.enabled\x1a\xe1\x01\n" +
-	"-build.allow_privileged_steps_requires_enabled\x12\x81\x01build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing\x1a,!this.allow_privileged_steps || this.enabled\"\xd0\x02\n" +
+	"-build.allow_privileged_steps_requires_enabled\x12\x81\x01build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing\x1a,!this.allow_privileged_steps || this.enabled\x1a\xcc\x01\n" +
+	"#build.largest_size_requires_enabled\x12|build.largest_size describes the machines builds run on, so it needs build.enabled: true; without builds it would do nothing\x1a'this.largest_size == '' || this.enabled\"\xd0\x02\n" +
 	"&KubernetesPlantonRunnerBuildScheduling\x12\x96\x01\n" +
 	"\rnode_selector\x18\x01 \x03(\v2q.dev.planton.kubernetes.kubernetesplantonrunner.v1alpha1.KubernetesPlantonRunnerBuildScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
 	"\vtolerations\x18\x02 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x1a?\n" +

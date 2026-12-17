@@ -420,6 +420,30 @@ func TestRunnerDeployment_BuildAllowPrivilegedSteps(t *testing.T) {
 	}
 }
 
+// The largest build size reaches the runner only when the platform declares
+// it: absent, the runner reports it does not know; with builds off there are
+// no builds to size.
+func TestRunnerDeployment_BuildLargestSize(t *testing.T) {
+	envMap := envVarMap(RunnerDeployment(testRunnerConfig()).Spec.Template.Spec.Containers[0].Env)
+	if _, ok := envMap["BUILD_LARGEST_SIZE"]; ok {
+		t.Error("BUILD_LARGEST_SIZE must be absent when the platform declares no largest size")
+	}
+
+	cfg := testRunnerConfig()
+	cfg.BuildLargestSize = "large"
+	envMap = envVarMap(RunnerDeployment(cfg).Spec.Template.Spec.Containers[0].Env)
+	if got := envMap["BUILD_LARGEST_SIZE"]; got != "large" {
+		t.Errorf("BUILD_LARGEST_SIZE = %q, want large", got)
+	}
+
+	off := testRunnerConfigBuildsOff()
+	off.BuildLargestSize = "large"
+	envMap = envVarMap(RunnerDeployment(off).Spec.Template.Spec.Containers[0].Env)
+	if _, ok := envMap["BUILD_LARGEST_SIZE"]; ok {
+		t.Error("BUILD_LARGEST_SIZE must be absent when builds are off")
+	}
+}
+
 // Build scheduling reaches the runner in Kubernetes' own JSON shapes, and is
 // absent, not empty, when the platform names none: the runner then leaves
 // builds wherever the scheduler puts them.

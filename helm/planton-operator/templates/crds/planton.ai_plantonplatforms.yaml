@@ -217,6 +217,19 @@ spec:
                       only manages infrastructure). Builds also require the runner: with
                       spec.runner disabled, builds follow it off.
                     type: boolean
+                  largestSize:
+                    description: |-
+                      largestSize is the largest build size this installation's build
+                      machines can hold: small (2 CPUs, 8 GiB), medium (4, 16), large (8, 32)
+                      or xlarge (16, 64). A size fits only when a machine's allocatable CPU
+                      and memory exceed it. Planton grows no Automatic build past it and
+                      refuses a larger pinned size at once. Unset: Planton does not know.
+                    enum:
+                    - small
+                    - medium
+                    - large
+                    - xlarge
+                    type: string
                   scheduling:
                     description: |-
                       scheduling names the nodes build pods may use. The runner puts it on

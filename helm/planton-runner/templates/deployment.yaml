@@ -114,6 +114,13 @@ spec:
             - name: BUILD_ALLOW_PRIVILEGED_STEPS
               value: "true"
             {{- end }}
+            {{- with .Values.build.largestSize }}
+            # The largest build size this cluster's build machines hold. The
+            # runner reports it, so Planton grows no build past it and refuses
+            # a larger pinned size at once. Unset: unknown.
+            - name: BUILD_LARGEST_SIZE
+              value: {{ . | quote }}
+            {{- end }}
             {{- with .Values.build.scheduling }}
             # Build scheduling: the nodes every build pod (and the helper pod
             # that keeps a run's pods together) may use, carried to the runner

@@ -263,6 +263,7 @@ func runnerConfig(planton *v1.PlantonPlatform, ownerRef *metav1.OwnerReference) 
 			cfg.BuildTolerations = build.Scheduling.Tolerations
 		}
 		cfg.BuildAllowPrivilegedSteps = build.AllowPrivilegedSteps
+		cfg.BuildLargestSize = build.LargestSize
 	}
 	var componentSize resource.Quantity
 	var componentClass string

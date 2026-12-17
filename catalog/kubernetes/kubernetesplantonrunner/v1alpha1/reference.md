@@ -88,6 +88,7 @@ spec:
 | `spec.build.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.build.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
 | `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
+| `spec.build.largestSize` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 | `spec.chartRepository` | `string` |  | `oci://ghcr.io/plantonhq/charts` |  |
 
@@ -243,6 +244,7 @@ Requires Tekton Pipelines to be installed.
 
 - rule: build.scheduling places build pods, so it needs build.enabled: true; without builds it would do nothing
 - rule: build.allow_privileged_steps lets build steps run privileged, so it needs build.enabled: true; without builds it would do nothing
+- rule: build.largest_size describes the machines builds run on, so it needs build.enabled: true; without builds it would do nothing
 
 ### spec.build.enabled
 
@@ -338,6 +340,25 @@ is compiled, with a sentence naming the step. Turn it on only for a build
 cluster you own whose builds need it (Docker-in-Docker, a privileged
 BuildKit). A privileged step's processes can leave its pod, so its memory
 is outside the build's size, and the build's log says so.
+
+### spec.build.largestSize
+
+`string`
+
+The largest build size this cluster's build machines can hold: `small`
+(2 CPUs, 8 GiB), `medium` (4, 16), `large` (8, 32) or `xlarge` (16, 64).
+A size fits a machine only when the machine's allocatable CPU and memory
+exceed it, so an 8-CPU, 32 GiB machine holds `medium`, not `large`.
+Planton then never grows an Automatic build past it, says so when a build
+runs out of memory there, and refuses at once a service pinned to a larger
+size instead of letting it wait for a machine that never comes. Unset,
+Planton does not know: Automatic grows up to `large` and nothing is
+refused. It describes the cluster this runner runs in, so a build
+connection that names another cluster gets no largest size. Declared
+rather than read from the machines because build pools that scale from
+zero have no machine to read.
+
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"in":["small","medium","large","xlarge"]}}
 
 ### spec.helmValues
 

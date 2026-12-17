@@ -389,6 +389,7 @@ spec:
 | `spec.build.scheduling.tolerations[].effect` | `string` |  |  |  |
 | `spec.build.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
 | `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
+| `spec.build.largestSize` | `string` |  |  |  |
 | `spec.vault` | `KubernetesPlantonPlatformVault` |  |  |  |
 | `spec.vault.enabled` | `bool` |  | `true` |  |
 | `spec.vault.autoUnseal` | `KubernetesPlantonPlatformVaultAutoUnseal` |  |  |  |
@@ -1968,6 +1969,7 @@ several platforms share a cluster.
 
 - rule: build.scheduling places build pods, so it cannot be set with build.enabled: false; without builds it would do nothing
 - rule: build.allow_privileged_steps lets build steps run privileged, so it cannot be set with build.enabled: false; without builds it would do nothing
+- rule: build.largest_size describes the machines builds run on, so it cannot be set with build.enabled: false; without builds it would do nothing
 
 ### spec.build.enabled
 
@@ -2060,6 +2062,25 @@ Turn it on only when this installation's builds need it
 can leave its pod, so its memory is outside the build's size, and the
 build's log says so. Needs operator 0.31.0 or newer; an older operator's
 definition drops the field without a word.
+
+### spec.build.largestSize
+
+`string`
+
+The largest build size this installation's build machines can hold:
+`small` (2 CPUs, 8 GiB), `medium` (4, 16), `large` (8, 32) or `xlarge`
+(16, 64). A size fits a machine only when the machine's allocatable CPU
+and memory exceed it, so an 8-CPU, 32 GiB machine holds `medium`, not
+`large`. Planton then never grows an Automatic build past it, says so
+when a build runs out of memory there, and refuses at once a service
+pinned to a larger size instead of letting it wait for a machine that
+never comes. Unset, Planton does not know: Automatic grows up to `large`
+and nothing is refused. Declared rather than read from the machines
+because build pools that scale from zero have no machine to read. Needs
+operator 0.32.0 or newer; an older operator's definition drops the field
+without a word.
+
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"in":["small","medium","large","xlarge"]}}
 
 ### spec.vault
 

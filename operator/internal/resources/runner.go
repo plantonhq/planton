@@ -160,6 +160,10 @@ type RunnerConfig struct {
 	// (spec.build.allowPrivilegedSteps). Unset, the runner refuses every step
 	// Kubernetes' baseline Pod Security level forbids.
 	BuildAllowPrivilegedSteps bool
+
+	// BuildLargestSize is the largest build size the installation's build
+	// machines hold (spec.build.largestSize). Empty: unknown.
+	BuildLargestSize string
 }
 
 // RunnerDeploymentName returns the Deployment name: "{crName}-runner".
@@ -588,6 +592,9 @@ func RunnerDeployment(cfg RunnerConfig) *appsv1.Deployment {
 		}
 		if cfg.BuildAllowPrivilegedSteps {
 			env = append(env, corev1.EnvVar{Name: "BUILD_ALLOW_PRIVILEGED_STEPS", Value: "true"})
+		}
+		if cfg.BuildLargestSize != "" {
+			env = append(env, corev1.EnvVar{Name: "BUILD_LARGEST_SIZE", Value: cfg.BuildLargestSize})
 		}
 	}
 

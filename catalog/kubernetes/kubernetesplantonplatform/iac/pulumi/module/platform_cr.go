@@ -321,6 +321,9 @@ func platformSpecBody(locals *Locals) map[string]interface{} {
 		if b.GetAllowPrivilegedSteps() {
 			build["allowPrivilegedSteps"] = true
 		}
+		if size := b.GetLargestSize(); size != "" {
+			build["largestSize"] = size
+		}
 		if len(build) > 0 {
 			out["build"] = build
 		}

@@ -3497,8 +3497,22 @@ type KubernetesPlantonPlatformBuild struct {
 	// build's log says so. Needs operator 0.31.0 or newer; an older operator's
 	// definition drops the field without a word.
 	AllowPrivilegedSteps bool `protobuf:"varint,3,opt,name=allow_privileged_steps,json=allowPrivilegedSteps,proto3" json:"allow_privileged_steps,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// *
+	// The largest build size this installation's build machines can hold:
+	// `small` (2 CPUs, 8 GiB), `medium` (4, 16), `large` (8, 32) or `xlarge`
+	// (16, 64). A size fits a machine only when the machine's allocatable CPU
+	// and memory exceed it, so an 8-CPU, 32 GiB machine holds `medium`, not
+	// `large`. Planton then never grows an Automatic build past it, says so
+	// when a build runs out of memory there, and refuses at once a service
+	// pinned to a larger size instead of letting it wait for a machine that
+	// never comes. Unset, Planton does not know: Automatic grows up to `large`
+	// and nothing is refused. Declared rather than read from the machines
+	// because build pools that scale from zero have no machine to read. Needs
+	// operator 0.32.0 or newer; an older operator's definition drops the field
+	// without a word.
+	LargestSize   string `protobuf:"bytes,4,opt,name=largest_size,json=largestSize,proto3" json:"largest_size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesPlantonPlatformBuild) Reset() {
@@ -3550,6 +3564,13 @@ func (x *KubernetesPlantonPlatformBuild) GetAllowPrivilegedSteps() bool {
 		return x.AllowPrivilegedSteps
 	}
 	return false
+}
+
+func (x *KubernetesPlantonPlatformBuild) GetLargestSize() string {
+	if x != nil {
+		return x.LargestSize
+	}
+	return ""
 }
 
 // *
@@ -5232,15 +5253,17 @@ const file_catalog_kubernetes_kubernetesplantonplatform_v1alpha1_spec_proto_rawD
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\n" +
 	"\n" +
-	"\b_enabled\"\xfa\x05\n" +
+	"\b_enabled\"\xb9\b\n" +
 	"\x1eKubernetesPlantonPlatformBuild\x12'\n" +
 	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\x83\x01\n" +
 	"\n" +
 	"scheduling\x18\x02 \x01(\v2c.dev.planton.kubernetes.kubernetesplantonplatform.v1alpha1.KubernetesPlantonPlatformBuildSchedulingR\n" +
 	"scheduling\x124\n" +
-	"\x16allow_privileged_steps\x18\x03 \x01(\bR\x14allowPrivilegedSteps:\xe6\x03\xbaH\xe2\x03\x1a\xd7\x01\n" +
+	"\x16allow_privileged_steps\x18\x03 \x01(\bR\x14allowPrivilegedSteps\x12I\n" +
+	"\flargest_size\x18\x04 \x01(\tB&\xbaH#\xd8\x01\x01r\x1eR\x05smallR\x06mediumR\x05largeR\x06xlargeR\vlargestSize:\xda\x05\xbaH\xd6\x05\x1a\xd7\x01\n" +
 	"!build.scheduling_requires_enabled\x12ubuild.scheduling places build pods, so it cannot be set with build.enabled: false; without builds it would do nothing\x1a;!has(this.scheduling) || !has(this.enabled) || this.enabled\x1a\x85\x02\n" +
-	"-build.allow_privileged_steps_requires_enabled\x12\x8f\x01build.allow_privileged_steps lets build steps run privileged, so it cannot be set with build.enabled: false; without builds it would do nothing\x1aB!this.allow_privileged_steps || !has(this.enabled) || this.enabledB\n" +
+	"-build.allow_privileged_steps_requires_enabled\x12\x8f\x01build.allow_privileged_steps lets build steps run privileged, so it cannot be set with build.enabled: false; without builds it would do nothing\x1aB!this.allow_privileged_steps || !has(this.enabled) || this.enabled\x1a\xf1\x01\n" +
+	"#build.largest_size_requires_enabled\x12\x8a\x01build.largest_size describes the machines builds run on, so it cannot be set with build.enabled: false; without builds it would do nothing\x1a=this.largest_size == '' || !has(this.enabled) || this.enabledB\n" +
 	"\n" +
 	"\b_enabled\"\xd6\x02\n" +
 	"(KubernetesPlantonPlatformBuildScheduling\x12\x9a\x01\n" +

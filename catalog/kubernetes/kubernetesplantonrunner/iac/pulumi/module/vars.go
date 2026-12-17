@@ -14,7 +14,9 @@ var vars = struct {
 	// DefaultChartVersion is the chart this catalog release was validated
 	// against — the version installed when spec.chart_version is unset.
 	// Bump it together with a re-validation of the values contract below
-	// (enrollment block, resources, build block). 0.13.0 hands the runner
+	// (enrollment block, resources, build block). 0.14.0 hands the runner
+	// build.largestSize as BUILD_LARGEST_SIZE, the largest build size its
+	// cluster's machines hold. 0.13.0 hands the runner
 	// build.allowPrivilegedSteps as BUILD_ALLOW_PRIVILEGED_STEPS, which lets
 	// build steps run privileged. 0.12.0 gives a stopping
 	// runner runner.stopGraceSeconds (an hour by default) to finish its
@@ -53,7 +55,7 @@ var vars = struct {
 }{
 	DefaultChartRepository: "oci://ghcr.io/plantonhq/charts",
 	HelmChartName:          "planton-runner",
-	DefaultChartVersion:    "0.13.0",
+	DefaultChartVersion:    "0.14.0",
 	MinChartVersion:        "0.4.0",
 	TokenSecretSuffix:      "-token",
 	TokenSecretKey:         "token",

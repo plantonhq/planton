@@ -115,6 +115,14 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 				gomega.Expect(err).To(gomega.BeNil())
 			})
 
+			ginkgo.It("should accept every ladder size as the largest build size", func() {
+				for _, size := range []string{"small", "medium", "large", "xlarge"} {
+					input := minimalValidRunner()
+					input.Spec.Build = &KubernetesPlantonRunnerBuild{Enabled: true, LargestSize: size}
+					gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil(), size)
+				}
+			})
+
 			ginkgo.It("should accept privileged build steps on a build cluster that allows them", func() {
 				input := minimalValidRunner()
 				input.Spec.Build = &KubernetesPlantonRunnerBuild{
@@ -194,6 +202,22 @@ var _ = ginkgo.Describe("KubernetesPlantonRunnerSpec Validation Tests", func() {
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).NotTo(gomega.BeNil())
 				gomega.Expect(err.Error()).To(gomega.ContainSubstring("needs build.enabled: true"))
+			})
+
+			ginkgo.It("should reject a largest build size that is not on the ladder", func() {
+				input := minimalValidRunner()
+				input.Spec.Build = &KubernetesPlantonRunnerBuild{Enabled: true, LargestSize: "huge"}
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("largest_size"))
+			})
+
+			ginkgo.It("should reject a largest build size on a runner without builds", func() {
+				input := minimalValidRunner()
+				input.Spec.Build = &KubernetesPlantonRunnerBuild{LargestSize: "medium"}
+				err := protovalidate.Validate(input)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("build.largest_size"))
 			})
 
 			ginkgo.It("should reject privileged build steps on a runner without builds", func() {

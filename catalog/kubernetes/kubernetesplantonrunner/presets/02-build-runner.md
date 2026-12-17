@@ -28,6 +28,12 @@ without shipping build context out of the network.
   `allowPrivilegedSteps: true` under `build` only when this cluster's
   builds genuinely need it; a privileged step's memory is outside the
   build's size
+- **Say the largest size your build machines hold** -- add
+  `largestSize` under `build` (`small`, `medium`, `large` or `xlarge`).
+  A size fits only when a machine's allocatable CPU and memory exceed it,
+  so 8-CPU, 32 GiB machines hold `medium`. Planton then grows no build
+  past it and refuses a larger pinned size at once; left out, a build
+  that outgrows the machines waits for one until its hour runs out
 - **Token as a managed-secret reference** -- the token authorizes
   joining only; the runner registers itself on first boot and receives
   its own individually revocable identity, and revoking the token never

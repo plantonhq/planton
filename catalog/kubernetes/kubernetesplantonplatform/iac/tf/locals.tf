@@ -390,6 +390,7 @@ locals {
       enabled              = try(var.spec.build.enabled, null)
       scheduling           = length(local.build_scheduling) > 0 ? local.build_scheduling : null
       allowPrivilegedSteps = try(var.spec.build.allow_privileged_steps, false) ? true : null
+      largestSize          = try(var.spec.build.largest_size, "") != "" ? var.spec.build.largest_size : null
     } : k => v if v != null
   }
   remote_runners_body = {

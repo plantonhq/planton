@@ -163,6 +163,18 @@ build:
 
 A privileged step's processes can leave its pod, so its memory is outside the build's size, and the build's log names every step that ran privileged. Needs operator 0.31.0 or newer.
 
+
+## Say the largest build size your machines hold
+
+Every build runs at a size: `small` (2 CPUs, 8 GiB), `medium` (4, 16), `large` (8, 32) or `xlarge` (16, 64). Tell Planton the largest one this installation's build machines can hold:
+
+```yaml
+build:
+  largestSize: large
+```
+
+A size fits a machine only when the machine's allocatable CPU and memory exceed it, so an 8-CPU, 32 GiB machine holds `medium`, not `large`. With it set, an Automatic build never grows past it, a build that runs out of memory there says it reached this cluster's largest size, and a service pinned to a larger size is refused at once with "No build machine on this build cluster can hold XLarge; the largest is Medium. Lower the service's Build Size." instead of waiting an hour for a machine that never comes. Unset, Planton does not know: Automatic grows up to `large` and nothing is refused. It is declared rather than read from the machines because a build pool that scales from zero has no machine to read. Needs operator 0.32.0 or newer.
+
 ## The runner is where cloud credentials DON'T live
 
 `runner.serviceAccountAnnotations` (workload identity — IRSA, GKE

@@ -132,6 +132,13 @@ build:
   # it; a privileged step's memory is outside the build's size.
   allowPrivilegedSteps: false
 
+  # -- The largest build size this cluster's build machines can hold: small
+  # (2 CPUs, 8 GiB), medium (4, 16), large (8, 32) or xlarge (16, 64). A size
+  # fits only when a machine's allocatable CPU and memory exceed it, so an
+  # 8-CPU, 32 GiB machine holds medium. Planton grows no Automatic build past
+  # it and refuses a larger pinned size at once. Empty: Planton does not know.
+  largestSize: ""
+
   # -- Port the Tekton CloudEvents webhook listens on inside the container.
   webhookPort: 8086
 

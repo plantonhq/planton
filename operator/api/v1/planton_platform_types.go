@@ -484,6 +484,15 @@ type BuildSpec struct {
 	// its memory is outside the build's size.
 	// +optional
 	AllowPrivilegedSteps bool `json:"allowPrivilegedSteps,omitempty"`
+
+	// largestSize is the largest build size this installation's build
+	// machines can hold: small (2 CPUs, 8 GiB), medium (4, 16), large (8, 32)
+	// or xlarge (16, 64). A size fits only when a machine's allocatable CPU
+	// and memory exceed it. Planton grows no Automatic build past it and
+	// refuses a larger pinned size at once. Unset: Planton does not know.
+	// +kubebuilder:validation:Enum=small;medium;large;xlarge
+	// +optional
+	LargestSize string `json:"largestSize,omitempty"`
 }
 
 // BuildSchedulingSpec is the node selector and tolerations every build pod

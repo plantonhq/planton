@@ -47,6 +47,7 @@ variable "spec" {
         })), [])
       }))
       allow_privileged_steps = optional(bool, false)
+      largest_size           = optional(string, "")
     }))
     helm_values = optional(string, "")
   })

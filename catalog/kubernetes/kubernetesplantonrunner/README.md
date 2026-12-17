@@ -52,7 +52,8 @@ runner, and the runner itself is destroyed last.
   executes container-image build pipelines through Tekton on this
   cluster (Tekton Pipelines must be installed). Build steps run
   unprivileged; `build.allowPrivilegedSteps` allows privileged steps on
-  a cluster whose builds need them.
+  a cluster whose builds need them. `build.largestSize` says the largest
+  build size the cluster's machines hold.
 
 ## Example
 

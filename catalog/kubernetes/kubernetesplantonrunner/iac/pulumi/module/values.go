@@ -69,6 +69,9 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 		if build.GetAllowPrivilegedSteps() {
 			buildBlock["allowPrivilegedSteps"] = true
 		}
+		if size := build.GetLargestSize(); size != "" {
+			buildBlock["largestSize"] = size
+		}
 		values["build"] = buildBlock
 	}
 
