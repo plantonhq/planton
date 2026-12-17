@@ -7,8 +7,9 @@
 // One folder, one pin, two consumers. The YAML beside this file is the
 // source of truth a user reads; this package is the same bytes as Go, which
 // the platform imports through its pin of this module. The platform's
-// pipeline compiler reads the tracks and the task catalog; the platform's
-// build-readiness probe reads the image set (Images). Nothing else reads it,
+// pipeline compiler reads the tracks, the task catalog and the CPU pin step
+// (PinStep); the platform's build-readiness probe reads the image set
+// (Images). Nothing else reads it,
 // and this package owns nothing else: no compilation, no validation, no
 // dispatch -- those live with the compiler and the engine.
 //
@@ -35,7 +36,7 @@ import (
 // Version names the embedded content state. Bump it with ANY change to the
 // embedded YAML, however small: the pin on every run record derives from
 // it, and two different content states must never share a pin.
-const Version = "v16"
+const Version = "v17"
 
 // Pin is the platform-release source pin stamped on run records compiled
 // from this content.
@@ -43,7 +44,7 @@ func Pin() string {
 	return "platform-content/" + Version
 }
 
-//go:embed pipelines/*.yaml tasks/*.yaml
+//go:embed pipelines/*.yaml tasks/*.yaml steps/*.yaml
 var contentFS embed.FS
 
 // Track returns the pipeline YAML for a platform build track (the file

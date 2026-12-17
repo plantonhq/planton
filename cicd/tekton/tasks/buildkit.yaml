@@ -138,32 +138,29 @@ spec:
     - name: build-and-push
       image: "$(params.buildkitImage)"
       workingDir: "$(workspaces.source.path)/$(params.contextDir)"
+      # BuildKit's own unprivileged shape: rootless BuildKit as its image's
+      # user, with no extra privilege. Every process a build runs stays in
+      # this step's container, so the size the platform gives the task bounds
+      # the whole build -- a privileged root BuildKit puts its build
+      # processes in cgroups at the machine's root, outside the pod, where no
+      # limit reaches them. The profiles are Unconfined because rootlesskit
+      # makes its own user and mount namespaces, which the runtime's default
+      # profiles refuse. The step declares no size: the platform gives each
+      # task the build's size.
       securityContext:
-        privileged: true          # required even for rootless image
-      # The build declares what a real image build uses, so the scheduler
-      # places it only where it fits and the cluster autoscaler adds a node
-      # when none does, instead of packing builds onto one node until it runs
-      # out of memory. Sized from measured builds: heavy ones held 3.4 to
-      # 3.7 GiB (peak 5.5) and about 1 to 2 cores. No limit: a build that
-      # needs more than it asked for is slow on a busy node, never killed for
-      # being big. This is the only step that asks: Tekton keeps every step's
-      # container alive for the whole task, so the pod's request is the sum of
-      # its steps', and the light steps would only inflate it.
-      computeResources:
-        requests:
-          memory: 4Gi
-          cpu: "1"
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: Unconfined
+        appArmorProfile:
+          type: Unconfined
       # BuildKit's layer store lives on a pod volume, not inside the step's own
-      # root filesystem. A container's root filesystem is already an overlay
-      # mount, and the kernel refuses an overlay whose upper directory sits on
-      # another overlay; BuildKit would then fall back to fuse-overlayfs, whose
-      # mounts the executor cannot always run build steps on (nested Docker
-      # environments fail with exit code 255) and which is slower everywhere.
-      # An emptyDir sits on the node's real filesystem, so the auto-detected
-      # snapshotter is plain overlayfs on every cluster shape.
+      # root filesystem: the kernel refuses an overlay whose upper directory
+      # sits on another overlay, and an emptyDir sits on the node's real
+      # filesystem.
       volumeMounts:
         - name: layers-dir
-          mountPath: /var/lib/buildkit
+          mountPath: /home/user/.local/share/buildkit
       env:
         - name: DOCKER_CONFIG
           value: "$(workspaces.dockerconfig.path)"
@@ -184,6 +181,13 @@ spec:
         # instead of being run by the shell.
         - name: BUILD_ARGS
           value: "$(params.buildArgs)"
+        # The layer store is named overlayfs, so a machine where it cannot
+        # work fails the build loudly instead of BuildKit quietly copying
+        # whole layers (three times the disk, and builds that outlast their
+        # time limit). The process sandbox is off because an unprivileged
+        # BuildKit cannot make a PID namespace per build step.
+        - name: BUILDKITD_FLAGS
+          value: "--oci-worker-snapshotter=overlayfs --oci-worker-no-process-sandbox"
       script: |
         #!/usr/bin/env sh
         set -eux
@@ -197,6 +201,15 @@ spec:
           *) node_arch="$(uname -m)" ;;
         esac
         printf '%s' "$node_arch" > "$(results.build-node-architecture.path)"
+
+        # The pod's fsGroup gives every folder in the layer volume group 0 and
+        # the group bit, and rootless BuildKit cannot map group 0: overlayfs
+        # then fails to chown, so the store gets a folder of its own group.
+        layers="$HOME/.local/share/buildkit/root"
+        mkdir -p "$layers"
+        chgrp "$(id -g)" "$layers"
+        chmod g-s "$layers"
+        export BUILDKITD_FLAGS="${BUILDKITD_FLAGS:-} --root $layers"
 
         extra_opts=""
 
@@ -303,5 +316,8 @@ spec:
         fi
 
   volumes:
+    # Every build gets the same 20 GiB of build disk, whatever its size; a
+    # build that writes more is stopped alone, never the machine it runs on.
     - name: layers-dir
-      emptyDir: {}
+      emptyDir:
+        sizeLimit: 20Gi

@@ -115,6 +115,16 @@ spec:
       description: The precise URL that was fetched by this Task.
     - name: committer-date
       description: The epoch timestamp of the commit that was fetched by this Task.
+  # A light task sizes itself, so a build's size never applies to it. A clone of a
+  # large monorepo peaked at 0.93 GB over 30 days of builds; 2 GiB holds it with room.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
   steps:
     - name: clone
       image: "$(params.gitInitImage)"

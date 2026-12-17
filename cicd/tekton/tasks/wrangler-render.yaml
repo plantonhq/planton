@@ -80,6 +80,16 @@ spec:
     - name: source
       description: The cloned repository, with the bundle task's .wrangler-out.
 
+  # A light task sizes itself, so a build's size never applies to it. Its steps
+  # peaked under 10 MB over 30 days of builds.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
   steps:
     # One manifest per environment, and the record the upload reads
     # (.wrangler-out/<env>/resolved.json). The logic is a Node script so the

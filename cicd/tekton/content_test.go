@@ -279,55 +279,138 @@ func runBuildAndPush(t *testing.T, script, buildArgs string) (args []string, out
 	return args, string(combined), runErr
 }
 
-// Exactly the image-building step of each image task declares a size, and no
-// other step in the catalog does. A build with no request is invisible to the
-// scheduler and the cluster autoscaler: builds pack onto one node until it
-// runs out of memory. A request on a light step inflates every pod, because
-// Tekton keeps all of a task's step containers alive and the pod asks for
-// their sum. And a memory limit would kill a large build for being large.
-func TestContent_onlyTheImageBuildStepsDeclareTheirSize(t *testing.T) {
+// The tasks that run a team's build take the build's size: the platform
+// gives each of them the size's CPU, memory and build disk as both request
+// and limit, which replaces anything its steps declare. Every other task is
+// light and sizes itself: a CPU and memory limit on every step (through its
+// step template), so a build's size never applies to it.
+func TestContent_lightTasksSizeThemselvesAndBuildTasksTakeTheBuildsSize(t *testing.T) {
 	tasks, err := TaskFiles()
 	if err != nil {
 		t.Fatal(err)
 	}
-	sized := map[string]string{"buildkit": "build-and-push", "buildpacks": "create"}
+	takesTheBuildsSize := map[string]bool{"buildkit": true, "buildpacks": true, "wrangler-bundle": true}
+	type resources struct {
+		Requests map[string]string `json:"requests"`
+		Limits   map[string]string `json:"limits"`
+	}
 	for stem, data := range tasks {
 		var task struct {
 			Spec struct {
+				StepTemplate *struct {
+					ComputeResources *resources `json:"computeResources"`
+				} `json:"stepTemplate"`
 				Steps []struct {
-					Name             string `json:"name"`
-					ComputeResources *struct {
-						Requests map[string]string `json:"requests"`
-						Limits   map[string]string `json:"limits"`
-					} `json:"computeResources"`
+					Name             string     `json:"name"`
+					ComputeResources *resources `json:"computeResources"`
 				} `json:"steps"`
 			} `json:"spec"`
 		}
 		if err := yaml.Unmarshal(data, &task); err != nil {
 			t.Fatalf("parsing task %s: %v", stem, err)
 		}
-		found := false
+		var template *resources
+		if task.Spec.StepTemplate != nil {
+			template = task.Spec.StepTemplate.ComputeResources
+		}
 		for _, step := range task.Spec.Steps {
-			if step.Name != sized[stem] {
-				if step.ComputeResources != nil {
-					t.Errorf("%s step %s declares computeResources; only the image build step may, or every build pod asks for more than it uses", stem, step.Name)
-				}
-				continue
-			}
-			found = true
-			if step.ComputeResources == nil {
-				t.Errorf("%s step %s declares no size, so the scheduler packs builds onto one node until it runs out of memory", stem, step.Name)
-				continue
-			}
-			if got := step.ComputeResources.Requests; got["memory"] != "4Gi" || got["cpu"] != "1" {
-				t.Errorf("%s step %s requests %v, want memory 4Gi and cpu 1 (what measured heavy builds use)", stem, step.Name, got)
-			}
-			if len(step.ComputeResources.Limits) != 0 {
-				t.Errorf("%s step %s sets limits %v; a large build must slow down, never be killed for its size", stem, step.Name, step.ComputeResources.Limits)
+			if step.ComputeResources != nil {
+				t.Errorf("%s step %s declares its own computeResources; a task sizes itself through its step template, or takes the build's size", stem, step.Name)
 			}
 		}
-		if want, ok := sized[stem]; ok && !found {
-			t.Errorf("task %s has no %s step to carry the build's size", stem, want)
+		if takesTheBuildsSize[stem] {
+			if template != nil {
+				t.Errorf("%s runs a team's build, so it takes the build's size; it must not size itself", stem)
+			}
+			continue
+		}
+		if template == nil {
+			t.Errorf("%s is a light task and declares no size, so it would run at the build's size", stem)
+			continue
+		}
+		if template.Limits["cpu"] == "" || template.Limits["memory"] == "" {
+			t.Errorf("%s limits %v; a light task limits its CPU and memory, or it is not sized at all", stem, template.Limits)
+		}
+		if template.Requests["cpu"] == "" || template.Requests["memory"] == "" {
+			t.Errorf("%s requests %v; without requests Kubernetes reserves the full limit for every step", stem, template.Requests)
+		}
+	}
+}
+
+// No catalog step asks for privileges: the platform refuses a privileged
+// step on every build cluster whose owner has not allowed them, so a catalog
+// step that asked would break every platform track there.
+func TestContent_noStepIsPrivileged(t *testing.T) {
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for stem, data := range tasks {
+		var task struct {
+			Spec struct {
+				Steps []struct {
+					Name            string `json:"name"`
+					SecurityContext *struct {
+						Privileged   *bool `json:"privileged"`
+						Capabilities *struct {
+							Add []string `json:"add"`
+						} `json:"capabilities"`
+					} `json:"securityContext"`
+				} `json:"steps"`
+				Volumes []map[string]any `json:"volumes"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(data, &task); err != nil {
+			t.Fatalf("parsing task %s: %v", stem, err)
+		}
+		for _, step := range task.Spec.Steps {
+			sc := step.SecurityContext
+			if sc == nil {
+				continue
+			}
+			if sc.Privileged != nil && *sc.Privileged {
+				t.Errorf("%s step %s runs privileged", stem, step.Name)
+			}
+			if sc.Capabilities != nil && len(sc.Capabilities.Add) > 0 {
+				t.Errorf("%s step %s adds capabilities %v", stem, step.Name, sc.Capabilities.Add)
+			}
+		}
+		for _, volume := range task.Spec.Volumes {
+			if _, ok := volume["hostPath"]; ok {
+				t.Errorf("%s mounts the machine's own filesystem (volume %v)", stem, volume["name"])
+			}
+		}
+	}
+}
+
+// Every catalog step can be started through the CPU pin: the compiler wraps a
+// script or a command, and a step that names neither runs its image's own
+// entrypoint, which nothing can wrap.
+func TestContent_everyStepCanBePinned(t *testing.T) {
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for stem, data := range tasks {
+		var task struct {
+			Spec struct {
+				Steps []struct {
+					Name    string   `json:"name"`
+					Script  string   `json:"script"`
+					Command []string `json:"command"`
+				} `json:"steps"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(data, &task); err != nil {
+			t.Fatalf("parsing task %s: %v", stem, err)
+		}
+		for _, step := range task.Spec.Steps {
+			if step.Script == "" && len(step.Command) == 0 {
+				t.Errorf("%s step %s names neither a script nor a command, so it cannot be pinned", stem, step.Name)
+			}
+			if strings.HasPrefix(strings.TrimSpace(step.Script), "#!win") {
+				t.Errorf("%s step %s is a Windows script, which the pin cannot wrap", stem, step.Name)
+			}
 		}
 	}
 }
@@ -597,6 +680,7 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 		"amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d",
 		"bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17",
 		"docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9",
+		"docker.io/library/busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d",
 		"ghcr.io/tektoncd-catalog/git-clone:v1.1.0@sha256:b7fe6c370322586feb555c807f3fae7ca5d62c20ebbcca987114e69366151957",
 		"ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214",
 		"moby/buildkit:v0.23.2-rootless@sha256:cab936745de5d673465948f1e93ff4d6e372bbe33f218afd3314eba45a6f85a9",
@@ -630,6 +714,7 @@ var reviewedLedger = []string{
 	"v14 86e4dcbb187bc4f76c3d9e4ce532bb875e776463777320bb137e123a11129ba8",
 	"v15 ce638d3204f0c49062fb813d01544c8f4579090e544b37cc5fae8b9823928a9e",
 	"v16 7b54b02b096116c250f1d24cc8ad1e5d1dc645428281d0e897199790c4833dc9",
+	"v17 8e0da9168b5a5ce7aed6e68a2417f638d6ed1419c69db1ad2feb3be1bcf6d3f3",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

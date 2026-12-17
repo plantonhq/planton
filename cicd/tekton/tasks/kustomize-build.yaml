@@ -33,6 +33,16 @@ spec:
     - name: source
       description: Directory where application source is located.
 
+  # A light task sizes itself, so a build's size never applies to it. Rendering
+  # the overlays peaked under 25 MB over 30 days of builds.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
   steps:
     - name: kustomize-build
       image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17

@@ -76,6 +76,16 @@ spec:
         The R2 key: files access-key-id, secret-access-key and endpoint
         (empty means https://<account-id>.r2.cloudflarestorage.com).
 
+  # A light task sizes itself, so a build's size never applies to it. Its steps
+  # peaked under 80 MB over 30 days of builds.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
   steps:
     # Check every path the earlier tasks recorded and hash every file, into
     # one upload plan per environment (key, file, sha256 per line) and the

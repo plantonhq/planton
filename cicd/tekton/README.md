@@ -15,7 +15,7 @@ Two things on the platform read this package and nothing else does:
 
 `Version` in `content.go` names exactly one content state, and a ledger in `testdata/content-digest.txt` holds the two together: it records every `Version` with the digest of the content it named, append-only. Changing any YAML here without bumping `Version` fails the tests, and so does bumping `Version` with no content change -- re-recording cannot hide either, because the ledger refuses a `Version` already bound to other content and content already bound to another `Version`. The pin stamped on run records is `platform-content/<Version>`. It is deliberately not this module's release version, because a release that touches no Tekton content must not give one content state a second pin.
 
-When you change any file under `pipelines/` or `tasks/`: bump `Version`, then record the new pair with `UPDATE_CONTENT_DIGEST=1 go test ./cicd/tekton/` (it appends one line to the ledger), and add that line to `reviewedLedger` in `content_test.go` in the same change -- the test holds every recorded line to that second copy, so an old line can never be rewritten quietly. The image-set test will also show you, as a diff, every image your change adds or removes.
+When you change any file under `pipelines/`, `tasks/` or `steps/`: bump `Version`, then record the new pair with `UPDATE_CONTENT_DIGEST=1 go test ./cicd/tekton/` (it appends one line to the ledger), and add that line to `reviewedLedger` in `content_test.go` in the same change -- the test holds every recorded line to that second copy, so an old line can never be rewritten quietly. The image-set test will also show you, as a diff, every image your change adds or removes.
 
 ## Image pinning discipline
 
@@ -29,12 +29,16 @@ A track is one pipeline file; its stem is the track name a service's build selec
 - `buildpacks.yaml` — clone, build and push the image with Cloud Native Buildpacks (language auto-detected), render the kustomize overlays.
 - `wrangler.yaml` — a Cloudflare Worker built from the team's own Wrangler config: clone, bundle each Planton environment with the project's own wrangler, render each environment as one `CloudflareWorker` manifest (composed through the kustomize overlays when the project has them), and upload the bundles and static assets to R2. The render is the second deploy writer beside `kustomize-build` and fills the same ConfigMap contract. An environment deploys its own `[env.<name>]` section, a section mapped to it, or the top level: the environment a mapping names, else the only one left without a section. Environments still left without a section are skipped, and two or more left over with no mapping are refused, naming them.
 
+## The CPU pin
+
+`steps/cpu-pin.yaml` is one step the platform's pipeline compiler puts first in every task it compiles, a team's own tasks included. A build's tools (Go, the JVM, Node, BuildKit) size their worker pools from the CPUs they may run on, never from a CPU cap, so a build capped at two CPUs on a sixteen-core machine would still start sixteen workers. The step leaves the platform's own busybox and the pin script in a volume of the task, and the compiler starts every later step through the pin. The pin reads the step's CPU cap and pins the step to that many of the machine's least busy CPUs; a watcher moves the step's processes to idle CPUs when another build lands on the same ones. With no cap, as on a laptop's build cluster, it does nothing. `PinStep()` and the `Pin*` names in `pin.go` are the contract the compiler wraps steps by, and the pin's choices are tested in `pin_test.go` against recorded machine samples.
+
 ## Tasks
 
 Tasks are referenced by their Tekton `metadata.name`, which is what a pipeline's plain `taskRef` names; the file stem is only where the definition lives.
 
 - `git-clone.yaml` — task `git-clone`: clone the repository at the built commit into the source workspace.
-- `buildkit.yaml` — task `buildkit-daemonless`: build and push an OCI image with BuildKit in daemonless mode.
+- `buildkit.yaml` — task `buildkit-daemonless`: build and push an OCI image with rootless BuildKit in daemonless mode, its layers on a 20 GiB build disk.
 - `buildpacks.yaml` — task `buildpacks`: build and push an image with a Cloud Native Buildpacks builder.
 - `kustomize-build.yaml` — task `kustomize-build`: render the service's kustomize overlays and store them for the deploy stage.
 - `wrangler-bundle.yaml` — task `wrangler-bundle`: install a Worker project from its lockfile, run its build command, and bundle each environment with the project's own wrangler (`deploy --dry-run --outfile`), reading every module wrangler would upload from its own upload form.
@@ -60,7 +64,9 @@ The compiler inlines the task's definition from this catalog when the pipeline i
 
 - Outputs that the deploy stage consumes are written to ConfigMaps in the run's own namespace (`$(context.pipelineRun.namespace)`), never a hardcoded one, so compiled pipelines are target-neutral.
 - Owner-identifier labels are stamped on created resources from parameters the platform passes.
-- The image-building step of each image task, and no other step, declares what a build uses (4 GiB of memory and one CPU, from measured builds), with no limit. The scheduler then places a build only where it fits and the cluster autoscaler adds a node when none does; a large build slows down on a busy node and is never killed for its size. Which nodes a build may use is the runner's to say, never the catalog's: see `build.scheduling` on the Planton runner and platform kinds.
+- A task that runs a team's build (`buildkit-daemonless`, `buildpacks`, `wrangler-bundle`) declares no size: the platform gives it the build's size, its CPUs, memory and build disk as both request and limit, so it is placed only where it fits and can never take more. Every other task is light and sizes itself through its step template, with a CPU and memory limit, so a build's size never applies to it. Which nodes a build may use is the runner's to say, never the catalog's: see `build.scheduling` on the Planton runner and platform kinds.
+- No step runs privileged, adds capabilities or mounts the machine's own filesystem. BuildKit runs in its own rootless shape as its image's user, so every process a build runs stays in its pod, where the build's size bounds it. The platform refuses a privileged step on every build cluster whose owner has not allowed them.
+- Every step names a script or a command, so the platform can start it through the CPU pin.
 - Secrets are runtime references (secret names, workspace mounts), never values in a definition.
 - A task that runs the team's code (install scripts, a build command, a tool the team installed) holds no credential. A credential goes to a task that runs only this catalog's scripts, as `r2-upload` alone holds the wrangler track's R2 key.
 - A script step takes its inputs through `env`, never a `$(params.…)` pasted into the script, so a value reaches the script as typed.

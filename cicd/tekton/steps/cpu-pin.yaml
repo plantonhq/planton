@@ -1,0 +1,216 @@
+# The platform's CPU pin. The platform's pipeline compiler puts this step
+# first in every task it compiles, a team's own tasks included, and starts
+# every later step through the pin it leaves in the task's pin volume.
+#
+# Why: a build's tools (Go, the JVM, Node, make, cargo, BuildKit itself)
+# size their worker pools from the CPUs they may run on, never from a CPU
+# cap, so a build capped at two CPUs on a sixteen-core machine still starts
+# sixteen workers and holds sixteen workers' memory. Pinning each step to as
+# many CPUs as its cap makes every tool see its size, on any machine.
+#
+# This step copies the platform's own busybox into the pin volume (a step's
+# image may have no shell or tools at all) and writes the pin script beside
+# it. The pin reads the step's CPU cap; with no cap (a laptop's build
+# cluster) it does nothing.
+apiVersion: tekton.dev/v1beta1
+kind: StepAction
+metadata:
+  name: platform-cpu-pin
+spec:
+  image: docker.io/library/busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+  volumeMounts:
+    - name: platform-cpu-pin
+      mountPath: /platform/cpu-pin
+  script: |
+    #!/bin/sh
+    set -eu
+    dir=/platform/cpu-pin
+    cp /bin/busybox "$dir/busybox"
+    # Each wrapped step writes its own script here, as whichever user it runs as.
+    mkdir -p "$dir/scripts"
+    chmod 1777 "$dir/scripts"
+    cat > "$dir/pin" <<'PLATFORM_CPU_PIN'
+    #!/platform/cpu-pin/busybox sh
+    # The platform's CPU pin. A build's tools size their workers from the CPUs
+    # they may run on, never from a CPU cap, so a step capped at N CPUs is also
+    # pinned to N of them. It chooses the N least busy CPUs of the machine, and
+    # a watcher it leaves behind moves the step's processes to idle CPUs when
+    # another build lands on the same ones. The count never changes, so what a
+    # tool saw when it started stays true.
+    #
+    #   pin -- PROGRAM [ARGS...]  pin this process, start the watcher, exec PROGRAM
+    #   pin choose BEFORE AFTER COUNT [CURRENT [OWN]]
+    #                             print the CPUs to use, from two /proc/stat samples
+    #
+    # A step with no CPU cap (a laptop's build cluster) runs unpinned. Every
+    # tool is called through the platform's own busybox, because a step's image
+    # may have none of them; PIN_BUSYBOX empty uses the machine's own tools.
+    set -u
+    B="${PIN_BUSYBOX-/platform/cpu-pin/busybox}"
+    CG="${PIN_CGROUP-/sys/fs/cgroup}"
+    STATUS="${PIN_STATUS-/proc/self/status}"
+    STAT="${PIN_STAT-/proc/stat}"
+    HOST="${PIN_HOSTNAME-}"
+
+    run() { if [ -n "$B" ]; then "$B" "$@"; else "$@"; fi; }
+
+    # The step's CPU cap as a whole count of CPUs, 0 when there is none.
+    cap() {
+      if [ -r "$CG/cpu.max" ]; then
+        run awk '{ if ($1 == "max") print 0; else print int(($1 + $2 - 1) / $2) }' "$CG/cpu.max"
+        return
+      fi
+      for d in "$CG/cpu,cpuacct" "$CG/cpu"; do
+        if [ -r "$d/cpu.cfs_quota_us" ]; then
+          run awk -v p="$(run cat "$d/cpu.cfs_period_us")" '{ if ($1 <= 0) print 0; else print int(($1 + p - 1) / p) }' "$d/cpu.cfs_quota_us"
+          return
+        fi
+      done
+      echo 0
+    }
+
+    # The CPUs this step may use, one per line, from Cpus_allowed_list.
+    allowed() {
+      run awk '/^Cpus_allowed_list/ {
+        n = split($2, parts, ",")
+        for (i = 1; i <= n; i++) {
+          if (split(parts[i], r, "-") == 2) { for (c = r[1]; c <= r[2]; c++) print c }
+          else print parts[i]
+        }
+      }' "$STATUS"
+    }
+
+    # A number from this pod's name, so two builds that see the same machine
+    # break ties differently and never pick the same idle CPUs at once.
+    seed() {
+      h="${HOST:-$(run hostname)}"
+      run awk -v s="$h" 'BEGIN { h = 0; for (i = 1; i <= length(s); i++) h = (h * 31 + index("abcdefghijklmnopqrstuvwxyz0123456789-.", substr(s, i, 1))) % 9973; print h }'
+    }
+
+    # The step's own CPU time so far, in microseconds.
+    usage() {
+      if [ -r "$CG/cpu.stat" ]; then
+        run awk '/^usage_usec/ { print $2 }' "$CG/cpu.stat"
+      elif [ -r "$CG/cpu,cpuacct/cpuacct.usage" ]; then
+        run awk '{ print int($1 / 1000) }' "$CG/cpu,cpuacct/cpuacct.usage"
+      elif [ -r "$CG/cpuacct/cpuacct.usage" ]; then
+        run awk '{ print int($1 / 1000) }' "$CG/cpuacct/cpuacct.usage"
+      else
+        echo 0
+      fi
+    }
+
+    # choose BEFORE AFTER COUNT [CURRENT [OWN]]: the COUNT CPUs to use, as a
+    # taskset list. Each allowed CPU is scored by how busy it was between the
+    # two samples; on the CPUs the step already holds (CURRENT), its own load
+    # (OWN, in CPUs) is not held against them, so a step never moves away from
+    # its own work. Equal scores are broken by this pod's seed. The last line
+    # says how busy the CURRENT CPUs were with work that is not the step's.
+    choose() {
+      allowed | run awk -v count="$3" -v current="${4-}" -v own="${5:-0}" -v seed="$(seed)" '
+        FNR == 1 { file++ }
+        file == 1 { ok[$1] = 1; next }
+        $1 ~ /^cpu[0-9]+$/ {
+          c = substr($1, 4) + 0
+          total = 0; for (i = 2; i <= NF; i++) total += $i
+          idle = $5 + $6
+          if (file == 2) { t0[c] = total; i0[c] = idle }
+          else if (c in t0) {
+            dt = total - t0[c]; di = idle - i0[c]
+            busy[c] = dt > 0 ? (dt - di) / dt : 0
+          }
+        }
+        END {
+          ncur = split(current, cur, ",")
+          for (i = 1; i <= ncur; i++) held[cur[i] + 0] = 1
+          share = ncur > 0 ? own / ncur : 0
+          n = 0; foreign = 0
+          for (c in busy) {
+            if (!(c in ok)) continue
+            s = busy[c]
+            if (c in held) { s -= share; if (s < 0) s = 0; foreign += s }
+            n++; cpu[n] = c + 0; score[n] = s
+          }
+          # Among equals the CPUs already held come first, so a step never moves
+      # for nothing; the seed orders the rest.
+      for (i = 1; i <= n; i++) key[i] = (cpu[i] in held) ? -1 : (cpu[i] + seed) % n
+          for (i = 1; i <= n; i++) for (j = i + 1; j <= n; j++)
+            if (score[j] < score[i] - 0.05 || (score[j] < score[i] + 0.05 && key[j] < key[i])) {
+              t = cpu[i]; cpu[i] = cpu[j]; cpu[j] = t
+              t = score[i]; score[i] = score[j]; score[j] = t
+              t = key[i]; key[i] = key[j]; key[j] = t
+            }
+          if (count > n) count = n
+          for (i = 1; i <= count; i++) pick[i] = cpu[i]
+          for (i = 1; i <= count; i++) for (j = i + 1; j <= count; j++)
+            if (pick[j] < pick[i]) { t = pick[i]; pick[i] = pick[j]; pick[j] = t }
+          out = ""
+          for (i = 1; i <= count; i++) out = out (i > 1 ? "," : "") pick[i]
+          print out
+          printf "%.2f\n", foreign
+        }' - "$1" "$2"
+    }
+
+    # The step's processes, from every cgroup.procs under its own cgroup.
+    processes() {
+      run find "$CG" -name cgroup.procs 2>/dev/null | while read -r f; do run cat "$f" 2>/dev/null; done
+    }
+
+    # Moves the step's processes when other work holds its CPUs for two checks
+    # in a row while CPUs it could use sit idle. It ends with the step.
+    watch() {
+      pid="$1"; count="$2"; current="$3"; strikes=0
+      run sleep "$(( $(seed) % 10 ))"
+      tmp=$(run mktemp -d)
+      while kill -0 "$pid" 2>/dev/null; do
+        run sleep 10
+        run cat "$STAT" > "$tmp/a"; u0=$(usage)
+        run sleep 2
+        run cat "$STAT" > "$tmp/b"; u1=$(usage)
+        own=$(run awk -v a="$u0" -v b="$u1" 'BEGIN { printf "%.2f", (b - a) / 2000000 }')
+        out=$(choose "$tmp/a" "$tmp/b" "$count" "$current" "$own")
+        best=$(echo "$out" | run head -n 1)
+        foreign=$(echo "$out" | run tail -n 1)
+        if [ "$best" != "$current" ] && run awk -v f="$foreign" 'BEGIN { exit !(f > 0.5) }'; then
+          strikes=$((strikes + 1))
+        else
+          strikes=0
+        fi
+        if [ "$strikes" -ge 2 ]; then
+          for p in $(processes); do run taskset -apc "$best" "$p" >/dev/null 2>&1; done
+          current="$best"; strikes=0
+        fi
+      done
+      run rm -rf "$tmp"
+    }
+
+    case "${1-}" in
+      choose)
+        shift
+        choose "$@"
+        exit 0
+        ;;
+      --)
+        shift
+        ;;
+      *)
+        echo "usage: pin -- PROGRAM [ARGS...]" >&2
+        exit 2
+        ;;
+    esac
+
+    count=$(cap)
+    if [ "$count" -gt 0 ] && [ "$count" -lt "$(allowed | run wc -l)" ]; then
+      tmp=$(run mktemp -d)
+      run cat "$STAT" > "$tmp/a"; run sleep 1; run cat "$STAT" > "$tmp/b"
+      set=$(choose "$tmp/a" "$tmp/b" "$count" | run head -n 1)
+      run rm -rf "$tmp"
+      if run taskset -pc "$set" $$ >/dev/null 2>&1; then
+        # Detached and silent: a script that waits for its own children, or a
+        # step whose output is piped, never waits for the watcher.
+        ( watch "$$" "$count" "$set" </dev/null >/dev/null 2>&1 & )
+      fi
+    fi
+    exec "$@"
+    PLATFORM_CPU_PIN
+    chmod 0755 "$dir/busybox" "$dir/pin"

@@ -31,7 +31,7 @@ There is no platform track for Cloudflare Worker scripts; a Worker service build
 A repository pipeline references a catalog task with a plain `taskRef`; the compiler inlines the definition at compile time. Names are the tasks' Tekton `metadata.name`, not their file names:
 
 - `git-clone` — clones the repository at the built commit into the `source` workspace; takes `url`, `revision`, and the pinned `gitInitImage` the platform tracks pass.
-- `buildkit-daemonless` — builds and pushes an OCI image with BuildKit (daemonless, privileged); reads the Dockerfile the pipeline exported to a ConfigMap; `cacheImage` names one stable cache reference (the tracks pass `<repository>:buildcache`).
+- `buildkit-daemonless` — builds and pushes an OCI image with rootless BuildKit (daemonless, unprivileged, its layers on a 20 GiB build disk); reads the Dockerfile the pipeline exported to a ConfigMap; `cacheImage` names one stable cache reference (the tracks pass `<repository>:buildcache`).
 - `buildpacks` — builds and pushes an image with a Buildpacks builder image (`BUILDER_IMAGE`, `APP_IMAGE`, `RUN_IMAGE`, `CACHE_IMAGE`).
 
 Both build tasks write the `image-digest` result — the `sha256:…` of what they pushed — and fail their own step, in words, when they pushed and cannot name it. The deploy stage pins what that result names (`repo:tag@sha256:…`), so re-pushing a tag never changes what runs; a repository pipeline that declares no `image-digest` result deploys by its tag, as before it existed. Both tracks declare the optional `cache-image` fact, which the platform supplies only to a pipeline that declares it. On a tag build both tracks pass the `git-tag` fact to their build task (`releaseTag` on `buildkit-daemonless`, `RELEASE_TAG` on `buildpacks`), which also pushes the image under the tag on the same digest and writes the `release-tag` result; the run records it as the artifact's `release_tag` only when it is exactly the tag the run was dispatched with. A git tag no image tag can carry (`release/1.4`) is said in one log line and pushed under its commit only — never mangled into another name.
@@ -55,6 +55,12 @@ Plus the service's own `build.tektonPipeline.params` (free-form, cannot shadow t
 ## Workspaces the platform binds
 
 A pipeline may require exactly one pipeline-level workspace: `source` (the clone). The platform's own wrangler track also binds `r2-credentials` (the build's R2 keys, mounted only to its upload task); no authored pipeline can declare it. Any other REQUIRED pipeline-level workspace is `unbindable_workspace` — mark it optional or drop it (task-level optional workspaces such as the catalog tasks' `dockerconfig` are fine). Secrets are always runtime references (secret names, workspace mounts); an env var whose value looks like a literal secret is `literal_secret_env`.
+
+## Sizes and the CPU pin
+
+Every build runs at a size: Small (2 CPUs, 8 GiB), Medium (4, 16), Large (8, 32) or XLarge (16, 64), each with 20 GiB of build disk. Leave `spec.build.size` unset for Automatic, which starts at Small; set it (`small`, `medium`, `large`, `xlarge`) when a build needs more. A task whose every step declares a CPU and memory limit (through its `stepTemplate`, as the catalog's light tasks do) keeps its own size; every other task, a team's own included, runs at the build's size, which replaces whatever its steps declare. Its sidecars are walled at the same size.
+
+The compiler starts every step through the platform's CPU pin, so the build's tools see as many CPUs as its size on any machine: a hidden first step named `platform-cpu-pin` and a volume of the same name, which a task's own steps and volumes may not use (`reserved_name`). A step that names neither a script nor a command runs its image's own entrypoint and cannot be pinned; give it a `script` or `command` when its tools size themselves from the CPUs they see. A step that points at a StepAction (`ref:`) is refused as `step_action_ref_unsupported`: write the step inline.
 
 ## Validate before you push
 

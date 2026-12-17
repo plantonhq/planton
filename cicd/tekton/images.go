@@ -71,6 +71,15 @@ func Images() ([]string, error) {
 		}
 	}
 
+	// The pin step runs first in every compiled task.
+	pin, err := PinStep()
+	if err != nil {
+		return nil, err
+	}
+	if image, _ := pin["image"].(string); image != "" {
+		set[image] = struct{}{}
+	}
+
 	images := make([]string, 0, len(set))
 	for image := range set {
 		images = append(images, image)
