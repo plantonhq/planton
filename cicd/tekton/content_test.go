@@ -716,6 +716,7 @@ var reviewedLedger = []string{
 	"v16 7b54b02b096116c250f1d24cc8ad1e5d1dc645428281d0e897199790c4833dc9",
 	"v17 8e0da9168b5a5ce7aed6e68a2417f638d6ed1419c69db1ad2feb3be1bcf6d3f3",
 	"v18 651a46fffd770a82b2fc9fbfcb619bb22c8bc746152403697e1ecc18a7456638",
+	"v19 ae55f29ab7d5a778cc6dd21e664bd327fd61da123ec963488be47c10d8dbc2d9",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

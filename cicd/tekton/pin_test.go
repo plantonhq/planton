@@ -225,3 +225,271 @@ func TestPin_aPinnedScriptThatWaitsStillFinishes(t *testing.T) {
 		t.Fatal("a pinned script that waits for its children never finished")
 	}
 }
+
+// measureScript is the step measure as the pin step writes it: the script
+// between the step's heredoc markers.
+func measureScript(t *testing.T) string {
+	t.Helper()
+	step, err := PinStep()
+	if err != nil {
+		t.Fatal(err)
+	}
+	script, _ := step["script"].(string)
+	const open, end = "<<'PLATFORM_STEP_MEASURE'\n", "\nPLATFORM_STEP_MEASURE\n"
+	i, j := strings.Index(script, open), strings.Index(script, end)
+	if i < 0 || j < i {
+		t.Fatal("the pin step writes no measure between its PLATFORM_STEP_MEASURE markers")
+	}
+	return script[i+len(open):j] + "\n"
+}
+
+// measureFixture is one step's cgroup as the measure reads it, the folder of
+// every step's reading, and the task's result.
+type measureFixture struct {
+	dir, cgroup, usage, result, script string
+}
+
+func newMeasureFixture(t *testing.T) *measureFixture {
+	t.Helper()
+	if _, err := exec.LookPath("awk"); err != nil {
+		t.Skip("awk is not on this machine")
+	}
+	dir := t.TempDir()
+	f := &measureFixture{
+		dir:    dir,
+		cgroup: filepath.Join(dir, "cgroup"),
+		usage:  filepath.Join(dir, "usage"),
+		result: filepath.Join(dir, "results", UsageResultName),
+		script: filepath.Join(dir, "measure"),
+	}
+	for _, d := range []string{f.cgroup, f.usage, filepath.Dir(f.result)} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(f.script, []byte(measureScript(t)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+// cgroupReads writes the step's cgroup files; an empty value leaves the file out.
+func (f *measureFixture) cgroupReads(t *testing.T, files map[string]string) {
+	t.Helper()
+	for name, value := range files {
+		path := filepath.Join(f.cgroup, name)
+		if value == "" {
+			_ = os.Remove(path)
+			continue
+		}
+		if err := os.WriteFile(path, []byte(value+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// aSmallBuild is a step at Small: 8 GiB and 2 CPUs, 3 GiB in use of which
+// 1.5 GiB is held (1 GiB anonymous, 0.5 GiB shared) and 1 GiB inactive file
+// cache, the kernel's high-water mark at 5 GiB.
+func aSmallBuild() map[string]string {
+	return map[string]string{
+		"memory.current": "3221225472",
+		"memory.stat":    "anon 1073741824\nfile 1610612736\nshmem 536870912\ninactive_file 1073741824\nactive_file 0",
+		"memory.peak":    "5368709120",
+		"memory.max":     "8589934592",
+		"cpu.stat":       "usage_usec 1500000\nuser_usec 1000000",
+		"cpu.max":        "200000 100000",
+	}
+}
+
+func (f *measureFixture) env() []string {
+	return append(os.Environ(), "PIN_BUSYBOX=", "PIN_CGROUP="+f.cgroup, "MEASURE_DIR="+f.usage, "MEASURE_EVERY=0.1")
+}
+
+// measure runs the measure for a step while a process of the given length
+// lives, and waits for it to end.
+func (f *measureFixture) measure(t *testing.T, step string, lives time.Duration) {
+	t.Helper()
+	life := exec.Command("sleep", fmt.Sprintf("%.1f", lives.Seconds()))
+	if err := life.Start(); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sh", f.script, step, fmt.Sprint(life.Process.Pid), f.result)
+	cmd.Env = f.env()
+	done := make(chan error, 1)
+	go func() { done <- cmd.Run() }()
+	_ = life.Wait()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("measure %s: %v", step, err)
+		}
+	case <-time.After(20 * time.Second):
+		_ = cmd.Process.Kill()
+		t.Fatalf("the measure for %s never ended after its step did", step)
+	}
+}
+
+func (f *measureFixture) reading(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile(f.result)
+	if err != nil {
+		t.Fatalf("the task's usage result: %v", err)
+	}
+	return strings.TrimSpace(string(data))
+}
+
+// A step's reading is the memory it held that the kernel could not reclaim
+// (anonymous and shared, never the cache a build's layers leave), its working
+// set, the kernel's high-water mark, its CPU time and the limits its cgroup
+// enforces.
+func TestMeasure_readsTheStepsWorkingSetAndItsLimits(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	f.measure(t, "build-and-push", 300*time.Millisecond)
+	want := "v1 h=1610612736 w=2147483648 c=1500000 m=8589934592 q=2000 n=1 p=5368709120"
+	if got := f.reading(t); got != want {
+		t.Fatalf("reading %q, want %q", got, want)
+	}
+}
+
+// The held memory and the working set kept are the largest the step reached,
+// not its last.
+func TestMeasure_keepsTheMostTheStepHeld(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	f.cgroupReads(t, map[string]string{
+		"memory.current": "7516192768", // 6 GiB working set
+		"memory.stat":    "anon 6442450944\nshmem 0\ninactive_file 1073741824",
+	})
+	go func() {
+		time.Sleep(400 * time.Millisecond)
+		f.cgroupReads(t, map[string]string{
+			"memory.current": "2147483648", // back to 1 GiB
+			"memory.stat":    "anon 1073741824\nshmem 0\ninactive_file 1073741824",
+		})
+	}()
+	f.measure(t, "build-and-push", 900*time.Millisecond)
+	if got := f.reading(t); !strings.HasPrefix(got, "v1 h=6442450944 w=6442450944 ") {
+		t.Fatalf("reading %q, want the 6 GiB held and working set kept", got)
+	}
+}
+
+// Every step keeps its own reading and the task's line folds them all: the
+// largest working set, the CPU time added up, the steps counted. Two
+// measures alive at once (the next step starts before the last one's
+// container ends) never lose each other's reading.
+func TestMeasure_foldsEveryStepOfTheTask(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	first := exec.Command("sleep", "1")
+	if err := first.Start(); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sh", f.script, "prepare", fmt.Sprint(first.Process.Pid), f.result)
+	cmd.Env = f.env()
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	f.measure(t, "build-and-push", 300*time.Millisecond)
+	_ = first.Wait()
+	_ = cmd.Wait()
+	want := "v1 h=1610612736 w=2147483648 c=3000000 m=8589934592 q=2000 n=2 p=5368709120"
+	if got := f.reading(t); got != want {
+		t.Fatalf("reading %q, want %q", got, want)
+	}
+}
+
+// What no measure sees is counted on the task's line: steps that run their
+// image's own entrypoint and sidecars.
+func TestMeasure_countsWhatItCannotSee(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	if err := os.WriteFile(filepath.Join(f.usage, ".unmeasured"), []byte("u=1 s=2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.measure(t, "build-and-push", 200*time.Millisecond)
+	if got := f.reading(t); !strings.HasSuffix(got, " u=1 s=2") {
+		t.Fatalf("reading %q, want the unmeasured step and sidecars counted", got)
+	}
+}
+
+// A kernel without memory.peak gives no high-water mark; the rest stands.
+func TestMeasure_aKernelWithoutMemoryPeak(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	f.cgroupReads(t, map[string]string{"memory.peak": ""})
+	f.measure(t, "build-and-push", 200*time.Millisecond)
+	if got := f.reading(t); got != "v1 h=1610612736 w=2147483648 c=1500000 m=8589934592 q=2000 n=1" {
+		t.Fatalf("reading %q, want no p= without memory.peak", got)
+	}
+}
+
+// A step with no memory wall (a laptop's build cluster) or on cgroup v1 is
+// not measured: no result is written.
+func TestMeasure_aStepWithNoMemoryWallIsNotMeasured(t *testing.T) {
+	for name, reads := range map[string]map[string]string{
+		"no wall":   {"memory.max": "max"},
+		"cgroup v1": {"memory.max": "", "memory.limit_in_bytes": "8589934592"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newMeasureFixture(t)
+			f.cgroupReads(t, aSmallBuild())
+			f.cgroupReads(t, reads)
+			f.measure(t, "build-and-push", 200*time.Millisecond)
+			if _, err := os.Stat(f.result); !os.IsNotExist(err) {
+				t.Fatalf("a step with no memory wall wrote a reading (%v)", err)
+			}
+		})
+	}
+}
+
+// The measure writes only its own reading and the task's result, each
+// through a rename in its own folder: nothing on the root filesystem, no
+// half-written file left behind.
+func TestMeasure_writesOnlyItsReadingAndTheResult(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	f.measure(t, "build-and-push", 300*time.Millisecond)
+	for dir, want := range map[string][]string{f.usage: {"build-and-push"}, filepath.Dir(f.result): {UsageResultName}} {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, e := range entries {
+			names = append(names, e.Name())
+		}
+		if strings.Join(names, ",") != strings.Join(want, ",") {
+			t.Fatalf("%s holds %v, want only %v", dir, names, want)
+		}
+	}
+}
+
+// The pin starts the measure beside the step when the compiler asked for a
+// reading, and the step runs exactly as it would without it.
+func TestPin_startsTheMeasureBesideTheStep(t *testing.T) {
+	f := newMeasureFixture(t)
+	f.cgroupReads(t, aSmallBuild())
+	f.cgroupReads(t, map[string]string{"cpu.max": "max 100000"}) // unpinned, so the test needs no taskset
+	pin := filepath.Join(f.dir, "pin")
+	if err := os.WriteFile(pin, []byte(pinScript(t)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sh", pin, "--", "sh", "-c", "sleep 0.5; echo ran")
+	cmd.Env = append(f.env(), "PIN_MEASURE="+f.script, UsageResultEnv+"="+f.result, StepNameEnv+"=build-and-push")
+	out, err := cmd.Output()
+	if err != nil || strings.TrimSpace(string(out)) != "ran" {
+		t.Fatalf("pin -- the step: %v %q", err, out)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		if data, err := os.ReadFile(f.result); err == nil && strings.HasPrefix(string(data), "v1 h=1610612736 ") {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the pin started no measure beside the step")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}

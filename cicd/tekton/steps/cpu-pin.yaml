@@ -12,6 +12,11 @@
 # image may have no shell or tools at all) and writes the pin script beside
 # it. The pin reads the step's CPU cap; with no cap (a laptop's build
 # cluster) it does nothing.
+#
+# It also writes the step measure, which the pin starts beside every step
+# that has a memory wall: each second it reads the step's own cgroup and
+# folds what every step of the task used into the task's platform-usage
+# result, so every run says what each of its tasks used.
 apiVersion: tekton.dev/v1beta1
 kind: StepAction
 metadata:
@@ -27,7 +32,7 @@ spec:
     dir=/platform/cpu-pin
     # The compiler names the steps it could not start through the pin.
     if [ -n "${PLATFORM_UNPINNED_STEPS:-}" ]; then
-      echo "These steps run their image's own entrypoint, so they are capped at the build's CPUs but not pinned: $PLATFORM_UNPINNED_STEPS"
+      echo "These steps run their image's own entrypoint, so they are capped at the build's CPUs but neither pinned nor measured: $PLATFORM_UNPINNED_STEPS"
     fi
     # ...and the steps that run privileged because this cluster's owner allows it.
     if [ -n "${PLATFORM_PRIVILEGED_STEPS:-}" ]; then
@@ -37,6 +42,15 @@ spec:
     # Each wrapped step writes its own script here, as whichever user it runs as.
     mkdir -p "$dir/scripts"
     chmod 1777 "$dir/scripts"
+    # Each measured step keeps its own reading here, as whichever user it runs
+    # as. The steps and sidecars no measure can see are counted beside them,
+    # so the task's reading says how much of it was measured.
+    mkdir -p "$dir/usage"
+    chmod 1777 "$dir/usage"
+    set -- ${PLATFORM_UNPINNED_STEPS:-}
+    unmeasured=$#
+    set -- ${PLATFORM_SIDECARS:-}
+    echo "u=$unmeasured s=$#" > "$dir/usage/.unmeasured"
     cat > "$dir/pin" <<'PLATFORM_CPU_PIN'
     #!/platform/cpu-pin/busybox sh
     # The platform's CPU pin. A build's tools size their workers from the CPUs
@@ -46,7 +60,8 @@ spec:
     # another build lands on the same ones. The count never changes, so what a
     # tool saw when it started stays true.
     #
-    #   pin -- PROGRAM [ARGS...]  pin this process, start the watcher, exec PROGRAM
+    #   pin -- PROGRAM [ARGS...]  pin this process, start the watcher and the
+    #                             step measure, exec PROGRAM
     #   pin choose BEFORE AFTER COUNT [CURRENT [OWN]]
     #                             print the CPUs to use, from two /proc/stat samples
     #
@@ -226,6 +241,111 @@ spec:
         ( watch "$$" "$count" "$set" </dev/null >/dev/null 2>&1 & )
       fi
     fi
+    # The step measure beside the step, when the compiler asked for a reading:
+    # detached and silent like the watcher, and it ends with the step.
+    if [ -n "${PLATFORM_USAGE_RESULT-}" ] && [ -n "${PLATFORM_STEP-}" ]; then
+      ( run sh "${PIN_MEASURE-/platform/cpu-pin/measure}" "$PLATFORM_STEP" "$$" "$PLATFORM_USAGE_RESULT" </dev/null >/dev/null 2>&1 & )
+    fi
     exec "$@"
     PLATFORM_CPU_PIN
-    chmod 0755 "$dir/busybox" "$dir/pin"
+    cat > "$dir/measure" <<'PLATFORM_STEP_MEASURE'
+    #!/platform/cpu-pin/busybox sh
+    # The platform's step measure. The pin starts it, detached, beside every
+    # step, just before the step's own program replaces the pin. A step with no
+    # memory wall (a laptop's build cluster, a cgroup v1 machine) is not
+    # measured. Each second it reads the step's own cgroup and keeps, in the
+    # step's own file, the most memory the step held that the kernel could not
+    # reclaim (anonymous and shared memory: what decides whether a build runs
+    # out of memory, which the file cache a build's layers leave never does),
+    # its largest working set (Kubernetes' own: memory in use less inactive
+    # file cache, which counts recently used cache), the kernel's high-water
+    # mark (which counts every cached page), the step's CPU time and its
+    # limits. Then it folds every step's file into the task's result, one line
+    # of under 100 bytes:
+    #
+    #   v1 h=HELD_PEAK w=WORKING_SET_PEAK c=CPU_MICROSECONDS m=MEMORY_LIMIT
+    #      q=CPU_LIMIT_MILLICORES n=STEPS_MEASURED [p=MEMORY_PEAK]
+    #      [u=STEPS_NOT_MEASURED] [s=SIDECARS]
+    #
+    # Tekton starts the next step a moment before the last one's container
+    # ends, so two measures can be alive at once: each rewrites only its own
+    # file, and every fold reads them all. Every file is replaced through a
+    # rename in its own folder, so a reader never sees half a line and steps
+    # that run as different users never write over each other.
+    #
+    #   measure STEP PID RESULT  sample while PID lives, then once more
+    #   measure fold DIR         print the task's line from the readings in DIR
+    set -u
+    B="${PIN_BUSYBOX-/platform/cpu-pin/busybox}"
+    CG="${PIN_CGROUP-/sys/fs/cgroup}"
+    DIR="${MEASURE_DIR-/platform/cpu-pin/usage}"
+    EVERY="${MEASURE_EVERY-1}"
+
+    run() { if [ -n "$B" ]; then "$B" "$@"; else "$@"; fi; }
+
+    # The task's line, from every step's reading in $1 and the count of what
+    # no measure sees (.unmeasured, written by the pin step).
+    fold() {
+      files=""
+      for f in "$1"/*; do [ -f "$f" ] && files="$files $f"; done
+      [ -n "$files" ] || return 1
+      extra=""
+      [ -f "$1/.unmeasured" ] && extra=$(run cat "$1/.unmeasured")
+      run awk -v extra="$extra" '
+        { n++; if ($1 > h) h = $1; if ($2 > w) w = $2; if ($3 > p) p = $3; c += $4; if ($5 > m) m = $5; if ($6 > q) q = $6 }
+        END {
+          line = sprintf("v1 h=%.0f w=%.0f c=%.0f m=%.0f q=%d n=%d", h, w, c, m, q, n)
+          if (p > 0) line = line sprintf(" p=%.0f", p)
+          k = split(extra, kv, " ")
+          for (i = 1; i <= k; i++) if (kv[i] ~ /^[us]=[1-9][0-9]*$/) line = line " " kv[i]
+          print line
+        }' $files
+    }
+
+    # One reading of the step's cgroup: "HELD WORKING_SET PEAK CPU LIMIT
+    # CPU_LIMIT", the held memory and the working set never below $1 and $2,
+    # the largest this step has read so far.
+    sample() {
+      files=""
+      for f in memory.current memory.stat memory.peak memory.max cpu.stat cpu.max; do
+        [ -r "$CG/$f" ] && files="$files $CG/$f"
+      done
+      run awk -v held_kept="$1" -v ws_kept="$2" '
+        FILENAME ~ /memory\.current$/ { cur = $1 }
+        FILENAME ~ /memory\.stat$/ && $1 == "inactive_file" { inactive = $2 }
+        FILENAME ~ /memory\.stat$/ && ($1 == "anon" || $1 == "shmem") { held += $2 }
+        FILENAME ~ /memory\.peak$/ { peak = $1 }
+        FILENAME ~ /memory\.max$/ && $1 != "max" { limit = $1 }
+        FILENAME ~ /cpu\.stat$/ && $1 == "usage_usec" { cpu = $2 }
+        FILENAME ~ /cpu\.max$/ && $1 != "max" { q = int($1 * 1000 / $2) }
+        END {
+          ws = cur - inactive; if (ws < 0) ws = 0; if (ws_kept > ws) ws = ws_kept
+          if (held_kept > held) held = held_kept
+          printf "%.0f %.0f %.0f %.0f %.0f %d\n", held, ws, peak, cpu, limit, q
+        }' $files
+    }
+
+    case "${1-}" in
+      fold) fold "${2-$DIR}"; exit $? ;;
+    esac
+    step="${1-}"; pid="${2-}"; result="${3-}"
+    [ -n "$step" ] && [ -n "$pid" ] && [ -n "$result" ] || exit 2
+    [ -r "$CG/memory.max" ] && [ "$(run cat "$CG/memory.max")" != max ] || exit 0
+
+    held=0; ws=0
+    write() {
+      reading=$(sample "$held" "$ws") || return 0
+      set -- $reading
+      held=$1; ws=$2
+      echo "$reading" > "$DIR/.$step.$$" && run mv -f "$DIR/.$step.$$" "$DIR/$step"
+      line=$(fold "$DIR") || return 0
+      echo "$line" > "${result%/*}/.platform-usage.$$" && run mv -f "${result%/*}/.platform-usage.$$" "$result"
+    }
+    write
+    while kill -0 "$pid" 2>/dev/null; do
+      run sleep "$EVERY"
+      write
+    done
+    write
+    PLATFORM_STEP_MEASURE
+    chmod 0755 "$dir/busybox" "$dir/pin" "$dir/measure"
