@@ -23,6 +23,16 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_nat_gateway -- the module's only resource. Elastic IP association happens inside CreateNatGateway (no separate AssociateAddress call), so the create also needs the referenced allocation's elastic-ip ARN in scope.
+      - sid: PlaceNatGateway
+        actions:
+          - ec2:CreateNatGateway
+        resources:
+          - arn:aws:ec2:*:*:subnet/*
+          - arn:aws:ec2:*:*:vpc/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: AWS authorizes CreateNatGateway on the place the gateway goes as well as on the gateway itself -- the subnet of a zonal gateway, the VPC of a regional one -- and refuses the create with UnauthorizedOperation on the subnet's ARN when only the natgateway and elastic-ip patterns are granted (seen 2026-12-18). A statement of its own keeps tagging and deleting off subnets and VPCs.
       - sid: DescribeNatGateways
         actions:
           - ec2:DescribeNatGateways
