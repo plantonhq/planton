@@ -11,7 +11,7 @@ import (
 // Resources installs the Tekton Operator from its released single-file
 // manifest — the operator's OFFICIAL distribution (the in-repo Helm chart
 // is unpublished, version "devel"). The manifest applies per document:
-// the namespace `tekton-operator`, the 14 operator.tekton.dev CRDs, the
+// the namespace `tekton-operator`, the 13 operator.tekton.dev CRDs, the
 // operator and webhook Deployments (with the spec's typed overrides
 // patched on), ConfigMaps, RBAC, Services and the webhook cert Secret.
 //
@@ -23,7 +23,7 @@ import (
 // operator alone deploys no Tekton components.
 //
 // APPLY MODE: the shared provider helper enables server-side apply — the
-// TektonConfig CRD document (~70 KB) plus its siblings stay comfortably
+// TektonConfig CRD document (~120 KB) plus its siblings stay comfortably
 // managed, and SSA keeps re-installs tolerant of the operator's own
 // field management. The Terraform twin applies with
 // server_side_apply = true.

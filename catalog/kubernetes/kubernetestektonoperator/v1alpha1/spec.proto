@@ -39,7 +39,7 @@ import "shared/options/options.proto";
  * cross-references (webhook Service, RBAC subjects). Exactly ONE
  * install per cluster is the upstream contract.
  *
- * CRD LIFECYCLE: the 14 `operator.tekton.dev` CRDs are documents of
+ * CRD LIFECYCLE: the `operator.tekton.dev` CRDs are documents of
  * the applied manifest — they install and are REMOVED with the
  * resource. Destroying the operator therefore deletes the CRDs, which
  * cascade-deletes any TektonConfig on the cluster. Always destroy the

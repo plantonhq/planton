@@ -9,8 +9,8 @@ This kind installs the **manager only**. Installing it deploys NO pipeline runti
 When you deploy this Infra Component, the IaC module applies the release manifest's documents:
 
 - **The `tekton-operator` namespace** — the manifest's FIXED installation namespace, baked into its own cross-references (the webhook Service, the RBAC subjects); it is not configurable
-- **14 `operator.tekton.dev` CRDs** (including `tektonconfigs.operator.tekton.dev`) — documents of the applied manifest, so they install AND delete with this resource; see the destroy ordering under Key Configuration
-- **The operator Deployment** (`tekton-operator`, running `ghcr.io/tektoncd/operator/operator-*` at the pinned `v0.80.0` release; its two containers — lifecycle and cluster-operations — share one image) with its RBAC
+- **13 `operator.tekton.dev` CRDs** (including `tektonconfigs.operator.tekton.dev`) — documents of the applied manifest, so they install AND delete with this resource; see the destroy ordering under Key Configuration
+- **The operator Deployment** (`tekton-operator`, running `ghcr.io/tektoncd/operator/operator-*` at the pinned `v0.81.5` release; its two containers — lifecycle and cluster-operations — share one image) with its RBAC
 - **The admission webhook Deployment** (`tekton-operator-webhook`) validating TektonConfig declarations — including the one-per-cluster singleton rule and the immutable target namespace
 - **Auto-installation disabled** — upstream, the operator auto-creates a default TektonConfig (profile `all`) at startup; this install always disables that, because two managers writing one object fight through server-side apply and the cluster's Tekton shape would depend on install order
 
@@ -55,11 +55,11 @@ An empty spec is the complete install: the release manifest's own defaults, in i
 
 These are the most important decisions when configuring the Tekton Operator. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**There is no version field — deliberately** — the installed operator (and the TektonConfig schema the Tekton kind renders against) is pinned to the release this catalog was designed against (`v0.80.0`). A user-selectable version would silently drift the TektonConfig surface away from what the catalog models. Operator upgrades arrive with catalog releases, not spec edits.
+**There is no version field — deliberately** — the installed operator (and the TektonConfig schema the Tekton kind renders against) is pinned to the release this catalog was designed against (`v0.81.5`). A user-selectable version would silently drift the TektonConfig surface away from what the catalog models. Operator upgrades arrive with catalog releases, not spec edits.
 
 **There is no namespace field either** — the release manifest installs into `tekton-operator`, and that name is baked into the manifest's own cross-references. Exactly one install per cluster is the upstream contract.
 
-**The CRDs delete with this resource** — the 14 `operator.tekton.dev` CRDs are documents of the applied manifest, so destroying the operator removes them, which CASCADE-DELETES any TektonConfig on the cluster. Always destroy the Tekton resource FIRST: its teardown blocks until the operator finishes removing the components, and the `TektonInstallerSet` finalizers are processed only by a RUNNING operator — removing the operator first strands them.
+**The CRDs delete with this resource** — the 13 `operator.tekton.dev` CRDs are documents of the applied manifest, so destroying the operator removes them, which CASCADE-DELETES any TektonConfig on the cluster. Always destroy the Tekton resource FIRST: its teardown blocks until the operator finishes removing the components, and the `TektonInstallerSet` finalizers are processed only by a RUNNING operator — removing the operator first strands them.
 
 **`imageRegistry` is the mirror seam** — one registry root replaces `ghcr.io` for every image Tekton publishes: the operator and its webhook, and every component the operator installs (Pipelines, Triggers, Dashboard, Chains, Results, the pruner), including the images every build pod starts with. Each image keeps its path, tag and digest, so a mirror or pull-through cache of `ghcr.io` serves them all and can serve only the bytes the release names; the images move with the pinned release, so a catalog upgrade never freezes one. Images Tekton does not publish keep their registry: the shell images script steps start with (`cgr.dev`, `mcr.microsoft.com`) and Results' bundled Postgres (Docker Hub). Confirm the mirror is in use by reading what the cluster runs: `kubectl -n tekton-pipelines get deploy tekton-pipelines-controller -o jsonpath='{.spec.template.spec.containers[0].image} {.spec.template.spec.containers[0].args}'` names the mirror for the controller and the `-entrypoint-image`, `-nop-image`, `-workingdirinit-image` and `-sidecarlogresults-image` it hands every build.
 

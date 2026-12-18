@@ -4,7 +4,7 @@ metadata:
   name: kubernetestektonoperator
 spec:
   tier: 4
-  # Rebuilt on the official tektoncd/operator release manifest v0.80.0
+  # Rebuilt on the official tektoncd/operator release manifest v0.81.5
   # (auto-install of the default TektonConfig disabled — the
   # KubernetesTekton declaration owns the cluster's configuration).
   # Offline-validated (spec tests, both engines' plan/preview proofs)

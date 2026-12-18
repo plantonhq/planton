@@ -1,7 +1,7 @@
 # Least-privilege permissions the IaC runner's Kubernetes principal needs to
 # provision, update, and destroy this component with the platform modules.
 # Every entry is `derived` (static analysis of the module sources plus the
-# pinned v0.80.0 release manifest's document census, cited in notes) until
+# pinned v0.81.5 release manifest's document census, cited in notes) until
 # the live capture lane upgrades it to `proven`. Schema:
 # iac/catalogkindpermissions/v1.
 apiVersion: iac.planton.dev/v1
@@ -37,7 +37,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: derived
-        notes: Covers kubectl_manifest.crds -- the manifest's 14 operator.tekton.dev CRDs. Unlike the Helm-based operator kinds, these ARE documents of the applied bundle and DELETE with the resource; the modules delete them FIRST, while the operator Deployments still run, so the operator can process the TektonInstallerSet finalizers the drain triggers (verified live -- deleting both in one pass wedges tektoninstallersets in Terminating).
+        notes: Covers kubectl_manifest.crds -- the manifest's 13 operator.tekton.dev CRDs. Unlike the Helm-based operator kinds, these ARE documents of the applied bundle and DELETE with the resource; the modules delete them FIRST, while the operator Deployments still run, so the operator can process the TektonInstallerSet finalizers the drain triggers (verified live -- deleting both in one pass wedges tektoninstallersets in Terminating).
       - api_groups:
           - ""
         resources:
@@ -54,7 +54,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: Manifest documents applied by kubectl_manifest.tekton_operator -- 1 ServiceAccount, 6 ConfigMaps (plus the module's own tekton-operator-readiness ConfigMap, kubectl_manifest.readiness_gate, the stand-in whose creation waits for the operator to serve) (tekton-config-defaults applied PATCHED with AUTOINSTALL_COMPONENTS=false so the KubernetesTekton declaration stays the single owner of the cluster's TektonConfig), the webhook certificate Secret (populated and rotated by the webhook itself at runtime), and 2 ClusterIP Services (per the v0.80.0 document census).
+        notes: Manifest documents applied by kubectl_manifest.tekton_operator -- 1 ServiceAccount, 6 ConfigMaps (plus the module's own tekton-operator-readiness ConfigMap, kubectl_manifest.readiness_gate, the stand-in whose creation waits for the operator to serve) (tekton-config-defaults applied PATCHED with AUTOINSTALL_COMPONENTS=false so the KubernetesTekton declaration stays the single owner of the cluster's TektonConfig), the webhook certificate Secret (populated and rotated by the webhook itself at runtime), and 2 ClusterIP Services (per the v0.81.5 document census).
       - api_groups:
           - apps
         resources:
@@ -83,7 +83,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: derived
-        notes: The manifest's six ClusterRole/ClusterRoleBinding pairs -- the lifecycle manager's cluster-wide component-management RBAC, applied verbatim (v0.80.0 document census).
+        notes: The manifest's five ClusterRole/ClusterRoleBinding pairs -- the lifecycle manager's cluster-wide component-management RBAC, applied verbatim (v0.81.5 document census).
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
@@ -97,7 +97,7 @@ spec:
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: The manifest's single namespaced Role/RoleBinding pair in the tekton-operator namespace (v0.80.0 document census). The webhook's admission registrations are NOT manifest documents -- the knative-style webhook creates and maintains them at RUNTIME under the operator's own identity, so the runner needs no admissionregistration permissions.
+        notes: The manifest's single namespaced Role/RoleBinding pair in the tekton-operator namespace (v0.81.5 document census). The webhook's admission registrations are NOT manifest documents -- the knative-style webhook creates and maintains them at RUNTIME under the operator's own identity, so the runner needs no admissionregistration permissions.
       - api_groups:
           - operator.tekton.dev
         resources:

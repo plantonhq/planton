@@ -24,7 +24,7 @@ spec:
       status: enforced_by_default
       evidence:
         type: module_default
-        reference: The release manifest's two Services declare no external type -- both are ClusterIP (verified in the pinned v0.80.0 manifest), reachable only inside the cluster network; nothing the modules apply is externally exposed.
+        reference: The release manifest's two Services declare no external type -- both are ClusterIP (verified in the pinned v0.81.5 manifest), reachable only inside the cluster network; nothing the modules apply is externally exposed.
     - control_id: restricted-ingress
       status: not_applicable
       notes: The operator's only inbound surface is API-server webhook calls, and the upstream contract is exactly one install per cluster in the fixed tekton-operator namespace -- there is no ingress or fencing seam to configure.
@@ -35,7 +35,7 @@ spec:
       status: enforced_by_default
       evidence:
         type: module_default
-        reference: The release manifest ships the operator's RBAC as fixed documents -- six ClusterRole/ClusterRoleBinding pairs for the lifecycle manager's cluster-wide component management plus a namespaced Role/RoleBinding, applied verbatim by the modules. Management-plane access to this resource is the target cluster's Kubernetes RBAC.
+        reference: The release manifest ships the operator's RBAC as fixed documents -- five ClusterRole/ClusterRoleBinding pairs for the lifecycle manager's cluster-wide component management plus a namespaced Role/RoleBinding, applied verbatim by the modules. Management-plane access to this resource is the target cluster's Kubernetes RBAC.
       notes: The operator's RBAC is necessarily broad -- it installs and removes entire Tekton components across namespaces by design.
     - control_id: workload-identity
       status: not_applicable
@@ -68,5 +68,5 @@ spec:
       status: enforced_by_default
       evidence:
         type: module_default
-        reference: The modules pin the operator to release v0.80.0 with the manifest's digest-pinned images, and the spec deliberately has NO version field -- a manifest cannot drift the installed operator away from the TektonConfig surface the catalog models. Upgrades arrive as catalog module updates, never as per-manifest choices.
+        reference: The modules pin the operator to release v0.81.5 with the manifest's digest-pinned images, and the spec deliberately has NO version field -- a manifest cannot drift the installed operator away from the TektonConfig surface the catalog models. Upgrades arrive as catalog module updates, never as per-manifest choices.
       notes: operator_image and webhook_image exist for air-gapped mirrors of the SAME release, not for version selection.

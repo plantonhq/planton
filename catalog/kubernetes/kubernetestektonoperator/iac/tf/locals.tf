@@ -16,7 +16,7 @@ locals {
   # designed against this release's operator API. Always an exact
   # release TAG, never a branch — tag pinning keeps installs
   # reproducible.
-  operator_release = "v0.80.0"
+  operator_release = "v0.81.5"
 
   # The released single-file manifest — the operator's OFFICIAL
   # distribution (the in-repo Helm chart is unpublished, version

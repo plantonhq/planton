@@ -3,7 +3,7 @@
 # Installs the Tekton Operator from its released single-file manifest —
 # the operator's OFFICIAL distribution (the in-repo Helm chart is
 # unpublished, version "devel"). The manifest applies per document: the
-# namespace `tekton-operator`, the 14 operator.tekton.dev CRDs, the
+# namespace `tekton-operator`, the 13 operator.tekton.dev CRDs, the
 # operator and webhook Deployments (with the spec's typed overrides
 # patched on — see locals.tf), ConfigMaps, RBAC, Services and the webhook
 # cert Secret.
@@ -87,7 +87,7 @@ resource "kubectl_manifest" "tekton_operator" {
   depends_on = [kubectl_manifest.namespace]
 }
 
-# The 14 operator.tekton.dev CRDs apply LAST and — critically — delete
+# The 13 operator.tekton.dev CRDs apply LAST and — critically — delete
 # FIRST, while the operator Deployments still run: CRD deletion drains
 # every CR, and the operator's runtime InstallerSets carry a finalizer
 # only the LIVE operator can process (verified live: deleting CRDs and

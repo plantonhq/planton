@@ -8,11 +8,11 @@ metadata:
 spec:
   operatorImage:
     repo: mirror.example.com/tektoncd/operator
-    tag: v0.80.0
+    tag: v0.81.5
     pullSecretName: mirror-pull
   webhookImage:
     repo: mirror.example.com/tektoncd/operator-webhook
-    tag: v0.80.0
+    tag: v0.81.5
   operatorResources:
     requests:
       cpu: 100m

@@ -31,7 +31,7 @@ type manifestPartitions struct {
 	// CRD: the two Deployments, RBAC, ConfigMaps, Services, the webhook
 	// Secret.
 	WorkloadsYaml string
-	// CrdsYaml carries the 14 operator.tekton.dev CRDs — created last
+	// CrdsYaml carries the 13 operator.tekton.dev CRDs — created last
 	// (the operator crash-retries until they exist), deleted FIRST while
 	// the operator still runs.
 	CrdsYaml string

@@ -44,7 +44,7 @@ var vars = struct {
 	// Terraform twin's readiness_gate_config_map_name.
 	ReadinessGateConfigMapName string
 }{
-	OperatorRelease:             "v0.80.0",
+	OperatorRelease:             "v0.81.5",
 	Namespace:                   "tekton-operator",
 	OperatorDeploymentName:      "tekton-operator",
 	WebhookDeploymentName:       "tekton-operator-webhook",

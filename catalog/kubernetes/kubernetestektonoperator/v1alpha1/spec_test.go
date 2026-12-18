@@ -37,11 +37,11 @@ var _ = ginkgo.Describe("KubernetesTektonOperator Validation Tests", func() {
 		ginkgo.It("image overrides and resources should be valid", func() {
 			input.Spec.OperatorImage = &kubernetes.ContainerImage{
 				Repo: "mirror.example.com/tektoncd/operator",
-				Tag:  "v0.80.0",
+				Tag:  "v0.81.5",
 			}
 			input.Spec.WebhookImage = &kubernetes.ContainerImage{
 				Repo: "mirror.example.com/tektoncd/operator-webhook",
-				Tag:  "v0.80.0",
+				Tag:  "v0.81.5",
 			}
 			input.Spec.OperatorResources = &kubernetes.ContainerResources{
 				Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},

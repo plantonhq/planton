@@ -36,16 +36,16 @@ spec:
     spec:
       containers:
         - name: tekton-operator-lifecycle
-          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.80.0@sha256:49f9f258920f77ca9db8031f8ee93b6abef0ff6a1a23254d937fd347601f4853
+          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.81.5@sha256:3614895ba1f9849baec034e580d2e95f75c854c450bb2443d8e8217abf80dc0c
           env:
             - name: SYSTEM_NAMESPACE
               value: tekton-operator
             - name: IMAGE_PIPELINES_PROXY
-              value: ghcr.io/tektoncd/operator/proxy-webhook-f6167da7bc41b96a27c5529f850e63d1:v0.80.0@sha256:2260f9bdf1699253a47e5d2664f70465f1a8c59ad7651cede2469a7586774341
+              value: ghcr.io/tektoncd/operator/proxy-webhook-f6167da7bc41b96a27c5529f850e63d1:v0.81.5@sha256:576f49ac29eeb15462b878b93e8356652b37b7f7d56464c4c9b92bdee0879b73
             - name: IMAGE_JOB_PRUNER_TKN
               value: ghcr.io/tektoncd/plumbing/tkn@sha256:233de6c8b8583a34c2379fa98d42dba739146c9336e8d41b66030484357481ed
         - name: tekton-operator-cluster-operations
-          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.80.0@sha256:49f9f258920f77ca9db8031f8ee93b6abef0ff6a1a23254d937fd347601f4853
+          image: ghcr.io/tektoncd/operator/operator-303303c315a48490ba6517859ef65b77:v0.81.5@sha256:3614895ba1f9849baec034e580d2e95f75c854c450bb2443d8e8217abf80dc0c
           env:
             - name: PROFILING_PORT
               value: "9009"
@@ -62,7 +62,7 @@ spec:
     spec:
       containers:
         - name: tekton-operator-webhook
-          image: ghcr.io/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.80.0@sha256:e4ec282861616a364dd8ad02cadec0fdabe26087605852ec85de3b7c084e5c50
+          image: ghcr.io/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.81.5@sha256:7367a3ab29ed5bc353342635c5647cf025b0e98b8c835a0a054863cb66b4875c
 `
 
 func document(t *testing.T, text string) map[string]interface{} {
@@ -148,7 +148,7 @@ func TestARegistryMovesEveryTektonImageAtItsDigest(t *testing.T) {
 
 	operator := containers(render(t, spec, operatorDeployment))
 	for _, container := range operator {
-		if image := container["image"].(string); !strings.HasPrefix(image, mirror+"/tektoncd/operator/operator-") || !strings.HasSuffix(image, "@sha256:49f9f258920f77ca9db8031f8ee93b6abef0ff6a1a23254d937fd347601f4853") {
+		if image := container["image"].(string); !strings.HasPrefix(image, mirror+"/tektoncd/operator/operator-") || !strings.HasSuffix(image, "@sha256:3614895ba1f9849baec034e580d2e95f75c854c450bb2443d8e8217abf80dc0c") {
 			t.Errorf("%s: image %q not moved at its digest", container["name"], image)
 		}
 	}
@@ -157,7 +157,7 @@ func TestARegistryMovesEveryTektonImageAtItsDigest(t *testing.T) {
 	if lifecycle["SYSTEM_NAMESPACE"] != "tekton-operator" {
 		t.Errorf("a variable that names no image changed: %q", lifecycle["SYSTEM_NAMESPACE"])
 	}
-	if got := lifecycle["IMAGE_PIPELINES_PROXY"]; got != mirror+"/tektoncd/operator/proxy-webhook-f6167da7bc41b96a27c5529f850e63d1:v0.80.0@sha256:2260f9bdf1699253a47e5d2664f70465f1a8c59ad7651cede2469a7586774341" {
+	if got := lifecycle["IMAGE_PIPELINES_PROXY"]; got != mirror+"/tektoncd/operator/proxy-webhook-f6167da7bc41b96a27c5529f850e63d1:v0.81.5@sha256:576f49ac29eeb15462b878b93e8356652b37b7f7d56464c4c9b92bdee0879b73" {
 		t.Errorf("the manifest's own IMAGE_PIPELINES_PROXY not moved: %q", got)
 	}
 	if got := lifecycle["IMAGE_JOB_PRUNER_TKN"]; got != mirror+"/tektoncd/plumbing/tkn@sha256:233de6c8b8583a34c2379fa98d42dba739146c9336e8d41b66030484357481ed" {
@@ -177,7 +177,7 @@ func TestARegistryMovesEveryTektonImageAtItsDigest(t *testing.T) {
 	}
 
 	webhook := containers(render(t, spec, webhookDeployment))[0]["image"].(string)
-	if webhook != mirror+"/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.80.0@sha256:e4ec282861616a364dd8ad02cadec0fdabe26087605852ec85de3b7c084e5c50" {
+	if webhook != mirror+"/tektoncd/operator/webhook-f2bb711aa8f0c0892856a4cbf6d9ddd8:v0.81.5@sha256:7367a3ab29ed5bc353342635c5647cf025b0e98b8c835a0a054863cb66b4875c" {
 		t.Errorf("webhook image not moved at its digest: %q", webhook)
 	}
 }
@@ -197,10 +197,10 @@ func TestImagesTektonDoesNotPublishKeepTheirRegistry(t *testing.T) {
 func TestAnExplicitImageWinsOverTheRegistry(t *testing.T) {
 	spec := &kubernetestektonoperatorv1alpha1.KubernetesTektonOperatorSpec{
 		ImageRegistry: mirror,
-		OperatorImage: &kubernetes.ContainerImage{Repo: "registry.internal/tekton/operator", Tag: "v0.80.0"},
+		OperatorImage: &kubernetes.ContainerImage{Repo: "registry.internal/tekton/operator", Tag: "v0.81.5"},
 	}
 	for _, container := range containers(render(t, spec, operatorDeployment)) {
-		if got := container["image"]; got != "registry.internal/tekton/operator:v0.80.0" {
+		if got := container["image"]; got != "registry.internal/tekton/operator:v0.81.5" {
 			t.Errorf("%s: image %q, want the explicit operator_image", container["name"], got)
 		}
 	}

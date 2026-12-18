@@ -39,7 +39,7 @@ NAMESPACE IS FIXED: the release manifest installs into
 cross-references (webhook Service, RBAC subjects). Exactly ONE
 install per cluster is the upstream contract.
 
-CRD LIFECYCLE: the 14 `operator.tekton.dev` CRDs are documents of
+CRD LIFECYCLE: the `operator.tekton.dev` CRDs are documents of
 the applied manifest — they install and are REMOVED with the
 resource. Destroying the operator therefore deletes the CRDs, which
 cascade-deletes any TektonConfig on the cluster. Always destroy the
@@ -62,11 +62,11 @@ metadata:
 spec:
   operatorImage:
     repo: mirror.example.com/tektoncd/operator
-    tag: v0.80.0
+    tag: v0.81.5
     pullSecretName: mirror-pull
   webhookImage:
     repo: mirror.example.com/tektoncd/operator-webhook
-    tag: v0.80.0
+    tag: v0.81.5
   operatorResources:
     requests:
       cpu: 100m

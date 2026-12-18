@@ -11,7 +11,7 @@ spec:
   # (from_address_key_segment): the bundle spans many apiVersion/kind
   # pairs, so per-document literals cannot serve (the multi-GVK bundle
   # class; single-GVK typed-CR modules keep their literal declarations).
-  # Cluster-scoped documents (the 14 CRDs, cluster roles/bindings) carry
+  # Cluster-scoped documents (the 13 CRDs, cluster roles/bindings) carry
   # 3-part keys — the namespace segment resolves empty and the ID's
   # bracketed group drops it.
   values:
