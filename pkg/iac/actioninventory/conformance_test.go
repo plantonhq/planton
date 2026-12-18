@@ -49,6 +49,11 @@ func TestAwsActionsExist(t *testing.T) {
 		t.Fatalf("loading inventory: %v", err)
 	}
 
+	dependents, err := LoadDependents(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading %s: %v", DependentFileName, err)
+	}
+
 	discovered, err := permissions.Discover(root)
 	if err != nil {
 		t.Fatalf("discovering permissions manifests: %v", err)
@@ -61,6 +66,13 @@ func TestAwsActionsExist(t *testing.T) {
 			if err != nil {
 				t.Fatalf("loading %s/%s: %v", provider, kind, err)
 			}
+			// What AWS also checks, on Resource "*", while an action this manifest grants runs
+			// (dependent.yaml): those may be granted on "*" even where they scope on their own.
+			var granted []string
+			for _, statement := range manifest.GetSpec().GetAws().GetStatements() {
+				granted = append(granted, statement.GetActions()...)
+			}
+			dependentHere := dependents.DependentsOf(granted)
 			for _, statement := range manifest.GetSpec().GetAws().GetStatements() {
 				// The scopability census for this statement: one
 				// non-scopable action anywhere in it decides the whole
@@ -93,7 +105,7 @@ func TestAwsActionsExist(t *testing.T) {
 					if nonScopable > 0 && nonScopableAction == "" {
 						nonScopableAction = action
 					}
-					if total > nonScopable && scopableAction == "" {
+					if total > nonScopable && scopableAction == "" && !dependentHere[action] {
 						scopableAction = action
 					}
 				}
@@ -114,7 +126,7 @@ func TestAwsActionsExist(t *testing.T) {
 					t.Errorf("%s/%s: statement %q grants %s, which AWS's reference lists NO resource types for -- IAM evaluates it against Resource \"*\" only, so this statement's resources %v never match and the grant denies at runtime; make the resources exactly [\"*\"] (moving scopable siblings to their own scoped statement)", provider, kind, statement.GetSid(), nonScopableAction, resources)
 				}
 				if starOnly && allResolved && nonScopableAction == "" && scopableAction != "" {
-					t.Errorf("%s/%s: statement %q grants Resource \"*\" but every action in it (e.g. %s) supports resource-level scoping -- scope the statement to the resources the module manages, or defend the wildcard where truly unavoidable", provider, kind, statement.GetSid(), scopableAction)
+					t.Errorf("%s/%s: statement %q grants Resource \"*\" but every action in it (e.g. %s) supports resource-level scoping -- scope the statement to the resources the module manages; only a dependent action AWS checks on \"*\" while an action this manifest grants runs (%s) may stay on \"*\"", provider, kind, statement.GetSid(), scopableAction, DependentFileName)
 				}
 			}
 		}
@@ -1590,5 +1602,27 @@ func TestRenderLoadRoundTripAssignableRoles(t *testing.T) {
 	}
 	if got := loaded.AssignableRole("4d97b98b-1d4f-4787-a291-c67834d212e7"); got == nil || got.Actions[0] != "*/read" {
 		t.Errorf("the wildcard action did not survive the round trip: %+v", got)
+	}
+}
+
+// Every entry of the dependent-action list names actions AWS's own reference
+// defines: an invented parent or dependent would widen the wildcard gate for nothing.
+func TestDependentActionsExist(t *testing.T) {
+	inv, err := LoadAws(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading inventory: %v", err)
+	}
+	dependents, err := LoadDependents(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading %s: %v", DependentFileName, err)
+	}
+	for _, entry := range dependents.Aws {
+		for _, action := range append([]string{entry.Action}, entry.Dependents...) {
+			prefix, name, _ := strings.Cut(action, ":")
+			svc := inv.Lookup(prefix)
+			if svc == nil || MatchAction(svc.Actions, name) == 0 {
+				t.Errorf("%s: %s (under %s) is not an action in AWS's service reference", DependentFileName, action, entry.Action)
+			}
+		}
 	}
 }

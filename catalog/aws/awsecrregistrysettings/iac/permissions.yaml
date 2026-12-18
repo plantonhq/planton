@@ -49,6 +49,17 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_ecr_repository_creation_template / ecr.RepositoryCreationTemplate -- one per prefix-keyed entry; in-place updates of every mutable argument, Describe on every plan/refresh, prefix changes replace. All four are NON-SCOPABLE per the service reference.
+      - sid: StampTemplateSettingsOnRepositories
+        actions:
+          - ecr:CreateRepository
+          - ecr:SetRepositoryPolicy
+          - ecr:PutLifecyclePolicy
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Required by aws_ecr_repository_creation_template / ecr.RepositoryCreationTemplate's Create and Update, beside the template actions above: AWS's service authorization reference lists ecr:CreateRepository, ecr:SetRepositoryPolicy and ecr:PutLifecyclePolicy as dependent actions of CreateRepositoryCreationTemplate and UpdateRepositoryCreationTemplate, because a template stamps those settings onto every repository it later creates, and the principal writing the template must hold the powers it delegates. Met live on demo 2026-12-19: a grant of only this kind was refused CreateRepositoryCreationTemplate with 'not authorized to perform: ecr:CreateRepository on resource: *'. IAM evaluates them against no particular repository when the template is written, so the wildcard is the narrowest scope that works; the template's own prefix limits what ECR later creates."
       - sid: ManageAccountSettings
         actions:
           - ecr:PutAccountSetting

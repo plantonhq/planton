@@ -1,0 +1,32 @@
+# AUTHORED -- edit by hand, never generated.
+#
+# Dependent actions: what AWS checks, beside an action itself, while that
+# action runs. AWS's service authorization reference lists them in each
+# action's "Dependent actions" column; its machine-readable service
+# reference (the source of aws.yaml) does not carry them, so they are
+# written here, each with the page that states it.
+#
+# A dependent action is checked against no particular resource: AWS
+# evaluates it against Resource "*", even when the same action names a
+# resource type when it is called on its own. So a manifest statement that
+# grants a dependent action may grant it on "*", and the scopability gate
+# in conformance_test.go accepts that wildcard exactly when the same
+# manifest grants the action it depends on. Every other scopable action on
+# "*" stays refused.
+#
+# Add an entry only after AWS has refused the parent action for lacking the
+# dependent one (its error names the action and "on resource: *"), and cite
+# the refusal in the manifest statement's notes.
+aws:
+  - action: ecr:CreateRepositoryCreationTemplate
+    dependents:
+      - ecr:CreateRepository
+      - ecr:PutLifecyclePolicy
+      - ecr:SetRepositoryPolicy
+    source: https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonelasticcontainerregistry.html
+  - action: ecr:UpdateRepositoryCreationTemplate
+    dependents:
+      - ecr:CreateRepository
+      - ecr:PutLifecyclePolicy
+      - ecr:SetRepositoryPolicy
+    source: https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonelasticcontainerregistry.html
