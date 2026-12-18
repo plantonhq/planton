@@ -2,7 +2,7 @@
 
 *Effective date: March 25, 2026*
 
-*Last updated: December 17, 2026*
+*Last updated: December 19, 2026*
 
 ## Introduction
 
@@ -146,7 +146,7 @@ We may aggregate or de-identify data so that it no longer identifies you, and us
 
 We may disclose personal data in the following circumstances:
 
-- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Google Firebase (which delivers the mobile app's push notifications and receives its crash reports), Slack and Discord (which deliver status messages to the channels you add), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), analytics services, and customer support tools. These parties process data only as necessary to perform services on our behalf.
+- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Google Firebase (which delivers the mobile app's push notifications and receives its crash reports), Slack and Discord (which deliver status messages to the channels you add; our team is also told in its own private Discord channel when an account is created or a support report is sent, with the name, email address and words given), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), analytics services, and customer support tools. These parties process data only as necessary to perform services on our behalf.
 
 - **Business Transfers.** In the event of a merger, acquisition, or similar corporate transaction, personal data may be disclosed to counterparties and advisers as part of due diligence or transferred as part of the transaction.
 
