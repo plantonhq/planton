@@ -134,6 +134,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers the dedicated aws_ecs_cluster, the Fargate aws_ecs_task_definition, and the aws_ecs_service with desired count one. The service ARN format nests the cluster name (service/<cluster>/<service>) and the task-definition format carries a revision suffix -- both wildcarded accordingly.
+      - sid: CreateEcsServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/ecs.amazonaws.com/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first ECS use in an account creates ECS's service-linked role, AWSServiceRoleForECS, implicitly; without this the runner's service is refused with \"Unable to assume the service linked role\" in an account that never ran ECS (seen 2026-12-18). Required once per account, then dormant; scoped to exactly ECS's role path."
       - sid: ReadTaskDefinitions
         actions:
           - ecs:DescribeTaskDefinition

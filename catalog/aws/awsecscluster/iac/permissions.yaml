@@ -26,6 +26,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: "Covers aws_ecs_cluster (settings, execute-command and managed-storage configuration) and aws_ecs_cluster_capacity_providers, which attaches the strategy to the cluster ARN. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - sid: CreateEcsServiceLinkedRole
+        actions:
+          - iam:CreateServiceLinkedRole
+        resources:
+          - arn:aws:iam::*:role/aws-service-role/ecs.amazonaws.com/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first ECS use in an account creates ECS's service-linked role, AWSServiceRoleForECS, implicitly; a cluster created where it doesn't exist leaves its first service refused with \"Unable to assume the service linked role\". Required once per account, then dormant; scoped to exactly ECS's role path."
       - sid: ManageCapacityProviders
         actions:
           - ecs:CreateCapacityProvider
