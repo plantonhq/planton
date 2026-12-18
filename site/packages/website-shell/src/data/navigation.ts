@@ -92,6 +92,7 @@ export const footerGroups: FooterGroup[] = [
     id: 'help',
     title: 'Help',
     items: [
+      { label: 'Support', href: '/support' },
       { label: 'Status', href: STATUS_URL },
       { label: 'Discord Community', href: DISCORD_URL },
     ],

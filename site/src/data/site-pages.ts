@@ -266,6 +266,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   { path: '/tutorials', title: 'Tutorials', description: 'Step-by-step tutorials for deploying infrastructure and services with Planton.', group: 'content' },
 
   // Company and legal
+  { path: '/support', title: 'Support', description: 'How to reach Planton Cloud, Inc. about your account, the Planton app or a bill, check whether Planton is up, or delete your account.', group: 'company' },
   { path: '/branding/design-system', title: 'Design System', description: 'The visual laws every Planton surface follows: monochrome chrome, color only where it carries meaning, one typeface, one palette.', group: 'company' },
   { path: '/legal/privacy', title: 'Privacy Policy', description: 'How Planton collects, uses, and protects your personal data when you use the platform.', group: 'legal' },
   { path: '/legal/terms', title: 'Terms of Service', description: 'The terms governing your use of the Planton platform.', group: 'legal' },
