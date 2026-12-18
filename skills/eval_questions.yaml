@@ -1430,3 +1430,63 @@ questions:
       - skill: planton
         file: references/service.configuring-deployments.md
         pattern: '\*\*Copy Pub/Sub Grant\*\* in the menu of the account''s row'
+
+  - id: developer-what-did-my-build-use
+    persona: developer
+    question: >
+      My service builds on Automatic. How do I see how much memory my last
+      build actually used, and will Planton give it more before it runs out?
+    answer: >
+      Every run says what it used: the run page shows it beside Build and on
+      each step ("Medium · Automatic · peak 9.8 of 16 GiB · 3.1 of 4 CPUs"),
+      the runs list shows "Medium · 9.8 of 16 GiB", `planton service runs` has
+      a Peak column, and agents read `usage` on each attempt and DAG node. The
+      peak is the memory the build held that the kernel could not reclaim, not
+      the file cache its layers leave. Automatic starts the next build one size
+      up when a build held 90% or more of its memory, and one size down after
+      ten successful builds that each held under half of the size below and
+      used under half of its CPUs; CPU never grows a build.
+    checks:
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'one size up when that build held 90% or more of its memory'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'CPU never grows a build'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'Every run says what it used\.'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'a Peak column in `planton service runs`'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'Held memory is what decides whether a build runs out'
+
+  - id: engineer-name-a-tasks-size
+    persona: platform engineer
+    question: >
+      Our own pipeline has a heavy integration-test task. How do I give just
+      that task Large without writing CPU and memory, and what happens if it
+      still runs out of memory?
+    answer: >
+      Put the annotation `services.planton.dev/build-size: large` on the Task,
+      or on the inline taskSpec's metadata.annotations. The task then runs at
+      exactly Large on every attempt, whatever the service's Build Size.
+      Planton never grows a size a person named: when it runs out of memory
+      the run says which size to name next. A named size above the build
+      cluster's largest is refused before anything runs (never_fits), and any
+      value other than small, medium, large or xlarge is unknown_build_size.
+    checks:
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'the annotation `services\.planton\.dev/build-size`'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'Planton never grows it, and when it runs out of memory the run says which size to name next'
+      - skill: planton
+        file: references/service.pipeline-authoring.md
+        pattern: '`unknown_build_size` \(subject: the task\)'
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: 'the size it names\. Name Large\.'
