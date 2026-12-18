@@ -63,8 +63,6 @@ spec:
       default: ""
     - name: image-name
       type: string
-    - name: dockerfile-config-map-name
-      type: string
     - name: build-context
       type: string
       default: "."
@@ -132,14 +130,6 @@ spec:
           value: "$(params.dockerfile-path)"
         - name: cache
           value: "true"
-        - name: dockerfile-config-map-namespace
-          value: "$(context.pipelineRun.namespace)"
-        - name: dockerfile-config-map-name
-          value: "$(params.dockerfile-config-map-name)"
-        - name: owner-identifier-label-key
-          value: "$(params.owner-identifier-label-key)"
-        - name: owner-identifier-label-value
-          value: "$(params.owner-identifier-label-value)"
       workspaces:
         - name: source
           workspace: source

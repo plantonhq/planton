@@ -104,7 +104,7 @@ Planton supplies one set of parameters to every build, and the compiler verifies
 | `kustomize-manifests-config-map-name` | Where the deploy stage reads the rendered overlays |
 | `kustomize-base-directory` | The service's kustomize base directory |
 | `image-name` | Present when the build names a registry: `<registryHost>/<imageRepositoryPath>:<commitSha>` |
-| `dockerfile-config-map-name`, `build-context`, `dockerfile-path` | Dockerfile builds only |
+| `build-context`, `dockerfile-path` | Dockerfile builds only |
 
 Plus anything you put under `build.tektonPipeline.params` (free-form key/value pairs; they cannot shadow the platform's names).
 
@@ -139,6 +139,12 @@ spec:
 ## Workspaces
 
 The platform binds `source`, the cloned repository, for every build — declare it and pass it to your tasks — and `secrets`, the build secrets your Service names, one file each. A pipeline that requires any other workspace is refused at compile time — declare it `optional: true` or drop it.
+
+`source` is one disk every task that binds it shares, so those tasks run on one machine. The catalog's `buildkit-daemonless`, `buildpacks` and `kustomize-build` need no shared disk: leave their `source` unbound and pass them `git-url`, `git-revision` (and `sparse-checkout-directories`), and each fetches the commit itself into a disk of its own. Planton's own build tracks run that way, so a build and its render start together on whatever machines have room.
+
+## The Cluster Token
+
+A task's pod holds the run's cluster token only when the task names one of the run's exports — `$(params.kustomize-manifests-config-map-name)`, passed to it or read in its steps — and that token can write only the run's own output ConfigMaps. Every other task, including the one that runs your Dockerfile, runs with no token, so a step that calls the Kubernetes API is refused. Name the export in the task that writes it.
 
 ## Secrets and Variables
 

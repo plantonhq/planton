@@ -1490,3 +1490,56 @@ questions:
       - skill: planton
         file: references/service.build-failures.md
         pattern: 'the size it names\. Name Large\.'
+
+  - id: developer-pushes-in-a-burst
+    persona: developer
+    question: >
+      I pushed three commits to main a minute apart. One run says "Waiting for
+      Run #644 to finish building." and another says it was skipped. Why, and
+      will my last commit deploy?
+    answer: >
+      One push of a service builds at a time per branch, and only the newest
+      push waits. A push that reaches its branch's build turn while an older
+      push still builds waits for it ("Waiting for Run #644 to finish
+      building.", queued on GitHub). A push that a newer push overtakes before
+      it builds ends skipped and builds nothing ("Run #646 is newer, so this
+      push was not built."). Your newest push builds as soon as the running
+      build ends, at the size that build's result chose. Tags, pull-request
+      previews, reruns and builds a person or an agent asked for never wait
+      and are never skipped.
+    checks:
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'One push of a service builds at a time per branch, and only the newest push waits\.'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'Waiting for Run #644 to finish building\.'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'Run #646 is newer, so this push was not built\.'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'never wait and are never skipped'
+
+  - id: engineer-task-calls-the-cluster
+    persona: platform engineer
+    question: >
+      A step in our own pipeline runs kubectl and now fails with a Kubernetes
+      refusal, though it worked before. What changed, and how do we give the
+      catalog's build task its own source without a shared disk?
+    answer: >
+      A task's pod holds the run's cluster token only when the task names one
+      of the run's exports (kustomize-manifests-config-map-name, or on the
+      wrangler track wrangler-bundles-config-map-name), handed to it or read
+      in its steps; the token can write only those ConfigMaps. Every other
+      task runs with no token. The catalog's buildkit-daemonless, buildpacks
+      and kustomize-build fetch the commit themselves when their source
+      workspace is left unbound and they are given git-url and git-revision,
+      so they share no disk with other tasks.
+    checks:
+      - skill: planton
+        file: references/service.pipeline-authoring.md
+        pattern: 'only when the task names one of the run''s exports'
+      - skill: planton
+        file: references/service.pipeline-authoring.md
+        pattern: 'leave their `source` unbound and hand them `git-url`, `git-revision`'

@@ -244,11 +244,10 @@ Your GitHub connection's App installation already delivers push events for every
 planton service run my-service --branch main --follow
 ```
 
-`--follow` streams the run's progress to your terminal. You will see the build stage's tasks execute:
+`--follow` streams the run's progress to your terminal. You will see the build stage's two tasks run side by side, each fetching your repository at the built commit itself:
 
-1. **git-checkout**: Clones your repository at the built commit
-2. **build-image**: Buildpacks detects your language, compiles your application, and pushes a container image tagged with the commit SHA
-3. **kustomize-build**: Renders each overlay against the base and stores the result for the deploy stage
+1. **build-image**: Buildpacks detects your language, compiles your application, and pushes a container image tagged with the commit SHA
+2. **kustomize-build**: Renders each overlay against the base and stores the result for the deploy stage
 
 Then the deploy stage walks your environments along your organization's Promotion Paths — here, `dev` — applying the rendered manifests with the built image reference injected. An environment on no path is skipped and reads **Not on a Promotion Path**; place it on **Environments → Promotion** (or with `planton promotion-path set`) and run again.
 
