@@ -11,8 +11,10 @@
 # rules are Wrangler's, never a copy of them. A wrangler without that
 # export is refused, not approximated: there is no second implementation.
 # Like the bundle, this task runs the team's code (the wrangler it
-# installed) and holds no credential; the bundle and the static assets
-# reach R2 through the r2-upload task alone.
+# installed) and holds no R2 key; the bundle and the static assets reach R2
+# through the r2-upload task alone. It does hold the run's cluster token,
+# because its store step writes the manifests ConfigMap -- the platform
+# gives the token only to a task that names one of the run's exports.
 #
 # What a manifest carries: every resolved key the CloudflareWorker spec can
 # express, mapped field for field. A key with a value the spec cannot

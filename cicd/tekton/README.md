@@ -23,10 +23,10 @@ Every container image referenced here is pinned as `tag@sha256:digest`: the tag 
 
 ## Tracks
 
-A track is one pipeline file; its stem is the track name a service's build selects. Every track declares the platform's param contract and only workspaces the platform binds (`source`, and for the wrangler track `r2-credentials`); a track nobody can select does not live here.
+A track is one pipeline file; its stem is the track name a service's build selects. Every track declares the platform's param contract and only workspaces the platform binds; a track nobody can select does not live here. The two image tracks declare no workspace at all: their build and render tasks each fetch the commit into a disk of their own, so the platform binds no volume claim, Tekton makes no affinity assistant, and the two tasks start together on whatever machines have room. The wrangler track declares `source`, because its four tasks run in sequence on one checkout, and `r2-credentials`.
 
-- `dockerfile.yaml` — clone, build and push the image with BuildKit from the service's Dockerfile, render the kustomize overlays for the deploy stage.
-- `buildpacks.yaml` — clone, build and push the image with Cloud Native Buildpacks (language auto-detected), render the kustomize overlays.
+- `dockerfile.yaml` — build and push the image with BuildKit from the service's Dockerfile, and beside it render the kustomize overlays for the deploy stage; each task fetches the commit itself.
+- `buildpacks.yaml` — build and push the image with Cloud Native Buildpacks (language auto-detected), and beside it render the kustomize overlays; each task fetches the commit itself.
 - `wrangler.yaml` — a Cloudflare Worker built from the team's own Wrangler config: clone, bundle each Planton environment with the project's own wrangler, render each environment as one `CloudflareWorker` manifest (composed through the kustomize overlays when the project has them), and upload the bundles and static assets to R2. The render is the second deploy writer beside `kustomize-build` and fills the same ConfigMap contract. An environment deploys its own `[env.<name>]` section, a section mapped to it, or the top level: the environment a mapping names, else the only one left without a section. Environments still left without a section are skipped, and two or more left over with no mapping are refused, naming them.
 
 ## The CPU pin
@@ -39,8 +39,10 @@ The same step writes the step measure, which the pin starts beside every step th
 
 Tasks are referenced by their Tekton `metadata.name`, which is what a pipeline's plain `taskRef` names; the file stem is only where the definition lives.
 
-- `git-clone.yaml` — task `git-clone`: clone the repository at the built commit into the source workspace.
+- `git-clone.yaml` — task `git-clone`: clone the repository at the built commit into the source workspace, for a pipeline whose tasks share one checkout.
 - `buildkit.yaml` — task `buildkit-daemonless`: build and push an OCI image with rootless BuildKit in daemonless mode, its layers on a 20 GiB build disk.
+
+`buildkit-daemonless`, `buildpacks` and `kustomize-build` open with the same `fetch-source` step (a test holds the three equal). With a `source` workspace bound, the task reads the checkout there and the step does nothing. With none bound, the step fetches `git-url` at `git-revision` (sparse, when `sparse-checkout-directories` names folders) into the task's own 5 GiB checkout disk, with the run's git sign-in, so the task needs no disk shared with any other task.
 - `buildpacks.yaml` — task `buildpacks`: build and push an image with a Cloud Native Buildpacks builder.
 - `kustomize-build.yaml` — task `kustomize-build`: render the service's kustomize overlays and store them for the deploy stage.
 - `wrangler-bundle.yaml` — task `wrangler-bundle`: install a Worker project from its lockfile, run its build command, and bundle each environment with the project's own wrangler (`deploy --dry-run --outfile`), reading every module wrangler would upload from its own upload form.
@@ -55,9 +57,14 @@ A repository-resident pipeline references a catalog task by its plain name — n
 
 ```yaml
 tasks:
-  - name: git-checkout
+  - name: render
     taskRef:
-      name: git-clone
+      name: kustomize-build
+    params:
+      - name: git-url
+        value: "$(params.git-url)"
+      - name: git-revision
+        value: "$(params.git-revision)"
 ```
 
 The compiler inlines the task's definition from this catalog when the pipeline is compiled, so the run is self-contained and the record shows exactly what executed. A `taskRef` that uses a remote resolver is refused at compile time with an error naming the task.
@@ -71,4 +78,5 @@ The compiler inlines the task's definition from this catalog when the pipeline i
 - Every step names a script or a command, so the platform can start it through the CPU pin.
 - Secrets are runtime references (secret names, workspace mounts), never values in a definition.
 - A task that runs the team's code (install scripts, a build command, a tool the team installed) holds no credential. A credential goes to a task that runs only this catalog's scripts, as `r2-upload` alone holds the wrangler track's R2 key.
+- A task holds the run's cluster token only when it names one of the run's exports (the manifests ConfigMap, the Worker bundles record) through the param the platform supplies; the platform runs every other task without one. So the pod that runs a team's Dockerfile or Buildpacks build holds none. `wrangler-render` is the one task that both runs the team's code (its wrangler) and writes an export, and it keeps the token for that write.
 - A script step takes its inputs through `env`, never a `$(params.…)` pasted into the script, so a value reaches the script as typed.

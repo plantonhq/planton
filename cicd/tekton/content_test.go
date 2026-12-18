@@ -239,12 +239,17 @@ func runBuildAndPush(t *testing.T, script, buildArgs string) (args []string, out
 			return filepath.Join(dir, "results", strings.TrimSuffix(m[2], ".path"))
 		case m[1] == "workspaces" && m[2] == "source.path":
 			return filepath.Join(dir, "source")
+		case m[1] == "workspaces" && m[2] == "source.bound":
+			return "true"
 		}
 		unknown = append(unknown, ref)
 		return ref
 	})
 	if len(unknown) > 0 {
 		t.Fatalf("build-and-push reads %v, which this test does not supply -- add it to runBuildAndPush", unknown)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "source", "Dockerfile"), []byte("FROM scratch\n"), 0o644); err != nil {
+		t.Fatal(err)
 	}
 	argsFile := filepath.Join(dir, "buildctl-args")
 	stub := "#!/bin/sh\n" +
@@ -646,6 +651,126 @@ func TestContent_onlyTheUploadHoldsTheR2Key(t *testing.T) {
 	}
 }
 
+// The tasks that build an image or render manifests fetch their own source
+// when no source workspace is bound, so a track can give each task a disk of
+// its own and no disk holds a run to one machine. The fetch step opens each
+// of them and is the same step in all three, with the same checkout volume:
+// a fix to one is a fix to all.
+func TestContent_theSourceFetchIsOneStepInEveryTaskThatFetches(t *testing.T) {
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	type fetching struct {
+		Spec struct {
+			Params []struct {
+				Name    string `json:"name"`
+				Default any    `json:"default"`
+			} `json:"params"`
+			Workspaces []struct {
+				Name     string `json:"name"`
+				Optional bool   `json:"optional"`
+			} `json:"workspaces"`
+			Steps   []map[string]any `json:"steps"`
+			Volumes []map[string]any `json:"volumes"`
+		} `json:"spec"`
+	}
+	var referenceStep map[string]any
+	var referenceVolumes []map[string]any
+	for _, stem := range []string{"buildkit", "buildpacks", "kustomize-build"} {
+		var task fetching
+		if err := yaml.Unmarshal(tasks[stem], &task); err != nil {
+			t.Fatalf("parsing task %s: %v", stem, err)
+		}
+		for _, ws := range task.Spec.Workspaces {
+			if ws.Name == "source" && !ws.Optional {
+				t.Errorf("%s requires the source workspace; it must fetch its own source when none is bound", stem)
+			}
+		}
+		for _, want := range []string{"git-url", "git-revision", "sparse-checkout-directories"} {
+			found := false
+			for _, p := range task.Spec.Params {
+				if p.Name == want {
+					found = true
+					if p.Default != "" {
+						t.Errorf("%s param %s must default to empty, so a pipeline that binds the source need not pass it", stem, want)
+					}
+				}
+			}
+			if !found {
+				t.Errorf("%s does not take %s, so it cannot fetch its own source", stem, want)
+			}
+		}
+		if len(task.Spec.Steps) == 0 || task.Spec.Steps[0]["name"] != "fetch-source" {
+			t.Errorf("%s does not open with the fetch-source step", stem)
+			continue
+		}
+		var volumes []map[string]any
+		for _, v := range task.Spec.Volumes {
+			if v["name"] == "checkout" || v["name"] == "fetch-home" {
+				volumes = append(volumes, v)
+			}
+		}
+		if referenceStep == nil {
+			referenceStep, referenceVolumes = task.Spec.Steps[0], volumes
+			continue
+		}
+		if !reflect.DeepEqual(task.Spec.Steps[0], referenceStep) {
+			t.Errorf("%s's fetch-source step differs from buildkit's; the three copies are one step", stem)
+		}
+		if !reflect.DeepEqual(volumes, referenceVolumes) {
+			t.Errorf("%s's checkout volumes %v differ from buildkit's %v", stem, volumes, referenceVolumes)
+		}
+	}
+}
+
+// The image tracks share no disk: neither declares a workspace, so the
+// platform binds no volume claim, Tekton makes no affinity assistant, and
+// the build and the render each fetch the commit themselves and start
+// together, wherever there is room.
+func TestContent_theImageTracksShareNoDisk(t *testing.T) {
+	for _, track := range imageTracks {
+		raw, ok := Track(track)
+		if !ok {
+			t.Fatalf("there is no %s track", track)
+		}
+		var pipeline struct {
+			Spec struct {
+				Workspaces []map[string]any `json:"workspaces"`
+				Tasks      []struct {
+					Name       string           `json:"name"`
+					RunAfter   []string         `json:"runAfter"`
+					Workspaces []map[string]any `json:"workspaces"`
+					Params     []struct {
+						Name  string `json:"name"`
+						Value string `json:"value"`
+					} `json:"params"`
+				} `json:"tasks"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+			t.Fatalf("parsing the %s track: %v", track, err)
+		}
+		if len(pipeline.Spec.Workspaces) > 0 {
+			t.Errorf("the %s track declares workspaces %v; a shared disk holds a run to one machine", track, pipeline.Spec.Workspaces)
+		}
+		for _, task := range pipeline.Spec.Tasks {
+			if len(task.Workspaces) > 0 || len(task.RunAfter) > 0 {
+				t.Errorf("the %s track's task %s waits on or shares something (runAfter %v, workspaces %v); each task fetches its own source", track, task.Name, task.RunAfter, task.Workspaces)
+			}
+			passed := map[string]string{}
+			for _, p := range task.Params {
+				passed[p.Name] = p.Value
+			}
+			for _, want := range []string{"git-url", "git-revision", "sparse-checkout-directories"} {
+				if passed[want] != "$(params."+want+")" {
+					t.Errorf("the %s track's task %s is not handed %s, so it cannot fetch the commit", track, task.Name, want)
+				}
+			}
+		}
+	}
+}
+
 // Every image the content can run is digest-pinned: the tag documents
 // intent, the digest is what the cluster pulls, so a build is reproducible
 // and immune to upstream tag mutation -- and the derived allowlist an
@@ -717,6 +842,8 @@ var reviewedLedger = []string{
 	"v17 8e0da9168b5a5ce7aed6e68a2417f638d6ed1419c69db1ad2feb3be1bcf6d3f3",
 	"v18 651a46fffd770a82b2fc9fbfcb619bb22c8bc746152403697e1ecc18a7456638",
 	"v19 ae55f29ab7d5a778cc6dd21e664bd327fd61da123ec963488be47c10d8dbc2d9",
+	"v20 f1c9739a283b04a6aa0a056c69753bd90df51a707294fc8ca5b3bb82594cc179",
+	"v21 0427e5c267c3f323f42bb912b3a7ceb83f2c1865d3fd528f85e18c02d163e82b",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

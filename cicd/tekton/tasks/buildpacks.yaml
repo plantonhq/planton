@@ -18,7 +18,11 @@ spec:
 
   workspaces:
     - name: source
-      description: Directory where application source is located.
+      description: >-
+        Source code another task already fetched. Leave it unbound and pass
+        git-url and git-revision, and the task fetches the source itself into
+        a disk of its own, so it shares no disk with any other task.
+      optional: true
     - name: cache
       description: Directory where cache is stored (when no cache image is provided).
       optional: true
@@ -78,6 +82,19 @@ spec:
         too, on the same digest. A tag an image cannot carry (release/1.4) is
         said and left off: the image keeps its commit's name only.
       default: ""
+    - name: git-url
+      description: >-
+        The repository to fetch when no source workspace is bound. Empty with
+        no workspace bound fails the task, naming both ways to give it source.
+      default: ""
+    - name: git-revision
+      description: The commit (or branch, or tag) to fetch when no source workspace is bound.
+      default: ""
+    - name: sparse-checkout-directories
+      description: >-
+        Comma-separated directory patterns to fetch, when no source workspace
+        is bound; empty fetches the whole repository.
+      default: ""
     - name: REGISTRY_SIGN_IN_EXPIRES_AT
       description: >-
         When the registry sign-in this build pushes with stops being
@@ -113,6 +130,62 @@ spec:
         value: "0.9"
 
   steps:
+    # ------------------- fetch the source ---------------------
+    # With no source workspace bound, the task fetches the commit itself, into
+    # a disk of its own: it shares no disk with any other task, so nothing
+    # holds it to one machine. With the workspace bound, the task reads the
+    # checkout there and this step does nothing. The same step opens
+    # buildkit-daemonless, buildpacks and kustomize-build; a test holds the
+    # three equal.
+    - name: fetch-source
+      image: ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      env:
+        # Tekton puts the run's git sign-in in the step's home before it starts.
+        - name: HOME
+          value: /home/git
+        - name: SOURCE_BOUND
+          value: $(workspaces.source.bound)
+        - name: GIT_URL
+          value: $(params.git-url)
+        - name: GIT_REVISION
+          value: $(params.git-revision)
+        - name: SPARSE_CHECKOUT_DIRECTORIES
+          value: $(params.sparse-checkout-directories)
+      volumeMounts:
+        - name: fetch-home
+          mountPath: /home/git
+        - name: checkout
+          mountPath: /workspace/checkout
+      script: |
+        #!/usr/bin/env sh
+        set -eu
+        if [ "$SOURCE_BOUND" = "true" ]; then
+          echo "The source workspace is bound, so this task builds from the checkout it holds."
+          exit 0
+        fi
+        if [ -z "$GIT_URL" ]; then
+          echo "No source workspace is bound and no git-url is given, so this task has nothing to build from: bind the source workspace, or pass git-url and git-revision." >&2
+          exit 1
+        fi
+        # The checkout goes into a folder this step creates and owns: the
+        # disk's own root belongs to the machine, and its mode cannot be
+        # changed from here.
+        git config --global --add safe.directory /workspace/checkout/source
+        /ko-app/git-init \
+          -url="$GIT_URL" \
+          -revision="$GIT_REVISION" \
+          -path=/workspace/checkout/source \
+          -depth=1 \
+          -submodules=true \
+          -sparseCheckoutDirectories="$SPARSE_CHECKOUT_DIRECTORIES"
+        # The steps after this one run as other users (BuildKit as 1000, the
+        # Buildpacks lifecycle as root), and every one of them reads the
+        # checkout.
+        chmod -R a+rX /workspace/checkout/source
+
     - name: prepare
       image: docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9
       args:
@@ -148,12 +221,17 @@ spec:
           chown -R "$(params.USER_ID):$(params.GROUP_ID)" "$(workspaces.cache.path)"
         fi
 
-        for path in "/tekton/home" "/layers" "$(workspaces.source.path)"; do
+        # The source is the bound workspace's, or the checkout this task
+        # fetched itself.
+        source_dir="$(workspaces.source.path)"
+        [[ "$(workspaces.source.bound)" == "true" ]] || source_dir=/workspace/checkout/source
+
+        for path in "/tekton/home" "/layers" "$source_dir"; do
           echo "> Setting permissions on '$path'..."
           chown -R "$(params.USER_ID):$(params.GROUP_ID)" "$path"
 
-          if [[ "$path" == "$(workspaces.source.path)" ]]; then
-              chmod 775 "$(workspaces.source.path)"
+          if [[ "$path" == "$source_dir" ]]; then
+              chmod 775 "$source_dir"
           fi
         done
 
@@ -188,6 +266,8 @@ spec:
           mountPath: /layers
         - name: $(params.PLATFORM_DIR)
           mountPath: /platform
+        - name: checkout
+          mountPath: /workspace/checkout
 
 
     - name: create
@@ -202,8 +282,12 @@ spec:
       script: |
         #!/bin/sh
         set -u
+        # The source is the bound workspace's, or the checkout this task
+        # fetched itself.
+        source_dir="$(workspaces.source.path)"
+        [ "$(workspaces.source.bound)" = "true" ] || source_dir=/workspace/checkout/source
         set -- \
-          "-app=$(workspaces.source.path)/$(params.SOURCE_SUBPATH)" \
+          "-app=$source_dir/$(params.SOURCE_SUBPATH)" \
           "-cache-dir=$(workspaces.cache.path)" \
           "-cache-image=$(params.CACHE_IMAGE)" \
           "-uid=$(params.USER_ID)" \
@@ -255,6 +339,8 @@ spec:
           mountPath: /layers
         - name: $(params.PLATFORM_DIR)
           mountPath: /platform
+        - name: checkout
+          mountPath: /workspace/checkout
       securityContext:
         runAsUser: 0
         runAsGroup: 0
@@ -288,5 +374,15 @@ spec:
   volumes:
     - name: empty-dir
       emptyDir: {}
+    # Every build gets the same 20 GiB of build disk, whatever its size; a
+    # build that writes more is stopped alone, never the machine it runs on.
     - name: layers-dir
+      emptyDir:
+        sizeLimit: 20Gi
+    # The checkout this task fetches when no source workspace is bound,
+    # capped at the 5 GiB the shared source disk always gave a build.
+    - name: checkout
+      emptyDir:
+        sizeLimit: 5Gi
+    - name: fetch-home
       emptyDir: {}

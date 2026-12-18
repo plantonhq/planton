@@ -26,6 +26,10 @@ KubernetesTektonOperator before this resource, or the finalizers strand
 and deletion hangs. Any teardown or namespace-move proposal must sequence
 these deliberately.
 
+## Co-scheduling decides whether builds spread
+
+`coschedule` decides which pods Tekton holds on one machine. Under `workspaces` (the default) only the tasks of one run that share a volume claim are held together, so a run whose tasks fetch their own source (Planton's own image tracks do) has no claim and no affinity assistant: each task lands wherever there is room, and a burst of builds grows the cluster through its autoscaler. Under `pipelineruns` or `isolate-pipelinerun` Tekton creates an affinity assistant for every run, claim or not, and pins all of a run's pods to one machine, so builds never spread. `disabled` holds nothing together, and a run whose parallel tasks share one ReadWriteOnce claim then fails to attach it on the second machine. Keep the default unless a pipeline of your own needs otherwise.
+
 ## Operator prerequisite
 
 KubernetesTektonOperator is installed with automatic component

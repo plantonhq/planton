@@ -29,29 +29,120 @@ spec:
       type: string
       description: Optional owner identifier label value to apply to the ConfigMap.
       default: ""
+    # ────────────────────────────────────────────────────────────────
+    - name: git-url
+      type: string
+      description: >-
+        The repository to fetch when no source workspace is bound. Empty with
+        no workspace bound fails the task, naming both ways to give it source.
+      default: ""
+    - name: git-revision
+      type: string
+      description: The commit (or branch, or tag) to fetch when no source workspace is bound.
+      default: ""
+    - name: sparse-checkout-directories
+      type: string
+      description: >-
+        Comma-separated directory patterns to fetch, when no source workspace
+        is bound; empty fetches the whole repository. An overlay may read any
+        file of the checkout, so fetch every folder the service's manifests
+        read, not only the kustomize tree.
+      default: ""
   workspaces:
     - name: source
-      description: Directory where application source is located.
+      description: >-
+        Source code another task already fetched. Leave it unbound and pass
+        git-url and git-revision, and the task fetches the source itself into
+        a disk of its own, so it shares no disk with any other task.
+      optional: true
 
   # A light task sizes itself, so a build's size never applies to it. Rendering
-  # the overlays peaked under 25 MB over 30 days of builds.
+  # the overlays peaked under 25 MB over 30 days of builds; fetching the source
+  # is what needs the memory: a clone of a large monorepo peaked at 0.93 GB
+  # over 30 days of builds, and 2 GiB holds it with room. The checkout of a
+  # service's folders is small, and its disk is capped at 5 GiB.
   stepTemplate:
     computeResources:
       requests:
         cpu: 100m
         memory: 128Mi
+        ephemeral-storage: 512Mi
       limits:
         cpu: "1"
-        memory: 512Mi
+        memory: 2Gi
   steps:
+    # ------------------- fetch the source ---------------------
+    # With no source workspace bound, the task fetches the commit itself, into
+    # a disk of its own: it shares no disk with any other task, so nothing
+    # holds it to one machine. With the workspace bound, the task reads the
+    # checkout there and this step does nothing. The same step opens
+    # buildkit-daemonless, buildpacks and kustomize-build; a test holds the
+    # three equal.
+    - name: fetch-source
+      image: ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      env:
+        # Tekton puts the run's git sign-in in the step's home before it starts.
+        - name: HOME
+          value: /home/git
+        - name: SOURCE_BOUND
+          value: $(workspaces.source.bound)
+        - name: GIT_URL
+          value: $(params.git-url)
+        - name: GIT_REVISION
+          value: $(params.git-revision)
+        - name: SPARSE_CHECKOUT_DIRECTORIES
+          value: $(params.sparse-checkout-directories)
+      volumeMounts:
+        - name: fetch-home
+          mountPath: /home/git
+        - name: checkout
+          mountPath: /workspace/checkout
+      script: |
+        #!/usr/bin/env sh
+        set -eu
+        if [ "$SOURCE_BOUND" = "true" ]; then
+          echo "The source workspace is bound, so this task builds from the checkout it holds."
+          exit 0
+        fi
+        if [ -z "$GIT_URL" ]; then
+          echo "No source workspace is bound and no git-url is given, so this task has nothing to build from: bind the source workspace, or pass git-url and git-revision." >&2
+          exit 1
+        fi
+        # The checkout goes into a folder this step creates and owns: the
+        # disk's own root belongs to the machine, and its mode cannot be
+        # changed from here.
+        git config --global --add safe.directory /workspace/checkout/source
+        /ko-app/git-init \
+          -url="$GIT_URL" \
+          -revision="$GIT_REVISION" \
+          -path=/workspace/checkout/source \
+          -depth=1 \
+          -submodules=true \
+          -sparseCheckoutDirectories="$SPARSE_CHECKOUT_DIRECTORIES"
+        # The steps after this one run as other users (BuildKit as 1000, the
+        # Buildpacks lifecycle as root), and every one of them reads the
+        # checkout.
+        chmod -R a+rX /workspace/checkout/source
+
     - name: kustomize-build
       image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17
+      volumeMounts:
+        - name: checkout
+          mountPath: /workspace/checkout
       script: |
         #!/usr/bin/env bash
         set -euxo pipefail
 
-        # Path to overlays directory inside the workspace
-        overlays_dir="/workspace/source/$(params.project-root)/$(params.kustomize-base-directory)/overlays"
+        # The source is the bound workspace's, or the checkout this task
+        # fetched itself.
+        source_dir="$(workspaces.source.path)"
+        [[ "$(workspaces.source.bound)" == "true" ]] || source_dir=/workspace/checkout/source
+
+        # Path to overlays directory inside the source
+        overlays_dir="$source_dir/$(params.project-root)/$(params.kustomize-base-directory)/overlays"
 
         # Helper: label the ConfigMap if label params were provided
         label_configmap() {
@@ -74,7 +165,7 @@ spec:
         fi
 
         # Change into the kustomize base directory
-        cd "/workspace/source/$(params.project-root)/$(params.kustomize-base-directory)"
+        cd "$source_dir/$(params.project-root)/$(params.kustomize-base-directory)"
 
         # Prepare kubectl create configmap arguments
         KCM_ARGS=( "create" "configmap" "$(params.config-map-name)"
@@ -123,3 +214,11 @@ spec:
         # Create/update the ConfigMap
         "${KUBECTL_BIN:-kubectl}" "${KCM_ARGS[@]}" | kubectl apply -f -
         label_configmap
+  volumes:
+    # The checkout this task fetches when no source workspace is bound,
+    # capped at the 5 GiB the shared source disk always gave a build.
+    - name: checkout
+      emptyDir:
+        sizeLimit: 5Gi
+    - name: fetch-home
+      emptyDir: {}

@@ -61,28 +61,32 @@ spec:
     - name: buildkitImage          # override only if needed
       type: string
       default: "moby/buildkit:v0.23.2-rootless@sha256:cab936745de5d673465948f1e93ff4d6e372bbe33f218afd3314eba45a6f85a9"
-    # --- new parameters ---
-    - name: dockerfile-config-map-name
+    # --- the source, when no workspace holds it ---
+    - name: git-url
       type: string
-      description: Name of the ConfigMap that will store the Dockerfile content.
-    - name: dockerfile-config-map-namespace
-      type: string
-      description: Namespace in which to create/update the ConfigMap. Callers
-        pass the run's own namespace -- there is deliberately no default, so
-        a build can never write into a namespace it does not execute in.
-    - name: owner-identifier-label-key
-      type: string
-      description: Optional owner identifier label key to add to the ConfigMap
+      description: >-
+        The repository to fetch when no source workspace is bound. Empty with
+        no workspace bound fails the task, naming both ways to give it source.
       default: ""
-    - name: owner-identifier-label-value
+    - name: git-revision
       type: string
-      description: Optional owner identifier label value
+      description: The commit (or branch, or tag) to fetch when no source workspace is bound.
+      default: ""
+    - name: sparse-checkout-directories
+      type: string
+      description: >-
+        Comma-separated directory patterns to fetch, when no source workspace
+        is bound; empty fetches the whole repository.
       default: ""
 
   # ------------------------------ workspaces -----------------------------
   workspaces:
-    - name: source                 # mandatory source workspace
-      description: Source code
+    - name: source                 # the checkout, when another task fetched it
+      description: >-
+        Source code another task already fetched. Leave it unbound and pass
+        git-url and git-revision, and the task fetches the source itself into
+        a disk of its own, so it shares no disk with any other task.
+      optional: true
     - name: dockerconfig           # optional registry creds
       optional: true
       description: Holds .docker/config.json
@@ -107,37 +111,65 @@ spec:
 
   # ------------------------------ steps ---------------------------------
   steps:
-    # ------------------- export Dockerfile ---------------------
-    - name: export-dockerfile
-      image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17
+    # ------------------- fetch the source ---------------------
+    # With no source workspace bound, the task fetches the commit itself, into
+    # a disk of its own: it shares no disk with any other task, so nothing
+    # holds it to one machine. With the workspace bound, the task reads the
+    # checkout there and this step does nothing. The same step opens
+    # buildkit-daemonless, buildpacks and kustomize-build; a test holds the
+    # three equal.
+    - name: fetch-source
+      image: ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      env:
+        # Tekton puts the run's git sign-in in the step's home before it starts.
+        - name: HOME
+          value: /home/git
+        - name: SOURCE_BOUND
+          value: $(workspaces.source.bound)
+        - name: GIT_URL
+          value: $(params.git-url)
+        - name: GIT_REVISION
+          value: $(params.git-revision)
+        - name: SPARSE_CHECKOUT_DIRECTORIES
+          value: $(params.sparse-checkout-directories)
+      volumeMounts:
+        - name: fetch-home
+          mountPath: /home/git
+        - name: checkout
+          mountPath: /workspace/checkout
       script: |
-        #!/usr/bin/env bash
-        set -euo pipefail
-
-        dockerfile_path="$(workspaces.source.path)/$(params.contextDir)/$(params.dockerfilePath)"
-        if [[ ! -f "$dockerfile_path" ]]; then
-          echo "Dockerfile not found at $dockerfile_path"
+        #!/usr/bin/env sh
+        set -eu
+        if [ "$SOURCE_BOUND" = "true" ]; then
+          echo "The source workspace is bound, so this task builds from the checkout it holds."
+          exit 0
+        fi
+        if [ -z "$GIT_URL" ]; then
+          echo "No source workspace is bound and no git-url is given, so this task has nothing to build from: bind the source workspace, or pass git-url and git-revision." >&2
           exit 1
         fi
-
-        echo "Creating/updating ConfigMap '$(params.dockerfile-config-map-name)'..."
-        encoded="$(base64 -w 0 "$dockerfile_path")"
-
-        kubectl create configmap "$(params.dockerfile-config-map-name)" \
-          --namespace "$(params.dockerfile-config-map-namespace)" \
-          --from-literal=Dockerfile="$encoded" \
-          --dry-run=client -o yaml | kubectl apply -f -
-
-        if [[ -n "$(params.owner-identifier-label-key)" && -n "$(params.owner-identifier-label-value)" ]]; then
-          kubectl label configmap "$(params.dockerfile-config-map-name)" \
-            --namespace "$(params.dockerfile-config-map-namespace)" \
-            "$(params.owner-identifier-label-key)=$(params.owner-identifier-label-value)" --overwrite
-        fi
+        # The checkout goes into a folder this step creates and owns: the
+        # disk's own root belongs to the machine, and its mode cannot be
+        # changed from here.
+        git config --global --add safe.directory /workspace/checkout/source
+        /ko-app/git-init \
+          -url="$GIT_URL" \
+          -revision="$GIT_REVISION" \
+          -path=/workspace/checkout/source \
+          -depth=1 \
+          -submodules=true \
+          -sparseCheckoutDirectories="$SPARSE_CHECKOUT_DIRECTORIES"
+        # The steps after this one run as other users (BuildKit as 1000, the
+        # Buildpacks lifecycle as root), and every one of them reads the
+        # checkout.
+        chmod -R a+rX /workspace/checkout/source
 
     # ------------------- build and push image ---------------------
     - name: build-and-push
       image: "$(params.buildkitImage)"
-      workingDir: "$(workspaces.source.path)/$(params.contextDir)"
       # BuildKit's own unprivileged shape: rootless BuildKit as its image's
       # user, with no extra privilege. Every process a build runs stays in
       # this step's container, so the size the platform gives the task bounds
@@ -161,6 +193,8 @@ spec:
       volumeMounts:
         - name: layers-dir
           mountPath: /home/user/.local/share/buildkit
+        - name: checkout
+          mountPath: /workspace/checkout
       env:
         - name: DOCKER_CONFIG
           value: "$(workspaces.dockerconfig.path)"
@@ -201,6 +235,18 @@ spec:
           *) node_arch="$(uname -m)" ;;
         esac
         printf '%s' "$node_arch" > "$(results.build-node-architecture.path)"
+
+        # The source is the bound workspace's, or the checkout this task
+        # fetched itself.
+        source_dir="$(workspaces.source.path)"
+        [ "$(workspaces.source.bound)" = "true" ] || source_dir=/workspace/checkout/source
+        context="$source_dir/$(params.contextDir)"
+        if [ ! -f "$context/$(params.dockerfilePath)" ]; then
+          set +x
+          echo "Dockerfile not found at $context/$(params.dockerfilePath)" >&2
+          exit 1
+        fi
+        cd "$context"
 
         # The pod's fsGroup gives every folder in the layer volume group 0 and
         # the group bit, and rootless BuildKit cannot map group 0: overlayfs
@@ -275,8 +321,8 @@ spec:
           --frontend=gateway.v0 \
           --opt source=docker/dockerfile:1 \
           --opt filename=$(params.dockerfilePath) \
-          --local context=$(workspaces.source.path)/$(params.contextDir) \
-          --local dockerfile=$(workspaces.source.path)/$(params.contextDir) \
+          --local context="$context" \
+          --local dockerfile="$context" \
           $extra_opts "$@" \
           --output "type=image,\"name=$names\",push=$(params.push)" \
           --metadata-file /tmp/build-metadata.json \
@@ -321,3 +367,10 @@ spec:
     - name: layers-dir
       emptyDir:
         sizeLimit: 20Gi
+    # The checkout this task fetches when no source workspace is bound,
+    # capped at the 5 GiB the shared source disk always gave a build.
+    - name: checkout
+      emptyDir:
+        sizeLimit: 5Gi
+    - name: fetch-home
+      emptyDir: {}
