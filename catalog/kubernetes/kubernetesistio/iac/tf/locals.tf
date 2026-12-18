@@ -20,7 +20,9 @@ locals {
   # cross-engine chart-name drift deploys two different products from one
   # manifest. Istio versions its charts in lockstep with the product, so one
   # version pin drives all releases.
-  helm_chart_repo = "https://istio-release.storage.googleapis.com/charts"
+  # Istio's own chart repository since it retired istio-release.storage.googleapis.com in December
+  # 2026 (https://istio.io/latest/blog/2026/retirement-of-gcp/); the old address answers 403.
+  helm_chart_repo = "https://blob.istio.io/istio-release/charts"
 
   # Version resolved to the pinned default when unset, so both engines
   # install the same charts whether or not the platform's defaulting

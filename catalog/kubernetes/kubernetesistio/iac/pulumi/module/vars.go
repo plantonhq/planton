@@ -51,7 +51,9 @@ var vars = struct {
 	// DefaultTrustDomain mirrors upstream MeshConfig's default.
 	DefaultTrustDomain string
 }{
-	HelmRepo: "https://istio-release.storage.googleapis.com/charts",
+	// Istio's own chart repository since it retired istio-release.storage.googleapis.com in
+	// December 2026 (https://istio.io/latest/blog/2026/retirement-of-gcp/); the old address answers 403.
+	HelmRepo: "https://blob.istio.io/istio-release/charts",
 
 	BaseChart:    "base",
 	IstiodChart:  "istiod",

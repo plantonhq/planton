@@ -2,7 +2,7 @@
 
 Installs the Istio control plane from the official Helm charts (`base`,
 `istiod`, and in ambient mode `cni` + `ztunnel`, all at one pinned version
-from `https://istio-release.storage.googleapis.com/charts`) as real Helm
+from `https://blob.istio.io/istio-release/charts`) as real Helm
 releases, in upstream's own order.
 
 ## Resources Created

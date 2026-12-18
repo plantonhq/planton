@@ -35,6 +35,17 @@ spec:
         reach: target
         privilege: ordinary
         notes: Lifecycle of aws_eks_addon after creation, common to both source arms (the Pulumi module drives the same provider through the pulumi-aws bridge). Describe serves plan/refresh; Update changes version, configuration_values, conflict handling, and the IAM wiring in place (addon_name and namespace_config are create-time immutable and replace via Delete+Create); Tag/Untag/ListTags reconcile and read the platform's identity tags on the addon ARN (cluster/addon-name/uuid path -- the single trailing wildcard covers it). Update and Delete additionally authorize on the podidentityassociation ARN when associations are managed, so that pattern stays granted here too.
+      - sid: ManageAddonPodIdentityAssociations
+        actions:
+          - eks:CreatePodIdentityAssociation
+          - eks:DeletePodIdentityAssociation
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+          - arn:aws:eks:*:*:podidentityassociation/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Required whenever spec.pod_identity_associations is set: CreateAddon and UpdateAddon create each association through EKS's own association API, and UpdateAddon and DeleteAddon remove the ones they drop, so AWS checks the caller for those actions beside the add-on's. Create authorizes on the CLUSTER ARN (the association's own ARN does not exist yet) and Delete on the podidentityassociation ARN, per the service reference. Met live on demo 2026-12-19: CreateAddon with an association was refused 'not authorized to perform: eks:CreatePodIdentityAssociation on resource: arn:aws:eks:us-east-1:<account>:cluster/<name>'. An add-on without associations never exercises this statement."
       - sid: PassAddonRolesToEks
         actions:
           - iam:PassRole

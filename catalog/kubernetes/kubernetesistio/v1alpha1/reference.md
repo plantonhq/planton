@@ -10,7 +10,7 @@
 
 **KubernetesIstioSpec** installs the Istio service-mesh CONTROL PLANE from the
 official Helm charts (`base` + `istiod`, plus `cni` + `ztunnel` in ambient mode,
-all from https://istio-release.storage.googleapis.com/charts). istiod is the
+all from https://blob.istio.io/istio-release/charts). istiod is the
 mesh's brain: it validates mesh configuration, issues workload certificates, and
 programs the data plane (sidecar proxies, ambient node proxies, and gateways).
 
