@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "awsresourcetypes",
+    srcs = ["awsresourcetypes.go"],
+    embedsrcs = ["aws-resource-types.yaml"],
+    importpath = "github.com/plantonhq/planton/pkg/iac/actioninventory/awsresourcetypes",
+    visibility = ["//visibility:public"],
+    deps = ["@in_gopkg_yaml_v3//:yaml_v3"],
+)
+
+go_test(
+    name = "awsresourcetypes_test",
+    srcs = ["awsresourcetypes_test.go"],
+    embed = [":awsresourcetypes"],
+    deps = ["//pkg/iac/permissions"],
+)

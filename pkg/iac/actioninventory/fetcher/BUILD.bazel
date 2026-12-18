@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "assignableroles.go",
         "auth0.go",
+        "awsresourcetypes.go",
         "azure.go",
         "cloudflare.go",
         "digitalocean.go",
@@ -15,6 +16,7 @@ go_library(
     visibility = ["//visibility:private"],
     deps = [
         "//pkg/iac/actioninventory",
+        "//pkg/iac/actioninventory/awsresourcetypes",
         "//pkg/iac/permissions",
     ],
 )

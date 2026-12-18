@@ -27,7 +27,12 @@
 // them (non_scopable_actions) so the scopability gate can refuse the
 // quietest least-privilege mistake: a statement scoped to an ARN pattern
 // its own actions can never match, which reads tighter than required and
-// denies at runtime instead.
+// denies at runtime instead. Which resource types each of those actions
+// applies to, and each type's ARN formats, is a snapshot of its own in the
+// awsresourcetypes sub-package, refreshed by its own arm from the same
+// reference: it is embedded for the readers of a grant (the runner's
+// reading of AWS's policy simulator), and a package of its own keeps it out
+// of this one's many importers.
 //
 // Azure is the second arm, read from ARM's provider-operations metadata
 // (the inventory behind `az provider operation list`). Azure separates

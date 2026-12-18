@@ -48,6 +48,7 @@ var arms = []struct {
 	refresh  func(repoRoot string) error
 }{
 	{"aws", refreshAws},
+	{"aws-resource-types", refreshAwsResourceTypes},
 	{"azure", refreshAzure},
 	{"gcp", refreshGcp},
 	{"cloudflare", refreshCloudflare},
