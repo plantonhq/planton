@@ -1476,7 +1476,8 @@ questions:
       Planton never grows a size a person named: when it runs out of memory
       the run says which size to name next. A named size above the build
       cluster's largest is refused before anything runs (never_fits), and any
-      value other than small, medium, large or xlarge is unknown_build_size.
+      value other than xsmall, small, medium, large or xlarge is
+      unknown_build_size.
     checks:
       - skill: planton
         file: references/service.managed-pipelines.md
@@ -1577,25 +1578,49 @@ questions:
   - id: leader-what-do-our-builds-use
     persona: engineering leader
     question: >
-      What do our builds use, service by service, this month? Does Planton
-      show a cost?
+      Where do our build minutes go this month? Does Planton show a cost?
     answer: >
       Build Usage (organization settings), `planton service usage` and the
-      agent tool `get_build_usage` show, per service and UTC month, the
-      builds, how many Planton rebuilt and how many ran out of memory, the
-      time at each size and the month's peak with the run that held it. A
-      build counts in the month its build ended, and a deleted service's
-      history stays. It is usage only: no price.
+      agent tool `get_build_usage` show, per UTC month, the minutes by size,
+      by service and by task, with the CPU and memory builds used against
+      what their size reserved, how many Planton rebuilt or ran out of
+      memory, and the peaks with their runs. For minutes on Planton's hosted
+      build machines they add what those minutes would cost at GitHub
+      Actions' published rates for the same machine shape, beside $0 on
+      Planton: Planton bills no build minute and states no rate of its own.
+      Builds on the organization's own cluster carry no figure.
     checks:
       - skill: planton
         file: references/service.managed-pipelines.md
-        pattern: 'An organization''s builds add up by service and month\.'
+        pattern: 'An organization''s build minutes add up by size, by service and by task, month by month\.'
       - skill: planton
         file: references/service.managed-pipelines.md
-        pattern: '`planton service usage \[service\] \[--month YYYY-MM \| --since YYYY-MM\]`'
+        pattern: '`planton service usage \[service\] \[--month YYYY-MM \| --since YYYY-MM\] \[--by size\|service\|task\]`'
       - skill: planton
         file: references/service.managed-pipelines.md
-        pattern: 'holds no price'
+        pattern: 'Planton bills no build minute, and states no rate of its own'
       - skill: planton
         file: references/service.build-failures.md
-        pattern: 'It is usage, never a price\.'
+        pattern: 'never a Planton price'
+
+  - id: platform-engineer-custom-build-size
+    persona: platform engineer
+    question: >
+      Our test job needs 3 CPUs and 24 GiB, and a lint task needs one CPU.
+      How do we size them without paying for Large?
+    answer: >
+      Set the service's Build Size to Custom: `spec.build.size: custom` with
+      `spec.build.custom_size` (`cpus: 3`, `memory: 24Gi`); every build runs
+      at exactly that, and Planton never grows it. For a light task, pick
+      Extra Small (`xsmall`, 1 CPU and 4 GiB) by naming it on the Task, or
+      give its steps their own CPU and memory limits: the task then runs at a
+      Custom size of its own, its largest step's limits. A Custom size the
+      build cluster's largest size cannot hold is refused before anything
+      runs.
+    checks:
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'or Custom \(the whole CPUs and GiB set in `spec\.build\.custom_size`'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'runs at a Custom size of its own: its largest step''s CPU limit and its largest step''s memory limit'

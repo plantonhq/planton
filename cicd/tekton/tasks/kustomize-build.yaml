@@ -56,20 +56,24 @@ spec:
         a disk of its own, so it shares no disk with any other task.
       optional: true
 
-  # A light task sizes itself, so a build's size never applies to it. Rendering
-  # the overlays peaked under 25 MB over 30 days of builds; fetching the source
-  # is what needs the memory: a clone of a large monorepo peaked at 0.93 GB
-  # over 30 days of builds, and 2 GiB holds it with room. The checkout of a
-  # service's folders is small, and its disk is capped at 5 GiB.
+  # A light task sizes itself, so a build's size never applies to it: its
+  # step limits make its own Custom size, reserved whole as the task's request
+  # and limit, so it reserves exactly what it may use. Measured across 69
+  # builds of a large monorepo's services (fetching the sparse checkout, then
+  # rendering the overlays), the memory it held peaked at 114 MiB and its CPU
+  # averaged at most 0.72 of a core; 512 MiB holds that with room (the file
+  # cache a clone leaves is reclaimed, never counted against it), and one CPU
+  # is the least a pinned step runs on. The checkout of a service's folders
+  # is small, and its own volume caps it at 5 GiB, so the task declares no
+  # disk of its own.
   stepTemplate:
     computeResources:
       requests:
-        cpu: 100m
-        memory: 128Mi
-        ephemeral-storage: 512Mi
+        cpu: "1"
+        memory: 512Mi
       limits:
         cpu: "1"
-        memory: 2Gi
+        memory: 512Mi
   steps:
     # ------------------- fetch the source ---------------------
     # With no source workspace bound, the task fetches the commit itself, into

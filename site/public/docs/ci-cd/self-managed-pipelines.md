@@ -144,7 +144,7 @@ The platform binds `source` when your pipeline declares it — one disk your clo
 
 ## Sizing a Task
 
-Every task in your pipeline runs at the service's build size unless it says otherwise. Give one task its own size with the annotation `services.planton.dev/build-size` (`small`, `medium`, `large` or `xlarge`) on its Task, or on an inline task's spec:
+Every task in your pipeline runs at the service's build size unless it says otherwise. Give one task its own size with the annotation `services.planton.dev/build-size` (`xsmall`, `small`, `medium`, `large` or `xlarge`) on its Task, or on an inline task's spec:
 
 ```yaml
 apiVersion: tekton.dev/v1
@@ -155,7 +155,7 @@ metadata:
     services.planton.dev/build-size: large
 ```
 
-That task runs at exactly that size on every build and is never grown. A task whose steps each declare their own CPU and memory keeps them. A size, or a task's own ask, that no machine of the build cluster holds ends the run before anything starts, naming the largest size that fits. See [Build Sizes](/docs/ci-cd/build-sizes).
+That task runs at exactly that size on every build and is never grown. A task whose steps each declare their own CPU and memory limits runs at a Custom size of its own: its largest step's CPU limit and its largest step's memory limit, reserved once for the task, and never grown. A size, or a task's own Custom size, that no machine of the build cluster holds ends the run before anything starts, naming the largest size that fits. See [Build Sizes](/docs/ci-cd/build-sizes).
 
 ## The Cluster Token
 

@@ -59,10 +59,11 @@ planton service runs [service]            # everything that ran, newest first: e
 planton service logs <service> <number>   # one run's build log, each earlier attempt marked
 planton get <svcpipe_id> -o yaml          # one run's record: status.buildStage.attempts[] holds each
                                           # attempt's size, sizedBy, endCause, statusReason and usage
-planton service usage [service] [--month YYYY-MM | --since YYYY-MM]
-                                          # what builds used by service and UTC month (default: this
-                                          # month): builds, rebuilt, out of memory, time at each size,
-                                          # the month's peak and its run; usage only, never a price
+planton service usage [service] [--month YYYY-MM | --since YYYY-MM] [--by size|service|task]
+                                          # where build minutes go by UTC month (default: this month,
+                                          # by size): minutes, CPU and memory used against what each
+                                          # size reserved, rebuilt and out of memory, peaks; on Planton's
+                                          # machines, their value at GitHub Actions' rates beside $0
 planton search connections                # provider connections (which clouds/clusters)
 planton search infra-components --all-envs -o json  # deployed infra components in every environment;
                                           # an answer with only indexFreshness means none
