@@ -138,9 +138,24 @@ spec:
 
 ## Workspaces
 
-The platform binds `source`, the cloned repository, for every build — declare it and pass it to your tasks — and `secrets`, the build secrets your Service names, one file each. A pipeline that requires any other workspace is refused at compile time — declare it `optional: true` or drop it.
+The platform binds `source` when your pipeline declares it — one disk your clone task fills and the tasks you pass it to share — and `secrets`, the build secrets your Service names, one file each. A pipeline that requires any other workspace is refused at compile time — declare it `optional: true` or drop it.
 
 `source` is one disk every task that binds it shares, so those tasks run on one machine. The catalog's `buildkit-daemonless`, `buildpacks` and `kustomize-build` need no shared disk: leave their `source` unbound and pass them `git-url`, `git-revision` (and `sparse-checkout-directories`), and each fetches the commit itself into a disk of its own. Planton's own build tracks run that way, so a build and its render start together on whatever machines have room.
+
+## Sizing a Task
+
+Every task in your pipeline runs at the service's build size unless it says otherwise. Give one task its own size with the annotation `services.planton.dev/build-size` (`small`, `medium`, `large` or `xlarge`) on its Task, or on an inline task's spec:
+
+```yaml
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: integration-tests
+  annotations:
+    services.planton.dev/build-size: large
+```
+
+That task runs at exactly that size on every build and is never grown. A task whose steps each declare their own CPU and memory keeps them. A size, or a task's own ask, that no machine of the build cluster holds ends the run before anything starts, naming the largest size that fits. See [Build Sizes](/docs/ci-cd/build-sizes).
 
 ## The Cluster Token
 

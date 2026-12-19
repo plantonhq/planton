@@ -48,6 +48,8 @@ Within an environment, Planton walks the service's resources as a graph, with th
 
 The pipeline waits for each environment to complete before proceeding to the next. If a deployment fails, subsequent environments are skipped.
 
+Builds take turns too: one push of a service builds at a time on each branch. A push that arrives while an older push of its branch is building waits for it — "Waiting for Run #644 to finish building." — and a push that a newer one overtook before it built is never built, and its run names the newer one: "Run #646 is newer, so this push was not built." Tags, pull-request previews, reruns and builds a person or an agent asked for never wait and are never skipped.
+
 When two runs of a service reach the same environment, the newer commit always lands last. A newer run waits for an older run still deploying there — "Waiting for Run #127 to finish deploying prod." — however long that takes, and never deploys over it. A run started by a push gives the environment up to a newer run that already reached it, ending there with a sentence that names the newer run.
 
 This sequential model exists for a reason: each environment can depend on the previous one succeeding (you do not want a broken build reaching production), and failure at any stage stops the rollout cleanly rather than leaving partial deployments across environments.

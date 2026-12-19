@@ -70,26 +70,32 @@ spec:
       runAfter: [git-checkout]
       taskRef: {name: eslint-check}
       workspaces: [{name: source, workspace: source}]
+    # The catalog's build and render tasks fetch the commit themselves into a disk of their own:
+    # their source stays unbound, so they land on whatever machines have room. Only the team's
+    # own lint shares the checkout above.
     - name: build-image
       runAfter: [lint]
       taskRef: {name: buildkit-daemonless}
       params:
+        - {name: git-url, value: "$(params.git-url)"}
+        - {name: git-revision, value: "$(params.git-revision)"}
+        - {name: sparse-checkout-directories, value: "$(params.sparse-checkout-directories)"}
         - {name: image, value: "$(params.image-name)"}
         - {name: contextDir, value: "$(params.project-root)"}
         - {name: dockerfilePath, value: "Dockerfile"}
         - {name: cache, value: "true"}
-      workspaces: [{name: source, workspace: source}]
     - name: kustomize-build
-      runAfter: [git-checkout]
       taskRef: {name: kustomize-build}
       params:
+        - {name: git-url, value: "$(params.git-url)"}
+        - {name: git-revision, value: "$(params.git-revision)"}
+        - {name: sparse-checkout-directories, value: "$(params.sparse-checkout-directories)"}
         - {name: config-map-name, value: "$(params.kustomize-manifests-config-map-name)"}
         - {name: config-map-namespace, value: "$(context.pipelineRun.namespace)"}
         - {name: project-root, value: "$(params.project-root)"}
         - {name: kustomize-base-directory, value: "$(params.kustomize-base-directory)"}
         - {name: owner-identifier-label-key, value: "$(params.owner-identifier-label-key)"}
         - {name: owner-identifier-label-value, value: "$(params.owner-identifier-label-value)"}
-      workspaces: [{name: source, workspace: source}]
 ```
 
 ```yaml

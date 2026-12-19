@@ -36,6 +36,12 @@ Automated CI/CD workflows triggered by Git commits. Each pipeline clones the cod
 
 [Learn about Pipelines](/docs/ci-cd/pipelines)
 
+### Build Sizes
+
+Every build runs at a size it cannot exceed, grows by itself when it needs more, and says what it used. Your organization sees its build usage by service and month.
+
+[Learn about Build Sizes](/docs/ci-cd/build-sizes)
+
 ### Build Methods
 
 How your code gets built into a container image. Options include Cloud Native Buildpacks (auto-detect language and framework), Dockerfiles, and custom Tekton pipelines.

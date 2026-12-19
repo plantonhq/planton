@@ -1543,3 +1543,59 @@ questions:
       - skill: planton
         file: references/service.pipeline-authoring.md
         pattern: 'leave their `source` unbound and hand them `git-url`, `git-revision`'
+
+  - id: developer-build-ran-out-of-memory
+    persona: developer
+    question: >
+      My service's build failed: it says the build-image task ran out of
+      memory. I never set a size. What happened, and how do I fix it?
+    answer: >
+      Under Automatic (no `spec.build.size`) Planton already rebuilt the build
+      one size up inside the same run; a run that still failed ran out at
+      Large, Automatic's largest, or at the largest size its build cluster
+      holds, and the build stage's last attempt says which. Read what the
+      failing task held (`usage`: held peak against its limit) and the log
+      tail at its peak: a build that fills any size because of its own
+      parallelism or a tool's heap is fixed in the code. Otherwise set the
+      Build Size one step up (`spec.build.size: xlarge`, then `planton apply
+      -f service.yaml`, or Build Size in the service's build settings), within
+      what the cluster holds, and start a new run.
+    checks:
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: '\*\*"My build ran out of memory, fix it"\*\*'
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: 'Under Automatic Planton already rebuilt one size up inside the run'
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: '`spec\.build\.size: xlarge` in the service''s YAML, then `planton apply -f service\.yaml`'
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: 'is fixed in the code, at any size'
+
+  - id: leader-what-do-our-builds-use
+    persona: engineering leader
+    question: >
+      What do our builds use, service by service, this month? Does Planton
+      show a cost?
+    answer: >
+      Build Usage (organization settings), `planton service usage` and the
+      agent tool `get_build_usage` show, per service and UTC month, the
+      builds, how many Planton rebuilt and how many ran out of memory, the
+      time at each size and the month's peak with the run that held it. A
+      build counts in the month its build ended, and a deleted service's
+      history stays. It is usage only: no price.
+    checks:
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'An organization''s builds add up by service and month\.'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: '`planton service usage \[service\] \[--month YYYY-MM \| --since YYYY-MM\]`'
+      - skill: planton
+        file: references/service.managed-pipelines.md
+        pattern: 'holds no price'
+      - skill: planton
+        file: references/service.build-failures.md
+        pattern: 'It is usage, never a price\.'
