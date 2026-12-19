@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "actioninventory.go",
         "assignableroles.go",
+        "checked_on_star.go",
         "dependent.go",
         "privileged.go",
     ],

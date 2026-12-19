@@ -1,0 +1,22 @@
+# AUTHORED -- edit by hand, never generated.
+#
+# Actions AWS checks against Resource "*" although its service reference lists
+# resource types for them. A create call whose own resource has no ARN until
+# the call returns is authorized on "*"; the resource types the reference lists
+# for it are only the other resources the call may name (a guardrail's
+# cross-Region profile, say), which AWS checks as well when the call names one.
+# So a manifest statement granting such an action grants it on "*", and the
+# scopability gate in conformance_test.go accepts that wildcard for exactly
+# these actions. Every other scopable action on "*" stays refused.
+#
+# Add an entry only with the evidence: AWS's own permissions page granting the
+# action on "*", or a refusal naming it "on resource: *" for an identity that
+# held it on its resource's ARN pattern. Name both in `why`.
+aws:
+  - action: bedrock:CreateGuardrail
+    why: >-
+      A guardrail has no ARN until CreateGuardrail returns, and AWS's reference lists only the guardrail
+      profile and automated-reasoning policies the call may name; AWS's guardrail permissions page grants
+      the action on "*". Seen 2026-12-20: a connection holding it on arn:aws:bedrock:*:*:guardrail/* reads
+      it as not held in AWS's policy simulator for the create.
+    source: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-permissions.html

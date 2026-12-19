@@ -53,6 +53,10 @@ func TestAwsActionsExist(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loading %s: %v", DependentFileName, err)
 	}
+	checkedOnStar, err := LoadCheckedOnStar(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading %s: %v", CheckedOnStarFileName, err)
+	}
 
 	discovered, err := permissions.Discover(root)
 	if err != nil {
@@ -105,7 +109,7 @@ func TestAwsActionsExist(t *testing.T) {
 					if nonScopable > 0 && nonScopableAction == "" {
 						nonScopableAction = action
 					}
-					if total > nonScopable && scopableAction == "" && !dependentHere[action] {
+					if total > nonScopable && scopableAction == "" && !dependentHere[action] && !checkedOnStar.Has(action) {
 						scopableAction = action
 					}
 				}

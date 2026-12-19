@@ -14,11 +14,11 @@ spec:
         actions:
           - bedrock:CreateGuardrail
         resources:
-          - arn:aws:bedrock:*:*:guardrail/*
+          - "*"
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers the create call of aws_bedrock_guardrail / bedrock.Guardrail. The service reference lists only REFERENCED resource types for CreateGuardrail (guardrail-profile when cross_region_profile is set, automated-reasoning-policy which this spec never uses) -- the guardrail's own ARN does not exist until the call returns, and AWS's own guardrails permission guide grants the action on "*". The wildcard is the narrowest grant that works for both the plain and cross-region shapes.
+        notes: Covers the create call of aws_bedrock_guardrail / bedrock.Guardrail. The service reference lists only REFERENCED resource types for CreateGuardrail (guardrail-profile when cross_region_profile is set, automated-reasoning-policy which this spec never uses) -- the guardrail's own ARN does not exist until the call returns, so AWS checks the create against "*" (pkg/iac/actioninventory/checked-on-star.yaml), as its own guardrails permission guide grants it. A grant on the guardrail's ARN pattern reads as not held for the create.
       - sid: ManageGuardrail
         actions:
           - bedrock:GetGuardrail
