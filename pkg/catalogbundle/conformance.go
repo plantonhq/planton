@@ -462,6 +462,12 @@ func centralCargoProblems(bundle *Bundle, aboard map[string]*kindCargo) []string
 				}
 			}
 		}
+		// AWS's lines of power ride with the roles: the platform refuses a
+		// customer managed policy a connection names by them, and an empty
+		// line would let any policy through.
+		if lines := roles.GetSpec().GetAwsPrivileged(); len(lines.GetUsesIdentity()) == 0 || len(lines.GetGrantsAccess()) == 0 {
+			problems = append(problems, fmt.Sprintf("%s: carries no aws_privileged lines -- the build joins them from the action inventory's privileged list", assignableRolesEntryName))
+		}
 	}
 
 	return problems

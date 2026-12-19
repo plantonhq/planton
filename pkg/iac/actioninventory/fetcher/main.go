@@ -147,7 +147,8 @@ func refreshAws(repoRoot string) error {
 }
 
 // referencedAwsPrefixes collects the distinct AWS service prefixes named by
-// every committed permissions manifest, sorted.
+// every committed permissions manifest and by the privileged list (which may
+// draw a line through a service no kind uses, such as sts), sorted.
 func referencedAwsPrefixes(repoRoot string) ([]string, error) {
 	discovered, err := permissions.Discover(repoRoot)
 	if err != nil {
@@ -168,6 +169,21 @@ func referencedAwsPrefixes(repoRoot string) ([]string, error) {
 					}
 					set[prefix] = true
 				}
+			}
+		}
+	}
+	privileged, err := actioninventory.LoadPrivileged(actioninventory.InventoryDir(repoRoot))
+	if err != nil {
+		return nil, err
+	}
+	if aws := privileged.For("aws"); aws != nil {
+		for _, list := range [][]string{aws.UsesIdentity, aws.GrantsAccess} {
+			for _, action := range list {
+				prefix, _, found := strings.Cut(action, ":")
+				if !found {
+					return nil, fmt.Errorf("%s: aws action %q has no service prefix", actioninventory.PrivilegedFileName, action)
+				}
+				set[prefix] = true
 			}
 		}
 	}

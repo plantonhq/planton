@@ -38,8 +38,8 @@ var (
 // own form and a sentence; each cloud's roles are sorted by name and unique
 // by name and by id; an AWS id is the managed policy's ARN ending in its
 // name; a GCP id is the role's resource name (roles/...) and its name the
-// role's title; and no role carries contents, which are only ever joined
-// from the snapshot.
+// role's title; and no role carries contents, nor the list AWS's privileged
+// lines, which are only ever joined at build time.
 func LoadAssignableRoles(repoRoot string) (*assignablerolesv1.AssignableRoles, error) {
 	path := AssignableRolesPath(repoRoot)
 	list := &assignablerolesv1.AssignableRoles{}
@@ -48,6 +48,9 @@ func LoadAssignableRoles(repoRoot string) (*assignablerolesv1.AssignableRoles, e
 	}
 	if list.GetKind() != "AssignableRoles" {
 		return nil, fmt.Errorf("%s: kind is %q, want AssignableRoles", path, list.GetKind())
+	}
+	if list.GetSpec().GetAwsPrivileged() != nil {
+		return nil, fmt.Errorf("%s: sets aws_privileged, which is never authored -- the catalog bundle joins it from %s (AssignableRolesWithContents)", path, PrivilegedFileName)
 	}
 	for provider, roles := range AssignableRolesByProvider(list) {
 		names := map[string]bool{}
@@ -105,8 +108,9 @@ func InventoryDir(repoRoot string) string {
 	return filepath.Join(repoRoot, "pkg", "iac", "actioninventory")
 }
 
-// AssignableRolesWithContents is the authored list with every role's
-// contents joined from the inventory snapshots -- the same contents the
+// AssignableRolesWithContents is the authored list with AWS's privileged
+// lines joined from privileged.yaml and every role's contents joined from the
+// inventory snapshots -- the same contents the
 // proof (TestAssignableRolesAreProvenSafe) reads, so what the catalog
 // bundle ships is exactly what was proven safe. A role the snapshot does not
 // hold, or holds under a different name, is refused: the list and the
@@ -121,6 +125,18 @@ func AssignableRolesWithContents(repoRoot string) (*assignablerolesv1.Assignable
 		return nil, err
 	}
 	dir := InventoryDir(repoRoot)
+	privileged, err := LoadPrivileged(dir)
+	if err != nil {
+		return nil, err
+	}
+	aws := privileged.For("aws")
+	if aws == nil {
+		return nil, fmt.Errorf("%s draws no lines for aws -- the platform refuses a customer's own policy by them", PrivilegedFileName)
+	}
+	list.GetSpec().AwsPrivileged = &assignablerolesv1.PrivilegedLines{
+		UsesIdentity: append([]string(nil), aws.UsesIdentity...),
+		GrantsAccess: append([]string(nil), aws.GrantsAccess...),
+	}
 	loaders := map[string]func(string) (*Inventory, error){"aws": LoadAws, "azure": LoadAzure, "gcp": LoadGcp}
 	for provider, roles := range AssignableRolesByProvider(list) {
 		if len(roles) == 0 {

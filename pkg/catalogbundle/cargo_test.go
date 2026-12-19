@@ -110,6 +110,18 @@ func TestFactSheetCargoRoundTrip(t *testing.T) {
 		}
 	}
 
+	// AWS's lines of power ride beside the roles, exactly as privileged.yaml
+	// draws them: the platform refuses a customer's own policy by them.
+	privileged, err := actioninventory.LoadPrivileged(actioninventory.InventoryDir(repoRoot))
+	if err != nil {
+		t.Fatal(err)
+	}
+	drawn := privileged.For("aws")
+	lines := shipped.GetSpec().GetAwsPrivileged()
+	if !slices.Equal(lines.GetUsesIdentity(), drawn.UsesIdentity) || !slices.Equal(lines.GetGrantsAccess(), drawn.GrantsAccess) {
+		t.Errorf("%s ships aws_privileged lines that differ from %s", assignableRolesEntryName, actioninventory.PrivilegedFileName)
+	}
+
 	// The central documents ride with the kind cargo.
 	if _, aboardOK := bundle.Compliance()[controlsCatalogEntryName]; !aboardOK {
 		t.Error("the control catalog is missing from the bundle")

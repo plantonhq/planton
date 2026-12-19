@@ -723,18 +723,38 @@ questions:
       Our stack assigns Owner on a resource group and one of our own custom
       roles. Can we just add those to Access Granting?
     answer: >
-      No connection's Access Granting can include them: only the catalog's
-      roles can be on the list, each proven safe from its contents, and
-      Planton can't prove a custom role safe without reading it in their
-      cloud. They assign those themselves in their cloud; a deploy that
-      assigns them is refused before anything runs, naming the role.
+      Owner, never: no connection's Access Granting can include a role that
+      grants access. On Azure only the catalog's roles can be on the list, so
+      a custom role is theirs to assign in their cloud; a deploy that assigns
+      either is refused before anything runs, naming the role.
     checks:
       - skill: planton
         file: references/infra.connecting-clouds.md
-        pattern: '\| "What if I need Owner, or our own custom role\?" \| No connection''s Access Granting can include it\.'
+        pattern: '\| "What if I need Owner, or our own custom role\?" \| Owner, never: no connection''s Access Granting can include a role that grants access\.'
       - skill: planton
         file: references/infra.connecting-clouds.md
         pattern: 'Owner, User Access Administrator, the IAM admin roles and Service Account User can never be on it'
+
+  - id: platform-engineer-lets-a-pod-call-one-bedrock-model
+    persona: platform engineer on AWS, keeping each workload narrow
+    question: >
+      A service on our EKS cluster must invoke one Bedrock model, only
+      through our guardrail. No AWS managed policy is that narrow. How do we
+      give its role exactly that through Planton?
+    answer: >
+      Write a customer managed policy in the connection's own account, name
+      it by its ARN in the connection's Access Granting with Update the
+      Grant, and let the role Planton creates carry it by ARN. Planton reads
+      the policy in their account, shows its actions, and refuses one that
+      could grant access or act as another identity; the boundary then holds
+      its actions. It can't be named while the connection is being created.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'On AWS, also the person''s own policies\.'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'creating a connection with one is refused'
 
   - id: security-lead-turns-access-granting-off
     persona: security lead, wary of granting access

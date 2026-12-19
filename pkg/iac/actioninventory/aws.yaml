@@ -11,7 +11,7 @@ services:
   - prefix: account
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/account/account.json
     source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptPrimaryEmailUpdate
       - CloseAccount
@@ -35,8 +35,8 @@ services:
       - VerifyPhoneNumber
   - prefix: acm
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/acm/acm.json
-    source_modified: "2026-11-29"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AddTagsToCertificate
       - CreateAcmeDomainValidation
@@ -122,7 +122,7 @@ services:
   - prefix: acm-pca
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/acm-pca/acm-pca.json
     source_modified: "2026-12-01"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateCertificateAuthority
       - CreateCertificateAuthorityAssociation
@@ -158,7 +158,7 @@ services:
   - prefix: airflow
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/airflow/airflow.json
     source_modified: "2026-10-30"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AccessAirflowResource
       - CreateCliToken
@@ -177,8 +177,8 @@ services:
       - ListEnvironments
   - prefix: aoss
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/aoss/aoss.json
-    source_modified: "2026-11-17"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-17"
+    retrieved_on: "2026-12-19"
     actions:
       - APIAccessAll
       - AddCollectionToCollectionGroup
@@ -280,7 +280,7 @@ services:
   - prefix: apigateway
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/apigateway/apigateway.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddCertificateToDomain
       - CreateAccessAssociation
@@ -329,7 +329,7 @@ services:
   - prefix: application-autoscaling
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/application-autoscaling/application-autoscaling.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - DeleteScalingPolicy
       - DeleteScheduledAction
@@ -353,8 +353,8 @@ services:
       - GetPredictiveScalingForecast
   - prefix: appsync
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/appsync/appsync.json
-    source_modified: "2026-10-23"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-15"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateApi
       - AssociateMergedGraphqlApi
@@ -445,60 +445,25 @@ services:
       - UpdateType
     non_scopable_actions:
       - CreateApi
-      - CreateApiCache
-      - CreateApiKey
-      - CreateDataSource
-      - CreateFunction
       - CreateGraphqlApi
-      - CreateResolver
-      - CreateType
-      - DeleteApiCache
-      - DeleteApiKey
-      - DeleteDataSource
-      - DeleteFunction
-      - DeleteResolver
       - DeleteResourcePolicy
-      - DeleteType
       - EvaluateCode
       - EvaluateMappingTemplate
-      - FlushApiCache
-      - GetApiCache
-      - GetDataSource
       - GetDataSourceIntrospection
-      - GetFunction
-      - GetGraphqlApiEnvironmentVariables
-      - GetIntrospectionSchema
-      - GetResolver
       - GetResourcePolicy
-      - GetSchemaCreationStatus
-      - GetType
-      - ListApiKeys
       - ListApis
-      - ListDataSources
       - ListDomainNames
-      - ListFunctions
       - ListGraphqlApis
-      - ListResolvers
-      - ListResolversByFunction
       - ListResourcesForWebACL
       - ListSourceApiAssociations
-      - ListTypes
       - ListTypesByAssociation
-      - PutGraphqlApiEnvironmentVariables
       - PutResourcePolicy
       - SetWebACL
       - StartDataSourceIntrospection
-      - StartSchemaCreation
-      - UpdateApiCache
-      - UpdateApiKey
-      - UpdateDataSource
-      - UpdateFunction
-      - UpdateResolver
-      - UpdateType
   - prefix: aps
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/aps/aps.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateAlertManagerAlerts
       - CreateAlertManagerDefinition
@@ -568,8 +533,8 @@ services:
       - ListWorkspaces
   - prefix: athena
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/athena/athena.json
-    source_modified: "2026-12-01"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - BatchGetNamedQuery
       - BatchGetPreparedStatement
@@ -678,7 +643,7 @@ services:
   - prefix: autoscaling
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/autoscaling/autoscaling.json
     source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AttachInstances
       - AttachLoadBalancerTargetGroups
@@ -775,8 +740,8 @@ services:
       - PutAccountSetting
   - prefix: aws-marketplace
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/aws-marketplace/aws-marketplace.json
-    source_modified: "2026-12-05"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptAgreementApproval
       - AcceptAgreementApprovalRequest
@@ -827,6 +792,8 @@ services:
       - GetOffer
       - GetOfferSet
       - GetOfferTerms
+      - GetPrincipalOffer
+      - GetPrincipalOfferTerms
       - GetProduct
       - GetResourcePolicy
       - GetSellerDashboard
@@ -863,6 +830,7 @@ services:
       - ListVerificationEvidence
       - ListVerifications
       - MeterUsage
+      - PreparePunchoutOrder
       - PutDeploymentParameter
       - PutProcurementSystemConfiguration
       - PutResourcePolicy
@@ -872,6 +840,7 @@ services:
       - RejectAgreementCancellationRequest
       - RejectAgreementPaymentRequest
       - ResolveCustomer
+      - ResolvePunchoutConnection
       - SearchAgreements
       - SearchFacets
       - SearchListings
@@ -950,6 +919,7 @@ services:
       - ListVerificationEvidence
       - ListVerifications
       - MeterUsage
+      - PreparePunchoutOrder
       - PutProcurementSystemConfiguration
       - RegisterUsage
       - RejectAgreementApproval
@@ -957,6 +927,7 @@ services:
       - RejectAgreementCancellationRequest
       - RejectAgreementPaymentRequest
       - ResolveCustomer
+      - ResolvePunchoutConnection
       - SearchAgreements
       - SendAgreementCancellationRequest
       - SendAgreementPaymentRequest
@@ -969,8 +940,8 @@ services:
       - ViewSubscriptions
   - prefix: backup
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/backup/backup.json
-    source_modified: "2026-11-30"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateBackupVaultMpaApprovalTeam
       - CancelLegalHold
@@ -1142,7 +1113,7 @@ services:
   - prefix: backup-storage
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/backup-storage/backup-storage.json
     source_modified: "2026-11-28"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CommitBackupJob
       - DeleteChunk
@@ -1190,7 +1161,7 @@ services:
   - prefix: batch
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/batch/batch.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CancelJob
       - CreateComputeEnvironment
@@ -1252,8 +1223,8 @@ services:
       - ListServiceJobs
   - prefix: bedrock
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/bedrock/bedrock.json
-    source_modified: "2026-12-05"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-18"
+    retrieved_on: "2026-12-19"
     actions:
       - AgenticRetrieveStream
       - AllowVendedLogDeliveryForResource
@@ -1669,8 +1640,8 @@ services:
       - ValidateFlowDefinition
   - prefix: bedrock-agentcore
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/bedrock-agentcore/bedrock-agentcore.json
-    source_modified: "2026-12-04"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-15"
+    retrieved_on: "2026-12-19"
     actions:
       - AddDatasetExamples
       - AllowVendedLogDeliveryForResource
@@ -2007,7 +1978,7 @@ services:
   - prefix: budgets
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/budgets/budgets.json
     source_modified: "2026-12-04"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateBudgetAction
       - DeleteBudgetAction
@@ -2027,7 +1998,7 @@ services:
   - prefix: ce
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ce/ce.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateAnomalyMonitor
       - CreateAnomalySubscription
@@ -2129,7 +2100,7 @@ services:
   - prefix: cloudfront
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/cloudfront/cloudfront.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AllowVendedLogDeliveryForResource
       - AssociateAlias
@@ -2380,7 +2351,7 @@ services:
   - prefix: cloudtrail
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/cloudtrail/cloudtrail.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddTags
       - CancelQuery
@@ -2467,8 +2438,8 @@ services:
       - StopImport
   - prefix: cloudwatch
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/cloudwatch/cloudwatch.json
-    source_modified: "2026-12-02"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AssumeAccessProfile
       - BatchGetOmniSloReport
@@ -2483,7 +2454,6 @@ services:
       - CreateDomainAccessGrantForOrganization
       - CreateDomainForOrganization
       - CreateExperiment
-      - CreateIngestionEndpoint
       - CreateIntegration
       - CreateLookup
       - CreateOmniAgentAsset
@@ -2508,7 +2478,6 @@ services:
       - DeleteDomainForOrganization
       - DeleteExperiment
       - DeleteExperimentRun
-      - DeleteIngestionEndpoint
       - DeleteInsightRules
       - DeleteIntegration
       - DeleteLookup
@@ -2549,7 +2518,6 @@ services:
       - GetDomainForOrganization
       - GetExperiment
       - GetExperimentRun
-      - GetIngestionEndpoint
       - GetInsightRuleReport
       - GetIntegration
       - GetIntelligenceConfiguration
@@ -2594,7 +2562,6 @@ services:
       - ListEntitiesForMetric
       - ListExperimentRuns
       - ListExperiments
-      - ListIngestionEndpoints
       - ListIntegrationTargets
       - ListIntegrations
       - ListLookups
@@ -2658,7 +2625,6 @@ services:
       - UpdateDomain
       - UpdateDomainForOrganization
       - UpdateExperiment
-      - UpdateIngestionEndpoint
       - UpdateIntegration
       - UpdateLookup
       - UpdateOTelEnrichment
@@ -2682,7 +2648,6 @@ services:
       - CreateDomainAccessGrantForOrganization
       - CreateDomainForOrganization
       - CreateExperiment
-      - CreateIngestionEndpoint
       - CreateIntegration
       - CreateLookup
       - CreateOmniAgentAsset
@@ -2733,7 +2698,6 @@ services:
       - ListDomains
       - ListEntitiesForMetric
       - ListExperiments
-      - ListIngestionEndpoints
       - ListIntegrations
       - ListLookups
       - ListManagedInsightRules
@@ -2777,7 +2741,7 @@ services:
   - prefix: codebuild
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/codebuild/codebuild.json
     source_modified: "2026-11-05"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - BatchDeleteBuilds
       - BatchGetBuildBatches
@@ -2867,7 +2831,7 @@ services:
   - prefix: codepipeline
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/codepipeline/codepipeline.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AcknowledgeJob
       - AcknowledgeThirdPartyJob
@@ -2929,8 +2893,8 @@ services:
       - PutThirdPartyJobSuccessResult
   - prefix: cognito-idp
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/cognito-idp/cognito-idp.json
-    source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AddCustomAttributes
       - AddUserPoolClientSecret
@@ -3122,8 +3086,8 @@ services:
       - VerifyUserAttribute
   - prefix: config
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/config/config.json
-    source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AllowVendedLogDeliveryForResource
       - AssociateResourceTypes
@@ -3277,7 +3241,7 @@ services:
   - prefix: dlm
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/dlm/dlm.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateLifecyclePolicy
       - DeleteLifecyclePolicy
@@ -3293,7 +3257,7 @@ services:
   - prefix: ds
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ds/ds.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptSharedDirectory
       - AccessDSData
@@ -3404,12 +3368,13 @@ services:
       - StartADAssessment
   - prefix: dsql
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/dsql/dsql.json
-    source_modified: "2026-11-18"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-11"
+    retrieved_on: "2026-12-19"
     actions:
       - AddPeerCluster
       - AllowVendedLogDeliveryForResource
       - CreateCluster
+      - CreateClusterFromSource
       - CreateStream
       - DbConnect
       - DbConnectAdmin
@@ -3437,6 +3402,7 @@ services:
       - TagResource
       - UntagResource
       - UpdateCluster
+      - UpdateClusterRecoveryConfiguration
       - UpdateStream
     non_scopable_actions:
       - InjectError
@@ -3444,7 +3410,7 @@ services:
   - prefix: dynamodb
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/dynamodb/dynamodb.json
     source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateTableReplica
       - BatchGetItem
@@ -3548,8 +3514,8 @@ services:
       - UpdateAbacStatus
   - prefix: ec2
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ec2/ec2.json
-    source_modified: "2026-12-03"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptAddressTransfer
       - AcceptCapacityReservationBillingOwnership
@@ -3557,6 +3523,7 @@ services:
       - AcceptTransitGatewayClientVpnAttachment
       - AcceptTransitGatewayMulticastDomainAssociations
       - AcceptTransitGatewayPeeringAttachment
+      - AcceptTransitGatewaySseConnectAttachment
       - AcceptTransitGatewayVpcAttachment
       - AcceptVpcEndpointConnections
       - AcceptVpcPeeringConnection
@@ -3708,6 +3675,7 @@ services:
       - CreateTransitGatewayMeteringPolicy
       - CreateTransitGatewayMeteringPolicyEntry
       - CreateTransitGatewayMulticastDomain
+      - CreateTransitGatewayNetworkFunctionAttachment
       - CreateTransitGatewayPeeringAttachment
       - CreateTransitGatewayPolicyTable
       - CreateTransitGatewayPolicyTableEntry
@@ -3810,6 +3778,7 @@ services:
       - DeleteTransitGatewayMeteringPolicy
       - DeleteTransitGatewayMeteringPolicyEntry
       - DeleteTransitGatewayMulticastDomain
+      - DeleteTransitGatewayNetworkFunctionAttachment
       - DeleteTransitGatewayPeeringAttachment
       - DeleteTransitGatewayPolicyTable
       - DeleteTransitGatewayPolicyTableEntry
@@ -4002,6 +3971,7 @@ services:
       - DescribeTransitGatewayConnects
       - DescribeTransitGatewayMeteringPolicies
       - DescribeTransitGatewayMulticastDomains
+      - DescribeTransitGatewayNetworkFunctionAttachments
       - DescribeTransitGatewayPeeringAttachments
       - DescribeTransitGatewayPolicyTables
       - DescribeTransitGatewayRouteTableAnnouncements
@@ -4118,6 +4088,7 @@ services:
       - ExportImage
       - ExportTransitGatewayRoutes
       - ExportVerifiedAccessInstanceClientConfiguration
+      - FailoverVolumes
       - GetActiveVpnTunnelStatus
       - GetAllowedImagesSettings
       - GetAssociatedEnclaveCertificateIamRoles
@@ -4272,6 +4243,7 @@ services:
       - ModifyTransitGateway
       - ModifyTransitGatewayAttachmentNatConfiguration
       - ModifyTransitGatewayMeteringPolicy
+      - ModifyTransitGatewayNetworkFunctionAttachment
       - ModifyTransitGatewayPolicyTableEntry
       - ModifyTransitGatewayPrefixListReference
       - ModifyTransitGatewayVpcAttachment
@@ -4324,6 +4296,7 @@ services:
       - RejectTransitGatewayClientVpnAttachment
       - RejectTransitGatewayMulticastDomainAssociations
       - RejectTransitGatewayPeeringAttachment
+      - RejectTransitGatewaySseConnectAttachment
       - RejectTransitGatewayVpcAttachment
       - RejectVpcEndpointConnections
       - RejectVpcPeeringConnection
@@ -4548,6 +4521,7 @@ services:
       - DescribeTransitGatewayConnects
       - DescribeTransitGatewayMeteringPolicies
       - DescribeTransitGatewayMulticastDomains
+      - DescribeTransitGatewayNetworkFunctionAttachments
       - DescribeTransitGatewayPeeringAttachments
       - DescribeTransitGatewayPolicyTables
       - DescribeTransitGatewayRouteTableAnnouncements
@@ -4652,8 +4626,8 @@ services:
       - WithdrawByoipCidr
   - prefix: ecr
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ecr/ecr.json
-    source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - BatchCheckLayerAvailability
       - BatchDeleteImage
@@ -4753,7 +4727,7 @@ services:
   - prefix: ecs
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ecs/ecs.json
     source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AllowVendedLogDeliveryForResource
       - AssociateGatewayWithCluster
@@ -4865,7 +4839,7 @@ services:
   - prefix: eks
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/eks/eks.json
     source_modified: "2026-12-01"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AccessKubernetesApi
       - ActivateCertificateAuthority
@@ -4954,7 +4928,7 @@ services:
   - prefix: elasticache
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/elasticache/elasticache.json
     source_modified: "2026-11-17"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddTagsToResource
       - AuthorizeCacheSecurityGroupIngress
@@ -5041,8 +5015,8 @@ services:
       - DescribeServiceUpdates
   - prefix: elasticfilesystem
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/elasticfilesystem/elasticfilesystem.json
-    source_modified: "2026-11-30"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - Backup
       - ClientMount
@@ -5090,7 +5064,7 @@ services:
   - prefix: elasticloadbalancing
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/elasticloadbalancing/elasticloadbalancing.json
     source_modified: "2026-11-26"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddListenerCertificates
       - AddTags
@@ -5224,8 +5198,8 @@ services:
       - SetWebAcl
   - prefix: es
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/es/es.json
-    source_modified: "2026-11-10"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-10"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptInboundConnection
       - AcceptInboundCrossClusterSearchConnection
@@ -5239,6 +5213,7 @@ services:
       - AuthorizeVpcEndpointAccess
       - CancelDomainConfigChange
       - CancelElasticsearchServiceSoftwareUpdate
+      - CancelIngestionJob
       - CancelServiceSoftwareUpdate
       - CompareDomainConfiguration
       - CreateApplication
@@ -5246,6 +5221,8 @@ services:
       - CreateElasticsearchDomain
       - CreateElasticsearchServiceRole
       - CreateIndex
+      - CreateIngestionJob
+      - CreateIngestionStream
       - CreateOutboundConnection
       - CreateOutboundCrossClusterSearchConnection
       - CreatePackage
@@ -5260,6 +5237,7 @@ services:
       - DeleteInboundConnection
       - DeleteInboundCrossClusterSearchConnection
       - DeleteIndex
+      - DeleteIngestionStream
       - DeleteOutboundConnection
       - DeleteOutboundCrossClusterSearchConnection
       - DeletePackage
@@ -5311,6 +5289,8 @@ services:
       - GetDirectQueryDataSource
       - GetDomainMaintenanceStatus
       - GetIndex
+      - GetIngestionJob
+      - GetIngestionStream
       - GetMigration
       - GetPackageVersionHistory
       - GetUpgradeHistory
@@ -5326,6 +5306,8 @@ services:
       - ListElasticsearchInstanceTypeDetails
       - ListElasticsearchInstanceTypes
       - ListElasticsearchVersions
+      - ListIngestionJobs
+      - ListIngestionStreams
       - ListInsights
       - ListInstanceTypeDetails
       - ListMigrations
@@ -5415,7 +5397,7 @@ services:
   - prefix: events
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/events/events.json
     source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ActivateEventSource
       - AllowVendedLogDeliveryForResource
@@ -5512,7 +5494,7 @@ services:
   - prefix: firehose
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/firehose/firehose.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateDeliveryStream
       - DeleteDeliveryStream
@@ -5530,8 +5512,8 @@ services:
       - ListDeliveryStreams
   - prefix: fsx
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/fsx/fsx.json
-    source_modified: "2026-11-24"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateFileGateway
       - AssociateFileSystemAliases
@@ -5629,7 +5611,7 @@ services:
   - prefix: globalaccelerator
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/globalaccelerator/globalaccelerator.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddCustomRoutingEndpoints
       - AddEndpoints
@@ -5704,8 +5686,8 @@ services:
       - WithdrawByoipCidr
   - prefix: glue
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/glue/glue.json
-    source_modified: "2026-11-30"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AccessDataQualityRuntimeConfiguration
       - AssociateGlossaryTerms
@@ -5988,6 +5970,7 @@ services:
       - SearchAssets
       - SearchTables
       - SendFeedback
+      - SendMetadata
       - SendRecipeAction
       - StartBlueprintRun
       - StartColumnStatisticsTaskRun
@@ -6182,8 +6165,8 @@ services:
       - UseGlueStudio
   - prefix: guardduty
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/guardduty/guardduty.json
-    source_modified: "2026-11-13"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptAdministratorInvitation
       - AcceptInvitation
@@ -6363,8 +6346,8 @@ services:
       - UpdateOrganizationConfiguration
   - prefix: iam
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/iam/iam.json
-    source_modified: "2026-12-01"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-18"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptDelegationRequest
       - AddClientIDToOpenIDConnectProvider
@@ -6558,6 +6541,7 @@ services:
       - TagUser
       - TagWorkloadIdentityProvider
       - TagWorkloadIdentityTemplate
+      - TestRequestAuthorizationPolicies
       - UntagInstanceProfile
       - UntagMFADevice
       - UntagOpenIDConnectProvider
@@ -6574,6 +6558,7 @@ services:
       - UpdateAccountPasswordPolicy
       - UpdateAssumeRolePolicy
       - UpdateCloudFrontPublicKey
+      - UpdateDelegationRequest
       - UpdateGroup
       - UpdateLoginProfile
       - UpdateOpenIDConnectProvider
@@ -6639,6 +6624,7 @@ services:
       - SetSTSRegionalEndpointStatus
       - SetSecurityTokenServicePreferences
       - SimulateCustomPolicy
+      - TestRequestAuthorizationPolicies
       - UpdateAccountEmailAddress
       - UpdateAccountName
       - UpdateAccountPasswordPolicy
@@ -6646,8 +6632,8 @@ services:
       - UploadCloudFrontPublicKey
   - prefix: kafka
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/kafka/kafka.json
-    source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - BatchAssociateScramSecret
       - BatchDisassociateScramSecret
@@ -6735,8 +6721,8 @@ services:
       - ListVpcConnections
   - prefix: kinesis
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/kinesis/kinesis.json
-    source_modified: "2026-11-21"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-11"
+    retrieved_on: "2026-12-19"
     actions:
       - AcknowledgeDeadLetterQueueRecords
       - AcknowledgeQueueRecords
@@ -6812,8 +6798,8 @@ services:
       - UpdateStreamMode
   - prefix: kms
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/kms/kms.json
-    source_modified: "2026-11-16"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - CancelKeyDeletion
       - ConnectCustomKeyStore
@@ -6887,13 +6873,14 @@ services:
       - UpdateCustomKeyStore
   - prefix: lambda
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/lambda/lambda.json
-    source_modified: "2026-11-18"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-17"
+    retrieved_on: "2026-12-19"
     actions:
       - AddLayerVersionPermission
       - AddPermission
       - AssociateRuntimeAlias
       - AssociateRuntimeVersion
+      - CancelDurableExecutionJob
       - CheckpointDurableExecution
       - ConnectMicrovm
       - CreateAlias
@@ -6902,6 +6889,7 @@ services:
       - CreateEventSourceMapping
       - CreateFunction
       - CreateFunctionUrlConfig
+      - CreateLayer
       - CreateMicrovmAuthToken
       - CreateMicrovmImage
       - CreateMicrovmShellAuthToken
@@ -6922,6 +6910,7 @@ services:
       - DeleteFunctionConcurrency
       - DeleteFunctionEventInvokeConfig
       - DeleteFunctionUrlConfig
+      - DeleteLayer
       - DeleteLayerVersion
       - DeleteMicrovmImage
       - DeleteMicrovmImageVersion
@@ -6942,6 +6931,7 @@ services:
       - GetCodeSigningConfig
       - GetDurableExecution
       - GetDurableExecutionHistory
+      - GetDurableExecutionJob
       - GetDurableExecutionState
       - GetEventSourceMapping
       - GetFunction
@@ -6952,6 +6942,7 @@ services:
       - GetFunctionRecursionConfig
       - GetFunctionScalingConfig
       - GetFunctionUrlConfig
+      - GetLayer
       - GetLayerVersion
       - GetLayerVersionPolicy
       - GetMicrovm
@@ -6977,6 +6968,7 @@ services:
       - ListAliases
       - ListCapacityProviders
       - ListCodeSigningConfigs
+      - ListDurableExecutionJobs
       - ListDurableExecutionsByFunction
       - ListEventSourceMappings
       - ListFunctionEventInvokeConfigs
@@ -7026,6 +7018,7 @@ services:
       - SendDurableExecutionCallbackHeartbeat
       - SendDurableExecutionCallbackSuccess
       - StopDurableExecution
+      - StopDurableExecutionsByFunction
       - SuspendMicrovm
       - TagResource
       - TerminateMicrovm
@@ -7039,6 +7032,7 @@ services:
       - UpdateFunctionConfiguration
       - UpdateFunctionEventInvokeConfig
       - UpdateFunctionUrlConfig
+      - UpdateLayer
       - UpdateMicrovmImage
       - UpdateMicrovmImageVersion
       - UpdateNetworkConnector
@@ -7057,7 +7051,6 @@ services:
       - ListCodeSigningConfigs
       - ListEventSourceMappings
       - ListFunctions
-      - ListLayerVersions
       - ListLayers
       - ListManagedMicrovmImages
       - ListMicrovmImages
@@ -7068,8 +7061,8 @@ services:
       - PassNetworkConnector
   - prefix: logs
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/logs/logs.json
-    source_modified: "2026-11-16"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateKmsKey
       - AssociateSourceToS3TableIntegration
@@ -7265,7 +7258,7 @@ services:
   - prefix: memorydb
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/memorydb/memorydb.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - BatchUpdateCluster
       - Connect
@@ -7324,8 +7317,8 @@ services:
       - DescribeServiceUpdates
   - prefix: organizations
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/organizations/organizations.json
-    source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-19"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptHandshake
       - AttachPolicy
@@ -7384,6 +7377,7 @@ services:
       - PutResourcePolicy
       - RegisterDelegatedAdministrator
       - RemoveAccountFromOrganization
+      - ResendOneTimePasscode
       - TagResource
       - TerminateResponsibilityTransfer
       - UntagResource
@@ -7417,7 +7411,7 @@ services:
   - prefix: pipes
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/pipes/pipes.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreatePipe
       - DeletePipe
@@ -7433,8 +7427,8 @@ services:
       - ListPipes
   - prefix: rds
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/rds/rds.json
-    source_modified: "2026-12-03"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AddDBClusterToDBClusterGroup
       - AddRoleToDBCluster
@@ -7668,8 +7662,8 @@ services:
       - RemoveTagsFromDataGroup
   - prefix: redshift
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/redshift/redshift.json
-    source_modified: "2026-12-02"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptReservedNodeExchange
       - AddPartner
@@ -7902,7 +7896,7 @@ services:
   - prefix: redshift-serverless
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/redshift-serverless/redshift-serverless.json
     source_modified: "2026-12-02"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ConvertRecoveryPointToSnapshot
       - CreateCustomDomainAssociation
@@ -8012,8 +8006,8 @@ services:
       - UpdateUsageLimit
   - prefix: route53
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/route53/route53.json
-    source_modified: "2026-11-21"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - ActivateKeySigningKey
       - AssociateVPCWithHostedZone
@@ -8132,8 +8126,8 @@ services:
       - UpdateIpGuardrailPolicy
   - prefix: route53resolver
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/route53resolver/route53resolver.json
-    source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateFirewallRuleGroup
       - AssociateFirewallRuleGroupWithService
@@ -8221,8 +8215,8 @@ services:
       - ListResolverRules
   - prefix: s3
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/s3/s3.json
-    source_modified: "2026-11-29"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AbortMultipartUpload
       - AllowVendedLogDeliveryForResource
@@ -8426,7 +8420,7 @@ services:
   - prefix: s3express
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/s3express/s3express.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateAccessPoint
       - CreateBucket
@@ -8462,7 +8456,7 @@ services:
   - prefix: s3tables
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/s3tables/s3tables.json
     source_modified: "2026-11-30"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CompleteTableMigration
       - CreateNamespace
@@ -8537,8 +8531,8 @@ services:
       - ListTableBuckets
   - prefix: s3vectors
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/s3vectors/s3vectors.json
-    source_modified: "2026-11-16"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-10"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateIndex
       - CreateVectorBucket
@@ -8548,6 +8542,7 @@ services:
       - DeleteVectors
       - GetIndex
       - GetVectorBucket
+      - GetVectorBucketLogging
       - GetVectorBucketPolicy
       - GetVectors
       - ListIndexes
@@ -8555,6 +8550,7 @@ services:
       - ListVectorBuckets
       - ListVectors
       - PutVectorBucketDefaultIndexMode
+      - PutVectorBucketLogging
       - PutVectorBucketPolicy
       - PutVectors
       - QueryVectors
@@ -8566,8 +8562,8 @@ services:
       - ListVectorBuckets
   - prefix: sagemaker
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/sagemaker/sagemaker.json
-    source_modified: "2026-11-30"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-18"
+    retrieved_on: "2026-12-19"
     actions:
       - AccessModelPackage
       - AddAssociation
@@ -9081,6 +9077,7 @@ services:
       - UpdateSharedModel
       - UpdateSpace
       - UpdateTrainingJob
+      - UpdateTrainingPlan
       - UpdateTrial
       - UpdateTrialComponent
       - UpdateUserProfile
@@ -9190,10 +9187,11 @@ services:
       - RenderUiTemplate
       - Search
       - SearchTrainingPlanOfferings
+      - UpdateTrainingPlan
   - prefix: scheduler
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/scheduler/scheduler.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateSchedule
       - CreateScheduleGroup
@@ -9214,8 +9212,8 @@ services:
       - ListSchedulesByTarget
   - prefix: secretsmanager
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/secretsmanager/secretsmanager.json
-    source_modified: "2026-11-13"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-16"
+    retrieved_on: "2026-12-19"
     actions:
       - AcceptCrossAccountReplication
       - AssociateCrossAccountReplica
@@ -9251,7 +9249,7 @@ services:
   - prefix: servicediscovery
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/servicediscovery/servicediscovery.json
     source_modified: "2026-11-20"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateHttpNamespace
       - CreatePrivateDnsNamespace
@@ -9298,8 +9296,8 @@ services:
       - UntagResource
   - prefix: ses
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ses/ses.json
-    source_modified: "2026-12-07"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-17"
+    retrieved_on: "2026-12-19"
     actions:
       - AllowVendedLogDeliveryForResource
       - ApplyTrackingConfigurationOverrides
@@ -9320,6 +9318,7 @@ services:
       - CreateCustomVerificationEmailTemplate
       - CreateDedicatedIpPool
       - CreateDeliverabilityTestReport
+      - CreateDnsSetupUrl
       - CreateEmailIdentity
       - CreateEmailIdentityPolicy
       - CreateEmailTemplate
@@ -9401,6 +9400,7 @@ services:
       - GetEmailIdentityPolicies
       - GetEmailTemplate
       - GetExportJob
+      - GetHealth
       - GetIdentityDkimAttributes
       - GetIdentityMailFromDomainAttributes
       - GetIdentityNotificationAttributes
@@ -9411,6 +9411,7 @@ services:
       - GetMemberOfAddressList
       - GetMessageInsights
       - GetMultiRegionEndpoint
+      - GetRecommendation
       - GetRelay
       - GetReputationEntity
       - GetRuleSet
@@ -9446,6 +9447,7 @@ services:
       - ListMultiRegionEndpoints
       - ListReceiptFilters
       - ListReceiptRuleSets
+      - ListRecommendationEvents
       - ListRecommendations
       - ListRelays
       - ListReputationEntities
@@ -9525,6 +9527,7 @@ services:
       - UpdateEmailTemplate
       - UpdateIngressPoint
       - UpdateReceiptRule
+      - UpdateRecommendation
       - UpdateRelay
       - UpdateReputationEntityCustomerManagedStatus
       - UpdateReputationEntityPolicy
@@ -9565,6 +9568,7 @@ services:
       - GetDeliverabilityDashboardOptions
       - GetDomainDeliverabilityCampaign
       - GetEmailAddressInsights
+      - GetHealth
       - GetIdentityDkimAttributes
       - GetIdentityMailFromDomainAttributes
       - GetIdentityNotificationAttributes
@@ -9634,7 +9638,7 @@ services:
   - prefix: sns
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/sns/sns.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddPermission
       - CheckIfPhoneNumberIsOptedOut
@@ -9704,7 +9708,7 @@ services:
   - prefix: sqs
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/sqs/sqs.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AddPermission
       - CancelMessageMoveTask
@@ -9730,8 +9734,8 @@ services:
       - ListQueues
   - prefix: ssm
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/ssm/ssm.json
-    source_modified: "2026-11-07"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AddTagsToResource
       - AssociateOpsItemRelatedItem
@@ -9960,7 +9964,7 @@ services:
   - prefix: states
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/states/states.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - CreateActivity
       - CreateStateMachine
@@ -10011,10 +10015,50 @@ services:
       - SendTaskSuccess
       - TestState
       - ValidateStateMachineDefinition
+  - prefix: sts
+    source_url: https://servicereference.us-east-1.amazonaws.com/v1/sts/sts.json
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
+    actions:
+      - AssumeRole
+      - AssumeRoleWithSAML
+      - AssumeRoleWithWebIdentity
+      - AssumeRoot
+      - DecodeAuthorizationMessage
+      - GetAccessKeyInfo
+      - GetCallerIdentity
+      - GetCertificate
+      - GetDelegatedAccessToken
+      - GetFederationToken
+      - GetScopedCredentials
+      - GetServiceBearerToken
+      - GetSessionToken
+      - GetTrustBundles
+      - GetWebIdentityToken
+      - IssueWorkloadIdentityContext
+      - SetContext
+      - SetSourceIdentity
+      - SetWebIdentityTokenScope
+      - TagGetWebIdentityToken
+      - TagSession
+    non_scopable_actions:
+      - DecodeAuthorizationMessage
+      - GetAccessKeyInfo
+      - GetCallerIdentity
+      - GetCertificate
+      - GetDelegatedAccessToken
+      - GetScopedCredentials
+      - GetServiceBearerToken
+      - GetSessionToken
+      - GetTrustBundles
+      - GetWebIdentityToken
+      - IssueWorkloadIdentityContext
+      - SetWebIdentityTokenScope
+      - TagGetWebIdentityToken
   - prefix: synthetics
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/synthetics/synthetics.json
     source_modified: "2026-10-21"
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateResource
       - CreateCanary
@@ -10047,8 +10091,8 @@ services:
       - ListGroups
   - prefix: wafv2
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/wafv2/wafv2.json
-    source_modified: "2026-11-25"
-    retrieved_on: "2026-12-07"
+    source_modified: "2026-12-08"
+    retrieved_on: "2026-12-19"
     actions:
       - AssociateWebACL
       - CheckCapacity
@@ -10154,7 +10198,7 @@ assignable_roles:
     name: AmazonEC2ContainerRegistryReadOnly
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2FAmazonEC2ContainerRegistryReadOnly&VersionId=v3
     version: v3
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ecr:BatchCheckLayerAvailability
       - ecr:BatchGetImage
@@ -10172,7 +10216,7 @@ assignable_roles:
     name: AmazonEKSClusterPolicy
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2FAmazonEKSClusterPolicy&VersionId=v10
     version: v10
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - autoscaling:DescribeAutoScalingGroups
       - autoscaling:UpdateAutoScalingGroup
@@ -10241,7 +10285,7 @@ assignable_roles:
     name: AmazonEKSWorkerNodePolicy
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2FAmazonEKSWorkerNodePolicy&VersionId=v3
     version: v3
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ec2:DescribeInstanceTypes
       - ec2:DescribeInstances
@@ -10257,7 +10301,7 @@ assignable_roles:
     name: AmazonEKS_CNI_Policy
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2FAmazonEKS_CNI_Policy&VersionId=v6
     version: v6
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ec2:AssignPrivateIpAddresses
       - ec2:AttachNetworkInterface
@@ -10275,9 +10319,9 @@ assignable_roles:
       - ec2:UnassignPrivateIpAddresses
   - id: arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy
     name: AmazonEBSCSIDriverPolicy
-    source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonEBSCSIDriverPolicy&VersionId=v15
-    version: v15
-    retrieved_on: "2026-12-07"
+    source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonEBSCSIDriverPolicy&VersionId=v16
+    version: v16
+    retrieved_on: "2026-12-19"
     actions:
       - ec2:AttachVolume
       - ec2:CopyVolumes
@@ -10297,13 +10341,15 @@ assignable_roles:
       - ec2:DescribeVolumesModifications
       - ec2:DetachVolume
       - ec2:EnableFastSnapshotRestores
+      - ec2:FailoverVolumes
+      - ec2:GetAwsNetworkPerformanceData
       - ec2:LockSnapshot
       - ec2:ModifyVolume
   - id: arn:aws:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
     name: AmazonECSInfrastructureRoleforExpressGatewayServices
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonECSInfrastructureRoleforExpressGatewayServices&VersionId=v6
     version: v6
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - acm:AddTagsToCertificate
       - acm:DeleteCertificate
@@ -10360,7 +10406,7 @@ assignable_roles:
     name: AmazonECSTaskExecutionRolePolicy
     source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonECSTaskExecutionRolePolicy&VersionId=v1
     version: v1
-    retrieved_on: "2026-12-07"
+    retrieved_on: "2026-12-19"
     actions:
       - ecr:BatchCheckLayerAvailability
       - ecr:BatchGetImage

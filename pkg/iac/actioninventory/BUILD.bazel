@@ -20,7 +20,10 @@ go_library(
 
 go_test(
     name = "actioninventory_test",
-    srcs = ["conformance_test.go"],
+    srcs = [
+        "assignableroles_test.go",
+        "conformance_test.go",
+    ],
     embed = [":actioninventory"],
     deps = [
         "//iac/catalogkindpermissions/v1:catalogkindpermissions",

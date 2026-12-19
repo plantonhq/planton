@@ -132,10 +132,26 @@ func TestAwsActionsExist(t *testing.T) {
 		}
 	}
 
+	// The privileged list may draw a line through a service no kind uses
+	// (sts): the fetcher covers it, so its actions are proven to exist.
+	privileged, err := LoadPrivileged(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading %s: %v", PrivilegedFileName, err)
+	}
+	if aws := privileged.For("aws"); aws != nil {
+		for _, list := range [][]string{aws.UsesIdentity, aws.GrantsAccess} {
+			for _, action := range list {
+				prefix, _, _ := strings.Cut(action, ":")
+				referenced[prefix] = true
+			}
+		}
+	}
+
 	// Dead weight is rejected like the price books' dead prices: a
-	// snapshot service no manifest references bloats every refresh for
-	// nothing -- the fetcher scopes to referenced services, so a stale
-	// extra means the manifests moved and the snapshot did not.
+	// snapshot service neither a manifest nor the privileged list references
+	// bloats every refresh for nothing -- the fetcher scopes to referenced
+	// services, so a stale extra means the manifests moved and the snapshot
+	// did not.
 	for _, svc := range inv.Services {
 		if !referenced[svc.Prefix] {
 			t.Errorf("inventory covers service %q which no permissions manifest references -- run `make generate-action-inventory`", svc.Prefix)

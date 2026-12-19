@@ -37,7 +37,17 @@ type AssignableRolesSpec struct {
 	// GCP predefined roles. Google's condition on Planton's role binding
 	// matches each by its id (roles/...), and accepts at most ten, so a
 	// connection allows at most ten of these.
-	Gcp           []*AssignableRole `protobuf:"bytes,3,rep,name=gcp,proto3" json:"gcp,omitempty"`
+	Gcp []*AssignableRole `protobuf:"bytes,3,rep,name=gcp,proto3" json:"gcp,omitempty"`
+	// AWS's lines of power: the actions that let a principal act as another
+	// identity or change who holds access. Never authored here: the list at
+	// catalog/_permissions/assignable-roles.yaml leaves it empty (its loader
+	// refuses one that sets it), and the catalog bundle joins it at build time
+	// from pkg/iac/actioninventory/privileged.yaml, the one place the lines are
+	// drawn. The platform reads it when a connection names a customer managed
+	// policy the customer wrote: a policy allowing any action these lines hold,
+	// matched with IAM's own wildcard semantics, is refused before any role can
+	// carry it.
+	AwsPrivileged *PrivilegedLines `protobuf:"bytes,4,opt,name=aws_privileged,json=awsPrivileged,proto3" json:"aws_privileged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -93,6 +103,71 @@ func (x *AssignableRolesSpec) GetGcp() []*AssignableRole {
 	return nil
 }
 
+func (x *AssignableRolesSpec) GetAwsPrivileged() *PrivilegedLines {
+	if x != nil {
+		return x.AwsPrivileged
+	}
+	return nil
+}
+
+// PrivilegedLines is one cloud's privileged actions, in the cloud's own
+// spelling, sorted and unique.
+type PrivilegedLines struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Actions that let a resource run as an identity that already exists
+	// ("iam:PassRole").
+	UsesIdentity []string `protobuf:"bytes,1,rep,name=uses_identity,json=usesIdentity,proto3" json:"uses_identity,omitempty"`
+	// Actions that change who holds power over the account or act as another
+	// identity ("iam:AttachRolePolicy", "sts:AssumeRole").
+	GrantsAccess  []string `protobuf:"bytes,2,rep,name=grants_access,json=grantsAccess,proto3" json:"grants_access,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrivilegedLines) Reset() {
+	*x = PrivilegedLines{}
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivilegedLines) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivilegedLines) ProtoMessage() {}
+
+func (x *PrivilegedLines) ProtoReflect() protoreflect.Message {
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivilegedLines.ProtoReflect.Descriptor instead.
+func (*PrivilegedLines) Descriptor() ([]byte, []int) {
+	return file_iac_assignableroles_v1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *PrivilegedLines) GetUsesIdentity() []string {
+	if x != nil {
+		return x.UsesIdentity
+	}
+	return nil
+}
+
+func (x *PrivilegedLines) GetGrantsAccess() []string {
+	if x != nil {
+		return x.GrantsAccess
+	}
+	return nil
+}
+
 // AssignableRole is one role a connection may allow.
 type AssignableRole struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -128,7 +203,7 @@ type AssignableRole struct {
 
 func (x *AssignableRole) Reset() {
 	*x = AssignableRole{}
-	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[1]
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -140,7 +215,7 @@ func (x *AssignableRole) String() string {
 func (*AssignableRole) ProtoMessage() {}
 
 func (x *AssignableRole) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[1]
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -153,7 +228,7 @@ func (x *AssignableRole) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignableRole.ProtoReflect.Descriptor instead.
 func (*AssignableRole) Descriptor() ([]byte, []int) {
-	return file_iac_assignableroles_v1_spec_proto_rawDescGZIP(), []int{1}
+	return file_iac_assignableroles_v1_spec_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *AssignableRole) GetName() string {
@@ -225,7 +300,7 @@ type AssignableRoleContents struct {
 
 func (x *AssignableRoleContents) Reset() {
 	*x = AssignableRoleContents{}
-	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[2]
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -237,7 +312,7 @@ func (x *AssignableRoleContents) String() string {
 func (*AssignableRoleContents) ProtoMessage() {}
 
 func (x *AssignableRoleContents) ProtoReflect() protoreflect.Message {
-	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[2]
+	mi := &file_iac_assignableroles_v1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -250,7 +325,7 @@ func (x *AssignableRoleContents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignableRoleContents.ProtoReflect.Descriptor instead.
 func (*AssignableRoleContents) Descriptor() ([]byte, []int) {
-	return file_iac_assignableroles_v1_spec_proto_rawDescGZIP(), []int{2}
+	return file_iac_assignableroles_v1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AssignableRoleContents) GetActions() []string {
@@ -306,11 +381,15 @@ var File_iac_assignableroles_v1_spec_proto protoreflect.FileDescriptor
 
 const file_iac_assignableroles_v1_spec_proto_rawDesc = "" +
 	"\n" +
-	"!iac/assignableroles/v1/spec.proto\x12\"dev.planton.iac.assignableroles.v1\"\xeb\x01\n" +
+	"!iac/assignableroles/v1/spec.proto\x12\"dev.planton.iac.assignableroles.v1\"\xc7\x02\n" +
 	"\x13AssignableRolesSpec\x12H\n" +
 	"\x05azure\x18\x01 \x03(\v22.dev.planton.iac.assignableroles.v1.AssignableRoleR\x05azure\x12D\n" +
 	"\x03aws\x18\x02 \x03(\v22.dev.planton.iac.assignableroles.v1.AssignableRoleR\x03aws\x12D\n" +
-	"\x03gcp\x18\x03 \x03(\v22.dev.planton.iac.assignableroles.v1.AssignableRoleR\x03gcp\"\xa8\x01\n" +
+	"\x03gcp\x18\x03 \x03(\v22.dev.planton.iac.assignableroles.v1.AssignableRoleR\x03gcp\x12Z\n" +
+	"\x0eaws_privileged\x18\x04 \x01(\v23.dev.planton.iac.assignableroles.v1.PrivilegedLinesR\rawsPrivileged\"[\n" +
+	"\x0fPrivilegedLines\x12#\n" +
+	"\ruses_identity\x18\x01 \x03(\tR\fusesIdentity\x12#\n" +
+	"\rgrants_access\x18\x02 \x03(\tR\fgrantsAccess\"\xa8\x01\n" +
 	"\x0eAssignableRole\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1a\n" +
@@ -340,22 +419,24 @@ func file_iac_assignableroles_v1_spec_proto_rawDescGZIP() []byte {
 	return file_iac_assignableroles_v1_spec_proto_rawDescData
 }
 
-var file_iac_assignableroles_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_iac_assignableroles_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_iac_assignableroles_v1_spec_proto_goTypes = []any{
 	(*AssignableRolesSpec)(nil),    // 0: dev.planton.iac.assignableroles.v1.AssignableRolesSpec
-	(*AssignableRole)(nil),         // 1: dev.planton.iac.assignableroles.v1.AssignableRole
-	(*AssignableRoleContents)(nil), // 2: dev.planton.iac.assignableroles.v1.AssignableRoleContents
+	(*PrivilegedLines)(nil),        // 1: dev.planton.iac.assignableroles.v1.PrivilegedLines
+	(*AssignableRole)(nil),         // 2: dev.planton.iac.assignableroles.v1.AssignableRole
+	(*AssignableRoleContents)(nil), // 3: dev.planton.iac.assignableroles.v1.AssignableRoleContents
 }
 var file_iac_assignableroles_v1_spec_proto_depIdxs = []int32{
-	1, // 0: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.azure:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
-	1, // 1: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.aws:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
-	1, // 2: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.gcp:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
-	2, // 3: dev.planton.iac.assignableroles.v1.AssignableRole.contents:type_name -> dev.planton.iac.assignableroles.v1.AssignableRoleContents
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	2, // 0: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.azure:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
+	2, // 1: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.aws:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
+	2, // 2: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.gcp:type_name -> dev.planton.iac.assignableroles.v1.AssignableRole
+	1, // 3: dev.planton.iac.assignableroles.v1.AssignableRolesSpec.aws_privileged:type_name -> dev.planton.iac.assignableroles.v1.PrivilegedLines
+	3, // 4: dev.planton.iac.assignableroles.v1.AssignableRole.contents:type_name -> dev.planton.iac.assignableroles.v1.AssignableRoleContents
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_iac_assignableroles_v1_spec_proto_init() }
@@ -369,7 +450,7 @@ func file_iac_assignableroles_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_iac_assignableroles_v1_spec_proto_rawDesc), len(file_iac_assignableroles_v1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

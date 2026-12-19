@@ -88,6 +88,9 @@ providers:
       - iam:SetDefaultPolicyVersion
       - iam:UpdateAssumeRolePolicy
       - iam:UpdateLoginProfile
+      - sts:AssumeRole
+      - sts:AssumeRoleWithSAML
+      - sts:AssumeRoleWithWebIdentity
     limitable:
       - iam:AttachRolePolicy
       - iam:CreateRole

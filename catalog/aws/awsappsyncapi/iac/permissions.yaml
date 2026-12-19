@@ -39,11 +39,11 @@ spec:
           - appsync:StartSchemaCreation
           - appsync:GetSchemaCreationStatus
         resources:
-          - "*"
+          - arn:aws:appsync:*:*:apis/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The graphql arm's schema applies through AppSync's asynchronous StartSchemaCreation, polled by GetSchemaCreationStatus (both engines set schema on the aws_appsync_graphql_api / appsync.GraphQLApi resource, which drives these calls). Neither action takes resource-level scoping per the service reference, so the wildcard is the narrowest possible scope.
+        notes: The graphql arm's schema applies through AppSync's asynchronous StartSchemaCreation, polled by GetSchemaCreationStatus (both engines set schema on the aws_appsync_graphql_api / appsync.GraphQLApi resource, which drives these calls). Both actions scope to the graphqlapi ARN format (arn:...:apis/${GraphQLAPIId}) per the service reference.
       - sid: TagApis
         actions:
           - appsync:TagResource
@@ -75,11 +75,11 @@ spec:
           - appsync:UpdateType
           - appsync:DeleteType
         resources:
-          - "*"
+          - arn:aws:appsync:*:*:apis/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_appsync_datasource / appsync.DataSource (spec.datasources, either arm), aws_appsync_function / appsync.Function (graphql.functions), aws_appsync_resolver / appsync.Resolver (graphql.resolvers), and aws_appsync_type / appsync.Type (graphql.types). NONE of these sixteen actions takes resource-level scoping -- the service reference lists no resource types for any of them (data sources, functions, resolvers, and types are addressed by API id plus name in the request, not by ARN), so an ARN-scoped grant would be a runtime DENY; the wildcard is the narrowest possible scope.
+        notes: Covers aws_appsync_datasource / appsync.DataSource (spec.datasources, either arm), aws_appsync_function / appsync.Function (graphql.functions), aws_appsync_resolver / appsync.Resolver (graphql.resolvers), and aws_appsync_type / appsync.Type (graphql.types). Every one of these sixteen actions scopes to a format under the API's own ARN per the service reference -- datasource (apis/${GraphQLAPIId}/datasources/${DatasourceName}), function (apis/${GraphQLAPIId}/functions/${FunctionId}), and graphqlapi for resolvers and types -- so apis/* covers exactly the APIs and their children.
       - sid: ManageCacheAndApiKeys
         actions:
           - appsync:CreateApiCache
@@ -91,11 +91,11 @@ spec:
           - appsync:UpdateApiKey
           - appsync:DeleteApiKey
         resources:
-          - "*"
+          - arn:aws:appsync:*:*:apis/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_appsync_api_cache / appsync.ApiCache (graphql.cache, the one-per-API singleton) and aws_appsync_api_key / appsync.ApiKey (spec.api_keys, either arm). The provider reads keys back through ListApiKeys because AWS exposes no per-key Get. None of these eight actions takes resource-level scoping per the service reference; the wildcard is the narrowest possible scope.
+        notes: Covers aws_appsync_api_cache / appsync.ApiCache (graphql.cache, the one-per-API singleton) and aws_appsync_api_key / appsync.ApiKey (spec.api_keys, either arm). The provider reads keys back through ListApiKeys because AWS exposes no per-key Get. All eight actions scope to the api or graphqlapi ARN format (arn:...:apis/${ApiId}) per the service reference.
       - sid: ManageChannelNamespaces
         actions:
           - appsync:CreateChannelNamespace

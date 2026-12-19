@@ -18,6 +18,27 @@ message AssignableRolesSpec {
   // matches each by its id (roles/...), and accepts at most ten, so a
   // connection allows at most ten of these.
   repeated AssignableRole gcp = 3;
+  // AWS's lines of power: the actions that let a principal act as another
+  // identity or change who holds access. Never authored here: the list at
+  // catalog/_permissions/assignable-roles.yaml leaves it empty (its loader
+  // refuses one that sets it), and the catalog bundle joins it at build time
+  // from pkg/iac/actioninventory/privileged.yaml, the one place the lines are
+  // drawn. The platform reads it when a connection names a customer managed
+  // policy the customer wrote: a policy allowing any action these lines hold,
+  // matched with IAM's own wildcard semantics, is refused before any role can
+  // carry it.
+  PrivilegedLines aws_privileged = 4;
+}
+
+// PrivilegedLines is one cloud's privileged actions, in the cloud's own
+// spelling, sorted and unique.
+message PrivilegedLines {
+  // Actions that let a resource run as an identity that already exists
+  // ("iam:PassRole").
+  repeated string uses_identity = 1;
+  // Actions that change who holds power over the account or act as another
+  // identity ("iam:AttachRolePolicy", "sts:AssumeRole").
+  repeated string grants_access = 2;
 }
 
 // AssignableRole is one role a connection may allow.
