@@ -40,6 +40,8 @@ This Policy does not apply where Planton acts as a data processor on behalf of c
 
 - **Console Analytics.** The console, planton.ai's web app, records page analytics and session recordings only after you allow it on the card it shows you once. Session recordings mask every input and all text. You can change your answer at any time on your profile, under Product Analytics.
 
+- **Your First Steps.** When you take one of your first steps in the Service (signing up, creating an organization, connecting a cloud, your first deployment, turning on protection, deciding an approval, or a teammate joining), our servers record it once and send it to PostHog under your account's internal identifier, never your name or email. This happens wherever you take the step, in the console, the CLI, Planton Desktop or the mobile app. We use it to count how many people reach each step and where they came from. Deleting your account deletes these records at PostHog too.
+
 
 - **Cookies and Similar Technologies.** We use cookies and similar technologies to maintain sessions, remember your preferences, and analyze usage patterns. See Section 10 for details.
 
@@ -65,7 +67,7 @@ The Planton app for Android and iPhone signs you in to the same Planton account 
 
 - **Face, Fingerprint, or Passcode.** When you approve something, the app asks your phone to confirm it is you. Your phone checks it; neither the app nor Planton ever receives your face, fingerprint, or passcode.
 
-The app shows no ads and uses no analytics service: crash reports are the only diagnostics it sends, and nothing it collects is used to track you across other apps or websites. What you type into search is answered and not stored. Everything the app sends is encrypted in transit.
+The app shows no ads and carries no analytics service: crash reports are the only diagnostics it sends itself, and nothing it collects is used to track you across other apps or websites. The first steps you take in it, such as deciding an approval, are counted on our servers as described in Section 1 under "Your First Steps". What you type into search is answered and not stored. Everything the app sends is encrypted in transit.
 
 ### E. Data We Do Not Collect
 
