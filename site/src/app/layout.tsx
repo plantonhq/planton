@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/providers/theme';
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { SiteAnalytics } from '@/lib/analytics';
 import { HANDOFF_CAPTURE_SCRIPT } from '@/lib/console-handoff';
 import { SITE, sitePage } from '@/data/site-pages';
 import { HOMEPAGE } from '@/data/homepage';
@@ -70,8 +70,6 @@ export default async function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-screen">
-      {process.env.NODE_ENV === 'production' && <GoogleAnalytics gaId="G-VWZNWQPEJ0" />}
-
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -80,7 +78,7 @@ export default async function RootLayout({
         />
         {/* A console's email handoff (`#email=`) is captured into session
             storage and stripped from the address bar here, synchronously,
-            before the analytics script below can record a page URL. */}
+            before any analytics capture can record a page URL. */}
         <script dangerouslySetInnerHTML={{ __html: HANDOFF_CAPTURE_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -93,6 +91,7 @@ export default async function RootLayout({
       {/* The body declares the canvas and the primary text color from the palette so nothing
           inherits a theme default by accident; every surface below reads the same two tokens. */}
       <body className={`${inter.variable} antialiased h-screen bg-cover bg-center bg-canvas text-fg`}>
+        <SiteAnalytics />
         <ThemeProvider>
           {children}
         </ThemeProvider>

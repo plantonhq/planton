@@ -14,6 +14,7 @@ This is the source for the planton.ai website, living in the `site/` folder of t
 - [The laws](#the-laws)
 - [Where things live](#where-things-live)
 - [Guards that run in the build](#guards-that-run-in-the-build)
+- [Analytics](#analytics)
 - [Proving a change](#proving-a-change)
 - [Rules for agents](#rules-for-agents)
 - [Health ledger](#health-ledger)
@@ -98,7 +99,7 @@ src/components/distributions/ the Distributions template and index
 src/components/deck/     the deck engine and the meeting decks' slide kit
 src/components/meetings/ meeting decks and their registry
 src/data/                every claim, price, count, route
-src/lib/                 page-metadata, content-routes, assets, console-handoff
+src/lib/                 page-metadata, content-routes, assets, console-handoff, analytics
 scripts/                 the guards and generators (below)
 content/                 legal markdown, copywriting stage areas, design-review board and captures, the image inbox
 public/docs, blog, changelog, tutorials   content pages, walked by the sitemap and llms generator
@@ -110,10 +111,17 @@ packages/website-shell/  the header, footer, navigation, palette, and theme the 
 | Script | Proves |
 |--------|--------|
 | `scripts/check-displayed-vs-enforced.mjs` | every displayed plan limit and entitlement matches what the platform enforces |
+| `scripts/check-sign-up-source.mjs` | the analytics `source` follows the platform's sign-up source rule, case for case (`scripts/testdata/sign-up-source.cases.json`, a copy of planton-platform's canonical table) |
 | `scripts/check-apex-routing.mjs` | every top-level path is in the router's website list and reserved as a platform handle (reads the sibling `planton-platform` checkout; skips loudly without it) |
 | `next build` with `tsc --noEmit` and `eslint --max-warnings 0` before it | types hold, and the accessibility, image, and no-`any` rules hold everywhere with zero warnings |
 | `scripts/check-internal-links.mjs` | every internal link in `out/` resolves to a page or a static file, |
 | `scripts/generate-llms.mjs` | `llms.txt`, `llms-full.txt`, and one Markdown per marketing page from the same data; fails when an exported route is unregistered |
+
+## Analytics
+
+The site's analytics are PostHog, and every event the site sends goes through one module, `src/lib/analytics/`. PostHog runs in cookieless mode with memory persistence: it writes no cookie and nothing to local or session storage, and counts visitors with a privacy-preserving hash computed on PostHog's servers (the `planton-prod` project's "Enable cookieless tracking" setting must stay on, or PostHog discards the events). It records a page view for the first page and each route change, and the named events the site's components send; no autocapture, heatmaps or session recording. It starts only in a production build served at planton.ai, so development, local previews and pull request previews send nothing. Events go to `planton.ai/ingest`, which the console relays to PostHog without the visitor's cookies.
+
+Every event carries `surface: 'site'` (the site's visitors, counted apart from the console's) and `source`: the visit's first landing, kept by website-shell for the console's doors, named by the platform's sign-up source rule (`utm_source`, else the referring host without `www.`, else `direct`). The privacy policy (`content/legal/privacy.md`) describes this; change it in the same commit as any change here.
 
 ## Proving a change
 
@@ -167,7 +175,7 @@ Export social video with `yarn export:workflow aws /tmp/planton-aws.mp4` (also `
 
 Commit source, not generated videos. The existing R2 `site/` prefix is a deletion-enabled mirror: do not upload untracked generated exports there. Video publishing is a separate explicit step. Native web playback needs no CDN video download.
 
-Analytics use the existing GA transport: `workflow_explainer_view` after one second of visible exposure and `workflow_explainer_cycle_complete` after a full timeline, each once per mounted story. Payloads contain only story id/version and motion mode. Seeking invalidates the current cycle for completion reporting; the next continuous cycle becomes eligible again. Static views never emit completion. These events measure exposure, not comprehension or attributable conversion lift.
+The explainers send two analytics events through `src/lib/analytics/`: `workflow_explainer_view` after one second of visible exposure and `workflow_explainer_cycle_complete` after a full timeline, each once per mounted story. Payloads contain only story id/version and motion mode. Seeking invalidates the current cycle for completion reporting; the next continuous cycle becomes eligible again. Static views never emit completion. These events measure exposure, not comprehension or attributable conversion lift.
 
 ## Media management
 
@@ -282,7 +290,7 @@ The hero is `HeroExperience` with a pure `HeroScene`; the product example is `Pr
 
 `ExperienceLink` renders Start Free, the primary door in every pair, and `DemoLink` the demo door beside it; each records a fixed placement label. All public website routes share the light appearance and one header: four plain links, Sign In, and Start Free, with an optional callback that attributes Start Free clicks on `/`. A signed-in visitor sees the way back to the console instead. The demo journey uses `LightMarketingSurface`. Resource icons retain their canonical colors; the AWS light-selector lettering is derived from the same provider paths.
 
-The `/book-demo` payload and Cal.com destination are unchanged. The form now clearly hands off to scheduling; analytics count a booking only on the SDK's accepted, non-payment-required booking event. No customer details or calendar event payloads enter analytics.
+The `/book-demo` payload and Cal.com destination are unchanged. The form now clearly hands off to scheduling; analytics (`src/lib/analytics/`) count a booking only on the SDK's accepted, non-payment-required booking event. No customer details or calendar event payloads enter analytics.
 
 After `make build`, run `node scripts/check-homepage.mjs` for responsive captures and mocked conversion checks, and `node scripts/preview-homepage.mjs` for a local preview at port 4177. `HOMEPAGE_CAPTURES` changes the capture directory. Generate the social card with `node scripts/capture-homepage-og.mjs`; commit that PNG along with its editable source components. The browser checks mock all external traffic, including form submission and the scheduler.
 

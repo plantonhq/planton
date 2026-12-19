@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { sendGAEvent } from '@next/third-parties/google';
+import { track } from '@/lib/analytics';
 import { duration, FPS } from './timeline';
 
 const subscribeMotion = (notify: () => void) => {
@@ -57,7 +57,7 @@ export function useWorkflowPlayback(
       if (inView && !viewed.current)
         exposureTimer = setTimeout(() => {
           viewed.current = true;
-          sendGAEvent('event', 'workflow_explainer_view', {
+          track('workflow_explainer_view', {
             story_id: story.id,
             story_version: story.version,
             motion_mode: matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -93,7 +93,7 @@ export function useWorkflowPlayback(
       if (clock.current >= duration(story)) {
         if (!completed.current && eligibleCycle.current) {
           completed.current = true;
-          sendGAEvent('event', 'workflow_explainer_cycle_complete', {
+          track('workflow_explainer_cycle_complete', {
             story_id: story.id,
             story_version: story.version,
             motion_mode: 'animated',

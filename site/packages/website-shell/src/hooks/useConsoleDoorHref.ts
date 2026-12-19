@@ -22,7 +22,8 @@ const CARRIED_WORDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'
 const OWN_SITES = ['planton.ai', 'planton.dev'];
 const MAX_WORD = 100;
 
-type FirstLanding = { words: [string, string][]; referrerHost?: string; landingPath?: string };
+/** How the visit began: the link's words (utm_*, ref), the outside site that sent it (a host), and the page it landed on. */
+export type FirstLanding = { words: [string, string][]; referrerHost?: string; landingPath?: string };
 
 let firstLanding: FirstLanding | null = null;
 
@@ -56,6 +57,15 @@ function landing(): FirstLanding {
     landingPath: saysSomething ? window.location.pathname : undefined,
   };
   return firstLanding;
+}
+
+/**
+ * The visit's first landing, the same one every door carries. The site's analytics name a page
+ * view's source from it, so a visit and the sign-up it leads to name one source. Browser only.
+ */
+export function readFirstLanding(): FirstLanding {
+  const first = landing();
+  return { ...first, words: first.words.map(([name, value]): [string, string] => [name, value]) };
 }
 
 /** A console door's link with the visit's first landing added; any other link, unchanged. */

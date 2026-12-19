@@ -1,12 +1,12 @@
 'use client';
 
 import type { DoorId } from '@/data/doors';
-import { sendGAEvent } from '@next/third-parties/google';
+import { track } from '@/lib/analytics';
 import { OVERVIEW_VIDEO } from '@/data/homepage-video';
 
 /** Public content identity only; no playback URLs, timestamps, or visitor data. */
 export function trackOverviewVideo(event: 'overview_video_start' | 'overview_video_complete') {
-  sendGAEvent('event', event, { video_id: OVERVIEW_VIDEO.id, video_version: OVERVIEW_VIDEO.version });
+  track(event, { video_id: OVERVIEW_VIDEO.id, video_version: OVERVIEW_VIDEO.version });
 }
 
 export type DemoEvent =
@@ -19,7 +19,7 @@ export type DemoLocation = 'hero' | 'controls' | 'close' | 'booking' | 'navigati
 
 /** Closed vocabulary: no form contents, calendar payloads, or identifying URLs. */
 export function trackDemo(event: DemoEvent, location: DemoLocation = 'booking') {
-  sendGAEvent('event', event, { location });
+  track(event, { location });
 }
 
 /** A small, explicit vocabulary; never pass form fields, URLs, or SDK payloads. */
@@ -31,5 +31,5 @@ export function trackExperience(
     selection?: 'groups' | 'whole' | 'resources';
   }
 ) {
-  sendGAEvent('event', event, context);
+  track(event, context);
 }

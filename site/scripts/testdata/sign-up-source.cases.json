@@ -1,0 +1,16 @@
+{
+  "about": "A copy of planton-platform's product/apis/ai/planton/companyos/arrival/testdata/sign-up-source.cases.json, the canonical table: change the rule there first, then copy it here. Where a person came from, as one word: the link's utm_source when it carries one, else the host of the site that sent them, else direct. Lowercased and trimmed, and a host's leading www. dropped, so one origin is always one word. Read by the platform's SignUpSourceNormalizerTest and by the website's own test of the same rule.",
+  "cases": [
+    { "name": "a link's utm_source names the source", "utm_source": "linkedin", "referrer_host": "", "source": "linkedin" },
+    { "name": "utm_source wins over the referring site", "utm_source": "newsletter", "referrer_host": "news.ycombinator.com", "source": "newsletter" },
+    { "name": "utm_source is lowercased", "utm_source": "LinkedIn", "referrer_host": "", "source": "linkedin" },
+    { "name": "utm_source is trimmed", "utm_source": "  reddit ", "referrer_host": "", "source": "reddit" },
+    { "name": "a blank utm_source falls through to the referring site", "utm_source": "   ", "referrer_host": "news.ycombinator.com", "source": "news.ycombinator.com" },
+    { "name": "with no utm_source the referring site names the source", "utm_source": "", "referrer_host": "github.com", "source": "github.com" },
+    { "name": "a referring host's leading www. is dropped", "utm_source": "", "referrer_host": "www.google.com", "source": "google.com" },
+    { "name": "a referring host is lowercased", "utm_source": "", "referrer_host": "WWW.Bing.com", "source": "bing.com" },
+    { "name": "only a leading www. is dropped", "utm_source": "", "referrer_host": "blog.www.example.com", "source": "blog.www.example.com" },
+    { "name": "neither names direct", "utm_source": "", "referrer_host": "", "source": "direct" },
+    { "name": "blank both names direct", "utm_source": " ", "referrer_host": " ", "source": "direct" }
+  ]
+}

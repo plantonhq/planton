@@ -7,7 +7,7 @@
  * never sent to a server -- no CDN log, no origin log -- and the capture
  * script below runs synchronously in the document head, so the address is
  * moved into the tab's session storage and stripped from the address bar
- * before any analytics script has loaded to record a page URL. The pricing
+ * before any analytics capture. The pricing
  * page then reads it from storage and decorates its links into the console's
  * public buy page, which accepts `?email=` and opens its form prefilled.
  *

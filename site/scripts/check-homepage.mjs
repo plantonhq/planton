@@ -4,13 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
 import { createPreviewServer } from './preview-homepage.mjs';
+import { ANALYTICS_BASE, ANALYTICS_LAUNCH_ARGS, recordAnalytics, servePlantonAi } from './analytics-events.mjs';
 
 const out = process.env.HOMEPAGE_CAPTURES ?? '/private/tmp/planton-homepage-review';
 fs.mkdirSync(out, { recursive: true });
 const server = createPreviewServer();
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await puppeteer.launch({ headless: true });
+const local = `http://127.0.0.1:${server.address().port}`;
+// The site at planton.ai, answered from the local export, so its analytics run (analytics-events.mjs).
+const base = ANALYTICS_BASE;
+const browser = await puppeteer.launch({ headless: true, args: ANALYTICS_LAUNCH_ARGS });
 const results = [];
 const check = (name, condition) => {
   assert.ok(condition, name);
@@ -21,12 +24,14 @@ let mode = 'success',
   submissions = 0,
   lastPayload;
 const page = await browser.newPage();
+const recorder = await recordAnalytics(page);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.setRequestInterception(true);
-page.on('request', (request) => {
+page.on('request', async (request) => {
   const url = request.url();
-  if (url.startsWith(base) || url.startsWith('data:') || url.startsWith('blob:'))
+  if (await servePlantonAi(request, local)) return;
+  if (url.startsWith('data:') || url.startsWith('blob:'))
     return request.continue();
   if (url === 'https://webhooks.planton.ai/demo') {
     if (request.method() === 'OPTIONS')
@@ -62,10 +67,7 @@ page.on('request', (request) => {
     body: '',
   });
 });
-const events = async () =>
-  page.evaluate(() =>
-    Array.from(window.dataLayer ?? [], (x) => Array.from(x)).filter((x) => x[0] === 'event')
-  );
+const events = () => recorder.events();
 try {
   for (const width of [320, 390, 768, 1280, 1680]) {
     await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
@@ -335,6 +337,10 @@ try {
   const analytics = await events();
   for (const event of ['demo_form_start', 'demo_form_submit_success', 'demo_scheduler_view'])
     check(`${event}: emitted once`, analytics.filter((e) => e[1] === event).length === 1);
+  check(
+    'every event counts the site visit',
+    analytics.every((e) => e[3].surface === 'site' && e[3].source === 'direct')
+  );
   check(
     'no personal information in analytics',
     !JSON.stringify(analytics).match(/Visitor|Sample|example.invalid|fixture-only/)

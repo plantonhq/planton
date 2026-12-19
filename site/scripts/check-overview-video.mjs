@@ -9,6 +9,7 @@ import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { RenderInternals } from '@remotion/renderer';
 import { createPreviewServer } from './preview-homepage.mjs';
+import { ANALYTICS_BASE, ANALYTICS_LAUNCH_ARGS, recordAnalytics, servePlantonAi } from './analytics-events.mjs';
 import { OVERVIEW_VIDEO as video, OVERVIEW_CHAPTERS as chapters } from '../src/data/homepage-video.ts';
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'planton-video-acceptance-'));
@@ -26,15 +27,18 @@ const captures = process.env.HOMEPAGE_CAPTURES ?? path.join(os.tmpdir(), 'planto
 fs.mkdirSync(captures, { recursive: true });
 const server = createPreviewServer();
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await puppeteer.launch({ headless: true });
+const local = `http://127.0.0.1:${server.address().port}`;
+// The site at planton.ai, answered from the local export, so its analytics run (analytics-events.mjs).
+const base = ANALYTICS_BASE;
+const browser = await puppeteer.launch({ headless: true, args: ANALYTICS_LAUNCH_ARGS });
 const page = await browser.newPage();
+const recorder = await recordAnalytics(page);
 const errors = [], checks = [];
 let mediaRequests = 0, failMedia = false;
 const check = (name, value) => { assert.ok(value, name); checks.push(name); };
 page.on('pageerror', e => errors.push(e.message));
 await page.setRequestInterception(true);
-page.on('request', request => {
+page.on('request', async request => {
   if (request.url().startsWith(video.base)) {
     mediaRequests++;
     if (failMedia) return request.abort('failed');
@@ -42,11 +46,12 @@ page.on('request', request => {
     const start = match ? Number(match[1]) : 0, end = match?.[2] ? Math.min(Number(match[2]), media.length - 1) : media.length - 1;
     return request.respond({ status: match ? 206 : 200, contentType: 'video/mp4', headers: { 'accept-ranges': 'bytes', ...(match ? { 'content-range': `bytes ${start}-${end}/${media.length}` } : {}) }, body: media.subarray(start, end + 1) });
   }
-  if (request.url().startsWith(base) || request.url().startsWith('data:')) return request.continue();
+  if (await servePlantonAi(request, local)) return;
+  if (request.url().startsWith('data:')) return request.continue();
   return request.respond({ status: 200, contentType: request.resourceType() === 'script' ? 'text/javascript' : 'text/plain', body: '' });
 });
 const selector = '#homepage-overview-video';
-const events = () => page.evaluate(() => Array.from(window.dataLayer ?? [], x => Array.from(x)).filter(x => x[0] === 'event' && x[1].startsWith('overview_video_')));
+const events = async () => (await recorder.events()).filter(e => e[1].startsWith('overview_video_'));
 async function playByKeyboard(noScript = false) {
   await page.focus(selector);
   await page.keyboard.press('Space');

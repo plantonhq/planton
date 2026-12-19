@@ -1,7 +1,6 @@
 'use client';
 
 import { Box, Typography } from '@mui/material';
-import { sendGAEvent } from '@next/third-parties/google';
 import Link from 'next/link';
 import type { FC } from 'react';
 import { BodyText, Card, CommandBlock, PageHero, PrimaryButton, SecondaryButton } from '@/components/marketing';
@@ -9,6 +8,7 @@ import { DESKTOP_DOWNLOAD } from '@/data/desktop';
 import { DESKTOP_DOWNLOAD_PATH, DESKTOP_PLATFORMS, desktopChecksumsUrl, type DesktopArtifact, type DesktopPlatform, type DesktopPlatformId } from '@/data/desktop-download';
 import { DESKTOP_RELEASE, formatDownloadSize } from '@/data/desktop-release';
 import { sitePage } from '@/data/site-pages';
+import { track } from '@/lib/analytics';
 
 interface DownloadHeroProps {
   platform: DesktopPlatform;
@@ -17,7 +17,7 @@ interface DownloadHeroProps {
 }
 
 const recordDownload = (platform: DesktopPlatformId, artifact: DesktopArtifact, version: string | null) => {
-  sendGAEvent('event', 'desktop_download', { platform, artifact: artifact.key, version: version ?? 'unknown' });
+  track('desktop_download', { platform, artifact: artifact.key, version: version ?? 'unknown' });
 };
 
 const artifactSize = (artifact: DesktopArtifact): string | null => {

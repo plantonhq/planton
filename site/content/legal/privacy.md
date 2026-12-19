@@ -1,6 +1,6 @@
 # Privacy Policy
 
-*Effective date: March 25, 2026*
+*Effective date: December 19, 2026*
 
 *Last updated: December 19, 2026*
 
@@ -16,7 +16,7 @@ This Policy does not apply where Planton acts as a data processor on behalf of c
 
 - **Account Information.** When you create a Planton account, we collect identifiers such as your name, email address, profile picture, and organization name. Accounts are provisioned through our identity provider, which supports sign-in via email/password, Google, GitHub, and Microsoft.
 
-- **How You Reached Us.** When you create an account, we record how you reached Planton: the site that sent you, the campaign or reference named in the link you followed, the first page you landed on, and the app you signed up in.
+- **How You Reached Us.** When you create an account, we record how you reached Planton: the site that sent you, the campaign or reference named in the link you followed, the first page you landed on, and the app you signed up in. On the web, the console keeps these details in your browser tab's session storage while you sign up, before it asks you anything about analytics, and clears them once your account exists.
 
 - **Payment Information.** If you subscribe to a paid plan, we collect billing details including your name, billing address, and payment method. Payment processing is handled by Stripe, Inc. We do not store full credit card numbers on our servers.
 
@@ -35,6 +35,11 @@ This Policy does not apply where Planton acts as a data processor on behalf of c
 - **Log Information.** We collect IP addresses, browser settings, error logs, request timestamps, and information about how you interact with the Service.
 
 - **Usage Data.** We collect information about how you use the Service, such as pages visited, features used, infrastructure resources deployed, pipeline runs triggered, and time spent on various sections.
+
+- **Website Analytics.** PostHog counts visits to planton.ai's website for us. The website sets no analytics cookie and writes nothing for analytics to your browser's storage. PostHog counts visitors with a privacy-preserving hash that it computes on its own servers and that changes every day, so it does not recognize you from one day to the next. For each page you view, we record the page, the site that sent you, and the campaign named in the link you followed. We also record a few actions on the website, such as downloading Planton Desktop.
+
+- **Console Analytics.** The console, planton.ai's web app, records page analytics and session recordings only after you allow it on the card it shows you once. Session recordings mask every input and all text. You can change your answer at any time on your profile, under Product Analytics.
+
 
 - **Cookies and Similar Technologies.** We use cookies and similar technologies to maintain sessions, remember your preferences, and analyze usage patterns. See Section 10 for details.
 
@@ -137,6 +142,7 @@ We use personal data for the following purposes:
 - To prevent, detect, and investigate fraud, abuse, security incidents, and violations of our [Terms of Service](/legal/terms).
 - To comply with legal obligations and protect the rights, safety, and property of users, Planton, and third parties.
 - To enforce our [Terms of Service](/legal/terms) and other applicable agreements.
+- To welcome you personally. After you sign up, we may read how you reached Planton and your first steps in the Service, along with public professional information about you from public sources, to write you a personal note from our founder. Anthropic processes this information to draft the note, as our service provider.
 
 **We do not use your Inputs or Outputs to train machine learning models**, or permit third parties to use them for training, unless: (1) they are flagged for security review, (2) you explicitly report them to us as feedback, or (3) you have explicitly consented to such use.
 
@@ -146,7 +152,7 @@ We may aggregate or de-identify data so that it no longer identifies you, and us
 
 We may disclose personal data in the following circumstances:
 
-- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Google Firebase (which delivers the mobile app's push notifications and receives its crash reports), Slack and Discord (which deliver status messages to the channels you add; our team is also told in its own private Discord channel when an account is created or a support report is sent, with the name, email address and words given), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), analytics services, and customer support tools. These parties process data only as necessary to perform services on our behalf.
+- **Service Providers.** We share data with third-party vendors who help us operate the Service, including cloud hosting providers (Google Cloud Platform, and Cloudflare, which runs status.planton.ai and its bot check), identity providers (Auth0), payment processors (Stripe), email delivery (Resend, which sends the Service's email, including status updates), Google Firebase (which delivers the mobile app's push notifications and receives its crash reports), Slack and Discord (which deliver status messages to the channels you add; our team is also told in its own private Discord channel when an account is created or a support report is sent, with the name, email address and words given), AI service providers that run the Planton Assistant (Stigmer and Cursor, with Anthropic's Claude models), Anthropic (which drafts the personal notes described in Section 4), PostHog, Inc. (analytics for the website and the console, on PostHog's US cloud), and customer support tools. These parties process data only as necessary to perform services on our behalf.
 
 - **Business Transfers.** In the event of a merger, acquisition, or similar corporate transaction, personal data may be disclosed to counterparties and advisers as part of due diligence or transferred as part of the transaction.
 
@@ -280,9 +286,9 @@ We use cookies and similar technologies to:
 |---|---|---|
 | **Essential** | Authentication, session management, security | Session or short-lived |
 | **Functional** | User preferences, language settings | Persistent (up to 1 year) |
-| **Analytics** | Usage patterns, feature adoption, performance | Persistent (up to 2 years) |
+| **Analytics** | How the console is used, only after you allow it (the website uses none) | Kept in the console's browser storage, never a cookie, while you allow it |
 
-status.planton.ai sets no cookie unless you choose a theme (a preference cookie) or add a Slack or Discord channel (an essential cookie that lasts ten minutes and ties the app's approval to your browser). We do not use advertising or tracking cookies. You can control cookies through your browser settings. Disabling essential cookies may prevent you from using the Service.
+status.planton.ai sets no cookie unless you choose a theme (a preference cookie) or add a Slack or Discord channel (an essential cookie that lasts ten minutes and ties the app's approval to your browser). The website sets no analytics cookie and writes nothing for analytics to your browser's storage. The console's analytics use browser storage, never a cookie, and only after you allow them. We do not use advertising or tracking cookies. You can control cookies through your browser settings. Disabling essential cookies may prevent you from using the Service.
 
 ## 11. International Data Transfers
 

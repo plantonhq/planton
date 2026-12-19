@@ -27,6 +27,7 @@ typecheck: install
 build: install lint typecheck
 	node --experimental-strip-types scripts/generate-workflow-icons.mjs --check
 	node --experimental-strip-types scripts/check-workflow-timeline.mjs
+	node --experimental-strip-types scripts/check-sign-up-source.mjs
 	NODE_NO_WARNINGS=1 NEXT_TELEMETRY_DISABLED=1 $(YARN) build
 	mkdir -p out/_site && cp -r out/_next out/_site/_next
 
