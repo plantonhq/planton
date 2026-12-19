@@ -52,7 +52,7 @@ A size no machine of your build cluster can hold is refused before anything runs
 
 Every run says what it used, in the same words everywhere:
 
-- beside Build on the run page and on each step: "Medium · Automatic · peak 9.8 of 16 GiB · 3.1 of 4 CPUs", or for Custom, "Custom · 3 CPUs · 24 GiB · peak 18.2 of 24 GiB";
+- beside Build on the run page and on each step: "Medium · Automatic · peak 9.8 of 16 GiB · 3.1 of 4 CPUs", or for Custom, "Custom (3 CPUs, 24 GiB) · Pinned · peak 18.2 of 24 GiB · 2.1 of 3 CPUs";
 - in the runs list: "Medium · 9.8 of 16 GiB";
 - in `planton service runs` (the Peak column) and at the end of `planton service follow`.
 
