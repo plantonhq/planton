@@ -246,10 +246,8 @@ func buildZtunnelValues(locals *Locals) (map[string]interface{}, error) {
 
 	// The ztunnel chart reads hub/variant/imagePullSecrets at the top level,
 	// unlike the global.* convention of the other three charts.
+	values["hub"] = imageHub(spec.GetImages())
 	if images := spec.GetImages(); images != nil {
-		if images.GetHub() != "" {
-			values["hub"] = images.GetHub()
-		}
 		if images.Variant != nil {
 			values["variant"] = images.GetVariant()
 		}
@@ -264,14 +262,8 @@ func buildZtunnelValues(locals *Locals) (map[string]interface{}, error) {
 // applyImageValues writes the shared image-source knobs into a chart's
 // global.* values (base/istiod/cni convention; ztunnel reads them top-level).
 func applyImageValues(values map[string]interface{}, images *kubernetesistiov1alpha1.KubernetesIstioImages) {
-	if images == nil {
-		return
-	}
-	globalValues := map[string]interface{}{}
-	if images.GetHub() != "" {
-		globalValues["hub"] = images.GetHub()
-	}
-	if images.Variant != nil {
+	globalValues := map[string]interface{}{"hub": imageHub(images)}
+	if images != nil && images.Variant != nil {
 		globalValues["variant"] = images.GetVariant()
 	}
 	if len(images.GetImagePullSecrets()) > 0 {
@@ -413,4 +405,13 @@ func toInterfaceSlice(in []string) []interface{} {
 		out = append(out, v)
 	}
 	return out
+}
+
+// imageHub is the hub every chart pulls Istio's images from: the spec's, else Istio's own Docker Hub
+// (vars.DefaultImageHub), never the charts' retired default.
+func imageHub(images *kubernetesistiov1alpha1.KubernetesIstioImages) string {
+	if images.GetHub() != "" {
+		return images.GetHub()
+	}
+	return vars.DefaultImageHub
 }

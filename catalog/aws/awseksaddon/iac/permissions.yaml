@@ -38,6 +38,8 @@ spec:
       - sid: ManageAddonPodIdentityAssociations
         actions:
           - eks:CreatePodIdentityAssociation
+          - eks:DescribePodIdentityAssociation
+          - eks:UpdatePodIdentityAssociation
           - eks:DeletePodIdentityAssociation
         resources:
           - arn:aws:eks:*:*:cluster/*
@@ -45,7 +47,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: "Required whenever spec.pod_identity_associations is set: CreateAddon and UpdateAddon create each association through EKS's own association API, and UpdateAddon and DeleteAddon remove the ones they drop, so AWS checks the caller for those actions beside the add-on's. Create authorizes on the CLUSTER ARN (the association's own ARN does not exist yet) and Delete on the podidentityassociation ARN, per the service reference. Met live on demo 2026-12-19: CreateAddon with an association was refused 'not authorized to perform: eks:CreatePodIdentityAssociation on resource: arn:aws:eks:us-east-1:<account>:cluster/<name>'. An add-on without associations never exercises this statement."
+        notes: "Required whenever spec.pod_identity_associations is set: CreateAddon and UpdateAddon create each association through EKS's own association API, and UpdateAddon and DeleteAddon remove the ones they drop, so AWS checks the caller for those actions beside the add-on's. Create authorizes on the CLUSTER ARN (the association's own ARN does not exist yet) and Delete on the podidentityassociation ARN, per the service reference. Met live on demo 2026-12-19: CreateAddon with an association was refused 'not authorized to perform: eks:CreatePodIdentityAssociation on resource: arn:aws:eks:us-east-1:<account>:cluster/<name>'. The provider then reads each association back (DescribePodIdentityAssociation, on the podidentityassociation ARN) on create and every refresh, and an update that changes an association's role updates it in place (UpdatePodIdentityAssociation); the read was refused on demo the same day, once the create was granted. An add-on without associations never exercises this statement."
       - sid: PassAddonRolesToEks
         actions:
           - iam:PassRole

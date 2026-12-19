@@ -5,6 +5,8 @@ var vars = struct {
 	// (repo/name/version) must stay byte-identical with the Terraform module's
 	// locals (cross-engine parity contract).
 	HelmRepo string
+	// DefaultImageHub is the image hub used when spec.images.hub is empty.
+	DefaultImageHub string
 
 	// The four control-plane charts. Istio versions its charts in lockstep with
 	// the product, so one version pin drives all releases this module installs.
@@ -54,6 +56,11 @@ var vars = struct {
 	// Istio's own chart repository since it retired istio-release.storage.googleapis.com in
 	// December 2026 (https://istio.io/latest/blog/2026/retirement-of-gcp/); the old address answers 403.
 	HelmRepo: "https://blob.istio.io/istio-release/charts",
+
+	// Where Istio's images come from when spec.images.hub is empty, as the spec promises: Docker Hub,
+	// where Istio keeps publishing them. The charts' own default (registry.istio.io/release) was
+	// retired with the chart repository above and refuses anonymous pulls.
+	DefaultImageHub: "docker.io/istio",
 
 	BaseChart:    "base",
 	IstiodChart:  "istiod",

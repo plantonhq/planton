@@ -24,6 +24,12 @@ locals {
   # 2026 (https://istio.io/latest/blog/2026/retirement-of-gcp/); the old address answers 403.
   helm_chart_repo = "https://blob.istio.io/istio-release/charts"
 
+  # Where Istio's images come from when spec.images.hub is empty, as the spec promises: Docker Hub,
+  # where Istio keeps publishing them. The charts' own default (registry.istio.io/release) was
+  # retired with the chart repository above and refuses anonymous pulls, so leaving the hub unset
+  # would leave istiod unable to pull its image.
+  default_image_hub = "docker.io/istio"
+
   # Version resolved to the pinned default when unset, so both engines
   # install the same charts whether or not the platform's defaulting
   # middleware ran — mirror of the Pulumi module's DefaultVersion.
@@ -145,7 +151,7 @@ locals {
   # ztunnel reads them top-level).
   image_global_values = {
     for k, v in {
-      hub              = try(var.spec.images.hub, "") != "" ? var.spec.images.hub : null
+      hub              = try(var.spec.images.hub, "") != "" ? var.spec.images.hub : local.default_image_hub
       variant          = try(var.spec.images.variant, null)
       imagePullSecrets = length(try(var.spec.images.image_pull_secrets, [])) > 0 ? var.spec.images.image_pull_secrets : null
     } : k => v if v != null
