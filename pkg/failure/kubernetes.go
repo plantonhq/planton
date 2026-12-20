@@ -179,14 +179,20 @@ func KubernetesForbidden(user, verb, resource, group, scope, raw string) *Failur
 		qualified = resource + "." + group
 	}
 	observed := fmt.Sprintf("%s (%s) may not %s %s %s (the API server answered: %s)", signatureKubernetesForbidden, user, verb, qualified, scope, raw)
+	// The permission is spelled as the catalog's permission groups spell a
+	// Kubernetes rule's grants ("<api group>/<resource>:<verb>"), so a reader
+	// finds it in the kind's manifest by plain comparison.
+	refusal := &CloudRefusal{Cloud: "kubernetes", Permission: group + "/" + resource + ":" + verb, Kind: RefusalPlain}
 	if resource == CustomResourceDefinitionsResource {
 		return &Failure{
+			Refusal:  refusal,
 			Observed: observed,
 			Meaning:  "the module applies its CustomResourceDefinitions itself, as kept resources apart from the release or manifest it installs, so it needs cluster-scoped rights on CRDs that a namespace-admin identity does not have",
 			NextStep: fmt.Sprintf("grant the rules in the module's iac/permissions.yaml (customresourcedefinitions: get, list, create, update, patch, and delete when crds.keep_on_uninstall is false) to %s, or run the deploy with an identity that has them; or set spec.crds.install to false and have a cluster administrator apply the CRDs (for a Helm chart, `helm template --include-crds` renders them; the kind's README names where its CRDs come from)", user),
 		}
 	}
 	return &Failure{
+		Refusal:  refusal,
 		Observed: observed,
 		Meaning:  fmt.Sprintf("the module creates or manages %s and the identity running the deploy was never granted %s on them %s", qualified, verb, strings.TrimSpace(scope)),
 		NextStep: fmt.Sprintf("grant %s on %s %s to %s (the module's iac/permissions.yaml lists every rule it needs), or run the deploy with an identity that has it", verb, qualified, strings.TrimSpace(scope), user),

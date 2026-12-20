@@ -13,8 +13,52 @@ Offer exactly once per distinct gap, right after explaining the shortfall:
 - A chart/build/deploy behavior blocks a legitimate architecture.
 - Validation rejects something the cloud provider actually allows (or
   accepts something it rejects).
+- A deploy failed because the cloud refused a permission Planton's own list
+  for the kind lacks: the Infra Job's `status.permissionRefusal.class` is
+  `catalog_gap` (`craft.planton-cli.md`, the four-step diagnosis). Any other
+  class is the connection's or the account's to fix, never a gap to file.
 
 Do not offer for user mistakes the skill can fix, or for questions.
+
+## A permission gap: check, then draft from public facts only
+
+Before offering, confirm what the job says, in this order:
+
+1. `status.permissionRefusal.class` is `catalog_gap`, read from the job record,
+   not inferred from the error text.
+2. The kind and engine on the refusal match the resource that failed, and the
+   job ran Planton's own module (`spec.iacModule.moduleSource` reads
+   `platform_artifact`, not `custom_git`). A custom module's gap is the
+   person's own.
+
+The issue is public. Draft it from these fields only, never from anything
+the person's account holds; this replaces the general drafting below, so no
+goal, attempt or versions section:
+
+- **Title:** `[Permission] <Kind> on <OpenTofu|Pulumi> needs <permission>`.
+- **Body:** the kind, the engine, the permission, the cloud's error code, the
+  module digest and the catalog release from the refusal, and what the job
+  was doing, read from its operation (`spec.infraJobOperation`: a create or
+  an update, a destroy).
+
+Write the draft to a file under `.scratch/` and show it whole.
+
+No resource names, account or project ids, ARNs, connection names or
+organization names: the maintainers need none of them to fix a list. File
+it with the permission-gap template's label:
+
+```
+gh issue create --repo plantonhq/planton \
+  --title "<title>" --body-file <draft-file> --label permission-gap
+```
+
+This label, `permission-gap`, replaces `platform-gap` for a permission gap
+only. Tell the person what happens next: the maintainers add the permission
+to the kind's list and prove it in a live run, and once a release carries
+it, the connection's Update the Grant gives it and the deploy goes through.
+Never suggest granting it to the connection's identity by hand: a grant
+Planton did not write is one Verify and Access Granting cannot account
+for.
 
 Phrase it as a service, not a deflection: "Planton doesn't support X today.
 I can file a GitHub issue on the open-source repo with the full context from

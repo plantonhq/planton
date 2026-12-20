@@ -1,0 +1,43 @@
+name: Permission gap
+description: A deploy failed because a kind's permission list lacks a permission the cloud required
+title: "[Permission] "
+labels: ["permission-gap", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Planton classified a cloud's refusal as a gap in a kind's permission list
+        (`iac/permissions.yaml`): the connection held everything the list names, and the
+        cloud still asked for more. This issue is public, so it needs only the facts below,
+        never names, ids or ARNs from your account.
+  - type: input
+    id: kind
+    attributes:
+      label: Kind
+      placeholder: e.g. AwsRdsInstance
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options:
+        - OpenTofu
+        - Pulumi
+    validations:
+      required: true
+  - type: input
+    id: permission
+    attributes:
+      label: Permission the cloud refused
+      placeholder: e.g. rds:AddTagsToResource
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: The refusal's facts
+      description: The cloud's error code, the module digest and the catalog release from the Infra Job's permissionRefusal, and what the deploy was doing (creating, updating, destroying).
+      render: text
+    validations:
+      required: true

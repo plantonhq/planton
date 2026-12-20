@@ -174,6 +174,16 @@ Never suggest granting the permission by hand. When Planton couldn't read
 what a connection holds, the plan says so in a warning and blocks
 nothing.
 
+That check asks the cloud for what the kind's permission list names, so it
+is only as complete as the list. Each resource's kind carries a verdict
+(`get_catalog_kind`, `planton catalog get <Kind>`): `verified` means a run
+holding exactly the list deployed, updated and destroyed it on that engine;
+`verified_default_shape` names the spec fields whose permissions no run has
+held; `verified_stale` and `not_verified` say why. Before applying a plan
+whose kinds are not verified on their engine, say so to the person in one
+line: the check above may pass and the cloud may still refuse a permission
+mid-deploy, which the job then names and classifies.
+
 Beside the rows, a plan says:
 
 - **Where the declaration came from**, above it: "Promoted from staging

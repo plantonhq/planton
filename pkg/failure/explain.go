@@ -106,6 +106,12 @@ var explainers = []explainer{
 	{signature: signatureKubernetesForbidden, explain: explainKubernetesForbidden},
 	{signature: signatureKubernetesFieldNotInDefinition, explain: explainKubernetesFieldNotInDefinition},
 	{signature: signatureAuth0OrganizationsEntitlement, explain: explainAuth0OrganizationsEntitlement},
+	{signature: signatureCloudRefusal, explain: explainAwsRefusal},
+	{signature: signatureCloudRefusal, explain: explainGcpRefusal},
+	{signature: signatureCloudRefusal, explain: explainAzureRefusal},
+	{signature: signatureCloudRefusal, explain: explainCloudflareRefusal},
+	{signature: signatureCloudRefusal, explain: explainDigitalOceanRefusal},
+	{signature: signatureCloudRefusal, explain: explainAuth0Refusal},
 }
 
 // collapse removes the engines' presentation from a diagnostic: OpenTofu and

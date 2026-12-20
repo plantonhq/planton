@@ -24,6 +24,11 @@ type Failure struct {
 	Observed string
 	Meaning  string
 	NextStep string
+	// Refusal is set when the failure is a cloud refusing the deploy's
+	// identity a permission, so a reader acts on the refusal's facts (which
+	// cloud, which permission, what kind of refusal) without parsing the
+	// text. Nil for every other failure.
+	Refusal *CloudRefusal
 }
 
 func (f *Failure) Error() string {

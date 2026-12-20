@@ -238,7 +238,26 @@ A node with result `failed` and a
 `infra.kubernetes-on-cluster.md` / `infra.issue-catalog.md`. A failure naming cloud
 concepts (subnets, IAM, quotas) is an infrastructure class — the engine logs
 from step 3 carry the provider's own error, and `infra.deployment-model.md`
-explains how to map it back to the module and spec field. A failure saying a
+explains how to map it back to the module and spec field.
+
+A cloud refusing a permission is its own class. The job's sentence leads its
+errors ("AWS refused rds:AddTagsToResource. …"), and the Infra Job record
+(`planton get infra-job <ij_id> -o json`, `status.permissionRefusal`) carries
+the facts: the cloud, the permission, the kind, the engine and whose refusal it
+is, decided by Planton when the job failed:
+
+| `class` | Whose it is | What to do |
+|---|---|---|
+| `catalog_gap` | Planton's: the kind's permission list lacks it | tell the person, and offer to report it (`craft.filing-platform-gaps.md`) |
+| `outside_grant` | the connection's grant doesn't cover the kind | Update the Grant on the connection, run its setup again, rerun |
+| `grant_not_applied` | the grant covers it, the identity doesn't hold it | run the connection's setup again (or wait a minute after a change), rerun |
+| `own_identity` | the connection signs in as the company's own identity | whoever owns that identity grants it the permission; rerun |
+| `denied_by_policy` | a policy in the account refuses it | whoever owns the account's policies allows it; granting alone changes nothing |
+| `unnamed` | the cloud didn't say which permission | compare the kind's `iac/permissions.yaml` with what Verify says the connection holds |
+
+Read the class; never guess it from the sentence. A job without
+`permissionRefusal` ran before Planton classified refusals: read the engine's
+error and reason the same way. A failure saying a
 resource **already exists** is the unrecorded-resource class (an earlier run
 created it, then died before recording it in state) — repair by importing,
 never by delete-and-retry: read `infra.state-import.md`.

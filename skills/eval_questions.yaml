@@ -23,6 +23,69 @@
 #     the exact words the product prints -- never to an example's numbers.
 
 questions:
+  - id: developer-permission-refused-mid-deploy
+    persona: developer
+    question: >
+      My deploy failed twelve minutes in with an AWS AccessDenied on
+      rds:AddTagsToResource. Is that my setup or Planton's, and what do I do?
+    answer: >
+      Read the Infra Job record (`planton get infra-job <ij_id> -o json`):
+      `status.permissionRefusal` names the cloud, the permission, the kind and
+      whose refusal it is. `catalog_gap` means Planton's permission list for
+      the kind lacks it, so offer to report it; `outside_grant` means Update
+      the Grant on the connection and run its setup again; `grant_not_applied`
+      means run the setup again or wait a minute; `own_identity` means the
+      company's own identity needs it; `denied_by_policy` means a policy in the
+      account refuses it. Read the class, never guess it from the sentence.
+    checks:
+      - skill: planton
+        file: references/craft.planton-cli.md
+        pattern: '`status\.permissionRefusal`'
+      - skill: planton
+        file: references/craft.planton-cli.md
+        pattern: '`catalog_gap` \| Planton''s: the kind''s permission list lacks it'
+      - skill: planton
+        file: references/craft.planton-cli.md
+        pattern: 'Read the class; never guess it from the sentence\.'
+  - id: wary-customer-permission-gap-issue
+    persona: wary platform engineer
+    question: >
+      You want to file a GitHub issue about a missing permission. Will that
+      publish my AWS account id or my resource names?
+    answer: >
+      No. The issue is public and drafted from the refusal's facts only: the
+      kind, the engine, the permission, the cloud's error code, the module
+      digest and the catalog release. No resource names, account or project
+      ids, ARNs, connection or organization names. It is filed only after
+      the person sees the draft and says yes, and only when the job's class
+      is catalog_gap.
+    checks:
+      - skill: planton
+        file: references/craft.filing-platform-gaps.md
+        pattern: 'No resource names, account or project ids, ARNs, connection names or\s+organization names'
+      - skill: planton
+        file: references/craft.filing-platform-gaps.md
+        pattern: '--label permission-gap'
+      - skill: planton
+        file: references/craft.filing-platform-gaps.md
+        pattern: '`status\.permissionRefusal\.class` is `catalog_gap`'
+  - id: engineer-kind-not-verified
+    persona: platform engineer
+    question: >
+      Planton's plan says my connection holds every permission. Can the
+      deploy still be refused?
+    answer: >
+      Yes, when the kind is not verified on its engine: the plan's check asks
+      the cloud for what the kind's list names, so it is only as complete as
+      the list. Read the kind's verdict (`get_catalog_kind`, `planton catalog
+      get <Kind>`) and say so before applying when it is not verified.
+    checks:
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: 'is only as complete as the list'
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: '`verified_default_shape` names the spec fields'
   - id: engineer-promote-keeping-values
     persona: platform engineer
     question: >

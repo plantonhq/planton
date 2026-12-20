@@ -336,8 +336,12 @@ func TestExplainAuth0StaysSilent(t *testing.T) {
 	}
 	for name, output := range cases {
 		t.Run(name, func(t *testing.T) {
-			if failures := Explain(output); len(failures) != 0 {
-				t.Fatalf("expected no explanation, got %v", failures)
+			// An unrelated 403 is the cloud-refusal explainer's to read;
+			// the Organizations explanation stays silent on it.
+			for _, f := range Explain(output) {
+				if strings.Contains(f.Observed, signatureAuth0OrganizationsEntitlement) {
+					t.Fatalf("expected no Organizations explanation, got %v", f)
+				}
 			}
 		})
 	}
