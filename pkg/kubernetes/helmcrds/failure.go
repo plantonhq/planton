@@ -66,6 +66,16 @@ func zeroCRDsFailure(src Source) error {
 			NextStep: "open the URL, confirm it is the CRD bundle for this version, and correct the module's bundle URL template if upstream moved it",
 		}
 	}
+	if src.CRDOverride == "" {
+		// A chart with no CRD switch: its crds/ directory is the whole CRD
+		// surface the module owns, so an empty render means the chart moved
+		// its definitions somewhere else.
+		return &Failure{
+			Observed: fmt.Sprintf("chart %s %s carries no CustomResourceDefinition in its crds/ directory, the surface the module owns for a chart with no CRD switch", src.Chart, src.Version),
+			Meaning:  "upstream moved the chart's CRDs at this version: into templates behind a values switch, or into a separate CRD chart",
+			NextStep: fmt.Sprintf("list the chart's files at this version (`helm pull %s --repo %s --version %s --untar`); a values switch becomes the module's CRD override, a separate CRD chart is a different source for the module", src.Chart, src.Repository, src.Version),
+		}
+	}
 	return &Failure{
 		Observed: fmt.Sprintf("rendering chart %s %s with its CRD switch on (%s) produced no CustomResourceDefinition documents", src.Chart, src.Version, strings.TrimSpace(src.CRDOverride)),
 		Meaning:  "the chart's CRD switch is not the value the module sets at this version (upstream renamed it), or the chart stopped shipping CRDs",

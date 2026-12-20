@@ -9,7 +9,7 @@ spec:
     # or watch.namespaces to widen instead.
     value: percona-mongo
   create_namespace: true # the module creates (and owns) the namespace
-  chart_version: "1.22.0" # spec default — chart and operator move together; pin deliberately
+  chart_version: "1.24.0" # spec default — chart, operator and definitions move together
   # No version/usage pings to check.percona.com.
   disable_telemetry: true
   log:

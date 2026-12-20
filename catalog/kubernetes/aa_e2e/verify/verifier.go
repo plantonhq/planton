@@ -433,12 +433,11 @@ func GetVerifierFromManifest(manifestPath string) (ResourceVerifier, error) {
 		}, nil
 
 	// Percona operator installs: the operator Deployment Available plus
-	// the CRDs the database kinds render against, Established.
+	// the CRDs the database kinds render against, Established (the MongoDB
+	// operator's module-owned, stamped, and kept or deleted on destroy as
+	// the manifest declares).
 	case "kubernetesperconamongooperator":
-		return &PsmdbOperatorInstallVerifier{
-			Namespace:   info.Namespace,
-			ReleaseName: info.Name,
-		}, nil
+		return newPsmdbOperatorInstallVerifier(manifestPath, info.Name, info.Namespace), nil
 	case "kubernetesperconamysqloperator":
 		return &PxcOperatorInstallVerifier{
 			Namespace:    info.Namespace,

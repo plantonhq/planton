@@ -502,6 +502,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesLangfuse | `spec.aiFeatures.assistant.sandbox.executionRoleArn` | `status.outputs.role_arn` |
 | KubernetesLangfuse | `spec.serviceAccount.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |
 | KubernetesOpenBao | `spec.backup.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |
+| KubernetesPerconaMongoOperator | `spec.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |
 | KubernetesPostgres | `spec.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |
 | KubernetesSecretStore | `spec.config.aws.role` | `status.outputs.role_arn` |
 | KubernetesServiceAccount | `spec.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |

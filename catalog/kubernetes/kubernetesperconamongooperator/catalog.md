@@ -9,10 +9,12 @@ By the upstream default the operator watches **its own namespace only** — data
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Kubernetes Namespace** — created only when `createNamespace` is `true`; otherwise deploys into an existing namespace
+- **Custom Resource Definitions** for `PerconaServerMongoDB`, `PerconaServerMongoDBBackup`, `PerconaServerMongoDBRestore` and `PerconaServerMongoDBClusterSync` — derived from the pinned chart and applied before the operator on every deploy, so a chart upgrade moves them with it; kept when the Infra Component is destroyed
 - **Helm Release** — installs the pinned `psmdb-operator` chart, which creates:
   - Deployment running the operator controller (replicas are leader-elected warm standbys; reconcile throughput is the `maxConcurrentReconciles` dial)
-  - RBAC scoped to the watch posture: namespace-scoped Roles for the own-namespace default, ClusterRole/ClusterRoleBinding for cluster-wide
-  - Custom Resource Definitions for `PerconaServerMongoDB`, `PerconaServerMongoDBBackup`, and `PerconaServerMongoDBRestore` — installed on first install, never upgraded or deleted by Helm
+  - The operator's ServiceAccount, carrying its cloud identity when `workloadIdentity` is set
+  - RBAC scoped to the watch posture: a namespaced Role for the own-namespace default, ClusterRole/ClusterRoleBinding for cluster-wide or a namespace list
+  - A PodDisruptionBudget, when `podDisruptionBudget.enabled` is set
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 
 ## Before You Deploy
@@ -47,7 +49,7 @@ spec:
   namespace:
     value: "mongodb"
   createNamespace: true
-  chartVersion: "1.22.0"
+  chartVersion: "1.24.0"
   disableTelemetry: true
 ```
 
@@ -79,7 +81,11 @@ These are the most important decisions when configuring the operator. Explore th
 
 **Watch scope** — The sharpest operational decision. Omitted, the operator watches ITS OWN namespace only (the upstream default): a MongoDB declared in a namespace the operator does not watch is **silently never reconciled** — no error anywhere, it waits forever. Set `watch.clusterWide: true` for one operator managing databases in every namespace, or `watch.namespaces` for a fenced set (the two are mutually exclusive by the spec's own validation).
 
-**Chart pin and the CRD lifecycle** — `chartVersion` governs both the chart and the operator (they move together for this chart). The CRDs follow a different lifecycle: installed on first install, never upgraded or deleted by Helm. A version upgrade runs new operator code against the EXISTING CRDs — apply the new release's CRDs yourself when an upgrade's release notes call for it. Uninstalling the release never cascade-deletes the database clusters.
+**Chart pin and the CRD lifecycle** — `chartVersion` governs the chart, the operator and its custom resource definitions together: every deploy applies the pinned release's definitions before the operator, so an upgrade never leaves a new operator against an old schema. A version lower than the definitions already on the cluster is refused before anything changes. The definitions are kept when the Infra Component is destroyed (`crds.keepOnUninstall`, default true), so uninstalling the operator never cascade-deletes the database clusters.
+
+**Keyless backup storage** — The operator reads backup storage itself (it checks a backup before restoring from it, and deletes stored backups), so a keyless backup binds the operator as well as the databases. Set `workloadIdentity` (GKE, EKS or AKS) and bind the cloud identity to the ServiceAccount in the `service_account_name` output.
+
+**Kubernetes-shaped settings** — `resources`, `tolerations`, `affinity`, `podSecurityContext`, `securityContext` and `hostAliases` take Kubernetes' own shape, written exactly as the Kubernetes documentation spells them. Probe timings (`livenessProbe`, `readinessProbe`) tune how often and how patiently the operator's own health endpoints are checked.
 
 **Runtime sizing** — `replicas` are leader-elected warm standbys for the operator itself (control-plane availability, never throughput); `maxConcurrentReconciles` is the throughput dial for control planes managing many databases. `resources` defaults to the chart's posture: no requests or limits.
 
@@ -103,6 +109,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 |--------|-------------|----------------------|
 | `namespace` | Namespace the operator runs in | Placing MongoDB databases beside their operator (the default watch posture) |
 | `release_name` | Helm release name of the operator (`metadata.name`) | Identifying the installation in cluster tooling |
+| `service_account_name` | The operator's ServiceAccount | The subject a cloud identity binding names for keyless backup storage |
 
 The operator has no per-database surface of its own: MongoDB resources compose against the CRDs it installs, not against output wiring.
 

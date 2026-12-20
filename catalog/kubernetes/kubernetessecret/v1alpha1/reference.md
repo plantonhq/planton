@@ -374,6 +374,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesOpenSearch | `spec.dashboards.opensearchCredentialsSecret` | `status.outputs.secret_name` |
 | KubernetesOpenSearch | `spec.monitoring.monitoringUserSecret` | `status.outputs.secret_name` |
 | KubernetesOpenSearch | `spec.keystore[].secret` | `status.outputs.secret_name` |
+| KubernetesPerconaMongoOperator | `spec.imagePullSecrets[].name` | `status.outputs.secret_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].tlsConfig.ca.secret.name` | `status.outputs.secret_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].tlsConfig.cert.secret.name` | `status.outputs.secret_name` |
 | KubernetesPodMonitor | `spec.podMetricsEndpoints[].tlsConfig.keySecret.name` | `status.outputs.secret_name` |

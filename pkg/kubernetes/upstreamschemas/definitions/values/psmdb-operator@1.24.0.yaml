@@ -1,6 +1,6 @@
-# upstream: chart:https://percona.github.io/percona-helm-charts/psmdb-operator@1.22.0
+# upstream: chart:https://percona.github.io/percona-helm-charts/psmdb-operator@1.24.0
 # document: values
-# psmdb-operator's values.yaml at chart version 1.22.0, from
+# psmdb-operator's values.yaml at chart version 1.24.0, from
 # https://percona.github.io/percona-helm-charts, as the module installs it.
 # Written by `make generate-kubernetes-schemas`; never edit by hand.
 
@@ -13,7 +13,7 @@ replicaCount: 1
 
 image:
   repository: percona/percona-server-mongodb-operator
-  tag: 1.22.0
+  tag: 1.24.0
   pullPolicy: IfNotPresent
 
 # disableTelemetry: according to
@@ -31,6 +31,9 @@ disableTelemetry: false
 
 # set if operator should be deployed in cluster wide mode. defaults to false
 watchAllNamespaces: false
+
+# namespace where cert-manager is installed (used only in namespaced/non-cluster-wide mode)
+certManagerNamespace: cert-manager
 
 # rbac: settings for deployer RBAC creation
 rbac:
@@ -84,6 +87,9 @@ fullnameOverride: ""
 
 env:
   resyncPeriod: 5s
+  reconcileInterval: 5s
+  backupReconcileInterval: 5s
+  restoreReconcileInterval: 5s
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -101,7 +107,26 @@ nodeSelector: {}
 
 tolerations: []
 
+hostAliases: []
+# - ip: "10.10.0.2"
+#   hostnames:
+#   - "host1"
+#   - "host2"
+
 affinity: {}
+
+livenessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /healthz
+    port: health
+    scheme: HTTP
+readinessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /readyz
+    port: health
+    scheme: HTTP
 
 logStructured: false
 logLevel: "INFO"
@@ -109,3 +134,7 @@ logLevel: "INFO"
 # maxConcurrentReconciles controls the number of concurrent workers
 # that can reconcile resources in Percona Server for MongoDB clusters in parallel.
 maxConcurrentReconciles: "1"
+
+podDisruptionBudget:
+  enabled: false
+  maxUnavailable: 1

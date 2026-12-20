@@ -243,6 +243,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesExternalSecretsOperator | `spec.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
 | KubernetesLangfuse | `spec.serviceAccount.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
 | KubernetesOpenBao | `spec.backup.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
+| KubernetesPerconaMongoOperator | `spec.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
 | KubernetesPostgres | `spec.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
 | KubernetesServiceAccount | `spec.workloadIdentity.aks.clientId` | `status.outputs.client_id` |
 | KubernetesVelero | `spec.backupStorage.azureBlob.workloadIdentityClientId` | `status.outputs.client_id` |

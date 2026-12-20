@@ -26,15 +26,22 @@ const (
 // handles a deployed Percona Operator for MongoDB exports. The operator
 // has no per-database surface of its own; KubernetesMongodb resources
 // compose against the CRDs it installs, so the handles here identify
-// the installation rather than any workload.
+// the installation and the operator's own identity rather than any
+// workload.
 type KubernetesPerconaMongoOperatorOutputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Namespace the operator runs in.
 	Namespace string `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
 	// Helm release name of the operator (`metadata.name`).
-	ReleaseName   string `protobuf:"bytes,2,opt,name=release_name,json=releaseName,proto3" json:"release_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ReleaseName string `protobuf:"bytes,2,opt,name=release_name,json=releaseName,proto3" json:"release_name,omitempty"`
+	// Name of the operator's ServiceAccount, in `namespace`: the subject a
+	// cloud identity binding names for keyless backup storage access (the
+	// operator reads and deletes backups itself). The chart's fullname: the
+	// release name when it already contains "psmdb-operator", otherwise
+	// "<release name>-psmdb-operator", cut to 63 characters.
+	ServiceAccountName string `protobuf:"bytes,3,opt,name=service_account_name,json=serviceAccountName,proto3" json:"service_account_name,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *KubernetesPerconaMongoOperatorOutputs) Reset() {
@@ -81,14 +88,22 @@ func (x *KubernetesPerconaMongoOperatorOutputs) GetReleaseName() string {
 	return ""
 }
 
+func (x *KubernetesPerconaMongoOperatorOutputs) GetServiceAccountName() string {
+	if x != nil {
+		return x.ServiceAccountName
+	}
+	return ""
+}
+
 var File_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"Hcatalog/kubernetes/kubernetesperconamongooperator/v1alpha1/outputs.proto\x12>dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1\"h\n" +
+	"Hcatalog/kubernetes/kubernetesperconamongooperator/v1alpha1/outputs.proto\x12>dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1\"\x9a\x01\n" +
 	"%KubernetesPerconaMongoOperatorOutputs\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12!\n" +
-	"\frelease_name\x18\x02 \x01(\tR\vreleaseNameB\xef\x03\n" +
+	"\frelease_name\x18\x02 \x01(\tR\vreleaseName\x120\n" +
+	"\x14service_account_name\x18\x03 \x01(\tR\x12serviceAccountNameB\xef\x03\n" +
 	"Bcom.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1B\fOutputsProtoP\x01Z~github.com/plantonhq/planton/catalog/kubernetes/kubernetesperconamongooperator/v1alpha1;kubernetesperconamongooperatorv1alpha1\xa2\x02\x04DPKK\xaa\x02>Dev.Planton.Kubernetes.Kubernetesperconamongooperator.V1alpha1\xca\x02>Dev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\xe2\x02JDev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\\GPBMetadata\xea\x02BDev::Planton::Kubernetes::Kubernetesperconamongooperator::V1alpha1b\x06proto3"
 
 var (

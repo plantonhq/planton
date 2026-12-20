@@ -1,8 +1,9 @@
 package module
 
 var vars = struct {
-	// Module-owned constants, pinned to the operator release the module
-	// targets (KubernetesPerconaMongoOperator at v1.22.0).
+	// Module-owned constants, pinned to the operator release whose contract
+	// the custom resource is written against (crVersion 1.22.0); an
+	// operator at that release or newer reconciles it.
 	CRVersion              string
 	DefaultImage           string
 	BackupImage            string

@@ -1,68 +1,45 @@
 package module
 
 import (
-	kubernetesprovider "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
+	"google.golang.org/protobuf/proto"
 )
 
-// resourcesMap renders the shared ContainerResources message into the
-// chart's resources shape (the standard Kubernetes limits/requests
-// layout). Returns nil when nothing is set.
-func resourcesMap(r *kubernetesprovider.ContainerResources) map[string]interface{} {
-	if r == nil {
-		return nil
+// projected renders one of the spec's Kubernetes-typed messages (an exact
+// core/v1 type, or a chart block shaped like one) under its JSON keys, the
+// keys Kubernetes and the chart use: unset fields dropped, 64-bit integers
+// as numbers, references resolved to their value. Returns nil for an unset
+// or empty message, so the value is left to the chart. The Terraform
+// module writes the same keys by hand in locals.tf.
+func projected(msg proto.Message) (map[string]interface{}, error) {
+	if msg == nil || !msg.ProtoReflect().IsValid() {
+		return nil, nil
 	}
-	out := map[string]interface{}{}
-	if l := r.GetLimits(); l != nil && (l.GetCpu() != "" || l.GetMemory() != "") {
-		limits := map[string]interface{}{}
-		if l.GetCpu() != "" {
-			limits["cpu"] = l.GetCpu()
-		}
-		if l.GetMemory() != "" {
-			limits["memory"] = l.GetMemory()
-		}
-		out["limits"] = limits
-	}
-	if q := r.GetRequests(); q != nil && (q.GetCpu() != "" || q.GetMemory() != "") {
-		requests := map[string]interface{}{}
-		if q.GetCpu() != "" {
-			requests["cpu"] = q.GetCpu()
-		}
-		if q.GetMemory() != "" {
-			requests["memory"] = q.GetMemory()
-		}
-		out["requests"] = requests
+	out, err := specprojection.Project(msg, specprojection.JSONKeys)
+	if err != nil {
+		return nil, err
 	}
 	if len(out) == 0 {
-		return nil
+		return nil, nil
 	}
-	return out
+	return out, nil
 }
 
-// tolerationsSlice renders the shared WorkloadToleration list into the
-// chart's tolerations shape (raw Kubernetes tolerations — the chart pipes
-// them into the pod spec with toYaml).
-func tolerationsSlice(tolerations []*kubernetesprovider.WorkloadToleration) []interface{} {
-	out := make([]interface{}, 0, len(tolerations))
-	for _, t := range tolerations {
-		tol := map[string]interface{}{}
-		if t.GetKey() != "" {
-			tol["key"] = t.GetKey()
-		}
-		if t.GetOperator() != "" {
-			tol["operator"] = t.GetOperator()
-		}
-		if t.GetValue() != "" {
-			tol["value"] = t.GetValue()
-		}
-		if t.GetEffect() != "" {
-			tol["effect"] = t.GetEffect()
-		}
-		if t.TolerationSeconds != nil {
-			tol["tolerationSeconds"] = t.GetTolerationSeconds()
-		}
-		out = append(out, tol)
+// projectedList renders a repeated Kubernetes-typed field as the list the
+// chart pipes into the pod spec. Returns nil for an empty list.
+func projectedList[T proto.Message](items []T) ([]interface{}, error) {
+	if len(items) == 0 {
+		return nil, nil
 	}
-	return out
+	out := make([]interface{}, 0, len(items))
+	for _, item := range items {
+		m, err := specprojection.Project(item, specprojection.JSONKeys)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, m)
+	}
+	return out, nil
 }
 
 // mergeMaps deep-merges b over a with Helm's `-f` semantics: nested maps

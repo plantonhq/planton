@@ -4,8 +4,15 @@ metadata:
   name: kubernetesperconamongooperator
 spec:
   tier: 1
+  # The official psmdb-operator chart with MODULE-OWNED CRDs derived from
+  # the pinned chart's crds/ directory at apply time (Helm installs that
+  # directory once and never upgrades it). The scenarios cover the whole
+  # CRD lifecycle: keep and re-adopt on reinstall (minimal), cleanup when
+  # keep is off (tuned-full), a chart bump that carries the new schema
+  # (upgrade, 1.23.2 to 1.24.0), and the three refusals (a version that is
+  # not published, a schema downgrade, an identity that may not write CRDs).
   status: green
   validated_provisioners:
     - pulumi
     - terraform
-  timeout_minutes: 20
+  timeout_minutes: 25

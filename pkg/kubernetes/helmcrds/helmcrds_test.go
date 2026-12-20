@@ -142,6 +142,15 @@ func TestDeriveNoCRDsExplainsItself(t *testing.T) {
 	assertFailure(t, err, "produced no CustomResourceDefinition documents", "CRD switch", "helm show values")
 }
 
+func TestDeriveNoCRDsWithoutASwitchNamesTheCRDsDirectory(t *testing.T) {
+	// A chart with no CRD switch: the module owns its crds/ directory, so an
+	// empty one is reported as the chart having moved its definitions, never
+	// as a switch the chart does not have.
+	src := Source{Chart: fixtureChart(t, "no-crds"), Version: "0.1.0"}
+	_, err := Derive(context.Background(), src, Policy{ExpectCRDs: true}, "op", "ns")
+	assertFailure(t, err, "carries no CustomResourceDefinition in its crds/ directory", "moved the chart's CRDs", "helm pull")
+}
+
 func TestDeriveCRDSwitchOffYieldsNothing(t *testing.T) {
 	// Without the override the templated chart renders no CRDs: the
 	// override is load-bearing, and forgetting it is reported, not silent.

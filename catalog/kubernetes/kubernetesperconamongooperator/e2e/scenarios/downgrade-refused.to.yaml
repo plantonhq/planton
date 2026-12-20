@@ -1,0 +1,18 @@
+# The refused second act of downgrade-refused.yaml: the same resource
+# asking for chart 1.23.2 while the cluster carries 1.24.0 CRDs. Not a
+# scenario of its own (the second-act annotation keeps discovery from
+# running it as a lane) -- the harness deploys it only through the
+# annotations on downgrade-refused.yaml.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: e2e-psmdb-op-down
+  annotations:
+    planton.dev/e2e-second-act: downgrade-refused.yaml
+spec:
+  namespace:
+    value: e2e-psmdb-op-down
+  create_namespace: true
+  chart_version: 1.23.2
+  crds:
+    keep_on_uninstall: false

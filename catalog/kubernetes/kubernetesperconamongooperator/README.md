@@ -18,10 +18,12 @@ Also not the right kind when:
 
 ## What It Deploys
 
-One Helm release of the official `psmdb-operator` chart (pinned 1.22.0 —
-chart and operator versions move together), named after `metadata.name`.
-The release renders the operator Deployment, its ServiceAccount, and
-watch-scoped RBAC.
+The operator's custom resource definitions, derived from the pinned chart
+and applied ahead of the operator, then one Helm release of the official
+`psmdb-operator` chart (pinned 1.24.0 — chart and operator versions move
+together), named after `metadata.name`. The release renders the operator
+Deployment, its ServiceAccount, watch-scoped RBAC, and an optional
+PodDisruptionBudget.
 
 ### Watch scope decides where databases can live
 
@@ -30,29 +32,40 @@ watch-scoped RBAC.
   declared in that same namespace.
 - **`watch.cluster_wide: true`:** one operator reconciles databases in
   every namespace, with a ClusterRole.
-- **`watch.namespaces: [...]`:** an explicit namespace fence (the listed
-  namespaces must already exist).
+- **`watch.namespaces: [...]`:** an explicit namespace fence, each a
+  KubernetesNamespace reference or a literal name; the chart grants this
+  arm a ClusterRole too.
 
 The two widened arms are mutually exclusive (validated at the spec).
 
 ### CRD lifecycle
 
-The chart ships the `PerconaServerMongoDB`,
-`PerconaServerMongoDBBackup`, and `PerconaServerMongoDBRestore` CRDs in
-its Helm-native `crds/` directory: installed on first install, never
-upgraded or deleted by Helm. Uninstalling the operator therefore NEVER
-cascade-deletes the database clusters — they simply stop being
-reconciled until an operator returns. Operator upgrades via
-`chart_version` run new operator code against the existing CRDs.
+The module owns the `PerconaServerMongoDB`,
+`PerconaServerMongoDBBackup`, `PerconaServerMongoDBRestore` and
+`PerconaServerMongoDBClusterSync` definitions. It derives them from the
+pinned chart on every apply (the chart ships them only in Helm's
+install-once `crds/` directory) and applies them before the operator, so
+raising `chart_version` moves the schema with the operator. A lower
+`chart_version` than the definitions on the cluster is refused before
+anything changes. The definitions are kept when this resource is
+destroyed (`crds.keep_on_uninstall`, default true), so uninstalling the
+operator never cascade-deletes the database clusters; they stop being
+reconciled until an operator returns.
 
 ## Configuration Surface
 
-Control-plane sizing (`replicas`, `resources`), reconcile concurrency
-(`max_concurrent_reconciles`), logging (`log.structured`, `log.level`),
-telemetry opt-out (`disable_telemetry`), scheduling (`node_selector`,
-`tolerations`), private-registry images (`image`, `image_pull_secrets`),
-and the `helm_values` escape hatch (merged last, Helm `-f` semantics) on
-top of the typed surface.
+Every value the chart offers is a typed field: control-plane sizing
+(`replicas`, `resources`, `revision_history_limit`,
+`pod_disruption_budget`), reconcile timing (`max_concurrent_reconciles`,
+`env`), logging (`log`), telemetry opt-out (`disable_telemetry`),
+identity (`workload_identity`, `service_account`, `rbac`), Deployment and
+pod metadata, the security contexts, scheduling (`node_selector`,
+`tolerations`, `affinity`), `host_aliases`, probe timings, the
+cert-manager namespace, and private-registry images (`image`,
+`image_pull_secrets`). Kubernetes' own types (`resources`, `tolerations`,
+`affinity`, the security contexts, `host_aliases`) take their exact
+Kubernetes shape. `helm_values` remains as the escape hatch (merged last,
+Helm `-f` semantics) on top of the typed surface.
 
 ## Outputs
 
@@ -60,6 +73,7 @@ top of the typed surface.
 |---|---|
 | `namespace` | Namespace the operator runs in |
 | `release_name` | Helm release name (`metadata.name`) |
+| `service_account_name` | The operator's ServiceAccount, the subject a cloud identity binding names for keyless backup storage |
 
 Databases compose against the CRDs the operator installs — declare a
 [KubernetesMongodb](../kubernetesmongodb/README.md) with its namespace

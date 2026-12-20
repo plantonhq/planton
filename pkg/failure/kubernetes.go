@@ -43,6 +43,11 @@ var definitionOwners = map[string]definitionOwner{
 	"WorkerPool":      {kind: "KubernetesAgentSubstrate"},
 	"SandboxConfig":   {kind: "KubernetesAgentSubstrate"},
 	"CSIDriverConfig": {kind: "KubernetesAgentSubstrate"},
+
+	// KubernetesMongodb declares the cluster and its restores; the operator
+	// kind derives their definitions from its pinned chart.
+	"PerconaServerMongoDB":        {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
+	"PerconaServerMongoDBRestore": {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
 }
 
 // KubernetesFieldNotInDefinition: the API server rejected a field of a custom

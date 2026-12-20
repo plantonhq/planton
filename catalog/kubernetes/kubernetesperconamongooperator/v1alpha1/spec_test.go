@@ -18,6 +18,8 @@ func TestKubernetesPerconaMongoOperator(t *testing.T) {
 }
 
 func int32Ptr(i int32) *int32    { return &i }
+func int64Ptr(i int64) *int64    { return &i }
+func boolPtr(b bool) *bool       { return &b }
 func stringPtr(s string) *string { return &s }
 
 func literal(value string) *foreignkeyv1.StringValueOrRef {
@@ -76,7 +78,10 @@ var _ = ginkgo.Describe("KubernetesPerconaMongoOperator Validation Tests", func(
 
 		ginkgo.It("a fenced namespace list without cluster_wide should be valid (cluster_wide_xor_namespaces)", func() {
 			input.Spec.Watch = &KubernetesPerconaMongoOperatorWatch{
-				Namespaces: []string{"databases", "staging"},
+				Namespaces: []*foreignkeyv1.StringValueOrRef{
+					literal("databases"),
+					valueFrom(catalogkind.CatalogKind_KubernetesNamespace, "staging", "spec.name"),
+				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
@@ -100,7 +105,7 @@ var _ = ginkgo.Describe("KubernetesPerconaMongoOperator Validation Tests", func(
 			input.Spec = &KubernetesPerconaMongoOperatorSpec{
 				Namespace:               literal("mongodb-operator"),
 				CreateNamespace:         true,
-				ChartVersion:            stringPtr("1.22.0"),
+				ChartVersion:            stringPtr("1.24.0"),
 				Replicas:                int32Ptr(2),
 				Watch:                   &KubernetesPerconaMongoOperatorWatch{ClusterWide: true},
 				MaxConcurrentReconciles: int32Ptr(4),
@@ -109,21 +114,83 @@ var _ = ginkgo.Describe("KubernetesPerconaMongoOperator Validation Tests", func(
 					Level:      stringPtr("INFO"),
 				},
 				DisableTelemetry: true,
-				Resources: &kubernetes.ContainerResources{
-					Requests: &kubernetes.CpuMemory{Cpu: "100m", Memory: "128Mi"},
-					Limits:   &kubernetes.CpuMemory{Cpu: "500m", Memory: "512Mi"},
+				Resources: &kubernetes.KubernetesCoreV1ApiResourceRequirements{
+					Requests: map[string]string{"cpu": "100m", "memory": "128Mi"},
+					Limits:   map[string]string{"cpu": "500m", "memory": "512Mi"},
 				},
 				NodeSelector: map[string]string{"workload": "operators"},
-				Tolerations: []*kubernetes.WorkloadToleration{
-					{Key: "dedicated", Operator: "Equal", Value: "operators", Effect: "NoSchedule"},
+				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{
+					{Key: "dedicated", Operator: stringPtr("Equal"), Value: "operators", Effect: stringPtr("NoSchedule")},
 				},
-				ImagePullSecrets: []string{"registry-pull"},
+				ImagePullSecrets: []*kubernetes.KubernetesCoreV1ApiLocalObjectReference{{Name: literal("registry-pull")}},
 				Image: &KubernetesPerconaMongoOperatorImage{
 					Repository: "my-mirror.example.com/percona-server-mongodb-operator",
-					Tag:        "1.22.0",
+					Tag:        "1.24.0",
+					PullPolicy: "IfNotPresent",
 				},
-				HelmValues: "podAnnotations:\n  team: data\n",
+				Crds: &KubernetesPerconaMongoOperatorCrds{Install: boolPtr(true), KeepOnUninstall: boolPtr(true)},
+				WorkloadIdentity: &kubernetes.KubernetesWorkloadIdentity{
+					Provider: &kubernetes.KubernetesWorkloadIdentity_Gke{Gke: &kubernetes.KubernetesWorkloadIdentityGke{
+						ServiceAccountEmail: literal("psmdb-operator@acme.iam.gserviceaccount.com"),
+					}},
+				},
+				ServiceAccount: &KubernetesPerconaMongoOperatorServiceAccount{Create: boolPtr(true), Annotations: map[string]string{"team": "data"}},
+				Rbac:           &KubernetesPerconaMongoOperatorRbac{Create: boolPtr(true)},
+				Annotations:    map[string]string{"team": "data"},
+				Labels:         map[string]string{"tier": "operators"},
+				PodAnnotations: map[string]string{"team": "data"},
+				PodLabels:      map[string]string{"tier": "operators"},
+				PodSecurityContext: &kubernetes.KubernetesCoreV1ApiPodSecurityContext{
+					RunAsNonRoot:   boolPtr(true),
+					RunAsUser:      int64Ptr(1001),
+					FsGroup:        int64Ptr(1001),
+					SeccompProfile: &kubernetes.KubernetesCoreV1ApiSeccompProfile{Type: "RuntimeDefault"},
+				},
+				SecurityContext: &kubernetes.KubernetesCoreV1ApiSecurityContext{
+					AllowPrivilegeEscalation: boolPtr(false),
+					ReadOnlyRootFilesystem:   boolPtr(true),
+					Capabilities:             &kubernetes.KubernetesCoreV1ApiCapabilities{Drop: []string{"ALL"}},
+				},
+				Affinity: &kubernetes.KubernetesCoreV1ApiAffinity{
+					PodAntiAffinity: &kubernetes.KubernetesCoreV1ApiPodAntiAffinity{
+						PreferredDuringSchedulingIgnoredDuringExecution: []*kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm{{
+							Weight: int32Ptr(100),
+							PodAffinityTerm: &kubernetes.KubernetesCoreV1ApiPodAffinityTerm{
+								TopologyKey:   "kubernetes.io/hostname",
+								LabelSelector: &kubernetes.KubernetesCoreV1ApiLabelSelector{MatchLabels: map[string]string{"app.kubernetes.io/name": "psmdb-operator"}},
+							},
+						}},
+					},
+				},
+				HostAliases: []*kubernetes.KubernetesCoreV1ApiHostAlias{{Ip: "10.10.0.2", Hostnames: []string{"minio.internal"}}},
+				LivenessProbe: &KubernetesPerconaMongoOperatorProbe{
+					InitialDelaySeconds: int32Ptr(10), PeriodSeconds: int32Ptr(20), TimeoutSeconds: int32Ptr(5),
+					SuccessThreshold: int32Ptr(1), FailureThreshold: int32Ptr(6), TerminationGracePeriodSeconds: int64Ptr(30),
+				},
+				ReadinessProbe: &KubernetesPerconaMongoOperatorProbe{PeriodSeconds: int32Ptr(10), FailureThreshold: int32Ptr(3)},
+				Env: &KubernetesPerconaMongoOperatorEnv{
+					ResyncPeriod: "10s", ReconcileInterval: "5s", BackupReconcileInterval: "1m30s", RestoreReconcileInterval: "500ms",
+				},
+				PodDisruptionBudget:  &KubernetesPerconaMongoOperatorPodDisruptionBudget{Enabled: true, MaxUnavailable: "1"},
+				RevisionHistoryLimit: int32Ptr(5),
+				HelmValues:           "podAnnotations:\n  owner: platform\n",
 			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("cert_manager_namespace on a namespace-scoped operator should be valid", func() {
+			input.Spec.Watch = &KubernetesPerconaMongoOperatorWatch{Namespaces: []*foreignkeyv1.StringValueOrRef{literal("databases")}}
+			input.Spec.CertManagerNamespace = stringPtr("cert-manager")
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("a percentage disruption budget should be valid (min_available_form)", func() {
+			input.Spec.PodDisruptionBudget = &KubernetesPerconaMongoOperatorPodDisruptionBudget{Enabled: true, MinAvailable: "50%"}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("a brought ServiceAccount without an identity should be valid", func() {
+			input.Spec.ServiceAccount = &KubernetesPerconaMongoOperatorServiceAccount{Create: boolPtr(false)}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 	})
@@ -147,13 +214,77 @@ var _ = ginkgo.Describe("KubernetesPerconaMongoOperator Validation Tests", func(
 		ginkgo.It("cluster_wide combined with namespaces should fail (cluster_wide_xor_namespaces)", func() {
 			input.Spec.Watch = &KubernetesPerconaMongoOperatorWatch{
 				ClusterWide: true,
-				Namespaces:  []string{"databases"},
+				Namespaces:  []*foreignkeyv1.StringValueOrRef{literal("databases")},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("unknown log level should fail (level_enum)", func() {
 			input.Spec.Log = &KubernetesPerconaMongoOperatorLog{Level: stringPtr("WARN")}
+			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("cert_manager_namespace beside a cluster-wide watch should fail with the remedy", func() {
+			input.Spec.Watch = &KubernetesPerconaMongoOperatorWatch{ClusterWide: true}
+			input.Spec.CertManagerNamespace = stringPtr("cert-manager")
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("has no effect on a cluster-wide operator"))
+		})
+
+		ginkgo.It("workload_identity on a brought ServiceAccount should fail and name the KubernetesServiceAccount route", func() {
+			input.Spec.ServiceAccount = &KubernetesPerconaMongoOperatorServiceAccount{Create: boolPtr(false)}
+			input.Spec.WorkloadIdentity = &kubernetes.KubernetesWorkloadIdentity{
+				Provider: &kubernetes.KubernetesWorkloadIdentity_Gke{Gke: &kubernetes.KubernetesWorkloadIdentityGke{
+					ServiceAccountEmail: literal("psmdb-operator@acme.iam.gserviceaccount.com"),
+				}},
+			}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("KubernetesServiceAccount"))
+		})
+
+		ginkgo.It("an unknown pull policy should fail (pull_policy_enum)", func() {
+			input.Spec.Image = &KubernetesPerconaMongoOperatorImage{PullPolicy: "Sometimes"}
+			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("a reconcile interval that is not a Go duration should fail", func() {
+			for _, env := range []*KubernetesPerconaMongoOperatorEnv{
+				{ResyncPeriod: "5"},
+				{ReconcileInterval: "five seconds"},
+				{BackupReconcileInterval: "1d"},
+				{RestoreReconcileInterval: "-5s"},
+			} {
+				input.Spec.Env = env
+				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("a disruption budget with both bounds should fail (one_bound)", func() {
+			input.Spec.PodDisruptionBudget = &KubernetesPerconaMongoOperatorPodDisruptionBudget{Enabled: true, MinAvailable: "1", MaxUnavailable: "1"}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("not both"))
+		})
+
+		ginkgo.It("a disruption bound that is neither a count nor a percentage should fail", func() {
+			input.Spec.PodDisruptionBudget = &KubernetesPerconaMongoOperatorPodDisruptionBudget{Enabled: true, MaxUnavailable: "half"}
+			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("a probe period of zero should fail (gte 1)", func() {
+			input.Spec.LivenessProbe = &KubernetesPerconaMongoOperatorProbe{PeriodSeconds: int32Ptr(0)}
+			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("a negative revision history limit should fail (gte 0)", func() {
+			input.Spec.RevisionHistoryLimit = int32Ptr(-1)
+			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("an image pull secret without a name should fail (required)", func() {
+			input.Spec.ImagePullSecrets = []*kubernetes.KubernetesCoreV1ApiLocalObjectReference{{}}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 	})

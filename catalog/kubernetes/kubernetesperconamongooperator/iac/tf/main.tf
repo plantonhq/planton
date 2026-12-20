@@ -6,15 +6,24 @@
 # resources (declared through KubernetesMongodb) into replica sets and
 # sharded clusters with automated failover and Percona Backup for MongoDB.
 #
-# CRD LIFECYCLE: the chart ships the PerconaServerMongoDB CRDs in its
-# Helm-native crds/ directory — installed on first install, never upgraded
-# or deleted by Helm. Uninstalling the release therefore NEVER
-# cascade-deletes the database clusters (the upstream safety posture).
+# CRD LIFECYCLE: the chart ships its CustomResourceDefinitions only in its
+# Helm-native crds/ directory, which Helm installs on first install and
+# never upgrades, so a chart_version bump alone would run the new operator
+# against the old schema. The module therefore OWNS the CRDs through the
+# catalog's derive-branch primitive (the generated helm_crds.tf): the
+# pinned chart is rendered at plan time with the release's own values, each
+# CustomResourceDefinition from its crds/ directory is applied keyed by its
+# own name as a kept resource (retained on destroy unless
+# crds.keep_on_uninstall is false; re-adopted on reinstall; refused when the
+# manifest lowers chart_version below what the cluster carries), and the
+# release below installs with skip_crds = true so Helm never touches them.
+# The release depends on the CRDs so the operator never starts against an
+# unregistered or older API.
 #
 # The typed spec renders into chart values (locals.typed_values); the
-# helm_values escape hatch is passed as a SECOND values document, which
-# the provider merges over the first with Helm -f semantics — the exact
-# semantic twin of the Pulumi module's buildHelmValues + mergeMaps.
+# helm_values escape hatch is the SECOND values document
+# (locals.helm_release_values) — the exact semantic twin of the Pulumi
+# module's buildHelmValues + mergeMaps.
 
 # The optional installation namespace. Created before the release; deleted
 # with the resource (pre-existing-namespace installs leave create_namespace
@@ -49,12 +58,15 @@ resource "helm_release" "percona_mongo_operator" {
   cleanup_on_fail = true
   timeout         = 600
 
-  # Two documents, merged in order by the provider (helm -f semantics):
-  # the typed rendering first, the user's escape hatch last.
-  values = concat(
-    [yamlencode(local.typed_values)],
-    try(var.spec.helm_values, "") != "" ? [var.spec.helm_values] : []
-  )
+  # The same values list the CRD render consumed (locals.tf).
+  values = local.helm_release_values
 
-  depends_on = [kubernetes_namespace_v1.percona_mongo_operator]
+  # The module owns the CRDs (helm_crds.tf); Helm must never install its
+  # own copy of them from the chart's crds/ directory.
+  skip_crds = true
+
+  depends_on = [
+    kubernetes_namespace_v1.percona_mongo_operator,
+    kubectl_manifest.helm_crds,
+  ]
 }

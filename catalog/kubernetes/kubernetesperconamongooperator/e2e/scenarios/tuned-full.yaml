@@ -1,7 +1,15 @@
 # The tuned install: cluster-wide watch (one operator managing databases in
-# every namespace — the control-plane posture), structured logging, raised
-# reconcile concurrency, telemetry off, explicit sizing, and an escape-hatch
-# value — the full rendered-values surface deployed live.
+# every namespace -- the control-plane posture), and every typed chart
+# value the kind models rendered live: Kubernetes' own types (security
+# contexts, affinity, tolerations, resources, host aliases) in their exact
+# shape, probe timings merged over the chart's probes, reconcile intervals,
+# a disruption budget, Deployment and pod metadata, and an escape-hatch
+# value. The operator must still become Available, so every rendered
+# value is one the API server and the operator accept.
+#
+# THE CLEANUP PROOF: crds.keep_on_uninstall: false, so this destroy must
+# take the CRDs with it (the verifier asserts their absence) -- the arm a
+# lane uses to leave a shared cluster as it found it.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesPerconaMongoOperator
 metadata:
@@ -18,6 +26,8 @@ spec:
     structured: true
     level: INFO
   disable_telemetry: true
+  crds:
+    keep_on_uninstall: false
   resources:
     requests:
       cpu: 50m
@@ -25,6 +35,73 @@ spec:
     limits:
       cpu: 500m
       memory: 256Mi
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: databases
+      effect: NoSchedule
+  image:
+    pull_policy: IfNotPresent
+  service_account:
+    annotations:
+      e2e.planton.dev/lane: tuned-full
+  annotations:
+    e2e.planton.dev/lane: tuned-full
+  labels:
+    e2e.planton.dev/tier: operators
+  pod_annotations:
+    e2e.planton.dev/lane: tuned-full
+  pod_labels:
+    e2e.planton.dev/tier: operators
+  # The operator image runs as uid 2 (its Dockerfile's USER), so the
+  # restricted posture below is one it starts under.
+  pod_security_context:
+    run_as_non_root: true
+    run_as_user: 2
+    seccomp_profile:
+      type: RuntimeDefault
+  security_context:
+    allow_privilege_escalation: false
+    capabilities:
+      drop:
+        - ALL
+  affinity:
+    node_affinity:
+      preferred_during_scheduling_ignored_during_execution:
+        - weight: 50
+          preference:
+            match_expressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                  - linux
+    pod_anti_affinity:
+      preferred_during_scheduling_ignored_during_execution:
+        - weight: 100
+          pod_affinity_term:
+            topology_key: kubernetes.io/hostname
+            label_selector:
+              match_labels:
+                app.kubernetes.io/name: psmdb-operator
+  host_aliases:
+    - ip: 10.10.0.2
+      hostnames:
+        - minio.e2e.internal
+  liveness_probe:
+    initial_delay_seconds: 5
+    period_seconds: 20
+    failure_threshold: 6
+  readiness_probe:
+    period_seconds: 10
+  env:
+    resync_period: 10s
+    reconcile_interval: 5s
+    backup_reconcile_interval: 10s
+    restore_reconcile_interval: 10s
+  pod_disruption_budget:
+    enabled: true
+    max_unavailable: "1"
+  revision_history_limit: 3
   helm_values: |
     podAnnotations:
-      e2e.planton.dev/lane: tuned-full
+      e2e.planton.dev/escape-hatch: "true"

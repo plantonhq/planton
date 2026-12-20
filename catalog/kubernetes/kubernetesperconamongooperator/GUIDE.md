@@ -25,14 +25,36 @@ Either way the coupling is invisible in the manifests (the
 explains why). When a KubernetesMongodb sits NotReady with nothing
 reconciling it, the watch scope is the first thing to check.
 
-## Uninstall does not take the databases — but read before upgrading
+## Upgrades carry the definitions; downgrades are refused
 
-The CRD lifecycle on [reference.md](v1alpha1/reference.md) is the operational
-contract: uninstalling the release never cascade-deletes database
-clusters (the upstream safety posture), and a chart upgrade runs new
-operator code against EXISTING CRDs — the release notes decide when
-CRDs must be applied by hand. Fold that check into any upgrade
-proposal.
+The module owns the operator's custom resource definitions: it derives
+them from the pinned chart on every apply and applies them before the
+operator, so raising `chartVersion` moves the schema and the operator
+together. That is what lets a KubernetesMongodb use a field the new
+release adds (a keyless GCS backup, `vpa`) the moment the operator is
+upgraded. Two consequences belong in any upgrade proposal:
+
+- **A downgrade is refused** before anything changes when the cluster's
+  definitions are newer than the chart asked for — an older schema would
+  strip fields live databases use. Lowering the version is a deliberate
+  act: remove the definitions first, knowing what that deletes.
+- **Uninstall keeps the definitions** (`crds.keepOnUninstall`, default
+  true), so it never cascade-deletes a database. Set it false only to
+  take every MongoDB cluster on the cluster down with the operator.
+
+An operator installed before the module owned its definitions stops once
+on its next apply with a refusal naming the two `kubectl` commands that
+hand the definitions over; after that, upgrades carry them.
+
+## Keyless backup storage needs the operator's identity too
+
+The operator reads backup storage itself: it checks a backup exists
+before restoring from it, and deletes stored backups when a backup with
+storage deletion is removed. A keyless (workload identity) backup
+therefore binds the operator's ServiceAccount as well as the database
+pods'. Set `workloadIdentity` here, and bind the cloud identity to the
+ServiceAccount named in this resource's `service_account_name` output, in
+its `namespace` output.
 
 ## Namespace ownership
 

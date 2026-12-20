@@ -146,14 +146,17 @@ func TestOutputsConformance(t *testing.T) {
 			},
 		},
 		{
-			// KubernetesPerconaMongoOperator: installation identity handles.
+			// KubernetesPerconaMongoOperator: installation identity handles and
+			// the operator's ServiceAccount, the subject a cloud identity
+			// binding names.
 			name: "KubernetesPerconaMongoOperator",
 			kind: catalogkind.CatalogKind_KubernetesPerconaMongoOperator,
 			rawOutputs: map[string]interface{}{
-				"namespace":    "psmdb-operator-system",
-				"release_name": "psmdb-op",
+				"namespace":            "psmdb-operator-system",
+				"release_name":         "psmdb-op",
+				"service_account_name": "psmdb-op-psmdb-operator",
 			},
-			mustPopulate: []string{"namespace", "release_name"},
+			mustPopulate: []string{"namespace", "release_name", "service_account_name"},
 		},
 		{
 			// KubernetesPerconaMysqlOperator: installation identity handles.

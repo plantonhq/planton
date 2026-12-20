@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Masterminds/semver/v3"
 	"github.com/pkg/errors"
 )
 
@@ -14,7 +15,8 @@ import (
 // the release name; otherwise it is "<release>-<chart>". Both Percona
 // operator charts use the standard helper, so the operator Deployment's
 // name is computable from the release name the modules pin to
-// metadata.name.
+// metadata.name. (The 63-character cut only bites names longer than any
+// lane uses.)
 func helmFullname(release, chart string) string {
 	if strings.Contains(release, chart) {
 		return release
@@ -22,16 +24,68 @@ func helmFullname(release, chart string) string {
 	return release + "-" + chart
 }
 
+// psmdbOperatorCrds are the CRDs the psmdb-operator chart carries in its
+// crds/ directory; the modules derive them from the pinned chart and own
+// their lifecycle.
+var psmdbOperatorCrds = []string{
+	"perconaservermongodbs.psmdb.percona.com",
+	"perconaservermongodbbackups.psmdb.percona.com",
+	"perconaservermongodbrestores.psmdb.percona.com",
+}
+
+// psmdbClusterSyncCrd joined the chart at 1.23.0 (live migration between
+// clusters).
+const psmdbClusterSyncCrd = "perconaservermongodbclustersyncs.psmdb.percona.com"
+
+var psmdbClusterSyncSince = semver.MustParse("1.23.0")
+
+// psmdbVpaSince is the first chart whose PerconaServerMongoDB schema carries
+// spec.vpa; the upgrade lane reads it to prove the served schema moved with
+// the chart, not only the stamp.
+var psmdbVpaSince = semver.MustParse("1.24.0")
+
+// psmdbDefaultChartVersion mirrors the spec's default pin.
+const psmdbDefaultChartVersion = "1.24.0"
+
+// psmdbOperatorCrdsAt is the CRD set the chart carries at a version.
+func psmdbOperatorCrdsAt(version string) []string {
+	crds := append([]string{}, psmdbOperatorCrds...)
+	if v, err := semver.NewVersion(version); err == nil && !v.LessThan(psmdbClusterSyncSince) {
+		crds = append(crds, psmdbClusterSyncCrd)
+	}
+	return crds
+}
+
 // PsmdbOperatorInstallVerifier checks a Percona Operator for MongoDB
-// installation: the operator Deployment Available and the
-// PerconaServerMongoDB CRDs Established — the preconditions every
-// KubernetesMongodb apply depends on.
+// install: the operator Deployment Available and the module-owned CRDs
+// Established and stamped with the manifest's chart version — the
+// preconditions every KubernetesMongodb apply depends on. Destroy asserts
+// the CRD posture the manifest declares: kept (the default) or deleted
+// (crds.keepOnUninstall: false). The upgrade lane re-runs VerifyExists
+// against the upgraded manifest, so the stamp check, and at 1.24.0 or later
+// the served spec.vpa field, are what prove "a chart bump carried its
+// definitions" — which Helm's own crds/ install never does.
 type PsmdbOperatorInstallVerifier struct {
 	Namespace string
 	// ReleaseName is the Helm release (the module pins it to
 	// metadata.name); the Deployment name derives from it via the chart's
 	// standard fullname helper.
 	ReleaseName string
+	// The CRD-lifecycle assertions every kind on the primitive shares.
+	helmCRDLifecycle
+}
+
+// newPsmdbOperatorInstallVerifier reads the lifecycle-relevant spec fields
+// so the same verifier serves the plain, upgrade, cleanup, reinstall and
+// refusal lanes.
+func newPsmdbOperatorInstallVerifier(manifestPath, releaseName, namespace string) *PsmdbOperatorInstallVerifier {
+	lifecycle := readHelmCRDLifecycle(manifestPath, psmdbDefaultChartVersion, "psmdb-operator", nil)
+	lifecycle.CRDs = psmdbOperatorCrdsAt(lifecycle.ChartVersion)
+	return &PsmdbOperatorInstallVerifier{
+		Namespace:        namespace,
+		ReleaseName:      releaseName,
+		helmCRDLifecycle: lifecycle,
+	}
 }
 
 func (v *PsmdbOperatorInstallVerifier) VerifyExists(ctx context.Context, kubeconfig string) error {
@@ -45,28 +99,34 @@ func (v *PsmdbOperatorInstallVerifier) VerifyExists(ctx context.Context, kubecon
 		"condition=Available", 3*time.Minute); err != nil {
 		return errors.Wrap(err, "psmdb operator deployment not available")
 	}
-
-	// The CRDs KubernetesMongodb renders against: the cluster itself plus
-	// the backup/restore kinds the E2E backup proof drives.
-	for _, crd := range []string{
-		"perconaservermongodbs.psmdb.percona.com",
-		"perconaservermongodbbackups.psmdb.percona.com",
-		"perconaservermongodbrestores.psmdb.percona.com",
-	} {
-		if err := kubectlWait(ctx, kubeconfig, "crd", crd, "",
-			"condition=Established", 2*time.Minute); err != nil {
-			return errors.Wrapf(err, "CRD %s not established", crd)
+	if err := v.verifyEstablishedAndStamped(ctx, kubeconfig); err != nil {
+		return err
+	}
+	if version, err := semver.NewVersion(v.ChartVersion); err == nil && !version.LessThan(psmdbVpaSince) && v.InstallCrds {
+		out, err := kubectlGetJSONPath(ctx, kubeconfig, "crd", "perconaservermongodbs.psmdb.percona.com", "",
+			"{.spec.versions[?(@.storage==true)].schema.openAPIV3Schema.properties.spec.properties.vpa.type}")
+		if err != nil {
+			return errors.Wrap(err, "reading the served PerconaServerMongoDB schema")
+		}
+		if strings.TrimSpace(out) == "" {
+			return errors.Errorf("the PerconaServerMongoDB definition on the cluster has no spec.vpa, which chart %s carries: the definitions did not move with the chart", v.ChartVersion)
 		}
 	}
 	return nil
 }
 
 func (v *PsmdbOperatorInstallVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) error {
-	// The CRDs intentionally SURVIVE uninstall (the chart ships them in
-	// its Helm-native crds/ directory, which Helm installs once and never
-	// deletes) — only the Deployment's absence is asserted.
 	deployment := helmFullname(v.ReleaseName, "psmdb-operator")
-	return KubectlResourceAbsent(ctx, kubeconfig, "deployment", deployment, v.Namespace)
+	if err := KubectlResourceAbsent(ctx, kubeconfig, "deployment", deployment, v.Namespace); err != nil {
+		return err
+	}
+	return v.verifyDestroyPosture(ctx, kubeconfig)
+}
+
+// VerifyExpectedDeployFailure pins a refused deploy or upgrade to the
+// primitive's three-part refusal (see helmCRDLifecycle).
+func (v *PsmdbOperatorInstallVerifier) VerifyExpectedDeployFailure(ctx context.Context, kubeconfig, expectation string, deployErr error) error {
+	return v.verifyRefusal(ctx, kubeconfig, expectation, deployErr)
 }
 
 // PxcOperatorInstallVerifier checks a Percona Operator for MySQL (PXC)
@@ -149,7 +209,8 @@ func (v *PxcOperatorInstallVerifier) VerifyExists(ctx context.Context, kubeconfi
 }
 
 func (v *PxcOperatorInstallVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) error {
-	// CRDs survive by the Helm-native crds/ posture — Deployment only.
+	// The pxc-operator chart's CRDs survive by the Helm-native crds/
+	// posture — Deployment only.
 	deployment := helmFullname(v.ReleaseName, "pxc-operator")
 	if err := KubectlResourceAbsent(ctx, kubeconfig, "deployment", deployment, v.Namespace); err != nil {
 		return err

@@ -359,6 +359,21 @@ The following 21 rules execute in order. Each rule is atomic and can be run indi
      secret gets `(sensitive_exempt_reason)`; never both. See rule `002-spec-validate`
      ("SENSITIVE FIELD OPTIONS") and the Secret-by-default section below.
    - **Every CEL `message` must be a user-facing, empathetic string** -- see rule `002-spec-validate` ("VALIDATION MESSAGE QUALITY"). These messages are rendered directly in UIs and CLIs. Write them like a knowledgeable colleague, not a compiler.
+   - **A chart value that is one of Kubernetes' own types** (affinity, a pod
+     or container security context, tolerations, resources, host aliases,
+     image pull secrets) is modeled with the exact `KubernetesCoreV1Api*`
+     message from `catalog/kubernetes/core_v1_api.proto`, keyed as
+     Kubernetes documents it, never with the curated `workload_*` messages:
+     a user writes the YAML the Kubernetes documentation shows, and every
+     field reaches the chart. The Pulumi module renders the subtree with
+     `specprojection.Project(..., specprojection.JSONKeys)`; the Terraform
+     module writes the same keys in `locals.tf`; a committed cross-engine
+     test holds the two equal (`kubernetesperconamongooperator`'s
+     `iac/pulumi/module/parity_test.go` is the pattern). One exception: a
+     type whose fields reach a projection marker (a probe handler's port is
+     `kubernetes_int_or_string`) cannot sit on a chart kind, because only
+     projection kinds honor markers; model what the user tunes (a probe's
+     timings) and record the rest as module-owned.
 3. **003-spec-tests** - Generate spec_test.go with validation tests
 4. **004-outputs** - Generate outputs.proto (deployment outputs; the message stays `<Kind>Outputs`)
 5. **005-api** - Generate api.proto (KRM wiring: metadata/spec/status)
@@ -1615,8 +1630,12 @@ the chart templates stay Helm's. Templated CRDs the chart marks
 with the release along with every custom resource built on them, so the
 plan refuses them with their names and the remedies unless the spec
 accepts Helm-managed CRDs. Only the generic Helm kind, whose chart is the
-user's, supplies no override and carries that acceptance dial
-(`crds.allow_helm_managed`); a typed kind always pins the switch. A
+user's, carries that acceptance dial (`crds.allow_helm_managed`). A typed
+kind pins the chart's switch when the chart has one; a chart with no
+switch, whose CRDs live only in its `crds/` directory (the Percona MongoDB
+operator's), is the typed kind's other case: it supplies no override, so
+the `crds/` surface is the module's, it still sets `expect_crds`, and with
+no templated CRDs nothing is left to Helm. A
 post-render hook that would strip or keep-mark templated CRDs generically
 is not available where the engines run (the Pulumi SDK's post-render
 takes a bare command and the runner ships no helper binary), so the

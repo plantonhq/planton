@@ -51,6 +51,12 @@ func TestHelmCRDsTFRefusals(t *testing.T) {
 			nextStepHas: "helm show values podinfo",
 		},
 		{
+			name:        "typed kind with no CRD switch whose crds/ directory is empty",
+			locals:      contractLocals(`expect_crds = true`, "6.7.1", "spec.chart_version", chartBranch("https://stefanprodan.github.io/podinfo", "podinfo", `""`, `[]`), "null"),
+			observedHas: "carries no CustomResourceDefinition in its crds/ directory",
+			nextStepHas: "helm pull podinfo",
+		},
+		{
 			name:        "helm-managed CRDs without the keep mark, dial off",
 			locals:      contractLocals(`expect_crds = false`, "2.8.0", "spec.chart_version", chartBranch("https://opensearch-project.github.io/opensearch-k8s-operator/", "opensearch-operator", `""`, `["installCRDs: true\n"]`), "null"),
 			observedHas: "templates 10 CustomResourceDefinition(s) as release resources without the helm.sh/resource-policy: keep annotation",

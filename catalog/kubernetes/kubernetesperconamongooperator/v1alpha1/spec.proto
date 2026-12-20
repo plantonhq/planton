@@ -3,8 +3,8 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
+import "catalog/kubernetes/workload_identity.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
@@ -27,18 +27,22 @@ import "shared/options/options.proto";
  * `watch.cluster_wide` for one operator managing databases in every
  * namespace, or `watch.namespaces` for a fenced set.
  *
- * CRD LIFECYCLE: the chart ships the PerconaServerMongoDB CRDs in its
- * Helm-native `crds/` directory — installed on first install, never
- * upgraded or deleted by Helm. Uninstalling the release therefore NEVER
- * cascade-deletes the database clusters (the upstream safety posture).
- * The same posture means a `chart_version` upgrade runs new operator
- * code against the EXISTING CRDs — apply the new release's CRDs
- * yourself when an upgrade's release notes call for it.
+ * CRD LIFECYCLE: the module owns the operator's custom resource
+ * definitions (PerconaServerMongoDB, its backups and restores, and
+ * ClusterSync). It derives them from the pinned chart's `crds/` directory
+ * on every apply and applies them ahead of the operator, so raising
+ * `chart_version` moves the definitions and the operator together — the
+ * operator never runs against an older schema than its own. A lower
+ * `chart_version` than the definitions on the cluster is refused before
+ * anything changes (a downgrade would strip fields live databases use).
+ * The definitions are KEPT when this resource is destroyed (`crds`), so
+ * uninstalling the operator never cascade-deletes a database.
  *
- * The typed fields below cover the chart's meaningful configuration
- * surface; `helm_values` remains as the escape hatch for chart values
- * beyond them (merged last, Helm `-f` semantics, identical on both
- * engines) — a safety valve, never the primary interface.
+ * Every value the chart offers is a typed field below. Fields that are
+ * Kubernetes' own types (affinity, the security contexts, tolerations,
+ * resources, host aliases) take the exact Kubernetes shape, keyed as
+ * Kubernetes documents them. `helm_values` remains as the escape hatch,
+ * merged last — a safety valve, never the primary interface.
  */
 message KubernetesPerconaMongoOperatorSpec {
   /**
@@ -59,11 +63,13 @@ message KubernetesPerconaMongoOperatorSpec {
   bool create_namespace = 2;
 
   /**
-   * Helm chart version to install (e.g. "1.22.0" — chart and operator
-   * versions move together for this chart; the chart pin governs). Pin
-   * deliberately; upgrades re-run the release with the new chart.
+   * Helm chart version to install (e.g. "1.24.0" — chart and operator
+   * versions move together for this chart; the chart pin governs). Raising
+   * it applies the new release's definitions before the new operator
+   * starts; lowering it below the definitions already on the cluster is
+   * refused.
    */
-  optional string chart_version = 3 [(dev.planton.shared.options.default) = "1.22.0"];
+  optional string chart_version = 3 [(dev.planton.shared.options.default) = "1.24.0"];
 
   /**
    * Operator replica count. Chart default: 1. Extra replicas are
@@ -103,10 +109,11 @@ message KubernetesPerconaMongoOperatorSpec {
   bool disable_telemetry = 8;
 
   /**
-   * Operator container resources. Empty = no requests/limits (the chart
-   * ships none by default).
+   * Operator container resources, in Kubernetes' own shape (`limits`,
+   * `requests`, `claims`). Empty = no requests or limits (the chart ships
+   * none by default).
    */
-  dev.planton.kubernetes.ContainerResources resources = 9;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 9;
 
   /**
    * Node selector for the operator pod.
@@ -114,15 +121,16 @@ message KubernetesPerconaMongoOperatorSpec {
   map<string, string> node_selector = 10;
 
   /**
-   * Tolerations for the operator pod.
+   * Tolerations for the operator pod, in Kubernetes' own shape.
    */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 11;
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiToleration tolerations = 11;
 
   /**
-   * Names of image-pull secrets (in the installation namespace) for
-   * pulling the operator image from a private mirror.
+   * Image-pull secrets (in the installation namespace) for pulling the
+   * operator image from a private mirror. Each names a KubernetesSecret,
+   * or a literal name with `value:` for one Planton does not manage.
    */
-  repeated string image_pull_secrets = 12 [(dev.planton.shared.options.sensitive_exempt_reason) = "Names of existing Kubernetes Secrets (references), not secret material"];
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference image_pull_secrets = 12;
 
   /**
    * Override the operator image (registry mirrors, air-gapped
@@ -132,32 +140,171 @@ message KubernetesPerconaMongoOperatorSpec {
   KubernetesPerconaMongoOperatorImage image = 13;
 
   /**
+   * Lifecycle of the module-owned custom resource definitions. Omitted =
+   * applied from the pinned chart and kept when this resource is
+   * destroyed.
+   */
+  KubernetesPerconaMongoOperatorCrds crds = 14;
+
+  /**
+   * A cloud identity for the operator's own ServiceAccount, for keyless
+   * access to backup storage. The operator itself reads the backup bucket
+   * (it checks a backup exists before restoring from it, and deletes
+   * backups whose PerconaServerMongoDBBackup is deleted with storage
+   * deletion on), so a keyless backup needs the operator bound as well as
+   * the database pods. GKE: the `iam.gke.io/gcp-service-account`
+   * annotation; EKS: `eks.amazonaws.com/role-arn`; AKS:
+   * `azure.workload.identity/client-id` (plus the
+   * `azure.workload.identity/use` pod label the module adds). The cloud
+   * side binds the ServiceAccount named in this resource's
+   * `service_account_name` output, in its `namespace` output. Requires the
+   * chart to create the ServiceAccount (`service_account.create`).
+   */
+  dev.planton.kubernetes.KubernetesWorkloadIdentity workload_identity = 15;
+
+  /**
+   * The operator's ServiceAccount.
+   */
+  KubernetesPerconaMongoOperatorServiceAccount service_account = 16;
+
+  /**
+   * The operator's RBAC.
+   */
+  KubernetesPerconaMongoOperatorRbac rbac = 17;
+
+  /**
+   * Annotations on the operator Deployment.
+   */
+  map<string, string> annotations = 18;
+
+  /**
+   * Labels on the operator Deployment, beside the chart's own.
+   */
+  map<string, string> labels = 19;
+
+  /**
+   * Annotations on the operator pod.
+   */
+  map<string, string> pod_annotations = 20;
+
+  /**
+   * Labels on the operator pod, beside the chart's own (the chart's
+   * selector labels always win).
+   */
+  map<string, string> pod_labels = 21;
+
+  /**
+   * Pod-level security context for the operator pod, in Kubernetes' own
+   * shape. Empty = the chart's (none).
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext pod_security_context = 22;
+
+  /**
+   * Security context for the operator container, in Kubernetes' own
+   * shape. Empty = the chart's (none).
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext security_context = 23;
+
+  /**
+   * Scheduling affinity for the operator pod, in Kubernetes' own shape.
+   */
+  dev.planton.kubernetes.KubernetesCoreV1ApiAffinity affinity = 24;
+
+  /**
+   * Extra /etc/hosts entries for the operator pod, in Kubernetes' own
+   * shape. Use them when cluster DNS does not resolve a private
+   * S3-compatible endpoint: the operator itself contacts backup storage
+   * (to verify and delete backups), and a name it cannot resolve leaves
+   * backup deletion stuck.
+   */
+  repeated dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias host_aliases = 25 [(buf.validate.field).repeated.max_items = 32];
+
+  /**
+   * Timing of the operator's liveness probe. The probe itself (HTTP GET
+   * /healthz on the container's `health` port) is the operator binary's
+   * own endpoint and is not configurable; these fields tune only how
+   * often and how patiently it is checked.
+   */
+  KubernetesPerconaMongoOperatorProbe liveness_probe = 26;
+
+  /**
+   * Timing of the operator's readiness probe (HTTP GET /readyz on the
+   * `health` port, fixed by the operator binary).
+   */
+  KubernetesPerconaMongoOperatorProbe readiness_probe = 27;
+
+  /**
+   * Operator reconcile timing.
+   */
+  KubernetesPerconaMongoOperatorEnv env = 28;
+
+  /**
+   * Namespace where cert-manager runs, for an operator that watches only
+   * its own namespace or a namespace list (the operator issues database
+   * TLS certificates through cert-manager when it is installed). Chart
+   * default: "cert-manager". Not used by a cluster-wide operator, which
+   * finds cert-manager itself, so it is refused beside
+   * `watch.cluster_wide`.
+   */
+  optional string cert_manager_namespace = 29 [(buf.validate.field).string.max_len = 63];
+
+  /**
+   * A PodDisruptionBudget for the operator. Omitted = none (the chart
+   * default).
+   */
+  KubernetesPerconaMongoOperatorPodDisruptionBudget pod_disruption_budget = 30;
+
+  /**
+   * How many old ReplicaSets the operator Deployment keeps for rollback.
+   * Kubernetes default: 10.
+   */
+  optional int32 revision_history_limit = 31 [(buf.validate.field).int32.gte = 0];
+
+  /**
    * Escape hatch: additional chart values as a YAML document, merged
    * LAST over everything the typed fields render (Helm `-f` semantics,
-   * identical on both engines). For the chart surface beyond the typed
-   * fields (security contexts, RBAC toggles, resync period, pod
-   * annotations, ...) — never the substitute for them. Do not put
-   * secrets here.
+   * identical on both engines). For chart values a future chart adds
+   * before this kind models them — never the substitute for a typed
+   * field. Do not put secrets here.
    */
-  string helm_values = 14;
+  string helm_values = 32;
+
+  option (buf.validate.message).cel = {
+    id: "spec.cert_manager_namespace_not_cluster_wide"
+    message: "cert_manager_namespace has no effect on a cluster-wide operator (watch.cluster_wide), which finds cert-manager itself — remove it"
+    expression: "!(has(this.cert_manager_namespace) && has(this.watch) && this.watch.cluster_wide)"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "spec.workload_identity_needs_created_service_account"
+    message: "workload_identity is written onto the ServiceAccount the chart creates, and service_account.create is false — keep the chart's ServiceAccount, or bind the identity on a KubernetesServiceAccount named as this resource's service_account_name output"
+    expression: "!(has(this.workload_identity) && has(this.service_account) && has(this.service_account.create) && !this.service_account.create)"
+  };
 }
 
 /**
  * Operator watch scope. At most one of cluster_wide / namespaces.
+ *
+ * Both arms grant the operator cluster-scoped RBAC (a ClusterRole and its
+ * binding): the chart renders them for a namespace list as well as for
+ * cluster-wide. Only the default (own namespace) stays namespaced.
  */
 message KubernetesPerconaMongoOperatorWatch {
   /**
-   * Watch every namespace in the cluster (cluster-wide RBAC). Chart
-   * default: false.
+   * Watch every namespace in the cluster. Chart default: false.
    */
   bool cluster_wide = 1;
 
   /**
-   * Watch exactly these namespaces (rendered as the chart's
-   * comma-separated watchNamespace). Empty with cluster_wide false =
-   * the operator's own namespace only.
+   * Watch exactly these namespaces. Each names a KubernetesNamespace, or a
+   * literal name with `value:`; every one must exist before the operator
+   * starts. Empty with cluster_wide false = the operator's own namespace
+   * only.
    */
-  repeated string namespaces = 2;
+  repeated dev.planton.shared.foreignkey.v1.StringValueOrRef namespaces = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesNamespace,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name"
+  ];
 
   option (buf.validate.message).cel = {
     id: "spec.watch.cluster_wide_xor_namespaces"
@@ -203,4 +350,192 @@ message KubernetesPerconaMongoOperatorImage {
    * Image tag. Empty = the chart version.
    */
   string tag = 2;
+
+  /**
+   * When the kubelet pulls the image: Always, IfNotPresent (the chart
+   * default) or Never.
+   */
+  string pull_policy = 3 [(buf.validate.field).cel = {
+    id: "spec.image.pull_policy_enum"
+    message: "pull_policy must be Always, IfNotPresent, or Never"
+    expression: "this == '' || this in ['Always', 'IfNotPresent', 'Never']"
+  }];
+}
+
+/**
+ * CRD installation lifecycle for the module-owned Percona definitions
+ * (psmdb.percona.com: PerconaServerMongoDB, PerconaServerMongoDBBackup,
+ * PerconaServerMongoDBRestore, PerconaServerMongoDBClusterSync).
+ */
+message KubernetesPerconaMongoOperatorCrds {
+  /**
+   * Derive and apply the definitions from the pinned chart ahead of the
+   * operator. Default TRUE. Set false ONLY when the definitions are owned
+   * elsewhere (a GitOps-managed bundle): the operator still installs with
+   * the chart's definitions skipped, and with the definitions absent it
+   * cannot start, so this is a bring-your-own-CRDs arm, never a lighter
+   * install.
+   */
+  optional bool install = 1 [(dev.planton.shared.options.default) = "true"];
+
+  /**
+   * Keep the definitions (and therefore every MongoDB cluster, backup,
+   * restore and sync declared through them) when this resource is
+   * destroyed. Default TRUE: deleting the definitions deletes every
+   * PerconaServerMongoDB and the databases it runs, a destructive act that
+   * must be an explicit false. A later reinstall re-adopts kept
+   * definitions.
+   */
+  optional bool keep_on_uninstall = 2 [(dev.planton.shared.options.default) = "true"];
+}
+
+/**
+ * The operator's ServiceAccount, created by the chart and named as this
+ * resource's `service_account_name` output.
+ */
+message KubernetesPerconaMongoOperatorServiceAccount {
+  /**
+   * Create the ServiceAccount. Default TRUE. With false, a ServiceAccount
+   * named as the `service_account_name` output must already exist in the
+   * installation namespace (a KubernetesServiceAccount, which can carry
+   * its own workload identity), or the operator pod is never created.
+   */
+  optional bool create = 1 [(dev.planton.shared.options.default) = "true"];
+
+  /**
+   * Annotations on the created ServiceAccount. `workload_identity` adds
+   * its cloud's annotation beside these.
+   */
+  map<string, string> annotations = 2;
+}
+
+/**
+ * The operator's RBAC.
+ */
+message KubernetesPerconaMongoOperatorRbac {
+  /**
+   * Create the Role (or ClusterRole, see `watch`) and its binding that the
+   * operator needs. Default TRUE. With false, the operator's
+   * ServiceAccount must be granted the chart's rules some other way, or
+   * every reconcile fails with forbidden errors.
+   */
+  optional bool create = 1 [(dev.planton.shared.options.default) = "true"];
+}
+
+/**
+ * Timing of one operator health probe. Each field omitted keeps the
+ * chart's value (failure threshold 3) or Kubernetes' default.
+ */
+message KubernetesPerconaMongoOperatorProbe {
+  /**
+   * Seconds after the container starts before the first probe.
+   * Kubernetes default: 0.
+   */
+  optional int32 initial_delay_seconds = 1 [(buf.validate.field).int32.gte = 0];
+
+  /**
+   * Seconds between probes. Kubernetes default: 10.
+   */
+  optional int32 period_seconds = 2 [(buf.validate.field).int32.gte = 1];
+
+  /**
+   * Seconds before a probe times out. Kubernetes default: 1.
+   */
+  optional int32 timeout_seconds = 3 [(buf.validate.field).int32.gte = 1];
+
+  /**
+   * Consecutive successes for the probe to pass after a failure.
+   * Kubernetes default: 1; it must be 1 for a liveness probe.
+   */
+  optional int32 success_threshold = 4 [(buf.validate.field).int32.gte = 1];
+
+  /**
+   * Consecutive failures before the probe fails. Chart default: 3.
+   */
+  optional int32 failure_threshold = 5 [(buf.validate.field).int32.gte = 1];
+
+  /**
+   * Seconds the pod gets to stop after a failed liveness probe before it
+   * is killed. Kubernetes default: the pod's grace period.
+   */
+  optional int64 termination_grace_period_seconds = 6 [(buf.validate.field).int64.gte = 1];
+}
+
+/**
+ * Operator reconcile timing, each a Go duration ("5s", "1m30s"). Chart
+ * default for each: "5s".
+ */
+message KubernetesPerconaMongoOperatorEnv {
+  /**
+   * How often the operator re-lists every watched resource.
+   */
+  string resync_period = 1 [(buf.validate.field).cel = {
+    id: "spec.env.resync_period_duration"
+    message: "resync_period must be a Go duration such as 5s or 1m30s"
+    expression: "this == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
+  }];
+
+  /**
+   * How often a PerconaServerMongoDB is reconciled without a change.
+   */
+  string reconcile_interval = 2 [(buf.validate.field).cel = {
+    id: "spec.env.reconcile_interval_duration"
+    message: "reconcile_interval must be a Go duration such as 5s or 1m30s"
+    expression: "this == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
+  }];
+
+  /**
+   * How often a running PerconaServerMongoDBBackup is reconciled.
+   */
+  string backup_reconcile_interval = 3 [(buf.validate.field).cel = {
+    id: "spec.env.backup_reconcile_interval_duration"
+    message: "backup_reconcile_interval must be a Go duration such as 5s or 1m30s"
+    expression: "this == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
+  }];
+
+  /**
+   * How often a running PerconaServerMongoDBRestore is reconciled.
+   */
+  string restore_reconcile_interval = 4 [(buf.validate.field).cel = {
+    id: "spec.env.restore_reconcile_interval_duration"
+    message: "restore_reconcile_interval must be a Go duration such as 5s or 1m30s"
+    expression: "this == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')"
+  }];
+}
+
+/**
+ * A PodDisruptionBudget for the operator pods. Set one of min_available
+ * or max_unavailable; with neither, the budget allows one pod
+ * unavailable (the chart default).
+ */
+message KubernetesPerconaMongoOperatorPodDisruptionBudget {
+  /**
+   * Create the budget.
+   */
+  bool enabled = 1;
+
+  /**
+   * Pods that must stay available: a count ("1") or a percentage
+   * ("50%").
+   */
+  string min_available = 2 [(buf.validate.field).cel = {
+    id: "spec.pod_disruption_budget.min_available_form"
+    message: "min_available is a pod count such as 1 or a percentage such as 50%"
+    expression: "this == '' || this.matches('^[0-9]+%?$')"
+  }];
+
+  /**
+   * Pods that may be unavailable: a count ("1") or a percentage ("50%").
+   */
+  string max_unavailable = 3 [(buf.validate.field).cel = {
+    id: "spec.pod_disruption_budget.max_unavailable_form"
+    message: "max_unavailable is a pod count such as 1 or a percentage such as 50%"
+    expression: "this == '' || this.matches('^[0-9]+%?$')"
+  }];
+
+  option (buf.validate.message).cel = {
+    id: "spec.pod_disruption_budget.one_bound"
+    message: "set min_available or max_unavailable, not both — a PodDisruptionBudget takes one"
+    expression: "!(this.min_available != '' && this.max_unavailable != '')"
+  };
 }

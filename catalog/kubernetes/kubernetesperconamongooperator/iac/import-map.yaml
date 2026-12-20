@@ -4,9 +4,11 @@ metadata:
   name: kubernetesperconamongooperator
 spec:
   # The Percona Operator for MongoDB installs as one Helm release NAMED
-  # AFTER metadata.name, plus the optional anchor namespace. Several
-  # operators can coexist when watch scopes are fenced; the release name
-  # is never a fixed chart name.
+  # AFTER metadata.name, the module-owned CRD set (kubectl_manifest
+  # for_each keyed by each CRD's OWN name — cluster-scoped, 3-part composed
+  # IDs), and the optional anchor namespace. Several operators can coexist
+  # when watch scopes are fenced; the release name is never a fixed chart
+  # name.
   values:
     - name: release_name
       derivations:
@@ -21,6 +23,39 @@ spec:
         - from_spec_field: namespace.value
       where_to_find: >-
         `helm list -A` (NAMESPACE column); conventionally "psmdb-operator".
+    # ── the module-owned CRDs (for_each resource "crds") ────────────────
+    # Derived from the pinned chart's crds/ directory at plan time (the
+    # generated helm_crds.tf) and keyed by the CRD's own metadata.name, so
+    # the name derives blind from the state address key;
+    # CustomResourceDefinitions are cluster-scoped (no namespace segment).
+    # Absent entirely when crds.install is false (the bring-your-own-CRDs
+    # arm).
+    - name: api_version
+      tofu_resource_name: helm_crds
+      derivations:
+        - literal: apiextensions.k8s.io/v1
+      where_to_find: Always "apiextensions.k8s.io/v1" — the CRD group/version.
+    - name: kind
+      tofu_resource_name: helm_crds
+      derivations:
+        - literal: CustomResourceDefinition
+      where_to_find: Always "CustomResourceDefinition".
+    - name: name
+      tofu_resource_name: helm_crds
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Each CRD's metadata.name (the for_each key) —
+        `kubectl get crd -l planton.ai/crd-source=psmdb-operator`
+        (NAME column: perconaservermongodbs, perconaservermongodbbackups,
+        perconaservermongodbrestores and
+        perconaservermongodbclustersyncs, all in psmdb.percona.com).
+    - name: namespace
+      where_to_find: >-
+        Not applicable — CustomResourceDefinitions are cluster-scoped,
+        so the composed import ID has no namespace segment (the
+        optional [//{namespace}] group drops).
+    # ── the optional anchor namespace ────────────────────────────────────
     - name: namespace_name
       derivations:
         - from_output: namespace

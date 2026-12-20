@@ -1,11 +1,26 @@
-# The baseline install: the operator alone, chart defaults — watching its
-# own namespace, the upstream default posture. Proves the leanest path a
-# single-namespace MongoDB deployment uses.
+# The smallest declarable operator install: chart defaults, watching its
+# own namespace (the upstream default posture a single-namespace MongoDB
+# deployment uses), the module-owned CRDs derived from the pinned chart's
+# crds/ directory. The verifier asserts the operator Available and every
+# CRD Established and stamped with the chart version.
+#
+# THE KEEP-AND-READOPT PROOF: crds.keep_on_uninstall defaults true, so the
+# first destroy must leave the CRDs on the cluster (the verifier asserts
+# it), and the reinstall the annotation requests must re-adopt them
+# (server-side apply) rather than fail on their existence.
+#
+# The chart is pinned one step below the default: kept CRDs are
+# cluster-scoped and outlive this lane, so the lane that keeps them pins
+# the LOWEST version any lane installs -- a later lane's install can
+# never be refused as a downgrade by what this one left behind.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesPerconaMongoOperator
 metadata:
   name: e2e-psmdb-op-minimal
+  annotations:
+    planton.dev/e2e-reinstall: "true"
 spec:
   namespace:
     value: e2e-psmdb-op-minimal
   create_namespace: true
+  chart_version: 1.23.2

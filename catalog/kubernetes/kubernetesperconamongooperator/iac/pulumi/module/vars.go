@@ -10,7 +10,7 @@ var vars = struct {
 	// DefaultChartVersion is the fallback when spec.chart_version is unset
 	// AND the platform's defaulting middleware did not run. Keep aligned
 	// with the spec default. Chart and operator versions move TOGETHER for
-	// this chart (chart 1.22.0 ships operator 1.22.0); the chart pin
+	// this chart (chart 1.24.0 ships operator 1.24.0); the chart pin
 	// governs.
 	DefaultChartVersion string
 
@@ -23,6 +23,6 @@ var vars = struct {
 	// (cross-engine chart drift installs different software per engine).
 	HelmChartRepo:       "https://percona.github.io/percona-helm-charts",
 	HelmChartName:       "psmdb-operator",
-	DefaultChartVersion: "1.22.0",
+	DefaultChartVersion: "1.24.0",
 	HelmTimeoutSeconds:  600,
 }

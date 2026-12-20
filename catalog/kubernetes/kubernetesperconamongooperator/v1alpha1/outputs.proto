@@ -7,7 +7,8 @@ package dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1;
  * handles a deployed Percona Operator for MongoDB exports. The operator
  * has no per-database surface of its own; KubernetesMongodb resources
  * compose against the CRDs it installs, so the handles here identify
- * the installation rather than any workload.
+ * the installation and the operator's own identity rather than any
+ * workload.
  */
 message KubernetesPerconaMongoOperatorOutputs {
   // Namespace the operator runs in.
@@ -15,4 +16,11 @@ message KubernetesPerconaMongoOperatorOutputs {
 
   // Helm release name of the operator (`metadata.name`).
   string release_name = 2;
+
+  // Name of the operator's ServiceAccount, in `namespace`: the subject a
+  // cloud identity binding names for keyless backup storage access (the
+  // operator reads and deletes backups itself). The chart's fullname: the
+  // release name when it already contains "psmdb-operator", otherwise
+  // "<release name>-psmdb-operator", cut to 63 characters.
+  string service_account_name = 3;
 }

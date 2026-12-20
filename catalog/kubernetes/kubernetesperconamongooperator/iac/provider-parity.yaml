@@ -1,0 +1,77 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# The module installs the psmdb-operator chart; every value its values.yaml
+# declares is a spec field, a mapping below, or a value the module owns.
+# Kubernetes' own types (affinity, the security contexts, tolerations,
+# resources, host aliases, image pull secrets) are modeled with the exact
+# core/v1 messages under the chart's own keys, while the chart declares each
+# as an opaque `{}` or `[]`. An opaque value is one setting to the lane and
+# the spec's leaves under it reach nothing it can see, so these seven stay
+# the kind's open findings (its baseline line) until the lane measures the
+# shared core/v1 types and can stand them in for the chart's opaque values.
+# No judgment here would be true: each is modeled, under the matching key.
+
+resources:
+  values:psmdb-operator:
+    mappings:
+      - spec: spec.replicas
+        arg: replicaCount
+      - spec: spec.log.level
+        arg: logLevel
+      - spec: spec.log.structured
+        arg: logStructured
+      - spec: spec.watch.cluster_wide
+        arg: watchAllNamespaces
+    moduleOwned:
+      - arg: fullnameOverride
+        reason: the release name is metadata.name, the resource's identity; the ServiceAccount name output and every chart resource name derive from it
+      - arg: nameOverride
+        reason: the release name is metadata.name, the resource's identity; the ServiceAccount name output and every chart resource name derive from it
+      - arg: namespaceOverride
+        reason: the module installs into spec.namespace, which the namespace output reports
+      - arg: livenessProbe.httpGet
+        reason: the operator binary's own health endpoint (GET /healthz on its named port health); the timings are spec.liveness_probe
+      - arg: readinessProbe.httpGet
+        reason: the operator binary's own readiness endpoint (GET /readyz on its named port health); the timings are spec.readiness_probe
+specExclusions:
+  - field: spec.namespace
+    reason: where the module installs the release, not a chart value
+  - field: spec.create_namespace
+    reason: the module creates the installation namespace itself, never the chart
+  - field: spec.chart_version
+    reason: the chart pin the module installs, not a chart value
+  - field: spec.crds
+    reason: the module-owned CRD lifecycle (helm_crds.tf, keptcrds), applied outside the release
+  - field: spec.helm_values
+    reason: the escape hatch, merged over the chart values the typed fields render
+  - field: spec.workload_identity
+    reason: rendered by the module as the cloud's annotation on serviceAccount.annotations
+  - field: spec.watch.namespaces
+    reason: renders watchNamespace, which the chart's templates read but its values.yaml declares only as a comment
+  - field: spec.revision_history_limit
+    reason: renders revisionHistoryLimit, which the chart's deployment template reads but its values.yaml declares only as a comment
+  - field: spec.pod_disruption_budget.min_available
+    reason: renders podDisruptionBudget.minAvailable, which templates/pdb.yaml reads but the chart's values.yaml does not declare
+  - field: spec.liveness_probe.initial_delay_seconds
+    reason: merged into livenessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.liveness_probe.period_seconds
+    reason: merged into livenessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.liveness_probe.timeout_seconds
+    reason: merged into livenessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.liveness_probe.success_threshold
+    reason: merged into livenessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.liveness_probe.termination_grace_period_seconds
+    reason: merged into livenessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.readiness_probe.initial_delay_seconds
+    reason: merged into readinessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.readiness_probe.period_seconds
+    reason: merged into readinessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.readiness_probe.timeout_seconds
+    reason: merged into readinessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.readiness_probe.success_threshold
+    reason: merged into readinessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet
+  - field: spec.readiness_probe.termination_grace_period_seconds
+    reason: merged into readinessProbe, which the chart's deployment template writes whole; its values.yaml declares only failureThreshold and httpGet

@@ -10,3 +10,8 @@ output "release_name" {
   description = "Helm release name of the operator (metadata.name)"
   value       = local.release_name
 }
+
+output "service_account_name" {
+  description = "Name of the operator's ServiceAccount (the chart's fullname), the subject a cloud identity binding names"
+  value       = local.service_account_name
+}

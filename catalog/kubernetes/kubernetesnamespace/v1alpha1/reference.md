@@ -519,6 +519,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesOtelOperator | `spec.namespace` | `spec.name` |
 | KubernetesPeerAuthentication | `spec.namespace` | `spec.name` |
 | KubernetesPerconaMongoOperator | `spec.namespace` | `spec.name` |
+| KubernetesPerconaMongoOperator | `spec.watch.namespaces` | `spec.name` |
 | KubernetesPerconaMysqlOperator | `spec.namespace` | `spec.name` |
 | KubernetesPersistentVolumeClaim | `spec.namespace` | `spec.name` |
 | KubernetesPlantonOperator | `spec.namespace` | `spec.name` |

@@ -58,8 +58,9 @@ locals {
     var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
   )
 
-  # Module-owned constants, pinned to the operator release the module
-  # targets (KubernetesPerconaMongoOperator at v1.22.0). crVersion tells
+  # Module-owned constants, pinned to the operator release whose contract
+  # the custom resource is written against (crVersion 1.22.0); an operator
+  # at that release or newer reconciles it. crVersion tells
   # the operator which schema/behavior contract the CR was written
   # against; the images are the upstream-published companions of that
   # release. upgradeOptions is deliberately constant: automated version

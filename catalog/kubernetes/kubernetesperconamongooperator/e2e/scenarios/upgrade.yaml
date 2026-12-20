@@ -1,0 +1,19 @@
+# THE UPGRADE PROOF: install at chart 1.23.2, then re-deploy the same
+# resource from upgrade.to.yaml at the default 1.24.0. The verifier reads
+# the CRDs' source stamp after the upgrade: it must have moved to 1.24.0,
+# and the 1.24 schema must be served (PerconaServerMongoDB accepts
+# spec.vpa, which 1.23 does not carry) -- a chart bump that carries its
+# definitions, which a Helm-native crds/ install never does. The upgrade
+# manifest turns keep_on_uninstall off so the destroy leaves the shared
+# cluster clean.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: e2e-psmdb-op-upg
+  annotations:
+    planton.dev/e2e-upgrade-manifest: upgrade.to.yaml
+spec:
+  namespace:
+    value: e2e-psmdb-op-upg
+  create_namespace: true
+  chart_version: 1.23.2

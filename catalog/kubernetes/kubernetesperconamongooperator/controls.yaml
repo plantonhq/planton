@@ -34,11 +34,15 @@ spec:
       field_path: watch.cluster_wide
       evidence:
         type: spec_default
-        reference: False (the upstream default) keeps the operator's rights namespace-scoped -- it watches its own namespace with a namespaced Role, or the explicit watch.namespaces fence; true grants a ClusterRole so one operator reconciles databases in every namespace. The spec's CEL rule makes the two widened arms mutually exclusive.
+        reference: False (the upstream default) keeps the operator's rights namespace-scoped -- it watches its own namespace with a namespaced Role; true grants a ClusterRole so one operator reconciles databases in every namespace, and the explicit watch.namespaces fence is granted through a ClusterRole too (the chart renders one for any widened watch). The spec's CEL rule makes the two widened arms mutually exclusive.
       notes: The 01-standard preset keeps the own-namespace default. Access to the operator's own resources is governed by the target cluster's Kubernetes RBAC.
     - control_id: workload-identity
-      status: not_applicable
-      notes: The operator calls no cloud APIs -- it authenticates to the Kubernetes API with its ServiceAccount. Object-store credentials for database backups are declared per database on KubernetesMongodb resources.
+      status: configurable
+      field_path: workload_identity
+      evidence:
+        type: spec_default
+        reference: Unset means the operator holds no cloud identity; workload_identity annotates the operator's ServiceAccount (named in the service_account_name output) for keyless backup storage access -- GCP via GKE Workload Identity, AWS via EKS IRSA, Azure via AKS Workload Identity. The operator reads backup storage itself, to check a backup before restoring from it and to delete stored backups, so a keyless backup binds the operator as well as the database pods.
+      notes: The 01-standard preset sets none (keyed or no backups need none here). The database pods' own identity is declared on KubernetesMongodb resources.
     - control_id: no-legacy-auth
       status: not_applicable
       notes: The operator exposes no authentication surface of its own -- no credentials, no user-facing endpoint. Database user management is declared on KubernetesMongodb resources.
@@ -66,10 +70,10 @@ spec:
       notes: An operator outage pauses reconciliation and failover automation only -- managed databases keep serving. The 01-standard preset runs one replica.
     - control_id: deletion-protection
       status: not_applicable
-      notes: Neither Kubernetes nor the chart offers a deletion-protection flag on the release. The blast radius of deletion is deliberately bounded upstream -- the PerconaServerMongoDB, PerconaServerMongoDBBackup, and PerconaServerMongoDBRestore CRDs ship in the chart's Helm-native crds/ directory, which Helm never deletes on uninstall, so removing the operator never cascade-deletes the database clusters.
+      notes: "Neither Kubernetes nor the chart offers a deletion-protection flag on the release. The blast radius of deletion is bounded BY THE MODULES -- they own the psmdb.percona.com CRDs (PerconaServerMongoDB, its Backup, Restore and ClusterSync), derived from the pinned chart and applied outside the release, kept on destroy by default: uninstalling the operator never cascade-deletes the database clusters unless crds.keep_on_uninstall is explicitly false."
     - control_id: managed-patching
       status: configurable
       field_path: chart_version
       evidence:
         type: spec_default
-        reference: Unset installs the pinned default chart (1.22.0 -- chart and operator versions move together); upgrades are deliberate chart_version changes. KNOW THE CRD LAG -- Helm's crds/ posture leaves CRDs at their installed versions across upgrades; apply the new release's CRDs manually when its release notes call for it.
+        reference: Unset installs the pinned default chart (1.24.0 -- chart and operator versions move together). Upgrades are deliberate chart_version changes; the module-owned CRDs are derived from the pinned chart, so a bump moves the schema with the operator, and a version below what the cluster carries is refused.

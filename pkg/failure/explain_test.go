@@ -209,6 +209,19 @@ func TestExplainFieldNotInDefinitionModulePinnedOwner(t *testing.T) {
 	}
 }
 
+func TestExplainFieldNotInDefinitionPerconaOwner(t *testing.T) {
+	raw := `failed to create typed patch object (databases/orders; psmdb.percona.com/v1, Kind=PerconaServerMongoDB): .spec.vpa: field not declared in schema`
+	failures := Explain(raw)
+	if len(failures) != 1 {
+		t.Fatalf("expected one explanation, got %d", len(failures))
+	}
+	f := failures[0]
+	requireParts(t, f)
+	if !strings.Contains(f.NextStep, "set KubernetesPerconaMongoOperator (spec.chart_version) to the current catalog default or newer") {
+		t.Errorf("a MongoDB cluster's definition is the operator kind's, chosen by its chart_version: %s", f.NextStep)
+	}
+}
+
 func TestExplainHelmTexts(t *testing.T) {
 	cases := []struct {
 		name, raw, observedHas, nextStepHas string

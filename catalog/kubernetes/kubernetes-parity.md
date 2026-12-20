@@ -100,7 +100,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | Helm chart | `https://openbao.github.io/openbao-helm/openbao` | `0.28.6` | 1 |
 | Helm chart | `https://openfga.github.io/helm-charts/openfga` | `0.3.10` | 1 |
 | Helm chart | `https://opensearch-project.github.io/opensearch-k8s-operator/opensearch-operator` | `2.8.0` | 1 |
-| Helm chart | `https://percona.github.io/percona-helm-charts/psmdb-operator` | `1.22.0` | 1 |
+| Helm chart | `https://percona.github.io/percona-helm-charts/psmdb-operator` | `1.24.0` | 1 |
 | Helm chart | `https://percona.github.io/percona-helm-charts/pxc-operator` | `1.20.0` | 1 |
 | Helm chart | `https://prometheus-community.github.io/helm-charts/kube-prometheus-stack` | `91.8.2` | 3 |
 | Helm chart | `https://qdrant.github.io/qdrant-helm/qdrant` | `1.18.2` | 1 |
@@ -184,7 +184,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesOpenSearchOperator | `opensearch-operator@2.8.0` | 67 | 2 | 0 | 0 | 0 | 65 | 24 | ❌ | ✅ pulumi, terraform |
 | KubernetesOtelOperator | `opentelemetry-operator@0.120.0` | 141 | 1 | 0 | 0 | 0 | 140 | 23 | ❌ | ✅ pulumi, terraform |
 | KubernetesPeerAuthentication | `crd-all.gen.yaml@1.30.3` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| KubernetesPerconaMongoOperator | `psmdb-operator@1.22.0` | 27 | 6 | 0 | 0 | 0 | 21 | 18 | ❌ | ✅ pulumi, terraform |
+| KubernetesPerconaMongoOperator | `psmdb-operator@1.24.0` | 42 | 22 | 4 | 9 | 0 | 7 | 118 | ❌ | ✅ pulumi, terraform |
 | KubernetesPerconaMysqlOperator | `pxc-operator@1.20.0` | 31 | 9 | 0 | 0 | 0 | 22 | 21 | ❌ | ✅ pulumi, terraform |
 | KubernetesPlantonOperator | `planton-operator@0.30.2` | 24 | 13 | 0 | 0 | 0 | 11 | 14 | ❌ | ✅ pulumi, terraform |
 | KubernetesPlantonRunner | `planton-runner@0.14.0` | 38 | 9 | 0 | 0 | 0 | 29 | 15 | ❌ | ✅ pulumi, terraform |
@@ -2409,47 +2409,60 @@ and 113 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesPerconaMongoOperator — 39 gaps</summary>
+<details><summary>KubernetesPerconaMongoOperator — 125 gaps</summary>
 
 - unaccounted upstream setting `values:psmdb-operator: affinity`
-- unaccounted upstream setting `values:psmdb-operator: annotations`
-- unaccounted upstream setting `values:psmdb-operator: env.resyncPeriod`
-- unaccounted upstream setting `values:psmdb-operator: fullnameOverride`
-- unaccounted upstream setting `values:psmdb-operator: image.pullPolicy`
-- unaccounted upstream setting `values:psmdb-operator: labels`
-- unaccounted upstream setting `values:psmdb-operator: logLevel`
-- unaccounted upstream setting `values:psmdb-operator: logStructured`
-- unaccounted upstream setting `values:psmdb-operator: nameOverride`
-- unaccounted upstream setting `values:psmdb-operator: namespaceOverride`
-- unaccounted upstream setting `values:psmdb-operator: podAnnotations`
-- unaccounted upstream setting `values:psmdb-operator: podLabels`
+- unaccounted upstream setting `values:psmdb-operator: hostAliases`
+- unaccounted upstream setting `values:psmdb-operator: imagePullSecrets`
 - unaccounted upstream setting `values:psmdb-operator: podSecurityContext`
-- unaccounted upstream setting `values:psmdb-operator: rbac.create`
-- unaccounted upstream setting `values:psmdb-operator: replicaCount`
 - unaccounted upstream setting `values:psmdb-operator: resources`
 - unaccounted upstream setting `values:psmdb-operator: securityContext`
-- unaccounted upstream setting `values:psmdb-operator: serviceAccount.annotations`
-- unaccounted upstream setting `values:psmdb-operator: serviceAccount.create`
 - unaccounted upstream setting `values:psmdb-operator: tolerations`
-- unaccounted upstream setting `values:psmdb-operator: watchAllNamespaces`
-- spec field `spec.chart_version` reaches no upstream setting
-- spec field `spec.create_namespace` reaches no upstream setting
-- spec field `spec.helm_values` reaches no upstream setting
-- spec field `spec.log.level` reaches no upstream setting
-- spec field `spec.log.structured` reaches no upstream setting
-- spec field `spec.namespace` reaches no upstream setting
-- spec field `spec.replicas` reaches no upstream setting
-- spec field `spec.resources.limits.cpu` reaches no upstream setting
-- spec field `spec.resources.limits.memory` reaches no upstream setting
-- spec field `spec.resources.requests.cpu` reaches no upstream setting
-- spec field `spec.resources.requests.memory` reaches no upstream setting
-- spec field `spec.tolerations.effect` reaches no upstream setting
-- spec field `spec.tolerations.key` reaches no upstream setting
-- spec field `spec.tolerations.operator` reaches no upstream setting
-- spec field `spec.tolerations.toleration_seconds` reaches no upstream setting
-- spec field `spec.tolerations.value` reaches no upstream setting
-- spec field `spec.watch.cluster_wide` reaches no upstream setting
-- spec field `spec.watch.namespaces` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_fields.key` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_fields.operator` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.preference.match_fields.values` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution.weight` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_fields.key` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_fields.operator` reaches no upstream setting
+- spec field `spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms.match_fields.values` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_labels` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.match_label_keys` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.mismatch_label_keys` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.namespace_selector.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.namespace_selector.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.namespace_selector.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.namespace_selector.match_labels` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.namespaces` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.topology_key` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.preferred_during_scheduling_ignored_during_execution.weight` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.label_selector.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.label_selector.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.label_selector.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.label_selector.match_labels` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.match_label_keys` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.mismatch_label_keys` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.namespace_selector.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.namespace_selector.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.namespace_selector.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.namespace_selector.match_labels` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.namespaces` reaches no upstream setting
+- spec field `spec.affinity.pod_affinity.required_during_scheduling_ignored_during_execution.topology_key` reaches no upstream setting
+- spec field `spec.affinity.pod_anti_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.key` reaches no upstream setting
+- spec field `spec.affinity.pod_anti_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.operator` reaches no upstream setting
+- spec field `spec.affinity.pod_anti_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_expressions.values` reaches no upstream setting
+- spec field `spec.affinity.pod_anti_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.label_selector.match_labels` reaches no upstream setting
+- spec field `spec.affinity.pod_anti_affinity.preferred_during_scheduling_ignored_during_execution.pod_affinity_term.match_label_keys` reaches no upstream setting
+
+and 75 more — run `planton provider-parity --provider kubernetes --kind KubernetesPerconaMongoOperator`
 
 </details>
 

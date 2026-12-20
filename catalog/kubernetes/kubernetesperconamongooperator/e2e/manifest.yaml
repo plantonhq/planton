@@ -1,11 +1,11 @@
-# Full-surface test manifest: exercises every typed arm of the spec so the
-# offline plan proofs cover what the live lanes may not. Not a realistic
-# production shape — see presets for those.
+# Full-surface test manifest: exercises every typed field of the spec so the
+# offline plan proofs (and the cross-engine parity test) cover what the live
+# lanes may not. Not a realistic production shape -- see presets for those.
 #
 # watch.namespaces is set (and watch.clusterWide left false): the spec CEL
 # rules make the two arms mutually exclusive, and the namespace fence
-# exercises the comma-joined watchNamespace rendering — the richer of the
-# two mappings.
+# exercises the comma-joined watchNamespace rendering and the namespaced
+# cert-manager lookup -- the richer of the two mappings.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesPerconaMongoOperator
 metadata:
@@ -14,12 +14,12 @@ spec:
   namespace:
     value: hack-psmdb-system
   createNamespace: true
-  chartVersion: "1.22.0"
+  chartVersion: "1.24.0"
   replicas: 2
   watch:
     namespaces:
-      - team-a
-      - team-b
+      - value: team-a
+      - value: team-b
   maxConcurrentReconciles: 5
   log:
     structured: true
@@ -32,6 +32,9 @@ spec:
     limits:
       cpu: "1"
       memory: 512Mi
+    claims:
+      - name: gpu
+        request: small
   nodeSelector:
     kubernetes.io/os: linux
   tolerations:
@@ -44,11 +47,136 @@ spec:
       effect: NoExecute
       tolerationSeconds: 300
   imagePullSecrets:
-    - hack-registry-credentials
+    - name:
+        value: hack-registry-credentials
   image:
     repository: mirror.example.com/percona/percona-server-mongodb-operator
-    tag: 1.22.0
+    tag: 1.24.0
+    pullPolicy: Always
+  crds:
+    install: true
+    keepOnUninstall: true
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        value: psmdb-operator@hack-project.iam.gserviceaccount.com
+  serviceAccount:
+    create: true
+    annotations:
+      hack.planton.dev/owner: platform
+  rbac:
+    create: true
+  annotations:
+    hack.planton.dev/owner: platform
+  labels:
+    hack.planton.dev/tier: operators
+  podAnnotations:
+    prometheus.io/scrape: "true"
+  podLabels:
+    hack.planton.dev/tier: operators
+  podSecurityContext:
+    seLinuxOptions:
+      level: s0:c123,c456
+    runAsUser: 2
+    runAsGroup: 2
+    runAsNonRoot: true
+    supplementalGroups:
+      - 4000
+    supplementalGroupsPolicy: Merge
+    fsGroup: 2000
+    sysctls:
+      - name: net.ipv4.ip_local_port_range
+        value: 1024 65535
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+    appArmorProfile:
+      type: RuntimeDefault
+    seLinuxChangePolicy: MountOption
+  securityContext:
+    capabilities:
+      add:
+        - NET_BIND_SERVICE
+      drop:
+        - ALL
+    privileged: false
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    procMount: Default
+    seccompProfile:
+      type: Localhost
+      localhostProfile: profiles/operator.json
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                  - amd64
+                  - arm64
+            matchFields:
+              - key: metadata.name
+                operator: NotIn
+                values:
+                  - hack-excluded-node
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 10
+          preference:
+            matchExpressions:
+              - key: node.kubernetes.io/instance-type
+                operator: Exists
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: cert-manager
+          namespaces:
+            - cert-manager
+          topologyKey: topology.kubernetes.io/zone
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - psmdb-operator
+            namespaceSelector:
+              matchLabels:
+                hack.planton.dev/tier: operators
+            topologyKey: kubernetes.io/hostname
+            matchLabelKeys:
+              - pod-template-hash
+  hostAliases:
+    - ip: 10.10.0.2
+      hostnames:
+        - minio.hack.internal
+        - s3.hack.internal
+  livenessProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 20
+    timeoutSeconds: 5
+    successThreshold: 1
+    failureThreshold: 6
+    terminationGracePeriodSeconds: 30
+  readinessProbe:
+    periodSeconds: 10
+    failureThreshold: 3
+  env:
+    resyncPeriod: 10s
+    reconcileInterval: 5s
+    backupReconcileInterval: 1m30s
+    restoreReconcileInterval: 500ms
+  certManagerNamespace: cert-manager
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 50%
+  revisionHistoryLimit: 5
   helmValues: |
     podAnnotations:
-      prometheus.io/scrape: "true"
       prometheus.io/port: "8080"

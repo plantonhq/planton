@@ -44,18 +44,22 @@ const (
 // `watch.cluster_wide` for one operator managing databases in every
 // namespace, or `watch.namespaces` for a fenced set.
 //
-// CRD LIFECYCLE: the chart ships the PerconaServerMongoDB CRDs in its
-// Helm-native `crds/` directory — installed on first install, never
-// upgraded or deleted by Helm. Uninstalling the release therefore NEVER
-// cascade-deletes the database clusters (the upstream safety posture).
-// The same posture means a `chart_version` upgrade runs new operator
-// code against the EXISTING CRDs — apply the new release's CRDs
-// yourself when an upgrade's release notes call for it.
+// CRD LIFECYCLE: the module owns the operator's custom resource
+// definitions (PerconaServerMongoDB, its backups and restores, and
+// ClusterSync). It derives them from the pinned chart's `crds/` directory
+// on every apply and applies them ahead of the operator, so raising
+// `chart_version` moves the definitions and the operator together — the
+// operator never runs against an older schema than its own. A lower
+// `chart_version` than the definitions on the cluster is refused before
+// anything changes (a downgrade would strip fields live databases use).
+// The definitions are KEPT when this resource is destroyed (`crds`), so
+// uninstalling the operator never cascade-deletes a database.
 //
-// The typed fields below cover the chart's meaningful configuration
-// surface; `helm_values` remains as the escape hatch for chart values
-// beyond them (merged last, Helm `-f` semantics, identical on both
-// engines) — a safety valve, never the primary interface.
+// Every value the chart offers is a typed field below. Fields that are
+// Kubernetes' own types (affinity, the security contexts, tolerations,
+// resources, host aliases) take the exact Kubernetes shape, keyed as
+// Kubernetes documents them. `helm_values` remains as the escape hatch,
+// merged last — a safety valve, never the primary interface.
 type KubernetesPerconaMongoOperatorSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
@@ -68,9 +72,11 @@ type KubernetesPerconaMongoOperatorSpec struct {
 	// When false, the namespace must already exist.
 	CreateNamespace bool `protobuf:"varint,2,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
 	// *
-	// Helm chart version to install (e.g. "1.22.0" — chart and operator
-	// versions move together for this chart; the chart pin governs). Pin
-	// deliberately; upgrades re-run the release with the new chart.
+	// Helm chart version to install (e.g. "1.24.0" — chart and operator
+	// versions move together for this chart; the chart pin governs). Raising
+	// it applies the new release's definitions before the new operator
+	// starts; lowering it below the definitions already on the cluster is
+	// refused.
 	ChartVersion *string `protobuf:"bytes,3,opt,name=chart_version,json=chartVersion,proto3,oneof" json:"chart_version,omitempty"`
 	// *
 	// Operator replica count. Chart default: 1. Extra replicas are
@@ -94,32 +100,118 @@ type KubernetesPerconaMongoOperatorSpec struct {
 	// pings to check.percona.com). Chart default: false (telemetry on).
 	DisableTelemetry bool `protobuf:"varint,8,opt,name=disable_telemetry,json=disableTelemetry,proto3" json:"disable_telemetry,omitempty"`
 	// *
-	// Operator container resources. Empty = no requests/limits (the chart
-	// ships none by default).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
+	// Operator container resources, in Kubernetes' own shape (`limits`,
+	// `requests`, `claims`). Empty = no requests or limits (the chart ships
+	// none by default).
+	Resources *kubernetes.KubernetesCoreV1ApiResourceRequirements `protobuf:"bytes,9,opt,name=resources,proto3" json:"resources,omitempty"`
 	// *
 	// Node selector for the operator pod.
 	NodeSelector map[string]string `protobuf:"bytes,10,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
-	// Tolerations for the operator pod.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,11,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	// Tolerations for the operator pod, in Kubernetes' own shape.
+	Tolerations []*kubernetes.KubernetesCoreV1ApiToleration `protobuf:"bytes,11,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
 	// *
-	// Names of image-pull secrets (in the installation namespace) for
-	// pulling the operator image from a private mirror.
-	ImagePullSecrets []string `protobuf:"bytes,12,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
+	// Image-pull secrets (in the installation namespace) for pulling the
+	// operator image from a private mirror. Each names a KubernetesSecret,
+	// or a literal name with `value:` for one Planton does not manage.
+	ImagePullSecrets []*kubernetes.KubernetesCoreV1ApiLocalObjectReference `protobuf:"bytes,12,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
 	// *
 	// Override the operator image (registry mirrors, air-gapped
 	// clusters). Empty = the chart default
 	// (percona/percona-server-mongodb-operator at the chart version).
 	Image *KubernetesPerconaMongoOperatorImage `protobuf:"bytes,13,opt,name=image,proto3" json:"image,omitempty"`
 	// *
+	// Lifecycle of the module-owned custom resource definitions. Omitted =
+	// applied from the pinned chart and kept when this resource is
+	// destroyed.
+	Crds *KubernetesPerconaMongoOperatorCrds `protobuf:"bytes,14,opt,name=crds,proto3" json:"crds,omitempty"`
+	// *
+	// A cloud identity for the operator's own ServiceAccount, for keyless
+	// access to backup storage. The operator itself reads the backup bucket
+	// (it checks a backup exists before restoring from it, and deletes
+	// backups whose PerconaServerMongoDBBackup is deleted with storage
+	// deletion on), so a keyless backup needs the operator bound as well as
+	// the database pods. GKE: the `iam.gke.io/gcp-service-account`
+	// annotation; EKS: `eks.amazonaws.com/role-arn`; AKS:
+	// `azure.workload.identity/client-id` (plus the
+	// `azure.workload.identity/use` pod label the module adds). The cloud
+	// side binds the ServiceAccount named in this resource's
+	// `service_account_name` output, in its `namespace` output. Requires the
+	// chart to create the ServiceAccount (`service_account.create`).
+	WorkloadIdentity *kubernetes.KubernetesWorkloadIdentity `protobuf:"bytes,15,opt,name=workload_identity,json=workloadIdentity,proto3" json:"workload_identity,omitempty"`
+	// *
+	// The operator's ServiceAccount.
+	ServiceAccount *KubernetesPerconaMongoOperatorServiceAccount `protobuf:"bytes,16,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
+	// *
+	// The operator's RBAC.
+	Rbac *KubernetesPerconaMongoOperatorRbac `protobuf:"bytes,17,opt,name=rbac,proto3" json:"rbac,omitempty"`
+	// *
+	// Annotations on the operator Deployment.
+	Annotations map[string]string `protobuf:"bytes,18,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Labels on the operator Deployment, beside the chart's own.
+	Labels map[string]string `protobuf:"bytes,19,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Annotations on the operator pod.
+	PodAnnotations map[string]string `protobuf:"bytes,20,rep,name=pod_annotations,json=podAnnotations,proto3" json:"pod_annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Labels on the operator pod, beside the chart's own (the chart's
+	// selector labels always win).
+	PodLabels map[string]string `protobuf:"bytes,21,rep,name=pod_labels,json=podLabels,proto3" json:"pod_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// *
+	// Pod-level security context for the operator pod, in Kubernetes' own
+	// shape. Empty = the chart's (none).
+	PodSecurityContext *kubernetes.KubernetesCoreV1ApiPodSecurityContext `protobuf:"bytes,22,opt,name=pod_security_context,json=podSecurityContext,proto3" json:"pod_security_context,omitempty"`
+	// *
+	// Security context for the operator container, in Kubernetes' own
+	// shape. Empty = the chart's (none).
+	SecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,23,opt,name=security_context,json=securityContext,proto3" json:"security_context,omitempty"`
+	// *
+	// Scheduling affinity for the operator pod, in Kubernetes' own shape.
+	Affinity *kubernetes.KubernetesCoreV1ApiAffinity `protobuf:"bytes,24,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	// *
+	// Extra /etc/hosts entries for the operator pod, in Kubernetes' own
+	// shape. Use them when cluster DNS does not resolve a private
+	// S3-compatible endpoint: the operator itself contacts backup storage
+	// (to verify and delete backups), and a name it cannot resolve leaves
+	// backup deletion stuck.
+	HostAliases []*kubernetes.KubernetesCoreV1ApiHostAlias `protobuf:"bytes,25,rep,name=host_aliases,json=hostAliases,proto3" json:"host_aliases,omitempty"`
+	// *
+	// Timing of the operator's liveness probe. The probe itself (HTTP GET
+	// /healthz on the container's `health` port) is the operator binary's
+	// own endpoint and is not configurable; these fields tune only how
+	// often and how patiently it is checked.
+	LivenessProbe *KubernetesPerconaMongoOperatorProbe `protobuf:"bytes,26,opt,name=liveness_probe,json=livenessProbe,proto3" json:"liveness_probe,omitempty"`
+	// *
+	// Timing of the operator's readiness probe (HTTP GET /readyz on the
+	// `health` port, fixed by the operator binary).
+	ReadinessProbe *KubernetesPerconaMongoOperatorProbe `protobuf:"bytes,27,opt,name=readiness_probe,json=readinessProbe,proto3" json:"readiness_probe,omitempty"`
+	// *
+	// Operator reconcile timing.
+	Env *KubernetesPerconaMongoOperatorEnv `protobuf:"bytes,28,opt,name=env,proto3" json:"env,omitempty"`
+	// *
+	// Namespace where cert-manager runs, for an operator that watches only
+	// its own namespace or a namespace list (the operator issues database
+	// TLS certificates through cert-manager when it is installed). Chart
+	// default: "cert-manager". Not used by a cluster-wide operator, which
+	// finds cert-manager itself, so it is refused beside
+	// `watch.cluster_wide`.
+	CertManagerNamespace *string `protobuf:"bytes,29,opt,name=cert_manager_namespace,json=certManagerNamespace,proto3,oneof" json:"cert_manager_namespace,omitempty"`
+	// *
+	// A PodDisruptionBudget for the operator. Omitted = none (the chart
+	// default).
+	PodDisruptionBudget *KubernetesPerconaMongoOperatorPodDisruptionBudget `protobuf:"bytes,30,opt,name=pod_disruption_budget,json=podDisruptionBudget,proto3" json:"pod_disruption_budget,omitempty"`
+	// *
+	// How many old ReplicaSets the operator Deployment keeps for rollback.
+	// Kubernetes default: 10.
+	RevisionHistoryLimit *int32 `protobuf:"varint,31,opt,name=revision_history_limit,json=revisionHistoryLimit,proto3,oneof" json:"revision_history_limit,omitempty"`
+	// *
 	// Escape hatch: additional chart values as a YAML document, merged
 	// LAST over everything the typed fields render (Helm `-f` semantics,
-	// identical on both engines). For the chart surface beyond the typed
-	// fields (security contexts, RBAC toggles, resync period, pod
-	// annotations, ...) — never the substitute for them. Do not put
-	// secrets here.
-	HelmValues    string `protobuf:"bytes,14,opt,name=helm_values,json=helmValues,proto3" json:"helm_values,omitempty"`
+	// identical on both engines). For chart values a future chart adds
+	// before this kind models them — never the substitute for a typed
+	// field. Do not put secrets here.
+	HelmValues    string `protobuf:"bytes,32,opt,name=helm_values,json=helmValues,proto3" json:"helm_values,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -210,7 +302,7 @@ func (x *KubernetesPerconaMongoOperatorSpec) GetDisableTelemetry() bool {
 	return false
 }
 
-func (x *KubernetesPerconaMongoOperatorSpec) GetResources() *kubernetes.ContainerResources {
+func (x *KubernetesPerconaMongoOperatorSpec) GetResources() *kubernetes.KubernetesCoreV1ApiResourceRequirements {
 	if x != nil {
 		return x.Resources
 	}
@@ -224,14 +316,14 @@ func (x *KubernetesPerconaMongoOperatorSpec) GetNodeSelector() map[string]string
 	return nil
 }
 
-func (x *KubernetesPerconaMongoOperatorSpec) GetTolerations() []*kubernetes.WorkloadToleration {
+func (x *KubernetesPerconaMongoOperatorSpec) GetTolerations() []*kubernetes.KubernetesCoreV1ApiToleration {
 	if x != nil {
 		return x.Tolerations
 	}
 	return nil
 }
 
-func (x *KubernetesPerconaMongoOperatorSpec) GetImagePullSecrets() []string {
+func (x *KubernetesPerconaMongoOperatorSpec) GetImagePullSecrets() []*kubernetes.KubernetesCoreV1ApiLocalObjectReference {
 	if x != nil {
 		return x.ImagePullSecrets
 	}
@@ -245,6 +337,132 @@ func (x *KubernetesPerconaMongoOperatorSpec) GetImage() *KubernetesPerconaMongoO
 	return nil
 }
 
+func (x *KubernetesPerconaMongoOperatorSpec) GetCrds() *KubernetesPerconaMongoOperatorCrds {
+	if x != nil {
+		return x.Crds
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetWorkloadIdentity() *kubernetes.KubernetesWorkloadIdentity {
+	if x != nil {
+		return x.WorkloadIdentity
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetServiceAccount() *KubernetesPerconaMongoOperatorServiceAccount {
+	if x != nil {
+		return x.ServiceAccount
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetRbac() *KubernetesPerconaMongoOperatorRbac {
+	if x != nil {
+		return x.Rbac
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetAnnotations() map[string]string {
+	if x != nil {
+		return x.Annotations
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetPodAnnotations() map[string]string {
+	if x != nil {
+		return x.PodAnnotations
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetPodLabels() map[string]string {
+	if x != nil {
+		return x.PodLabels
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetPodSecurityContext() *kubernetes.KubernetesCoreV1ApiPodSecurityContext {
+	if x != nil {
+		return x.PodSecurityContext
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
+	if x != nil {
+		return x.SecurityContext
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetAffinity() *kubernetes.KubernetesCoreV1ApiAffinity {
+	if x != nil {
+		return x.Affinity
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetHostAliases() []*kubernetes.KubernetesCoreV1ApiHostAlias {
+	if x != nil {
+		return x.HostAliases
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetLivenessProbe() *KubernetesPerconaMongoOperatorProbe {
+	if x != nil {
+		return x.LivenessProbe
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetReadinessProbe() *KubernetesPerconaMongoOperatorProbe {
+	if x != nil {
+		return x.ReadinessProbe
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetEnv() *KubernetesPerconaMongoOperatorEnv {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetCertManagerNamespace() string {
+	if x != nil && x.CertManagerNamespace != nil {
+		return *x.CertManagerNamespace
+	}
+	return ""
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetPodDisruptionBudget() *KubernetesPerconaMongoOperatorPodDisruptionBudget {
+	if x != nil {
+		return x.PodDisruptionBudget
+	}
+	return nil
+}
+
+func (x *KubernetesPerconaMongoOperatorSpec) GetRevisionHistoryLimit() int32 {
+	if x != nil && x.RevisionHistoryLimit != nil {
+		return *x.RevisionHistoryLimit
+	}
+	return 0
+}
+
 func (x *KubernetesPerconaMongoOperatorSpec) GetHelmValues() string {
 	if x != nil {
 		return x.HelmValues
@@ -254,17 +472,21 @@ func (x *KubernetesPerconaMongoOperatorSpec) GetHelmValues() string {
 
 // *
 // Operator watch scope. At most one of cluster_wide / namespaces.
+//
+// Both arms grant the operator cluster-scoped RBAC (a ClusterRole and its
+// binding): the chart renders them for a namespace list as well as for
+// cluster-wide. Only the default (own namespace) stays namespaced.
 type KubernetesPerconaMongoOperatorWatch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
-	// Watch every namespace in the cluster (cluster-wide RBAC). Chart
-	// default: false.
+	// Watch every namespace in the cluster. Chart default: false.
 	ClusterWide bool `protobuf:"varint,1,opt,name=cluster_wide,json=clusterWide,proto3" json:"cluster_wide,omitempty"`
 	// *
-	// Watch exactly these namespaces (rendered as the chart's
-	// comma-separated watchNamespace). Empty with cluster_wide false =
-	// the operator's own namespace only.
-	Namespaces    []string `protobuf:"bytes,2,rep,name=namespaces,proto3" json:"namespaces,omitempty"`
+	// Watch exactly these namespaces. Each names a KubernetesNamespace, or a
+	// literal name with `value:`; every one must exist before the operator
+	// starts. Empty with cluster_wide false = the operator's own namespace
+	// only.
+	Namespaces    []*v1.StringValueOrRef `protobuf:"bytes,2,rep,name=namespaces,proto3" json:"namespaces,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -306,7 +528,7 @@ func (x *KubernetesPerconaMongoOperatorWatch) GetClusterWide() bool {
 	return false
 }
 
-func (x *KubernetesPerconaMongoOperatorWatch) GetNamespaces() []string {
+func (x *KubernetesPerconaMongoOperatorWatch) GetNamespaces() []*v1.StringValueOrRef {
 	if x != nil {
 		return x.Namespaces
 	}
@@ -382,7 +604,11 @@ type KubernetesPerconaMongoOperatorImage struct {
 	Repository string `protobuf:"bytes,1,opt,name=repository,proto3" json:"repository,omitempty"`
 	// *
 	// Image tag. Empty = the chart version.
-	Tag           string `protobuf:"bytes,2,opt,name=tag,proto3" json:"tag,omitempty"`
+	Tag string `protobuf:"bytes,2,opt,name=tag,proto3" json:"tag,omitempty"`
+	// *
+	// When the kubelet pulls the image: Always, IfNotPresent (the chart
+	// default) or Never.
+	PullPolicy    string `protobuf:"bytes,3,opt,name=pull_policy,json=pullPolicy,proto3" json:"pull_policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -431,40 +657,517 @@ func (x *KubernetesPerconaMongoOperatorImage) GetTag() string {
 	return ""
 }
 
+func (x *KubernetesPerconaMongoOperatorImage) GetPullPolicy() string {
+	if x != nil {
+		return x.PullPolicy
+	}
+	return ""
+}
+
+// *
+// CRD installation lifecycle for the module-owned Percona definitions
+// (psmdb.percona.com: PerconaServerMongoDB, PerconaServerMongoDBBackup,
+// PerconaServerMongoDBRestore, PerconaServerMongoDBClusterSync).
+type KubernetesPerconaMongoOperatorCrds struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Derive and apply the definitions from the pinned chart ahead of the
+	// operator. Default TRUE. Set false ONLY when the definitions are owned
+	// elsewhere (a GitOps-managed bundle): the operator still installs with
+	// the chart's definitions skipped, and with the definitions absent it
+	// cannot start, so this is a bring-your-own-CRDs arm, never a lighter
+	// install.
+	Install *bool `protobuf:"varint,1,opt,name=install,proto3,oneof" json:"install,omitempty"`
+	// *
+	// Keep the definitions (and therefore every MongoDB cluster, backup,
+	// restore and sync declared through them) when this resource is
+	// destroyed. Default TRUE: deleting the definitions deletes every
+	// PerconaServerMongoDB and the databases it runs, a destructive act that
+	// must be an explicit false. A later reinstall re-adopts kept
+	// definitions.
+	KeepOnUninstall *bool `protobuf:"varint,2,opt,name=keep_on_uninstall,json=keepOnUninstall,proto3,oneof" json:"keep_on_uninstall,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorCrds) Reset() {
+	*x = KubernetesPerconaMongoOperatorCrds{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorCrds) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorCrds) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorCrds) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorCrds.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorCrds) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *KubernetesPerconaMongoOperatorCrds) GetInstall() bool {
+	if x != nil && x.Install != nil {
+		return *x.Install
+	}
+	return false
+}
+
+func (x *KubernetesPerconaMongoOperatorCrds) GetKeepOnUninstall() bool {
+	if x != nil && x.KeepOnUninstall != nil {
+		return *x.KeepOnUninstall
+	}
+	return false
+}
+
+// *
+// The operator's ServiceAccount, created by the chart and named as this
+// resource's `service_account_name` output.
+type KubernetesPerconaMongoOperatorServiceAccount struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Create the ServiceAccount. Default TRUE. With false, a ServiceAccount
+	// named as the `service_account_name` output must already exist in the
+	// installation namespace (a KubernetesServiceAccount, which can carry
+	// its own workload identity), or the operator pod is never created.
+	Create *bool `protobuf:"varint,1,opt,name=create,proto3,oneof" json:"create,omitempty"`
+	// *
+	// Annotations on the created ServiceAccount. `workload_identity` adds
+	// its cloud's annotation beside these.
+	Annotations   map[string]string `protobuf:"bytes,2,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorServiceAccount) Reset() {
+	*x = KubernetesPerconaMongoOperatorServiceAccount{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorServiceAccount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorServiceAccount) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorServiceAccount) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorServiceAccount.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorServiceAccount) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *KubernetesPerconaMongoOperatorServiceAccount) GetCreate() bool {
+	if x != nil && x.Create != nil {
+		return *x.Create
+	}
+	return false
+}
+
+func (x *KubernetesPerconaMongoOperatorServiceAccount) GetAnnotations() map[string]string {
+	if x != nil {
+		return x.Annotations
+	}
+	return nil
+}
+
+// *
+// The operator's RBAC.
+type KubernetesPerconaMongoOperatorRbac struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Create the Role (or ClusterRole, see `watch`) and its binding that the
+	// operator needs. Default TRUE. With false, the operator's
+	// ServiceAccount must be granted the chart's rules some other way, or
+	// every reconcile fails with forbidden errors.
+	Create        *bool `protobuf:"varint,1,opt,name=create,proto3,oneof" json:"create,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorRbac) Reset() {
+	*x = KubernetesPerconaMongoOperatorRbac{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorRbac) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorRbac) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorRbac) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorRbac.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorRbac) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *KubernetesPerconaMongoOperatorRbac) GetCreate() bool {
+	if x != nil && x.Create != nil {
+		return *x.Create
+	}
+	return false
+}
+
+// *
+// Timing of one operator health probe. Each field omitted keeps the
+// chart's value (failure threshold 3) or Kubernetes' default.
+type KubernetesPerconaMongoOperatorProbe struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Seconds after the container starts before the first probe.
+	// Kubernetes default: 0.
+	InitialDelaySeconds *int32 `protobuf:"varint,1,opt,name=initial_delay_seconds,json=initialDelaySeconds,proto3,oneof" json:"initial_delay_seconds,omitempty"`
+	// *
+	// Seconds between probes. Kubernetes default: 10.
+	PeriodSeconds *int32 `protobuf:"varint,2,opt,name=period_seconds,json=periodSeconds,proto3,oneof" json:"period_seconds,omitempty"`
+	// *
+	// Seconds before a probe times out. Kubernetes default: 1.
+	TimeoutSeconds *int32 `protobuf:"varint,3,opt,name=timeout_seconds,json=timeoutSeconds,proto3,oneof" json:"timeout_seconds,omitempty"`
+	// *
+	// Consecutive successes for the probe to pass after a failure.
+	// Kubernetes default: 1; it must be 1 for a liveness probe.
+	SuccessThreshold *int32 `protobuf:"varint,4,opt,name=success_threshold,json=successThreshold,proto3,oneof" json:"success_threshold,omitempty"`
+	// *
+	// Consecutive failures before the probe fails. Chart default: 3.
+	FailureThreshold *int32 `protobuf:"varint,5,opt,name=failure_threshold,json=failureThreshold,proto3,oneof" json:"failure_threshold,omitempty"`
+	// *
+	// Seconds the pod gets to stop after a failed liveness probe before it
+	// is killed. Kubernetes default: the pod's grace period.
+	TerminationGracePeriodSeconds *int64 `protobuf:"varint,6,opt,name=termination_grace_period_seconds,json=terminationGracePeriodSeconds,proto3,oneof" json:"termination_grace_period_seconds,omitempty"`
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) Reset() {
+	*x = KubernetesPerconaMongoOperatorProbe{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorProbe) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorProbe) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorProbe.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorProbe) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetInitialDelaySeconds() int32 {
+	if x != nil && x.InitialDelaySeconds != nil {
+		return *x.InitialDelaySeconds
+	}
+	return 0
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetPeriodSeconds() int32 {
+	if x != nil && x.PeriodSeconds != nil {
+		return *x.PeriodSeconds
+	}
+	return 0
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetTimeoutSeconds() int32 {
+	if x != nil && x.TimeoutSeconds != nil {
+		return *x.TimeoutSeconds
+	}
+	return 0
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetSuccessThreshold() int32 {
+	if x != nil && x.SuccessThreshold != nil {
+		return *x.SuccessThreshold
+	}
+	return 0
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetFailureThreshold() int32 {
+	if x != nil && x.FailureThreshold != nil {
+		return *x.FailureThreshold
+	}
+	return 0
+}
+
+func (x *KubernetesPerconaMongoOperatorProbe) GetTerminationGracePeriodSeconds() int64 {
+	if x != nil && x.TerminationGracePeriodSeconds != nil {
+		return *x.TerminationGracePeriodSeconds
+	}
+	return 0
+}
+
+// *
+// Operator reconcile timing, each a Go duration ("5s", "1m30s"). Chart
+// default for each: "5s".
+type KubernetesPerconaMongoOperatorEnv struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// How often the operator re-lists every watched resource.
+	ResyncPeriod string `protobuf:"bytes,1,opt,name=resync_period,json=resyncPeriod,proto3" json:"resync_period,omitempty"`
+	// *
+	// How often a PerconaServerMongoDB is reconciled without a change.
+	ReconcileInterval string `protobuf:"bytes,2,opt,name=reconcile_interval,json=reconcileInterval,proto3" json:"reconcile_interval,omitempty"`
+	// *
+	// How often a running PerconaServerMongoDBBackup is reconciled.
+	BackupReconcileInterval string `protobuf:"bytes,3,opt,name=backup_reconcile_interval,json=backupReconcileInterval,proto3" json:"backup_reconcile_interval,omitempty"`
+	// *
+	// How often a running PerconaServerMongoDBRestore is reconciled.
+	RestoreReconcileInterval string `protobuf:"bytes,4,opt,name=restore_reconcile_interval,json=restoreReconcileInterval,proto3" json:"restore_reconcile_interval,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) Reset() {
+	*x = KubernetesPerconaMongoOperatorEnv{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorEnv) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorEnv) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorEnv.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorEnv) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) GetResyncPeriod() string {
+	if x != nil {
+		return x.ResyncPeriod
+	}
+	return ""
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) GetReconcileInterval() string {
+	if x != nil {
+		return x.ReconcileInterval
+	}
+	return ""
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) GetBackupReconcileInterval() string {
+	if x != nil {
+		return x.BackupReconcileInterval
+	}
+	return ""
+}
+
+func (x *KubernetesPerconaMongoOperatorEnv) GetRestoreReconcileInterval() string {
+	if x != nil {
+		return x.RestoreReconcileInterval
+	}
+	return ""
+}
+
+// *
+// A PodDisruptionBudget for the operator pods. Set one of min_available
+// or max_unavailable; with neither, the budget allows one pod
+// unavailable (the chart default).
+type KubernetesPerconaMongoOperatorPodDisruptionBudget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// *
+	// Create the budget.
+	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// *
+	// Pods that must stay available: a count ("1") or a percentage
+	// ("50%").
+	MinAvailable string `protobuf:"bytes,2,opt,name=min_available,json=minAvailable,proto3" json:"min_available,omitempty"`
+	// *
+	// Pods that may be unavailable: a count ("1") or a percentage ("50%").
+	MaxUnavailable string `protobuf:"bytes,3,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) Reset() {
+	*x = KubernetesPerconaMongoOperatorPodDisruptionBudget{}
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesPerconaMongoOperatorPodDisruptionBudget) ProtoMessage() {}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesPerconaMongoOperatorPodDisruptionBudget.ProtoReflect.Descriptor instead.
+func (*KubernetesPerconaMongoOperatorPodDisruptionBudget) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) GetMinAvailable() string {
+	if x != nil {
+		return x.MinAvailable
+	}
+	return ""
+}
+
+func (x *KubernetesPerconaMongoOperatorPodDisruptionBudget) GetMaxUnavailable() string {
+	if x != nil {
+		return x.MaxUnavailable
+	}
+	return ""
+}
+
 var File_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Ecatalog/kubernetes/kubernetesperconamongooperator/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd4\n" +
-	"\n" +
+	"Ecatalog/kubernetes/kubernetesperconamongooperator/v1alpha1/spec.proto\x12>dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a*catalog/kubernetes/workload_identity.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xed#\n" +
 	"\"KubernetesPerconaMongoOperatorSpec\x12j\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
 	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x124\n" +
 	"\rchart_version\x18\x03 \x01(\tB\n" +
-	"\x8a\xa6\x1d\x061.22.0H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
+	"\x8a\xa6\x1d\x061.24.0H\x00R\fchartVersion\x88\x01\x01\x12-\n" +
 	"\breplicas\x18\x04 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x01R\breplicas\x88\x01\x01\x12y\n" +
 	"\x05watch\x18\x05 \x01(\v2c.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatchR\x05watch\x12M\n" +
 	"\x19max_concurrent_reconciles\x18\x06 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x02R\x17maxConcurrentReconciles\x88\x01\x01\x12s\n" +
 	"\x03log\x18\a \x01(\v2a.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorLogR\x03log\x12+\n" +
-	"\x11disable_telemetry\x18\b \x01(\bR\x10disableTelemetry\x12H\n" +
-	"\tresources\x18\t \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12\x99\x01\n" +
+	"\x11disable_telemetry\x18\b \x01(\bR\x10disableTelemetry\x12]\n" +
+	"\tresources\x18\t \x01(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirementsR\tresources\x12\x99\x01\n" +
 	"\rnode_selector\x18\n" +
-	" \x03(\v2t.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\v \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12x\n" +
-	"\x12image_pull_secrets\x18\f \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12y\n" +
-	"\x05image\x18\r \x01(\v2c.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImageR\x05image\x12\x1f\n" +
-	"\vhelm_values\x18\x0e \x01(\tR\n" +
+	" \x03(\v2t.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntryR\fnodeSelector\x12W\n" +
+	"\vtolerations\x18\v \x03(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiTolerationR\vtolerations\x12m\n" +
+	"\x12image_pull_secrets\x18\f \x03(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReferenceR\x10imagePullSecrets\x12y\n" +
+	"\x05image\x18\r \x01(\v2c.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImageR\x05image\x12v\n" +
+	"\x04crds\x18\x0e \x01(\v2b.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorCrdsR\x04crds\x12_\n" +
+	"\x11workload_identity\x18\x0f \x01(\v22.dev.planton.kubernetes.KubernetesWorkloadIdentityR\x10workloadIdentity\x12\x95\x01\n" +
+	"\x0fservice_account\x18\x10 \x01(\v2l.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccountR\x0eserviceAccount\x12v\n" +
+	"\x04rbac\x18\x11 \x01(\v2b.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorRbacR\x04rbac\x12\x95\x01\n" +
+	"\vannotations\x18\x12 \x03(\v2s.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.AnnotationsEntryR\vannotations\x12\x86\x01\n" +
+	"\x06labels\x18\x13 \x03(\v2n.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.LabelsEntryR\x06labels\x12\x9f\x01\n" +
+	"\x0fpod_annotations\x18\x14 \x03(\v2v.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodAnnotationsEntryR\x0epodAnnotations\x12\x90\x01\n" +
+	"\n" +
+	"pod_labels\x18\x15 \x03(\v2q.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodLabelsEntryR\tpodLabels\x12o\n" +
+	"\x14pod_security_context\x18\x16 \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContextR\x12podSecurityContext\x12e\n" +
+	"\x10security_context\x18\x17 \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x0fsecurityContext\x12O\n" +
+	"\baffinity\x18\x18 \x01(\v23.dev.planton.kubernetes.KubernetesCoreV1ApiAffinityR\baffinity\x12a\n" +
+	"\fhost_aliases\x18\x19 \x03(\v24.dev.planton.kubernetes.KubernetesCoreV1ApiHostAliasB\b\xbaH\x05\x92\x01\x02\x10 R\vhostAliases\x12\x8a\x01\n" +
+	"\x0eliveness_probe\x18\x1a \x01(\v2c.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorProbeR\rlivenessProbe\x12\x8c\x01\n" +
+	"\x0freadiness_probe\x18\x1b \x01(\v2c.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorProbeR\x0ereadinessProbe\x12s\n" +
+	"\x03env\x18\x1c \x01(\v2a.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorEnvR\x03env\x12B\n" +
+	"\x16cert_manager_namespace\x18\x1d \x01(\tB\a\xbaH\x04r\x02\x18?H\x03R\x14certManagerNamespace\x88\x01\x01\x12\xa5\x01\n" +
+	"\x15pod_disruption_budget\x18\x1e \x01(\v2q.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorPodDisruptionBudgetR\x13podDisruptionBudget\x12B\n" +
+	"\x16revision_history_limit\x18\x1f \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x04R\x14revisionHistoryLimit\x88\x01\x01\x12\x1f\n" +
+	"\vhelm_values\x18  \x01(\tR\n" +
 	"helmValues\x1a?\n" +
 	"\x11NodeSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
+	"\x10AnnotationsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
+	"\x13PodAnnotationsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a<\n" +
+	"\x0ePodLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc3\x05\xbaH\xbf\x05\x1a\x87\x02\n" +
+	",spec.cert_manager_namespace_not_cluster_wide\x12\x83\x01cert_manager_namespace has no effect on a cluster-wide operator (watch.cluster_wide), which finds cert-manager itself — remove it\x1aQ!(has(this.cert_manager_namespace) && has(this.watch) && this.watch.cluster_wide)\x1a\xb2\x03\n" +
+	"4spec.workload_identity_needs_created_service_account\x12\xf8\x01workload_identity is written onto the ServiceAccount the chart creates, and service_account.create is false — keep the chart's ServiceAccount, or bind the identity on a KubernetesServiceAccount named as this resource's service_account_name output\x1a\x7f!(has(this.workload_identity) && has(this.service_account) && has(this.service_account.create) && !this.service_account.create)B\x10\n" +
 	"\x0e_chart_versionB\v\n" +
 	"\t_replicasB\x1c\n" +
-	"\x1a_max_concurrent_reconciles\"\xb9\x02\n" +
+	"\x1a_max_concurrent_reconcilesB\x19\n" +
+	"\x17_cert_manager_namespaceB\x19\n" +
+	"\x17_revision_history_limit\"\x81\x03\n" +
 	"#KubernetesPerconaMongoOperatorWatch\x12!\n" +
-	"\fcluster_wide\x18\x01 \x01(\bR\vclusterWide\x12\x1e\n" +
+	"\fcluster_wide\x18\x01 \x01(\bR\vclusterWide\x12f\n" +
 	"\n" +
-	"namespaces\x18\x02 \x03(\tR\n" +
+	"namespaces\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x12\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\n" +
 	"namespaces:\xce\x01\xbaH\xca\x01\x1a\xc7\x01\n" +
 	"&spec.watch.cluster_wide_xor_namespaces\x12icluster_wide and namespaces are mutually exclusive — a cluster-wide operator already watches everything\x1a2!(this.cluster_wide && this.namespaces.size() > 0)\"\xe9\x01\n" +
 	"!KubernetesPerconaMongoOperatorLog\x12\x1e\n" +
@@ -473,12 +1176,60 @@ const file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto
 	"structured\x12\x99\x01\n" +
 	"\x05level\x18\x02 \x01(\tB~\xbaHs\xba\x01p\n" +
 	"\x13spec.log.level_enum\x12'log level must be DEBUG, INFO, or ERROR\x1a0this == '' || this in ['DEBUG', 'INFO', 'ERROR']\x8a\xa6\x1d\x04INFOH\x00R\x05level\x88\x01\x01B\b\n" +
-	"\x06_level\"W\n" +
+	"\x06_level\"\x90\x02\n" +
 	"#KubernetesPerconaMongoOperatorImage\x12\x1e\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tR\n" +
 	"repository\x12\x10\n" +
-	"\x03tag\x18\x02 \x01(\tR\x03tagB\xec\x03\n" +
+	"\x03tag\x18\x02 \x01(\tR\x03tag\x12\xb6\x01\n" +
+	"\vpull_policy\x18\x03 \x01(\tB\x94\x01\xbaH\x90\x01\xba\x01\x8c\x01\n" +
+	"\x1bspec.image.pull_policy_enum\x122pull_policy must be Always, IfNotPresent, or Never\x1a9this == '' || this in ['Always', 'IfNotPresent', 'Never']R\n" +
+	"pullPolicy\"\xaa\x01\n" +
+	"\"KubernetesPerconaMongoOperatorCrds\x12'\n" +
+	"\ainstall\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\ainstall\x88\x01\x01\x129\n" +
+	"\x11keep_on_uninstall\x18\x02 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x01R\x0fkeepOnUninstall\x88\x01\x01B\n" +
+	"\n" +
+	"\b_installB\x14\n" +
+	"\x12_keep_on_uninstall\"\xc2\x02\n" +
+	",KubernetesPerconaMongoOperatorServiceAccount\x12%\n" +
+	"\x06create\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x06create\x88\x01\x01\x12\x9f\x01\n" +
+	"\vannotations\x18\x02 \x03(\v2}.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount.AnnotationsEntryR\vannotations\x1a>\n" +
+	"\x10AnnotationsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
+	"\a_create\"V\n" +
+	"\"KubernetesPerconaMongoOperatorRbac\x12%\n" +
+	"\x06create\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x06create\x88\x01\x01B\t\n" +
+	"\a_create\"\xb2\x04\n" +
+	"#KubernetesPerconaMongoOperatorProbe\x12@\n" +
+	"\x15initial_delay_seconds\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x13initialDelaySeconds\x88\x01\x01\x123\n" +
+	"\x0eperiod_seconds\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x01R\rperiodSeconds\x88\x01\x01\x125\n" +
+	"\x0ftimeout_seconds\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x02R\x0etimeoutSeconds\x88\x01\x01\x129\n" +
+	"\x11success_threshold\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x03R\x10successThreshold\x88\x01\x01\x129\n" +
+	"\x11failure_threshold\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x04R\x10failureThreshold\x88\x01\x01\x12U\n" +
+	" termination_grace_period_seconds\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02(\x01H\x05R\x1dterminationGracePeriodSeconds\x88\x01\x01B\x18\n" +
+	"\x16_initial_delay_secondsB\x11\n" +
+	"\x0f_period_secondsB\x12\n" +
+	"\x10_timeout_secondsB\x14\n" +
+	"\x12_success_thresholdB\x14\n" +
+	"\x12_failure_thresholdB#\n" +
+	"!_termination_grace_period_seconds\"\xe1\a\n" +
+	"!KubernetesPerconaMongoOperatorEnv\x12\xcf\x01\n" +
+	"\rresync_period\x18\x01 \x01(\tB\xa9\x01\xbaH\xa5\x01\xba\x01\xa1\x01\n" +
+	"\x1fspec.env.resync_period_duration\x127resync_period must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\fresyncPeriod\x12\xe3\x01\n" +
+	"\x12reconcile_interval\x18\x02 \x01(\tB\xb3\x01\xbaH\xaf\x01\xba\x01\xab\x01\n" +
+	"$spec.env.reconcile_interval_duration\x12<reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x11reconcileInterval\x12\xfe\x01\n" +
+	"\x19backup_reconcile_interval\x18\x03 \x01(\tB\xc1\x01\xbaH\xbd\x01\xba\x01\xb9\x01\n" +
+	"+spec.env.backup_reconcile_interval_duration\x12Cbackup_reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x17backupReconcileInterval\x12\x82\x02\n" +
+	"\x1arestore_reconcile_interval\x18\x04 \x01(\tB\xc3\x01\xbaH\xbf\x01\xba\x01\xbb\x01\n" +
+	",spec.env.restore_reconcile_interval_duration\x12Drestore_reconcile_interval must be a Go duration such as 5s or 1m30s\x1aEthis == '' || this.matches('^([0-9]+(\\\\.[0-9]+)?(ns|us|ms|s|m|h))+$')R\x18restoreReconcileInterval\"\xb0\x05\n" +
+	"1KubernetesPerconaMongoOperatorPodDisruptionBudget\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xcb\x01\n" +
+	"\rmin_available\x18\x02 \x01(\tB\xa5\x01\xbaH\xa1\x01\xba\x01\x9d\x01\n" +
+	"-spec.pod_disruption_budget.min_available_form\x12Bmin_available is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')R\fminAvailable\x12\xd3\x01\n" +
+	"\x0fmax_unavailable\x18\x03 \x01(\tB\xa9\x01\xbaH\xa5\x01\xba\x01\xa1\x01\n" +
+	"/spec.pod_disruption_budget.max_unavailable_form\x12Dmax_unavailable is a pod count such as 1 or a percentage such as 50%\x1a(this == '' || this.matches('^[0-9]+%?$')R\x0emaxUnavailable:\xbc\x01\xbaH\xb8\x01\x1a\xb5\x01\n" +
+	"$spec.pod_disruption_budget.one_bound\x12Rset min_available or max_unavailable, not both — a PodDisruptionBudget takes one\x1a9!(this.min_available != '' && this.max_unavailable != '')B\xec\x03\n" +
 	"Bcom.dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1B\tSpecProtoP\x01Z~github.com/plantonhq/planton/catalog/kubernetes/kubernetesperconamongooperator/v1alpha1;kubernetesperconamongooperatorv1alpha1\xa2\x02\x04DPKK\xaa\x02>Dev.Planton.Kubernetes.Kubernetesperconamongooperator.V1alpha1\xca\x02>Dev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\xe2\x02JDev\\Planton\\Kubernetes\\Kubernetesperconamongooperator\\V1alpha1\\GPBMetadata\xea\x02BDev::Planton::Kubernetes::Kubernetesperconamongooperator::V1alpha1b\x06proto3"
 
 var (
@@ -493,30 +1244,66 @@ func file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_
 	return file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesPerconaMongoOperatorSpec)(nil),  // 0: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec
-	(*KubernetesPerconaMongoOperatorWatch)(nil), // 1: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatch
-	(*KubernetesPerconaMongoOperatorLog)(nil),   // 2: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorLog
-	(*KubernetesPerconaMongoOperatorImage)(nil), // 3: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImage
-	nil,                                   // 4: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),           // 5: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil), // 6: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil), // 7: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesPerconaMongoOperatorSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec
+	(*KubernetesPerconaMongoOperatorWatch)(nil),               // 1: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatch
+	(*KubernetesPerconaMongoOperatorLog)(nil),                 // 2: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorLog
+	(*KubernetesPerconaMongoOperatorImage)(nil),               // 3: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImage
+	(*KubernetesPerconaMongoOperatorCrds)(nil),                // 4: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorCrds
+	(*KubernetesPerconaMongoOperatorServiceAccount)(nil),      // 5: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount
+	(*KubernetesPerconaMongoOperatorRbac)(nil),                // 6: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorRbac
+	(*KubernetesPerconaMongoOperatorProbe)(nil),               // 7: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorProbe
+	(*KubernetesPerconaMongoOperatorEnv)(nil),                 // 8: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorEnv
+	(*KubernetesPerconaMongoOperatorPodDisruptionBudget)(nil), // 9: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorPodDisruptionBudget
+	nil,                         // 10: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntry
+	nil,                         // 11: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.AnnotationsEntry
+	nil,                         // 12: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.LabelsEntry
+	nil,                         // 13: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodAnnotationsEntry
+	nil,                         // 14: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodLabelsEntry
+	nil,                         // 15: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil), // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiResourceRequirements)(nil), // 17: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*kubernetes.KubernetesCoreV1ApiToleration)(nil),           // 18: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*kubernetes.KubernetesCoreV1ApiLocalObjectReference)(nil), // 19: dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
+	(*kubernetes.KubernetesWorkloadIdentity)(nil),              // 20: dev.planton.kubernetes.KubernetesWorkloadIdentity
+	(*kubernetes.KubernetesCoreV1ApiPodSecurityContext)(nil),   // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),      // 22: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*kubernetes.KubernetesCoreV1ApiAffinity)(nil),             // 23: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*kubernetes.KubernetesCoreV1ApiHostAlias)(nil),            // 24: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
 }
 var file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_depIdxs = []int32{
-	5, // 0: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1, // 1: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.watch:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatch
-	2, // 2: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.log:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorLog
-	6, // 3: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	4, // 4: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntry
-	7, // 5: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	3, // 6: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImage
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	16, // 0: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 1: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.watch:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatch
+	2,  // 2: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.log:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorLog
+	17, // 3: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	10, // 4: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.node_selector:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.NodeSelectorEntry
+	18, // 5: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	19, // 6: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.image_pull_secrets:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
+	3,  // 7: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.image:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorImage
+	4,  // 8: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.crds:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorCrds
+	20, // 9: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.workload_identity:type_name -> dev.planton.kubernetes.KubernetesWorkloadIdentity
+	5,  // 10: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.service_account:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount
+	6,  // 11: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.rbac:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorRbac
+	11, // 12: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.annotations:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.AnnotationsEntry
+	12, // 13: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.labels:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.LabelsEntry
+	13, // 14: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.pod_annotations:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodAnnotationsEntry
+	14, // 15: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.pod_labels:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.PodLabelsEntry
+	21, // 16: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.pod_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	22, // 17: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	23, // 18: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	24, // 19: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	7,  // 20: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.liveness_probe:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorProbe
+	7,  // 21: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.readiness_probe:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorProbe
+	8,  // 22: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.env:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorEnv
+	9,  // 23: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorSpec.pod_disruption_budget:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorPodDisruptionBudget
+	16, // 24: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorWatch.namespaces:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	15, // 25: dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount.annotations:type_name -> dev.planton.kubernetes.kubernetesperconamongooperator.v1alpha1.KubernetesPerconaMongoOperatorServiceAccount.AnnotationsEntry
+	26, // [26:26] is the sub-list for method output_type
+	26, // [26:26] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_init() }
@@ -526,13 +1313,17 @@ func file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_
 	}
 	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

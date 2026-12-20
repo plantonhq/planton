@@ -24,21 +24,21 @@ not a limitation to work around.
   `watch.cluster_wide: true` makes one operator manage every
   namespace; `watch.namespaces` fences an explicit set. The two are
   mutually exclusive
-- **`chart_version: "1.22.0"`** (the spec default, stated explicitly)
-  — chart and operator versions move together for this chart; upgrades
-  re-run the release with the new chart, deliberately
+- **`chart_version: "1.24.0"`** (the spec default, stated explicitly)
+  — chart and operator versions move together for this chart, and the
+  module applies the new release's definitions before the new operator
+  starts; a lower version than the cluster's definitions is refused
 - **`disable_telemetry: true`** — no anonymous version/feature pings
   to check.percona.com
 - **`log.structured: true`** — JSON logs instead of the console
   encoder, for whatever pipeline collects control-plane logs
 - **Explicit resources** — the chart ships no requests/limits by
   default; a control-plane component should have both
-- **CRDs outlive the release** — the chart ships the
-  PerconaServerMongoDB CRDs in its Helm-native `crds/` directory:
-  installed on first install, never upgraded or deleted by Helm.
-  Uninstalling the operator therefore never cascade-deletes the
-  database clusters; CRD upgrades ride chart upgrades through the
-  module's server-side apply
+- **CRDs outlive the release** — the module owns the operator's
+  definitions (derived from the pinned chart, applied ahead of the
+  operator) and keeps them when this resource is destroyed, so
+  uninstalling the operator never cascade-deletes the database
+  clusters (`crds.keep_on_uninstall` defaults to true)
 
 ## Placeholders to Replace
 

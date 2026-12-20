@@ -8,7 +8,8 @@ server-side apply), which needs no cluster connection at plan time —
 the database can be planned before the Percona operator's CRDs exist.
 
 Prerequisites at apply time: the Percona Operator for MongoDB
-(`KubernetesPerconaMongoOperator`, pinned v1.22.0) watching the target
+(`KubernetesPerconaMongoOperator`, chart 1.22.0 or newer, the release
+whose contract this kind writes as crVersion) watching the target
 namespace.
 
 ## Module Behavior
