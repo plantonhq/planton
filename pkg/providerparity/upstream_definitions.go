@@ -150,13 +150,18 @@ type jsonSchema struct {
 	Ref                  string                 `yaml:"$ref"`
 	Definitions          map[string]*jsonSchema `yaml:"definitions"`
 	Defs                 map[string]*jsonSchema `yaml:"$defs"`
-	IntOrString          bool                   `yaml:"x-kubernetes-int-or-string"`
-	PreserveUnknown      bool                   `yaml:"x-kubernetes-preserve-unknown-fields"`
+	// Components holds an OpenAPI v3 document's named schemas (Kubernetes'
+	// own published API), which its $refs name as #/components/schemas/x.
+	Components struct {
+		Schemas map[string]*jsonSchema `yaml:"schemas"`
+	} `yaml:"components"`
+	IntOrString     bool `yaml:"x-kubernetes-int-or-string"`
+	PreserveUnknown bool `yaml:"x-kubernetes-preserve-unknown-fields"`
 }
 
 // schemaWalker walks one schema document; root resolves local $refs
-// ("#/definitions/x", "#/$defs/x"), which values schemas use and CRDs never
-// do. resolving guards a recursive reference: a schema that refers back to
+// ("#/definitions/x", "#/$defs/x" in values schemas, "#/components/schemas/x"
+// in Kubernetes' own OpenAPI), which CRDs never use. resolving guards a recursive reference: a schema that refers back to
 // itself is a leaf at the point it recurs.
 type schemaWalker struct {
 	root      *jsonSchema
@@ -181,6 +186,8 @@ func (w *schemaWalker) resolve(s *jsonSchema) (*jsonSchema, func()) {
 		target = w.root.Definitions[strings.TrimPrefix(ref, "#/definitions/")]
 	case strings.HasPrefix(ref, "#/$defs/"):
 		target = w.root.Defs[strings.TrimPrefix(ref, "#/$defs/")]
+	case strings.HasPrefix(ref, componentRefPrefix):
+		target = w.root.Components.Schemas[strings.TrimPrefix(ref, componentRefPrefix)]
 	}
 	if target == nil {
 		return nil, noop

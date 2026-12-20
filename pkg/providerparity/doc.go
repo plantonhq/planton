@@ -103,6 +103,14 @@
 // missing definitions, stale pins, and stored definitions no kind uses
 // (keyed definition:<pin>).
 //
+// A chart value that is one of Kubernetes' own types (affinity, tolerations,
+// resources) and that the kind models with a SHARED TYPE (shared_types.go) is
+// delegated: the setting and the spec subtree are accounted by the type,
+// which is measured once, through the same walk, against the OpenAPI
+// Kubernetes publishes (openapi_definitions.go; the release is named in
+// catalog/kubernetes/shared-types-parity.yaml). A type's gaps are keyed
+// type:<Message>, and a kind delegating to a type with gaps waits on it.
+//
 // The accounting also renders the PUBLIC parity report (publicreport.go,
 // publicreport_sources.go, e2eproof.go): a committed, drift-tested markdown
 // page per enrolled provider, catalog/<provider>/terraform-parity.md in the

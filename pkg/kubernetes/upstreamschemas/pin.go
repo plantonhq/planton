@@ -16,8 +16,9 @@ const (
 	// it installs (its crds/ directories, subcharts included, and templated
 	// definitions).
 	PinChart PinKind = "chart"
-	// PinBundle is a set of CustomResourceDefinitions published as release
-	// manifests at a URL that names the release.
+	// PinBundle is a document published at a URL that names the release: a
+	// set of CustomResourceDefinitions published as release manifests, or the
+	// OpenAPI document Kubernetes publishes for its own types.
 	PinBundle PinKind = "bundle"
 	// PinServed is a definition a platform serves from its API server and
 	// publishes nowhere else, captured from a cluster at a platform version.
@@ -31,6 +32,7 @@ const (
 //	chart:https://percona.github.io/percona-helm-charts/psmdb-operator@1.22.0
 //	chart:oci://ghcr.io/example/charts/thing@2.0.1
 //	bundle:https://github.com/kubernetes-sigs/agent-sandbox/releases/download/{{version}}/sandbox.yaml@v1.0.7
+//	bundle:https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/api__v1_openapi.json@v1.37.1
 //	served:gke@1.36.4-gke.2046002
 //
 // For a chart, the source is the repository followed by the chart's name as
@@ -129,7 +131,7 @@ func (p Pin) ChartName() string {
 	return p.Source[i+1:]
 }
 
-// BundleURL is a bundle pin's manifest URL at its version.
+// BundleURL is a bundle pin's document URL at its version.
 func (p Pin) BundleURL() string {
 	if p.Kind != PinBundle {
 		return ""

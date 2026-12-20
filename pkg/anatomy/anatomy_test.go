@@ -93,6 +93,8 @@ func TestCheck_HermeticFixture(t *testing.T) {
 	write("catalog/aws/awss3bucket/cost.yaml")                // allowed: the cost profile (controls.yaml deliberately absent)
 	write("catalog/aws/notakinddir/spec.proto")               // -> unregistered-kind-dir
 	write("catalog/stray-file.txt")                           // -> unexpected-entry (catalog root)
+	write("catalog/kubernetes/shared-types-parity.yaml")      // allowed: the shared types' parity judgment
+	write("catalog/kubernetes/stray.yaml")                    // -> unexpected-entry (provider root)
 	write("catalog/_compliance/controls-catalog.yaml")        // ignored: non-kind home at the catalog root
 	write("catalog/_pricing/estimates/awss3bucket.yaml")      // ignored: non-kind home at the catalog root
 	write("catalog/_providers/.terraform.lock.hcl")           // ignored: non-kind home at the catalog root
@@ -126,6 +128,7 @@ func TestCheck_HermeticFixture(t *testing.T) {
 		"catalog/aws/awss3bucket/iac:missing-permissions",
 		"catalog/aws/notakinddir:unregistered-kind-dir",
 		"catalog/stray-file.txt:unexpected-entry",
+		"catalog/kubernetes/stray.yaml:unexpected-entry",
 		"AwsEcsService:missing-kind-dir", // representative of the completeness half
 	} {
 		if !got[want] {
@@ -141,6 +144,7 @@ func TestCheck_HermeticFixture(t *testing.T) {
 		"catalog/aws/awss3bucket/cost.yaml:unexpected-entry",
 		"catalog/aws/awss3bucket/v1alpha1/api.proto:unexpected-entry",
 		"catalog/aws/awss3bucket/iac/provider-parity.yaml:unexpected-entry",
+		"catalog/kubernetes/shared-types-parity.yaml:unexpected-entry",
 		"catalog/_compliance:unregistered-kind-dir",
 		"catalog/_pricing:unregistered-kind-dir",
 	} {

@@ -1,7 +1,9 @@
 // Package upstreamschemas is the one committed store of the upstream
 // definitions Kubernetes catalog kinds are measured against: the
 // CustomResourceDefinitions a kind's custom resources must validate against,
-// and the values (and values schema) of the Helm charts a kind installs.
+// the values (and values schema) of the Helm charts a kind installs, and the
+// OpenAPI Kubernetes publishes for its own core/v1 types, which the catalog's
+// shared types are measured against.
 //
 // Two consumers read the same files, so a definition is pinned once:
 //
@@ -33,7 +35,8 @@
 //
 // The distiller (pkg/providerparity/kubernetesdistiller, run as
 // `make generate-kubernetes-schemas`) writes every chart and bundle document
-// from the pins the catalog's modules install. A served definition (one a
+// from the pins the catalog's modules install, and Kubernetes' own API at the
+// release catalog/kubernetes/shared-types-parity.yaml names. A served definition (one a
 // platform serves and publishes nowhere, such as GKE's ComputeClass) is
 // captured from a live cluster by hand, by the command its header records.
 package upstreamschemas

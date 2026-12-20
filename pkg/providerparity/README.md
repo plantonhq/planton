@@ -353,8 +353,9 @@ except the last:
 
 - **not measured:** the kind's module installs nothing the census can name.
   The reason says what would make it measurable: core kinds (a Deployment,
-  a Service) wait for the shared core/v1 types; a kind that installs the
-  definitions other kinds mirror is measured where those are used.
+  a Service) wait for the Kubernetes API their objects belong to; a kind
+  that installs the definitions other kinds mirror is measured where those
+  are used.
 - **missing definition:** the module installs a pin the store does not
   hold. Run `make generate-kubernetes-schemas`, or add the CRD with
   `KIND=<Kind>`.
@@ -364,15 +365,71 @@ except the last:
   measured against. Nothing is pinned ahead of the kind that uses it.
 
 The shared baseline holds one `kind:<Kind>` line for each Kubernetes kind
-not yet at total accounting. A gap that needs only a judgment is recorded
-as that judgment in the kind's manifest, never baselined.
+not yet at total accounting, and one `type:<Message>` line for each shared
+type with gaps (below). A gap that needs only a judgment is recorded as
+that judgment in the kind's manifest, never baselined.
+
+### Shared types and delegation
+
+A chart declares Kubernetes' own types as opaque values (`affinity: {}`,
+`tolerations: []`) or spells out an example (`resources: {limits: {cpu:
+100m}}`). Neither says what the value may hold; Kubernetes does. A kind
+that models such a value with a **shared type** is not measured key by key
+against the chart. The chart's setting and the spec subtree under the field
+are **delegated** to the type, and the type is measured once, both
+directions, through the same `accountKind` walk, against the OpenAPI
+Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
+
+- **Which messages are shared types.** The exact library,
+  `catalog/kubernetes/core_v1_api.proto`, declares itself: every
+  `KubernetesCoreV1Api<X>` is core/v1's `<X>`, or meta/v1's where core/v1
+  has none (a test holds each name to exactly one schema). A curated
+  message is one only once `catalog/kubernetes/shared-types-parity.yaml`
+  declares it, with the type it realizes and its judgment (`mappings`,
+  `specExclusions`, written relative to the message and the type):
+
+  ```yaml
+  kubernetesApi: v1.37.1          # the one place the release is written
+  types:
+    WorkloadToleration:
+      upstream: io.k8s.api.core.v1.Toleration
+  ```
+
+- **When a setting is delegated.** The path the kind's own judgment derives
+  for a chart setting (the same derive every setting goes through) is a
+  field holding a shared type. Keys a chart spells out under it are checked
+  against the type: an entry of a free-keyed map (`limits.cpu`) is fine, a
+  key the type does not have is a finding. A key the kind's judgment governs
+  (module-owned, excluded) stays with the kind.
+- **Only chart values.** A CustomResourceDefinition inlines its own copy of
+  a Kubernetes type at its own Kubernetes version, and exact matching
+  against that copy is the measurement; a `crd:` source is never delegated.
+- **Once, and only when used.** Each type some measured kind delegates to is
+  accounted once, keyed `type:<Message>`. Inside a type, a field holding
+  another shared type is delegated too when upstream's field refers to that
+  very schema (type for type), so each type answers for its own fields. A
+  declared curated type no kind uses is a finding.
+- **Waiting on a type.** A kind is at total accounting only when every type
+  it delegates to is. Otherwise it reads "waiting on" the type in the CLI
+  and on the page; the gap is recorded once, on the type, never repeated
+  per kind.
+- **No judgment hides a narrowing.** A curated type that models two keys of
+  an open map (`ContainerResources`: cpu and memory of `limits`) gets no
+  mapping folding the map onto them; its gaps stay listed, and the fix is
+  the exact type.
+- **The pin.** `kubernetesApi` names the release; `make
+  generate-kubernetes-schemas` stores that release's
+  `api__v1_openapi.json` (an `openapi` document), and the store holding
+  another version is a stale pin. The mirror tests hold the same exact
+  library to the custom resources embedding it, so the library and those
+  definitions move together.
+- **Undeclared.** An opaque chart value whose spec field holds a shared
+  message nobody declared is a finding naming the fix. An opaque value a
+  kind models with its own message (the chart's own structure) is
+  accounted as any field is.
 
 **Known gaps in the instrument.**
 
-- An opaque value counts as one setting. A chart default like
-  `affinity: {}` or `tolerations: []` declares no shape, so it is one leaf,
-  matched by one spec field, until the shared core/v1 types are measured
-  and can stand in for its shape.
 - Served definitions are refreshed by hand: no URL publishes them, so the
   distiller cannot see a newer platform version.
 

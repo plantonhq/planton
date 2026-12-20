@@ -70,7 +70,11 @@ Every upstream setting is one of:
   kind's `+"`iac/provider-parity.yaml`"+`;
 - **module-owned** -- the module sets it itself, by recorded judgment;
 - **excluded** -- deliberately not offered, with the reason recorded in the
-  same file.
+  same file;
+- **delegated** -- the value is one of Kubernetes' own types (a pod's
+  affinity, a container's resources), which the kind models with a shared
+  type: the type is measured once against the API Kubernetes publishes
+  (below), and the kind is accounted only when the type is.
 
 In reverse, every spec field must reach an upstream setting or carry a
 recorded reason. **Accounted** means both directions hold with no
@@ -115,9 +119,21 @@ people need to run, and every kind the catalog admits is held to full depth.
 		b.WriteString("Every upstream definition measured, at the exact release it was taken from:\n\n")
 		b.WriteString("| Source | Upstream | Version | Kinds measured against it |\n")
 		b.WriteString("|---|---|---|---|\n")
+		delegating := 0
+		for _, k := range measured {
+			if len(k.DelegatedTo) > 0 {
+				delegating++
+			}
+		}
 		for _, s := range acc.Sources {
 			label, source, version := describePin(s)
-			fmt.Fprintf(&b, "| %s | `%s` | `%s` | %d |\n", label, source, version, kindsPerPin[s])
+			kinds := kindsPerPin[s]
+			if label == kubernetesAPILabel {
+				// Kinds reach Kubernetes' own API through the shared
+				// types they delegate to.
+				kinds = delegating
+			}
+			fmt.Fprintf(&b, "| %s | `%s` | `%s` | %d |\n", label, source, version, kinds)
 		}
 		b.WriteString("\n")
 	}
@@ -127,18 +143,62 @@ people need to run, and every kind the catalog admits is held to full depth.
 	if len(measured) == 0 {
 		b.WriteString("No kind is measured yet.\n\n")
 	} else {
-		b.WriteString("| Kind | Measured against | Upstream settings | Matched | Mapped | Module-owned | Excluded | Unaccounted | Uncovered spec fields | Accounted | Proven |\n")
-		b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|\n")
+		b.WriteString("| Kind | Measured against | Upstream settings | Matched | Mapped | Module-owned | Excluded | Delegated | Unaccounted | Uncovered spec fields | Accounted | Proven |\n")
+		b.WriteString("|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 		for _, k := range measured {
 			accountedCell := "❌"
 			if k.Accounted() {
 				accountedCell = "✅"
 			}
-			fmt.Fprintf(&b, "| %s | %s | %d | %d | %d | %d | %d | %d | %d | %s | %s |\n",
+			fmt.Fprintf(&b, "| %s | %s | %d | %d | %d | %d | %d | %d | %d | %d | %s | %s |\n",
 				k.Kind, measuredAgainst(k), k.TotalArgs, k.MatchedArgs, k.MappedArgs, k.ModuleOwnedArgs,
-				k.ExcludedArgs, len(k.UnaccountedArgs), len(k.UncoveredSpecFields), accountedCell, renderProof(proofs[k.Kind]))
+				k.ExcludedArgs, k.DelegatedArgs, len(k.UnaccountedArgs), len(k.UncoveredSpecFields), accountedCell, renderProof(proofs[k.Kind]))
 		}
 		b.WriteString("\n")
+	}
+
+	// Shared types: Kubernetes' own types, measured once.
+	if len(acc.SharedTypes) > 0 {
+		typesAccounted := 0
+		for _, t := range acc.SharedTypes {
+			if t.Accounted() {
+				typesAccounted++
+			}
+		}
+		b.WriteString("## Shared types: Kubernetes' own types\n\n")
+		b.WriteString("A chart value that is one of Kubernetes' own types (affinity, tolerations,\n")
+		b.WriteString("resources, a security context) is modeled with a shared type, and measured\n")
+		b.WriteString("once, against the API Kubernetes publishes, instead of in every kind. A type\n")
+		b.WriteString("that holds another delegates that field to it. Every kind using a type\n")
+		b.WriteString("with gaps shares them, and is not accounted until the type is.\n\n")
+		fmt.Fprintf(&b, "**%d of %d shared types at total accounting.**\n\n", typesAccounted, len(acc.SharedTypes))
+		b.WriteString("| Type | Kubernetes type | Kubernetes settings | Matched | Mapped | Delegated | Unaccounted | Uncovered fields | Accounted |\n")
+		b.WriteString("|---|---|---|---|---|---|---|---|---|\n")
+		for _, t := range acc.SharedTypes {
+			accountedCell := "❌"
+			if t.Accounted() {
+				accountedCell = "✅"
+			}
+			fmt.Fprintf(&b, "| %s | `%s` | %d | %d | %d | %d | %d | %d | %s |\n",
+				t.Kind, t.Upstream, t.TotalArgs, t.MatchedArgs, t.MappedArgs, t.DelegatedArgs,
+				len(t.UnaccountedArgs), len(t.UncoveredSpecFields), accountedCell)
+		}
+		b.WriteString("\n")
+		for _, t := range acc.SharedTypes {
+			if t.Accounted() {
+				continue
+			}
+			gaps := sourcesKindGaps(t)
+			noun := "gaps"
+			if len(gaps) == 1 {
+				noun = "gap"
+			}
+			fmt.Fprintf(&b, "<details><summary>%s — %d %s</summary>\n\n", t.Kind, len(gaps), noun)
+			for _, g := range gaps {
+				fmt.Fprintf(&b, "- %s\n", g)
+			}
+			b.WriteString("\n</details>\n\n")
+		}
 	}
 
 	// Open gaps, per kind, as a stranger can act on them.
@@ -191,6 +251,10 @@ people need to run, and every kind the catalog admits is held to full depth.
 // then stale judgment.
 func sourcesKindGaps(k KindAccounting) []string {
 	gaps := append([]string(nil), k.SourceGaps...)
+	for _, t := range k.WaitingOn {
+		gaps = append(gaps, fmt.Sprintf("waiting on the shared type %s, which is not at total accounting (see Shared types)", t))
+	}
+	gaps = append(gaps, k.DelegationGaps...)
 	for _, a := range k.UnaccountedArgs {
 		gaps = append(gaps, fmt.Sprintf("unaccounted upstream setting `%s`", a))
 	}
@@ -227,16 +291,22 @@ func describePin(text string) (label, source, version string) {
 	if err != nil {
 		return "Unknown", text, "—"
 	}
-	switch pin.Kind {
-	case upstreamschemas.PinChart:
+	switch {
+	case pin.Source == kubernetesCoreAPISource:
+		label = kubernetesAPILabel
+	case pin.Kind == upstreamschemas.PinChart:
 		label = "Helm chart"
-	case upstreamschemas.PinBundle:
+	case pin.Kind == upstreamschemas.PinBundle:
 		label = "Release manifests"
-	case upstreamschemas.PinServed:
+	case pin.Kind == upstreamschemas.PinServed:
 		label = "Served by the platform"
 	}
 	return label, pin.Source, pin.Version
 }
+
+// kubernetesAPILabel names Kubernetes' own published API in the
+// measurement baseline.
+const kubernetesAPILabel = "Kubernetes API"
 
 // shortPin names a pin by its chart, file or platform at its version.
 func shortPin(text string) string {

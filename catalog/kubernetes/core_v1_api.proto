@@ -7,22 +7,31 @@ import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
 // Kubernetes core/v1 API types, faithful to upstream, for the Planton kinds that
-// mirror a custom resource embedding a pod: the pod specification and
-// everything it reaches (containers, probes, lifecycle hooks, security
-// contexts, scheduling, every volume source and projection), and the
-// PersistentVolumeClaim specification. It also carries apimachinery's
-// LabelSelector, which the pod's affinity terms, topology spread constraints
-// and claims embed. Translated from k8s.io/api v0.37.1 (Kubernetes 1.37),
-// field for field, as the custom resources that embed it serve it -- first
-// agent-sandbox v1.0.7's Sandbox and SandboxTemplate, whose definitions in the
-// upstream definitions store (pkg/kubernetes/upstreamschemas/definitions/crds)
-// hold every key here to the served schema (the mirror test).
+// mirror a custom resource embedding a pod, and for the chart kinds whose
+// values are Kubernetes' own types (a chart's affinity, tolerations or
+// resources): the pod specification and everything it reaches (containers,
+// probes, lifecycle hooks, security contexts, scheduling, every volume source
+// and projection), and the PersistentVolumeClaim specification. It also
+// carries apimachinery's LabelSelector, which the pod's affinity terms,
+// topology spread constraints and claims embed. Translated field for field from
+// the Kubernetes release catalog/kubernetes/shared-types-parity.yaml names
+// (kubernetesApi), and held to it from two sides:
+//   - the custom resources that embed it serve it the same way -- first
+//     agent-sandbox's Sandbox and SandboxTemplate, whose definitions in the
+//     upstream definitions store (pkg/kubernetes/upstreamschemas/definitions)
+//     hold every key here to the served schema (the mirror test);
+//   - the provider-parity check measures every message a kind uses under a
+//     chart key against Kubernetes' own published API at that release, in the
+//     same store (pkg/providerparity, "Shared types and delegation").
 //
 // This is not the curated workload model (`workload_pod.proto` and its
 // siblings), which renames keys and abstracts for Planton's own workload
 // kinds. Every message here is named for its upstream type, prefixed
-// `KubernetesCoreV1Api*`, and its JSON is upstream's, so a projected custom
-// resource carries the pod exactly as a person would write it by hand.
+// `KubernetesCoreV1Api*` (core/v1's type of that name, or meta/v1's where
+// core/v1 has none: the parity check reads the name as the declaration, and a
+// test holds each name to exactly one Kubernetes type), and its JSON is
+// upstream's, so a projected custom resource carries the pod exactly as a
+// person would write it by hand.
 //
 // Modeling conventions:
 //   - Field JSON names are the upstream keys; a `json_name` pin marks every key

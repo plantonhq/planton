@@ -32,12 +32,16 @@ const baselineHeader = `# Provider-parity baseline -- the accepted backlog of pa
 # move's migration work list), or a Kubernetes kind's module to a newer chart
 # or definition; once in the change that enrolls a provider, which seeds that
 # provider's backlog; and when a Kubernetes kind joins that the lane cannot
-# measure yet (its finding names what would make it measurable). Otherwise it
-# only shrinks. A gap that needs only a judgment (a rename, a value the module
+# measure yet (its finding names what would make it measurable), or a shared
+# Kubernetes type is first measured (a curated message declared in
+# catalog/kubernetes/shared-types-parity.yaml, whose gaps every kind using it
+# shares), or the Kubernetes API those types are measured against moves to a
+# newer release. Otherwise it only shrinks. A gap that needs only a judgment (a rename, a value the module
 # sets, a deprecated field) is recorded as that judgment in the kind's
 # manifest, never listed here. The permanent record
 # lives in each kind's iac/provider-parity.yaml, each provider's
-# provider-config-parity.yaml, and pkg/providerparity/dispositions/.
+# provider-config-parity.yaml, catalog/kubernetes/shared-types-parity.yaml,
+# and pkg/providerparity/dispositions/.
 #
 # The CI guardrail (go test ./pkg/providerparity/...) fails when:
 #   - a finding appears for a kind/resource/provider NOT listed here (new gap
@@ -45,6 +49,7 @@ const baselineHeader = `# Provider-parity baseline -- the accepted backlog of pa
 #   - a listed entry has no findings left (it was closed -- remove it here).
 #
 # Entry format: kind:<Kind> | resource:<terraform resource type> | provider:<cloud>
+#   | admission:<resource> | type:<shared Kubernetes type> | definition:<pin>
 # Regenerate with:  PLANTON_REGEN_PROVIDERPARITY_BASELINE=1 go test ./pkg/providerparity/
 `
 

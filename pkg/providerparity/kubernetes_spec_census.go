@@ -49,6 +49,11 @@ type KubernetesSpecCensus struct {
 	// upstream counterpart by construction: manifest_only fields and a
 	// projection kind's envelope.
 	WithoutCounterpart []string
+	// Messages maps the proto path of every message-typed field (singular,
+	// repeated, or a map's value) to its message, so the lane can tell a
+	// field that holds one of the catalog's shared types (shared_types.go)
+	// and account it by delegation.
+	Messages map[string]protoreflect.MessageDescriptor
 }
 
 // ProtoPaths returns the census's leaves in proto paths, sorted.
@@ -73,7 +78,8 @@ func (c KubernetesSpecCensus) JSONPath(protoPath string) (string, bool) {
 // entry carries kubernetes_manifest_projection), whose envelope is then
 // read out of the comparison.
 func CollectKubernetesSpecCensus(specMd protoreflect.MessageDescriptor, projection bool) KubernetesSpecCensus {
-	c := KubernetesSpecCensus{Leaves: map[string]string{}, Nodes: map[string]string{specPathRoot: specPathRoot}}
+	c := KubernetesSpecCensus{Leaves: map[string]string{}, Nodes: map[string]string{specPathRoot: specPathRoot},
+		Messages: map[string]protoreflect.MessageDescriptor{}}
 	var envelope manifestprojection.Envelope
 	if projection {
 		envelope = manifestprojection.EnvelopeOf(specMd)
@@ -115,6 +121,9 @@ func (w kubernetesSpecWalk) field(fd protoreflect.FieldDescriptor, protoPrefix, 
 	switch {
 	case fd.IsMap():
 		v := fd.MapValue()
+		if v.Kind() == protoreflect.MessageKind {
+			w.census.Messages[protoPath] = v.Message()
+		}
 		if v.Kind() != protoreflect.MessageKind || isOpaqueLeafMessage(string(v.Message().FullName())) || w.visited[v.Message().FullName()] {
 			w.leaf(protoPath, jsonPath, withoutCounterpart)
 			return
@@ -128,6 +137,7 @@ func (w kubernetesSpecWalk) field(fd protoreflect.FieldDescriptor, protoPrefix, 
 		w.message(v.Message(), protoPath, jsonPath, withoutCounterpart)
 	case fd.Kind() == protoreflect.MessageKind:
 		md := fd.Message()
+		w.census.Messages[protoPath] = md
 		switch {
 		case isOpaqueLeafMessage(string(md.FullName())), md.Fields().Len() == 0, w.visited[md.FullName()]:
 			w.leaf(protoPath, jsonPath, withoutCounterpart)

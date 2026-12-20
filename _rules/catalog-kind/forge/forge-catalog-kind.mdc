@@ -369,7 +369,12 @@ The following 21 rules execute in order. Each rule is atomic and can be run indi
      `specprojection.Project(..., specprojection.JSONKeys)`; the Terraform
      module writes the same keys in `locals.tf`; a committed cross-engine
      test holds the two equal (`kubernetesperconamongooperator`'s
-     `iac/pulumi/module/parity_test.go` is the pattern). One exception: a
+     `iac/pulumi/module/parity_test.go` is the pattern). The parity check
+     delegates the chart's value to that type, which is measured once
+     against Kubernetes' published API: the kind's `iac/provider-parity.yaml`
+     writes nothing for it. A curated message under a chart key is measured
+     only once declared in `catalog/kubernetes/shared-types-parity.yaml`,
+     and its gaps are every user's. One exception: a
      type whose fields reach a projection marker (a probe handler's port is
      `kubernetes_int_or_string`) cannot sit on a chart kind, because only
      projection kinds honor markers; model what the user tunes (a probe's

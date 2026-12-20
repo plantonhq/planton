@@ -1,0 +1,34 @@
+# The catalog's shared Kubernetes types: messages that stand for one of
+# Kubernetes' own types, measured once against the OpenAPI Kubernetes
+# publishes (checked by `planton provider-parity --provider kubernetes
+# --check`; how it works is in pkg/providerparity, "Shared types and
+# delegation").
+#
+# A kind that models a chart value with a shared type (affinity,
+# tolerations, resources, a security context) is not measured key by key
+# against the chart: the value is delegated to the type, and the type is
+# measured here, once. A gap in a type is the gap of every kind that uses it,
+# recorded once under `type:<Message>`.
+#
+# The exact core/v1 library (catalog/kubernetes/core_v1_api.proto) declares
+# itself: every KubernetesCoreV1Api<X> is Kubernetes' core/v1 <X>, or meta/v1
+# <X>. Only curated messages are declared below, each with the Kubernetes
+# type it realizes and its judgment: mappings (arg, the Kubernetes key, is
+# spec, the message's field) and specExclusions (a field with no Kubernetes
+# counterpart). Declare a curated type only once a measured kind uses it.
+
+# The Kubernetes release the shared types are measured against: the release
+# the exact library is translated from, which moves with the custom resources
+# that embed it.
+kubernetesApi: v1.37.1
+
+types:
+  WorkloadToleration:
+    upstream: io.k8s.api.core.v1.Toleration
+  ContainerResources:
+    # Models two keys (cpu, memory) of Kubernetes' open resource maps, and
+    # no claims. No mapping folds the maps onto the two keys: that would
+    # read as complete. The gaps stay open, here, once.
+    upstream: io.k8s.api.core.v1.ResourceRequirements
+  WorkloadPodSecurityContext:
+    upstream: io.k8s.api.core.v1.PodSecurityContext

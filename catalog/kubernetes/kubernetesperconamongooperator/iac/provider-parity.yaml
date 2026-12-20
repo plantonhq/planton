@@ -7,12 +7,11 @@
 # declares is a spec field, a mapping below, or a value the module owns.
 # Kubernetes' own types (affinity, the security contexts, tolerations,
 # resources, host aliases, image pull secrets) are modeled with the exact
-# core/v1 messages under the chart's own keys, while the chart declares each
-# as an opaque `{}` or `[]`. An opaque value is one setting to the lane and
-# the spec's leaves under it reach nothing it can see, so these seven stay
-# the kind's open findings (its baseline line) until the lane measures the
-# shared core/v1 types and can stand them in for the chart's opaque values.
-# No judgment here would be true: each is modeled, under the matching key.
+# core/v1 messages under the chart's own keys. The chart declares each as an
+# opaque `{}` or `[]`, so the check delegates each to its shared type, which
+# is measured once against Kubernetes' published API
+# (catalog/kubernetes/shared-types-parity.yaml): nothing is written here for
+# them.
 
 resources:
   values:psmdb-operator:

@@ -35,7 +35,7 @@
 //
 //   - not measured: a kind whose module installs nothing the census can name.
 //     Its reason says what would make it measurable (core kinds wait for the
-//     shared core/v1 types; a kind rendering a custom resource it reshapes
+//     Kubernetes API their objects belong to; a kind rendering a custom resource it reshapes
 //     needs that source recorded).
 //   - missing definition: the module installs a pin the store does not hold.
 //   - stale pin: the store holds the upstream at another version than the
@@ -88,6 +88,14 @@ func BuildSourcesAccounting(repoRoot string, provider catalogkind.CatalogProvide
 	if err != nil {
 		return Accounting{}, err
 	}
+	sharedManifest, err := LoadSharedTypesManifest(repoRoot, provider)
+	if err != nil {
+		return Accounting{}, err
+	}
+	shared, sharedFindings, err := loadSharedTypes(sharedManifest, store)
+	if err != nil {
+		return Accounting{}, err
+	}
 	manifests := map[string]*Manifest{}
 	specs := map[string]KubernetesSpecCensus{}
 	for _, ks := range census {
@@ -109,18 +117,25 @@ func BuildSourcesAccounting(repoRoot string, provider catalogkind.CatalogProvide
 		}
 		specs[ks.Kind] = CollectKubernetesSpecCensus(specField.Message(), ks.Projection != nil)
 	}
-	return buildSourcesAccounting(catalogkindreflect.ProviderDirName(provider), census, specs, manifests, store)
+	return buildSourcesAccounting(catalogkindreflect.ProviderDirName(provider), census, specs, manifests, store, shared, sharedFindings)
 }
 
 // buildSourcesAccounting is the lane's pure join, I/O-free for hermetic tests.
-func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map[string]KubernetesSpecCensus, manifests map[string]*Manifest, store *upstreamschemas.Store) (Accounting, error) {
+// shared (nil when the catalog declares no shared types) measures the shared
+// Kubernetes types and delegates kinds' chart values to them;
+// sharedFindings are its loading's own findings (a stale or missing pin).
+func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map[string]KubernetesSpecCensus, manifests map[string]*Manifest, store *upstreamschemas.Store, shared *sharedTypes, sharedFindings []Finding) (Accounting, error) {
 	acc := Accounting{CloudProvider: cloudProvider, Lane: LaneSources}
+	acc.Findings = append(acc.Findings, sharedFindings...)
 	byKind := map[string]KindSource{}
 	for _, ks := range census {
 		byKind[ks.Kind] = ks
 	}
 	used := map[string]bool{} // stored document paths some kind is measured against
 	pins := map[string]bool{}
+	// typesUsed are the shared types some measured kind delegates to: each
+	// is measured once, after the kinds.
+	typesUsed := map[string]protoreflect.MessageDescriptor{}
 
 	for _, ks := range census {
 		manifest := manifests[ks.Kind]
@@ -171,14 +186,40 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			continue
 		}
 
+		translated := translateManifest(manifest, spec)
 		module := ModuleCensus{Kind: ks.Kind}
 		blocks := map[string]*Block{}
 		var measured []string
+		var dels []delegation
+		var delegationGaps []string
+		takenSpec := map[string]bool{}
 		for _, s := range sources {
 			module.Resources = append(module.Resources, s.key)
 			blocks[s.key] = s.block
 			measured = append(measured, s.pin.String())
 			pins[s.pin.String()] = true
+			// Only a chart's values are delegated to shared types: a
+			// custom resource's definition inlines its own copy of a
+			// Kubernetes type, and is matched against it exactly.
+			if shared == nil || !strings.HasPrefix(s.key, "values:") {
+				continue
+			}
+			block, sd, taken, gaps, err := shared.delegate(s.block, translated.Resources[s.key], spec, nil, true)
+			if err != nil {
+				return Accounting{}, errors.Wrapf(err, "%s: delegating %s", ks.Kind, s.key)
+			}
+			blocks[s.key] = block
+			dels = append(dels, sd...)
+			for j := range taken {
+				takenSpec[j] = true
+			}
+			for _, g := range gaps {
+				delegationGaps = append(delegationGaps, s.key+": "+g)
+			}
+			delegationGaps = append(delegationGaps, shared.opaqueWithoutType(s.key, block, translated.Resources[s.key], spec)...)
+		}
+		for _, d := range dels {
+			typesUsed[string(d.message.FullName())] = d.message
 		}
 		module.Resources = append(module.Resources, external...)
 		sort.Strings(module.Resources)
@@ -186,7 +227,9 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 
 		jsonLeaves := map[string]bool{}
 		for _, j := range spec.Leaves {
-			jsonLeaves[j] = true
+			if !takenSpec[j] {
+				jsonLeaves[j] = true
+			}
 		}
 		kindSpecPaths := make([]string, 0, len(jsonLeaves))
 		for j := range jsonLeaves {
@@ -200,11 +243,14 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 
 		ka := accountKind(module, kindSpecPaths, withoutCounterpart, schemas,
 			[]string{kubernetesSourceSchema}, kubernetesSourceSchema, hasManifest,
-			translateManifest(manifest, spec), nil)
+			translated, nil)
 		ka.HasManifest = hasManifest
 		sort.Strings(measured)
 		ka.Sources = measured
 		ka.SourceGaps = gaps
+		recordDelegations(&ka, dels)
+		sort.Strings(delegationGaps)
+		ka.DelegationGaps = delegationGaps
 		// A person reads and writes judgments in proto paths: report the
 		// uncovered spec fields that way.
 		for i, j := range ka.UncoveredSpecFields {
@@ -215,7 +261,24 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 		for _, gap := range ka.SourceGaps {
 			acc.Findings = append(acc.Findings, Finding{key, gap})
 		}
+		for _, gap := range ka.DelegationGaps {
+			acc.Findings = append(acc.Findings, Finding{key, gap})
+		}
 		acc.Findings = append(acc.Findings, kindFindings(ka, "upstream setting")...)
+	}
+
+	if shared != nil {
+		used[shared.docPath] = true
+		types, findings, err := shared.measure(typesUsed)
+		if err != nil {
+			return Accounting{}, err
+		}
+		acc.SharedTypes = types
+		acc.Findings = append(acc.Findings, findings...)
+		if len(types) > 0 {
+			pins[shared.pin.String()] = true
+		}
+		waitingOn(acc.Kinds, types)
 	}
 
 	for _, d := range store.Documents {

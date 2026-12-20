@@ -28,6 +28,12 @@ const (
 	// ValuesSchema is a chart's values.schema.json, stored as YAML (JSON is
 	// YAML) so it can carry the same comment header.
 	ValuesSchema DocumentType = "values-schema"
+	// OpenAPI is the OpenAPI v3 document Kubernetes publishes for one API
+	// group version (its api/openapi-spec/v3 directory), stored as published:
+	// the definition of Kubernetes' own types (a pod's affinity, a
+	// container's resources), which the catalog's shared types are measured
+	// against. It carries a bundle pin: the URL names the Kubernetes release.
+	OpenAPI DocumentType = "openapi"
 )
 
 // Header lines the store reads. Every other comment line in a header is for
@@ -152,8 +158,12 @@ func ParseDocument(path string, raw []byte) (Document, error) {
 		if pin.Kind != PinChart {
 			return Document{}, errors.Errorf("%s is typed %s, which only a chart pin carries (its pin is %s)", path, doc.Type, pin)
 		}
+	case OpenAPI:
+		if pin.Kind != PinBundle {
+			return Document{}, errors.Errorf("%s is typed %s, which only a bundle pin carries: the URL Kubernetes publishes it at (its pin is %s)", path, doc.Type, pin)
+		}
 	default:
-		return Document{}, errors.Errorf("%s has document type %q: want crd, values or values-schema", path, doc.Type)
+		return Document{}, errors.Errorf("%s has document type %q: want crd, values, values-schema or openapi", path, doc.Type)
 	}
 	return doc, nil
 }
@@ -181,6 +191,17 @@ func (s *Store) CRDs(group, kind string) []Document {
 	var out []Document
 	for _, d := range s.Documents {
 		if d.Type == CRD && d.Group == group && d.Kind == kind {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// OpenAPIDocuments returns every stored OpenAPI document, across pins.
+func (s *Store) OpenAPIDocuments() []Document {
+	var out []Document
+	for _, d := range s.Documents {
+		if d.Type == OpenAPI {
 			out = append(out, d)
 		}
 	}

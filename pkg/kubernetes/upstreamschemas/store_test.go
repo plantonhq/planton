@@ -77,15 +77,31 @@ func TestParseDocument(t *testing.T) {
 	if _, err := ParseDocument("v.yaml", []byte(values)); err != nil {
 		t.Errorf("values: %v", err)
 	}
+
+	// Kubernetes publishes its OpenAPI as JSON, which is YAML: it is stored
+	// as published, under the same header.
+	openapi := Header(Pin{Kind: PinBundle, Source: "https://example.com/{{version}}/api__v1_openapi.json", Version: "v1.37.1"}, OpenAPI, nil) +
+		`{"openapi":"3.0.0","components":{"schemas":{}}}` + "\n"
+	doc, err = ParseDocument("o.yaml", []byte(openapi))
+	if err != nil {
+		t.Fatalf("openapi: %v", err)
+	}
+	if doc.Type != OpenAPI || !strings.HasPrefix(string(doc.Body), `{"openapi"`) {
+		t.Errorf("openapi read as %+v", doc)
+	}
+	if got := (&Store{Documents: []Document{doc}}).OpenAPIDocuments(); len(got) != 1 {
+		t.Errorf("OpenAPIDocuments: %d documents", len(got))
+	}
 }
 
 func TestParseDocument_RefusesAnUnreadableIdentity(t *testing.T) {
 	for name, raw := range map[string]string{
-		"no header":        "replicaCount: 1\n",
-		"no type":          "# upstream: served:gke@1\nkind: CustomResourceDefinition\n",
-		"unknown type":     "# upstream: served:gke@1\n# document: manifest\nkind: Thing\n",
-		"crd without kind": "# upstream: served:gke@1\n# document: crd\nkind: CustomResourceDefinition\nspec: {}\n",
-		"values off chart": "# upstream: served:gke@1\n# document: values\nreplicaCount: 1\n",
+		"no header":          "replicaCount: 1\n",
+		"no type":            "# upstream: served:gke@1\nkind: CustomResourceDefinition\n",
+		"unknown type":       "# upstream: served:gke@1\n# document: manifest\nkind: Thing\n",
+		"crd without kind":   "# upstream: served:gke@1\n# document: crd\nkind: CustomResourceDefinition\nspec: {}\n",
+		"values off chart":   "# upstream: served:gke@1\n# document: values\nreplicaCount: 1\n",
+		"openapi off bundle": "# upstream: chart:https://charts.example.com/x@1\n# document: openapi\n{}\n",
 	} {
 		if _, err := ParseDocument(name, []byte(raw)); err == nil {
 			t.Errorf("%s: read without an error", name)

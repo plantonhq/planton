@@ -320,7 +320,7 @@ settings (matched, mapped, module-owned, excluded, unaccounted), then lists each
 and `STALE judgment`. The sources lane's own findings:
 
 - **NOT MEASURED** — the module installs nothing the census can name. The reason says
-  what would make it measurable (core kinds wait for the shared core/v1 types; a kind
+  what would make it measurable (core kinds wait for the Kubernetes API their objects belong to; a kind
   that installs other kinds' CRDs is measured where those CRDs are used). Report it
   under "Improvement Opportunities", never as at parity.
 - **missing definition** (a `SOURCE gap`) — the module installs a release the store
@@ -331,9 +331,18 @@ and `STALE judgment`. The sources lane's own findings:
 - **unused definition** (`definition:<pin>`, catalog-wide) — a stored document no kind
   uses.
 
-An opaque chart default (`affinity: {}`, `tolerations: []`) counts as one setting, so a
-kind can be at total accounting while one spec field carries a whole subtree. Judge
-whether that field's shape is right; the count cannot.
+A chart value that is one of Kubernetes' own types (`affinity: {}`, `tolerations: []`,
+`resources`) is **delegated**: when the kind models it with a shared type (the exact
+`KubernetesCoreV1Api*` message, as the forge rule says, or a curated message declared in
+`catalog/kubernetes/shared-types-parity.yaml`), the setting and the spec subtree are
+accounted by that type, which is measured once against Kubernetes' published API. The
+`--kind` output names each type delegated to and whether it is at total accounting; a
+kind using a type with gaps reads `WAITING ON` and is not at total accounting. Report a
+kind on a curated partial type (`ContainerResources`) as an improvement: move the field to
+the exact type. `DELEGATION gap` lines name a chart key the type lacks, or an opaque value
+whose spec field holds an undeclared shared message; each names its fix. An opaque value a
+kind models with its own message (the chart's own structure, not a Kubernetes type) is
+still one setting: judge that field's shape yourself; the count cannot.
 
 **Gate outcome (record this explicitly):**
 - **PROVIDER PARITY ✅** — the kind is at total accounting: every configurable setting

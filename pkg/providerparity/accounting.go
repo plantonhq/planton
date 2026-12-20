@@ -105,8 +105,11 @@ var ledgerDispositions = map[string]bool{
 type Finding struct {
 	// BaselineKey is "kind:<Kind>" (depth accounting), "resource:<name>"
 	// (breadth disposition), "provider:<cloud>" (provider-block
-	// accounting), or "admission:<resource>" (a recorded secondary-channel
-	// admission that has gone stale).
+	// accounting), "admission:<resource>" (a recorded secondary-channel
+	// admission that has gone stale), and in the sources lane
+	// "type:<Message>" (a shared Kubernetes type's own accounting) or
+	// "definition:<pin>" (a stored upstream definition no check uses, or
+	// one a manifest names at another version).
 	BaselineKey string `json:"baselineKey"`
 	// Detail names the exact gap and, where possible, the fix.
 	Detail string `json:"detail"`
@@ -176,13 +179,33 @@ type KindAccounting struct {
 	// kind: a definition missing from the store, a stale pin, a release
 	// whose chart the module does not name. Each is a Finding.
 	SourceGaps []string `json:"sourceGaps,omitempty"`
+	// DelegatedArgs (the sources lane) are upstream settings a shared
+	// Kubernetes type accounts for (shared_types.go): a chart value the kind
+	// models with one, measured once on the type. They are part of
+	// TotalArgs.
+	DelegatedArgs int `json:"delegatedArgs,omitempty"`
+	// DelegatedTo names the shared types those settings are delegated to.
+	DelegatedTo []string `json:"delegatedTo,omitempty"`
+	// WaitingOn names the shared types delegated to that are not at total
+	// accounting themselves: the kind is not either, until they are. The
+	// gap is the type's, recorded once under its own baseline key.
+	WaitingOn []string `json:"waitingOn,omitempty"`
+	// DelegationGaps are findings about delegation itself: a chart key
+	// spelled out under a delegated value that the type does not have, or
+	// an opaque value whose spec field holds a message the lane does not
+	// know as a shared type. Each is a Finding.
+	DelegationGaps []string `json:"delegationGaps,omitempty"`
+	// Upstream is set on a shared type's own accounting: the Kubernetes type
+	// it is measured against ("io.k8s.api.core.v1.Affinity").
+	Upstream string `json:"upstream,omitempty"`
 }
 
 // Accounted reports whether the kind is at total accounting.
 func (k KindAccounting) Accounted() bool {
 	return !k.MissingModule && k.NotMeasured == "" &&
 		len(k.UnaccountedArgs) == 0 && len(k.UncoveredSpecFields) == 0 &&
-		len(k.ManifestStale) == 0 && len(k.AdmissionGaps) == 0 && len(k.SourceGaps) == 0
+		len(k.ManifestStale) == 0 && len(k.AdmissionGaps) == 0 && len(k.SourceGaps) == 0 &&
+		len(k.DelegationGaps) == 0 && len(k.WaitingOn) == 0
 }
 
 // ResourceDisposition is one GA resource's recorded breadth judgment.
@@ -220,6 +243,10 @@ type Accounting struct {
 	Admissions []AdmissionEntry `json:"admissions,omitempty"`
 	// Kinds is the per-kind depth accounting, sorted by kind.
 	Kinds []KindAccounting `json:"kinds"`
+	// SharedTypes (the sources lane) is each shared Kubernetes type some
+	// measured kind delegates to, accounted once against Kubernetes' own
+	// schema, sorted by name.
+	SharedTypes []KindAccounting `json:"sharedTypes,omitempty"`
 	// Dispositions covers every GA resource, sorted by name. Resources
 	// with no recorded disposition have an empty Disposition and a
 	// Finding.
@@ -493,14 +520,21 @@ func buildAccounting(cloudProvider string, spec []KindCensus, modules []ModuleCe
 // lanes' words: surface names what the kind is measured against ("provider
 // argument" in the Terraform lane, "upstream setting" in the sources lane).
 func kindFindings(ka KindAccounting, surface string) []Finding {
-	key := "kind:" + ka.Kind
+	return accountingFindings("kind:"+ka.Kind, ka, surface,
+		"match it, map it, or record why it is not offered, in the kind's "+ManifestFileName)
+}
+
+// accountingFindings turns one depth accounting into Findings under key: a
+// kind's ("kind:<Kind>") or a shared Kubernetes type's ("type:<Message>").
+// fix says what closes an unaccounted setting.
+func accountingFindings(key string, ka KindAccounting, surface, fix string) []Finding {
 	var out []Finding
 	for _, gap := range ka.AdmissionGaps {
 		out = append(out, Finding{key, gap})
 	}
 	for _, arg := range ka.UnaccountedArgs {
 		out = append(out, Finding{key,
-			fmt.Sprintf("unaccounted %s %s -- match it, map it, or record why it is not offered, in the kind's %s", surface, arg, ManifestFileName)})
+			fmt.Sprintf("unaccounted %s %s -- %s", surface, arg, fix)})
 	}
 	for _, field := range ka.UncoveredSpecFields {
 		out = append(out, Finding{key,

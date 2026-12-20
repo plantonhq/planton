@@ -18,6 +18,11 @@
 //     crds/ directories, subcharts included, then their templates), its
 //     derived CRD sources (local.helm_crds_args), or the manifests its
 //     `data "http"` blocks download.
+//   - definitions/openapi/kubernetes-core-v1@<version>.yaml: the OpenAPI v3
+//     document Kubernetes publishes for its core/v1 API, at the release
+//     catalog/kubernetes/shared-types-parity.yaml names (kubernetesApi): the
+//     definition of Kubernetes' own types, which the catalog's shared types
+//     are measured against.
 //
 // The version is never chosen here. Every pin comes from what each module
 // installs when its manifest sets nothing, as providerparity's
@@ -54,6 +59,8 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -63,6 +70,7 @@ import (
 	"github.com/plantonhq/planton/pkg/kubernetes/helmcrds"
 	"github.com/plantonhq/planton/pkg/kubernetes/upstreamschemas"
 	"github.com/plantonhq/planton/pkg/providerparity"
+	"github.com/plantonhq/planton/shared/catalogkind"
 	"sigs.k8s.io/yaml"
 )
 
@@ -107,8 +115,13 @@ func main() {
 	for _, kind := range add {
 		d.toAdd[kind] = true
 	}
+	shared, err := providerparity.LoadSharedTypesManifest(repoRoot, catalogkind.CatalogProvider_kubernetes)
+	if err != nil {
+		fatal("reading the shared types' manifest: %v", err)
+	}
 	d.values(census)
 	d.projections(census)
+	d.kubernetesAPI(shared)
 	removed, err := d.sweep()
 	if err != nil {
 		fatal("%v", err)
@@ -393,6 +406,48 @@ func (d *distiller) bundle(installerKind string, pin upstreamschemas.Pin) ([]hel
 		d.bundles[url] = b
 	}
 	return b.crds, b.err
+}
+
+// ---------------------------------------------------------------------------
+// Kubernetes' own API
+// ---------------------------------------------------------------------------
+
+// kubernetesAPI writes the OpenAPI document Kubernetes publishes for its
+// core/v1 API, at the release the shared types' manifest names. It is staged
+// on every run, so the sweep keeps it; a failed fetch keeps what the store
+// holds.
+func (d *distiller) kubernetesAPI(manifest *providerparity.SharedTypesManifest) {
+	if manifest == nil {
+		return
+	}
+	pin := providerparity.KubernetesCoreAPIPin(manifest.KubernetesAPI)
+	body, err := d.get(pin.BundleURL())
+	if err != nil {
+		d.fail(pin.Family(), "", fmt.Sprintf("%s: %v", pin, err))
+		return
+	}
+	d.add(filepath.Join("openapi", "kubernetes-core-v1@"+pin.Version+".yaml"),
+		upstreamschemas.Header(pin, upstreamschemas.OpenAPI, wrap("Kubernetes' published OpenAPI v3 for its core/v1 API, at "+pin.Version+
+			", the release catalog/kubernetes/"+providerparity.SharedTypesManifestFileName+" names (kubernetesApi). "+regenerate)),
+		body)
+}
+
+// get fetches one document as published.
+func (d *distiller) get(url string) ([]byte, error) {
+	fmt.Fprintf(os.Stderr, "fetching %s\n", url)
+	req, err := http.NewRequestWithContext(d.ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GET %s: %s", url, resp.Status)
+	}
+	return io.ReadAll(resp.Body)
 }
 
 // versionSegment is a path segment that is a release version: 1.30.3,

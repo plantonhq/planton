@@ -9,6 +9,7 @@ go_library(
         "//pkg/kubernetes/helmcrds",
         "//pkg/kubernetes/upstreamschemas",
         "//pkg/providerparity",
+        "//shared/catalogkind",
         "@io_k8s_sigs_yaml//:yaml",
     ],
 )

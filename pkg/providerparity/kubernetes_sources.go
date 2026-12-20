@@ -117,7 +117,7 @@ type KindSource struct {
 
 // kubernetesCoreReason is the NotMeasured reason of a kind that renders only
 // built-in Kubernetes objects.
-const kubernetesCoreReason = "no upstream definition: the module renders core Kubernetes objects; measured with the shared core/v1 types"
+const kubernetesCoreReason = "no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet"
 
 // KubernetesSourceCensus reads, for every implemented Kubernetes kind, the
 // upstream definitions its module installs, sorted by kind. A missing or
@@ -413,7 +413,7 @@ func (m *tfModule) notMeasuredReason(prerequisites []catalogkind.CatalogKind) st
 		sort.Strings(versions)
 		reason := fmt.Sprintf("the module renders custom resources (%s) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it", strings.Join(versions, ", "))
 		if core {
-			reason = fmt.Sprintf("the module renders core Kubernetes objects (measured with the shared core/v1 types) and custom resources (%s) that no kubernetes_manifest_projection ties to an upstream definition", strings.Join(versions, ", "))
+			reason = fmt.Sprintf("the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (%s) that no kubernetes_manifest_projection ties to an upstream definition", strings.Join(versions, ", "))
 		}
 		if len(prerequisites) > 0 {
 			var names []string

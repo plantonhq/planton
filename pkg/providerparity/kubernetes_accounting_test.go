@@ -168,7 +168,7 @@ func TestSourcesAccounting_RedThenGreen(t *testing.T) {
 	spec := map[string]KubernetesSpecCensus{"KubernetesOperatorFixture": operatorSpec(t)}
 	store := storeOf(t, operatorValues(t, "1.0.0"))
 
-	red, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, nil, store)
+	red, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, nil, store, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +197,7 @@ func TestSourcesAccounting_RedThenGreen(t *testing.T) {
 			Exclusions:  []ArgExclusion{{Arg: "env", Reason: "fixture: superseded"}},
 		},
 	}}}
-	green, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, manifests, store)
+	green, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, manifests, store, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +216,7 @@ func TestSourcesAccounting_RedThenGreen(t *testing.T) {
 func TestSourcesAccounting_StalePinAndMissingDefinition(t *testing.T) {
 	spec := map[string]KubernetesSpecCensus{"KubernetesOperatorFixture": operatorSpec(t)}
 
-	stale, err := buildSourcesAccounting("kubernetes", operatorCensus("1.1.0"), spec, nil, storeOf(t, operatorValues(t, "1.0.0")))
+	stale, err := buildSourcesAccounting("kubernetes", operatorCensus("1.1.0"), spec, nil, storeOf(t, operatorValues(t, "1.0.0")), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +224,7 @@ func TestSourcesAccounting_StalePinAndMissingDefinition(t *testing.T) {
 		t.Errorf("no stale-pin finding:\n%s", strings.Join(findingDetails(stale), "\n"))
 	}
 
-	missing, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, nil, &upstreamschemas.Store{})
+	missing, err := buildSourcesAccounting("kubernetes", operatorCensus("1.0.0"), spec, nil, &upstreamschemas.Store{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,7 +235,7 @@ func TestSourcesAccounting_StalePinAndMissingDefinition(t *testing.T) {
 
 func TestSourcesAccounting_NotMeasuredAndUnusedDefinitions(t *testing.T) {
 	census := []KindSource{{Kind: "KubernetesCoreFixture", NotMeasured: kubernetesCoreReason}}
-	acc, err := buildSourcesAccounting("kubernetes", census, map[string]KubernetesSpecCensus{}, nil, storeOf(t, operatorValues(t, "1.0.0")))
+	acc, err := buildSourcesAccounting("kubernetes", census, map[string]KubernetesSpecCensus{}, nil, storeOf(t, operatorValues(t, "1.0.0")), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -255,7 +255,7 @@ func TestSourcesAccounting_UnresolvedReleaseNeedsAnExternalJudgment(t *testing.T
 	census := []KindSource{{Kind: "KubernetesHelmFixture", Releases: []ReleaseSource{{Label: "this", Unresolved: "the chart is the user's choice"}}}}
 	spec := map[string]KubernetesSpecCensus{"KubernetesHelmFixture": CollectKubernetesSpecCensus(fixtureSpec(t, map[string][]fixtureField{"Spec": {str("chart", "chart")}}, nil), false)}
 
-	acc, err := buildSourcesAccounting("kubernetes", census, spec, nil, &upstreamschemas.Store{})
+	acc, err := buildSourcesAccounting("kubernetes", census, spec, nil, &upstreamschemas.Store{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,7 +266,7 @@ func TestSourcesAccounting_UnresolvedReleaseNeedsAnExternalJudgment(t *testing.T
 	manifests := map[string]*Manifest{"KubernetesHelmFixture": {Resources: map[string]*ResourceManifest{
 		"release:this": {External: "installs whatever chart its user names; no upstream is fixed"},
 	}}}
-	judged, err := buildSourcesAccounting("kubernetes", census, spec, manifests, &upstreamschemas.Store{})
+	judged, err := buildSourcesAccounting("kubernetes", census, spec, manifests, &upstreamschemas.Store{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -345,7 +345,7 @@ func TestSourcesAccounting_ProjectionMatchesOnJSONKeys(t *testing.T) {
 	acc, err := buildSourcesAccounting("kubernetes", []KindSource{{
 		Kind:       "KubernetesRuleFixture",
 		Projection: &ProjectionSource{Group: "monitoring.example.com", Version: "v1", Kind: "Rule"},
-	}}, map[string]KubernetesSpecCensus{"KubernetesRuleFixture": census}, nil, store)
+	}}, map[string]KubernetesSpecCensus{"KubernetesRuleFixture": census}, nil, store, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -370,14 +370,14 @@ func TestSourcesAccounting_ProjectionPinFollowsItsInstaller(t *testing.T) {
 			{Kind: "KubernetesRuleCrds", NotMeasured: "fixture installer", Fetches: []string{installerFetches}},
 		}
 	}
-	inSync, err := buildSourcesAccounting("kubernetes", kinds("https://example.com/releases/download/v1.0.0/crds.yaml"), census, nil, store)
+	inSync, err := buildSourcesAccounting("kubernetes", kinds("https://example.com/releases/download/v1.0.0/crds.yaml"), census, nil, store, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if containsLine(findingDetails(inSync), "stale pin") {
 		t.Errorf("in-sync installer reported stale:\n%s", strings.Join(findingDetails(inSync), "\n"))
 	}
-	moved, err := buildSourcesAccounting("kubernetes", kinds("https://example.com/releases/download/v1.1.0/crds.yaml"), census, nil, store)
+	moved, err := buildSourcesAccounting("kubernetes", kinds("https://example.com/releases/download/v1.1.0/crds.yaml"), census, nil, store, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 
 	"github.com/plantonhq/planton/internal/cli/cliprint"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
@@ -349,10 +350,16 @@ func printSourcesKindAccounting(acc providerparity.Accounting, kind string) {
 		for _, res := range k.ExternalResources {
 			fmt.Printf("  external release (no upstream can be named, by recorded judgment): %s\n", res)
 		}
-		fmt.Printf("  upstream settings: %d total = %d matched + %d mapped + %d module-owned + %d excluded + %d unaccounted\n",
-			k.TotalArgs, k.MatchedArgs, k.MappedArgs, k.ModuleOwnedArgs, k.ExcludedArgs, len(k.UnaccountedArgs))
+		fmt.Printf("  upstream settings: %d total = %d matched + %d mapped + %d module-owned + %d excluded + %d delegated + %d unaccounted\n",
+			k.TotalArgs, k.MatchedArgs, k.MappedArgs, k.ModuleOwnedArgs, k.ExcludedArgs, k.DelegatedArgs, len(k.UnaccountedArgs))
+		for _, name := range k.DelegatedTo {
+			printDelegatedType(acc, name)
+		}
 		for _, gap := range k.SourceGaps {
 			fmt.Printf("  SOURCE gap: %s\n", gap)
+		}
+		for _, gap := range k.DelegationGaps {
+			fmt.Printf("  DELEGATION gap: %s\n", gap)
 		}
 		for _, setting := range k.UnaccountedArgs {
 			fmt.Printf("  UNACCOUNTED upstream setting: %s\n", setting)
@@ -380,11 +387,46 @@ func printSourcesKindAccounting(acc providerparity.Accounting, kind string) {
 		if len(k.ManifestStale) > 0 {
 			fmt.Println("  STALE: recorded judgment that no longer governs anything -- delete or correct it.")
 		}
+		if len(k.DelegationGaps) > 0 {
+			fmt.Println("  DELEGATION: a chart value the kind models with a Kubernetes type, that the type does not account for -- each line names the fix.")
+		}
+		if len(k.WaitingOn) > 0 {
+			fmt.Printf("  WAITING ON: %s -- a shared type this kind uses is not at total accounting; its gaps (above) are this kind's too. Model the field with the exact KubernetesCoreV1Api type, or close the type's gaps.\n", strings.Join(k.WaitingOn, ", "))
+		}
 		cliprint.PrintError("kind is NOT at total accounting")
 		os.Exit(1)
 	}
 	cliprint.PrintError(fmt.Sprintf("kind %q not found in the %s catalog", kind, acc.CloudProvider))
 	os.Exit(1)
+}
+
+// printDelegatedType names one shared type a kind's chart values are
+// delegated to, and, when the type is not at total accounting, its gaps.
+func printDelegatedType(acc providerparity.Accounting, name string) {
+	for _, t := range acc.SharedTypes {
+		if t.Kind != name {
+			continue
+		}
+		if t.Accounted() {
+			fmt.Printf("  delegated to %s (%s): at total accounting\n", t.Kind, t.Upstream)
+			return
+		}
+		fmt.Printf("  delegated to %s (%s): NOT at total accounting\n", t.Kind, t.Upstream)
+		for _, setting := range t.UnaccountedArgs {
+			fmt.Printf("    unaccounted Kubernetes setting: %s\n", setting)
+		}
+		for _, field := range t.UncoveredSpecFields {
+			fmt.Printf("    field reaching no Kubernetes setting: %s\n", field)
+		}
+		for _, stale := range t.ManifestStale {
+			fmt.Printf("    stale judgment: %s\n", stale)
+		}
+		for _, dep := range t.WaitingOn {
+			fmt.Printf("    waiting on %s\n", dep)
+		}
+		return
+	}
+	fmt.Printf("  delegated to %s\n", name)
 }
 
 // printSourcesAccountingSummary is the Kubernetes catalog at a glance: how
@@ -422,7 +464,21 @@ func printSourcesAccountingSummary(acc providerparity.Accounting) {
 			fmt.Printf("  %-40s %s\n", k.Kind, k.NotMeasured)
 		}
 	}
-	if len(inDebt) == 0 && len(notMeasured) == 0 {
+	var typesInDebt []providerparity.KindAccounting
+	for _, t := range acc.SharedTypes {
+		if !t.Accounted() {
+			typesInDebt = append(typesInDebt, t)
+		}
+	}
+	if len(acc.SharedTypes) > 0 {
+		fmt.Printf("\n%d shared Kubernetes types measured once against Kubernetes' own API; %d at total accounting\n",
+			len(acc.SharedTypes), len(acc.SharedTypes)-len(typesInDebt))
+		for _, t := range typesInDebt {
+			fmt.Printf("  %-40s unaccounted=%d uncovered=%d stale=%d of %d Kubernetes settings (%s)\n",
+				t.Kind, len(t.UnaccountedArgs), len(t.UncoveredSpecFields), len(t.ManifestStale), t.TotalArgs, t.Upstream)
+		}
+	}
+	if len(inDebt) == 0 && len(notMeasured) == 0 && len(typesInDebt) == 0 {
 		cliprint.PrintSuccess("every kind is measured and at total accounting")
 	}
 }

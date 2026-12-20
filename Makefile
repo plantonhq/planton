@@ -396,8 +396,10 @@ generate-provider-schemas:
 # manifest sets nothing, so moving a module's pin and re-running replaces the
 # older release's files (never accumulates them). Served definitions (no
 # installer, such as GKE's ComputeClass) are captured by hand and kept as
-# they are. Requires network access to the chart repositories and release
-# hosts. Deterministic: unchanged pins rewrite byte-identical files.
+# they are. Kubernetes' own core/v1 OpenAPI is written at the release
+# catalog/kubernetes/shared-types-parity.yaml names (kubernetesApi). Requires
+# network access to the chart repositories and release hosts. Deterministic:
+# unchanged pins rewrite byte-identical files.
 .PHONY: generate-kubernetes-schemas
 generate-kubernetes-schemas:
 	go run ./pkg/providerparity/kubernetesdistiller $(if $(KIND),--add $(KIND))
