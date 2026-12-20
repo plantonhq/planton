@@ -111,7 +111,7 @@ If your environment uses an egress proxy or firewall that inspects TLS traffic, 
 Deploying a runner takes three steps:
 
 1. **Create a runner token** in the console (Organization Settings → Runner Tokens) or with `planton runner token create`. The token authorizes runners to join your organization — it is never a runner's identity.
-2. **Start or deploy** a runner with the token — Kubernetes, AWS ECS, GCP Cloud Run, or Azure Container Apps. Each runner enrolls itself on arrival and receives its own individually revocable identity.
+2. **Start or deploy** a runner. Start one yourself with the token (`planton-runner start`, naming your Planton with `--endpoint`), or deploy one into AWS ECS, GCP Cloud Run, Azure Container Apps or Kubernetes from **Deploy Runner**, which mints its token for you. Each runner enrolls itself on arrival and receives its own individually revocable identity.
 3. **Name it on your connections**, or set it as your organization's default runner for every connection that names none (optional). See [Where Your Work Runs](/docs/runner/planton-hosted-runners#where-your-work-runs).
 
 See [Deployment](/docs/runner/deployment) for the complete walkthrough.
@@ -119,7 +119,7 @@ See [Deployment](/docs/runner/deployment) for the complete walkthrough.
 ## Related Documentation
 
 - [Planton-Hosted Runners](/docs/runner/planton-hosted-runners) — Where your work runs before you add a runner, and how to move it onto yours
-- [Deployment](/docs/runner/deployment) — Generating credentials, installing, and deploying runners to your infrastructure
+- [Deployment](/docs/runner/deployment) — Runner tokens, starting a runner, and running one in your cloud
 - [Security Model](/docs/runner/security-model) — Credential isolation, service account identity, authentication modes, and trust boundaries
 - [Authentication and Authorization](/docs/security/authentication-and-authorization) — Service accounts, API keys, and the permission model
 - [Operations](/docs/operations) — The operations gateway that routes requests through runners

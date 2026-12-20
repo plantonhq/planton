@@ -18,7 +18,7 @@ oci://ghcr.io/plantonhq/charts/<chart>
 |---|---|
 | [`planton-operator`](planton-operator) | **Always first.** The Planton operator and the `PlantonPlatform` definition it serves; the chart owns the definition's lifecycle, so upgrading the chart upgrades the schema with the operator. One per cluster. |
 | [`planton`](planton) | A `PlantonPlatform` as a Helm release with proven defaults and per-cloud values files. Install it after the operator; a few minutes later the full platform is running — console, API, sign-in, an in-cluster deploy runner — reachable over a single `kubectl port-forward` command the install prints for you. Managing the resource yourself (GitOps, custom manifests) works just as well. |
-| [`planton-runner`](planton-runner) | Deploy a standalone Planton Runner into a remote cluster with a runner token — the runner enrolls itself with the control plane on first boot and receives its own identity. Normally driven by `planton runner deploy` rather than installed by hand. |
+| [`planton-runner`](planton-runner) | Deploy a standalone Planton Runner into a remote cluster with a runner token — the runner enrolls itself with the control plane on first boot and receives its own identity. Normally installed through the `KubernetesPlantonRunner` catalog kind; installed by hand for a cluster no Planton runner can reach. |
 
 ## Installing Planton
 

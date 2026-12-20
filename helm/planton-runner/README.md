@@ -36,15 +36,13 @@ Every release is also copied, byte for byte, to Google Artifact Registry at the 
 
 ## Installation
 
-### Via `planton runner deploy` (recommended)
+### As a `KubernetesPlantonRunner` (recommended when Planton can reach the cluster)
 
-The Planton CLI automates target selection, values generation, and installation:
+Deploy the `KubernetesPlantonRunner` catalog kind (Organization Settings, then **Runners**, then **Deploy Runner** in the console, or a manifest applied with `planton apply -f`). It installs this chart as a Helm release, and Planton mints the runner token into the release's Secret, so nobody handles it by hand.
 
-```bash
-planton runner deploy <runner-name> --token prt_...
-```
+### Manual Helm install (a cluster no Planton runner can reach)
 
-### Manual Helm install
+A cluster whose API server is private gets the runner from a machine that can reach it:
 
 ```bash
 helm install my-runner oci://ghcr.io/plantonhq/charts/planton-runner \

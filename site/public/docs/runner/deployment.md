@@ -1,6 +1,6 @@
 ---
 title: "Deployment"
-description: "Enroll runners with a runner token, install, and deploy Planton Runner to Kubernetes, AWS ECS, GCP Cloud Run, or Azure Container Apps"
+description: "Enroll runners with a runner token, and run Planton Runner in your cloud on Kubernetes, AWS ECS, GCP Cloud Run, or Azure Container Apps"
 icon: server
 order: 30
 tags:
@@ -34,7 +34,7 @@ The identity document contains sensitive material: the runner's private key and 
 
 There is no separate credential-rotation ceremony: **re-enrolling IS rotating**. When a runner re-enrolls, it receives a fresh identity and every prior API key for that runner is revoked in the same act — a runner can never accumulate multiple live keys. If both a runner's identity and its admitting token are compromised, revoke the token, reset the runner's enrollment from its detail page (an audited action that clears its lineage), and let it re-enroll with a new token.
 
-The deployment targets below store only the runner TOKEN in the target's secret store — the identity document is born where the runner runs (minted at enrollment, persisted on the runner's own writable storage) and never moves between machines:
+A runner deployed into your cloud stores only the runner TOKEN in the target's secret store — the identity document is born where the runner runs (minted at enrollment, persisted on the runner's own writable storage) and never moves between machines:
 
 | Deployment Target | Where the token lives |
 |-------------------|-------------------|
@@ -65,6 +65,12 @@ For development or testing, you can start a runner directly from your machine. O
 2. `PLANTON_RUNNER_CREDENTIALS` environment variable containing the raw JSON inline
 3. Named runner from the local store (scans `~/.planton/`)
 
+Start it the first time with a runner token, its name, and the address of the Planton it joins (a self-hosted Planton's own gRPC address; without `--endpoint`, the runner joins hosted Planton):
+
+```bash
+planton-runner start --token prt_... --name prod-runner --endpoint prod.planton.ai:443
+```
+
 Once enrolled, start it by name:
 
 ```bash
@@ -73,15 +79,78 @@ planton runner start prod-runner --org acme
 
 The runner loads its identity, establishes the secure tunnel, authenticates with the control plane, and begins accepting operations.
 
-## Deployment Targets
+## Running a Runner in Your Cloud
 
-For production use, deploy the runner as a long-running container. The CLI supports four deployment targets through `planton runner deploy`:
+For production, run the runner as a long-running container in your own cloud, beside the private endpoints it needs to reach. Each target is a catalog kind, so a runner is declared and deployed like any other infrastructure, and Planton mints its runner token for you:
 
-```bash
-planton runner deploy prod-runner --token prt_...
+| Catalog Kind | Where the runner runs |
+|--------------|-----------------------|
+| `AwsPlantonRunner` | AWS ECS (Fargate) |
+| `GcpPlantonRunner` | GCP Cloud Run |
+| `AzurePlantonRunner` | Azure Container Apps |
+| `KubernetesPlantonRunner` | Any Kubernetes cluster, as a release of Planton's runner chart |
+
+Deploy one from the console (Organization Settings, then **Runners**, then **Deploy Runner**, which opens the kind's create wizard), or declare it in a manifest and apply it:
+
+```yaml
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpPlantonRunner
+metadata:
+  name: vpc-runner
+spec:
+  region: us-central1
+  token: $secret/vpc-runner-token
 ```
 
-This command ships the runner token into the target's secret store and deploys the runner container — the runner enrolls itself on first boot and appears in your Runners list the moment it joins. The runner does not need to exist yet: deploying a new name registers it on arrival. The command prompts you to select a deployment target and walks through the target-specific configuration; you can also specify `--image-tag` to pin a specific runner version. Re-deploys (image bumps) never re-ask for the token — they reuse the secret already sitting in the target.
+```bash
+planton apply -f vpc-runner.yaml
+```
+
+The spec names the runner token as a secret reference. Before the infrastructure applies, Planton mints a token and writes it at exactly that reference, so nobody handles a secret by hand. The runner enrolls itself on first boot and appears in your Runners list the moment it joins, named after its environment and its resource (`<environment>-vpc-runner`). A runner can also be composed into an Infra Chart beside the network it serves. `planton explain GcpPlantonRunner` lists every field of a kind; each kind's catalog page has the full specification.
+
+Deploying a runner kind needs a [connection](/docs/connections) to the target that Planton can use. A cluster whose API server no Planton runner can reach is the exception: install the runner chart there yourself (below).
+
+### AWS ECS (Fargate)
+
+`AwsPlantonRunner` runs the runner as one Fargate task, with no EC2 instances to manage.
+
+- **It needs:** an AWS connection, a region, and the subnets its network interfaces go in. Private subnets with a NAT route are the usual choice, since the runner only needs outbound access; public subnets work with `assign_public_ip`. Two subnets in different availability zones let it reschedule across an availability zone.
+- **Its AWS identity:** the IAM role you name in `task_role`, for connections that sign in as the runner. Left unset, the deployment creates a role with no permissions, so you can grant some later without replacing the runner.
+- **Use it when** your infrastructure lives on AWS and the runner must reach private endpoints in a VPC.
+
+### GCP Cloud Run
+
+`GcpPlantonRunner` runs the runner as an always-on Cloud Run service.
+
+- **It needs:** a Google Cloud connection and a region. Name `vpc_access` (a network and subnetwork) when the runner must reach private endpoints in a VPC.
+- **Its Google identity:** the service account you name in `service_account`. Left unset, the deployment creates a dedicated service account with no permissions, never the project's Compute Engine default.
+- **Use it when** your infrastructure lives on Google Cloud and you want a managed container runtime without a cluster.
+
+### Azure Container Apps
+
+`AzurePlantonRunner` runs the runner as one always-on Container App.
+
+- **It needs:** an Azure connection, a resource group, and an existing Container Apps environment. That environment is the network decision: one placed in your virtual network reaches private endpoints there, such as a private AKS API server.
+- **Its Azure identity:** the Container App carries no managed identity, so the Azure connections whose work it runs sign in keyless.
+- **Use it when** your infrastructure lives on Azure.
+
+### Kubernetes
+
+`KubernetesPlantonRunner` installs Planton's runner chart into a cluster as a Helm release, co-located with the workloads it manages.
+
+- **It needs:** a Kubernetes connection to the cluster and a namespace. Its `build` block turns on the runner's build worker, which runs your services' image builds on this cluster.
+- **Use it when** your operations target a Kubernetes cluster that Planton can reach.
+
+**A cluster no Planton runner can reach** (a private API server) gets the runner from the chart directly, from a machine that can reach the cluster:
+
+```bash
+helm install prod-runner oci://ghcr.io/plantonhq/charts/planton-runner \
+  --namespace planton-runner \
+  --create-namespace \
+  --set enrollment.token=prt_...
+```
+
+For a self-hosted Planton, also pass its gRPC address with `--set enrollment.endpoint=planton.example.com:443`. The runner registers itself as the release name. The chart's README lists its values.
 
 ### When a runner restarts
 
@@ -95,89 +164,6 @@ A runner that is asked to stop (a new version, a replaced node or revision) take
 | GCP Cloud Run | None: Cloud Run gives a stopping container about ten seconds, so running operations stop and are started again |
 
 An operation still running when that time ends is stopped cleanly and reads as stopped; start it again once the new runner is up.
-
-### Kubernetes
-
-Deploys the runner using a Helm chart. This is the most common deployment target.
-
-**Prerequisites:**
-- `kubectl` configured with access to the target cluster
-- Helm 3 installed
-- A runner token
-
-**What gets deployed:**
-- A Deployment running the runner container, with a writable volume where the runner persists the identity document it receives at enrollment
-- A Secret containing the runner token
-- A Kubernetes ServiceAccount (if using runner-delegated auth with Workload Identity or IRSA)
-
-**When to use Kubernetes:**
-- Your infrastructure operations target Kubernetes clusters
-- You want the runner co-located with the workloads it manages
-- You are already running Kubernetes and want to keep operations consolidated
-
-### AWS ECS (Fargate)
-
-Deploys the runner as a Fargate task in Amazon ECS. The runner runs as a single container with no EC2 instances to manage.
-
-**Prerequisites:**
-- AWS credentials with permissions to create ECS resources
-- A VPC with subnets that have outbound internet access (for the tunnel connection)
-
-**When to use ECS:**
-- Your infrastructure is primarily on AWS
-- You want a serverless deployment without managing Kubernetes
-- You need the runner to have AWS IAM role-based access via ECS task roles
-
-### GCP Cloud Run
-
-Deploys the runner as an always-on Cloud Run service. Cloud Run's minimum instance count is set to ensure the runner stays warm for tunnel connectivity.
-
-**Prerequisites:**
-- GCP credentials with permissions to deploy Cloud Run services
-- A project with the Cloud Run API enabled
-
-**When to use Cloud Run:**
-- Your infrastructure is primarily on GCP
-- You want a managed container runtime without Kubernetes overhead
-- You need the runner to use GCP Workload Identity for authentication
-
-### Azure Container Apps
-
-Deploys the runner as an always-on Container App. Similar to Cloud Run, minimum replicas are configured to maintain the tunnel connection.
-
-**Prerequisites:**
-- Azure credentials with permissions to create Container App resources
-- A Container Apps Environment in your target region
-
-**When to use Container Apps:**
-- Your infrastructure is primarily on Azure
-- You want a managed container runtime with Azure-native identity integration
-- You need the runner to use Managed Identity for authentication
-
-## Declarative Deployment from the Catalog
-
-Every deployment target above also exists as a first-class catalog kind, so a runner can be declared in a manifest, composed into an infra-chart beside the network it serves, and managed through the same deploy pipeline as everything else:
-
-| Catalog Kind | Substrate |
-|--------------|-----------|
-| `AwsPlantonRunner` | AWS ECS (Fargate) |
-| `GcpPlantonRunner` | GCP Cloud Run |
-| `AzurePlantonRunner` | Azure Container Apps |
-| `KubernetesPlantonRunner` | Any Kubernetes cluster (the official Helm chart) |
-
-Each kind's spec carries the runner token as a managed-secret reference — on Planton, the platform mints a token and writes it at exactly that reference before the infrastructure applies, so declaring a runner is genuinely one step:
-
-```yaml
-apiVersion: gcp.planton.dev/v1alpha1
-kind: GcpPlantonRunner
-metadata:
-  name: vpc-runner
-spec:
-  region: us-central1
-  token: $secret/vpc-runner-token
-```
-
-The deployed runner enrolls itself on first boot and appears in your Runners list the moment it joins — exactly the same arrival story as a CLI deploy. Each kind models its substrate's real placement surface (subnets and task roles on AWS, direct VPC egress and service accounts on GCP, the Container App Environment on Azure, the namespace and chart values on Kubernetes); see each kind's catalog page for the full specification.
 
 ## Default Runner
 
@@ -233,7 +219,7 @@ planton runner get prod-runner
 planton runner delete prod-runner
 ```
 
-This removes the runner registration and its auto-provisioned service account (which cascades to revoke all API keys). Any deployed runner using those credentials will lose both tunnel connectivity and control-plane authentication. The deployed container or service must be cleaned up separately.
+This removes the runner registration and its auto-provisioned service account (which cascades to revoke all API keys). Any deployed runner using those credentials will lose both tunnel connectivity and control-plane authentication. A runner deployed from the catalog is removed by destroying its infra component instead: that removes its infrastructure, revokes the token Planton minted for it, and deletes its record. A runner you started or installed yourself leaves its container or service for you to remove.
 
 ## Related Documentation
 
