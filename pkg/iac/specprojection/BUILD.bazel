@@ -24,6 +24,7 @@ go_test(
     srcs = [
         "flatten_test.go",
         "int64_test.go",
+        "kubernetesapi_test.go",
         "markers_test.go",
         "typerules_test.go",
     ],
@@ -33,6 +34,7 @@ go_test(
         "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesagentsubstratesandboxconfig/v1alpha1",
         "//catalog/kubernetes/kubernetesgkecomputeclass/v1alpha1",
+        "//catalog/kubernetes/kubernetesperconamongooperator/v1alpha1",
         "//catalog/kubernetes/kubernetesservicemonitor/v1alpha1",
         "//catalog/stripe/stripecoupon/v1alpha1",
         "//shared/foreignkey/v1:foreignkey",

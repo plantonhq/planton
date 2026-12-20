@@ -177,7 +177,7 @@ func mapFieldToTFType(fd protoreflect.FieldDescriptor, rules map[string]specproj
 	valDesc := fd.MapValue()
 
 	if valDesc.Kind() == protoreflect.MessageKind &&
-		isWellKnownJSONType(string(valDesc.Message().FullName())) {
+		isPassThroughMessage(valDesc.Message()) {
 		return TFFreeFormMap{}, nil
 	}
 
@@ -224,7 +224,7 @@ func mapValueToTFType(valDesc protoreflect.FieldDescriptor, rules map[string]spe
 				return TFPrimitive(rule.FlattenTo), nil
 			}
 		}
-		if isWellKnownJSONType(fullName) {
+		if isPassThroughMessage(valDesc.Message()) {
 			return TFPrimitive("any"), nil
 		}
 		if visited[protoreflect.FullName(fullName)] {
@@ -268,7 +268,7 @@ func scalarOrMsgToTFType(fd protoreflect.FieldDescriptor, parentMD protoreflect.
 			}
 		}
 
-		if isWellKnownJSONType(fullName) {
+		if isPassThroughMessage(fd.Message()) {
 			return TFPrimitive("any"), nil
 		}
 
@@ -474,6 +474,15 @@ func canonicalMetadataObject() TFObject {
 		{Name: "annotations", Type: TFMap{Value: TFPrimitive("string")}, Optional: true},
 		{Name: "tags", Type: TFList{Elem: TFPrimitive("string")}, Optional: true},
 	}}
+}
+
+// isPassThroughMessage reports whether a message reaches the module as a
+// value the module passes through rather than reads field by field, typed
+// `any`: free-form JSON, or one of Kubernetes' own types, which the tfvars
+// carry in Kubernetes' spelling (specprojection.IsKubernetesAPIMessage) so a
+// module hands it to Kubernetes as it is.
+func isPassThroughMessage(md protoreflect.MessageDescriptor) bool {
+	return isWellKnownJSONType(string(md.FullName())) || specprojection.IsKubernetesAPIMessage(md)
 }
 
 // isWellKnownJSONType returns true for protobuf well-known types representing

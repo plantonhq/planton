@@ -61,6 +61,7 @@ import (
 
 	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/pkg/kubernetes/upstreamschemas"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -72,11 +73,13 @@ import (
 const SharedTypesManifestFileName = "shared-types-parity.yaml"
 
 // sharedTypesPackage is the proto package the catalog's shared Kubernetes
-// types live in.
-const sharedTypesPackage = "dev.planton.kubernetes"
-
-// exactLibraryPrefix names the messages of the exact core/v1 library.
-const exactLibraryPrefix = "KubernetesCoreV1Api"
+// types live in, and exactLibraryPrefix names the exact library's messages:
+// the naming contract pkg/iac/specprojection owns (it renders those messages
+// in Kubernetes' spelling in every kind), read here to measure them.
+const (
+	sharedTypesPackage = specprojection.KubernetesAPIPackage
+	exactLibraryPrefix = specprojection.KubernetesAPIPrefix
+)
 
 // exactLibraryGroups are where an exact message's upstream type is looked
 // up, in order: core/v1, then the meta/v1 types core/v1 embeds (a label

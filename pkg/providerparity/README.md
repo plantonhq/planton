@@ -394,7 +394,10 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
 - **Which messages are shared types.** The exact library,
   `catalog/kubernetes/core_v1_api.proto`, declares itself: every
   `KubernetesCoreV1Api<X>` is core/v1's `<X>`, or meta/v1's where core/v1
-  has none (a test holds each name to exactly one schema). A curated
+  has none (a test holds each name to exactly one schema). The naming
+  contract lives in `pkg/iac/specprojection` (`IsKubernetesAPIMessage`),
+  which renders those messages as Kubernetes writes them in every kind, so
+  what is measured here is what every module receives. A curated
   message is one only once `catalog/kubernetes/shared-types-parity.yaml`
   declares it, with the type it realizes and its judgment (`mappings`,
   `specExclusions`, written relative to the message and the type):

@@ -146,227 +146,17 @@ locals {
   )
 
   # ---- Kubernetes-typed values (the exact core/v1 shapes) ---------------------
-  # The spec carries these as Kubernetes' own types (core_v1_api.proto),
-  # whose keys this module receives in proto spelling; each block below
-  # writes them back under Kubernetes' keys, dropping what is unset, the
-  # way the Pulumi module's specprojection.JSONKeys projection does. An
-  # empty string is unset for a plain proto string; an optional field is
-  # unset only when null.
-
-  # SELinuxOptions, WindowsSecurityContextOptions, SeccompProfile and
-  # AppArmorProfile appear in both security contexts; each context below
-  # spells them out, because HCL has no functions.
-  pod_security_context = try(var.spec.pod_security_context, null) == null ? null : {
-    for k, v in {
-      seLinuxOptions = try(var.spec.pod_security_context.se_linux_options, null) == null ? null : {
-        for sk, sv in {
-          user  = var.spec.pod_security_context.se_linux_options.user
-          role  = var.spec.pod_security_context.se_linux_options.role
-          type  = var.spec.pod_security_context.se_linux_options.type
-          level = var.spec.pod_security_context.se_linux_options.level
-        } : sk => sv if sv != null && sv != ""
-      }
-      windowsOptions = try(var.spec.pod_security_context.windows_options, null) == null ? null : {
-        for wk, wv in {
-          gmsaCredentialSpecName = var.spec.pod_security_context.windows_options.gmsa_credential_spec_name
-          gmsaCredentialSpec     = var.spec.pod_security_context.windows_options.gmsa_credential_spec
-          runAsUserName          = var.spec.pod_security_context.windows_options.run_as_user_name
-          hostProcess            = var.spec.pod_security_context.windows_options.host_process
-        } : wk => wv if wv != null
-      }
-      runAsUser                = var.spec.pod_security_context.run_as_user
-      runAsGroup               = var.spec.pod_security_context.run_as_group
-      runAsNonRoot             = var.spec.pod_security_context.run_as_non_root
-      supplementalGroups       = length(var.spec.pod_security_context.supplemental_groups) > 0 ? var.spec.pod_security_context.supplemental_groups : null
-      supplementalGroupsPolicy = var.spec.pod_security_context.supplemental_groups_policy
-      fsGroup                  = var.spec.pod_security_context.fs_group
-      sysctls                  = length(var.spec.pod_security_context.sysctls) > 0 ? [for s in var.spec.pod_security_context.sysctls : { name = s.name, value = s.value }] : null
-      fsGroupChangePolicy      = var.spec.pod_security_context.fs_group_change_policy
-      seccompProfile = try(var.spec.pod_security_context.seccomp_profile, null) == null ? null : {
-        for pk, pv in {
-          type             = var.spec.pod_security_context.seccomp_profile.type != "" ? var.spec.pod_security_context.seccomp_profile.type : null
-          localhostProfile = var.spec.pod_security_context.seccomp_profile.localhost_profile
-        } : pk => pv if pv != null
-      }
-      appArmorProfile = try(var.spec.pod_security_context.app_armor_profile, null) == null ? null : {
-        for pk, pv in {
-          type             = var.spec.pod_security_context.app_armor_profile.type != "" ? var.spec.pod_security_context.app_armor_profile.type : null
-          localhostProfile = var.spec.pod_security_context.app_armor_profile.localhost_profile
-        } : pk => pv if pv != null
-      }
-      seLinuxChangePolicy = var.spec.pod_security_context.se_linux_change_policy
-    } : k => v if v != null
-  }
-
-  container_security_context = try(var.spec.security_context, null) == null ? null : {
-    for k, v in {
-      capabilities = try(var.spec.security_context.capabilities, null) == null ? null : {
-        for ck, cv in {
-          add  = length(var.spec.security_context.capabilities.add) > 0 ? var.spec.security_context.capabilities.add : null
-          drop = length(var.spec.security_context.capabilities.drop) > 0 ? var.spec.security_context.capabilities.drop : null
-        } : ck => cv if cv != null
-      }
-      privileged = var.spec.security_context.privileged
-      seLinuxOptions = try(var.spec.security_context.se_linux_options, null) == null ? null : {
-        for sk, sv in {
-          user  = var.spec.security_context.se_linux_options.user
-          role  = var.spec.security_context.se_linux_options.role
-          type  = var.spec.security_context.se_linux_options.type
-          level = var.spec.security_context.se_linux_options.level
-        } : sk => sv if sv != null && sv != ""
-      }
-      windowsOptions = try(var.spec.security_context.windows_options, null) == null ? null : {
-        for wk, wv in {
-          gmsaCredentialSpecName = var.spec.security_context.windows_options.gmsa_credential_spec_name
-          gmsaCredentialSpec     = var.spec.security_context.windows_options.gmsa_credential_spec
-          runAsUserName          = var.spec.security_context.windows_options.run_as_user_name
-          hostProcess            = var.spec.security_context.windows_options.host_process
-        } : wk => wv if wv != null
-      }
-      runAsUser                = var.spec.security_context.run_as_user
-      runAsGroup               = var.spec.security_context.run_as_group
-      runAsNonRoot             = var.spec.security_context.run_as_non_root
-      readOnlyRootFilesystem   = var.spec.security_context.read_only_root_filesystem
-      allowPrivilegeEscalation = var.spec.security_context.allow_privilege_escalation
-      procMount                = var.spec.security_context.proc_mount
-      seccompProfile = try(var.spec.security_context.seccomp_profile, null) == null ? null : {
-        for pk, pv in {
-          type             = var.spec.security_context.seccomp_profile.type != "" ? var.spec.security_context.seccomp_profile.type : null
-          localhostProfile = var.spec.security_context.seccomp_profile.localhost_profile
-        } : pk => pv if pv != null
-      }
-      appArmorProfile = try(var.spec.security_context.app_armor_profile, null) == null ? null : {
-        for pk, pv in {
-          type             = var.spec.security_context.app_armor_profile.type != "" ? var.spec.security_context.app_armor_profile.type : null
-          localhostProfile = var.spec.security_context.app_armor_profile.localhost_profile
-        } : pk => pv if pv != null
-      }
-    } : k => v if v != null
-  }
-
-  # Node affinity: a NodeSelectorTerm is written the same way under the
-  # required selector and under each preferred term.
-  node_affinity = try(var.spec.affinity.node_affinity, null) == null ? null : {
-    for k, v in {
-      requiredDuringSchedulingIgnoredDuringExecution = try(var.spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution, null) == null ? null : {
-        nodeSelectorTerms = [
-          for term in var.spec.affinity.node_affinity.required_during_scheduling_ignored_during_execution.node_selector_terms : {
-            for tk, tv in {
-              matchExpressions = length(term.match_expressions) > 0 ? [for r in term.match_expressions : { for rk, rv in { key = r.key, operator = r.operator != "" ? r.operator : null, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-              matchFields      = length(term.match_fields) > 0 ? [for r in term.match_fields : { for rk, rv in { key = r.key, operator = r.operator != "" ? r.operator : null, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-            } : tk => tv if tv != null
-          }
-        ]
-      }
-      preferredDuringSchedulingIgnoredDuringExecution = length(var.spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution) == 0 ? null : [
-        for p in var.spec.affinity.node_affinity.preferred_during_scheduling_ignored_during_execution : {
-          for pk, pv in {
-            weight = p.weight
-            preference = {
-              for tk, tv in {
-                matchExpressions = length(p.preference.match_expressions) > 0 ? [for r in p.preference.match_expressions : { for rk, rv in { key = r.key, operator = r.operator != "" ? r.operator : null, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-                matchFields      = length(p.preference.match_fields) > 0 ? [for r in p.preference.match_fields : { for rk, rv in { key = r.key, operator = r.operator != "" ? r.operator : null, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-              } : tk => tv if tv != null
-            }
-          } : pk => pv if pv != null
-        }
-      ]
-    } : k => v if v != null
-  }
-
-  # Pod affinity and anti-affinity share one shape; the for over both keys
-  # writes each PodAffinityTerm once. A LabelSelector (the term's
-  # labelSelector and namespaceSelector) is written the same way twice.
-  pod_affinities = {
-    for kind, src in {
-      podAffinity     = try(var.spec.affinity.pod_affinity, null)
-      podAntiAffinity = try(var.spec.affinity.pod_anti_affinity, null)
-      } : kind => {
-      for k, v in {
-        requiredDuringSchedulingIgnoredDuringExecution = length(src.required_during_scheduling_ignored_during_execution) == 0 ? null : [
-          for term in src.required_during_scheduling_ignored_during_execution : {
-            for tk, tv in {
-              labelSelector = term.label_selector == null ? null : {
-                for lk, lv in {
-                  matchLabels      = length(term.label_selector.match_labels) > 0 ? term.label_selector.match_labels : null
-                  matchExpressions = length(term.label_selector.match_expressions) > 0 ? [for r in term.label_selector.match_expressions : { for rk, rv in { key = r.key, operator = r.operator, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-                } : lk => lv if lv != null
-              }
-              namespaces  = length(term.namespaces) > 0 ? term.namespaces : null
-              topologyKey = term.topology_key
-              namespaceSelector = term.namespace_selector == null ? null : {
-                for lk, lv in {
-                  matchLabels      = length(term.namespace_selector.match_labels) > 0 ? term.namespace_selector.match_labels : null
-                  matchExpressions = length(term.namespace_selector.match_expressions) > 0 ? [for r in term.namespace_selector.match_expressions : { for rk, rv in { key = r.key, operator = r.operator, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-                } : lk => lv if lv != null
-              }
-              matchLabelKeys    = length(term.match_label_keys) > 0 ? term.match_label_keys : null
-              mismatchLabelKeys = length(term.mismatch_label_keys) > 0 ? term.mismatch_label_keys : null
-            } : tk => tv if tv != null
-          }
-        ]
-        preferredDuringSchedulingIgnoredDuringExecution = length(src.preferred_during_scheduling_ignored_during_execution) == 0 ? null : [
-          for p in src.preferred_during_scheduling_ignored_during_execution : {
-            weight = p.weight
-            podAffinityTerm = {
-              for tk, tv in {
-                labelSelector = p.pod_affinity_term.label_selector == null ? null : {
-                  for lk, lv in {
-                    matchLabels      = length(p.pod_affinity_term.label_selector.match_labels) > 0 ? p.pod_affinity_term.label_selector.match_labels : null
-                    matchExpressions = length(p.pod_affinity_term.label_selector.match_expressions) > 0 ? [for r in p.pod_affinity_term.label_selector.match_expressions : { for rk, rv in { key = r.key, operator = r.operator, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-                  } : lk => lv if lv != null
-                }
-                namespaces  = length(p.pod_affinity_term.namespaces) > 0 ? p.pod_affinity_term.namespaces : null
-                topologyKey = p.pod_affinity_term.topology_key
-                namespaceSelector = p.pod_affinity_term.namespace_selector == null ? null : {
-                  for lk, lv in {
-                    matchLabels      = length(p.pod_affinity_term.namespace_selector.match_labels) > 0 ? p.pod_affinity_term.namespace_selector.match_labels : null
-                    matchExpressions = length(p.pod_affinity_term.namespace_selector.match_expressions) > 0 ? [for r in p.pod_affinity_term.namespace_selector.match_expressions : { for rk, rv in { key = r.key, operator = r.operator, values = length(r.values) > 0 ? r.values : null } : rk => rv if rv != null }] : null
-                  } : lk => lv if lv != null
-                }
-                matchLabelKeys    = length(p.pod_affinity_term.match_label_keys) > 0 ? p.pod_affinity_term.match_label_keys : null
-                mismatchLabelKeys = length(p.pod_affinity_term.mismatch_label_keys) > 0 ? p.pod_affinity_term.mismatch_label_keys : null
-              } : tk => tv if tv != null
-            }
-          }
-        ]
-      } : k => v if v != null
-    } if src != null
-  }
-
-  affinity = try(var.spec.affinity, null) == null ? null : {
-    for k, v in {
-      nodeAffinity    = local.node_affinity
-      podAffinity     = try(local.pod_affinities.podAffinity, null)
-      podAntiAffinity = try(local.pod_affinities.podAntiAffinity, null)
-    } : k => v if v != null
-  }
-
-  tolerations = length(try(var.spec.tolerations, [])) == 0 ? null : [
-    for t in var.spec.tolerations : {
-      for tk, tv in {
-        key               = t.key != "" ? t.key : null
-        operator          = t.operator
-        value             = t.value != "" ? t.value : null
-        effect            = t.effect
-        tolerationSeconds = t.toleration_seconds
-      } : tk => tv if tv != null
-    }
-  ]
-
-  resources = try(var.spec.resources, null) == null ? null : {
-    for k, v in {
-      limits   = length(var.spec.resources.limits) > 0 ? var.spec.resources.limits : null
-      requests = length(var.spec.resources.requests) > 0 ? var.spec.resources.requests : null
-      claims = length(var.spec.resources.claims) > 0 ? [
-        for c in var.spec.resources.claims : { for ck, cv in { name = c.name, request = c.request != "" ? c.request : null } : ck => cv if cv != null }
-      ] : null
-    } : k => v if v != null
-  }
-
-  host_aliases = length(try(var.spec.host_aliases, [])) == 0 ? null : [
-    for h in var.spec.host_aliases : { for hk, hv in { ip = h.ip, hostnames = length(h.hostnames) > 0 ? h.hostnames : null } : hk => hv if hv != null }
-  ]
+  # The spec carries these as Kubernetes' own types (core_v1_api.proto), and
+  # the tfvars carry them as Kubernetes writes them (its keys, its integers),
+  # the spelling the chart reads: they pass through as they are, exactly as
+  # the Pulumi module's specprojection projection hands them over.
+  pod_security_context       = try(var.spec.pod_security_context, null)
+  container_security_context = try(var.spec.security_context, null)
+  affinity                   = try(var.spec.affinity, null)
+  tolerations                = length(try(var.spec.tolerations, [])) == 0 ? null : var.spec.tolerations
+  resources                  = try(var.spec.resources, null)
+  host_aliases               = length(try(var.spec.host_aliases, [])) == 0 ? null : var.spec.host_aliases
+  image_pull_secrets         = length(try(var.spec.image_pull_secrets, [])) == 0 ? null : var.spec.image_pull_secrets
 
   # ---- probe timing (merged by Helm over the chart's httpGet probe) ----------
   liveness_probe = try(var.spec.liveness_probe, null) == null ? null : {
@@ -490,10 +280,8 @@ locals {
 
       # Pull secrets are the raw Kubernetes object list ([{name: ...}]) —
       # the chart pipes imagePullSecrets straight into the pod spec.
-      imagePullSecrets = length(try(var.spec.image_pull_secrets, [])) > 0 ? [
-        for s in var.spec.image_pull_secrets : { name = s.name }
-      ] : null
-      image = length(local.image_values) > 0 ? local.image_values : null
+      imagePullSecrets = local.image_pull_secrets
+      image            = length(local.image_values) > 0 ? local.image_values : null
     } : k => v if v != null
   }
 

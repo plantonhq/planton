@@ -24,6 +24,29 @@ func IsManifestOnlyField(fd protoreflect.FieldDescriptor) bool {
 	return ok && v
 }
 
+// KubernetesAPIPackage and KubernetesAPIPrefix are the exact Kubernetes
+// library's naming contract (catalog/kubernetes/core_v1_api.proto): every
+// message of that package named KubernetesAPIPrefix<X> is Kubernetes' own
+// type X, field for field, its JSON keys Kubernetes' own. pkg/providerparity
+// reads the same contract to measure those messages against Kubernetes'
+// published API.
+const (
+	KubernetesAPIPackage = "dev.planton.kubernetes"
+	KubernetesAPIPrefix  = "KubernetesCoreV1Api"
+)
+
+// IsKubernetesAPIMessage reports whether a message is one of Kubernetes' own
+// types from the exact library. Every kind's projection renders such a
+// message as Kubernetes writes it (its JSON keys, 64-bit integers as numbers,
+// its markers honored), whatever key style the rest of the kind uses, so a
+// module reads Kubernetes' own type in Kubernetes' own spelling and never
+// re-spells it by hand.
+func IsKubernetesAPIMessage(md protoreflect.MessageDescriptor) bool {
+	name := string(md.Name())
+	return len(name) > len(KubernetesAPIPrefix) && name[:len(KubernetesAPIPrefix)] == KubernetesAPIPrefix &&
+		string(md.FullName()) == KubernetesAPIPackage+"."+name
+}
+
 // IsKubernetesIntOrStringField reports whether a string field carries
 // `(dev.planton.shared.options.kubernetes_int_or_string)`: its upstream key is
 // a Kubernetes IntOrString, so the projection writes an all-digit value as a

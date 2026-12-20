@@ -3068,8 +3068,8 @@ variable "spec" {
         name        = optional(string, "")
         signer_name = optional(string, "")
         label_selector = optional(object({
-          match_labels = optional(map(string), {})
-          match_expressions = optional(list(object({
+          matchLabels = optional(map(string), {})
+          matchExpressions = optional(list(object({
             key      = string
             operator = string
             values   = optional(list(string), [])

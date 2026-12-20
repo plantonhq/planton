@@ -25,8 +25,12 @@ import (
 //   - kubernetes_map_valued_map: a map whose value is a message with exactly
 //     one field, and that field a map.
 //
-// And each only where a projection kind's spec reaches it: a shared message
-// that carries a marker may be used by projection kinds alone.
+// And each only where an engine honors it: anywhere in a projection kind's
+// spec, and in any kind inside one of Kubernetes' own types from the exact
+// library (specprojection.IsKubernetesAPIMessage), which every kind's
+// projection renders in Kubernetes' spelling with its markers honored. A
+// curated message that carries a marker may be used by projection kinds
+// alone.
 func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 	marked := 0
 	for _, kind := range catalogkindreflect.KindsList() {
@@ -42,12 +46,13 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 		projection := manifestprojection.ProjectionOf(kind) != nil
 
 		visited := map[protoreflect.FullName]bool{}
-		var walk func(md protoreflect.MessageDescriptor)
-		walk = func(md protoreflect.MessageDescriptor) {
+		var walk func(md protoreflect.MessageDescriptor, inKubernetesType bool)
+		walk = func(md protoreflect.MessageDescriptor, inKubernetesType bool) {
 			if visited[md.FullName()] {
 				return
 			}
 			visited[md.FullName()] = true
+			inKubernetesType = inKubernetesType || specprojection.IsKubernetesAPIMessage(md)
 			fields := md.Fields()
 			for i := 0; i < fields.Len(); i++ {
 				fd := fields.Get(i)
@@ -59,8 +64,8 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 
 				if objectMetadata || intOrString || listValuedMap || mapValuedMap {
 					marked++
-					if !projection {
-						t.Errorf("%s: %s carries a projection marker, but %s is not a Kubernetes manifest projection kind, so no engine honors it", kind, fd.FullName(), kind)
+					if !projection && (objectMetadata || !inKubernetesType) {
+						t.Errorf("%s: %s carries a projection marker, but %s is not a Kubernetes manifest projection kind and the field is not inside one of Kubernetes' own types, so no engine honors it", kind, fd.FullName(), kind)
 					}
 				}
 				switch {
@@ -93,14 +98,14 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 				switch {
 				case fd.IsMap():
 					if fd.MapValue().Kind() == protoreflect.MessageKind {
-						walk(fd.MapValue().Message())
+						walk(fd.MapValue().Message(), inKubernetesType)
 					}
 				case fd.Kind() == protoreflect.MessageKind:
-					walk(fd.Message())
+					walk(fd.Message(), inKubernetesType)
 				}
 			}
 		}
-		walk(spec)
+		walk(spec, false)
 	}
 	if marked == 0 {
 		t.Fatal("no projection marker found in any kind; the walk is not reaching the specs")

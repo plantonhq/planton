@@ -23,10 +23,10 @@ import (
 // manifest, the chart values the Terraform module's helm_release plans (a
 // real `tofu plan` of iac/tf, its values documents merged in order) must
 // equal the values buildHelmValues renders, key by key, and the planned
-// outputs must equal the exports. The two engines write the Kubernetes-typed
-// values with separate code (locals.tf by hand, values.go through
-// specprojection), so this is the guard that they install the same
-// operator.
+// outputs must equal the exports. The two engines assemble the release with
+// separate code (locals.tf and values.go); the Kubernetes-typed values reach
+// both already in Kubernetes' spelling (specprojection), and this is the
+// guard that they install the same operator.
 //
 // The manifests are the kind's own e2e files plus two built here: every
 // optional block present but empty (the try()/null trap), and the AKS

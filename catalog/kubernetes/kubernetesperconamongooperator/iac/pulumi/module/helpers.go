@@ -10,7 +10,7 @@ import (
 // keys Kubernetes and the chart use: unset fields dropped, 64-bit integers
 // as numbers, references resolved to their value. Returns nil for an unset
 // or empty message, so the value is left to the chart. The Terraform
-// module writes the same keys by hand in locals.tf.
+// module receives the same rendering in its tfvars and passes it through.
 func projected(msg proto.Message) (map[string]interface{}, error) {
 	if msg == nil || !msg.ProtoReflect().IsValid() {
 		return nil, nil

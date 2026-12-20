@@ -27,45 +27,10 @@ variable "spec" {
       image_pull_policy  = optional(string, "")
       image_pull_secrets = optional(list(string), [])
       replicas           = optional(number)
-      resources = optional(object({
-        limits   = optional(map(string), {})
-        requests = optional(map(string), {})
-        claims = optional(list(object({
-          name    = string
-          request = optional(string, "")
-        })), [])
-      }))
-      log_level     = optional(string, "")
-      node_selector = optional(map(string), {})
-      tolerations = optional(list(object({
-        # `key` is the taint key that the toleration applies to. Empty means match
-        # all taint keys. If the key is empty, operator must be Exists; this
-        # combination means to match all values and all keys.
-        key = optional(string, "")
-
-        # `operator` represents a key's relationship to the value. Valid operators
-        # are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
-        # wildcard for value, so that a pod can tolerate all taints of a particular
-        # category. Lt and Gt perform numeric comparisons (requires feature gate
-        # TaintTolerationComparisonOperators).
-        operator = optional(string)
-
-        # `value` is the taint value the toleration matches to. If the operator is
-        # Exists, the value should be empty, otherwise just a regular string.
-        value = optional(string, "")
-
-        # `effect` indicates the taint effect to match. Empty means match all taint
-        # effects. When specified, allowed values are NoSchedule, PreferNoSchedule
-        # and NoExecute.
-        effect = optional(string)
-
-        # `tolerationSeconds` represents the period of time the toleration (which
-        # must be of effect NoExecute, otherwise this field is ignored) tolerates the
-        # taint. By default, it is not set, which means tolerate the taint forever
-        # (do not evict). Zero and negative values will be treated as 0 (evict
-        # immediately) by the system.
-        toleration_seconds = optional(number)
-      })), [])
+      resources          = optional(any)
+      log_level          = optional(string, "")
+      node_selector      = optional(map(string), {})
+      tolerations        = optional(any, [])
     })
     image = optional(object({
       registry     = optional(string, "")
@@ -77,37 +42,7 @@ variable "spec" {
       name  = optional(string, "")
     }))
     server = optional(object({
-      resources = optional(object({
-        # `limits` describes the maximum amount of compute resources allowed. More
-        # info:
-        # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-        limits = optional(map(string), {})
-
-        # `requests` describes the minimum amount of compute resources required. If
-        # Requests is omitted for a container, it defaults to Limits if that is
-        # explicitly specified, otherwise to an implementation-defined value.
-        # Requests cannot exceed Limits. More info:
-        # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-        requests = optional(map(string), {})
-
-        # `claims` lists the names of resources, defined in spec.resourceClaims, that
-        # are used by this container.
-        #
-        # This field depends on the DynamicResourceAllocation feature gate.
-        #
-        # This field is immutable. It can only be set for containers.
-        claims = optional(list(object({
-          # `name` must match the name of one entry in pod.spec.resourceClaims of the
-          # Pod where this field is used. It makes that resource available inside a
-          # container.
-          name = string
-
-          # `request` is the name chosen for a request in the referenced claim. If
-          # empty, everything from the claim is made available, otherwise only the
-          # result of this request.
-          request = optional(string, "")
-        })), [])
-      }))
+      resources = optional(any)
       storage = optional(object({
         size               = optional(string, "")
         storage_class_name = optional(string, "")
@@ -245,37 +180,7 @@ variable "spec" {
         # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
         existing_secret_name = optional(string, "")
       }))
-      resources = optional(object({
-        # `limits` describes the maximum amount of compute resources allowed. More
-        # info:
-        # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-        limits = optional(map(string), {})
-
-        # `requests` describes the minimum amount of compute resources required. If
-        # Requests is omitted for a container, it defaults to Limits if that is
-        # explicitly specified, otherwise to an implementation-defined value.
-        # Requests cannot exceed Limits. More info:
-        # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-        requests = optional(map(string), {})
-
-        # `claims` lists the names of resources, defined in spec.resourceClaims, that
-        # are used by this container.
-        #
-        # This field depends on the DynamicResourceAllocation feature gate.
-        #
-        # This field is immutable. It can only be set for containers.
-        claims = optional(list(object({
-          # `name` must match the name of one entry in pod.spec.resourceClaims of the
-          # Pod where this field is used. It makes that resource available inside a
-          # container.
-          name = string
-
-          # `request` is the name chosen for a request in the referenced claim. If
-          # empty, everything from the claim is made available, otherwise only the
-          # result of this request.
-          request = optional(string, "")
-        })), [])
-      }))
+      resources = optional(any)
       storage = optional(object({
         size               = optional(string, "")
         storage_class_name = optional(string, "")
@@ -393,37 +298,7 @@ variable "spec" {
           size               = optional(string, "")
           storage_class_name = optional(string, "")
         }))
-        resources = optional(object({
-          # `limits` describes the maximum amount of compute resources allowed. More
-          # info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          limits = optional(map(string), {})
-
-          # `requests` describes the minimum amount of compute resources required. If
-          # Requests is omitted for a container, it defaults to Limits if that is
-          # explicitly specified, otherwise to an implementation-defined value.
-          # Requests cannot exceed Limits. More info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          requests = optional(map(string), {})
-
-          # `claims` lists the names of resources, defined in spec.resourceClaims, that
-          # are used by this container.
-          #
-          # This field depends on the DynamicResourceAllocation feature gate.
-          #
-          # This field is immutable. It can only be set for containers.
-          claims = optional(list(object({
-            # `name` must match the name of one entry in pod.spec.resourceClaims of the
-            # Pod where this field is used. It makes that resource available inside a
-            # container.
-            name = string
-
-            # `request` is the name chosen for a request in the referenced claim. If
-            # empty, everything from the claim is made available, otherwise only the
-            # result of this request.
-            request = optional(string, "")
-          })), [])
-        }))
+        resources = optional(any)
         backup = optional(object({
           schedule  = optional(string, "")
           retention = optional(string, "")
@@ -454,37 +329,7 @@ variable "spec" {
     }))
     temporal = optional(object({
       bundled = optional(object({
-        resources = optional(object({
-          # `limits` describes the maximum amount of compute resources allowed. More
-          # info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          limits = optional(map(string), {})
-
-          # `requests` describes the minimum amount of compute resources required. If
-          # Requests is omitted for a container, it defaults to Limits if that is
-          # explicitly specified, otherwise to an implementation-defined value.
-          # Requests cannot exceed Limits. More info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          requests = optional(map(string), {})
-
-          # `claims` lists the names of resources, defined in spec.resourceClaims, that
-          # are used by this container.
-          #
-          # This field depends on the DynamicResourceAllocation feature gate.
-          #
-          # This field is immutable. It can only be set for containers.
-          claims = optional(list(object({
-            # `name` must match the name of one entry in pod.spec.resourceClaims of the
-            # Pod where this field is used. It makes that resource available inside a
-            # container.
-            name = string
-
-            # `request` is the name chosen for a request in the referenced claim. If
-            # empty, everything from the claim is made available, otherwise only the
-            # result of this request.
-            request = optional(string, "")
-          })), [])
-        }))
+        resources = optional(any)
       }))
       external = optional(object({
         # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
@@ -612,68 +457,10 @@ variable "spec" {
         egress_allow_cidrs = optional(list(string), [])
       }))
       substrate = optional(object({
-        workers = optional(number)
-        worker_resources = optional(object({
-          # `limits` describes the maximum amount of compute resources allowed. More
-          # info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          limits = optional(map(string), {})
-
-          # `requests` describes the minimum amount of compute resources required. If
-          # Requests is omitted for a container, it defaults to Limits if that is
-          # explicitly specified, otherwise to an implementation-defined value.
-          # Requests cannot exceed Limits. More info:
-          # https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-          requests = optional(map(string), {})
-
-          # `claims` lists the names of resources, defined in spec.resourceClaims, that
-          # are used by this container.
-          #
-          # This field depends on the DynamicResourceAllocation feature gate.
-          #
-          # This field is immutable. It can only be set for containers.
-          claims = optional(list(object({
-            # `name` must match the name of one entry in pod.spec.resourceClaims of the
-            # Pod where this field is used. It makes that resource available inside a
-            # container.
-            name = string
-
-            # `request` is the name chosen for a request in the referenced claim. If
-            # empty, everything from the claim is made available, otherwise only the
-            # result of this request.
-            request = optional(string, "")
-          })), [])
-        }))
-        worker_node_selector = optional(map(string), {})
-        worker_tolerations = optional(list(object({
-          # `key` is the taint key that the toleration applies to. Empty means match
-          # all taint keys. If the key is empty, operator must be Exists; this
-          # combination means to match all values and all keys.
-          key = optional(string, "")
-
-          # `operator` represents a key's relationship to the value. Valid operators
-          # are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
-          # wildcard for value, so that a pod can tolerate all taints of a particular
-          # category. Lt and Gt perform numeric comparisons (requires feature gate
-          # TaintTolerationComparisonOperators).
-          operator = optional(string)
-
-          # `value` is the taint value the toleration matches to. If the operator is
-          # Exists, the value should be empty, otherwise just a regular string.
-          value = optional(string, "")
-
-          # `effect` indicates the taint effect to match. Empty means match all taint
-          # effects. When specified, allowed values are NoSchedule, PreferNoSchedule
-          # and NoExecute.
-          effect = optional(string)
-
-          # `tolerationSeconds` represents the period of time the toleration (which
-          # must be of effect NoExecute, otherwise this field is ignored) tolerates the
-          # taint. By default, it is not set, which means tolerate the taint forever
-          # (do not evict). Zero and negative values will be treated as 0 (evict
-          # immediately) by the system.
-          toleration_seconds = optional(number)
-        })), [])
+        workers                = optional(number)
+        worker_resources       = optional(any)
+        worker_node_selector   = optional(map(string), {})
+        worker_tolerations     = optional(any, [])
         sandbox_cpu_millicores = optional(number)
         sandbox_memory_mib     = optional(number)
         egress_http            = optional(list(string), [])

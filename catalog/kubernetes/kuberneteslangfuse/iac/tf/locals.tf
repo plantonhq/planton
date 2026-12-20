@@ -312,9 +312,9 @@ locals {
                   signerName = try(v.cluster_trust_bundle.signer_name, "") != "" ? v.cluster_trust_bundle.signer_name : null
                   labelSelector = try(v.cluster_trust_bundle.label_selector, null) == null ? null : {
                     for lk, lv in {
-                      matchLabels = length(try(v.cluster_trust_bundle.label_selector.match_labels, {})) > 0 ? v.cluster_trust_bundle.label_selector.match_labels : null
-                      matchExpressions = length(try(v.cluster_trust_bundle.label_selector.match_expressions, [])) > 0 ? [
-                        for e in v.cluster_trust_bundle.label_selector.match_expressions : {
+                      matchLabels = length(try(v.cluster_trust_bundle.label_selector.matchLabels, {})) > 0 ? v.cluster_trust_bundle.label_selector.matchLabels : null
+                      matchExpressions = length(try(v.cluster_trust_bundle.label_selector.matchExpressions, [])) > 0 ? [
+                        for e in v.cluster_trust_bundle.label_selector.matchExpressions : {
                           for ek, ev in {
                             key      = e.key
                             operator = e.operator

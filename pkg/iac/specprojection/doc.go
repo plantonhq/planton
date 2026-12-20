@@ -17,6 +17,15 @@
 // their Pulumi module both build the object from this one projection, so the
 // two engines cannot disagree about what a spec means.
 //
+// One subtree ignores the style: a field holding one of Kubernetes' own types
+// from the exact library (IsKubernetesAPIMessage, the naming contract of
+// catalog/kubernetes/core_v1_api.proto) is written as Kubernetes writes it, in
+// every kind -- its JSON keys, 64-bit integers as numbers, its markers
+// honored. A module hands Kubernetes' own type to Kubernetes as it arrives,
+// and the Terraform variables generator types it `any`, so no module ever
+// re-spells a Kubernetes key by hand, and none can drop one by spelling it
+// wrong.
+//
 // The package is engine-neutral on purpose: the Terraform generators
 // (pkg/iac/tofu/generators) and the Kubernetes manifest projection
 // (pkg/kubernetes/manifestprojection) both import it, and neither engine's

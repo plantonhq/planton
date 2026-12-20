@@ -20,6 +20,7 @@ import (
 	gcpcloudsqluserv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudsqluser/v1alpha1"
 	gcpgkenodepoolv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpgkenodepool/v1alpha1"
 	kubernetescronjobv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetescronjob/v1alpha1"
+	kubernetesperconamongooperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesperconamongooperator/v1alpha1"
 	"github.com/plantonhq/planton/pkg/protodocs"
 	"github.com/plantonhq/planton/shared"
 	"google.golang.org/protobuf/proto"
@@ -45,6 +46,25 @@ func TestProtoToVariablesTF_FreeFormJsonMapIsAnyNotMapAny(t *testing.T) {
 	}
 	if strings.Contains(got, "map(any)") {
 		t.Errorf("a free-form JSON map must not render as map(any) (heterogeneous values), got:\n%s", got)
+	}
+}
+
+func TestProtoToVariablesTF_KubernetesAPITypesAreAny(t *testing.T) {
+	// The operator's chart values are Kubernetes' own types (affinity,
+	// tolerations, resources): the tfvars carry them in Kubernetes' spelling
+	// and the module passes them through, so each is `any`, never an object
+	// typed in snake_case keys that would drop Kubernetes' camelCase ones.
+	got, err := ProtoToVariablesTF(&kubernetesperconamongooperatorv1alpha1.KubernetesPerconaMongoOperator{})
+	if err != nil {
+		t.Fatalf("ProtoToVariablesTF: %v", err)
+	}
+	for _, attr := range []string{"affinity", "tolerations", "resources", "pod_security_context", "security_context", "host_aliases", "image_pull_secrets"} {
+		if !hasAttrPrefix(got, attr, "optional(any") {
+			t.Errorf("%s holds a Kubernetes type and must be optional(any...), got:\n%s", attr, got)
+		}
+	}
+	if strings.Contains(got, "node_affinity") || strings.Contains(got, "toleration_seconds") {
+		t.Errorf("no Kubernetes type is re-spelled in snake_case, got:\n%s", got)
 	}
 }
 

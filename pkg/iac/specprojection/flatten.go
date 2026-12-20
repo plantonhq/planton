@@ -28,6 +28,17 @@ type flattenOpts struct {
 	int64AsNumber     bool
 }
 
+// within returns the options for walking into a field of message md. Inside
+// one of Kubernetes' own types (IsKubernetesAPIMessage), every kind writes
+// Kubernetes' spelling: its JSON keys and 64-bit integers as numbers. The
+// field's own key belongs to its parent and keeps the parent's style.
+func (o flattenOpts) within(md protoreflect.MessageDescriptor) flattenOpts {
+	if IsKubernetesAPIMessage(md) {
+		return flattenOpts{preserveJSONNames: true, int64AsNumber: true}
+	}
+	return o
+}
+
 // Flatten walks a JSON map (produced by protojson.Marshal + json.Unmarshal)
 // alongside a proto message descriptor, applying type rules to transform the
 // map in-place. Wrapper types are flattened to primitives, skipped fields are
@@ -149,7 +160,7 @@ func flattenSingularField(data map[string]interface{}, jsonKey string, fd protor
 
 	// No rule -- recurse into the nested map if possible.
 	if nested, ok := val.(map[string]interface{}); ok {
-		flattenWithOpts(nested, fd.Message(), rules, opts)
+		flattenWithOpts(nested, fd.Message(), rules, opts.within(fd.Message()))
 	}
 }
 
@@ -200,7 +211,7 @@ func flattenMapField(data map[string]interface{}, jsonKey string, fd protoreflec
 	// No flatten rule on the value type -- recurse into each value.
 	for _, v := range mapObj {
 		if nested, ok := v.(map[string]interface{}); ok {
-			flattenWithOpts(nested, valueDesc.Message(), rules, opts)
+			flattenWithOpts(nested, valueDesc.Message(), rules, opts.within(valueDesc.Message()))
 		}
 	}
 }
@@ -236,7 +247,7 @@ func flattenListField(data map[string]interface{}, jsonKey string, fd protorefle
 	// No flatten rule -- recurse into each element.
 	for _, elem := range arr {
 		if nested, ok := elem.(map[string]interface{}); ok {
-			flattenWithOpts(nested, fd.Message(), rules, opts)
+			flattenWithOpts(nested, fd.Message(), rules, opts.within(fd.Message()))
 		}
 	}
 }

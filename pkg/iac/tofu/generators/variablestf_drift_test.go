@@ -215,6 +215,9 @@ var migratedKinds = []string{
 	"AwsS3ObjectSet",
 	// Load balancer target group, migrated off its hand-written contract.
 	"AwsLbTargetGroup",
+	// A chart kind whose values are Kubernetes' own types: generator-owned,
+	// so those types stay `any` and arrive in Kubernetes' spelling.
+	"KubernetesPerconaMongoOperator",
 }
 
 // enrolledKinds returns every kind the guard owns: the individually enrolled

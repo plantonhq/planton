@@ -72,24 +72,17 @@ locals {
     pullSecrets = length(try(local.op.image_pull_secrets, [])) == 0 ? null : [for n in local.op.image_pull_secrets : { name = n }]
   } : k => v if v != null }
 
-  chart_resources = { for k, v in {
-    requests = length(try(local.op.resources.requests, {})) == 0 ? null : local.op.resources.requests
-    limits   = length(try(local.op.resources.limits, {})) == 0 ? null : local.op.resources.limits
-  } : k => v if v != null }
+  # Kubernetes' own types (core_v1_api.proto) reach the module as Kubernetes
+  # writes them, and pass to the chart as they are.
+  chart_resources = try(local.op.resources, null)
 
   chart_values = { for k, v in {
     image        = length(local.chart_image) == 0 ? null : local.chart_image
     replicas     = try(local.op.replicas, null)
-    resources    = length(local.chart_resources) == 0 ? null : local.chart_resources
+    resources    = try(length(local.chart_resources), 0) == 0 ? null : local.chart_resources
     logLevel     = try(local.op.log_level, "") == "" ? null : local.op.log_level
     nodeSelector = length(try(local.op.node_selector, {})) == 0 ? null : local.op.node_selector
-    tolerations = length(try(local.op.tolerations, [])) == 0 ? null : [for t in local.op.tolerations : { for tk, tv in {
-      key               = try(t.key, "") == "" ? null : t.key
-      operator          = try(t.operator, "") == "" ? null : t.operator
-      value             = try(t.value, "") == "" ? null : t.value
-      effect            = try(t.effect, "") == "" ? null : t.effect
-      tolerationSeconds = try(t.toleration_seconds, null)
-    } : tk => tv if tv != null }]
+    tolerations  = length(try(local.op.tolerations, [])) == 0 ? null : local.op.tolerations
   } : k => v if v != null }
 }
 
@@ -138,9 +131,9 @@ locals {
 
 # ---- the Stigmer (render.go stigmerSpec) --------------------------------------
 locals {
-  # The definition's ResourceRequirements and volumes, for each block of the
-  # spec that carries one (HCL has no functions of its own, so each shared
-  # shape is rendered once for every place it appears).
+  # The definition's ResourceRequirements (Kubernetes' own type, as
+  # Kubernetes writes it) and volumes, for each block of the spec that
+  # carries one.
   resource_blocks = {
     server    = try(var.spec.server.resources, null)
     runner    = try(var.spec.runner.resources, null)
@@ -148,14 +141,7 @@ locals {
     temporal  = try(var.spec.temporal.bundled.resources, null)
     substrate = try(var.spec.sandboxes.substrate.worker_resources, null)
   }
-  resources = { for name, r in local.resource_blocks : name => { for k, v in {
-    requests = length(try(r.requests, {})) == 0 ? null : r.requests
-    limits   = length(try(r.limits, {})) == 0 ? null : r.limits
-    claims = length(try(r.claims, [])) == 0 ? null : [for c in r.claims : { for ck, cv in {
-      name    = c.name
-      request = try(c.request, "") == "" ? null : c.request
-    } : ck => cv if cv != null }]
-  } : k => v if v != null } }
+  resources = { for name, r in local.resource_blocks : name => r if try(length(r), 0) > 0 }
 
   volume_blocks = {
     server_storage   = try(var.spec.server.storage, null)
@@ -207,13 +193,8 @@ locals {
     } if try(s.secret_ref, null) != null || (try(s.value, null) != null && try(s.value, "") != "")],
   ) }
 
-  substrate_tolerations = [for t in try(var.spec.sandboxes.substrate.worker_tolerations, []) : { for k, v in {
-    key               = try(t.key, "") == "" ? null : t.key
-    operator          = try(t.operator, "") == "" ? null : t.operator
-    value             = try(t.value, "") == "" ? null : t.value
-    effect            = try(t.effect, "") == "" ? null : t.effect
-    tolerationSeconds = try(t.toleration_seconds, null)
-  } : k => v if v != null }]
+  # Kubernetes' own Tolerations, as Kubernetes writes them.
+  substrate_tolerations = try(var.spec.sandboxes.substrate.worker_tolerations, [])
 
   # ---- spec.image, owner, server, runner --------------------------------------
   image = { for k, v in {
@@ -228,7 +209,7 @@ locals {
   } : k => v if v != null }
 
   server = { for k, v in {
-    resources = length(local.resources.server) == 0 ? null : local.resources.server
+    resources = try(local.resources.server, null)
     storage   = length(local.volumes.server_storage) == 0 ? null : local.volumes.server_storage
     artifacts = length(local.volumes.server_artifacts) == 0 ? null : local.volumes.server_artifacts
     help = try(var.spec.server.help, null) == null ? null : { for hk, hv in {
@@ -248,7 +229,7 @@ locals {
     llm = try(var.spec.runner.model, null) == null ? null : {
       secretName = try(var.spec.runner.model.keys, null) != null ? local.model_secret : var.spec.runner.model.existing_secret_name
     }
-    resources = length(local.resources.runner) == 0 ? null : local.resources.runner
+    resources = try(local.resources.runner, null)
     storage   = length(local.volumes.runner_storage) == 0 ? null : local.volumes.runner_storage
     extraEnv  = length(local.extra_env.runner) == 0 ? null : local.extra_env.runner
   } : k => v if v != null }
@@ -273,7 +254,7 @@ locals {
       bundled = local.db_bundled == null ? null : { for bk, bv in {
         instances = try(local.db_bundled.instances, null)
         storage   = length(local.volumes.database_storage) == 0 ? null : local.volumes.database_storage
-        resources = length(local.resources.database) == 0 ? null : local.resources.database
+        resources = try(local.resources.database, null)
         backup = try(local.db_bundled.backup, null) == null ? null : { for xk, xv in {
           schedule  = try(local.db_bundled.backup.schedule, "") == "" ? null : local.db_bundled.backup.schedule
           retention = try(local.db_bundled.backup.retention, "") == "" ? null : local.db_bundled.backup.retention
@@ -292,7 +273,7 @@ locals {
   temporal_api_key  = try(local.temporal_ext.api_key.existing_secret, null)
   temporal = try(var.spec.temporal, null) == null ? null : { for k, v in {
     bundled = try(var.spec.temporal.bundled, null) == null ? null : { for bk, bv in {
-      resources = length(local.resources.temporal) == 0 ? null : local.resources.temporal
+      resources = try(local.resources.temporal, null)
     } : bk => bv if bv != null }
     external = local.temporal_ext == null ? null : { for ek, ev in {
       hostPort  = local.temporal_ext.host_port
@@ -396,7 +377,7 @@ locals {
     substrate = local.sub == null ? null : { for sk, sv in {
       workers = try(local.sub.workers, null)
       worker = { for wk, wv in {
-        resources    = length(local.resources.substrate) == 0 ? null : local.resources.substrate
+        resources    = try(local.resources.substrate, null)
         nodeSelector = length(try(local.sub.worker_node_selector, {})) == 0 ? null : local.sub.worker_node_selector
         tolerations  = length(local.substrate_tolerations) == 0 ? null : local.substrate_tolerations
       } : wk => wv if wv != null }
