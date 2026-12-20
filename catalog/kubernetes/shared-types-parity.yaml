@@ -17,9 +17,11 @@
 # spec, the message's field) and specExclusions (a field with no Kubernetes
 # counterpart). Declare a curated type only once a measured kind uses it.
 
-# The Kubernetes release the shared types are measured against: the release
-# the exact library is translated from, which moves with the custom resources
-# that embed it.
+# The Kubernetes release the catalog is measured against: the shared types,
+# and the built-in workload objects modules apply (each measured against its
+# spec in that release's apps/v1 or batch/v1 API). It is the release the exact
+# library is translated from, which moves with the custom resources that
+# embed it.
 kubernetesApi: v1.37.1
 
 types:

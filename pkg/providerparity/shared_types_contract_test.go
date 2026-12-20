@@ -25,11 +25,18 @@ func TestSharedTypes_TheExactLibraryNamesItsKubernetesTypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	docs := store.OpenAPIDocuments()
-	if len(docs) != 1 {
-		t.Fatalf("the store holds %d Kubernetes API documents; the shared types are measured against exactly one", len(docs))
+	var core *upstreamschemas.Document
+	for _, d := range store.OpenAPIDocuments() {
+		if d.Pin.Family() == KubernetesCoreAPIPin("").Family() {
+			d := d
+			core = &d
+		}
 	}
-	api, err := ReadOpenAPI(docs[0].Body)
+	if core == nil {
+		t.Fatal("the store holds no Kubernetes core/v1 API document")
+	}
+	docs := []upstreamschemas.Document{*core}
+	api, err := ReadOpenAPI(core.Body)
 	if err != nil {
 		t.Fatal(err)
 	}

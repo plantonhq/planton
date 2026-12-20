@@ -106,10 +106,27 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 	// Measurement baseline: every pin measured, with the number of kinds
 	// measured against it.
+	// A kind reaches a pin directly (its own sources) or through the shared
+	// types it delegates to (each measured against Kubernetes' API).
+	typePin := map[string]string{}
+	for _, t := range acc.SharedTypes {
+		if len(t.Sources) > 0 {
+			typePin[t.Kind] = t.Sources[0]
+		}
+	}
 	kindsPerPin := map[string]int{}
 	for _, k := range measured {
+		reached := map[string]bool{}
 		for _, s := range k.Sources {
-			kindsPerPin[s]++
+			reached[s] = true
+		}
+		for _, t := range k.DelegatedTo {
+			if p := typePin[t]; p != "" {
+				reached[p] = true
+			}
+		}
+		for p := range reached {
+			kindsPerPin[p]++
 		}
 	}
 	b.WriteString("## Measurement baseline\n\n")
@@ -119,21 +136,9 @@ people need to run, and every kind the catalog admits is held to full depth.
 		b.WriteString("Every upstream definition measured, at the exact release it was taken from:\n\n")
 		b.WriteString("| Source | Upstream | Version | Kinds measured against it |\n")
 		b.WriteString("|---|---|---|---|\n")
-		delegating := 0
-		for _, k := range measured {
-			if len(k.DelegatedTo) > 0 {
-				delegating++
-			}
-		}
 		for _, s := range acc.Sources {
 			label, source, version := describePin(s)
-			kinds := kindsPerPin[s]
-			if label == kubernetesAPILabel {
-				// Kinds reach Kubernetes' own API through the shared
-				// types they delegate to.
-				kinds = delegating
-			}
-			fmt.Fprintf(&b, "| %s | `%s` | `%s` | %d |\n", label, source, version, kinds)
+			fmt.Fprintf(&b, "| %s | `%s` | `%s` | %d |\n", label, source, version, kindsPerPin[s])
 		}
 		b.WriteString("\n")
 	}
@@ -292,7 +297,7 @@ func describePin(text string) (label, source, version string) {
 		return "Unknown", text, "—"
 	}
 	switch {
-	case pin.Source == kubernetesCoreAPISource:
+	case isKubernetesAPISource(pin.Source):
 		label = kubernetesAPILabel
 	case pin.Kind == upstreamschemas.PinChart:
 		label = "Helm chart"

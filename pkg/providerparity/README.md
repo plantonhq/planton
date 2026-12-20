@@ -251,7 +251,7 @@ directions, with every staleness rule, as if they were provider resources.
 what it installs. It is real HCL evaluation, never text matching:
 `var.spec` is the spec as the module receives it when the author sets
 nothing (the platform's proto defaults, then the module's own `optional()`
-defaults), and the module's locals are evaluated in order. Three places
+defaults), and the module's locals are evaluated in order. Four places
 name a source:
 
 - every `resource "helm_release"` block: its repository, chart and version,
@@ -259,7 +259,17 @@ name a source:
 - `local.helm_crds_args`: the chart or release bundle a module derives its
   CRDs from;
 - a projection kind's registry entry (`kubernetes_manifest_projection`):
-  the custom resource it mirrors, installed by its prerequisite kind.
+  the custom resource it mirrors, installed by its prerequisite kind;
+- every typed resource that applies a built-in workload object
+  (`kubernetes_deployment_v1`, `kubernetes_stateful_set_v1`,
+  `kubernetes_daemon_set_v1`, `kubernetes_job_v1`, `kubernetes_cron_job_v1`):
+  the object, measured against its spec (`DeploymentSpec`, `JobSpec`) in the
+  API Kubernetes publishes (`kubernetes_api.go`). It is keyed
+  `api:<apiVersion>/<Kind>` (`api:apps/v1/Deployment`), or `api:<label>`
+  when a module applies two objects of one kind. Every one a module applies
+  is measured, helpers included, as the Terraform lane accounts every
+  resource a module consumes: a helper whose settings the module fixes is
+  judged `internal`, with its reason.
 
 An argument that does not evaluate to a known string is recorded with the
 expression and the reason, never guessed.
@@ -352,10 +362,11 @@ spec fields, stale judgments), the lane has four, each keyed `kind:<Kind>`
 except the last:
 
 - **not measured:** the kind's module installs nothing the census can name.
-  The reason says what would make it measurable: core kinds (a Deployment,
-  a Service) wait for the Kubernetes API their objects belong to; a kind
-  that installs the definitions other kinds mirror is measured where those
-  are used.
+  The reason says what would make it measurable: a kind whose module
+  applies only built-in objects other than the workload objects (a Service,
+  a ConfigMap) waits for those objects' Kubernetes API to be measured; a
+  kind that installs the definitions other kinds mirror is measured where
+  those are used.
 - **missing definition:** the module installs a pin the store does not
   hold. Run `make generate-kubernetes-schemas`, or add the CRD with
   `KIND=<Kind>`.
@@ -401,9 +412,14 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   against the type: an entry of a free-keyed map (`limits.cpu`) is fine, a
   key the type does not have is a finding. A key the kind's judgment governs
   (module-owned, excluded) stays with the kind.
-- **Only chart values.** A CustomResourceDefinition inlines its own copy of
-  a Kubernetes type at its own Kubernetes version, and exact matching
-  against that copy is the measurement; a `crd:` source is never delegated.
+- **Chart values and Kubernetes API objects.** A chart's values are
+  delegated by the path the judgment derives (they declare no schema). An
+  `api:` object's fields ARE Kubernetes' types, so a field holding a shared
+  type is delegated when the schema the object's field refers to is that
+  type's own (type for type). A CustomResourceDefinition inlines its own
+  copy of a Kubernetes type at its own Kubernetes version, and exact
+  matching against that copy is the measurement; a `crd:` source is never
+  delegated.
 - **Once, and only when used.** Each type some measured kind delegates to is
   accounted once, keyed `type:<Message>`. Inside a type, a field holding
   another shared type is delegated too when upstream's field refers to that
@@ -418,8 +434,9 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   mapping folding the map onto them; its gaps stay listed, and the fix is
   the exact type.
 - **The pin.** `kubernetesApi` names the release; `make
-  generate-kubernetes-schemas` stores that release's
-  `api__v1_openapi.json` (an `openapi` document), and the store holding
+  generate-kubernetes-schemas` stores that release's OpenAPI for each group
+  the catalog is measured against (core/v1, apps/v1, batch/v1;
+  `KubernetesAPIGroups`, as `openapi` documents), and the store holding
   another version is a stale pin. The mirror tests hold the same exact
   library to the custom resources embedding it, so the library and those
   definitions move together.

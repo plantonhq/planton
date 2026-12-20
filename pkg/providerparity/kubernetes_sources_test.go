@@ -180,6 +180,28 @@ func TestKubernetesSourceFetches(t *testing.T) {
 	}
 }
 
+// TestKubernetesSourceObjects reads the built-in workload objects a module
+// applies through typed resources, in file order; a Service is no workload
+// object.
+func TestKubernetesSourceObjects(t *testing.T) {
+	module, err := loadTFModule(filepath.Join("testdata", "kubernetes_sources", "objects"))
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	var got []string
+	for _, o := range module.objects {
+		got = append(got, o.Resource+"."+o.Label+" "+o.APIVersion+" "+o.Kind)
+	}
+	want := []string{
+		"kubernetes_deployment_v1.this apps/v1 Deployment",
+		"kubernetes_job_v1.migrate batch/v1 Job",
+		"kubernetes_job_v1.seed batch/v1 Job",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("objects:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
+
 // TestKubernetesSourceNotMeasuredReason words why a module with no upstream
 // source is not measured.
 func TestKubernetesSourceNotMeasuredReason(t *testing.T) {

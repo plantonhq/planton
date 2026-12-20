@@ -6,7 +6,7 @@
 // Kubernetes lane's twin of the module census, which reads which resources a
 // Terraform module consumes.
 //
-// Three places say where a kind's definition comes from:
+// Four places say where a kind's definition comes from:
 //
 //   - Each `resource "helm_release"` block names a chart (repository, chart,
 //     version). The census evaluates those three arguments the way Terraform
@@ -18,6 +18,10 @@
 //   - kind_meta's kubernetes_manifest_projection names the upstream kind a
 //     projected kind renders, and its prerequisite names the kind that
 //     installs the definition.
+//   - Each typed resource that applies a built-in workload object
+//     (kubernetes_deployment_v1, ..._stateful_set_v1, ..._daemon_set_v1,
+//     ..._job_v1, ..._cron_job_v1) names the object, measured against its
+//     spec in Kubernetes' published API (kubernetes_api.go).
 //
 // Evaluation is real HCL evaluation, never pattern matching on text:
 // var.spec is the spec as the module receives it when the author sets nothing
@@ -25,7 +29,7 @@
 // defaults from variables.tf), and the module's locals are evaluated in
 // dependency order. An argument that does not evaluate to a known string is
 // recorded as Unresolved with the expression and the reason -- never guessed.
-// A kind with none of the three sources carries NotMeasured with a reason a
+// A kind with none of the four sources carries NotMeasured with a reason a
 // person can act on: nothing is skipped silently.
 
 package providerparity
@@ -94,6 +98,31 @@ type ProjectionSource struct {
 	Installer string
 }
 
+// ObjectSource is one built-in Kubernetes object a module applies itself
+// through a typed resource (a kubernetes_deployment_v1 block): measured
+// against the object's spec in Kubernetes' published API.
+type ObjectSource struct {
+	// Label is the block's resource name, e.g. "this" or "agent_reader".
+	Label string
+	// Resource is the typed resource, e.g. "kubernetes_deployment_v1".
+	Resource string
+	// APIVersion and Kind name the object ("apps/v1", "Deployment").
+	APIVersion string
+	Kind       string
+}
+
+// objectResources are the typed resources that apply one built-in workload
+// object, by the object they apply. A module's other typed resources (a
+// Service, a Secret, a namespace) are not measured yet: the workload's pod is
+// where depth lives, and these are what the catalog's workload kinds are.
+var objectResources = map[string]ObjectSource{
+	"kubernetes_deployment_v1":   {APIVersion: "apps/v1", Kind: "Deployment"},
+	"kubernetes_stateful_set_v1": {APIVersion: "apps/v1", Kind: "StatefulSet"},
+	"kubernetes_daemon_set_v1":   {APIVersion: "apps/v1", Kind: "DaemonSet"},
+	"kubernetes_job_v1":          {APIVersion: "batch/v1", Kind: "Job"},
+	"kubernetes_cron_job_v1":     {APIVersion: "batch/v1", Kind: "CronJob"},
+}
+
 // KindSource is where one Kubernetes kind's upstream definitions come from.
 type KindSource struct {
 	// Kind is the registry name, e.g. "KubernetesOtelOperator".
@@ -101,6 +130,9 @@ type KindSource struct {
 	Releases    []ReleaseSource
 	CRDInstalls []CRDInstall
 	Projection  *ProjectionSource
+	// Objects are the built-in workload objects the module applies itself,
+	// in file order.
+	Objects []ObjectSource
 	// NotMeasured is set, with the reason, when the kind has no release, no
 	// CRD derivation and no projection: what a person would change to make
 	// the kind measurable, or why it needs no upstream definition.
@@ -165,7 +197,8 @@ func KubernetesSourceCensus(repoRoot string) ([]KindSource, error) {
 		ks.Releases = eval.releases()
 		ks.CRDInstalls = eval.crdInstalls()
 		ks.Fetches, ks.FetchesUnresolved = eval.fetches()
-		if len(ks.Releases) == 0 && len(ks.CRDInstalls) == 0 && ks.Projection == nil {
+		ks.Objects = module.objects
+		if len(ks.Releases) == 0 && len(ks.CRDInstalls) == 0 && ks.Projection == nil && len(ks.Objects) == 0 {
 			ks.NotMeasured = module.notMeasuredReason(catalogkindreflect.Prerequisites(kind))
 		}
 		out = append(out, ks)
@@ -302,6 +335,9 @@ type tfModule struct {
 	dataSources map[string]bool
 	// httpFetches are the `data "http"` blocks, in file order.
 	httpFetches []*hclsyntax.Block
+	// objects are the built-in workload objects the module applies through
+	// typed resources, in file order.
+	objects []ObjectSource
 }
 
 // loadTFModule HCL-parses every top-level *.tf file of a module, in file
@@ -351,6 +387,10 @@ func loadTFModule(dir string) (*tfModule, error) {
 				m.resources[block.Labels[0]] = true
 				if block.Labels[0] == "helm_release" {
 					m.releases = append(m.releases, block)
+				}
+				if o, ok := objectResources[block.Labels[0]]; ok {
+					o.Label, o.Resource = block.Labels[1], block.Labels[0]
+					m.objects = append(m.objects, o)
 				}
 			case block.Type == "data" && len(block.Labels) == 2:
 				m.dataSources[block.Labels[0]] = true

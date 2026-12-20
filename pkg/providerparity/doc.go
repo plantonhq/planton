@@ -111,6 +111,12 @@
 // catalog/kubernetes/shared-types-parity.yaml). A type's gaps are keyed
 // type:<Message>, and a kind delegating to a type with gaps waits on it.
 //
+// A built-in workload object a module applies itself through a typed
+// resource (a Deployment, a Job) is a source too, keyed api:<apiVersion>/<Kind>
+// and measured against the object's spec in the same published API
+// (kubernetes_api.go), with its fields delegated to shared types type for
+// type.
+//
 // The accounting also renders the PUBLIC parity report (publicreport.go,
 // publicreport_sources.go, e2eproof.go): a committed, drift-tested markdown
 // page per enrolled provider, catalog/<provider>/terraform-parity.md in the

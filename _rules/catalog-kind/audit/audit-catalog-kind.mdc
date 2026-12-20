@@ -323,6 +323,11 @@ and `STALE judgment`. The sources lane's own findings:
   what would make it measurable (core kinds wait for the Kubernetes API their objects belong to; a kind
   that installs other kinds' CRDs is measured where those CRDs are used). Report it
   under "Improvement Opportunities", never as at parity.
+- **A built-in workload object the module applies** through a typed resource
+  (`kubernetes_deployment_v1`, `kubernetes_job_v1` and their siblings) is a source
+  keyed `api:<apiVersion>/<Kind>`, measured against the object's spec in Kubernetes'
+  published API. A helper object the spec doesn't configure is judged `internal` in
+  the kind's `iac/provider-parity.yaml`, with its reason.
 - **missing definition** (a `SOURCE gap`) — the module installs a release the store
   does not hold: `make generate-kubernetes-schemas` (with `KIND=<Kind>` for a
   projection kind's CRD).

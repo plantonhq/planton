@@ -39,12 +39,12 @@ func fixtureSharedTypes(t *testing.T, types map[string]*SharedTypeManifest) *sha
 	if err != nil {
 		t.Fatal(err)
 	}
+	k8s := &kubernetesAPI{api: api, pins: map[string]upstreamschemas.Pin{"api__v1": mustPin(t, fixtureAPISource+"@v1.0.0")}, docPaths: []string{"openapi.yaml"}}
 	return &sharedTypes{
 		pkg:      "fixture",
 		manifest: &SharedTypesManifest{KubernetesAPI: "v1.0.0", Types: types},
+		k8s:      k8s,
 		api:      api,
-		pin:      mustPin(t, fixtureAPISource+"@v1.0.0"),
-		docPath:  "openapi.yaml",
 		schemas:  map[string]*typeSchema{},
 	}
 }
@@ -238,29 +238,42 @@ spec:
 // The Kubernetes version is written once, in the manifest: the store holding
 // another version is a stale pin, and holding none is a missing definition.
 func TestSharedTypes_ThePinIsReadFromTheManifest(t *testing.T) {
-	doc := func(version string) string {
-		return upstreamschemas.Header(KubernetesCoreAPIPin(version), upstreamschemas.OpenAPI, nil) + fixtureKubernetesAPI
+	// Every group's document, at a version: core/v1 carries the fixture's
+	// types, and apps/v1 and batch/v1 an empty set.
+	docs := func(version string) []string {
+		var out []string
+		for i, g := range KubernetesAPIGroups {
+			body := `{"components": {"schemas": {"io.k8s.api.` + g.Group + `.v1.Placeholder": {"type": "object"}}}}` + "\n"
+			if i == 0 {
+				body = fixtureKubernetesAPI
+			}
+			out = append(out, upstreamschemas.Header(g.Pin(version), upstreamschemas.OpenAPI, nil)+body)
+		}
+		return out
 	}
 	manifest := &SharedTypesManifest{KubernetesAPI: "v1.38.0"}
 
-	shared, findings, err := loadSharedTypes(manifest, storeOf(t, doc("v1.38.0")))
-	if err != nil || shared == nil || len(findings) != 0 {
+	shared, findings, err := loadSharedTypes(manifest, storeOf(t, docs("v1.38.0")...))
+	if err != nil || shared == nil || len(findings) != 0 || len(shared.k8s.docPaths) != 3 {
 		t.Fatalf("in sync: %v %v", findings, err)
 	}
+	if !shared.api.Has("io.k8s.api.core.v1.Toleration") || !shared.api.Has("io.k8s.api.apps.v1.Placeholder") {
+		t.Error("the groups load into one set of named schemas")
+	}
 
-	shared, findings, err = loadSharedTypes(manifest, storeOf(t, doc("v1.37.1")))
-	if err != nil || shared == nil || shared.pin.Version != "v1.37.1" || len(findings) != 1 ||
+	shared, findings, err = loadSharedTypes(manifest, storeOf(t, docs("v1.37.1")...))
+	if err != nil || shared == nil || shared.k8s.pinOf("io.k8s.api.core.v1.Toleration").Version != "v1.37.1" || len(findings) != 3 ||
 		!strings.Contains(findings[0].Detail, "stale pin: shared-types-parity.yaml names Kubernetes v1.38.0") {
 		t.Fatalf("stale: %v %v", findings, err)
 	}
 
 	shared, findings, err = loadSharedTypes(manifest, &upstreamschemas.Store{})
-	if err != nil || shared != nil || len(findings) != 1 || !strings.Contains(findings[0].Detail, "not in the store") {
+	if err != nil || shared != nil || len(findings) != 3 || !strings.Contains(findings[0].Detail, "not in the store") {
 		t.Fatalf("missing: %v %v", findings, err)
 	}
 
 	if _, _, err := loadSharedTypes(&SharedTypesManifest{KubernetesAPI: "v1.38.0",
-		Types: map[string]*SharedTypeManifest{"Tol": {Upstream: "io.k8s.api.core.v1.Nothing"}}}, storeOf(t, doc("v1.38.0"))); err == nil {
+		Types: map[string]*SharedTypeManifest{"Tol": {Upstream: "io.k8s.api.core.v1.Nothing"}}}, storeOf(t, docs("v1.38.0")...)); err == nil {
 		t.Error("a declared type Kubernetes does not define is refused")
 	}
 }
@@ -306,5 +319,103 @@ func TestOpenAPIDefinitions_TypeBlockAndRefs(t *testing.T) {
 	}
 	if _, _, err := api.TypeBlock("io.k8s.api.core.v1.Nothing"); err == nil {
 		t.Error("an unknown schema is refused")
+	}
+}
+
+// fixtureWorkloadAPI adds an apps/v1 Deployment and a batch/v1 Job to the
+// fixture API: a DeploymentSpec whose pod template's affinity names the
+// Affinity schema through an allOf, as Kubernetes documents it.
+const fixtureWorkloadAPI = `{"openapi": "3.0.0", "components": {"schemas": {
+  "io.k8s.api.apps.v1.DeploymentSpec": {"type": "object", "properties": {
+    "replicas": {"type": "integer"},
+    "template": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.PodTemplateSpec"}]}}},
+  "io.k8s.api.core.v1.PodTemplateSpec": {"type": "object", "properties": {
+    "spec": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.PodSpec"}]}}},
+  "io.k8s.api.core.v1.PodSpec": {"type": "object", "properties": {
+    "hostUsers": {"type": "boolean"},
+    "affinity": {"allOf": [{"$ref": "#/components/schemas/io.k8s.api.core.v1.Affinity"}]}}},
+  "io.k8s.api.batch.v1.JobSpec": {"type": "object", "properties": {"parallelism": {"type": "integer"}}}
+}}}
+`
+
+func fixtureWorkloadTypes(t *testing.T) *sharedTypes {
+	t.Helper()
+	shared := fixtureSharedTypes(t, nil)
+	workload, err := ReadOpenAPI([]byte(fixtureWorkloadAPI))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared.api.merge(workload)
+	shared.k8s.pins["apis__apps__v1"] = KubernetesAPIGroups[1].Pin("v1.0.0")
+	shared.k8s.pins["apis__batch__v1"] = KubernetesAPIGroups[2].Pin("v1.0.0")
+	return shared
+}
+
+// A built-in object the module applies is measured against its spec in
+// Kubernetes' own API, and a field holding a shared type is delegated to it,
+// type for type: the schema upstream's field refers to is the type's own.
+func TestSharedTypes_AnAPIObjectIsMeasuredAndDelegates(t *testing.T) {
+	md := fixtureSpec(t, map[string][]fixtureField{
+		"Spec":                            {{name: "replicas", jsonName: "replicas", typ: descriptorpb.FieldDescriptorProto_TYPE_INT32}, msgField("template", "template", "Template")},
+		"Template":                        {msgField("spec", "spec", "Pod")},
+		"Pod":                             {msgField("affinity", "affinity", "KubernetesCoreV1ApiAffinity"), {name: "host_users", jsonName: "hostUsers", typ: descriptorpb.FieldDescriptorProto_TYPE_BOOL}},
+		"KubernetesCoreV1ApiAffinity":     {msgField("node_affinity", "nodeAffinity", "KubernetesCoreV1ApiNodeAffinity")},
+		"KubernetesCoreV1ApiNodeAffinity": {str("required", "required"), {name: "weight", jsonName: "weight", typ: descriptorpb.FieldDescriptorProto_TYPE_INT32}},
+	}, nil)
+	spec := map[string]KubernetesSpecCensus{"KubernetesWorkloadFixture": CollectKubernetesSpecCensus(md, false)}
+	census := []KindSource{{Kind: "KubernetesWorkloadFixture", Objects: []ObjectSource{
+		{Label: "this", Resource: "kubernetes_deployment_v1", APIVersion: "apps/v1", Kind: "Deployment"},
+	}}}
+
+	acc, err := buildSourcesAccounting("kubernetes", census, spec, nil, &upstreamschemas.Store{}, fixtureWorkloadTypes(t), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(acc.Findings) != 0 {
+		t.Fatalf("the object is at total accounting:\n%s", strings.Join(findingDetails(acc), "\n"))
+	}
+	k := acc.Kinds[0]
+	if k.MatchedArgs != 2 || k.DelegatedArgs != 2 || strings.Join(k.DelegatedTo, ",") != "KubernetesCoreV1ApiAffinity" || !k.Accounted() {
+		t.Errorf("kind: %+v", k)
+	}
+	if len(k.Sources) != 1 || !strings.Contains(k.Sources[0], "apis__apps__v1_openapi.json@v1.0.0") {
+		t.Errorf("measured against %v, want the apps/v1 API", k.Sources)
+	}
+
+	// Without the Kubernetes API in the store, the object is a named gap.
+	missing, err := buildSourcesAccounting("kubernetes", census, spec, nil, &upstreamschemas.Store{}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsLine(findingDetails(missing), "kind:KubernetesWorkloadFixture", "kubernetes_deployment_v1.this applies a apps/v1 Deployment, whose Kubernetes API is not in the store") {
+		t.Errorf("missing API:\n%s", strings.Join(findingDetails(missing), "\n"))
+	}
+}
+
+// Two objects of one kind are keyed by their labels, and a helper object the
+// spec does not configure is judged internal, the Terraform lane's own
+// grammar.
+func TestSharedTypes_TwoObjectsOfOneKindAndAnInternalHelper(t *testing.T) {
+	md := fixtureSpec(t, map[string][]fixtureField{
+		"Spec": {{name: "parallelism", jsonName: "parallelism", typ: descriptorpb.FieldDescriptorProto_TYPE_INT32}},
+	}, nil)
+	spec := map[string]KubernetesSpecCensus{"KubernetesJobsFixture": CollectKubernetesSpecCensus(md, false)}
+	census := []KindSource{{Kind: "KubernetesJobsFixture", Objects: []ObjectSource{
+		{Label: "migrate", Resource: "kubernetes_job_v1", APIVersion: "batch/v1", Kind: "Job"},
+		{Label: "seed", Resource: "kubernetes_job_v1", APIVersion: "batch/v1", Kind: "Job"},
+	}}}
+	manifests := map[string]*Manifest{"KubernetesJobsFixture": {Resources: map[string]*ResourceManifest{
+		"api:seed": {Internal: "fixture: the seed Job is fixed by the module"},
+	}}}
+	acc, err := buildSourcesAccounting("kubernetes", census, spec, manifests, &upstreamschemas.Store{}, fixtureWorkloadTypes(t), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(acc.Findings) != 0 {
+		t.Fatalf("findings:\n%s", strings.Join(findingDetails(acc), "\n"))
+	}
+	k := acc.Kinds[0]
+	if strings.Join(k.InternalResources, ",") != "api:seed" || k.MatchedArgs != 1 {
+		t.Errorf("kind: %+v", k)
 	}
 }

@@ -83,20 +83,17 @@ const exactLibraryPrefix = "KubernetesCoreV1Api"
 // selector, object metadata).
 var exactLibraryGroups = []string{"io.k8s.api.core.v1.", "io.k8s.apimachinery.pkg.apis.meta.v1."}
 
-// kubernetesCoreAPISource is where Kubernetes publishes the OpenAPI v3
-// document of its core/v1 API, for a release tag.
-const kubernetesCoreAPISource = "https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/api__v1_openapi.json"
-
 // KubernetesCoreAPIPin is the pin of Kubernetes' published core/v1 OpenAPI
 // at a release ("v1.37.1").
 func KubernetesCoreAPIPin(version string) upstreamschemas.Pin {
-	return upstreamschemas.Pin{Kind: upstreamschemas.PinBundle, Source: kubernetesCoreAPISource, Version: version}
+	return KubernetesAPIGroups[0].Pin(version)
 }
 
 // SharedTypesManifest is the shared types' recorded judgment.
 type SharedTypesManifest struct {
-	// KubernetesAPI is the Kubernetes release the shared types are measured
-	// against ("v1.37.1"): the one place the version is written.
+	// KubernetesAPI is the Kubernetes release the catalog is measured
+	// against ("v1.37.1"): the shared types, and the built-in objects modules
+	// apply. The one place the version is written.
 	KubernetesAPI string `yaml:"kubernetesApi"`
 	// Types declares each curated message (by its name in
 	// dev.planton.kubernetes) that stands for a Kubernetes type. The exact
@@ -173,18 +170,16 @@ func (m *SharedTypesManifest) validate() error {
 	return nil
 }
 
-// sharedTypes resolves and measures the catalog's shared types against one
-// stored Kubernetes OpenAPI document.
+// sharedTypes resolves and measures the catalog's shared types against the
+// stored Kubernetes API.
 type sharedTypes struct {
 	// pkg is the proto package shared types live in (sharedTypesPackage;
 	// a test's fixture package in hermetic tests).
 	pkg      string
 	manifest *SharedTypesManifest
+	k8s      *kubernetesAPI
 	api      *OpenAPIDefinitions
-	// pin and docPath name the stored document measured against.
-	pin     upstreamschemas.Pin
-	docPath string
-	schemas map[string]*typeSchema
+	schemas  map[string]*typeSchema
 }
 
 // typeSchema is one named schema, walked once.
@@ -194,48 +189,24 @@ type typeSchema struct {
 	args  []Arg
 }
 
-// loadSharedTypes finds the stored document the manifest's kubernetesApi
-// names. A store holding the core API at another version only is measured
-// against what it holds, with a stale-pin finding; a store holding none is a
-// missing-definition finding, and no type is delegated.
+// loadSharedTypes loads the Kubernetes API at the release the manifest
+// names (loadKubernetesAPI's findings: a stale or missing pin) and checks
+// that every declared curated type names a schema it defines. Nil when the
+// catalog ships no manifest, or no group of the API is stored.
 func loadSharedTypes(manifest *SharedTypesManifest, store *upstreamschemas.Store) (*sharedTypes, []Finding, error) {
 	if manifest == nil {
 		return nil, nil, nil
 	}
-	want := KubernetesCoreAPIPin(manifest.KubernetesAPI)
-	var doc *upstreamschemas.Document
-	var others []upstreamschemas.Document
-	for _, d := range store.OpenAPIDocuments() {
-		switch {
-		case d.Pin == want:
-			d := d
-			doc = &d
-		case d.Pin.Family() == want.Family():
-			others = append(others, d)
-		}
-	}
-	var findings []Finding
-	if doc == nil {
-		if len(others) == 0 {
-			return nil, []Finding{{"definition:" + want.String(),
-				fmt.Sprintf("%s names Kubernetes %s, whose core/v1 OpenAPI is not in the store -- %s", SharedTypesManifestFileName, manifest.KubernetesAPI, regenerateDefinitions)}}, nil
-		}
-		sort.Slice(others, func(i, j int) bool { return others[i].Pin.Version < others[j].Pin.Version })
-		d := others[len(others)-1]
-		doc = &d
-		findings = append(findings, Finding{"definition:" + d.Pin.String(),
-			fmt.Sprintf("stale pin: %s names Kubernetes %s, but the store holds %s -- %s", SharedTypesManifestFileName, manifest.KubernetesAPI, d.Pin, regenerateDefinitions)})
-	}
-	api, err := ReadOpenAPI(doc.Body)
-	if err != nil {
-		return nil, nil, errors.Wrapf(err, "reading %s", doc.Path)
+	k, findings, err := loadKubernetesAPI(manifest.KubernetesAPI, store)
+	if err != nil || k == nil {
+		return nil, findings, err
 	}
 	for name, t := range manifest.Types {
-		if !api.Has(t.Upstream) {
-			return nil, nil, errors.Errorf("%s: type %s realizes %s, which Kubernetes %s does not define", SharedTypesManifestFileName, name, t.Upstream, doc.Pin.Version)
+		if !k.api.Has(t.Upstream) {
+			return nil, nil, errors.Errorf("%s: type %s realizes %s, which Kubernetes %s does not define", SharedTypesManifestFileName, name, t.Upstream, manifest.KubernetesAPI)
 		}
 	}
-	return &sharedTypes{pkg: sharedTypesPackage, manifest: manifest, api: api, pin: doc.Pin, docPath: doc.Path,
+	return &sharedTypes{pkg: sharedTypesPackage, manifest: manifest, k8s: k, api: k.api,
 		schemas: map[string]*typeSchema{}}, findings, nil
 }
 
@@ -502,7 +473,7 @@ func (s *sharedTypes) account(md protoreflect.MessageDescriptor) (KindAccounting
 	ka := accountKind(ModuleCensus{Kind: name, Resources: []string{up}}, specPaths, withoutCounterpart, schemas,
 		[]string{kubernetesSourceSchema}, kubernetesSourceSchema, s.manifest.Types[name] != nil, translated, nil)
 	ka.Upstream = up
-	ka.Sources = []string{s.pin.String()}
+	ka.Sources = []string{s.k8s.pinOf(up).String()}
 	recordDelegations(&ka, dels)
 	// A person reads the type's fields from the message, not from a spec.
 	for i, j := range ka.UncoveredSpecFields {

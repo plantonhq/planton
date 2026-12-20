@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**86 of 143 kinds measured; 22 at total accounting; 134 proven live.**
+**94 of 143 kinds measured; 22 at total accounting; 134 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -66,6 +66,8 @@ Every upstream definition measured, at the exact release it was taken from:
 | Release manifests | `https://raw.githubusercontent.com/agent-substrate/substrate/{{version}}/manifests/ate-install/generated/ate.dev_workerpools.yaml` | `v1.0.1` | 1 |
 | Release manifests | `https://raw.githubusercontent.com/istio/istio/{{version}}/manifests/charts/base/files/crd-all.gen.yaml` | `1.30.3` | 2 |
 | Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/api__v1_openapi.json` | `v1.37.1` | 39 |
+| Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/apis__apps__v1_openapi.json` | `v1.37.1` | 6 |
+| Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/apis__batch__v1_openapi.json` | `v1.37.1` | 5 |
 | Helm chart | `https://airflow.apache.org/airflow` | `1.22.0` | 1 |
 | Helm chart | `https://apache.github.io/spark-kubernetes-operator/spark-kubernetes-operator` | `1.8.0` | 1 |
 | Helm chart | `https://apache.github.io/superset/superset` | `0.22.4` | 1 |
@@ -148,10 +150,14 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesCloudNativePgOperator | `cloudnative-pg@0.29.0` | 69 | 6 | 0 | 0 | 0 | 2 | 61 | 11 | ❌ | ✅ pulumi, terraform |
 | KubernetesClusterAutoscaler | `cluster-autoscaler@9.59.0` | 118 | 0 | 0 | 0 | 0 | 0 | 118 | 65 | ❌ | ✅ pulumi, terraform |
 | KubernetesCnpgBarmanCloudPlugin | `plugin-barman-cloud@0.9.0` | 51 | 7 | 0 | 0 | 0 | 2 | 42 | 6 | ❌ | ✅ pulumi, terraform |
+| KubernetesCronJob | `apis__batch__v1_openapi.json@v1.37.1` | 940 | 7 | 0 | 0 | 0 | 0 | 933 | 605 | ❌ | partial: pulumi, terraform |
+| KubernetesDaemonSet | `apis__apps__v1_openapi.json@v1.37.1` | 884 | 3 | 0 | 0 | 0 | 0 | 881 | 590 | ❌ | partial: pulumi, terraform |
+| KubernetesDeployment | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 0 | 0 | 0 | 0 | 0 | 887 | 604 | ❌ | ✅ pulumi, terraform |
 | KubernetesDestinationRule | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesEnvoyFilter | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesExternalDns | `external-dns@1.21.1` | 141 | 18 | 0 | 0 | 0 | 5 | 118 | 48 | ❌ | ✅ pulumi, terraform |
 | KubernetesExternalSecretsOperator | `external-secrets@2.8.0` | 330 | 6 | 0 | 0 | 0 | 4 | 320 | 22 | ❌ | ✅ pulumi, terraform |
+| KubernetesFlagd | `apis__apps__v1_openapi.json@v1.37.1` | 887 | 1 | 0 | 0 | 0 | 0 | 886 | 142 | ❌ | ✅ pulumi, terraform |
 | KubernetesFlinkOperator | `flink-kubernetes-operator@1.15.0` | 78 | 3 | 0 | 0 | 0 | 0 | 75 | 19 | ❌ | ✅ pulumi, terraform |
 | KubernetesGatekeeper | `gatekeeper@3.23.0` | 251 | 1 | 0 | 0 | 0 | 3 | 247 | 44 | ❌ | ✅ pulumi, terraform |
 | KubernetesGateway | `standard-install.yaml@v1.6.1` | 45 | 45 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -160,7 +166,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesGhaRunnerScaleSetController | `gha-runner-scale-set-controller@0.14.2` | 30 | 6 | 0 | 0 | 0 | 1 | 23 | 23 | ❌ | ✅ pulumi, terraform |
 | KubernetesGkeComputeClass | `gke@1.36.4-gke.2046002` | 314 | 314 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, tofu |
 | KubernetesGoFeatureFlag | `relay-proxy@1.56.0` | 40 | 9 | 0 | 0 | 0 | 3 | 28 | 336 | ❌ | ✅ pulumi, terraform |
-| KubernetesGrafana | `grafana@12.8.0` | 386 | 4 | 0 | 0 | 0 | 1 | 381 | 79 | ❌ | ✅ pulumi, terraform |
+| KubernetesGrafana | `apis__batch__v1_openapi.json@v1.37.1`, `grafana@12.8.0` | 1293 | 4 | 0 | 0 | 0 | 1 | 1288 | 79 | ❌ | ✅ pulumi, terraform |
 | KubernetesGrpcRoute | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesHarbor | `harbor@1.19.1` | 504 | 22 | 0 | 0 | 0 | 4 | 478 | 111 | ❌ | ✅ pulumi, terraform |
 | KubernetesHelmRelease | `release:helm_release` (external) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
@@ -168,8 +174,10 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesIngressNginx | `ingress-nginx@4.15.1` | 345 | 1 | 0 | 0 | 0 | 1 | 343 | 55 | ❌ | ✅ pulumi, terraform |
 | KubernetesIstio | `base@1.30.3`, `cni@1.30.3`, `istiod@1.30.3`, `ztunnel@1.30.3` | 261 | 0 | 0 | 0 | 0 | 0 | 261 | 57 | ❌ | ✅ pulumi, terraform |
 | KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi |
+| KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 17 | 0 | 0 | 0 | 0 | 890 | 589 | ❌ | partial: pulumi, terraform |
 | KubernetesJupyterHub | `jupyterhub@4.4.0` | 366 | 5 | 0 | 0 | 0 | 1 | 360 | 85 | ❌ | ✅ pulumi, terraform |
 | KubernetesKafkaUi | `kafka-ui@1.6.4` | 73 | 1 | 0 | 0 | 0 | 2 | 70 | 30 | ❌ | ✅ pulumi, terraform |
+| KubernetesKarapace | `apis__apps__v1_openapi.json@v1.37.1`, `apis__apps__v1_openapi.json@v1.37.1` | 1774 | 2 | 0 | 0 | 0 | 0 | 1772 | 47 | ❌ | ✅ pulumi, terraform |
 | KubernetesKarpenter | `karpenter-crd@1.14.0`, `karpenter@1.14.0` | 86 | 0 | 0 | 0 | 0 | 1 | 85 | 37 | ❌ | partial: pulumi, tofu |
 | KubernetesKarpenterEc2NodeClass | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | partial: pulumi, tofu |
 | KubernetesKarpenterNodePool | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | partial: pulumi, tofu |
@@ -182,9 +190,10 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesLocust | `locust@0.35.0` | 112 | 6 | 0 | 0 | 0 | 1 | 105 | 50 | ❌ | ✅ pulumi, terraform |
 | KubernetesLoki | `loki@18.5.4` | 1908 | 4 | 0 | 0 | 0 | 1 | 1903 | 71 | ❌ | ✅ pulumi, terraform |
 | KubernetesMetricsServer | `metrics-server@3.13.1` | 107 | 8 | 0 | 0 | 0 | 3 | 96 | 17 | ❌ | ✅ pulumi, terraform |
+| KubernetesMlflow | `apis__apps__v1_openapi.json@v1.37.1`, `apis__batch__v1_openapi.json@v1.37.1` | 1827 | 0 | 0 | 0 | 0 | 0 | 1827 | 69 | ❌ | ✅ pulumi, terraform |
 | KubernetesNats | `nats@2.14.2` | 242 | 0 | 0 | 0 | 0 | 0 | 242 | 59 | ❌ | ✅ pulumi, terraform |
 | KubernetesNeo4j | `neo4j@2026.6.0` | 170 | 3 | 0 | 0 | 0 | 0 | 167 | 35 | ❌ | ✅ pulumi, terraform |
-| KubernetesOpenBao | `openbao@0.28.6` | 240 | 7 | 0 | 0 | 0 | 2 | 231 | 94 | ❌ | ✅ pulumi, terraform |
+| KubernetesOpenBao | `apis__batch__v1_openapi.json@v1.37.1`, `apis__batch__v1_openapi.json@v1.37.1`, `openbao@0.28.6` | 2087 | 7 | 0 | 0 | 0 | 2 | 2078 | 94 | ❌ | ✅ pulumi, terraform |
 | KubernetesOpenFga | `openfga@0.3.10` | 171 | 9 | 0 | 0 | 0 | 1 | 161 | 51 | ❌ | ✅ pulumi, terraform |
 | KubernetesOpenSearchOperator | `opensearch-operator@2.8.0` | 67 | 2 | 0 | 0 | 0 | 1 | 64 | 19 | ❌ | ✅ pulumi, terraform |
 | KubernetesOtelOperator | `opentelemetry-operator@0.120.0` | 141 | 1 | 0 | 0 | 0 | 0 | 140 | 23 | ❌ | ✅ pulumi, terraform |
@@ -204,6 +213,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesSignoz | `signoz@0.133.0` | 523 | 8 | 0 | 0 | 0 | 2 | 513 | 39 | ❌ | ✅ pulumi, terraform |
 | KubernetesSolrOperator | `solr-operator@0.9.1` | 33 | 4 | 0 | 0 | 0 | 2 | 27 | 17 | ❌ | ✅ pulumi, terraform |
 | KubernetesSparkOperator | `spark-kubernetes-operator@1.8.0` | 98 | 1 | 0 | 0 | 0 | 0 | 97 | 23 | ❌ | ✅ pulumi, terraform |
+| KubernetesStatefulSet | `apis__apps__v1_openapi.json@v1.37.1` | 954 | 3 | 0 | 0 | 0 | 0 | 951 | 603 | ❌ | partial: pulumi, terraform |
 | KubernetesStigmer | — | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | ❌ | ✅ pulumi, terraform |
 | KubernetesStrimziKafkaOperator | `strimzi-kafka-operator@1.1.0` | 113 | 13 | 0 | 0 | 0 | 5 | 95 | 8 | ❌ | ✅ pulumi, terraform |
 | KubernetesSuperset | `superset@0.22.4` | 29 | 7 | 0 | 0 | 0 | 0 | 22 | 59 | ❌ | ✅ pulumi, terraform |
@@ -808,6 +818,177 @@ and 133 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
+<details><summary>KubernetesCronJob — 1538 gaps</summary>
+
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.annotations`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.creationTimestamp`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.finalizers`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.generateName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.generation`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.labels`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.manager`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.operation`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.time`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.namespace`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.resourceVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.selfLink`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.uid`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.backoffLimit`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.backoffLimitPerIndex`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.completionMode`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.completions`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.managedBy`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.manualSelector`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.maxFailedIndexes`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.parallelism`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.action`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.containerName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.operator`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.values`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onPodConditions.status`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onPodConditions.type`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podReplacementPolicy`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.disruptionMode.all`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.disruptionMode.single`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimTemplateName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.schedulingConstraints.topology.key`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.schedulingPolicy.basic`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.schedulingPolicy.gang.minCount`
+
+and 1488 more — run `planton provider-parity --provider kubernetes --kind KubernetesCronJob`
+
+</details>
+
+<details><summary>KubernetesDaemonSet — 1471 gaps</summary>
+
+- unaccounted upstream setting `api:apps/v1/DaemonSet: selector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: selector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: selector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.annotations`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.finalizers`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.generateName`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.generation`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.labels`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.name`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.namespace`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.selfLink`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.metadata.uid`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.labelSelector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.labelSelector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.labelSelector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.labelSelector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.matchLabelKeys`
+- unaccounted upstream setting `api:apps/v1/DaemonSet: template.spec.affinity.podAffinity.preferredDuringSchedulingIgnoredDuringExecution.podAffinityTerm.mismatchLabelKeys`
+
+and 1421 more — run `planton provider-parity --provider kubernetes --kind KubernetesDaemonSet`
+
+</details>
+
+<details><summary>KubernetesDeployment — 1491 gaps</summary>
+
+- unaccounted upstream setting `api:apps/v1/Deployment: minReadySeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: paused`
+- unaccounted upstream setting `api:apps/v1/Deployment: progressDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: replicas`
+- unaccounted upstream setting `api:apps/v1/Deployment: revisionHistoryLimit`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxSurge`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxUnavailable`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.type`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.annotations`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.finalizers`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generateName`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.labels`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.namespace`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.selfLink`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+
+and 1441 more — run `planton provider-parity --provider kubernetes --kind KubernetesDeployment`
+
+</details>
+
 <details><summary>KubernetesDestinationRule — 1 gap</summary>
 
 - not measured: networking.istio.io/DestinationRule's definition is not in the store -- once the spec mirrors it, add it with `make generate-kubernetes-schemas KIND=KubernetesDestinationRule` (for a definition a platform serves, capture it by hand into pkg/kubernetes/upstreamschemas/definitions)
@@ -931,6 +1112,63 @@ and 117 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:external-secrets: certController.priorityClassName`
 
 and 293 more — run `planton provider-parity --provider kubernetes --kind KubernetesExternalSecretsOperator`
+
+</details>
+
+<details><summary>KubernetesFlagd — 1028 gaps</summary>
+
+- unaccounted upstream setting `api:apps/v1/Deployment: minReadySeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: paused`
+- unaccounted upstream setting `api:apps/v1/Deployment: progressDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: revisionHistoryLimit`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxSurge`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxUnavailable`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.type`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.annotations`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.finalizers`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generateName`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.labels`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.namespace`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.selfLink`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.operator`
+
+and 978 more — run `planton provider-parity --provider kubernetes --kind KubernetesFlagd`
 
 </details>
 
@@ -1199,60 +1437,60 @@ and 316 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesGrafana — 461 gaps</summary>
+<details><summary>KubernetesGrafana — 1368 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
-- unaccounted upstream setting `values:grafana: admin.existingSecret`
-- unaccounted upstream setting `values:grafana: admin.passwordKey`
-- unaccounted upstream setting `values:grafana: admin.userKey`
-- unaccounted upstream setting `values:grafana: adminUser`
-- unaccounted upstream setting `values:grafana: affinity`
-- unaccounted upstream setting `values:grafana: alerting`
-- unaccounted upstream setting `values:grafana: assertNoLeakedSecrets`
-- unaccounted upstream setting `values:grafana: automountServiceAccountToken`
-- unaccounted upstream setting `values:grafana: autoscaling.behavior`
-- unaccounted upstream setting `values:grafana: autoscaling.enabled`
-- unaccounted upstream setting `values:grafana: autoscaling.maxReplicas`
-- unaccounted upstream setting `values:grafana: autoscaling.minReplicas`
-- unaccounted upstream setting `values:grafana: autoscaling.targetCPU`
-- unaccounted upstream setting `values:grafana: autoscaling.targetMemory`
-- unaccounted upstream setting `values:grafana: containerSecurityContext.allowPrivilegeEscalation`
-- unaccounted upstream setting `values:grafana: containerSecurityContext.capabilities.drop`
-- unaccounted upstream setting `values:grafana: containerSecurityContext.privileged`
-- unaccounted upstream setting `values:grafana: containerSecurityContext.seccompProfile.type`
-- unaccounted upstream setting `values:grafana: createConfigmap`
-- unaccounted upstream setting `values:grafana: dashboardProviders`
-- unaccounted upstream setting `values:grafana: dashboards`
-- unaccounted upstream setting `values:grafana: dashboardsConfigMaps`
-- unaccounted upstream setting `values:grafana: datasources`
-- unaccounted upstream setting `values:grafana: defaultCurlOptions`
-- unaccounted upstream setting `values:grafana: deploymentStrategy.type`
-- unaccounted upstream setting `values:grafana: dnsConfig`
-- unaccounted upstream setting `values:grafana: dnsPolicy`
-- unaccounted upstream setting `values:grafana: downloadDashboards.env`
-- unaccounted upstream setting `values:grafana: downloadDashboards.envFromSecret`
-- unaccounted upstream setting `values:grafana: downloadDashboards.envValueFrom`
-- unaccounted upstream setting `values:grafana: downloadDashboards.resources`
-- unaccounted upstream setting `values:grafana: downloadDashboards.securityContext.allowPrivilegeEscalation`
-- unaccounted upstream setting `values:grafana: downloadDashboards.securityContext.capabilities.drop`
-- unaccounted upstream setting `values:grafana: downloadDashboards.securityContext.seccompProfile.type`
-- unaccounted upstream setting `values:grafana: downloadDashboardsImage.pullPolicy`
-- unaccounted upstream setting `values:grafana: downloadDashboardsImage.registry`
-- unaccounted upstream setting `values:grafana: downloadDashboardsImage.repository`
-- unaccounted upstream setting `values:grafana: downloadDashboardsImage.sha`
-- unaccounted upstream setting `values:grafana: downloadDashboardsImage.tag`
-- unaccounted upstream setting `values:grafana: enableKubeBackwardCompatibility`
-- unaccounted upstream setting `values:grafana: enableServiceLinks`
-- unaccounted upstream setting `values:grafana: env`
-- unaccounted upstream setting `values:grafana: envFromConfigMaps`
-- unaccounted upstream setting `values:grafana: envFromSecret`
-- unaccounted upstream setting `values:grafana: envFromSecrets`
-- unaccounted upstream setting `values:grafana: envRenderSecret`
-- unaccounted upstream setting `values:grafana: envValueFrom`
-- unaccounted upstream setting `values:grafana: extraConfigmapMounts`
-- unaccounted upstream setting `values:grafana: extraContainerVolumes`
+- unaccounted upstream setting `api:batch/v1/Job: activeDeadlineSeconds`
+- unaccounted upstream setting `api:batch/v1/Job: backoffLimit`
+- unaccounted upstream setting `api:batch/v1/Job: backoffLimitPerIndex`
+- unaccounted upstream setting `api:batch/v1/Job: completionMode`
+- unaccounted upstream setting `api:batch/v1/Job: completions`
+- unaccounted upstream setting `api:batch/v1/Job: managedBy`
+- unaccounted upstream setting `api:batch/v1/Job: manualSelector`
+- unaccounted upstream setting `api:batch/v1/Job: maxFailedIndexes`
+- unaccounted upstream setting `api:batch/v1/Job: parallelism`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.action`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.onExitCodes.containerName`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.onExitCodes.operator`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.onExitCodes.values`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.onPodConditions.status`
+- unaccounted upstream setting `api:batch/v1/Job: podFailurePolicy.rules.onPodConditions.type`
+- unaccounted upstream setting `api:batch/v1/Job: podReplacementPolicy`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.disruptionMode.all`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.disruptionMode.single`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.name`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.resourceClaimName`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.resourceClaimTemplateName`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingConstraints.topology.key`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingPolicy.basic`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingPolicy.gang.minCount`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.key`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.values`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchLabels`
+- unaccounted upstream setting `api:batch/v1/Job: successPolicy.rules.succeededCount`
+- unaccounted upstream setting `api:batch/v1/Job: successPolicy.rules.succeededIndexes`
+- unaccounted upstream setting `api:batch/v1/Job: suspend`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.annotations`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.finalizers`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.generateName`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.generation`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.labels`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.name`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.namespace`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.apiVersion`
 
-and 411 more — run `planton provider-parity --provider kubernetes --kind KubernetesGrafana`
+and 1318 more — run `planton provider-parity --provider kubernetes --kind KubernetesGrafana`
 
 </details>
 
@@ -1496,6 +1734,63 @@ and 287 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
+<details><summary>KubernetesJob — 1479 gaps</summary>
+
+- unaccounted upstream setting `api:batch/v1/Job: managedBy`
+- unaccounted upstream setting `api:batch/v1/Job: manualSelector`
+- unaccounted upstream setting `api:batch/v1/Job: podReplacementPolicy`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.disruptionMode.all`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.disruptionMode.single`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.name`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.resourceClaimName`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.resourceClaims.resourceClaimTemplateName`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingConstraints.topology.key`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingPolicy.basic`
+- unaccounted upstream setting `api:batch/v1/Job: scheduling.schedulingPolicy.gang.minCount`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.key`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchExpressions.values`
+- unaccounted upstream setting `api:batch/v1/Job: selector.matchLabels`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.annotations`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.finalizers`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.generateName`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.generation`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.labels`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.name`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.namespace`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.selfLink`
+- unaccounted upstream setting `api:batch/v1/Job: template.metadata.uid`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:batch/v1/Job: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+
+and 1429 more — run `planton provider-parity --provider kubernetes --kind KubernetesJob`
+
+</details>
+
 <details><summary>KubernetesJupyterHub — 446 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
@@ -1607,6 +1902,63 @@ and 396 more — run `planton provider-parity --provider kubernetes --kind Kuber
 - unaccounted upstream setting `values:kafka-ui: probes.startup.timeoutSeconds`
 
 and 51 more — run `planton provider-parity --provider kubernetes --kind KubernetesKafkaUi`
+
+</details>
+
+<details><summary>KubernetesKarapace — 1819 gaps</summary>
+
+- unaccounted upstream setting `api:registry: minReadySeconds`
+- unaccounted upstream setting `api:registry: paused`
+- unaccounted upstream setting `api:registry: progressDeadlineSeconds`
+- unaccounted upstream setting `api:registry: revisionHistoryLimit`
+- unaccounted upstream setting `api:registry: selector.matchExpressions.key`
+- unaccounted upstream setting `api:registry: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:registry: selector.matchExpressions.values`
+- unaccounted upstream setting `api:registry: selector.matchLabels`
+- unaccounted upstream setting `api:registry: strategy.rollingUpdate.maxSurge`
+- unaccounted upstream setting `api:registry: strategy.rollingUpdate.maxUnavailable`
+- unaccounted upstream setting `api:registry: strategy.type`
+- unaccounted upstream setting `api:registry: template.metadata.annotations`
+- unaccounted upstream setting `api:registry: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:registry: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:registry: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:registry: template.metadata.finalizers`
+- unaccounted upstream setting `api:registry: template.metadata.generateName`
+- unaccounted upstream setting `api:registry: template.metadata.generation`
+- unaccounted upstream setting `api:registry: template.metadata.labels`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:registry: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:registry: template.metadata.name`
+- unaccounted upstream setting `api:registry: template.metadata.namespace`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:registry: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:registry: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:registry: template.metadata.selfLink`
+- unaccounted upstream setting `api:registry: template.metadata.uid`
+- unaccounted upstream setting `api:registry: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+- unaccounted upstream setting `api:registry: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.operator`
+
+and 1769 more — run `planton provider-parity --provider kubernetes --kind KubernetesKarapace`
 
 </details>
 
@@ -2135,6 +2487,63 @@ and 64 more — run `planton provider-parity --provider kubernetes --kind Kubern
 
 </details>
 
+<details><summary>KubernetesMlflow — 1896 gaps</summary>
+
+- unaccounted upstream setting `api:apps/v1/Deployment: minReadySeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: paused`
+- unaccounted upstream setting `api:apps/v1/Deployment: progressDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: replicas`
+- unaccounted upstream setting `api:apps/v1/Deployment: revisionHistoryLimit`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: selector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxSurge`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.rollingUpdate.maxUnavailable`
+- unaccounted upstream setting `api:apps/v1/Deployment: strategy.type`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.annotations`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.finalizers`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generateName`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.generation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.labels`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.namespace`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.selfLink`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.metadata.uid`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/Deployment: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+
+and 1846 more — run `planton provider-parity --provider kubernetes --kind KubernetesMlflow`
+
+</details>
+
 <details><summary>KubernetesNats — 301 gaps</summary>
 
 - unaccounted upstream setting `values:nats: config.cluster.enabled`
@@ -2249,60 +2658,60 @@ and 152 more — run `planton provider-parity --provider kubernetes --kind Kuber
 
 </details>
 
-<details><summary>KubernetesOpenBao — 326 gaps</summary>
+<details><summary>KubernetesOpenBao — 2173 gaps</summary>
 
 - waiting on the shared type ContainerResources, which is not at total accounting (see Shared types)
-- unaccounted upstream setting `values:openbao: csi.agent.enabled`
-- unaccounted upstream setting `values:openbao: csi.agent.extraArgs`
-- unaccounted upstream setting `values:openbao: csi.agent.image.pullPolicy`
-- unaccounted upstream setting `values:openbao: csi.agent.image.repository`
-- unaccounted upstream setting `values:openbao: csi.agent.image.tag`
-- unaccounted upstream setting `values:openbao: csi.agent.logFormat`
-- unaccounted upstream setting `values:openbao: csi.agent.logLevel`
-- unaccounted upstream setting `values:openbao: csi.agent.resources`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.annotations`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.extraLabels`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.kubeletRootDir`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.providersDir`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.securityContext.container`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.securityContext.pod`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.updateStrategy.maxUnavailable`
-- unaccounted upstream setting `values:openbao: csi.daemonSet.updateStrategy.type`
-- unaccounted upstream setting `values:openbao: csi.debug`
-- unaccounted upstream setting `values:openbao: csi.enabled`
-- unaccounted upstream setting `values:openbao: csi.extraArgs`
-- unaccounted upstream setting `values:openbao: csi.image.pullPolicy`
-- unaccounted upstream setting `values:openbao: csi.image.repository`
-- unaccounted upstream setting `values:openbao: csi.image.tag`
-- unaccounted upstream setting `values:openbao: csi.livenessProbe.failureThreshold`
-- unaccounted upstream setting `values:openbao: csi.livenessProbe.initialDelaySeconds`
-- unaccounted upstream setting `values:openbao: csi.livenessProbe.periodSeconds`
-- unaccounted upstream setting `values:openbao: csi.livenessProbe.successThreshold`
-- unaccounted upstream setting `values:openbao: csi.livenessProbe.timeoutSeconds`
-- unaccounted upstream setting `values:openbao: csi.pod.affinity`
-- unaccounted upstream setting `values:openbao: csi.pod.annotations`
-- unaccounted upstream setting `values:openbao: csi.pod.extraLabels`
-- unaccounted upstream setting `values:openbao: csi.pod.nodeSelector`
-- unaccounted upstream setting `values:openbao: csi.pod.tolerations`
-- unaccounted upstream setting `values:openbao: csi.priorityClassName`
-- unaccounted upstream setting `values:openbao: csi.readinessProbe.failureThreshold`
-- unaccounted upstream setting `values:openbao: csi.readinessProbe.initialDelaySeconds`
-- unaccounted upstream setting `values:openbao: csi.readinessProbe.periodSeconds`
-- unaccounted upstream setting `values:openbao: csi.readinessProbe.successThreshold`
-- unaccounted upstream setting `values:openbao: csi.readinessProbe.timeoutSeconds`
-- unaccounted upstream setting `values:openbao: csi.resources`
-- unaccounted upstream setting `values:openbao: csi.serviceAccount.annotations`
-- unaccounted upstream setting `values:openbao: csi.serviceAccount.extraLabels`
-- unaccounted upstream setting `values:openbao: csi.volumeMounts`
-- unaccounted upstream setting `values:openbao: csi.volumes`
-- unaccounted upstream setting `values:openbao: global.enabled`
-- unaccounted upstream setting `values:openbao: global.externalBaoAddr`
-- unaccounted upstream setting `values:openbao: global.externalVaultAddr`
-- unaccounted upstream setting `values:openbao: global.imagePullSecrets`
-- unaccounted upstream setting `values:openbao: global.namespace`
-- unaccounted upstream setting `values:openbao: global.openshift`
+- unaccounted upstream setting `api:batch/v1/CronJob: concurrencyPolicy`
+- unaccounted upstream setting `api:batch/v1/CronJob: failedJobsHistoryLimit`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.annotations`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.creationTimestamp`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.finalizers`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.generateName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.generation`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.labels`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.manager`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.operation`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.managedFields.time`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.namespace`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.resourceVersion`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.selfLink`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.metadata.uid`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.backoffLimit`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.backoffLimitPerIndex`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.completionMode`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.completions`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.managedBy`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.manualSelector`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.maxFailedIndexes`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.parallelism`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.action`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.containerName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.operator`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onExitCodes.values`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onPodConditions.status`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podFailurePolicy.rules.onPodConditions.type`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.podReplacementPolicy`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.disruptionMode.all`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.disruptionMode.single`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.name`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimName`
+- unaccounted upstream setting `api:batch/v1/CronJob: jobTemplate.spec.scheduling.resourceClaims.resourceClaimTemplateName`
 
-and 276 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenBao`
+and 2123 more — run `planton provider-parity --provider kubernetes --kind KubernetesOpenBao`
 
 </details>
 
@@ -2879,6 +3288,63 @@ and 70 more — run `planton provider-parity --provider kubernetes --kind Kubern
 
 </details>
 
+<details><summary>KubernetesStatefulSet — 1554 gaps</summary>
+
+- unaccounted upstream setting `api:apps/v1/StatefulSet: minReadySeconds`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: persistentVolumeClaimRetentionPolicy.whenDeleted`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: persistentVolumeClaimRetentionPolicy.whenScaled`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: replicas`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: revisionHistoryLimit`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: selector.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: selector.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: selector.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: selector.matchLabels`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: serviceName`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.annotations`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.creationTimestamp`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.deletionGracePeriodSeconds`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.deletionTimestamp`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.finalizers`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.generateName`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.generation`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.labels`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.apiVersion`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.fieldsType`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.fieldsV1`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.manager`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.operation`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.subresource`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.managedFields.time`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.name`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.namespace`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.apiVersion`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.blockOwnerDeletion`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.controller`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.kind`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.name`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.ownerReferences.uid`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.resourceVersion`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.selfLink`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.metadata.uid`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.activeDeadlineSeconds`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.preference.matchFields.values`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution.weight`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.key`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.operator`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchExpressions.values`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.key`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.operator`
+- unaccounted upstream setting `api:apps/v1/StatefulSet: template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.matchFields.values`
+
+and 1504 more — run `planton provider-parity --provider kubernetes --kind KubernetesStatefulSet`
+
+</details>
+
 <details><summary>KubernetesStigmer — 1 gap</summary>
 
 - helm_release.operator is not measured: the version is the user's choice: `var.spec.version` has no default -- when no upstream can be named by design, record an external judgment under "release:operator" in the kind's provider-parity.yaml
@@ -3304,11 +3770,7 @@ with what would make it measurable.
 | KubernetesClusterIssuer | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (cert-manager.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesCertManager) install them |
 | KubernetesClusterSecretStore | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesExternalSecretsOperator) install them |
 | KubernetesConfigMap | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
-| KubernetesCronJob | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition |
-| KubernetesDaemonSet | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition |
-| KubernetesDeployment | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition |
 | KubernetesExternalSecret | the module renders custom resources (external-secrets.io/v1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesExternalSecretsOperator) install them |
-| KubernetesFlagd | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (monitoring.coreos.com/v1) that no kubernetes_manifest_projection ties to an upstream definition |
 | KubernetesFlagdFlagFile | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesFlinkDeployment | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (flink.apache.org/v1beta1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesFlinkOperator) install them |
 | KubernetesGatewayApiCrds | installs upstream's release manifests, which it downloads (data "http"): the definitions they carry are measured where they are used, by the kinds that render them, and the kind's own settings configure the manifests, which publish no schema to measure them against |
@@ -3317,18 +3779,15 @@ with what would make it measurable.
 | KubernetesIngress | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesIssuer | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (cert-manager.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesCertManager) install them |
 | KubernetesIstioBaseCrds | installs upstream's release manifests, which it downloads (data "http"): the definitions they carry are measured where they are used, by the kinds that render them, and the kind's own settings configure the manifests, which publish no schema to measure them against |
-| KubernetesJob | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition |
 | KubernetesKafka | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (kafka.strimzi.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesStrimziKafkaOperator) install them |
 | KubernetesKafkaConnect | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (kafka.strimzi.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesKafka) install them |
 | KubernetesKafkaConnector | the module renders custom resources (kafka.strimzi.io/v1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesKafkaConnect) install them |
 | KubernetesKafkaMirrorMaker2 | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (kafka.strimzi.io/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesKafka) install them |
 | KubernetesKafkaTopic | the module renders custom resources (kafka.strimzi.io/v1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesKafka) install them |
 | KubernetesKafkaUser | the module renders custom resources (kafka.strimzi.io/v1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesKafka) install them |
-| KubernetesKarapace | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesKeycloak | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (k8s.keycloak.org/v2beta1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesKeycloakOperator, KubernetesPostgres) install them |
 | KubernetesKeycloakOperator | installs upstream's release manifests, which it downloads (data "http"): the definitions they carry are measured where they are used, by the kinds that render them, and the kind's own settings configure the manifests, which publish no schema to measure them against |
 | KubernetesManifest | the module applies manifests the spec supplies (or whose apiVersion it computes), so which definitions they use is the user's choice and none can be read from the module |
-| KubernetesMlflow | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (monitoring.coreos.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesPostgres, KubernetesSeaweedFs) install them |
 | KubernetesMongodb | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (psmdb.percona.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesPerconaMongoOperator) install them |
 | KubernetesMysql | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (pxc.percona.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesPerconaMysqlOperator) install them |
 | KubernetesNamespace | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
@@ -3350,7 +3809,6 @@ with what would make it measurable.
 | KubernetesService | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesServiceAccount | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesSolr | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (solr.apache.org/v1beta1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesSolrOperator) install them |
-| KubernetesStatefulSet | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (external-secrets.io/v1) that no kubernetes_manifest_projection ties to an upstream definition |
 | KubernetesStorageClass | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesTekton | the module renders custom resources (operator.tekton.dev/v1alpha1) but the kind declares no kubernetes_manifest_projection, so no upstream definition is tied to it; its prerequisites (KubernetesTektonOperator) install them |
 | KubernetesTektonOperator | installs upstream's release manifests, which it downloads (data "http"): the definitions they carry are measured where they are used, by the kinds that render them, and the kind's own settings configure the manifests, which publish no schema to measure them against |

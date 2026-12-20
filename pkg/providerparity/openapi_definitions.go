@@ -50,6 +50,17 @@ func ReadOpenAPI(body []byte) (*OpenAPIDefinitions, error) {
 	return &OpenAPIDefinitions{root: &root}, nil
 }
 
+// merge adds other's named schemas that d does not hold. Kubernetes' group
+// documents each carry the core/v1 types they reference, identical across
+// documents, so the first copy stands.
+func (d *OpenAPIDefinitions) merge(other *OpenAPIDefinitions) {
+	for name, s := range other.root.Components.Schemas {
+		if _, ok := d.root.Components.Schemas[name]; !ok {
+			d.root.Components.Schemas[name] = s
+		}
+	}
+}
+
 // Has reports whether the document names a schema.
 func (d *OpenAPIDefinitions) Has(name string) bool {
 	return d.root.Components.Schemas[name] != nil

@@ -18,11 +18,13 @@
 //     crds/ directories, subcharts included, then their templates), its
 //     derived CRD sources (local.helm_crds_args), or the manifests its
 //     `data "http"` blocks download.
-//   - definitions/openapi/kubernetes-core-v1@<version>.yaml: the OpenAPI v3
-//     document Kubernetes publishes for its core/v1 API, at the release
+//   - definitions/openapi/kubernetes-<group>-<version>@<release>.yaml: the
+//     OpenAPI v3 document Kubernetes publishes for each API group the catalog
+//     is measured against (core/v1, apps/v1, batch/v1;
+//     providerparity.KubernetesAPIGroups), at the release
 //     catalog/kubernetes/shared-types-parity.yaml names (kubernetesApi): the
-//     definition of Kubernetes' own types, which the catalog's shared types
-//     are measured against.
+//     definition of Kubernetes' own types and of the built-in objects
+//     modules apply.
 //
 // The version is never chosen here. Every pin comes from what each module
 // installs when its manifest sets nothing, as providerparity's
@@ -412,24 +414,26 @@ func (d *distiller) bundle(installerKind string, pin upstreamschemas.Pin) ([]hel
 // Kubernetes' own API
 // ---------------------------------------------------------------------------
 
-// kubernetesAPI writes the OpenAPI document Kubernetes publishes for its
-// core/v1 API, at the release the shared types' manifest names. It is staged
-// on every run, so the sweep keeps it; a failed fetch keeps what the store
-// holds.
+// kubernetesAPI writes the OpenAPI document Kubernetes publishes for each
+// API group the catalog is measured against, at the release the shared
+// types' manifest names. Each is staged on every run, so the sweep keeps it;
+// a failed fetch keeps what the store holds.
 func (d *distiller) kubernetesAPI(manifest *providerparity.SharedTypesManifest) {
 	if manifest == nil {
 		return
 	}
-	pin := providerparity.KubernetesCoreAPIPin(manifest.KubernetesAPI)
-	body, err := d.get(pin.BundleURL())
-	if err != nil {
-		d.fail(pin.Family(), "", fmt.Sprintf("%s: %v", pin, err))
-		return
+	for _, g := range providerparity.KubernetesAPIGroups {
+		pin := g.Pin(manifest.KubernetesAPI)
+		body, err := d.get(pin.BundleURL())
+		if err != nil {
+			d.fail(pin.Family(), "", fmt.Sprintf("%s: %v", pin, err))
+			continue
+		}
+		d.add(filepath.Join("openapi", g.FileName()+"@"+pin.Version+".yaml"),
+			upstreamschemas.Header(pin, upstreamschemas.OpenAPI, wrap("Kubernetes' published OpenAPI v3 for its "+g.Name()+" API, at "+pin.Version+
+				", the release catalog/kubernetes/"+providerparity.SharedTypesManifestFileName+" names (kubernetesApi). "+regenerate)),
+			body)
 	}
-	d.add(filepath.Join("openapi", "kubernetes-core-v1@"+pin.Version+".yaml"),
-		upstreamschemas.Header(pin, upstreamschemas.OpenAPI, wrap("Kubernetes' published OpenAPI v3 for its core/v1 API, at "+pin.Version+
-			", the release catalog/kubernetes/"+providerparity.SharedTypesManifestFileName+" names (kubernetesApi). "+regenerate)),
-		body)
 }
 
 // get fetches one document as published.

@@ -144,7 +144,7 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			manifest = &Manifest{}
 		}
 		spec := specs[ks.Kind]
-		sources, gaps, external, err := kindSources(ks, byKind, store, manifest, used)
+		sources, gaps, external, err := kindSources(ks, byKind, store, manifest, used, shared)
 		if err != nil {
 			return Accounting{}, err
 		}
@@ -198,13 +198,18 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			blocks[s.key] = s.block
 			measured = append(measured, s.pin.String())
 			pins[s.pin.String()] = true
-			// Only a chart's values are delegated to shared types: a
-			// custom resource's definition inlines its own copy of a
-			// Kubernetes type, and is matched against it exactly.
-			if shared == nil || !strings.HasPrefix(s.key, "values:") {
+			// A chart's values and a Kubernetes API object are delegated to
+			// shared types: a chart declares Kubernetes' own types as
+			// opaque values or examples, and an API object's fields ARE
+			// Kubernetes' types (delegated type for type, by the schema
+			// each refers to). A custom resource's definition inlines its
+			// own copy of a Kubernetes type, at its own Kubernetes version,
+			// and is matched against it exactly.
+			isValues, isAPI := strings.HasPrefix(s.key, "values:"), strings.HasPrefix(s.key, "api:")
+			if shared == nil || (!isValues && !isAPI) {
 				continue
 			}
-			block, sd, taken, gaps, err := shared.delegate(s.block, translated.Resources[s.key], spec, nil, true)
+			block, sd, taken, gaps, err := shared.delegate(s.block, translated.Resources[s.key], spec, s.refs, isValues)
 			if err != nil {
 				return Accounting{}, errors.Wrapf(err, "%s: delegating %s", ks.Kind, s.key)
 			}
@@ -216,7 +221,9 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			for _, g := range gaps {
 				delegationGaps = append(delegationGaps, s.key+": "+g)
 			}
-			delegationGaps = append(delegationGaps, shared.opaqueWithoutType(s.key, block, translated.Resources[s.key], spec)...)
+			if isValues {
+				delegationGaps = append(delegationGaps, shared.opaqueWithoutType(s.key, block, translated.Resources[s.key], spec)...)
+			}
 		}
 		for _, d := range dels {
 			typesUsed[string(d.message.FullName())] = d.message
@@ -268,15 +275,17 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 	}
 
 	if shared != nil {
-		used[shared.docPath] = true
+		for _, p := range shared.k8s.docPaths {
+			used[p] = true
+		}
 		types, findings, err := shared.measure(typesUsed)
 		if err != nil {
 			return Accounting{}, err
 		}
 		acc.SharedTypes = types
 		acc.Findings = append(acc.Findings, findings...)
-		if len(types) > 0 {
-			pins[shared.pin.String()] = true
+		for _, t := range types {
+			pins[t.Sources[0]] = true
 		}
 		waitingOn(acc.Kinds, types)
 	}
@@ -301,15 +310,44 @@ type measuredSource struct {
 	key   string
 	pin   upstreamschemas.Pin
 	block *Block
+	// refs is set on a Kubernetes API object: each position's named schema,
+	// so a field holding a shared type is delegated type for type.
+	refs map[string]string
 }
 
 // kindSources resolves a kind's census entry to the stored definitions it is
 // measured against. gaps are the lane's own findings for the kind (missing
 // definitions, stale pins, unresolved releases); external are source keys the
 // manifest judges external.
-func kindSources(ks KindSource, byKind map[string]KindSource, store *upstreamschemas.Store, manifest *Manifest, used map[string]bool) ([]measuredSource, []string, []string, error) {
+func kindSources(ks KindSource, byKind map[string]KindSource, store *upstreamschemas.Store, manifest *Manifest, used map[string]bool, shared *sharedTypes) ([]measuredSource, []string, []string, error) {
 	var sources []measuredSource
 	var gaps, external []string
+
+	// A built-in object the module applies is keyed by what it is, or by its
+	// resource label when the module applies two of one kind (the rule
+	// values: keys follow).
+	objects := map[string]int{}
+	for _, o := range ks.Objects {
+		objects[o.APIVersion+"/"+o.Kind]++
+	}
+	for _, o := range ks.Objects {
+		key := "api:" + o.APIVersion + "/" + o.Kind
+		if objects[o.APIVersion+"/"+o.Kind] > 1 {
+			key = "api:" + o.Label
+		}
+		group, ok := kubernetesAPIGroupOf(o.APIVersion)
+		schema := group.Schemas + o.Kind + "Spec"
+		if !ok || shared == nil || !shared.api.Has(schema) {
+			gaps = append(gaps, fmt.Sprintf("%s.%s applies a %s %s, whose Kubernetes API is not in the store -- name the release in catalog/kubernetes/%s (kubernetesApi) and %s",
+				o.Resource, o.Label, o.APIVersion, o.Kind, SharedTypesManifestFileName, regenerateDefinitions))
+			continue
+		}
+		ts, err := shared.schema(schema)
+		if err != nil {
+			return nil, nil, nil, errors.Wrapf(err, "%s: reading %s", ks.Kind, schema)
+		}
+		sources = append(sources, measuredSource{key: key, pin: shared.k8s.pinOf(schema), block: ts.block, refs: ts.refs})
+	}
 
 	charts := map[string]int{}
 	for _, r := range ks.Releases {

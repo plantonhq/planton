@@ -125,8 +125,10 @@ func sourcesFixture() (Accounting, map[string]E2EProof) {
 				SourceGaps:          []string{"stale pin: helm_release.widget installs widget-operator@1.2.4"}},
 		},
 		SharedTypes: []KindAccounting{
-			{Kind: "KubernetesCoreV1ApiToleration", Upstream: "io.k8s.api.core.v1.Toleration", TotalArgs: 5, MatchedArgs: 5},
+			{Kind: "KubernetesCoreV1ApiToleration", Upstream: "io.k8s.api.core.v1.Toleration", TotalArgs: 5, MatchedArgs: 5,
+				Sources: []string{KubernetesCoreAPIPin("v1.37.1").String()}},
 			{Kind: "PartialResources", Upstream: "io.k8s.api.core.v1.ResourceRequirements", TotalArgs: 4, MatchedArgs: 2,
+				Sources:         []string{KubernetesCoreAPIPin("v1.37.1").String()},
 				UnaccountedArgs: []string{"io.k8s.api.core.v1.ResourceRequirements: claims.name"}},
 		},
 	}
