@@ -55,7 +55,10 @@ message KubernetesMongodbRestoreSpec {
     (buf.validate.field).required = true
   ];
 
-  // A backup the cluster knows, by its PerconaServerMongoDBBackup name.
+  // A backup the cluster knows, by its PerconaServerMongoDBBackup name. List
+  // them, newest last, with `kubectl get psmdb-backup -n <namespace>
+  // --sort-by=.status.completed`; a scheduled task's backups are named after
+  // the task and the time.
   string backup_name = 3 [(dev.planton.shared.options.essential) = true];
 
   // A backup's location in storage, for a backup the cluster does not know

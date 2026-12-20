@@ -118,6 +118,10 @@ message KubernetesMongodbClusterSyncSpec {
   // `running` (the default: copy and follow changes), `paused` (hold, for a
   // cutover window) or `finalized` (build the indexes and end the sync;
   // one-way).
+  //
+  // The cutover: stop writes to the source, wait until the sync's
+  // `status.lagTimeSeconds` reaches 0, set `finalized`, then point
+  // applications at the target (a KubernetesMongodb's `connection_uri`).
   string mode = 21 [
     (dev.planton.shared.options.essential) = true,
     (buf.validate.field).string = {in: ["paused", "running", "finalized"]},

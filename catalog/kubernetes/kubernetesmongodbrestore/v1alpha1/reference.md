@@ -237,7 +237,10 @@ The cluster to restore into. A KubernetesMongodb by default (its
 
 `string`
 
-A backup the cluster knows, by its PerconaServerMongoDBBackup name.
+A backup the cluster knows, by its PerconaServerMongoDBBackup name. List
+them, newest last, with `kubectl get psmdb-backup -n <namespace>
+--sort-by=.status.completed`; a scheduled task's backups are named after
+the task and the time.
 
 ### spec.backupSource
 

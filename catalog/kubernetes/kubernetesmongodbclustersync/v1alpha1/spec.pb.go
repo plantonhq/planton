@@ -100,6 +100,10 @@ type KubernetesMongodbClusterSyncSpec struct {
 	// `running` (the default: copy and follow changes), `paused` (hold, for a
 	// cutover window) or `finalized` (build the indexes and end the sync;
 	// one-way).
+	//
+	// The cutover: stop writes to the source, wait until the sync's
+	// `status.lagTimeSeconds` reaches 0, set `finalized`, then point
+	// applications at the target (a KubernetesMongodb's `connection_uri`).
 	Mode string `protobuf:"bytes,21,opt,name=mode,proto3" json:"mode,omitempty"`
 	// PCSM's logging.
 	PcsmConfig *kubernetes.KubernetesPerconaMongodbApiClusterSyncPCSMConfig `protobuf:"bytes,22,opt,name=pcsm_config,json=pcsmConfig,proto3" json:"pcsm_config,omitempty"`

@@ -2518,6 +2518,10 @@ ExcludeNamespaces lists MongoDB namespaces
 cutover window) or `finalized` (build the indexes and end the sync;
 one-way).
 
+The cutover: stop writes to the source, wait until the sync's
+`status.lagTimeSeconds` reaches 0, set `finalized`, then point
+applications at the target (a KubernetesMongodb's `connection_uri`).
+
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"in":["paused","running","finalized"]}}
 
 ### spec.pcsmConfig

@@ -55,7 +55,10 @@ type KubernetesMongodbRestoreSpec struct {
 	// The cluster to restore into. A KubernetesMongodb by default (its
 	// `cluster_name`).
 	ClusterName *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=cluster_name,json=clusterName,proto3" json:"cluster_name,omitempty"`
-	// A backup the cluster knows, by its PerconaServerMongoDBBackup name.
+	// A backup the cluster knows, by its PerconaServerMongoDBBackup name. List
+	// them, newest last, with `kubectl get psmdb-backup -n <namespace>
+	// --sort-by=.status.completed`; a scheduled task's backups are named after
+	// the task and the time.
 	BackupName string `protobuf:"bytes,3,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
 	// A backup's location in storage, for a backup the cluster does not know
 	// (another cluster's, or one taken before a rebuild): its `type`,
