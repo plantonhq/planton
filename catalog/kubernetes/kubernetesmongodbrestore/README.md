@@ -35,3 +35,7 @@ The run starts only once the target cluster is ready, because the KubernetesMong
 |---|---|
 | `restore_name` | The run's object name; read its status for the outcome. |
 | `namespace` | The run's namespace, its target cluster's. |
+
+---
+
+© Planton. Licensed under [Apache-2.0](https://github.com/plantonhq/planton/blob/main/LICENSE).

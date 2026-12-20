@@ -85,3 +85,7 @@ spec:
 ```
 
 The presets add zone spreading, keyless GCS backups on GKE, and R2 backups.
+
+---
+
+© Planton. Licensed under [Apache-2.0](https://github.com/plantonhq/planton/blob/main/LICENSE).

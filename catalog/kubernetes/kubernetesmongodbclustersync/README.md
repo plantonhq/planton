@@ -30,3 +30,7 @@ The PCSM pods take Kubernetes' own resources, placement, security contexts and p
 |---|---|
 | `cluster_sync_name` | The sync's object name; its status reports the state, lag and initial copy. |
 | `namespace` | The sync's namespace, its target cluster's. |
+
+---
+
+© Planton. Licensed under [Apache-2.0](https://github.com/plantonhq/planton/blob/main/LICENSE).
