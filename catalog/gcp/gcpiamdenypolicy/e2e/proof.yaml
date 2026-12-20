@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpiamdenypolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDenyPolicy
+              reach: organization
+          granted_permissions:
+            - iam.denypolicies.create
+            - iam.denypolicies.delete
+            - iam.denypolicies.get
+            - iam.denypolicies.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b9c96e8c3b6d635dd926bb81485670d2bfa7d1a67860cbe9c8d566228ee0382a
+          proven_on: "2026-11-23"
+          scenarios:
+            - minimal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageDenyPolicy
+              reach: organization
+          granted_permissions:
+            - iam.denypolicies.create
+            - iam.denypolicies.delete
+            - iam.denypolicies.get
+            - iam.denypolicies.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - minimal
+          source: backfill from commit ac05213200

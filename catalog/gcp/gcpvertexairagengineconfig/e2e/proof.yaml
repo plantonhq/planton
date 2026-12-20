@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexairagengineconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageRagEngineConfig
+              reach: target
+          granted_permissions:
+            - aiplatform.ragEngineConfigs.get
+            - aiplatform.ragEngineConfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: aa5e26442cf9a970c76aaacc71944d75d47792bac4bbcaa0175e9f60b83fe4c5
+          proven_on: "2026-11-21"
+          scenarios:
+            - basic
+          source: backfill from commit 088052d03b
+        - engine: pulumi
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageRagEngineConfig
+              reach: target
+          granted_permissions:
+            - aiplatform.ragEngineConfigs.get
+            - aiplatform.ragEngineConfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - basic
+          source: backfill from commit 088052d03b

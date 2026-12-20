@@ -7,6 +7,7 @@ go_library(
         "doc.go",
         "loader.go",
         "paths.go",
+        "proof.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/e2e/profile",
     visibility = ["//visibility:public"],
@@ -14,6 +15,7 @@ go_library(
         "//pkg/catalogkindreflect",
         "//pkg/protobufyaml",
         "//qa/catalogkinde2eprofile/v1:catalogkinde2eprofile",
+        "//qa/catalogkindproofrecord/v1:catalogkindproofrecord",
         "//qa/providere2eprofile/v1:providere2eprofile",
         "//shared",
         "//shared/catalogkind",
@@ -25,9 +27,14 @@ go_library(
 
 go_test(
     name = "profile_test",
-    srcs = ["discover_test.go"],
+    srcs = [
+        "discover_test.go",
+        "proof_test.go",
+    ],
     embed = [":profile"],
     deps = [
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/iac/permissions",
         "//qa/catalogkinde2eprofile/v1:catalogkinde2eprofile",
         "//shared",
     ],

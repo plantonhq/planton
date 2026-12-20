@@ -1,6 +1,8 @@
 package catalogbundle
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"math/big"
 	"os"
@@ -19,8 +21,11 @@ import (
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
+	"github.com/plantonhq/planton/pkg/downloads/modulefiles"
 	"github.com/plantonhq/planton/pkg/iac/actioninventory"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
+	e2eprofilev1 "github.com/plantonhq/planton/qa/catalogkinde2eprofile/v1"
+	proofv1 "github.com/plantonhq/planton/qa/catalogkindproofrecord/v1"
 )
 
 // Fact-sheet cargo is the bundle's verified cost/posture/permissions data:
@@ -39,6 +44,8 @@ const (
 	derivationsPrefix = "derivations/" // derivations/<provider>/<kind>.yaml <- catalog/_pricing/derivations/<kind>.yaml
 	compliancePrefix  = "compliance/"  // the control catalog + frameworks/<framework>.yaml crosswalks
 	pricebooksPrefix  = "pricebooks/"  // pricebooks/<provider>.yaml         <- catalog/_pricing/pricebook/<provider>.yaml
+	proofsPrefix      = "proofs/"      // proofs/<provider>/<kind>.yaml      <- catalog/<provider>/<kind>/e2e/proof.yaml
+	profilesPrefix    = "profiles/"    // profiles/<provider>/<kind>.yaml    <- catalog/<provider>/<kind>/e2e/profile.yaml
 
 	// assignableRolesEntryName is the catalog's list of roles a connection
 	// may let Planton assign (<- catalog/_permissions/assignable-roles.yaml):
@@ -76,6 +83,16 @@ type kindCargo struct {
 	// server-side estimator prices exactly the kinds whose rules are
 	// aboard.
 	derivation *derivationv1.CatalogKindCostDerivation
+	// proof and profile are nil when the kind has none: a kind no run
+	// proved, or one with no e2e profile at all.
+	proof   *proofv1.CatalogKindProofRecord
+	profile *e2eprofilev1.CatalogKindE2EProfile
+	// terraformDigest is the HCL module's digest today; empty when the
+	// kind ships none.
+	terraformDigest string
+	// importRecipeDigest is the kind's import recipe's digest today; empty
+	// when it has none.
+	importRecipeDigest string
 }
 
 // collectCargo gathers the catalog tree's fact-sheet sidecars and central
@@ -138,6 +155,11 @@ func collectCargo(catalogDir string, entries map[string][]byte) (map[string]*kin
 		if !complete {
 			continue
 		}
+		verdictProblems, err := collectVerdictCargo(catalogDir, kindPath, key, c, entries)
+		if err != nil {
+			return nil, err
+		}
+		problems = append(problems, verdictProblems...)
 		cargo[key] = c
 		byKindDir[kindDir] = c
 	}
@@ -323,6 +345,103 @@ func assignableRolesCargo(repoRoot string) ([]byte, error) {
 		return nil, fmt.Errorf("rendering the assignable roles: %w", err)
 	}
 	return protobufyaml.JSONToYAML(asJSON)
+}
+
+// collectVerdictCargo reads what a kind's verdicts are computed from: its
+// proof record and e2e profile (packed as proofs/ and profiles/ cargo, both
+// optional), its HCL module's digest today, and its import recipe's digest.
+func collectVerdictCargo(catalogDir, kindPath, key string, c *kindCargo, entries map[string][]byte) ([]string, error) {
+	var problems []string
+	for _, doc := range []struct {
+		path, entryName string
+		parse           func(content []byte) error
+	}{
+		{filepath.Join(kindPath, "e2e", "proof.yaml"), proofsPrefix + key + ".yaml", func(content []byte) error {
+			c.proof = &proofv1.CatalogKindProofRecord{}
+			return protobufyaml.LoadYamlBytes(content, c.proof)
+		}},
+		{filepath.Join(kindPath, "e2e", "profile.yaml"), profilesPrefix + key + ".yaml", func(content []byte) error {
+			c.profile = &e2eprofilev1.CatalogKindE2EProfile{}
+			return protobufyaml.LoadYamlBytes(content, c.profile)
+		}},
+	} {
+		content, err := os.ReadFile(doc.path)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if err := doc.parse(content); err != nil {
+			problems = append(problems, fmt.Sprintf("%s does not parse against its schema: %v", doc.path, err))
+			continue
+		}
+		entries[doc.entryName] = content
+	}
+
+	repoRoot, err := filepath.Abs(filepath.Dir(catalogDir))
+	if err != nil {
+		return nil, err
+	}
+	moduleDir := "catalog/" + key + "/iac/tf"
+	if _, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(moduleDir))); err == nil {
+		digest, err := modulefiles.TerraformDigest(modulefiles.WorkingTree(repoRoot), moduleDir)
+		if err != nil {
+			problems = append(problems, fmt.Sprintf("%s: computing the module's digest: %v", moduleDir, err))
+		}
+		c.terraformDigest = digest
+	}
+
+	recipe, err := os.ReadFile(filepath.Join(kindPath, "iac", "import-map.yaml"))
+	if err == nil {
+		providerCatalog, _ := os.ReadFile(filepath.Join(catalogDir, c.provider, "aa_import", "catalog.yaml"))
+		c.importRecipeDigest = recipeDigest(recipe, providerCatalog)
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	return problems, nil
+}
+
+// recipeDigest names an import recipe's bytes: the kind's import map and its
+// provider's import catalog, which holds the id formats the map fills.
+func recipeDigest(importMap, providerCatalog []byte) string {
+	h := sha256.New()
+	h.Write(importMap)
+	h.Write([]byte{0})
+	h.Write(providerCatalog)
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// applyVerdicts projects a covered kind's verdicts onto its entry. It runs
+// once the entry names the modules the kind ships, since a verdict is given
+// per engine the kind runs on.
+func applyVerdicts(entry *CatalogEntry, c *kindCargo) {
+	entry.IacModules.TerraformModuleDigest = c.terraformDigest
+	entry.ImportRecipeDigest = c.importRecipeDigest
+	entry.PermissionsVerdict, entry.ImportVerdict = computeVerdicts(verdictInputsFor(*entry, c))
+	entry.PermissionsProvenance = provenanceWithVerdict(c.permissions, entry.PermissionsVerdict)
+}
+
+// verdictInputsFor gathers a kind's verdict inputs from its cargo and the
+// entry's own module facts -- the same function the builder and the
+// conformance gate call.
+func verdictInputsFor(entry CatalogEntry, c *kindCargo) verdictInputs {
+	var engines []string
+	if entry.IacModules.TerraformModuleDir != "" {
+		engines = append(engines, engineTofu)
+	}
+	if entry.IacModules.PulumiModuleDir != "" {
+		engines = append(engines, enginePulumi)
+	}
+	return verdictInputs{
+		manifest:           c.permissions,
+		proof:              c.proof,
+		profile:            c.profile,
+		engines:            engines,
+		terraformDigest:    entry.IacModules.TerraformModuleDigest,
+		hasImportRecipe:    entry.ImportRecipeDigest != "",
+		importRecipeDigest: entry.ImportRecipeDigest,
+	}
 }
 
 // applyCargoSummaries projects a covered kind's fact-sheet summaries

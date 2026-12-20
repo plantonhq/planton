@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudbuildconnection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageConnection
+              reach: target
+          granted_permissions:
+            - cloudbuild.connections.create
+            - cloudbuild.connections.delete
+            - cloudbuild.connections.get
+            - cloudbuild.connections.update
+            - cloudbuild.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b368e032b1f1ff430ebe39fcb16f0e8f1b672ac4f55f2a4f213cb288614641f1
+          proven_on: "2026-11-23"
+          scenarios:
+            - github-connection
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageConnection
+              reach: target
+          granted_permissions:
+            - cloudbuild.connections.create
+            - cloudbuild.connections.delete
+            - cloudbuild.connections.get
+            - cloudbuild.connections.update
+            - cloudbuild.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - github-connection
+          source: backfill from commit ac05213200

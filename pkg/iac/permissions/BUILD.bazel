@@ -4,6 +4,7 @@ go_library(
     name = "permissions",
     srcs = [
         "conditions.go",
+        "groups.go",
         "permissions.go",
         "pulumikubernetes.go",
     ],

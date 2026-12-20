@@ -1,0 +1,87 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaisearchdatastore
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableDiscoveryEngineApi
+              reach: target
+            - key: ManageDataStore
+              reach: target
+            - key: ManageSchema
+              reach: target
+            - key: ManageTargetSites
+              reach: target
+            - key: ManageSitemaps
+              reach: target
+          granted_permissions:
+            - discoveryengine.dataStores.create
+            - discoveryengine.dataStores.delete
+            - discoveryengine.dataStores.get
+            - discoveryengine.dataStores.update
+            - discoveryengine.operations.get
+            - discoveryengine.schemas.create
+            - discoveryengine.schemas.delete
+            - discoveryengine.schemas.get
+            - discoveryengine.sitemaps.create
+            - discoveryengine.sitemaps.delete
+            - discoveryengine.sitemaps.fetch
+            - discoveryengine.targetSites.create
+            - discoveryengine.targetSites.delete
+            - discoveryengine.targetSites.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 3ecfc2de51b7cf78cfd73bbc3c73a0561fd4f4054fae824c066c9d7696703dcf
+          proven_on: "2026-11-19"
+          scenarios:
+            - custom-schema-and-parsing
+            - minimal
+            - website-basic-site-search
+          source: backfill from commit 7a4eebfc18
+        - engine: pulumi
+          granted:
+            - key: EnableDiscoveryEngineApi
+              reach: target
+            - key: ManageDataStore
+              reach: target
+            - key: ManageSchema
+              reach: target
+            - key: ManageTargetSites
+              reach: target
+            - key: ManageSitemaps
+              reach: target
+          granted_permissions:
+            - discoveryengine.dataStores.create
+            - discoveryengine.dataStores.delete
+            - discoveryengine.dataStores.get
+            - discoveryengine.dataStores.update
+            - discoveryengine.operations.get
+            - discoveryengine.schemas.create
+            - discoveryengine.schemas.delete
+            - discoveryengine.schemas.get
+            - discoveryengine.sitemaps.create
+            - discoveryengine.sitemaps.delete
+            - discoveryengine.sitemaps.fetch
+            - discoveryengine.targetSites.create
+            - discoveryengine.targetSites.delete
+            - discoveryengine.targetSites.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - custom-schema-and-parsing
+            - minimal
+            - website-basic-site-search
+          source: backfill from commit 7a4eebfc18

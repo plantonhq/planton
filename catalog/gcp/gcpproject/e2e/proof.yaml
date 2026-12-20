@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateProject
+              reach: organization
+          granted_permissions:
+            - resourcemanager.projects.create
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: d9771d9ff58a5a21d00008bf34b7f27b39ff9ed323eefca40313e94c678023d5
+          proven_on: "2026-11-23"
+          scenarios:
+            - folder-by-reference
+            - organization-by-literal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: CreateProject
+              reach: organization
+          granted_permissions:
+            - resourcemanager.projects.create
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - folder-by-reference
+            - organization-by-literal
+          source: backfill from commit ac05213200

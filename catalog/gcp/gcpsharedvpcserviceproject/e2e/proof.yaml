@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsharedvpcserviceproject
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSharedVpcServiceProject
+              reach: organization
+            - key: ReadSharedVpcAttachment
+              reach: organization
+            - key: ResolveAndPollHostProject
+              reach: organization
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.organizations.disableXpnResource
+            - compute.organizations.enableXpnResource
+            - compute.projects.get
+            - resourcemanager.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 357d28c7da75917f16961a2719464ba77f515857e99bc1910cabb4960992597a
+          proven_on: "2026-11-23"
+          scenarios:
+            - abandon-on-destroy
+            - detach-on-destroy
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageSharedVpcServiceProject
+              reach: organization
+            - key: ReadSharedVpcAttachment
+              reach: organization
+            - key: ResolveAndPollHostProject
+              reach: organization
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.organizations.disableXpnResource
+            - compute.organizations.enableXpnResource
+            - compute.projects.get
+            - resourcemanager.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - abandon-on-destroy
+            - detach-on-destroy
+          source: backfill from commit ac05213200

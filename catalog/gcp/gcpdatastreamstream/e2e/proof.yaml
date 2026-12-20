@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdatastreamstream
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageStream
+              reach: target
+            - key: ControlStreamState
+              reach: target
+          granted_permissions:
+            - datastream.connectionProfiles.get
+            - datastream.operations.get
+            - datastream.streams.create
+            - datastream.streams.delete
+            - datastream.streams.get
+            - datastream.streams.pause
+            - datastream.streams.resume
+            - datastream.streams.start
+            - datastream.streams.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 3fdbf2383664192bcd02f6628f2fdc447679e55dc0553ec031f984c6f90f594c
+          proven_on: "2026-11-19"
+          scenarios:
+            - not-started-postgresql-to-bigquery
+          source: backfill from commit 532bb60633
+        - engine: pulumi
+          granted:
+            - key: ManageStream
+              reach: target
+            - key: ControlStreamState
+              reach: target
+          granted_permissions:
+            - datastream.connectionProfiles.get
+            - datastream.operations.get
+            - datastream.streams.create
+            - datastream.streams.delete
+            - datastream.streams.get
+            - datastream.streams.pause
+            - datastream.streams.resume
+            - datastream.streams.start
+            - datastream.streams.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - not-started-postgresql-to-bigquery
+          source: backfill from commit 532bb60633

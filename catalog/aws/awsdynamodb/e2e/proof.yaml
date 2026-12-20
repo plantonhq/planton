@@ -1,0 +1,57 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsdynamodb
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAutoscaling
+              reach: target
+          granted_permissions:
+            - application-autoscaling:DeleteScalingPolicy
+            - application-autoscaling:DeleteScheduledAction
+            - application-autoscaling:DeregisterScalableTarget
+            - application-autoscaling:DescribeScalableTargets
+            - application-autoscaling:DescribeScalingPolicies
+            - application-autoscaling:DescribeScheduledActions
+            - application-autoscaling:ListTagsForResource
+            - application-autoscaling:PutScalingPolicy
+            - application-autoscaling:PutScheduledAction
+            - application-autoscaling:RegisterScalableTarget
+            - application-autoscaling:TagResource
+            - application-autoscaling:UntagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 12e80d72f23cf444e742acdbb059d568408527cad7f8f887fe8704e3df7684ef
+          proven_on: "2026-12-07"
+          scenarios:
+            - on-demand-full-surface
+            - provisioned-autoscaled
+          source: backfill from commit ef5759fb11
+        - engine: pulumi
+          granted:
+            - key: ManageAutoscaling
+              reach: target
+          granted_permissions:
+            - application-autoscaling:DeleteScalingPolicy
+            - application-autoscaling:DeleteScheduledAction
+            - application-autoscaling:DeregisterScalableTarget
+            - application-autoscaling:DescribeScalableTargets
+            - application-autoscaling:DescribeScalingPolicies
+            - application-autoscaling:DescribeScheduledActions
+            - application-autoscaling:ListTagsForResource
+            - application-autoscaling:PutScalingPolicy
+            - application-autoscaling:PutScheduledAction
+            - application-autoscaling:RegisterScalableTarget
+            - application-autoscaling:TagResource
+            - application-autoscaling:UntagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-12-07"
+          scenarios:
+            - on-demand-full-surface
+            - provisioned-autoscaled
+          source: backfill from commit ef5759fb11

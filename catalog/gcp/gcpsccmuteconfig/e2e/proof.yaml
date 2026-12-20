@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsccmuteconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageMuteConfig
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - securitycenter.muteconfigs.create
+            - securitycenter.muteconfigs.delete
+            - securitycenter.muteconfigs.get
+            - securitycenter.muteconfigs.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 60fb62b31e16c9ebff1d0c168e491d852681958b851f96d2b1b3f7428337f5e9
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-dynamic
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageMuteConfig
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - securitycenter.muteconfigs.create
+            - securitycenter.muteconfigs.delete
+            - securitycenter.muteconfigs.get
+            - securitycenter.muteconfigs.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-dynamic
+          source: backfill from commit 47b3087d0e

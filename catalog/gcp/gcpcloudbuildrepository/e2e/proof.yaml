@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudbuildrepository
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRepositoryLink
+              reach: target
+          granted_permissions:
+            - cloudbuild.operations.get
+            - cloudbuild.repositories.create
+            - cloudbuild.repositories.delete
+            - cloudbuild.repositories.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: a4031c0ed4a8d1a1eb1fd5c2c2585453730e65e684f4a8666863380538bb180f
+          proven_on: "2026-11-23"
+          scenarios:
+            - linked-repository
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageRepositoryLink
+              reach: target
+          granted_permissions:
+            - cloudbuild.operations.get
+            - cloudbuild.repositories.create
+            - cloudbuild.repositories.delete
+            - cloudbuild.repositories.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - linked-repository
+          source: backfill from commit ac05213200

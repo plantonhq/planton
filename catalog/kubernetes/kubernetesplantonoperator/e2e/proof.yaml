@@ -1,0 +1,133 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesplantonoperator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/replicasets:get,list,watch
+              reach: target
+            - key: /pods:get,list,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+          granted_permissions:
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - apps/replicasets:get
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: a5d5a905b454b65e2555c5b707949836bf483f58709b02861bc3af6a2a833d2f
+          proven_on: "2026-09-04"
+          scenarios:
+            - full-surface
+            - least-privilege
+            - minimal
+            - version-not-published
+          source: backfill from commit 06393b6b06
+        - engine: pulumi
+          granted:
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/replicasets:get,list,watch
+              reach: target
+            - key: /pods:get,list,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+          granted_permissions:
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - apps/replicasets:get
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-09-04"
+          scenarios:
+            - full-surface
+            - least-privilege
+            - minimal
+            - version-not-published
+          source: backfill from commit 06393b6b06

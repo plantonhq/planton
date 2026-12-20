@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdialogflowcxsecuritysettings
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableDialogflowApi
+              reach: target
+            - key: ManageSecuritySettings
+              reach: target
+            - key: GrantAudioBucketToDialogflow
+              reach: target
+          granted_permissions:
+            - dialogflow.securitySettings.create
+            - dialogflow.securitySettings.delete
+            - dialogflow.securitySettings.get
+            - dialogflow.securitySettings.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.getIamPolicy
+            - storage.buckets.setIamPolicy
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 232cb29062faea2e90c94b8abbde0b8c4293505468689b250e3083a6a8542c24
+          proven_on: "2026-11-19"
+          scenarios:
+            - audio-export
+            - minimal
+          source: backfill from commit 7a4eebfc18
+        - engine: pulumi
+          granted:
+            - key: EnableDialogflowApi
+              reach: target
+            - key: ManageSecuritySettings
+              reach: target
+            - key: GrantAudioBucketToDialogflow
+              reach: target
+          granted_permissions:
+            - dialogflow.securitySettings.create
+            - dialogflow.securitySettings.delete
+            - dialogflow.securitySettings.get
+            - dialogflow.securitySettings.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.getIamPolicy
+            - storage.buckets.setIamPolicy
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - audio-export
+            - minimal
+          source: backfill from commit 7a4eebfc18

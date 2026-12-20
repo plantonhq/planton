@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpmodelarmortemplate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableModelArmorApi
+              reach: target
+            - key: ManageTemplate
+              reach: target
+          granted_permissions:
+            - modelarmor.templates.create
+            - modelarmor.templates.delete
+            - modelarmor.templates.get
+            - modelarmor.templates.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: efa975547dd7996168aebd0a7afbb7772126bf0d659a65d1c6cf59a592875827
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+            - sdp-and-metadata
+          source: backfill from commit b60bb75cea
+        - engine: pulumi
+          granted:
+            - key: EnableModelArmorApi
+              reach: target
+            - key: ManageTemplate
+              reach: target
+          granted_permissions:
+            - modelarmor.templates.create
+            - modelarmor.templates.delete
+            - modelarmor.templates.get
+            - modelarmor.templates.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+            - sdp-and-metadata
+          source: backfill from commit b60bb75cea

@@ -1,0 +1,91 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpgkefleetscope
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableFleetApi
+              reach: target
+            - key: ManageScope
+              reach: target
+            - key: ManageScopeNamespaces
+              reach: target
+            - key: ManageScopeRoleBindings
+              reach: target
+            - key: ManageMembershipBindings
+              reach: target
+          granted_permissions:
+            - gkehub.membershipbindings.create
+            - gkehub.membershipbindings.delete
+            - gkehub.membershipbindings.get
+            - gkehub.membershipbindings.update
+            - gkehub.namespaces.create
+            - gkehub.namespaces.delete
+            - gkehub.namespaces.get
+            - gkehub.namespaces.update
+            - gkehub.operations.get
+            - gkehub.rbacrolebindings.create
+            - gkehub.rbacrolebindings.delete
+            - gkehub.rbacrolebindings.get
+            - gkehub.rbacrolebindings.update
+            - gkehub.scopes.create
+            - gkehub.scopes.delete
+            - gkehub.scopes.get
+            - gkehub.scopes.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 0ff22829dfb530c7ccd7ac02705d7d4e44c157c8dd3fed6d69278218346c37f2
+          proven_on: "2026-11-21"
+          scenarios:
+            - bind-fleet-registered-cluster
+            - team-namespaces-and-access
+          source: backfill from commit b6793db7c3
+        - engine: pulumi
+          granted:
+            - key: EnableFleetApi
+              reach: target
+            - key: ManageScope
+              reach: target
+            - key: ManageScopeNamespaces
+              reach: target
+            - key: ManageScopeRoleBindings
+              reach: target
+            - key: ManageMembershipBindings
+              reach: target
+          granted_permissions:
+            - gkehub.membershipbindings.create
+            - gkehub.membershipbindings.delete
+            - gkehub.membershipbindings.get
+            - gkehub.membershipbindings.update
+            - gkehub.namespaces.create
+            - gkehub.namespaces.delete
+            - gkehub.namespaces.get
+            - gkehub.namespaces.update
+            - gkehub.operations.get
+            - gkehub.rbacrolebindings.create
+            - gkehub.rbacrolebindings.delete
+            - gkehub.rbacrolebindings.get
+            - gkehub.rbacrolebindings.update
+            - gkehub.scopes.create
+            - gkehub.scopes.delete
+            - gkehub.scopes.get
+            - gkehub.scopes.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - bind-fleet-registered-cluster
+            - team-namespaces-and-access
+          source: backfill from commit b6793db7c3

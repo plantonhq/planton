@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpgkenodepool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableContainerApi
+              reach: target
+            - key: ManageNodePool
+              reach: target
+            - key: ActAsDefaultNodeServiceAccount
+              reach: target
+          granted_permissions:
+            - compute.instanceGroupManagers.get
+            - compute.instanceGroupManagers.list
+            - container.clusters.get
+            - container.clusters.update
+            - container.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: de860356e6e640d8a8cd5fa3545f9633ee43a901c8ee044f277005cc6cc10ee5
+          proven_on: "2026-11-20"
+          scenarios:
+            - autoscaling-spot
+            - minimal
+          source: backfill from commit 672055bb95
+        - engine: pulumi
+          granted:
+            - key: EnableContainerApi
+              reach: target
+            - key: ManageNodePool
+              reach: target
+            - key: ActAsDefaultNodeServiceAccount
+              reach: target
+          granted_permissions:
+            - compute.instanceGroupManagers.get
+            - compute.instanceGroupManagers.list
+            - container.clusters.get
+            - container.clusters.update
+            - container.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - autoscaling-spot
+            - minimal
+          source: backfill from commit 672055bb95

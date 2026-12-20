@@ -1,0 +1,101 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudrunworkerpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageWorkerPool
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ReadDeployedImage
+              reach: target
+          granted_permissions:
+            - artifactregistry.repositories.downloadArtifacts
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.operations.get
+            - run.workerpools.create
+            - run.workerpools.delete
+            - run.workerpools.get
+            - run.workerpools.update
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b981fc9f700518cf4923f83aeb0d3ada31d7dff7bfb7468df13b2daa68d6d15e
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - vpc-egress
+            - with-secret-env
+          source: backfill from commit 02a9b8a413
+        - engine: pulumi
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageWorkerPool
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ReadDeployedImage
+              reach: target
+          granted_permissions:
+            - artifactregistry.repositories.downloadArtifacts
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.operations.get
+            - run.workerpools.create
+            - run.workerpools.delete
+            - run.workerpools.get
+            - run.workerpools.update
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - vpc-egress
+            - with-secret-env
+          source: backfill from commit 02a9b8a413

@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudsqluser
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUser
+              reach: target
+          granted_permissions:
+            - cloudsql.instances.get
+            - cloudsql.users.create
+            - cloudsql.users.delete
+            - cloudsql.users.list
+            - cloudsql.users.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 2431afd057af2935aa6a33f09b587401c7f5b6cee4e6b3c054c1b8026394d313
+          proven_on: "2026-11-20"
+          scenarios:
+            - iam-service-account
+            - minimal
+          source: backfill from commit 62fc998a14
+        - engine: pulumi
+          granted:
+            - key: ManageUser
+              reach: target
+          granted_permissions:
+            - cloudsql.instances.get
+            - cloudsql.users.create
+            - cloudsql.users.delete
+            - cloudsql.users.list
+            - cloudsql.users.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - iam-service-account
+            - minimal
+          source: backfill from commit 62fc998a14

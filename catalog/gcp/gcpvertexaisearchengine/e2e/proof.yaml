@@ -1,0 +1,101 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaisearchengine
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableDiscoveryEngineApi
+              reach: target
+            - key: ManageEngine
+              reach: target
+            - key: ManageControls
+              reach: target
+            - key: ConfigureServingAndWidget
+              reach: target
+            - key: ManageAssistants
+              reach: target
+            - key: CreateTheChatEnginesDialogflowAgent
+              reach: target
+          granted_permissions:
+            - dialogflow.agents.create
+            - discoveryengine.assistants.create
+            - discoveryengine.assistants.delete
+            - discoveryengine.assistants.get
+            - discoveryengine.assistants.update
+            - discoveryengine.controls.create
+            - discoveryengine.controls.delete
+            - discoveryengine.controls.get
+            - discoveryengine.controls.update
+            - discoveryengine.engines.create
+            - discoveryengine.engines.delete
+            - discoveryengine.engines.get
+            - discoveryengine.engines.update
+            - discoveryengine.operations.get
+            - discoveryengine.servingConfigs.get
+            - discoveryengine.servingConfigs.update
+            - discoveryengine.widgetConfigs.get
+            - discoveryengine.widgetConfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: c06d1e8aab29171f08b78479c398e6c4e7110a2b30b3d92af54e2085bfed66e9
+          proven_on: "2026-11-19"
+          scenarios:
+            - chat-agent-creation
+            - recommendation-generic
+            - search-controls-and-widget
+            - search-minimal
+          source: backfill from commit 7a4eebfc18
+        - engine: pulumi
+          granted:
+            - key: EnableDiscoveryEngineApi
+              reach: target
+            - key: ManageEngine
+              reach: target
+            - key: ManageControls
+              reach: target
+            - key: ConfigureServingAndWidget
+              reach: target
+            - key: ManageAssistants
+              reach: target
+            - key: CreateTheChatEnginesDialogflowAgent
+              reach: target
+          granted_permissions:
+            - dialogflow.agents.create
+            - discoveryengine.assistants.create
+            - discoveryengine.assistants.delete
+            - discoveryengine.assistants.get
+            - discoveryengine.assistants.update
+            - discoveryengine.controls.create
+            - discoveryengine.controls.delete
+            - discoveryengine.controls.get
+            - discoveryengine.controls.update
+            - discoveryengine.engines.create
+            - discoveryengine.engines.delete
+            - discoveryengine.engines.get
+            - discoveryengine.engines.update
+            - discoveryengine.operations.get
+            - discoveryengine.servingConfigs.get
+            - discoveryengine.servingConfigs.update
+            - discoveryengine.widgetConfigs.get
+            - discoveryengine.widgetConfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - chat-agent-creation
+            - recommendation-generic
+            - search-controls-and-widget
+            - search-minimal
+          source: backfill from commit 7a4eebfc18

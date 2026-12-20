@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurepostgresqlflexibleserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServer
+              reach: target
+          granted_permissions:
+            - Microsoft.DBforPostgreSQL/flexibleServers/configurations/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/configurations/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: fae0e385b1c276d4b834fe9ecf4f9eef266691f7b79c4c542c198a02ffda2872
+          proven_on: "2026-10-23"
+          scenarios:
+            - minimal
+          source: backfill from commit d11d1f2fe6
+        - engine: pulumi
+          granted:
+            - key: ManageServer
+              reach: target
+          granted_permissions:
+            - Microsoft.DBforPostgreSQL/flexibleServers/configurations/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/configurations/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/databases/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/delete
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/firewallRules/write
+            - Microsoft.DBforPostgreSQL/flexibleServers/read
+            - Microsoft.DBforPostgreSQL/flexibleServers/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-23"
+          scenarios:
+            - minimal
+          source: backfill from commit d11d1f2fe6

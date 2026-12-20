@@ -1,0 +1,69 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecscluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: ManageCapacityProviders
+              reach: target
+            - key: PassCapacityRoles
+              reach: target
+          granted_permissions:
+            - ecs:CreateCapacityProvider
+            - ecs:CreateCluster
+            - ecs:DeleteCapacityProvider
+            - ecs:DeleteCluster
+            - ecs:DescribeCapacityProviders
+            - ecs:DescribeClusters
+            - ecs:ListTagsForResource
+            - ecs:PutClusterCapacityProviders
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateCapacityProvider
+            - ecs:UpdateCluster
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 35ed355535c103c5b91d2e03aeb345bc0dbb00ff58877c2c690a1f3c3747c57d
+          proven_on: "2026-10-20"
+          scenarios:
+            - ec2-capacity
+            - fargate
+            - managed-instances
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: ManageCapacityProviders
+              reach: target
+            - key: PassCapacityRoles
+              reach: target
+          granted_permissions:
+            - ecs:CreateCapacityProvider
+            - ecs:CreateCluster
+            - ecs:DeleteCapacityProvider
+            - ecs:DeleteCluster
+            - ecs:DescribeCapacityProviders
+            - ecs:DescribeClusters
+            - ecs:ListTagsForResource
+            - ecs:PutClusterCapacityProviders
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateCapacityProvider
+            - ecs:UpdateCluster
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - ec2-capacity
+            - fargate
+            - managed-instances
+          source: backfill from commit b1b9911de9

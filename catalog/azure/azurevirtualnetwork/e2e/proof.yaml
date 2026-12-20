@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualnetwork
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualNetwork
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualNetworks/delete
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 0d208cfc893ca6db281c0a47c7957c062b93ca2467dccf5036fce38639be9e9a
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageVirtualNetwork
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualNetworks/delete
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9

@@ -1,0 +1,55 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdeploycustomtargettype
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudDeployApi
+              reach: target
+            - key: ManageCustomTargetType
+              reach: target
+          granted_permissions:
+            - clouddeploy.customTargetTypes.create
+            - clouddeploy.customTargetTypes.delete
+            - clouddeploy.customTargetTypes.get
+            - clouddeploy.customTargetTypes.update
+            - clouddeploy.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: de12b2334545eba23a491d75d54ab927c614a159e52afcc9cccbf3e46457d5ef
+          proven_on: "2026-11-19"
+          scenarios:
+            - container-tasks
+            - skaffold-actions
+          source: backfill from commit b2074367fa
+        - engine: pulumi
+          granted:
+            - key: EnableCloudDeployApi
+              reach: target
+            - key: ManageCustomTargetType
+              reach: target
+          granted_permissions:
+            - clouddeploy.customTargetTypes.create
+            - clouddeploy.customTargetTypes.delete
+            - clouddeploy.customTargetTypes.get
+            - clouddeploy.customTargetTypes.update
+            - clouddeploy.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - container-tasks
+            - skaffold-actions
+          source: backfill from commit b2074367fa

@@ -1,0 +1,65 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudbuildtrigger
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageTrigger
+              reach: target
+            - key: ActAsBuildServiceAccount
+              reach: target
+            - key: AttachPubSubSubscription
+              reach: target
+          granted_permissions:
+            - cloudbuild.builds.create
+            - cloudbuild.builds.get
+            - cloudbuild.builds.update
+            - iam.serviceAccounts.actAs
+            - pubsub.topics.attachSubscription
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 0e0be28558ec4018c46227e5c52fefe65284e3b56ca4c0ea1c5150175f7ed596
+          proven_on: "2026-11-19"
+          scenarios:
+            - pubsub-inline-build
+            - webhook-secret
+            - worker-pool-build
+          source: backfill from commit b2074367fa
+        - engine: pulumi
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageTrigger
+              reach: target
+            - key: ActAsBuildServiceAccount
+              reach: target
+            - key: AttachPubSubSubscription
+              reach: target
+          granted_permissions:
+            - cloudbuild.builds.create
+            - cloudbuild.builds.get
+            - cloudbuild.builds.update
+            - iam.serviceAccounts.actAs
+            - pubsub.topics.attachSubscription
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - pubsub-inline-build
+            - webhook-secret
+            - worker-pool-build
+          source: backfill from commit b2074367fa

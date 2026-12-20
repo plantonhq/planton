@@ -1,0 +1,59 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecsservice
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageService
+              reach: target
+            - key: PassTaskRoles
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - ecs:CreateService
+            - ecs:DeleteService
+            - ecs:DescribeServices
+            - ecs:ListTagsForResource
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateService
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 060d73443b9690c1bc996a47405543e159d05ddb92feb1912b9daa5236dc39f9
+          proven_on: "2026-10-21"
+          scenarios:
+            - autoscaled
+            - minimal
+          source: backfill from commit 94ee047f0c
+        - engine: pulumi
+          granted:
+            - key: ManageService
+              reach: target
+            - key: PassTaskRoles
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - ecs:CreateService
+            - ecs:DeleteService
+            - ecs:DescribeServices
+            - ecs:ListTagsForResource
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateService
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-21"
+          scenarios:
+            - autoscaled
+            - minimal
+          source: backfill from commit 94ee047f0c

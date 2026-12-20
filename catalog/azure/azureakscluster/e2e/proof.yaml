@@ -1,0 +1,59 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureakscluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: UpdateDefaultNodePool
+              reach: target
+            - key: ManageMaintenanceWindows
+              reach: target
+          granted_permissions:
+            - Microsoft.ContainerService/managedClusters/agentPools/delete
+            - Microsoft.ContainerService/managedClusters/agentPools/read
+            - Microsoft.ContainerService/managedClusters/agentPools/write
+            - Microsoft.ContainerService/managedClusters/delete
+            - Microsoft.ContainerService/managedClusters/listClusterUserCredential/action
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/delete
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/read
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/write
+            - Microsoft.ContainerService/managedClusters/read
+            - Microsoft.ContainerService/managedClusters/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 4488dc00d66e1c38b4865a357c5743e7a8143f1450c02613b0f724482b73d6ef
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: UpdateDefaultNodePool
+              reach: target
+            - key: ManageMaintenanceWindows
+              reach: target
+          granted_permissions:
+            - Microsoft.ContainerService/managedClusters/agentPools/delete
+            - Microsoft.ContainerService/managedClusters/agentPools/read
+            - Microsoft.ContainerService/managedClusters/agentPools/write
+            - Microsoft.ContainerService/managedClusters/delete
+            - Microsoft.ContainerService/managedClusters/listClusterUserCredential/action
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/delete
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/read
+            - Microsoft.ContainerService/managedClusters/maintenanceConfigurations/write
+            - Microsoft.ContainerService/managedClusters/read
+            - Microsoft.ContainerService/managedClusters/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9

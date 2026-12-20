@@ -1,0 +1,103 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrdsinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDbInstance
+              reach: target
+            - key: ManageSnapshotsOnLifecycle
+              reach: target
+            - key: ReferenceGroupsFromInstance
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: ManageIamRoleAssociations
+              reach: target
+            - key: ManageMasterUserSecret
+              reach: target
+            - key: DescribeMasterUserSecretKey
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - iam:PassRole
+            - kms:DescribeKey
+            - rds:AddRoleToDBInstance
+            - rds:AddTagsToResource
+            - rds:CreateDBInstance
+            - rds:CreateDBInstanceReadReplica
+            - rds:CreateDBSnapshot
+            - rds:DeleteDBInstance
+            - rds:DeleteDBSnapshot
+            - rds:DescribeDBInstances
+            - rds:DescribeDBSnapshots
+            - rds:ListTagsForResource
+            - rds:ModifyDBInstance
+            - rds:RemoveRoleFromDBInstance
+            - rds:RemoveTagsFromResource
+            - rds:RestoreDBInstanceFromDBSnapshot
+            - rds:RestoreDBInstanceToPointInTime
+            - rds:StartDBInstanceAutomatedBackupsReplication
+            - secretsmanager:CreateSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:TagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 8ee3d434110e87e41bce6ae69f1af32b1e6c7e5bbd6909a5bdaffcf78d7621a0
+          proven_on: "2026-10-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 9f9d845d17
+        - engine: pulumi
+          granted:
+            - key: ManageDbInstance
+              reach: target
+            - key: ManageSnapshotsOnLifecycle
+              reach: target
+            - key: ReferenceGroupsFromInstance
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: ManageIamRoleAssociations
+              reach: target
+            - key: ManageMasterUserSecret
+              reach: target
+            - key: DescribeMasterUserSecretKey
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - iam:PassRole
+            - kms:DescribeKey
+            - rds:AddRoleToDBInstance
+            - rds:AddTagsToResource
+            - rds:CreateDBInstance
+            - rds:CreateDBInstanceReadReplica
+            - rds:CreateDBSnapshot
+            - rds:DeleteDBInstance
+            - rds:DeleteDBSnapshot
+            - rds:DescribeDBInstances
+            - rds:DescribeDBSnapshots
+            - rds:ListTagsForResource
+            - rds:ModifyDBInstance
+            - rds:RemoveRoleFromDBInstance
+            - rds:RemoveTagsFromResource
+            - rds:RestoreDBInstanceFromDBSnapshot
+            - rds:RestoreDBInstanceToPointInTime
+            - rds:StartDBInstanceAutomatedBackupsReplication
+            - secretsmanager:CreateSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:TagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 9f9d845d17

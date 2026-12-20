@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpkmskeyhandle
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudKmsApi
+              reach: target
+            - key: ManageKeyHandle
+              reach: target
+          granted_permissions:
+            - cloudkms.keyHandles.create
+            - cloudkms.keyHandles.get
+            - cloudkms.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 75c32df21222b63a6c22fb2c444ceeae297350c53c40a3117f58993252b21c39
+          proven_on: "2026-11-19"
+          scenarios:
+            - storage-bucket-key
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: EnableCloudKmsApi
+              reach: target
+            - key: ManageKeyHandle
+              reach: target
+          granted_permissions:
+            - cloudkms.keyHandles.create
+            - cloudkms.keyHandles.get
+            - cloudkms.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - storage-bucket-key
+          source: backfill from commit 47b3087d0e

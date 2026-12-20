@@ -1,0 +1,95 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpplantonrunner
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageRuntimeServiceAccount
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageTokenSecret
+              reach: target
+            - key: ManageRunnerService
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - iam.serviceAccounts.create
+            - iam.serviceAccounts.delete
+            - iam.serviceAccounts.get
+            - resourcemanager.projects.get
+            - run.operations.get
+            - run.services.create
+            - run.services.delete
+            - run.services.get
+            - run.services.update
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: e39d3a5e5fa1de26a24cfa2873c969695f9e4534c4a7fd350d6c83e7259f3c03
+          proven_on: "2026-11-23"
+          scenarios:
+            - fake-token-failure-mode
+            - minimal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageRuntimeServiceAccount
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageTokenSecret
+              reach: target
+            - key: ManageRunnerService
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - iam.serviceAccounts.create
+            - iam.serviceAccounts.delete
+            - iam.serviceAccounts.get
+            - resourcemanager.projects.get
+            - run.operations.get
+            - run.services.create
+            - run.services.delete
+            - run.services.get
+            - run.services.update
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - fake-token-failure-mode
+            - minimal
+          source: backfill from commit ac05213200

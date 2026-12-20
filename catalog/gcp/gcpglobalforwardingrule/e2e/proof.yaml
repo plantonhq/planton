@@ -1,0 +1,117 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpglobalforwardingrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageForwardingRule
+              reach: target
+            - key: ManagePscEndpoint
+              reach: target
+            - key: ManageRegionalForwardingRule
+              reach: target
+            - key: UseReferencedFrontendResources
+              reach: target
+          granted_permissions:
+            - compute.forwardingRules.create
+            - compute.forwardingRules.delete
+            - compute.forwardingRules.get
+            - compute.forwardingRules.pscCreate
+            - compute.forwardingRules.pscDelete
+            - compute.forwardingRules.pscSetLabels
+            - compute.forwardingRules.pscUpdate
+            - compute.forwardingRules.setLabels
+            - compute.forwardingRules.setTarget
+            - compute.forwardingRules.update
+            - compute.globalAddresses.use
+            - compute.globalForwardingRules.create
+            - compute.globalForwardingRules.delete
+            - compute.globalForwardingRules.get
+            - compute.globalForwardingRules.pscCreate
+            - compute.globalForwardingRules.pscDelete
+            - compute.globalForwardingRules.pscSetLabels
+            - compute.globalForwardingRules.pscUpdate
+            - compute.globalForwardingRules.setLabels
+            - compute.globalForwardingRules.setTarget
+            - compute.globalForwardingRules.update
+            - compute.networks.use
+            - compute.regionBackendServices.use
+            - compute.regionOperations.get
+            - compute.regionTargetHttpProxies.use
+            - compute.regionTargetHttpsProxies.use
+            - compute.subnetworks.use
+            - compute.targetHttpProxies.use
+            - compute.targetHttpsProxies.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 280015807201e2134e0d4410f2bb8677fe27e166c604b4d199ed1019b5514e61
+          proven_on: "2026-11-19"
+          scenarios:
+            - internal-passthrough-nlb
+            - minimal
+            - regional-external-alb
+          source: backfill from commit 7c2eeec7ff
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageForwardingRule
+              reach: target
+            - key: ManagePscEndpoint
+              reach: target
+            - key: ManageRegionalForwardingRule
+              reach: target
+            - key: UseReferencedFrontendResources
+              reach: target
+          granted_permissions:
+            - compute.forwardingRules.create
+            - compute.forwardingRules.delete
+            - compute.forwardingRules.get
+            - compute.forwardingRules.pscCreate
+            - compute.forwardingRules.pscDelete
+            - compute.forwardingRules.pscSetLabels
+            - compute.forwardingRules.pscUpdate
+            - compute.forwardingRules.setLabels
+            - compute.forwardingRules.setTarget
+            - compute.forwardingRules.update
+            - compute.globalAddresses.use
+            - compute.globalForwardingRules.create
+            - compute.globalForwardingRules.delete
+            - compute.globalForwardingRules.get
+            - compute.globalForwardingRules.pscCreate
+            - compute.globalForwardingRules.pscDelete
+            - compute.globalForwardingRules.pscSetLabels
+            - compute.globalForwardingRules.pscUpdate
+            - compute.globalForwardingRules.setLabels
+            - compute.globalForwardingRules.setTarget
+            - compute.globalForwardingRules.update
+            - compute.networks.use
+            - compute.regionBackendServices.use
+            - compute.regionOperations.get
+            - compute.regionTargetHttpProxies.use
+            - compute.regionTargetHttpsProxies.use
+            - compute.subnetworks.use
+            - compute.targetHttpProxies.use
+            - compute.targetHttpsProxies.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - internal-passthrough-nlb
+            - minimal
+            - regional-external-alb
+          source: backfill from commit 7c2eeec7ff

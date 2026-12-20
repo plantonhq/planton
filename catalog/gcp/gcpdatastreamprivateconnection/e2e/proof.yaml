@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdatastreamprivateconnection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManagePrivateConnection
+              reach: target
+            - key: PeerWithVpc
+              reach: target
+          granted_permissions:
+            - compute.networks.addPeering
+            - compute.networks.get
+            - compute.networks.removePeering
+            - datastream.operations.get
+            - datastream.privateConnections.create
+            - datastream.privateConnections.delete
+            - datastream.privateConnections.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 30cec751db4e06137997b22832e969a37984b2d7afd73681a6ddd3cf56ad1b4d
+          proven_on: "2026-11-19"
+          scenarios:
+            - vpc-peering
+          source: backfill from commit 532bb60633
+        - engine: pulumi
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManagePrivateConnection
+              reach: target
+            - key: PeerWithVpc
+              reach: target
+          granted_permissions:
+            - compute.networks.addPeering
+            - compute.networks.get
+            - compute.networks.removePeering
+            - datastream.operations.get
+            - datastream.privateConnections.create
+            - datastream.privateConnections.delete
+            - datastream.privateConnections.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - vpc-peering
+          source: backfill from commit 532bb60633

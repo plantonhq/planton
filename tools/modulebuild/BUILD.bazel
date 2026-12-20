@@ -15,6 +15,7 @@ go_library(
     deps = [
         "//pkg/detzip",
         "//pkg/downloads",
+        "//pkg/downloads/modulefiles",
         "//pkg/downloads/modulemanifest",
     ],
 )
@@ -33,6 +34,7 @@ go_test(
     ],
     embed = [":modulebuild_lib"],
     deps = [
+        "//pkg/downloads/modulefiles",
         "//pkg/downloads/modulemanifest",
         "@io_k8s_sigs_yaml//:yaml",
     ],

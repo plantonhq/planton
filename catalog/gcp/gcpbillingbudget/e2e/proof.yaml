@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbillingbudget
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBillingBudget
+              reach: billing_account
+            - key: LinkMonitoringNotificationChannels
+              reach: target
+          granted_permissions:
+            - billing.budgets.create
+            - billing.budgets.delete
+            - billing.budgets.get
+            - billing.budgets.update
+            - monitoring.notificationChannels.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 3815feb1fe96b440d1d031650e5c1ecb4a877489d93d17f21a7b60686b137299
+          proven_on: "2026-11-23"
+          scenarios:
+            - last-period-forecast
+            - minimal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageBillingBudget
+              reach: billing_account
+            - key: LinkMonitoringNotificationChannels
+              reach: target
+          granted_permissions:
+            - billing.budgets.create
+            - billing.budgets.delete
+            - billing.budgets.get
+            - billing.budgets.update
+            - monitoring.notificationChannels.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - last-period-forecast
+            - minimal
+          source: backfill from commit ac05213200

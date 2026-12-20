@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvpcpeering
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNetworkPeering
+              reach: target
+            - key: ManagePeeringRoutesConfig
+              reach: target
+          granted_permissions:
+            - compute.networks.addPeering
+            - compute.networks.get
+            - compute.networks.removePeering
+            - compute.networks.updatePeering
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: bbc98d7657f5c8658931d64ad9963e5080cedbe7da23ecc99331c864192fdde4
+          proven_on: "2026-11-23"
+          scenarios:
+            - consensus-dual-stack-flags
+            - independent-flags
+            - routes-config-existing-peering
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageNetworkPeering
+              reach: target
+            - key: ManagePeeringRoutesConfig
+              reach: target
+          granted_permissions:
+            - compute.networks.addPeering
+            - compute.networks.get
+            - compute.networks.removePeering
+            - compute.networks.updatePeering
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - consensus-dual-stack-flags
+            - independent-flags
+            - routes-config-existing-peering
+          source: backfill from commit ac05213200

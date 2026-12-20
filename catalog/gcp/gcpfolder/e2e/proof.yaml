@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfolder
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFolder
+              reach: organization
+          granted_permissions:
+            - resourcemanager.folders.create
+            - resourcemanager.folders.delete
+            - resourcemanager.folders.get
+            - resourcemanager.folders.move
+            - resourcemanager.folders.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: e7109e4496fbd5472cd418021613cea9eb7ad85c6f8faa0d7b65d73f1bf576ea
+          proven_on: "2026-11-23"
+          scenarios:
+            - minimal
+            - nested
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageFolder
+              reach: organization
+          granted_permissions:
+            - resourcemanager.folders.create
+            - resourcemanager.folders.delete
+            - resourcemanager.folders.get
+            - resourcemanager.folders.move
+            - resourcemanager.folders.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - minimal
+            - nested
+          source: backfill from commit ac05213200

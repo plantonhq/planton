@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaipersistentresource
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManagePersistentResource
+              reach: target
+          granted_permissions:
+            - aiplatform.persistentResources.create
+            - aiplatform.persistentResources.delete
+            - aiplatform.persistentResources.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: fe020778c0d335f79b8d7a62b312ed6052180aa81664520f8a6dd1490c2476f4
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+          source: backfill from commit d0a5949bf0
+        - engine: pulumi
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManagePersistentResource
+              reach: target
+          granted_permissions:
+            - aiplatform.persistentResources.create
+            - aiplatform.persistentResources.delete
+            - aiplatform.persistentResources.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+          source: backfill from commit d0a5949bf0

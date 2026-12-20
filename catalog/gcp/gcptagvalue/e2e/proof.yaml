@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcptagvalue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTagValue
+              reach: target
+          granted_permissions:
+            - resourcemanager.tagValues.create
+            - resourcemanager.tagValues.delete
+            - resourcemanager.tagValues.get
+            - resourcemanager.tagValues.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 69b815d5c3f8952039ea1a70eba592800be79f58ccb90127f6bacaa5e38fd107
+          proven_on: "2026-11-18"
+          scenarios:
+            - minimal
+          source: backfill from commit bbe5ab0dba
+        - engine: pulumi
+          granted:
+            - key: ManageTagValue
+              reach: target
+          granted_permissions:
+            - resourcemanager.tagValues.create
+            - resourcemanager.tagValues.delete
+            - resourcemanager.tagValues.get
+            - resourcemanager.tagValues.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-18"
+          scenarios:
+            - minimal
+          source: backfill from commit bbe5ab0dba

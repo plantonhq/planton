@@ -1,0 +1,55 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpprivatecacertificatetemplate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageCertificateTemplate
+              reach: target
+          granted_permissions:
+            - privateca.certificateTemplates.create
+            - privateca.certificateTemplates.delete
+            - privateca.certificateTemplates.get
+            - privateca.certificateTemplates.update
+            - privateca.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 6b94baecf9d0ba9c13dbba207d0acd90e2f36ccebce7d2ebd57daa9d3d4ecc65
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - tls-server
+          source: backfill from commit 19274725cf
+        - engine: pulumi
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageCertificateTemplate
+              reach: target
+          granted_permissions:
+            - privateca.certificateTemplates.create
+            - privateca.certificateTemplates.delete
+            - privateca.certificateTemplates.get
+            - privateca.certificateTemplates.update
+            - privateca.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - tls-server
+          source: backfill from commit 19274725cf

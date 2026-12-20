@@ -1,0 +1,55 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpmanagedkafkacluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageCluster
+              reach: target
+          granted_permissions:
+            - managedkafka.clusters.create
+            - managedkafka.clusters.delete
+            - managedkafka.clusters.get
+            - managedkafka.clusters.update
+            - managedkafka.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 1377daf8384e0f1d1a328ff36295722b99fe241161264c4761efebd96c5e3e72
+          proven_on: "2026-11-21"
+          scenarios:
+            - broker-capacity-and-rebalance
+            - minimal
+          source: backfill from commit cc7131a931
+        - engine: pulumi
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageCluster
+              reach: target
+          granted_permissions:
+            - managedkafka.clusters.create
+            - managedkafka.clusters.delete
+            - managedkafka.clusters.get
+            - managedkafka.clusters.update
+            - managedkafka.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - broker-capacity-and-rebalance
+            - minimal
+          source: backfill from commit cc7131a931

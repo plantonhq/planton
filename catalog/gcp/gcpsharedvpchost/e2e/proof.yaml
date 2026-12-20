@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsharedvpchost
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSharedVpcHost
+              reach: organization
+            - key: ReadSharedVpcHostStatus
+              reach: target
+            - key: PollSharedVpcHostOperations
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.organizations.disableXpnHost
+            - compute.organizations.enableXpnHost
+            - compute.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 29fb8aa80ccdb4b25b27bbb2176d8b8de6bac20eb13e1e5160885d74167cc89b
+          proven_on: "2026-11-23"
+          scenarios:
+            - project-by-literal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageSharedVpcHost
+              reach: organization
+            - key: ReadSharedVpcHostStatus
+              reach: target
+            - key: PollSharedVpcHostOperations
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.organizations.disableXpnHost
+            - compute.organizations.enableXpnHost
+            - compute.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - project-by-literal
+          source: backfill from commit ac05213200

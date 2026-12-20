@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package dev.planton.qa.catalogkindproofrecord.v1;
+
+import "qa/catalogkindproofrecord/v1/spec.proto";
+import "shared/metadata.proto";
+
+// CatalogKindProofRecord records what live runs proved about one kind: that
+// an identity holding exactly the kind's permission manifest -- nothing more
+// -- deployed, updated and destroyed it, on which engine, against which
+// module bytes, and whether the resource then imported the way someone
+// adopting it would. It lives at catalog/<provider>/<kind>/e2e/proof.yaml and
+// is written only by the prover (make e2e-prove), never by hand: it is the
+// output of a run, where the kind's e2e/profile.yaml is the run's input.
+//
+// The catalog bundle reads it to compute the kind's verdict. A proof names the
+// module digest it ran, so when the module's bytes move (a module change, a
+// provider pin moving the lock file) the verdict reads stale until the next
+// run renews it.
+//
+// Example:
+//   apiVersion: qa.planton.dev/v1
+//   kind: CatalogKindProofRecord
+//   metadata:
+//     name: gcpcloudsql
+//   spec:
+//     engines:
+//       - engine: tofu
+//         module_digest: 9f0c...
+//         proven_on: "2026-11-23"
+//         scenarios: [minimal, full]
+//         granted:
+//           - key: ManageInstance
+//             reach: target
+//         granted_permissions: [cloudsql.instances.create, ...]
+//         import:
+//           result: round_tripped
+//           recipe_digest: 41ab...
+//           attributes_supplied: [instance_name]
+//         source: e2e-prove run 3f2a1c9e
+message CatalogKindProofRecord {
+  string api_version = 1;
+  string kind = 2;
+  dev.planton.shared.CatalogObjectMetadata metadata = 3;
+  CatalogKindProofRecordSpec spec = 4;
+}

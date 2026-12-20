@@ -117,8 +117,12 @@ one law gets four extra clauses when you read it:
   framework names only its own provider in scope.
 - **Provenance is part of the answer.** Permission entries are `derived`
   (read from the platform module sources by static analysis) or `proven`
-  (observed from live provisioning runs) -- state which, and that manifests
-  describe the platform modules as shipped.
+  (an identity holding exactly the manifest deployed, updated and destroyed
+  the kind, on the engines the kind's `e2e/proof.yaml` names) -- state which,
+  and that manifests describe the platform modules as shipped. A proof names
+  the module digest it ran; whether it is still current, and the verdict per
+  engine, is the platform's answer (`get_catalog_kind`, `planton catalog
+  get`), never a guess from the file.
 
 ## Speak the user's language
 

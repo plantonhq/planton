@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpmanagedkafkaacl
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAcl
+              reach: target
+          granted_permissions:
+            - managedkafka.acls.create
+            - managedkafka.acls.delete
+            - managedkafka.acls.get
+            - managedkafka.acls.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 9e6ac854c58dff941b5a48844d2a360e8cffc6f02607c42f9d6441998793c083
+          proven_on: "2026-11-21"
+          scenarios:
+            - topic-read-write
+          source: backfill from commit cc7131a931
+        - engine: pulumi
+          granted:
+            - key: ManageAcl
+              reach: target
+          granted_permissions:
+            - managedkafka.acls.create
+            - managedkafka.acls.delete
+            - managedkafka.acls.get
+            - managedkafka.acls.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - topic-read-write
+          source: backfill from commit cc7131a931

@@ -170,6 +170,20 @@ func (b *Bundle) PriceBooks() map[string][]byte {
 	return b.subtree(pricebooksPrefix)
 }
 
+// Proofs returns the bundle's kind proof records keyed by entry name
+// (proofs/<provider>/<kind>.yaml), sorted: what live runs proved, the
+// source of each entry's verdicts.
+func (b *Bundle) Proofs() map[string][]byte {
+	return b.subtree(proofsPrefix)
+}
+
+// E2EProfiles returns the bundle's kind e2e profiles keyed by entry name
+// (profiles/<provider>/<kind>.yaml), sorted: why a kind with no proof was
+// not run live.
+func (b *Bundle) E2EProfiles() map[string][]byte {
+	return b.subtree(profilesPrefix)
+}
+
 // AssignableRoles returns the bundle's list of roles a connection may let
 // Planton assign (assignable-roles.yaml), or nil when the bundle carries
 // none.

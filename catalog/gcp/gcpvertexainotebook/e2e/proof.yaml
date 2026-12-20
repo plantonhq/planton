@@ -1,0 +1,63 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexainotebook
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApis
+              reach: target
+            - key: ManageWorkbenchInstance
+              reach: target
+            - key: ActAsServiceAccount
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - notebooks.instances.create
+            - notebooks.instances.delete
+            - notebooks.instances.get
+            - notebooks.instances.start
+            - notebooks.instances.stop
+            - notebooks.instances.update
+            - notebooks.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 36028f9d583063db17df91c122c066ae482c308fb9db998b7ed7a3f0a3a6073a
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 820c48a34f
+        - engine: pulumi
+          granted:
+            - key: EnableApis
+              reach: target
+            - key: ManageWorkbenchInstance
+              reach: target
+            - key: ActAsServiceAccount
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - notebooks.instances.create
+            - notebooks.instances.delete
+            - notebooks.instances.get
+            - notebooks.instances.start
+            - notebooks.instances.stop
+            - notebooks.instances.update
+            - notebooks.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 820c48a34f

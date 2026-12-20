@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package dev.planton.qa.catalogkindproofrecord.v1;
+
+import "iac/catalogkindpermissions/v1/spec.proto";
+import "shared/iac.proto";
+
+// CatalogKindProofRecordSpec holds one proof per engine a live run proved the
+// kind on. An engine with no entry was never proven; its verdict says so.
+message CatalogKindProofRecordSpec {
+  repeated EngineProof engines = 1;
+}
+
+// EngineProof is what one engine's passing run showed.
+message EngineProof {
+  // The engine the run deployed with. OpenTofu proves the module every kind
+  // runs on unless a manifest names Pulumi.
+  dev.planton.shared.IacProvisioner engine = 1;
+  // The module's digest when the run passed, as a release's module manifest
+  // records it (pkg/downloads/modulefiles). Empty when the run's engine has
+  // no pinned digest; such a proof reads stale.
+  string module_digest = 2;
+  // The day the run passed, YYYY-MM-DD.
+  string proven_on = 3;
+  // The scenarios the run deployed (e2e/scenarios/<name>.yaml, by name).
+  repeated string scenarios = 4;
+  // The manifest groups the run's identity held, each by its key: an AWS
+  // statement's sid, a group's purpose, a Kubernetes rule's
+  // "<api groups>/<resources>:<verbs>". A conditional group no scenario turned
+  // on is absent, so it stays unproven.
+  repeated GrantedGroup granted = 5;
+  // Every permission, action, scope or verb the identity held, sorted. A
+  // proof shows these were enough; one later removed from the manifest makes
+  // the proof stale, while one added never does.
+  repeated string granted_permissions = 6;
+  // How the resource imported, by adoption, after the run deployed it.
+  ImportProof import = 7;
+  // Where the proof came from: the prover run's id, or the commit a backfill
+  // read it from.
+  string source = 8;
+}
+
+// GrantedGroup is one manifest group the run's identity held, and where.
+message GrantedGroup {
+  string key = 1;
+  dev.planton.iac.catalogkindpermissions.v1.PermissionReach reach = 2;
+}
+
+// ImportProof is the adoption round-trip's result: the resource's state set
+// aside, imported again from only what a person can give (its name, its spec,
+// the import attributes they read from their cloud), and the next plan
+// required to change nothing.
+message ImportProof {
+  ImportResult result = 1;
+  // Why the result is not round_tripped, in one sentence.
+  string reason = 2;
+  // The digest of the import recipe the run used: the kind's import-map.yaml
+  // and the provider import catalog's entries for its resource types.
+  string recipe_digest = 3;
+  // The import attributes a person had to give, by placeholder name.
+  repeated string attributes_supplied = 4;
+}
+
+// ImportResult says how the adoption round-trip ended.
+enum ImportResult {
+  import_result_unspecified = 0;
+  // Imported from what a person can give, and the next plan changed nothing.
+  round_tripped = 1;
+  // The import or the plan after it failed; the reason says how.
+  failed = 2;
+  // The scenario opted out of the round-trip, with its reason.
+  skipped = 3;
+  // The run did not attempt it: the kind has no import recipe, or the proof
+  // predates the round-trip.
+  not_attempted = 4;
+}

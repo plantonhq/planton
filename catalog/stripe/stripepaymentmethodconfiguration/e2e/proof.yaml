@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripepaymentmethodconfiguration
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePaymentMethodConfiguration
+              reach: target
+          granted_permissions:
+            - Payment Method Configurations:write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: bd05e4b9b3f97c73315e05b4cdd0f9748497483f1342ef9b277c85890c7f178d
+          proven_on: "2026-10-02"
+          scenarios:
+            - every-method
+            - minimal
+          source: backfill from commit a1b9d927e4

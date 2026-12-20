@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdnszone
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableDnsApi
+              reach: target
+            - key: ManageZone
+              reach: target
+          granted_permissions:
+            - dns.managedZones.create
+            - dns.managedZones.delete
+            - dns.managedZones.get
+            - dns.managedZones.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 75a6cf78c6a14e5a8dedb971f2dc13b71329d89a690702e3008a4f55c65783c8
+          proven_on: "2026-10-20"
+          scenarios:
+            - private-vpc
+            - public-zone
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: EnableDnsApi
+              reach: target
+            - key: ManageZone
+              reach: target
+          granted_permissions:
+            - dns.managedZones.create
+            - dns.managedZones.delete
+            - dns.managedZones.get
+            - dns.managedZones.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - private-vpc
+            - public-zone
+          source: backfill from commit b1b9911de9

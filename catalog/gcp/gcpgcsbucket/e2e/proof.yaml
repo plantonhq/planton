@@ -1,0 +1,57 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpgcsbucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableStorageApi
+              reach: target
+            - key: ManageBucket
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.create
+            - storage.buckets.delete
+            - storage.buckets.get
+            - storage.buckets.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 58c1a1ec2045fe8be744c6e86921cfa45c53212f02c31eb2e14ddfb19f90db46
+          proven_on: "2026-10-20"
+          scenarios:
+            - features
+            - folders
+            - minimal
+            - notifications
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: EnableStorageApi
+              reach: target
+            - key: ManageBucket
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.create
+            - storage.buckets.delete
+            - storage.buckets.get
+            - storage.buckets.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - features
+            - folders
+            - minimal
+            - notifications
+          source: backfill from commit b1b9911de9

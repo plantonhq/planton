@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpprivatecacertificateauthority
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCertificateAuthority
+              reach: target
+            - key: ActivateSubordinateByReference
+              reach: target
+          granted_permissions:
+            - privateca.caPools.get
+            - privateca.caPools.use
+            - privateca.certificateAuthorities.create
+            - privateca.certificateAuthorities.delete
+            - privateca.certificateAuthorities.get
+            - privateca.certificateAuthorities.update
+            - privateca.certificates.create
+            - privateca.operations.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 85320c86088d837fb68ac5af7914e94fa1b33b710ce4b63c98eec656b64c5bd2
+          proven_on: "2026-11-20"
+          scenarios:
+            - self-signed-root
+            - subordinate-by-reference
+          source: backfill from commit 1ec0b5de71
+        - engine: pulumi
+          granted:
+            - key: ManageCertificateAuthority
+              reach: target
+            - key: ActivateSubordinateByReference
+              reach: target
+          granted_permissions:
+            - privateca.caPools.get
+            - privateca.caPools.use
+            - privateca.certificateAuthorities.create
+            - privateca.certificateAuthorities.delete
+            - privateca.certificateAuthorities.get
+            - privateca.certificateAuthorities.update
+            - privateca.certificates.create
+            - privateca.operations.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - self-signed-root
+            - subordinate-by-reference
+          source: backfill from commit 1ec0b5de71

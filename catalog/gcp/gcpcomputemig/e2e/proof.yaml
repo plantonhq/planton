@@ -1,0 +1,115 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcomputemig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageInstanceTemplate
+              reach: target
+            - key: ManageGroupManager
+              reach: target
+            - key: CreateGroupVms
+              reach: target
+            - key: ManageAutoscaler
+              reach: target
+            - key: UseHealthCheck
+              reach: target
+          granted_permissions:
+            - compute.autoscalers.create
+            - compute.autoscalers.delete
+            - compute.autoscalers.get
+            - compute.autoscalers.update
+            - compute.disks.create
+            - compute.healthChecks.use
+            - compute.images.useReadOnly
+            - compute.instanceGroupManagers.create
+            - compute.instanceGroupManagers.delete
+            - compute.instanceGroupManagers.get
+            - compute.instanceGroupManagers.update
+            - compute.instanceGroupManagers.use
+            - compute.instanceGroups.create
+            - compute.instanceGroups.delete
+            - compute.instanceGroups.get
+            - compute.instanceTemplates.create
+            - compute.instanceTemplates.delete
+            - compute.instanceTemplates.get
+            - compute.instanceTemplates.useReadOnly
+            - compute.instances.create
+            - compute.instances.delete
+            - compute.instances.setLabels
+            - compute.instances.setMetadata
+            - compute.networks.get
+            - compute.regionOperations.get
+            - compute.subnetworks.use
+            - compute.zoneOperations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 1d737526e2145cbd4c1d11d774343e62e430703259037947d6f054c7797e0eeb
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+            - regional-autoscaled
+          source: backfill from commit ea50eee9ed
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageInstanceTemplate
+              reach: target
+            - key: ManageGroupManager
+              reach: target
+            - key: CreateGroupVms
+              reach: target
+            - key: ManageAutoscaler
+              reach: target
+            - key: UseHealthCheck
+              reach: target
+          granted_permissions:
+            - compute.autoscalers.create
+            - compute.autoscalers.delete
+            - compute.autoscalers.get
+            - compute.autoscalers.update
+            - compute.disks.create
+            - compute.healthChecks.use
+            - compute.images.useReadOnly
+            - compute.instanceGroupManagers.create
+            - compute.instanceGroupManagers.delete
+            - compute.instanceGroupManagers.get
+            - compute.instanceGroupManagers.update
+            - compute.instanceGroupManagers.use
+            - compute.instanceGroups.create
+            - compute.instanceGroups.delete
+            - compute.instanceGroups.get
+            - compute.instanceTemplates.create
+            - compute.instanceTemplates.delete
+            - compute.instanceTemplates.get
+            - compute.instanceTemplates.useReadOnly
+            - compute.instances.create
+            - compute.instances.delete
+            - compute.instances.setLabels
+            - compute.instances.setMetadata
+            - compute.networks.get
+            - compute.regionOperations.get
+            - compute.subnetworks.use
+            - compute.zoneOperations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+            - regional-autoscaled
+          source: backfill from commit ea50eee9ed

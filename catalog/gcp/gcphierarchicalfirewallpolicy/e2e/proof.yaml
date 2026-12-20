@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcphierarchicalfirewallpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageHierarchicalFirewallPolicy
+              reach: organization
+            - key: AssociateHierarchicalFirewallPolicy
+              reach: organization
+            - key: ResolveParentFolder
+              reach: organization
+            - key: ResolveAssociationTargetFolders
+              reach: organization
+          granted_permissions:
+            - compute.firewallPolicies.create
+            - compute.firewallPolicies.delete
+            - compute.firewallPolicies.get
+            - compute.firewallPolicies.update
+            - compute.firewallPolicies.use
+            - compute.globalOperations.get
+            - compute.organizations.setFirewallPolicy
+            - resourcemanager.folders.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 13e1640f106a6c64c34847e29954e23628cf041db983cee8fd4158ac98ef9926
+          proven_on: "2026-11-23"
+          scenarios:
+            - folder-parent-by-reference
+            - threat-intel-geo
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageHierarchicalFirewallPolicy
+              reach: organization
+            - key: AssociateHierarchicalFirewallPolicy
+              reach: organization
+            - key: ResolveParentFolder
+              reach: organization
+            - key: ResolveAssociationTargetFolders
+              reach: organization
+          granted_permissions:
+            - compute.firewallPolicies.create
+            - compute.firewallPolicies.delete
+            - compute.firewallPolicies.get
+            - compute.firewallPolicies.update
+            - compute.firewallPolicies.use
+            - compute.globalOperations.get
+            - compute.organizations.setFirewallPolicy
+            - resourcemanager.folders.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - folder-parent-by-reference
+            - threat-intel-geo
+          source: backfill from commit ac05213200

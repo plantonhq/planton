@@ -1,0 +1,67 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdataproccluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableDataprocApi
+              reach: target
+            - key: ManageCluster
+              reach: target
+            - key: UseAutoscalingPolicy
+              reach: target
+            - key: ActAsClusterServiceAccount
+              reach: target
+          granted_permissions:
+            - dataproc.autoscalingPolicies.use
+            - dataproc.clusters.create
+            - dataproc.clusters.delete
+            - dataproc.clusters.get
+            - dataproc.clusters.update
+            - dataproc.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b54bbbc3eec0253cae34832ea1c1de3f1c1f556cade896f7bc9e359f99b9dad0
+          proven_on: "2026-11-21"
+          scenarios:
+            - autoscaling
+            - minimal-single-node
+          source: backfill from commit 820c48a34f
+        - engine: pulumi
+          granted:
+            - key: EnableDataprocApi
+              reach: target
+            - key: ManageCluster
+              reach: target
+            - key: UseAutoscalingPolicy
+              reach: target
+            - key: ActAsClusterServiceAccount
+              reach: target
+          granted_permissions:
+            - dataproc.autoscalingPolicies.use
+            - dataproc.clusters.create
+            - dataproc.clusters.delete
+            - dataproc.clusters.get
+            - dataproc.clusters.update
+            - dataproc.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - autoscaling
+            - minimal-single-node
+          source: backfill from commit 820c48a34f

@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurekeyvault
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVault
+              reach: target
+            - key: PurgeOrRecoverSoftDeletedVault
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/locations/deletedVaults/purge/action
+            - Microsoft.KeyVault/locations/deletedVaults/read
+            - Microsoft.KeyVault/locations/operationResults/read
+            - Microsoft.KeyVault/vaults/delete
+            - Microsoft.KeyVault/vaults/read
+            - Microsoft.KeyVault/vaults/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 67c085c0091620c3aee5e366879cb14aac463bd7324ad6c55ecc2469263a2135
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageVault
+              reach: target
+            - key: PurgeOrRecoverSoftDeletedVault
+              reach: target
+          granted_permissions:
+            - Microsoft.KeyVault/locations/deletedVaults/purge/action
+            - Microsoft.KeyVault/locations/deletedVaults/read
+            - Microsoft.KeyVault/locations/operationResults/read
+            - Microsoft.KeyVault/vaults/delete
+            - Microsoft.KeyVault/vaults/read
+            - Microsoft.KeyVault/vaults/write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9

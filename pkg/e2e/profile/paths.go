@@ -60,3 +60,13 @@ func KindFixturesDir(repoRoot, provider, kindDir string) (string, error) {
 	}
 	return filepath.Join(repoRoot, catalogRoot, provider, kindDir, "e2e", "fixtures"), nil
 }
+
+// KindProofPath returns the absolute path to a kind's proof record
+// (e.g. gcpcloudsql/e2e/proof.yaml), which the prover writes after a passing
+// run.
+func KindProofPath(repoRoot, provider, kindDir string) (string, error) {
+	if err := validateKind(kindDir); err != nil {
+		return "", err
+	}
+	return filepath.Join(repoRoot, catalogRoot, provider, kindDir, "e2e", "proof.yaml"), nil
+}

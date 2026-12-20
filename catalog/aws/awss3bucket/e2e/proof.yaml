@@ -1,0 +1,109 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awss3bucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBucket
+              reach: target
+            - key: ManageAccessPosture
+              reach: target
+            - key: ManageInsightConfigurations
+              reach: target
+            - key: PurgeObjectsOnForceDestroy
+              reach: target
+          granted_permissions:
+            - s3:CreateBucket
+            - s3:CreateBucketMetadataTableConfiguration
+            - s3:DeleteBucket
+            - s3:DeleteBucketMetadataTableConfiguration
+            - s3:DeleteBucketPolicy
+            - s3:DeleteObject
+            - s3:DeleteObjectVersion
+            - s3:GetAnalyticsConfiguration
+            - s3:GetBucketAbac
+            - s3:GetBucketAcl
+            - s3:GetBucketMetadataTableConfiguration
+            - s3:GetBucketObjectLockConfiguration
+            - s3:GetBucketOwnershipControls
+            - s3:GetBucketPolicy
+            - s3:GetBucketPublicAccessBlock
+            - s3:GetBucketTagging
+            - s3:GetIntelligentTieringConfiguration
+            - s3:GetInventoryConfiguration
+            - s3:GetMetricsConfiguration
+            - s3:ListBucket
+            - s3:ListBucketVersions
+            - s3:PutAnalyticsConfiguration
+            - s3:PutBucketAbac
+            - s3:PutBucketAcl
+            - s3:PutBucketObjectLockConfiguration
+            - s3:PutBucketOwnershipControls
+            - s3:PutBucketPolicy
+            - s3:PutBucketPublicAccessBlock
+            - s3:PutBucketTagging
+            - s3:PutIntelligentTieringConfiguration
+            - s3:PutInventoryConfiguration
+            - s3:PutMetricsConfiguration
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: df390758c5ad5e4b580a97758441a80c2c98a4f11160f11f1f870b0624b7e546
+          proven_on: "2026-10-20"
+          scenarios:
+            - full-surface
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageBucket
+              reach: target
+            - key: ManageAccessPosture
+              reach: target
+            - key: ManageInsightConfigurations
+              reach: target
+            - key: PurgeObjectsOnForceDestroy
+              reach: target
+          granted_permissions:
+            - s3:CreateBucket
+            - s3:CreateBucketMetadataTableConfiguration
+            - s3:DeleteBucket
+            - s3:DeleteBucketMetadataTableConfiguration
+            - s3:DeleteBucketPolicy
+            - s3:DeleteObject
+            - s3:DeleteObjectVersion
+            - s3:GetAnalyticsConfiguration
+            - s3:GetBucketAbac
+            - s3:GetBucketAcl
+            - s3:GetBucketMetadataTableConfiguration
+            - s3:GetBucketObjectLockConfiguration
+            - s3:GetBucketOwnershipControls
+            - s3:GetBucketPolicy
+            - s3:GetBucketPublicAccessBlock
+            - s3:GetBucketTagging
+            - s3:GetIntelligentTieringConfiguration
+            - s3:GetInventoryConfiguration
+            - s3:GetMetricsConfiguration
+            - s3:ListBucket
+            - s3:ListBucketVersions
+            - s3:PutAnalyticsConfiguration
+            - s3:PutBucketAbac
+            - s3:PutBucketAcl
+            - s3:PutBucketObjectLockConfiguration
+            - s3:PutBucketOwnershipControls
+            - s3:PutBucketPolicy
+            - s3:PutBucketPublicAccessBlock
+            - s3:PutBucketTagging
+            - s3:PutIntelligentTieringConfiguration
+            - s3:PutInventoryConfiguration
+            - s3:PutMetricsConfiguration
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - full-surface
+            - minimal
+          source: backfill from commit b1b9911de9

@@ -1,0 +1,69 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaifeaturegroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageFeatureGroup
+              reach: target
+            - key: ReadBigQuerySource
+              reach: target
+            - key: ManageFeatures
+              reach: target
+          granted_permissions:
+            - aiplatform.featureGroups.create
+            - aiplatform.featureGroups.delete
+            - aiplatform.featureGroups.get
+            - aiplatform.featureGroups.update
+            - aiplatform.features.create
+            - aiplatform.features.delete
+            - aiplatform.features.get
+            - aiplatform.features.update
+            - bigquery.tables.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 772d94c4f6b2adbd69fc31b3ee0130a825f5bff43f60f12eaaef50199ab2c13a
+          proven_on: "2026-11-20"
+          scenarios:
+            - bigquery-source
+          source: backfill from commit d230345001
+        - engine: pulumi
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: ManageFeatureGroup
+              reach: target
+            - key: ReadBigQuerySource
+              reach: target
+            - key: ManageFeatures
+              reach: target
+          granted_permissions:
+            - aiplatform.featureGroups.create
+            - aiplatform.featureGroups.delete
+            - aiplatform.featureGroups.get
+            - aiplatform.featureGroups.update
+            - aiplatform.features.create
+            - aiplatform.features.delete
+            - aiplatform.features.get
+            - aiplatform.features.update
+            - bigquery.tables.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - bigquery-source
+          source: backfill from commit d230345001

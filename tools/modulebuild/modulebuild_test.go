@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/plantonhq/planton/pkg/downloads/modulefiles"
 	"github.com/plantonhq/planton/pkg/downloads/modulemanifest"
 )
 
@@ -77,7 +78,7 @@ func TestReleasedModulesSkipsInternalProviders(t *testing.T) {
 
 func TestExecutedFilesAreTrackedAndUndocumented(t *testing.T) {
 	root := fixtureRepo(t)
-	entries, err := executedFiles(root, "catalog/aws/awsvpc/iac/tf")
+	entries, err := modulefiles.Executed(modulefiles.WorkingTree(root), "catalog/aws/awsvpc/iac/tf")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +89,7 @@ func TestExecutedFilesAreTrackedAndUndocumented(t *testing.T) {
 
 func TestSourceFilesKeepDocumentation(t *testing.T) {
 	root := fixtureRepo(t)
-	entries, err := sourceFiles(root, "catalog/aws/awsvpc/iac/pulumi")
+	entries, err := modulefiles.Sources(modulefiles.WorkingTree(root), "catalog/aws/awsvpc/iac/pulumi")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,5 +274,27 @@ func TestRequireStoredRefusesAChecksumWithNothingBehindIt(t *testing.T) {
 	broken := map[string]map[string]string{"catalog/aws/awsvpc/iac/tf": {"module.zip": gone}}
 	if err := RequireStored(broken, sums); err == nil || !strings.Contains(err.Error(), gone) {
 		t.Fatalf("RequireStored() = %v, want a refusal naming the missing blob", err)
+	}
+}
+
+// The digest a bundle computes for a kind's proof is the digest the release's
+// manifest records for the same module: both come from one archive.
+func TestTerraformDigestIsTheReleasedModuleDigest(t *testing.T) {
+	root := fixtureRepo(t)
+	dir := "catalog/aws/awsvpc/iac/tf"
+	out := filepath.Join(t.TempDir(), "module.zip")
+	if err := PackModule(root, dir, out); err != nil {
+		t.Fatal(err)
+	}
+	packed, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive, err := modulefiles.TerraformArchive(modulefiles.WorkingTree(root), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(packed) != string(archive) {
+		t.Fatal("the shared archive differs from the module.zip a release packs")
 	}
 }

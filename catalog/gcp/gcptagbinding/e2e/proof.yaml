@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcptagbinding
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: BindTagValue
+              reach: target
+            - key: TagTheResource
+              reach: target
+          granted_permissions:
+            - resourcemanager.hierarchyNodes.createTagBinding
+            - resourcemanager.hierarchyNodes.deleteTagBinding
+            - resourcemanager.hierarchyNodes.listTagBindings
+            - resourcemanager.projects.get
+            - resourcemanager.tagValueBindings.create
+            - resourcemanager.tagValueBindings.delete
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: d4b6521de9a78547c614b9afe25947766a3bcefd9cd55d7249a90c3bcf3dd436
+          proven_on: "2026-11-18"
+          scenarios:
+            - minimal
+            - project-by-id
+          source: backfill from commit bbe5ab0dba
+        - engine: pulumi
+          granted:
+            - key: BindTagValue
+              reach: target
+            - key: TagTheResource
+              reach: target
+          granted_permissions:
+            - resourcemanager.hierarchyNodes.createTagBinding
+            - resourcemanager.hierarchyNodes.deleteTagBinding
+            - resourcemanager.hierarchyNodes.listTagBindings
+            - resourcemanager.projects.get
+            - resourcemanager.tagValueBindings.create
+            - resourcemanager.tagValueBindings.delete
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-18"
+          scenarios:
+            - minimal
+            - project-by-id
+          source: backfill from commit bbe5ab0dba

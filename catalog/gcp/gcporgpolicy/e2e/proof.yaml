@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcporgpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePolicy
+              reach: organization
+            - key: ResolveDefaultProject
+              reach: target
+          granted_permissions:
+            - orgpolicy.constraints.list
+            - orgpolicy.policies.create
+            - orgpolicy.policies.delete
+            - orgpolicy.policies.update
+            - orgpolicy.policy.get
+            - resourcemanager.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 633362b9526101fdaf13cf9df885b3dd4a6ad676fc98cd89a5e41a792206c2eb
+          proven_on: "2026-11-23"
+          scenarios:
+            - list-values
+            - managed-dry-run
+            - minimal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManagePolicy
+              reach: organization
+            - key: ResolveDefaultProject
+              reach: target
+          granted_permissions:
+            - orgpolicy.constraints.list
+            - orgpolicy.policies.create
+            - orgpolicy.policies.delete
+            - orgpolicy.policies.update
+            - orgpolicy.policy.get
+            - resourcemanager.projects.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - list-values
+            - managed-dry-run
+            - minimal
+          source: backfill from commit ac05213200

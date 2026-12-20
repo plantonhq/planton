@@ -1,0 +1,23 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "modulefiles",
+    srcs = [
+        "digest.go",
+        "doc.go",
+        "files.go",
+        "source.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/downloads/modulefiles",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/detzip",
+        "//pkg/downloads/modulemanifest",
+    ],
+)
+
+go_test(
+    name = "modulefiles_test",
+    srcs = ["modulefiles_test.go"],
+    embed = [":modulefiles"],
+)

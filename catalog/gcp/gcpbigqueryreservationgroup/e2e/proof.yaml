@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbigqueryreservationgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageReservationGroup
+              reach: target
+          granted_permissions:
+            - bigquery.reservationGroups.create
+            - bigquery.reservationGroups.delete
+            - bigquery.reservationGroups.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 5f879c2c75cee5a47f73e7a0d9a5e3714ee8bbc4e6b9abb7cf717290c602b77d
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+          source: backfill from commit b60bb75cea
+        - engine: pulumi
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageReservationGroup
+              reach: target
+          granted_permissions:
+            - bigquery.reservationGroups.create
+            - bigquery.reservationGroups.delete
+            - bigquery.reservationGroups.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - minimal
+          source: backfill from commit b60bb75cea

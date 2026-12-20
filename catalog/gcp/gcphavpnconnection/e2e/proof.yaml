@@ -1,0 +1,69 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcphavpnconnection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageExternalVpnGateway
+              reach: target
+            - key: ManageVpnTunnels
+              reach: target
+            - key: ManageRouterInterfacesAndPeers
+              reach: target
+          granted_permissions:
+            - compute.externalVpnGateways.create
+            - compute.externalVpnGateways.delete
+            - compute.externalVpnGateways.get
+            - compute.externalVpnGateways.setLabels
+            - compute.externalVpnGateways.use
+            - compute.networks.updatePolicy
+            - compute.routers.get
+            - compute.routers.update
+            - compute.routers.use
+            - compute.vpnGateways.use
+            - compute.vpnTunnels.create
+            - compute.vpnTunnels.delete
+            - compute.vpnTunnels.get
+            - compute.vpnTunnels.setLabels
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 65d6ac36953bdad0af4d9c61b3c8cd454ab7f85dc9cdd1cbfd9413435f2ad9b6
+          proven_on: "2026-11-23"
+          scenarios:
+            - external-peer-two-tunnels
+            - md5-custom-advertisement
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageExternalVpnGateway
+              reach: target
+            - key: ManageVpnTunnels
+              reach: target
+            - key: ManageRouterInterfacesAndPeers
+              reach: target
+          granted_permissions:
+            - compute.externalVpnGateways.create
+            - compute.externalVpnGateways.delete
+            - compute.externalVpnGateways.get
+            - compute.externalVpnGateways.setLabels
+            - compute.externalVpnGateways.use
+            - compute.networks.updatePolicy
+            - compute.routers.get
+            - compute.routers.update
+            - compute.routers.use
+            - compute.vpnGateways.use
+            - compute.vpnTunnels.create
+            - compute.vpnTunnels.delete
+            - compute.vpnTunnels.get
+            - compute.vpnTunnels.setLabels
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - external-peer-two-tunnels
+            - md5-custom-advertisement
+          source: backfill from commit ac05213200

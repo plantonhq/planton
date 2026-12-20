@@ -58,6 +58,9 @@ var packFileNames = map[string]bool{
 	"cost.yaml":            true,
 	"controls.yaml":        true,
 	"permissions.yaml":     true,
+	// A kind's proof record (e2e/proof.yaml): what live runs proved about
+	// its permissions and its import, on which engine and module digest.
+	"proof.yaml": true,
 }
 
 // packPathPrefixes selects the pack's central trees by catalog-relative

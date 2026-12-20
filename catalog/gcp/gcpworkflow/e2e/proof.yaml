@@ -1,0 +1,103 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpworkflow
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableWorkflowsApi
+              reach: target
+            - key: ManageWorkflow
+              reach: target
+            - key: ActAsWorkflowServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - workflows.operations.get
+            - workflows.workflows.create
+            - workflows.workflows.delete
+            - workflows.workflows.get
+            - workflows.workflows.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 09a77f96767688d2fbb5ce0408bc90d9dbba90a2c9766b3972455ad746bfdd30
+          proven_on: "2026-11-19"
+          scenarios:
+            - minimal
+            - revisions
+            - with-secret-env
+          source: backfill from commit 7c2eeec7ff
+        - engine: pulumi
+          granted:
+            - key: EnableWorkflowsApi
+              reach: target
+            - key: ManageWorkflow
+              reach: target
+            - key: ActAsWorkflowServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+          granted_permissions:
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - workflows.operations.get
+            - workflows.workflows.create
+            - workflows.workflows.delete
+            - workflows.workflows.get
+            - workflows.workflows.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - minimal
+            - revisions
+            - with-secret-env
+          source: backfill from commit 7c2eeec7ff

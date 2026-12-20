@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsccnotificationconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageNotificationConfig
+              reach: target
+            - key: LetSecurityCenterPublishToTheTopic
+              reach: target
+          granted_permissions:
+            - pubsub.topics.get
+            - pubsub.topics.getIamPolicy
+            - pubsub.topics.setIamPolicy
+            - resourcemanager.projects.get
+            - securitycenter.notificationconfig.create
+            - securitycenter.notificationconfig.delete
+            - securitycenter.notificationconfig.get
+            - securitycenter.notificationconfig.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 97fb3cf547fcb212336e4a7584f9445cd1780e6817ffc531ccda7e6c9adc4b44
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-to-topic
+          source: backfill from commit 9f45c6d1e5
+        - engine: pulumi
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageNotificationConfig
+              reach: target
+            - key: LetSecurityCenterPublishToTheTopic
+              reach: target
+          granted_permissions:
+            - pubsub.topics.get
+            - pubsub.topics.getIamPolicy
+            - pubsub.topics.setIamPolicy
+            - resourcemanager.projects.get
+            - securitycenter.notificationconfig.create
+            - securitycenter.notificationconfig.delete
+            - securitycenter.notificationconfig.get
+            - securitycenter.notificationconfig.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-to-topic
+          source: backfill from commit 9f45c6d1e5

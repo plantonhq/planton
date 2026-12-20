@@ -1,0 +1,117 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcomputeinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+            - key: ProvisionBootDisk
+              reach: target
+            - key: WireNetworking
+              reach: target
+            - key: ActAsServiceAccount
+              reach: target
+          granted_permissions:
+            - compute.addresses.use
+            - compute.disks.create
+            - compute.disks.get
+            - compute.disks.setLabels
+            - compute.disks.use
+            - compute.images.useReadOnly
+            - compute.instances.attachDisk
+            - compute.instances.create
+            - compute.instances.delete
+            - compute.instances.detachDisk
+            - compute.instances.get
+            - compute.instances.resume
+            - compute.instances.setDeletionProtection
+            - compute.instances.setLabels
+            - compute.instances.setMachineType
+            - compute.instances.setMetadata
+            - compute.instances.setScheduling
+            - compute.instances.setServiceAccount
+            - compute.instances.setTags
+            - compute.instances.start
+            - compute.instances.stop
+            - compute.instances.suspend
+            - compute.instances.update
+            - compute.instances.updateNetworkInterface
+            - compute.instances.updateShieldedInstanceConfig
+            - compute.snapshots.useReadOnly
+            - compute.subnetworks.use
+            - compute.subnetworks.useExternalIp
+            - compute.zoneOperations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 625bd92772a4e0ac3aa950ef48041c493ab47095dbf1b0429ca7e701edd6b05e
+          proven_on: "2026-11-21"
+          scenarios:
+            - features
+            - minimal
+          source: backfill from commit 820c48a34f
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+            - key: ProvisionBootDisk
+              reach: target
+            - key: WireNetworking
+              reach: target
+            - key: ActAsServiceAccount
+              reach: target
+          granted_permissions:
+            - compute.addresses.use
+            - compute.disks.create
+            - compute.disks.get
+            - compute.disks.setLabels
+            - compute.disks.use
+            - compute.images.useReadOnly
+            - compute.instances.attachDisk
+            - compute.instances.create
+            - compute.instances.delete
+            - compute.instances.detachDisk
+            - compute.instances.get
+            - compute.instances.resume
+            - compute.instances.setDeletionProtection
+            - compute.instances.setLabels
+            - compute.instances.setMachineType
+            - compute.instances.setMetadata
+            - compute.instances.setScheduling
+            - compute.instances.setServiceAccount
+            - compute.instances.setTags
+            - compute.instances.start
+            - compute.instances.stop
+            - compute.instances.suspend
+            - compute.instances.update
+            - compute.instances.updateNetworkInterface
+            - compute.instances.updateShieldedInstanceConfig
+            - compute.snapshots.useReadOnly
+            - compute.subnetworks.use
+            - compute.subnetworks.useExternalIp
+            - compute.zoneOperations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - features
+            - minimal
+          source: backfill from commit 820c48a34f

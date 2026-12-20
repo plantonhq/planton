@@ -1,0 +1,63 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpsccbigqueryexport
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageBigQueryExport
+              reach: target
+            - key: LetSecurityCenterWriteToTheDataset
+              reach: target
+          granted_permissions:
+            - bigquery.datasets.get
+            - bigquery.datasets.getIamPolicy
+            - bigquery.datasets.setIamPolicy
+            - bigquery.datasets.update
+            - resourcemanager.projects.get
+            - securitycenter.bigQueryExports.create
+            - securitycenter.bigQueryExports.delete
+            - securitycenter.bigQueryExports.get
+            - securitycenter.bigQueryExports.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: e3ff07798b86e024e136a2a53ef9b3c9c254be4ab706076c766d88495988bd2a
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-to-dataset
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: EnableSecurityCenterApi
+              reach: target
+            - key: ManageBigQueryExport
+              reach: target
+            - key: LetSecurityCenterWriteToTheDataset
+              reach: target
+          granted_permissions:
+            - bigquery.datasets.get
+            - bigquery.datasets.getIamPolicy
+            - bigquery.datasets.setIamPolicy
+            - bigquery.datasets.update
+            - resourcemanager.projects.get
+            - securitycenter.bigQueryExports.create
+            - securitycenter.bigQueryExports.delete
+            - securitycenter.bigQueryExports.get
+            - securitycenter.bigQueryExports.update
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - project-to-dataset
+          source: backfill from commit 47b3087d0e

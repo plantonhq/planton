@@ -1,0 +1,22 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripewebhookendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWebhookEndpoint
+              reach: target
+          granted_permissions:
+            - Webhook Endpoints:write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 97cd5c02a47d9151d76de2760e8e47c2fd90193791fc77789c4fbc11e55aacc5
+          proven_on: "2026-10-02"
+          scenarios:
+            - api-version
+            - deleted-outside-planton
+            - minimal
+          source: backfill from commit a1b9d927e4

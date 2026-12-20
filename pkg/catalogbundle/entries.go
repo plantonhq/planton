@@ -84,6 +84,23 @@ type CatalogEntry struct {
 	// exists; the value carries the trust distinction. Absent when the
 	// kind ships no fact-sheets.
 	PermissionsProvenance string `json:"permissionsProvenance,omitempty"`
+	// PermissionsVerdict says, per engine ("tofu", "pulumi"), whether a run
+	// under exactly the kind's permission manifest proved it: verified,
+	// verified_default_shape, verified_stale or not_verified, with the
+	// reason. Computed from the kind's proof record (e2e/proof.yaml, the
+	// proofs/ cargo), its e2e profile and its module's digest today. Absent
+	// when the kind ships no fact-sheets or its manifest lists no
+	// permissions.
+	PermissionsVerdict map[string]CatalogEntryEngineVerdict `json:"permissionsVerdict,omitempty"`
+	// ImportVerdict says whether an existing resource of the kind has been
+	// proven to import from only what a person can give. Absent when the
+	// kind ships no fact-sheets.
+	ImportVerdict *CatalogEntryImportVerdict `json:"importVerdict,omitempty"`
+	// ImportRecipeDigest is the digest of the kind's import recipe today:
+	// its import-map.yaml and its provider's import catalog. A proof that
+	// round-tripped another digest reads stale. Empty when the kind has no
+	// recipe.
+	ImportRecipeDigest string `json:"importRecipeDigest,omitempty"`
 }
 
 // CatalogEntryCostSummary is the price-tag projection: enough for a card
@@ -153,6 +170,11 @@ type CatalogEntryIacModules struct {
 	// PulumiModuleDir is the repository-relative directory of the pulumi
 	// module (Go). Example: catalog/aws/awsalb/iac/pulumi
 	PulumiModuleDir string `json:"pulumiModuleDir,omitempty"`
+	// TerraformModuleDigest is the HCL module's digest, exactly as a
+	// release's terraform module manifest records it
+	// (pkg/downloads/modulefiles). A proof names the digest it ran, so a
+	// verdict is current only while the two agree.
+	TerraformModuleDigest string `json:"terraformModuleDigest,omitempty"`
 }
 
 // projectEntries derives every user-facing kind's entry from the catalog
@@ -224,6 +246,10 @@ func projectEntries(catalogDir string, cargo map[string]*kindCargo) (map[string]
 				continue
 			}
 			*engine.target = fmt.Sprintf("catalog/%s/%s/iac/%s", providerDir, kindDir, engine.dir)
+		}
+
+		if c := cargo[providerDir+"/"+kindDir]; c != nil {
+			applyVerdicts(&entry, c)
 		}
 
 		raw, err := yaml.Marshal(entry)

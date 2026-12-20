@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcertmanagertrustconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCertificateManagerApi
+              reach: target
+            - key: ManageTrustConfig
+              reach: target
+          granted_permissions:
+            - certificatemanager.operations.get
+            - certificatemanager.trustconfigs.create
+            - certificatemanager.trustconfigs.delete
+            - certificatemanager.trustconfigs.get
+            - certificatemanager.trustconfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 273bdc0b7388a9a6fce0b028c0112225cbc715203d396956a0df8a0c30a11c78
+          proven_on: "2026-11-19"
+          scenarios:
+            - self-signed-anchor
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: EnableCertificateManagerApi
+              reach: target
+            - key: ManageTrustConfig
+              reach: target
+          granted_permissions:
+            - certificatemanager.operations.get
+            - certificatemanager.trustconfigs.create
+            - certificatemanager.trustconfigs.delete
+            - certificatemanager.trustconfigs.get
+            - certificatemanager.trustconfigs.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - self-signed-anchor
+          source: backfill from commit 47b3087d0e

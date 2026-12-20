@@ -1,0 +1,77 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcptargethttpproxy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageTargetHttpProxy
+              reach: target
+            - key: ManageRegionalTargetHttpProxy
+              reach: target
+            - key: UseUrlMap
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.regionOperations.get
+            - compute.regionTargetHttpProxies.create
+            - compute.regionTargetHttpProxies.delete
+            - compute.regionTargetHttpProxies.get
+            - compute.regionTargetHttpProxies.setUrlMap
+            - compute.regionUrlMaps.use
+            - compute.targetHttpProxies.create
+            - compute.targetHttpProxies.delete
+            - compute.targetHttpProxies.get
+            - compute.targetHttpProxies.setUrlMap
+            - compute.urlMaps.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 1258a9d0a4e39a4e3e825dcaceb5242fea561d166e07b6fa62594906b01c90bb
+          proven_on: "2026-11-19"
+          scenarios:
+            - minimal
+            - regional
+          source: backfill from commit 7c2eeec7ff
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageTargetHttpProxy
+              reach: target
+            - key: ManageRegionalTargetHttpProxy
+              reach: target
+            - key: UseUrlMap
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.regionOperations.get
+            - compute.regionTargetHttpProxies.create
+            - compute.regionTargetHttpProxies.delete
+            - compute.regionTargetHttpProxies.get
+            - compute.regionTargetHttpProxies.setUrlMap
+            - compute.regionUrlMaps.use
+            - compute.targetHttpProxies.create
+            - compute.targetHttpProxies.delete
+            - compute.targetHttpProxies.get
+            - compute.targetHttpProxies.setUrlMap
+            - compute.urlMaps.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - minimal
+            - regional
+          source: backfill from commit 7c2eeec7ff

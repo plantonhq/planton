@@ -1,0 +1,21 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: stripebillingportalconfiguration
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePortalConfiguration
+              reach: target
+          granted_permissions:
+            - Customer portal:write
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 113578ca06a34289cb50c0b2fa59f5dd93d9e3b6ea7b672c31c342113607b0b0
+          proven_on: "2026-10-02"
+          scenarios:
+            - every-feature
+            - minimal
+          source: backfill from commit a1b9d927e4

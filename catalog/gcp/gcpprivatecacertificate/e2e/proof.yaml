@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpprivatecacertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: IssueAndRevokeCertificate
+              reach: target
+          granted_permissions:
+            - privateca.caPools.use
+            - privateca.certificates.create
+            - privateca.certificates.get
+            - privateca.certificates.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: fc19360c2556a847029a30e60af84891d54df86df8fbf50e585d880c9ad1e86c
+          proven_on: "2026-11-20"
+          scenarios:
+            - config-issued
+          source: backfill from commit 1ec0b5de71
+        - engine: pulumi
+          granted:
+            - key: IssueAndRevokeCertificate
+              reach: target
+          granted_permissions:
+            - privateca.caPools.use
+            - privateca.certificates.create
+            - privateca.certificates.get
+            - privateca.certificates.update
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - config-issued
+          source: backfill from commit 1ec0b5de71

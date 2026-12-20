@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpgcsbucketiammember
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBucketIamGrant
+              reach: target
+          granted_permissions:
+            - storage.buckets.getIamPolicy
+            - storage.buckets.setIamPolicy
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 6cf75f6facd6e08e726363de20322c39fce2e77c6eb7e6159b2afad8e2d37d01
+          proven_on: "2026-11-19"
+          scenarios:
+            - sink-writer
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: ManageBucketIamGrant
+              reach: target
+          granted_permissions:
+            - storage.buckets.getIamPolicy
+            - storage.buckets.setIamPolicy
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - sink-writer
+          source: backfill from commit 47b3087d0e

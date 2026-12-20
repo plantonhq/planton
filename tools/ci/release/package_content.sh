@@ -201,8 +201,8 @@ fi
 # also survives api-version directory renames, which path patterns would not.
 #
 # The fact-sheet layer rides the same pack: the per-kind sidecar names
-# (cost.yaml, controls.yaml, iac/permissions.yaml) are anatomy-enforced and
-# unique to fact-sheets, and the central trees (_pricing/estimates/ for the
+# (cost.yaml, controls.yaml, iac/permissions.yaml, and e2e/proof.yaml, what
+# live runs proved) are anatomy-enforced and unique to fact-sheets, and the central trees (_pricing/estimates/ for the
 # generated per-preset dollar estimates, _compliance/ for the control catalog
 # and framework crosswalks) are selected by path like _patterns/. Coverage is
 # presence-based -- only covered kinds carry sidecars -- so absence in
@@ -222,6 +222,7 @@ if wants reference-pack; then
       -o -name 'cost.yaml' \
       -o -name 'controls.yaml' \
       -o -name 'permissions.yaml' \
+      -o -name 'proof.yaml' \
       -o -path "$CATALOG_ROOT/_patterns/*.md" \
       -o -path "$CATALOG_ROOT/_pricing/estimates/*.yaml" \
       -o -path "$CATALOG_ROOT/_compliance/*.yaml" \

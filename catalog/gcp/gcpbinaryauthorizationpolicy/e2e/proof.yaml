@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbinaryauthorizationpolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableBinaryAuthorizationApi
+              reach: target
+            - key: ManagePolicy
+              reach: target
+            - key: ReadClusterRuleAttestors
+              reach: target
+          granted_permissions:
+            - binaryauthorization.attestors.get
+            - binaryauthorization.policy.get
+            - binaryauthorization.policy.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 695a413ba49710667890574ed789ba6f8efc6ac186e7d489498d2be0440dacf3
+          proven_on: "2026-11-19"
+          scenarios:
+            - second-project-dry-run
+          source: backfill from commit 9f45c6d1e5
+        - engine: pulumi
+          granted:
+            - key: EnableBinaryAuthorizationApi
+              reach: target
+            - key: ManagePolicy
+              reach: target
+            - key: ReadClusterRuleAttestors
+              reach: target
+          granted_permissions:
+            - binaryauthorization.attestors.get
+            - binaryauthorization.policy.get
+            - binaryauthorization.policy.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - second-project-dry-run
+          source: backfill from commit 9f45c6d1e5

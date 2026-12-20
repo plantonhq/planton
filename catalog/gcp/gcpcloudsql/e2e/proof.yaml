@@ -1,0 +1,71 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudsql
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableSqlAdminApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+            - key: ReadDefaultUsers
+              reach: target
+            - key: RemoveWildcardRootUser
+              reach: target
+            - key: PeerPrivateNetwork
+              reach: target
+          granted_permissions:
+            - cloudsql.instances.create
+            - cloudsql.instances.delete
+            - cloudsql.instances.get
+            - cloudsql.instances.update
+            - cloudsql.users.delete
+            - cloudsql.users.list
+            - resourcemanager.projects.get
+            - servicenetworking.services.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: a493363056ed0377810e9f1d42c16ab106884717bdef847dab7f8105e0bbed9f
+          proven_on: "2026-11-20"
+          scenarios:
+            - private-postgres
+            - public-postgres
+          source: backfill from commit c001cff8e2
+        - engine: pulumi
+          granted:
+            - key: EnableSqlAdminApi
+              reach: target
+            - key: ManageInstance
+              reach: target
+            - key: ReadDefaultUsers
+              reach: target
+            - key: RemoveWildcardRootUser
+              reach: target
+            - key: PeerPrivateNetwork
+              reach: target
+          granted_permissions:
+            - cloudsql.instances.create
+            - cloudsql.instances.delete
+            - cloudsql.instances.get
+            - cloudsql.instances.update
+            - cloudsql.users.delete
+            - cloudsql.users.list
+            - resourcemanager.projects.get
+            - servicenetworking.services.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - private-postgres
+            - public-postgres
+          source: backfill from commit c001cff8e2

@@ -1,0 +1,65 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsroute53zone
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageHostedZone
+              reach: target
+            - key: ManageVpcAssociations
+              reach: target
+            - key: ManageZoneRecordsOnDestroy
+              reach: target
+          granted_permissions:
+            - ec2:DescribeVpcs
+            - route53:AssociateVPCWithHostedZone
+            - route53:ChangeResourceRecordSets
+            - route53:ChangeTagsForResource
+            - route53:CreateHostedZone
+            - route53:DeleteHostedZone
+            - route53:DisassociateVPCFromHostedZone
+            - route53:GetChange
+            - route53:GetHostedZone
+            - route53:ListResourceRecordSets
+            - route53:ListTagsForResource
+            - route53:UpdateHostedZoneComment
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b6551b0feb178d6943425f94422a2aa9c4988adea003d9fe83ce4f931709debe
+          proven_on: "2026-10-20"
+          scenarios:
+            - private-vpc
+            - public-zone
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageHostedZone
+              reach: target
+            - key: ManageVpcAssociations
+              reach: target
+            - key: ManageZoneRecordsOnDestroy
+              reach: target
+          granted_permissions:
+            - ec2:DescribeVpcs
+            - route53:AssociateVPCWithHostedZone
+            - route53:ChangeResourceRecordSets
+            - route53:ChangeTagsForResource
+            - route53:CreateHostedZone
+            - route53:DeleteHostedZone
+            - route53:DisassociateVPCFromHostedZone
+            - route53:GetChange
+            - route53:GetHostedZone
+            - route53:ListResourceRecordSets
+            - route53:ListTagsForResource
+            - route53:UpdateHostedZoneComment
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - private-vpc
+            - public-zone
+          source: backfill from commit b1b9911de9

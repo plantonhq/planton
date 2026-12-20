@@ -1,0 +1,67 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvectorsearchcollection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableVectorSearchApi
+              reach: target
+            - key: ManageCollection
+              reach: target
+            - key: ManageIndexes
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - vectorsearch.collections.create
+            - vectorsearch.collections.delete
+            - vectorsearch.collections.get
+            - vectorsearch.collections.update
+            - vectorsearch.indexes.create
+            - vectorsearch.indexes.delete
+            - vectorsearch.indexes.get
+            - vectorsearch.indexes.update
+            - vectorsearch.operations.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 5adb71d0e17bcbf1fc6cfa71351e6e5812c270bef3c4e93b1e7642d514d61539
+          proven_on: "2026-11-23"
+          scenarios:
+            - hybrid-two-indexes
+            - minimal
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: EnableVectorSearchApi
+              reach: target
+            - key: ManageCollection
+              reach: target
+            - key: ManageIndexes
+              reach: target
+          granted_permissions:
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - vectorsearch.collections.create
+            - vectorsearch.collections.delete
+            - vectorsearch.collections.get
+            - vectorsearch.collections.update
+            - vectorsearch.indexes.create
+            - vectorsearch.indexes.delete
+            - vectorsearch.indexes.get
+            - vectorsearch.indexes.update
+            - vectorsearch.operations.get
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - hybrid-two-indexes
+            - minimal
+          source: backfill from commit ac05213200

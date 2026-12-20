@@ -1,0 +1,67 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecrrepo
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRepository
+              reach: target
+            - key: ManageLifecyclePolicy
+              reach: target
+            - key: ManageRepositoryPolicy
+              reach: target
+          granted_permissions:
+            - ecr:CreateRepository
+            - ecr:DeleteLifecyclePolicy
+            - ecr:DeleteRepository
+            - ecr:DeleteRepositoryPolicy
+            - ecr:DescribeRepositories
+            - ecr:GetLifecyclePolicy
+            - ecr:GetRepositoryPolicy
+            - ecr:ListTagsForResource
+            - ecr:PutImageScanningConfiguration
+            - ecr:PutImageTagMutability
+            - ecr:PutLifecyclePolicy
+            - ecr:SetRepositoryPolicy
+            - ecr:TagResource
+            - ecr:UntagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 471719e3a9c203f7b48ecb36223c89ba7a617f0b6444d3cdfe13cffa3416fc9c
+          proven_on: "2026-10-20"
+          scenarios:
+            - full-surface
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageRepository
+              reach: target
+            - key: ManageLifecyclePolicy
+              reach: target
+            - key: ManageRepositoryPolicy
+              reach: target
+          granted_permissions:
+            - ecr:CreateRepository
+            - ecr:DeleteLifecyclePolicy
+            - ecr:DeleteRepository
+            - ecr:DeleteRepositoryPolicy
+            - ecr:DescribeRepositories
+            - ecr:GetLifecyclePolicy
+            - ecr:GetRepositoryPolicy
+            - ecr:ListTagsForResource
+            - ecr:PutImageScanningConfiguration
+            - ecr:PutImageTagMutability
+            - ecr:PutLifecyclePolicy
+            - ecr:SetRepositoryPolicy
+            - ecr:TagResource
+            - ecr:UntagResource
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - full-surface
+          source: backfill from commit b1b9911de9

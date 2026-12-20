@@ -2,6 +2,7 @@ package catalogbundle
 
 import (
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 	"testing/fstest"
@@ -21,6 +22,8 @@ import (
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/conversion"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
+	e2eprofilev1 "github.com/plantonhq/planton/qa/catalogkinde2eprofile/v1"
+	proofv1 "github.com/plantonhq/planton/qa/catalogkindproofrecord/v1"
 	"github.com/plantonhq/planton/shared/catalogkind"
 )
 
@@ -314,6 +317,14 @@ func cargoProblems(bundle *Bundle) []string {
 		cargoAt(key).derivation = &derivationv1.CatalogKindCostDerivation{}
 		return cargoAt(key).derivation
 	})
+	parseTree(proofsPrefix, func(key string) proto.Message {
+		cargoAt(key).proof = &proofv1.CatalogKindProofRecord{}
+		return cargoAt(key).proof
+	})
+	parseTree(profilesPrefix, func(key string) proto.Message {
+		cargoAt(key).profile = &e2eprofilev1.CatalogKindE2EProfile{}
+		return cargoAt(key).profile
+	})
 
 	// Whole-or-not-at-all per kind, and estimates only for covered
 	// kinds.
@@ -352,7 +363,8 @@ func cargoProblems(bundle *Bundle) []string {
 		}
 		c := aboard[key]
 		if c == nil || c.cost == nil || c.controls == nil || c.permissions == nil {
-			if entry.CostSummary != nil || entry.ControlSummary != nil || entry.PermissionsProvenance != "" {
+			if entry.CostSummary != nil || entry.ControlSummary != nil || entry.PermissionsProvenance != "" ||
+				entry.PermissionsVerdict != nil || entry.ImportVerdict != nil {
 				problems = append(problems, fmt.Sprintf(
 					"%s: the catalog entry carries fact-sheet summaries but the bundle carries no complete cargo for it", entry.Kind))
 			}
@@ -374,7 +386,13 @@ func cargoProblems(bundle *Bundle) []string {
 				"%s: the entry's control summary does not recompute from the aboard cargo -- entry %+v, cargo %+v",
 				entry.Kind, entry.ControlSummary, wantControls))
 		}
-		if wantProvenance := computePermissionsProvenance(c.permissions); entry.PermissionsProvenance != wantProvenance {
+		wantPermissions, wantImport := computeVerdicts(verdictInputsFor(entry, c))
+		if !reflect.DeepEqual(entry.PermissionsVerdict, wantPermissions) || !reflect.DeepEqual(entry.ImportVerdict, wantImport) {
+			problems = append(problems, fmt.Sprintf(
+				"%s: the entry's verdicts do not recompute from the aboard cargo -- entry %+v %+v, cargo %+v %+v",
+				entry.Kind, entry.PermissionsVerdict, entry.ImportVerdict, wantPermissions, wantImport))
+		}
+		if wantProvenance := provenanceWithVerdict(c.permissions, wantPermissions); entry.PermissionsProvenance != wantProvenance {
 			problems = append(problems, fmt.Sprintf(
 				"%s: the entry's permissions provenance %q does not recompute from the aboard cargo (%q)",
 				entry.Kind, entry.PermissionsProvenance, wantProvenance))

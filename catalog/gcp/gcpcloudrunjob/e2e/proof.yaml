@@ -1,0 +1,99 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudrunjob
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageJob
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ReadDeployedImage
+              reach: target
+          granted_permissions:
+            - artifactregistry.repositories.downloadArtifacts
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.jobs.create
+            - run.jobs.delete
+            - run.jobs.get
+            - run.jobs.update
+            - run.operations.get
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 738fbd57406a29e7da83b5c215c2fc81a205cfe5277d645f89481102a994c393
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - with-secret-env
+          source: backfill from commit 5a4ce9c4b1
+        - engine: pulumi
+          granted:
+            - key: EnableRunApi
+              reach: target
+            - key: ManageJob
+              reach: target
+            - key: ActAsRuntimeServiceAccount
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ReadDeployedImage
+              reach: target
+          granted_permissions:
+            - artifactregistry.repositories.downloadArtifacts
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.jobs.create
+            - run.jobs.delete
+            - run.jobs.get
+            - run.jobs.update
+            - run.operations.get
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-20"
+          scenarios:
+            - minimal
+            - with-secret-env
+          source: backfill from commit 5a4ce9c4b1

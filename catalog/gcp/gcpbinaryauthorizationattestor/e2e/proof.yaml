@@ -1,0 +1,79 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbinaryauthorizationattestor
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAttestationApis
+              reach: target
+            - key: ManageAttestor
+              reach: target
+            - key: ManageAttestorNote
+              reach: target
+            - key: ReadKmsPublicKey
+              reach: target
+          granted_permissions:
+            - binaryauthorization.attestors.create
+            - binaryauthorization.attestors.delete
+            - binaryauthorization.attestors.get
+            - binaryauthorization.attestors.update
+            - cloudkms.cryptoKeyVersions.get
+            - cloudkms.cryptoKeyVersions.viewPublicKey
+            - cloudkms.cryptoKeys.get
+            - containeranalysis.notes.create
+            - containeranalysis.notes.delete
+            - containeranalysis.notes.get
+            - containeranalysis.notes.getIamPolicy
+            - containeranalysis.notes.setIamPolicy
+            - containeranalysis.notes.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 95cade8de48793d5a3517eaaf056fcfe0903e4f5aacd49d77340578bb472f5c9
+          proven_on: "2026-11-19"
+          scenarios:
+            - kms-signer-created-note
+            - pgp-created-note
+          source: backfill from commit 47b3087d0e
+        - engine: pulumi
+          granted:
+            - key: EnableAttestationApis
+              reach: target
+            - key: ManageAttestor
+              reach: target
+            - key: ManageAttestorNote
+              reach: target
+            - key: ReadKmsPublicKey
+              reach: target
+          granted_permissions:
+            - binaryauthorization.attestors.create
+            - binaryauthorization.attestors.delete
+            - binaryauthorization.attestors.get
+            - binaryauthorization.attestors.update
+            - cloudkms.cryptoKeyVersions.get
+            - cloudkms.cryptoKeyVersions.viewPublicKey
+            - cloudkms.cryptoKeys.get
+            - containeranalysis.notes.create
+            - containeranalysis.notes.delete
+            - containeranalysis.notes.get
+            - containeranalysis.notes.getIamPolicy
+            - containeranalysis.notes.setIamPolicy
+            - containeranalysis.notes.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - kms-signer-created-note
+            - pgp-created-note
+          source: backfill from commit 47b3087d0e

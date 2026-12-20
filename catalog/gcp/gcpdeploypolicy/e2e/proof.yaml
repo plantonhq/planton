@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpdeploypolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudDeployApi
+              reach: target
+            - key: ManageDeployPolicy
+              reach: target
+          granted_permissions:
+            - clouddeploy.deployPolicies.create
+            - clouddeploy.deployPolicies.delete
+            - clouddeploy.deployPolicies.get
+            - clouddeploy.deployPolicies.update
+            - clouddeploy.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: b5ed034d4ffc69043eb78f0ba91751a57828f70db816aed6b6b03344d3f1649c
+          proven_on: "2026-11-19"
+          scenarios:
+            - suspended-freeze
+          source: backfill from commit b2074367fa
+        - engine: pulumi
+          granted:
+            - key: EnableCloudDeployApi
+              reach: target
+            - key: ManageDeployPolicy
+              reach: target
+          granted_permissions:
+            - clouddeploy.deployPolicies.create
+            - clouddeploy.deployPolicies.delete
+            - clouddeploy.deployPolicies.get
+            - clouddeploy.deployPolicies.update
+            - clouddeploy.operations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - suspended-freeze
+          source: backfill from commit b2074367fa

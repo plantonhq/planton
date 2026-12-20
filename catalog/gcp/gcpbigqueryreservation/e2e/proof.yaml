@@ -1,0 +1,63 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbigqueryreservation
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageReservation
+              reach: target
+            - key: ManageAssignments
+              reach: target
+          granted_permissions:
+            - bigquery.reservationAssignments.create
+            - bigquery.reservationAssignments.delete
+            - bigquery.reservationAssignments.list
+            - bigquery.reservations.create
+            - bigquery.reservations.delete
+            - bigquery.reservations.get
+            - bigquery.reservations.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: ab9fb0a9d1cb10a429e906ea25bfce506c854aac163aec9b35e790a673be5876
+          proven_on: "2026-11-21"
+          scenarios:
+            - autoscale-with-assignment
+            - in-group
+          source: backfill from commit 088052d03b
+        - engine: pulumi
+          granted:
+            - key: EnableApi
+              reach: target
+            - key: ManageReservation
+              reach: target
+            - key: ManageAssignments
+              reach: target
+          granted_permissions:
+            - bigquery.reservationAssignments.create
+            - bigquery.reservationAssignments.delete
+            - bigquery.reservationAssignments.list
+            - bigquery.reservations.create
+            - bigquery.reservations.delete
+            - bigquery.reservations.get
+            - bigquery.reservations.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - autoscale-with-assignment
+            - in-group
+          source: backfill from commit 088052d03b

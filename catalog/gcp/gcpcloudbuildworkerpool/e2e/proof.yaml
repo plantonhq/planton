@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudbuildworkerpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageWorkerPool
+              reach: target
+          granted_permissions:
+            - cloudbuild.workerpools.create
+            - cloudbuild.workerpools.delete
+            - cloudbuild.workerpools.get
+            - cloudbuild.workerpools.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 792abe5f9fc228aaaffa5b830594759168122ea545c8f7c98f1fba7463adf7a5
+          proven_on: "2026-11-19"
+          scenarios:
+            - default-pool
+          source: backfill from commit b2074367fa
+        - engine: pulumi
+          granted:
+            - key: EnableCloudBuildApi
+              reach: target
+            - key: ManageWorkerPool
+              reach: target
+          granted_permissions:
+            - cloudbuild.workerpools.create
+            - cloudbuild.workerpools.delete
+            - cloudbuild.workerpools.get
+            - cloudbuild.workerpools.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - default-pool
+          source: backfill from commit b2074367fa

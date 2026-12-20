@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvpcnetwork
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageNetwork
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.networks.create
+            - compute.networks.delete
+            - compute.networks.get
+            - compute.networks.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 18f43681e843d886dfaf58ba8987229d4f0f7b5d4f53b056693a330bf9093b0d
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageNetwork
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.networks.create
+            - compute.networks.delete
+            - compute.networks.get
+            - compute.networks.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9

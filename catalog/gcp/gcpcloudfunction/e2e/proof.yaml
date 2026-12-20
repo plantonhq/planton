@@ -1,0 +1,115 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudfunction
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableServerlessApis
+              reach: target
+            - key: ManageFunction
+              reach: target
+            - key: GrantPublicInvoker
+              reach: target
+            - key: ActAsServiceAccounts
+              reach: target
+            - key: ResolveAmbientProject
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+          granted_permissions:
+            - cloudfunctions.functions.create
+            - cloudfunctions.functions.delete
+            - cloudfunctions.functions.get
+            - cloudfunctions.functions.update
+            - cloudfunctions.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.services.getIamPolicy
+            - run.services.setIamPolicy
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: d9e76fed765aa361512e6990b722a327fed36a38b580b29b6108ff720bb6f2ab
+          proven_on: "2026-11-19"
+          scenarios:
+            - http-minimal
+            - vpc-connector-egress
+            - with-secret-env
+          source: backfill from commit db01281c30
+        - engine: pulumi
+          granted:
+            - key: EnableServerlessApis
+              reach: target
+            - key: ManageFunction
+              reach: target
+            - key: GrantPublicInvoker
+              reach: target
+            - key: ActAsServiceAccounts
+              reach: target
+            - key: ResolveAmbientProject
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+            - key: ManageEnvSecrets
+              reach: target
+            - key: ResolveDefaultRuntimeIdentity
+              reach: target
+          granted_permissions:
+            - cloudfunctions.functions.create
+            - cloudfunctions.functions.delete
+            - cloudfunctions.functions.get
+            - cloudfunctions.functions.update
+            - cloudfunctions.operations.get
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - run.services.getIamPolicy
+            - run.services.setIamPolicy
+            - secretmanager.secrets.create
+            - secretmanager.secrets.delete
+            - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
+            - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-19"
+          scenarios:
+            - http-minimal
+            - vpc-connector-egress
+            - with-secret-env
+          source: backfill from commit db01281c30

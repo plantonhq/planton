@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaimodelgardendeployment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: DeployModelGardenModel
+              reach: target
+          granted_permissions:
+            - aiplatform.endpoints.create
+            - aiplatform.endpoints.delete
+            - aiplatform.endpoints.deploy
+            - aiplatform.endpoints.get
+            - aiplatform.endpoints.undeploy
+            - aiplatform.endpoints.update
+            - aiplatform.models.get
+            - aiplatform.models.upload
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 313f859fe554daf7cecfafbb376cbb54637d04d7d598d9e5ed772ebee6b58b14
+          proven_on: "2026-11-21"
+          scenarios:
+            - dedicated-replicas
+            - minimal
+          source: backfill from commit 088052d03b
+        - engine: pulumi
+          granted:
+            - key: EnableAiplatformApi
+              reach: target
+            - key: DeployModelGardenModel
+              reach: target
+          granted_permissions:
+            - aiplatform.endpoints.create
+            - aiplatform.endpoints.delete
+            - aiplatform.endpoints.deploy
+            - aiplatform.endpoints.get
+            - aiplatform.endpoints.undeploy
+            - aiplatform.endpoints.update
+            - aiplatform.models.get
+            - aiplatform.models.upload
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-21"
+          scenarios:
+            - dedicated-replicas
+            - minimal
+          source: backfill from commit 088052d03b

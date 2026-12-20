@@ -1,0 +1,65 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpnetworkendpointgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageZonalNetworkEndpointGroup
+              reach: target
+            - key: ManageGlobalNetworkEndpointGroup
+              reach: target
+          granted_permissions:
+            - compute.globalNetworkEndpointGroups.attachNetworkEndpoints
+            - compute.globalNetworkEndpointGroups.create
+            - compute.globalNetworkEndpointGroups.delete
+            - compute.globalNetworkEndpointGroups.detachNetworkEndpoints
+            - compute.globalNetworkEndpointGroups.get
+            - compute.instances.use
+            - compute.networkEndpointGroups.attachNetworkEndpoints
+            - compute.networkEndpointGroups.create
+            - compute.networkEndpointGroups.delete
+            - compute.networkEndpointGroups.detachNetworkEndpoints
+            - compute.networkEndpointGroups.get
+            - compute.networks.get
+            - compute.subnetworks.get
+            - compute.subnetworks.use
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 49fabf465530749d2cad0ea70a9f585b786d66784244c0b0bec76b63feb18aba
+          proven_on: "2026-11-23"
+          scenarios:
+            - global-internet-fqdn
+            - zonal-vm-endpoint
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageZonalNetworkEndpointGroup
+              reach: target
+            - key: ManageGlobalNetworkEndpointGroup
+              reach: target
+          granted_permissions:
+            - compute.globalNetworkEndpointGroups.attachNetworkEndpoints
+            - compute.globalNetworkEndpointGroups.create
+            - compute.globalNetworkEndpointGroups.delete
+            - compute.globalNetworkEndpointGroups.detachNetworkEndpoints
+            - compute.globalNetworkEndpointGroups.get
+            - compute.instances.use
+            - compute.networkEndpointGroups.attachNetworkEndpoints
+            - compute.networkEndpointGroups.create
+            - compute.networkEndpointGroups.delete
+            - compute.networkEndpointGroups.detachNetworkEndpoints
+            - compute.networkEndpointGroups.get
+            - compute.networks.get
+            - compute.subnetworks.get
+            - compute.subnetworks.use
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - global-internet-fqdn
+            - zonal-vm-endpoint
+          source: backfill from commit ac05213200

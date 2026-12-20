@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsvpc
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpc
+              reach: target
+            - key: DescribeVpcs
+              reach: target
+            - key: ManageCidrAssociations
+              reach: target
+          granted_permissions:
+            - ec2:AssociateVpcCidrBlock
+            - ec2:CreateTags
+            - ec2:CreateVpc
+            - ec2:DeleteTags
+            - ec2:DeleteVpc
+            - ec2:DescribeNetworkAcls
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeVpcAttribute
+            - ec2:DescribeVpcs
+            - ec2:DisassociateVpcCidrBlock
+            - ec2:ModifyVpcAttribute
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 861394de9e07e6d385167410e56ae7bfeef86d927d7e1350962709f81d70b229
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9
+        - engine: pulumi
+          granted:
+            - key: ManageVpc
+              reach: target
+            - key: DescribeVpcs
+              reach: target
+            - key: ManageCidrAssociations
+              reach: target
+          granted_permissions:
+            - ec2:AssociateVpcCidrBlock
+            - ec2:CreateTags
+            - ec2:CreateVpc
+            - ec2:DeleteTags
+            - ec2:DeleteVpc
+            - ec2:DescribeNetworkAcls
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeVpcAttribute
+            - ec2:DescribeVpcs
+            - ec2:DisassociateVpcCidrBlock
+            - ec2:ModifyVpcAttribute
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-20"
+          scenarios:
+            - minimal
+          source: backfill from commit b1b9911de9

@@ -1,0 +1,61 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsekscluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: CreateCluster
+              reach: target
+            - key: PassClusterRoles
+              reach: target
+            - key: CreateEksServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - eks:CreateCluster
+            - eks:DeleteCluster
+            - eks:DescribeCluster
+            - eks:TagResource
+            - eks:UntagResource
+            - eks:UpdateClusterConfig
+            - eks:UpdateClusterVersion
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: 8f19138d610df038debaec1f1fc8aa85cdde29ea86073455589076cc927a178d
+          proven_on: "2026-10-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 74af6806d9
+        - engine: pulumi
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: CreateCluster
+              reach: target
+            - key: PassClusterRoles
+              reach: target
+            - key: CreateEksServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - eks:CreateCluster
+            - eks:DeleteCluster
+            - eks:DescribeCluster
+            - eks:TagResource
+            - eks:UntagResource
+            - eks:UpdateClusterConfig
+            - eks:UpdateClusterVersion
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-10-21"
+          scenarios:
+            - minimal
+          source: backfill from commit 74af6806d9

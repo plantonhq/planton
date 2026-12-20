@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcppscserviceattachment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServiceAttachment
+              reach: target
+          granted_permissions:
+            - compute.forwardingRules.get
+            - compute.forwardingRules.use
+            - compute.regionOperations.get
+            - compute.serviceAttachments.create
+            - compute.serviceAttachments.delete
+            - compute.serviceAttachments.get
+            - compute.serviceAttachments.update
+            - compute.subnetworks.get
+            - compute.subnetworks.use
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: c7da764c3aecf3fa34291152d42de91f61a74123dfd98f80042ee67124aef4a0
+          proven_on: "2026-11-23"
+          scenarios:
+            - accept-automatic
+            - accept-manual
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: ManageServiceAttachment
+              reach: target
+          granted_permissions:
+            - compute.forwardingRules.get
+            - compute.forwardingRules.use
+            - compute.regionOperations.get
+            - compute.serviceAttachments.create
+            - compute.serviceAttachments.delete
+            - compute.serviceAttachments.get
+            - compute.serviceAttachments.update
+            - compute.subnetworks.get
+            - compute.subnetworks.use
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - accept-automatic
+            - accept-manual
+          source: backfill from commit ac05213200

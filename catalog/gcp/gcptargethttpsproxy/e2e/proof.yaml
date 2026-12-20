@@ -1,0 +1,107 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcptargethttpsproxy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageTargetHttpsProxy
+              reach: target
+            - key: ManageRegionalTargetHttpsProxy
+              reach: target
+            - key: UseReferencedUrlMap
+              reach: target
+            - key: UseReferencedSslCertificates
+              reach: target
+            - key: UseReferencedSslPolicy
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.regionOperations.get
+            - compute.regionSslCertificates.get
+            - compute.regionTargetHttpsProxies.create
+            - compute.regionTargetHttpsProxies.delete
+            - compute.regionTargetHttpsProxies.get
+            - compute.regionTargetHttpsProxies.setSslCertificates
+            - compute.regionTargetHttpsProxies.setUrlMap
+            - compute.regionTargetHttpsProxies.update
+            - compute.regionUrlMaps.use
+            - compute.sslCertificates.get
+            - compute.sslPolicies.use
+            - compute.targetHttpsProxies.create
+            - compute.targetHttpsProxies.delete
+            - compute.targetHttpsProxies.get
+            - compute.targetHttpsProxies.setCertificateMap
+            - compute.targetHttpsProxies.setQuicOverride
+            - compute.targetHttpsProxies.setSslCertificates
+            - compute.targetHttpsProxies.setSslPolicy
+            - compute.targetHttpsProxies.setUrlMap
+            - compute.targetHttpsProxies.update
+            - compute.urlMaps.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: ce496bfe2512dadcff15379e8892ee5944a328610c0ad46e6b99cc7ae17af407
+          proven_on: "2026-11-23"
+          scenarios:
+            - hardened-frontend
+            - minimal
+            - regional
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageTargetHttpsProxy
+              reach: target
+            - key: ManageRegionalTargetHttpsProxy
+              reach: target
+            - key: UseReferencedUrlMap
+              reach: target
+            - key: UseReferencedSslCertificates
+              reach: target
+            - key: UseReferencedSslPolicy
+              reach: target
+          granted_permissions:
+            - compute.globalOperations.get
+            - compute.regionOperations.get
+            - compute.regionSslCertificates.get
+            - compute.regionTargetHttpsProxies.create
+            - compute.regionTargetHttpsProxies.delete
+            - compute.regionTargetHttpsProxies.get
+            - compute.regionTargetHttpsProxies.setSslCertificates
+            - compute.regionTargetHttpsProxies.setUrlMap
+            - compute.regionTargetHttpsProxies.update
+            - compute.regionUrlMaps.use
+            - compute.sslCertificates.get
+            - compute.sslPolicies.use
+            - compute.targetHttpsProxies.create
+            - compute.targetHttpsProxies.delete
+            - compute.targetHttpsProxies.get
+            - compute.targetHttpsProxies.setCertificateMap
+            - compute.targetHttpsProxies.setQuicOverride
+            - compute.targetHttpsProxies.setSslCertificates
+            - compute.targetHttpsProxies.setSslPolicy
+            - compute.targetHttpsProxies.setUrlMap
+            - compute.targetHttpsProxies.update
+            - compute.urlMaps.use
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - hardened-frontend
+            - minimal
+            - regional
+          source: backfill from commit ac05213200

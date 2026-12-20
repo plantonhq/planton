@@ -50,6 +50,11 @@ resolves the pack from where you are working.
         ├── iac/
         │   └── permissions.yaml  # fact-sheet: least-privilege runner
         │                         # permissions, derived/proven provenance
+        ├── e2e/
+        │   └── proof.yaml        # what live runs proved: per engine, the
+        │                         # module digest, the groups held, the
+        │                         # import round-trip -- present only for
+        │                         # proven kinds
         └── <api-version>/
             └── reference.md      # the kind's complete reference page
 ```
@@ -59,7 +64,7 @@ resolves the pack from where you are working.
 The tree above is selected by filename, so a kind's `presets/`
 (validated starting manifests and their explainers), its `README.md` and
 `catalog.md`, its IaC modules (other than `iac/permissions.yaml`), and its
-`e2e/` tree are NOT in the pack. A guide may name a preset by slug -- that
+`e2e/` tree (other than `e2e/proof.yaml`) are NOT in the pack. A guide may name a preset by slug -- that
 is a pointer, not a file you can open here. Presets ship whole in the
 release's `content/presets.zip` beside the reference pack, and in a repo
 checkout under `catalog/<provider>/<kind>/presets/`; when an answer needs

@@ -1,0 +1,81 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpurlmap
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageUrlMap
+              reach: target
+            - key: ManageRegionalUrlMap
+              reach: target
+            - key: UseReferencedBackends
+              reach: target
+          granted_permissions:
+            - compute.backendBuckets.use
+            - compute.backendServices.use
+            - compute.globalOperations.get
+            - compute.regionBackendServices.use
+            - compute.regionOperations.get
+            - compute.regionUrlMaps.create
+            - compute.regionUrlMaps.delete
+            - compute.regionUrlMaps.get
+            - compute.regionUrlMaps.update
+            - compute.urlMaps.create
+            - compute.urlMaps.delete
+            - compute.urlMaps.get
+            - compute.urlMaps.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          module_digest: e2948649b0be1868d491be82ec81d07d3d54731e7ef08f4ba3a8bbd5609d5a21
+          proven_on: "2026-11-23"
+          scenarios:
+            - features
+            - minimal
+            - regional
+          source: backfill from commit ac05213200
+        - engine: pulumi
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageUrlMap
+              reach: target
+            - key: ManageRegionalUrlMap
+              reach: target
+            - key: UseReferencedBackends
+              reach: target
+          granted_permissions:
+            - compute.backendBuckets.use
+            - compute.backendServices.use
+            - compute.globalOperations.get
+            - compute.regionBackendServices.use
+            - compute.regionOperations.get
+            - compute.regionUrlMaps.create
+            - compute.regionUrlMaps.delete
+            - compute.regionUrlMaps.get
+            - compute.regionUrlMaps.update
+            - compute.urlMaps.create
+            - compute.urlMaps.delete
+            - compute.urlMaps.get
+            - compute.urlMaps.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Proven before the adoption round-trip existed.
+            result: not_attempted
+          proven_on: "2026-11-23"
+          scenarios:
+            - features
+            - minimal
+            - regional
+          source: backfill from commit ac05213200
