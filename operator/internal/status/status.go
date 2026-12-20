@@ -8,6 +8,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	v1 "github.com/plantonhq/planton/operator/api/v1"
+	"github.com/plantonhq/planton/operator/internal/platformversion"
 )
 
 // Initialize sets the status to Pending with all component statuses and the
@@ -23,6 +24,14 @@ func Initialize(planton *v1.PlantonPlatform) bool {
 
 	if planton.Status.Version != planton.Spec.Version {
 		planton.Status.Version = planton.Spec.Version
+		changed = true
+	}
+
+	// Which operator runs the platform, echoed beside the release it runs, so
+	// a reader of the resource (kubectl, the console's Installation page)
+	// never has to find the operator's own Deployment to learn it.
+	if planton.Status.OperatorVersion != platformversion.OperatorRelease {
+		planton.Status.OperatorVersion = platformversion.OperatorRelease
 		changed = true
 	}
 

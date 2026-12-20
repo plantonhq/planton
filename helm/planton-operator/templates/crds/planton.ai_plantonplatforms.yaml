@@ -34,6 +34,11 @@ spec:
       jsonPath: .status.version
       name: Version
       type: string
+    - description: Release of the operator reconciling the platform
+      jsonPath: .status.operatorVersion
+      name: Operator
+      priority: 1
+      type: string
     - description: Web console URL once ingress is admitted
       jsonPath: .status.consoleUrl
       name: URL
@@ -1680,7 +1685,23 @@ spec:
                       key is the license key pasted verbatim (the compact signed token from
                       the purchase email). Convenient for a first install; prefer
                       secretKeyRef in GitOps trees so the key never lives in the CR.
+
+                      It is the one credential this resource may carry inline, so it is
+                      marked as a password (schema-aware tools mask it) and the platform's
+                      own console shows this declaration with the key replaced by
+                      "<hidden>" (see HiddenFields). The rule below holds the license key's
+                      own grammar (plk<format>.<key id>.<claims>.<signature>; surrounding
+                      whitespace from a paste is fine, and blank still means Community), so a
+                      read-only copy applied as it is -- "<hidden>" where the key was -- is
+                      refused at admission instead of quietly running the platform as
+                      Community.
+                    format: password
                     type: string
+                    x-kubernetes-validations:
+                    - message: 'spec.license.key must be a Planton license key (plk1...);
+                        a copy of this declaration from the console reads <hidden>
+                        here: put the key back, or deliver it with secretKeyRef'
+                      rule: self.matches('^\\s*$') || self.matches('^\\s*plk[0-9]+\\.')
                   secretKeyRef:
                     description: |-
                       secretKeyRef points at an entry in an existing Secret (same
@@ -3843,6 +3864,14 @@ spec:
                   version, feeding the kubectl column. Whether the key VERIFIES and
                   what it grants is the control plane's own answer, served by its
                   entitlements advertisement, never guessed here.
+                type: string
+              operatorVersion:
+                description: |-
+                  operatorVersion is the release of the operator reconciling this
+                  platform (vX.Y.Z; a development build reports 0.0.0-dev) --
+                  configuration echo like version, so anyone reading the platform,
+                  including its own console, sees which operator runs it beside the
+                  oldest one the declared release needs (requiredOperatorVersion).
                 type: string
               phase:
                 description: phase is the high-level lifecycle phase of the entire

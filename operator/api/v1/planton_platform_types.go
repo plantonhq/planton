@@ -783,6 +783,18 @@ type LicenseSpec struct {
 	// key is the license key pasted verbatim (the compact signed token from
 	// the purchase email). Convenient for a first install; prefer
 	// secretKeyRef in GitOps trees so the key never lives in the CR.
+	//
+	// It is the one credential this resource may carry inline, so it is
+	// marked as a password (schema-aware tools mask it) and the platform's
+	// own console shows this declaration with the key replaced by
+	// "<hidden>" (see HiddenFields). The rule below holds the license key's
+	// own grammar (plk<format>.<key id>.<claims>.<signature>; surrounding
+	// whitespace from a paste is fine, and blank still means Community), so a
+	// read-only copy applied as it is -- "<hidden>" where the key was -- is
+	// refused at admission instead of quietly running the platform as
+	// Community.
+	// +kubebuilder:validation:Format=password
+	// +kubebuilder:validation:XValidation:rule="self.matches('^\\\\s*$') || self.matches('^\\\\s*plk[0-9]+\\\\.')",message="spec.license.key must be a Planton license key (plk1...); a copy of this declaration from the console reads <hidden> here: put the key back, or deliver it with secretKeyRef"
 	// +optional
 	Key string `json:"key,omitempty"`
 
@@ -1756,6 +1768,14 @@ type PlantonPlatformStatus struct {
 	// +optional
 	Github string `json:"github,omitempty"`
 
+	// operatorVersion is the release of the operator reconciling this
+	// platform (vX.Y.Z; a development build reports 0.0.0-dev) --
+	// configuration echo like version, so anyone reading the platform,
+	// including its own console, sees which operator runs it beside the
+	// oldest one the declared release needs (requiredOperatorVersion).
+	// +optional
+	OperatorVersion string `json:"operatorVersion,omitempty"`
+
 	// requiredOperatorVersion is the oldest operator release the declared
 	// platform release says it needs, as its published image declares it;
 	// empty when the release declares nothing or the registry could not be
@@ -1890,6 +1910,7 @@ type ComponentObjectReference struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:printcolumn:name="Phase",type=string,JSONPath=`.status.phase`,description="Deployment lifecycle phase"
 // +kubebuilder:printcolumn:name="Version",type=string,JSONPath=`.status.version`,description="Deployed platform version"
+// +kubebuilder:printcolumn:name="Operator",type=string,JSONPath=`.status.operatorVersion`,description="Release of the operator reconciling the platform",priority=1
 // +kubebuilder:printcolumn:name="URL",type=string,JSONPath=`.status.consoleUrl`,description="Web console URL once ingress is admitted"
 // +kubebuilder:printcolumn:name="Reachability",type=string,JSONPath=`.status.reachability`,description="Whether the public internet reaches the front door, as the operator concluded"
 // +kubebuilder:printcolumn:name="License",type=string,JSONPath=`.status.license`,description="License delivery mode (Community when none configured)"

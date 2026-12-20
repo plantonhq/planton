@@ -146,6 +146,17 @@ func (cp *ControlPlane) Reconcile(ctx context.Context, c client.Client, _ *runti
 		return Result{}, fmt.Errorf("applying ControlPlane ServiceAccount: %w", err)
 	}
 
+	// The installation's read grant: the control plane reads its own
+	// PlantonPlatform to answer its console's Installation page. On every
+	// install, before the Deployment, so the first page load never meets a
+	// refusal the operator was about to fix.
+	if err := cp.ApplyTypedObject(ctx, c, resources.ControlPlaneInstallationReadRole(cfg)); err != nil {
+		return Result{}, fmt.Errorf("applying ControlPlane installation read Role: %w", err)
+	}
+	if err := cp.ApplyTypedObject(ctx, c, resources.ControlPlaneInstallationReadRoleBinding(cfg)); err != nil {
+		return Result{}, fmt.Errorf("applying ControlPlane installation read RoleBinding: %w", err)
+	}
+
 	// The badge-verification grant precedes the Deployment: the control
 	// plane's kubernetes-auth arm probes its own TokenReview permission at
 	// boot and fails startup without it, so applying the grant after the pod

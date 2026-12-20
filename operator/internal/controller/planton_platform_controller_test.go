@@ -563,6 +563,33 @@ var _ = Describe("PlantonPlatform Controller", func() {
 			Expect(err.Error()).To(ContainSubstring("at most one of key or secretKeyRef"),
 				"the rejection must explain itself, got: %v", err)
 		})
+
+		// The console shows this declaration with the key replaced by
+		// "<hidden>". A copy applied as it is must be refused in words, never
+		// accepted as a key that quietly runs the platform as Community.
+		It("should refuse the console's <hidden> placeholder as a license key", func() {
+			resource := &plantonaiv1.PlantonPlatform{
+				ObjectMeta: metav1.ObjectMeta{Name: "cel-license-hidden", Namespace: namespace},
+				Spec: plantonaiv1.PlantonPlatformSpec{
+					Version: "v1.0.0",
+					License: &plantonaiv1.LicenseSpec{Key: "<hidden>"},
+				},
+			}
+			err := k8sClient.Create(ctx, resource)
+			Expect(err).To(HaveOccurred(), "a placeholder is not a license key")
+			Expect(err.Error()).To(ContainSubstring("must be a Planton license key"),
+				"the rejection must explain itself, got: %v", err)
+
+			pasted := &plantonaiv1.PlantonPlatform{
+				ObjectMeta: metav1.ObjectMeta{Name: "cel-license-pasted", Namespace: namespace},
+				Spec: plantonaiv1.PlantonPlatformSpec{
+					Version: "v1.0.0",
+					License: &plantonaiv1.LicenseSpec{Key: "plk1.1.claims.signature\n"},
+				},
+			}
+			Expect(k8sClient.Create(ctx, pasted)).To(Succeed(), "a pasted key with a trailing newline is still a key")
+			Expect(k8sClient.Delete(ctx, pasted)).To(Succeed())
+		})
 	})
 
 	Context("When reconciling an already-initialized resource", func() {

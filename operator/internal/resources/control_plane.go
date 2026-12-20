@@ -1013,6 +1013,7 @@ func controlPlaneEnvVars(cfg ControlPlaneConfig) []corev1.EnvVar {
 	envs = append(envs, licenseEnvVars(cfg.License)...)
 	envs = append(envs, emailEnvVars(cfg.Email)...)
 	envs = append(envs, emailSetupHintEnvVars(cfg.CRName, cfg.Namespace)...)
+	envs = append(envs, installationEnvVars(cfg.CRName)...)
 
 	// Remote-runners capability: the one switch that minted identity
 	// documents, the control plane's work door, and the materializer's
