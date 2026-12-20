@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "provenancewrite",
+    srcs = ["provenancewrite.go"],
+    importpath = "github.com/plantonhq/planton/pkg/iac/permissions/provenancewrite",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/iac/permissions",
+        "@com_github_pkg_errors//:errors",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+    ],
+)
+
+go_test(
+    name = "provenancewrite_test",
+    srcs = ["provenancewrite_test.go"],
+    embed = [":provenancewrite"],
+)

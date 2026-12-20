@@ -36,6 +36,9 @@ type Harness struct {
 	// mu guards deployed, written by VerifyDeployed and read by VerifyDestroyed.
 	mu       sync.Mutex
 	deployed map[string]deployedResource
+
+	// grants remembers what each lane's declared identity holds.
+	grants provider.LaneGrants
 }
 
 // deployedResource records what VerifyDeployed observed so VerifyDestroyed can

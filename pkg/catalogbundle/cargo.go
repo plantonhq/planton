@@ -392,18 +392,30 @@ func collectVerdictCargo(catalogDir, kindPath, key string, c *kindCargo, entries
 		c.terraformDigest = digest
 	}
 
-	recipe, err := os.ReadFile(filepath.Join(kindPath, "iac", "import-map.yaml"))
-	if err == nil {
-		providerCatalog, _ := os.ReadFile(filepath.Join(catalogDir, c.provider, "aa_import", "catalog.yaml"))
-		c.importRecipeDigest = recipeDigest(recipe, providerCatalog)
-	} else if !os.IsNotExist(err) {
+	digest, err := ImportRecipeDigest(catalogDir, c.provider, c.kindDir)
+	if err != nil {
 		return nil, err
 	}
+	c.importRecipeDigest = digest
 	return problems, nil
 }
 
-// recipeDigest names an import recipe's bytes: the kind's import map and its
-// provider's import catalog, which holds the id formats the map fills.
+// ImportRecipeDigest names a kind's import recipe as it stands: its
+// import-map.yaml and its provider's import catalog, which holds the id
+// formats the map fills. Empty when the kind has no recipe. A proof records
+// the digest it round-tripped, so a later recipe change makes it stale.
+func ImportRecipeDigest(catalogDir, provider, kindDir string) (string, error) {
+	recipe, err := os.ReadFile(filepath.Join(catalogDir, provider, kindDir, "iac", "import-map.yaml"))
+	if os.IsNotExist(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	providerCatalog, _ := os.ReadFile(filepath.Join(catalogDir, provider, "aa_import", "catalog.yaml"))
+	return recipeDigest(recipe, providerCatalog), nil
+}
+
 func recipeDigest(importMap, providerCatalog []byte) string {
 	h := sha256.New()
 	h.Write(importMap)

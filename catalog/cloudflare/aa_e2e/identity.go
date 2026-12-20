@@ -35,9 +35,12 @@ const (
 // ProvisionIdentity implements provider.IdentityProvisioner: it writes the lane's
 // connection-shaped provider configuration and returns its path. Nothing is created at
 // Cloudflare, so the cleanup only removes the file.
-func (h *Harness) ProvisionIdentity(_ context.Context, _ *provider.KindTestContext, spec string) (string, func(), error) {
+func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestContext, spec string) (string, func(), error) {
+	if spec == identityDeclared {
+		return h.provisionDeclared(ctx, tc)
+	}
 	if spec != identityConnectionWithR2 {
-		return "", nil, errors.Errorf("unknown Cloudflare identity %q (supported: %q)", spec, identityConnectionWithR2)
+		return "", nil, errors.Errorf("unknown Cloudflare identity %q (supported: %q, %q)", spec, identityDeclared, identityConnectionWithR2)
 	}
 	apiToken := os.Getenv(EnvAPIToken)
 	accessKeyID := os.Getenv(EnvR2AccessKeyID)

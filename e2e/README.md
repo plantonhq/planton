@@ -997,8 +997,9 @@ that is a real leftover. Teaching
 the customer what the provider leaves is the kind's GUIDE's job.
 
 A kind's manifest flips from `derived` to `proven` only for what a passing
-declared run showed: every group the lanes granted, on both engines, with the
-kind deployed, updated and destroyed. The update is an
+declared run showed: every group the lanes granted, on the engines the kind's
+proof record (`e2e/proof.yaml`) names, with the kind deployed, updated and
+destroyed. The prover writes both (below); neither is edited by hand. The update is an
 `e2e-upgrade-manifest` act (above) for each in-place update the kind takes
 (a description, a label), so the manifest's update permissions are exercised.
 A kind with nothing to update in place (every field replaces it) proves by
@@ -1053,6 +1054,56 @@ manifests, every reference on a bare polymorphic field must therefore carry
 the explicit `kind:` alongside `name:` and `fieldPath:` -- no offline gate
 catches the omission, because the manifest validates and the plan renders
 without it.
+
+### Proving a kind's permissions: prove mode and `make e2e-prove`
+
+`make e2e-prove provider=<provider> [kinds=a,b]` (`tools/e2eprove`) proves a
+provider's kinds with the lanes they already have. It runs the provider's
+OpenTofu lanes with `PLANTON_E2E_PROVE=1` and writes, for every kind whose
+proving scenarios all passed, `e2e/proof.yaml` (`qa/catalogkindproofrecord/v1`:
+the engine, the module digest the run deployed, the groups and permissions it
+held, the scenarios, the import round-trip's result) and the groups' `proven`
+flags, in place (`pkg/iac/permissions/provenancewrite`). A group no longer held
+goes back to `derived`. It writes `refused.yaml` (each kind a cloud refused,
+with the permission it named) and `broken.yaml` (every other failure) under
+`build/e2e-prove/<provider>-<time>/`, and commits nothing. It refuses kinds
+whose folders hold uncommitted edits: a proof names the bytes it ran.
+
+Prove mode, in the runner (`e2e/framework/runner/prove.go`):
+
+- **Every scenario deploys as `declared`** unless it names another identity;
+  no scenario file changes. A scenario that expects a failure, or deploys as
+  `declared-minus:` or `connection-with-r2`, proves nothing about sufficiency
+  and is excluded (its result file says why).
+- **OpenTofu only.** It is the engine a kind deploys with unless a manifest
+  names Pulumi, so the proof states the engine and the catalog's verdict says
+  "not verified on Pulumi" for the other.
+- **The import round-trip runs as an adoption.** Planton's outputs are
+  withheld; only the values whose recipe carries a `where_to_find` (what a
+  person reads from their cloud) are supplied, from the lane's outputs. A value
+  only a Planton output can give fails the round-trip. An import failure never
+  fails the permission proof: the deployed state is put back and the lane goes
+  on to update and destroy as its declared identity.
+- **A refused run is cleaned up as the harness**, since the declared identity
+  may lack exactly the delete; a refused destroy is the finding, and the
+  harness still removes what the lane made.
+
+Each harness's declared identity, and what its own identity needs:
+
+| Provider | The declared identity | The harness needs |
+|---|---|---|
+| GCP | a lane service account and standing custom roles (above) | the test organization's IAM and roles; Google caps custom roles at 300 per project and organization |
+| AWS | an IAM user `pe2e-<hash>` with the held statements as managed policies and one access key | IAM user and policy writes; statements that reach AWS Organizations are refused |
+| Azure | an app registration `pe2e-<hash>` with a custom role at the subscription and a six-hour secret | Entra Application Developer (or Application.ReadWrite.All) and role writes on the subscription |
+| Cloudflare | an account token `pe2e-<hash>` from the held permission groups at their scopes | Account API Tokens Write |
+| Auth0 | a machine-to-machine application `pe2e-<hash>` granted the held scopes | create:clients, create:client_grants, delete:clients |
+| DigitalOcean, Stripe | a credential minted by hand once per kind, held in the vault item `planton.e2e.declared.<kind>` (field `credential`) | `op` signed in; neither provider mints scoped credentials through its API |
+| Kubernetes | a ServiceAccount bound to the held rules (above) | the kind cluster |
+
+Every harness removes its `pe2e-` identities a killed run left, in `TestMain`.
+Kubernetes needs no audit reader in prove mode: the silent hang on a refused
+list or watch is pulumi-kubernetes' informers, and OpenTofu's provider polls
+the one object with `get` and fails on the API server's 403 at once.
 
 ## E2E Profiles
 

@@ -2,7 +2,10 @@ load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "aa_e2e",
-    srcs = ["harness.go"],
+    srcs = [
+        "harness.go",
+        "identity.go",
+    ],
     importpath = "github.com/plantonhq/planton/catalog/digitalocean/aa_e2e",
     visibility = ["//visibility:public"],
     deps = [

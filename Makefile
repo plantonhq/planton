@@ -600,6 +600,16 @@ preview-site:
 # and inherits its credential failures -- even when zero tests in that package
 # match. Each run below is therefore scoped to the package that owns the tests;
 # Kubernetes tests live in the root ./e2e/ package.
+# Proves a provider's kinds: runs each kind's OpenTofu lanes as an identity
+# holding exactly its iac/permissions.yaml, importing by adoption, then writes
+# e2e/proof.yaml and the proven flags for every kind whose lanes all passed,
+# and lists the refused and broken ones (tools/e2eprove; e2e/README.md,
+# "Proving a kind's permissions"). It never commits.
+.PHONY: e2e-prove
+e2e-prove:
+	@test -n "$(provider)" || (echo "usage: make e2e-prove provider=<provider> [kinds=a,b]" && exit 2)
+	go run ./tools/e2eprove --provider $(provider) $(if $(kinds),--kinds $(kinds))
+
 .PHONY: e2e-test-kubernetes
 e2e-test-kubernetes:  ## Run all Kubernetes E2E tests -- Tier 1 + Tier 2 + Tier 3 + Tier 4 (requires kind, pulumi, kubectl, Docker)
 	go test -tags=e2e -timeout=360m -v -count=1 ./e2e/

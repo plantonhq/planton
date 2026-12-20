@@ -71,6 +71,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "failed to setup Azure harness: %v\n", err)
 		os.Exit(1)
 	}
+	// One test process per subscription (the e2e README), so every lane app
+	// and role already there is a killed process's leftover.
+	if err := testHarness.CleanLaneIdentities(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to remove leftover lane identities: %v\n", err)
+		os.Exit(1)
+	}
 
 	code := m.Run()
 

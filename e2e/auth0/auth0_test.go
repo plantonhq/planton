@@ -56,6 +56,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "failed to setup Auth0 harness: %v\n", err)
 		os.Exit(1)
 	}
+	// One test process per tenant (the e2e README), so every lane
+	// application already there is a killed process's leftover.
+	if err := testHarness.CleanLaneIdentities(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to remove leftover lane applications: %v\n", err)
+		os.Exit(1)
+	}
 
 	// A custom domain's verification waits for a DNS record, a Cloudflare
 	// kind: the runner deploys that prerequisite from the Cloudflare catalog

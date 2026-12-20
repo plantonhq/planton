@@ -72,6 +72,21 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		return result
 	}
 
+	// In prove mode (prove.go) every lane writes what it proved for the
+	// prover; a scenario that cannot prove its manifest sufficient (one that
+	// expects a failure, or deploys as some other identity) does not run.
+	prove := newProveRecorder(tc, tc.ManifestPath)
+	if ProveMode() {
+		if reason := proveExclusion(tc); reason != "" {
+			lanef(tc.T, "  [prove] not proving with this scenario: %s", reason)
+			prove.result.Excluded = reason
+			prove.write(false)
+			result.Duration = time.Since(start)
+			return result
+		}
+		defer func() { prove.write(result.Passed) }()
+	}
+
 	// Expand per-run unique-id tokens before anything parses the manifest, so
 	// identifiers that cloud providers reserve across soft-delete windows get a
 	// fresh value on every run (and on each engine within a run).
@@ -278,6 +293,13 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 	// its objects live in the harness's own namespace, apart from the fixture
 	// chain, so the order against DEPENDENCIES-DOWN does not matter.
 	defer identityCleanup()
+	if ProveMode() {
+		grantCtx := ctx
+		if lifecycle.upgradeManifest != "" {
+			grantCtx = context.WithValue(ctx, provider.SecondActManifestPathKey{}, lifecycle.upgradeManifest)
+		}
+		prove.recordGrant(grantCtx, tc)
+	}
 	if tc.IdentityProviderConfig != "" {
 		result.Phases = append(result.Phases, PhaseResult{
 			Phase:    PhaseIdentity,
@@ -347,7 +369,15 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		// follows tears down through the re-imported state -- itself part of the
 		// proof that the blind import fully owns the resources.
 		if importRoundTripEnabled(tc) {
-			phases = append(phases, lifecyclePhase{PhaseImportRT, func() error { return runImportRoundTrip(tc) }})
+			phases = append(phases, lifecyclePhase{PhaseImportRT, func() error {
+				attributes, err := runImportRoundTrip(tc)
+				if err == nil {
+					prove.result.Import = ProveImportResult{Result: "round_tripped", Attributes: attributes}
+				}
+				return err
+			}})
+		} else if ProveMode() {
+			prove.result.Import = importNotRun(tc)
 		}
 		// The out-of-band act (outofband.go): the object is deleted behind
 		// the engine's back, the next plan must behave as the GUIDE says, and
@@ -440,8 +470,26 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		}
 		result.Phases = append(result.Phases, pr)
 
+		if err != nil && ProveMode() && p.phase == PhaseImportRT {
+			// An import that fails proves nothing about the permissions:
+			// record it, put the deployed state back, and go on so the lane
+			// still updates and destroys as its declared identity.
+			prove.result.Import = ProveImportResult{Result: "failed", Reason: lastLines(err.Error(), 3)}
+			if restoreErr := restoreRoundTripState(tc); restoreErr != nil {
+				lanef(tc.T, "  [WARN] restoring the deployed state after the import failed: %v", restoreErr)
+			}
+			continue
+		}
 		if err != nil {
 			result.Passed = false
+			prove.recordFailure(tc, harness, p.phase, err)
+			if ProveMode() {
+				// The declared identity may lack exactly the delete that
+				// cleans up: the cleanup runs as the harness's own identity.
+				if adminErr := bindAsHarness(tc, originalManifest); adminErr != nil {
+					lanef(tc.T, "  [WARN] rebinding the lane as the harness for cleanup: %v", adminErr)
+				}
+			}
 			switch p.phase {
 			case PhaseDeploy, PhaseIdempotency, PhaseVerifyOut, PhaseVerifyRes, PhaseVerifyCause, PhaseImportRT, PhaseExpectFail,
 				PhaseUpgrade, PhaseVerifyUpgraded, PhaseUpgradeExpectFail, PhaseReinstall, PhaseVerifyReinstalled,
@@ -452,6 +500,14 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 				cleanupErr := runDestroyMaybeRetry(tc, prepareDestroy)
 				if cleanupErr != nil {
 					lanef(tc.T, "  [WARN] cleanup destroy also failed: %v", cleanupErr)
+				}
+			case PhaseDestroy, PhaseDestroyAgain:
+				// A refused destroy as the declared identity is the finding;
+				// the harness still removes what the lane made.
+				if ProveMode() {
+					if cleanupErr := runDestroyMaybeRetry(tc, prepareDestroy); cleanupErr != nil {
+						lanef(tc.T, "  [WARN] cleanup destroy as the harness also failed: %v", cleanupErr)
+					}
 				}
 			}
 			break

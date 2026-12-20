@@ -590,6 +590,12 @@ func writeDeclaredRole(ctx context.Context, roles roleStore, parent, roleID, nam
 		if err == nil {
 			return nil
 		}
+		// Google caps custom roles at 300 per project and per organization,
+		// and a deleted role counts until it is purged. Every kind keeps one
+		// standing declared role, so a full proving run can reach the cap.
+		if lower := strings.ToLower(err.Error()); strings.Contains(lower, "quota") || strings.Contains(lower, "maximum number") {
+			return errors.Wrapf(err, "%s holds Google's limit of custom roles; delete the plantonE2eDeclared* roles of kinds no longer being proven there (a deleted role keeps counting until Google purges it, about 37 days)", parent)
+		}
 		// The other engine's lane of the same kind created it a moment ago;
 		// a 409 here is retried, and the next read finds it.
 		return err

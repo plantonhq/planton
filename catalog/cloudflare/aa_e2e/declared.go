@@ -1,0 +1,220 @@
+package aa_e2e
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/pkg/errors"
+
+	"github.com/plantonhq/planton/e2e/framework/provider"
+	"github.com/plantonhq/planton/pkg/iac/actioninventory"
+	"github.com/plantonhq/planton/pkg/iac/permissions"
+)
+
+// identityDeclared is the Cloudflare declared identity: an account API token
+// minted for the lane from exactly the permission groups the kind's
+// iac/permissions.yaml names for the scenario (provider.DeclaredGroups), each
+// at its scope in the test account, and revoked after the lane. The harness's
+// own token holds Account API Tokens Write, which is what minting needs.
+const identityDeclared = "declared"
+
+// laneTokenPrefix names every lane token, so a killed run's leftovers are
+// found and revoked (CleanLaneIdentities).
+const laneTokenPrefix = "pe2e-"
+
+const (
+	scopeAccount = "com.cloudflare.api.account"
+	scopeZone    = "com.cloudflare.api.account.zone"
+)
+
+func (h *Harness) provisionDeclared(ctx context.Context, tc *provider.KindTestContext) (string, func(), error) {
+	groups, err := provider.DeclaredGroups(ctx, tc)
+	if err != nil {
+		return "", nil, err
+	}
+	inventory, err := actioninventory.LoadCloudflare(filepath.Join(tc.RepoRoot, "pkg", "iac", "actioninventory"))
+	if err != nil {
+		return "", nil, errors.Wrap(err, "loading Cloudflare's permission-group inventory")
+	}
+	policies, err := tokenPolicies(groups, inventory, h.client.AccountID())
+	if err != nil {
+		return "", nil, err
+	}
+	name := laneTokenName(tc)
+	id, value, err := h.client.createToken(ctx, name, policies)
+	if err != nil {
+		return "", nil, err
+	}
+	revoke := func() { _ = h.client.deleteToken(context.Background(), id) }
+	body, err := json.Marshal(map[string]interface{}{"authScheme": "api_token", "apiToken": value})
+	if err != nil {
+		revoke()
+		return "", nil, err
+	}
+	dir, err := os.MkdirTemp("", "planton-e2e-cloudflare-identity-")
+	if err != nil {
+		revoke()
+		return "", nil, err
+	}
+	path := filepath.Join(dir, "provider-config.yaml")
+	if err := os.WriteFile(path, body, 0o600); err != nil {
+		os.RemoveAll(dir)
+		revoke()
+		return "", nil, err
+	}
+	return path, func() { os.RemoveAll(dir); revoke() }, nil
+}
+
+// tokenPolicy is one policy of an account token: permission groups over a
+// set of resources.
+type tokenPolicy struct {
+	Effect           string                 `json:"effect"`
+	PermissionGroups []map[string]string    `json:"permission_groups"`
+	Resources        map[string]interface{} `json:"resources"`
+}
+
+// tokenPolicies turns the held groups (each permission a "<name>@<scope>"
+// pair, as permissions.Groups spells Cloudflare's) into one policy per scope,
+// each group resolved to its id through the committed inventory.
+func tokenPolicies(groups []permissions.Group, inventory *actioninventory.GroupInventory, accountID string) ([]tokenPolicy, error) {
+	byScope := map[string][]map[string]string{}
+	for _, g := range groups {
+		for _, permission := range g.Permissions {
+			name, scope, ok := strings.Cut(permission, "@")
+			if !ok {
+				return nil, errors.Errorf("group %s: %q is not a Cloudflare permission group", g.Key, permission)
+			}
+			id := groupID(inventory, name, scope)
+			if id == "" {
+				return nil, errors.Errorf("group %s: Cloudflare's inventory has no %q at %s", g.Key, name, scope)
+			}
+			byScope[scope] = append(byScope[scope], map[string]string{"id": id})
+		}
+	}
+	account := scopeAccount + "." + accountID
+	var policies []tokenPolicy
+	if ids := byScope[scopeAccount]; len(ids) > 0 {
+		policies = append(policies, tokenPolicy{Effect: "allow", PermissionGroups: ids, Resources: map[string]interface{}{account: "*"}})
+	}
+	if ids := byScope[scopeZone]; len(ids) > 0 {
+		policies = append(policies, tokenPolicy{Effect: "allow", PermissionGroups: ids,
+			Resources: map[string]interface{}{account: map[string]string{scopeZone + ".*": "*"}}})
+	}
+	for scope := range byScope {
+		if scope != scopeAccount && scope != scopeZone {
+			return nil, errors.Errorf("a lane token cannot be minted at scope %s (only %s and %s)", scope, scopeAccount, scopeZone)
+		}
+	}
+	return policies, nil
+}
+
+func groupID(inventory *actioninventory.GroupInventory, name, scope string) string {
+	for _, g := range inventory.Groups {
+		if g.Name != name {
+			continue
+		}
+		for _, s := range g.Scopes {
+			if s == scope {
+				return g.ID
+			}
+		}
+	}
+	return ""
+}
+
+func laneTokenName(tc *provider.KindTestContext) string {
+	sum := sha256.Sum256([]byte(tc.RunID + "/" + tc.Kind + "/" + tc.ManifestPath + "/" + tc.Engine))
+	return laneTokenPrefix + hex.EncodeToString(sum[:])[:16]
+}
+
+// createToken mints an account token and returns its id and secret value.
+func (c *Client) createToken(ctx context.Context, name string, policies []tokenPolicy) (string, string, error) {
+	body, err := json.Marshal(map[string]interface{}{"name": name, "policies": policies})
+	if err != nil {
+		return "", "", err
+	}
+	var created struct {
+		Success bool `json:"success"`
+		Result  struct {
+			ID    string `json:"id"`
+			Value string `json:"value"`
+		} `json:"result"`
+		Errors json.RawMessage `json:"errors"`
+	}
+	if err := c.send(ctx, http.MethodPost, fmt.Sprintf("accounts/%s/tokens", c.accountID), body, &created); err != nil {
+		return "", "", errors.Wrap(err, "minting the lane's account token")
+	}
+	if !created.Success || created.Result.Value == "" {
+		return "", "", errors.Errorf("minting the lane's account token: Cloudflare answered %s", created.Errors)
+	}
+	return created.Result.ID, created.Result.Value, nil
+}
+
+func (c *Client) deleteToken(ctx context.Context, id string) error {
+	return c.send(ctx, http.MethodDelete, fmt.Sprintf("accounts/%s/tokens/%s", c.accountID, id), nil, nil)
+}
+
+// listLaneTokens returns the ids of every lane token in the account.
+func (c *Client) listLaneTokens(ctx context.Context) ([]string, error) {
+	var listed struct {
+		Result []struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		} `json:"result"`
+	}
+	if err := c.send(ctx, http.MethodGet, fmt.Sprintf("accounts/%s/tokens?per_page=100", c.accountID), nil, &listed); err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, t := range listed.Result {
+		if strings.HasPrefix(t.Name, laneTokenPrefix) {
+			ids = append(ids, t.ID)
+		}
+	}
+	return ids, nil
+}
+
+// CleanLaneIdentities revokes every lane token a killed run left. One test
+// process runs per account, so any pe2e- token found at start is a leftover.
+func (h *Harness) CleanLaneIdentities(ctx context.Context) error {
+	ids, err := h.client.listLaneTokens(ctx)
+	if err != nil {
+		return errors.Wrap(err, "listing account tokens for lane leftovers")
+	}
+	for _, id := range ids {
+		fmt.Printf("  [cloudflare] revoking lane token %s left by an earlier run\n", id)
+		_ = h.client.deleteToken(ctx, id)
+	}
+	return nil
+}
+
+func (c *Client) send(ctx context.Context, method, path string, body []byte, out interface{}) error {
+	req, err := http.NewRequestWithContext(ctx, method, fmt.Sprintf("%s/%s", apiBaseURL, path), bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+c.apiToken)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return errors.Wrapf(err, "%s %s", method, path)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 300 {
+		return errors.Errorf("%s %s: %d %s", method, path, resp.StatusCode, strings.TrimSpace(string(raw)))
+	}
+	if out == nil {
+		return nil
+	}
+	return json.Unmarshal(raw, out)
+}

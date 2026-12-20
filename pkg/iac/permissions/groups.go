@@ -72,7 +72,13 @@ func Groups(manifest *permissionsv1.CatalogKindPermissions) []Group {
 // own: its API groups, resources and verbs, each sorted and comma-joined, as
 // "<api groups>/<resources>:<verbs>" (the core group is "").
 func KubernetesRuleKey(rule *permissionsv1.KubernetesRule) string {
-	return sortedJoin(rule.GetApiGroups()) + "/" + sortedJoin(rule.GetResources()) + ":" + sortedJoin(rule.GetVerbs())
+	return KubernetesRuleKeyOf(rule.GetApiGroups(), rule.GetResources(), rule.GetVerbs())
+}
+
+// KubernetesRuleKeyOf is KubernetesRuleKey from a rule's three lists, for a
+// reader that holds them as plain strings (a YAML node walker).
+func KubernetesRuleKeyOf(apiGroups, resources, verbs []string) string {
+	return sortedJoin(apiGroups) + "/" + sortedJoin(resources) + ":" + sortedJoin(verbs)
 }
 
 func kubernetesRulePermissions(rule *permissionsv1.KubernetesRule) []string {
@@ -98,4 +104,19 @@ func reachOrTarget(reach permissionsv1.PermissionReach) permissionsv1.Permission
 		return permissionsv1.PermissionReach_target
 	}
 	return reach
+}
+
+// HeldGroups is the groups an identity built from the manifest holds for a
+// deployment whose acts set the given specs: every group with no condition,
+// plus each conditional group whose spec field some act sets
+// (ConditionNeeded, the rule the platform's runner policy reads). It is what
+// a declared lane grants, and what its proof records as held.
+func HeldGroups(manifest *permissionsv1.CatalogKindPermissions, specs []map[string]interface{}) []Group {
+	var held []Group
+	for _, g := range Groups(manifest) {
+		if ConditionNeeded(g.Condition.GetSpecFieldSet(), specs) {
+			held = append(held, g)
+		}
+	}
+	return held
 }

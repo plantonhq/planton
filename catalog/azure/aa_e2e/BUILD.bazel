@@ -1,15 +1,31 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "aa_e2e",
-    srcs = ["harness.go"],
+    srcs = [
+        "harness.go",
+        "identity.go",
+    ],
     importpath = "github.com/plantonhq/planton/catalog/azure/aa_e2e",
     visibility = ["//visibility:public"],
     deps = [
         "//catalog/azure/aa_e2e/verify",
         "//e2e/framework/provider",
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/failure",
+        "//pkg/iac/permissions",
         "@com_github_azure_azure_sdk_for_go_sdk_azcore//policy",
         "@com_github_azure_azure_sdk_for_go_sdk_azidentity//:azidentity",
         "@com_github_pkg_errors//:errors",
+    ],
+)
+
+go_test(
+    name = "aa_e2e_test",
+    srcs = ["identity_test.go"],
+    embed = [":aa_e2e"],
+    deps = [
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/iac/permissions",
     ],
 )

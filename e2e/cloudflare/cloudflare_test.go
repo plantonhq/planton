@@ -66,6 +66,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "failed to setup Cloudflare harness: %v\n", err)
 		os.Exit(1)
 	}
+	// One test process per account (the e2e README), so every lane token
+	// already in the account is a killed process's leftover.
+	if err := testHarness.CleanLaneIdentities(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to revoke leftover lane tokens: %v\n", err)
+		os.Exit(1)
+	}
 
 	code := m.Run()
 

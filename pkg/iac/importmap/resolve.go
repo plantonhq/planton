@@ -46,6 +46,11 @@ type ResolveContext struct {
 	// material: callers use it for the import operation and never log
 	// or persist it. May be nil.
 	ReadClusterSecret func(secretName, key string) (string, error)
+	// Values a person gives by hand, keyed by placeholder name: the import
+	// attributes they read from their cloud (each value's where_to_find says
+	// where). A supplied value is used only when no derivation yields one,
+	// so what Planton can derive is never asked for. May be nil.
+	Supplied map[string]string
 }
 
 // ResolveValues resolves the named placeholders through the kind map's
@@ -86,6 +91,9 @@ func ResolveValues(
 					break
 				}
 			}
+		}
+		if value == "" {
+			value = rctx.Supplied[name]
 		}
 		if value == "" {
 			unresolved = append(unresolved, name)

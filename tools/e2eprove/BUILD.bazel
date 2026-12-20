@@ -1,0 +1,37 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+go_library(
+    name = "e2eprove_lib",
+    srcs = [
+        "main.go",
+        "record.go",
+        "run.go",
+    ],
+    importpath = "github.com/plantonhq/planton/tools/e2eprove",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//e2e/framework/runner",
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/catalogbundle",
+        "//pkg/downloads/modulefiles",
+        "//pkg/e2e/profile",
+        "//pkg/iac/permissions",
+        "//pkg/iac/permissions/provenancewrite",
+        "//qa/catalogkindproofrecord/v1:catalogkindproofrecord",
+        "//shared",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)
+
+go_binary(
+    name = "e2eprove",
+    embed = [":e2eprove_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "e2eprove_test",
+    srcs = ["record_test.go"],
+    embed = [":e2eprove_lib"],
+    deps = ["//e2e/framework/runner"],
+)

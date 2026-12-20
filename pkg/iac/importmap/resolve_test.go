@@ -513,3 +513,42 @@ func TestResolveValues_FromClusterSecretKey(t *testing.T) {
 		t.Errorf("read failure: unresolved = %v; want the one name", unresolved)
 	}
 }
+
+// A value a person gives by hand fills only what no derivation can: an
+// adopter of a resource Planton never made has no outputs, so the VPC id
+// they read from their cloud stands in for the output; a value the name
+// derives is never asked for.
+func TestResolveValues_SuppliedFillsOnlyWhatNothingDerives(t *testing.T) {
+	m := &kindv1.CatalogKindImportMap{
+		Spec: &kindv1.CatalogKindImportMapSpec{
+			Values: []*kindv1.ImportValue{
+				{
+					Name: "vpc_id",
+					Derivations: []*kindv1.ImportValueDerivation{
+						{Source: &kindv1.ImportValueDerivation_FromOutput{FromOutput: "vpc_id"}},
+					},
+					WhereToFind: "VPC console -> Your VPCs (the VPC ID).",
+				},
+				{
+					Name: "name",
+					Derivations: []*kindv1.ImportValueDerivation{
+						{Source: &kindv1.ImportValueDerivation_FromMetadataName{FromMetadataName: true}},
+					},
+				},
+			},
+		},
+	}
+	resolved, unresolved := ResolveValues(m, []string{"vpc_id", "name"}, ResolveContext{
+		MetadataName: "main",
+		Supplied:     map[string]string{"vpc_id": "vpc-0abc", "name": "ignored"},
+	})
+	if len(unresolved) != 0 {
+		t.Fatalf("unresolved %v", unresolved)
+	}
+	if resolved["vpc_id"] != "vpc-0abc" {
+		t.Fatalf("vpc_id = %q, want the supplied vpc-0abc", resolved["vpc_id"])
+	}
+	if resolved["name"] != "main" {
+		t.Fatalf("name = %q, want the derived main, never the supplied value", resolved["name"])
+	}
+}

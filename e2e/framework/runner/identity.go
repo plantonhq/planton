@@ -38,7 +38,10 @@ const PhaseIdentity Phase = "IDENTITY"
 // returned cleanup is a no-op when the scenario declares no identity.
 func provisionIdentity(ctx context.Context, tc *provider.KindTestContext, harness provider.Harness, secondAct string) (func(), error) {
 	spec, err := ManifestAnnotation(tc.ManifestPath, IdentityAnnotation)
-	if err != nil || spec == "" {
+	if err != nil {
+		return func() {}, nil
+	}
+	if spec = proveIdentitySpec(spec); spec == "" {
 		return func() {}, nil
 	}
 	if secondAct != "" {

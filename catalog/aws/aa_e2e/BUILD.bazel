@@ -1,18 +1,24 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "aa_e2e",
     srcs = [
         "fixtures.go",
         "harness.go",
+        "identity.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/aws/aa_e2e",
     visibility = ["//visibility:public"],
     deps = [
         "//catalog/aws/aa_e2e/verify",
         "//e2e/framework/provider",
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/failure",
+        "//pkg/iac/permissions",
         "@com_github_aws_aws_sdk_go_v2//aws",
         "@com_github_aws_aws_sdk_go_v2_config//:config",
+        "@com_github_aws_aws_sdk_go_v2_credentials//:credentials",
+        "@com_github_aws_aws_sdk_go_v2_service_iam//:iam",
         "@com_github_aws_aws_sdk_go_v2_service_kms//:kms",
         "@com_github_aws_aws_sdk_go_v2_service_kms//types",
         "@com_github_aws_aws_sdk_go_v2_service_s3//:s3",
@@ -21,5 +27,15 @@ go_library(
         "@com_github_aws_aws_sdk_go_v2_service_s3vectors//types",
         "@com_github_aws_aws_sdk_go_v2_service_sts//:sts",
         "@com_github_pkg_errors//:errors",
+    ],
+)
+
+go_test(
+    name = "aa_e2e_test",
+    srcs = ["identity_test.go"],
+    embed = [":aa_e2e"],
+    deps = [
+        "//iac/catalogkindpermissions/v1:catalogkindpermissions",
+        "//pkg/iac/permissions",
     ],
 )

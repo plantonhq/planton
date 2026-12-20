@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "provider",
     srcs = [
+        "declared.go",
         "dependencies.go",
         "dependents.go",
         "failuremode.go",
@@ -10,7 +11,13 @@ go_library(
         "lifecycle.go",
         "outofband.go",
         "provider.go",
+        "vaultheld.go",
     ],
     importpath = "github.com/plantonhq/planton/e2e/framework/provider",
     visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/iac/permissions",
+        "@com_github_pkg_errors//:errors",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
 )

@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "client.go",
         "harness.go",
+        "identity.go",
         "manifest.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/auth0/aa_e2e",

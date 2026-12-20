@@ -4,6 +4,7 @@ go_library(
     name = "aa_e2e",
     srcs = [
         "client.go",
+        "declared.go",
         "harness.go",
         "identity.go",
     ],
@@ -12,13 +13,22 @@ go_library(
     deps = [
         "//catalog/cloudflare/aa_e2e/verify",
         "//e2e/framework/provider",
+        "//pkg/iac/actioninventory",
+        "//pkg/iac/permissions",
         "@com_github_pkg_errors//:errors",
     ],
 )
 
 go_test(
     name = "aa_e2e_test",
-    srcs = ["client_test.go"],
+    srcs = [
+        "client_test.go",
+        "declared_test.go",
+    ],
     embed = [":aa_e2e"],
-    deps = ["//catalog/cloudflare/aa_e2e/verify"],
+    deps = [
+        "//catalog/cloudflare/aa_e2e/verify",
+        "//pkg/iac/actioninventory",
+        "//pkg/iac/permissions",
+    ],
 )
