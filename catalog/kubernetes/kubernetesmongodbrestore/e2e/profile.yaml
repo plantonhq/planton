@@ -1,0 +1,12 @@
+apiVersion: qa.planton.dev/v1
+kind: CatalogKindE2EProfile
+metadata:
+  name: kubernetesmongodbrestore
+spec:
+  tier: 3
+  # Written and proven offline; its first live run is pending.
+  status: pending_proof
+  validated_provisioners:
+    - pulumi
+    - terraform
+  timeout_minutes: 45

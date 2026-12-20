@@ -254,20 +254,23 @@ derivation), live once in a shared Go package the consuming modules import,
 with the Terraform twins carrying the same table under a comment naming that
 package.
 
-**A one-shot controller verb waits for the state its controller assumes:**
-the never-block-on-a-controller posture has one exception. When a module
-renders an object the operator runs exactly once and never retries on error
-(Percona's `PerconaServerMongoDBRestore`), and the operator's own
-precondition check is weaker than what the run needs (its "agents are up"
-check reads heartbeats that a fresh cluster's crash-looping agents wrote
-before they died; the resync it then sends reaches no listening agent and its
-30-second deadline parks the Restore in a terminal "not found"), the module
-gates the one-shot on the state the controller assumes -- the cluster's
-`status.state == ready` -- with the engine's own await (`pulumi.com/waitFor`
-with a JSONPath, `wait_for { field {...} }` on `kubectl_manifest`), sized
-with an explicit timeout, and ONLY when the one-shot is declared. Prove the
-race with the controller's log before writing the gate; a gate that merely
-"seems safer" is the posture violation the exception exists to prevent.
+**A stateful operator resource's apply waits for it to be ready; one-shot runs never wait:**
+the never-block-on-a-controller posture holds for configuration a controller
+consumes (a route, a monitor, a policy). A kind that wraps a stateful
+operator resource (a database cluster) finishes its apply when the resource
+reports ready, because everything composed on it (an application, a restore,
+a sync) needs a database that takes connections, and a one-shot run the
+operator never retries is ruined by an early start (Percona's
+`PerconaServerMongoDBRestore` applied to a cluster still starting parks for
+good in "get backup meta: not found": its agent check reads heartbeats that
+crash-looping agents wrote before they died). Use the engine's own await
+(`pulumi.com/waitFor` with a JSONPath, `wait_for { field {...} }` on
+`kubectl_manifest`) with an explicit timeout sized to a first start, and skip
+it for states that never report ready (paused, unmanaged). The run itself
+(the restore) does not wait: its outcome is its status, and a large run
+outlasts any apply. Prove a race with the controller's log before adding a
+wait anywhere else; a wait that merely "seems safer" is what this rule
+exists to prevent.
 
 **Validation message quality:** When adding or modifying CEL validations, every `message` string must meet the quality standards in rule `002-spec-validate` ("VALIDATION MESSAGE QUALITY"). These messages are rendered directly in user-facing UIs and CLIs. Write them like a knowledgeable colleague helping someone configure this kind for the first time.
 

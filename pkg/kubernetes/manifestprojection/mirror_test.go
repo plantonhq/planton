@@ -33,7 +33,13 @@ import (
 //     rejects, so the setting silently never lands.
 //   - A property the schema requires must be present in every manifest that
 //     validates (a required rule, a minimum count or length, or a platform
-//     default), or the object is refused at apply time.
+//     default), or the object is refused at apply time. A platform default
+//     counts only outside lists and maps: neither the CLI nor the platform
+//     fills a default into a list element or a map value.
+//
+// A manifest_only field is the manifest's own word (it says what the object
+// spells by the absence or shape of other keys) and never reaches the object,
+// so it has no counterpart to compare.
 //
 // A kind enrolls by committing its definition to the store, under the header
 // that names its pin. This test holds type for type, required presence and
@@ -159,17 +165,22 @@ func projectionKindFor(group, crdKind string) (catalogkind.CatalogKind, string, 
 // kind's spec message and names every divergence by its upstream path.
 func mirrorFindings(spec *schemaNode, md protoreflect.MessageDescriptor, envelope manifestprojection.Envelope) []string {
 	var findings []string
-	compareObject(spec, md, "spec", envelope, &findings)
+	compareObject(spec, md, "spec", envelope, false, &findings)
 	sort.Strings(findings)
 	return findings
 }
 
-func compareObject(node *schemaNode, md protoreflect.MessageDescriptor, path string, envelope manifestprojection.Envelope, findings *[]string) {
+// compareObject compares one object. inCollection reports whether the object
+// sits inside a list element or a map value, where no default is filled in.
+func compareObject(node *schemaNode, md protoreflect.MessageDescriptor, path string, envelope manifestprojection.Envelope, inCollection bool, findings *[]string) {
 	byKey := map[string]protoreflect.FieldDescriptor{}
 	fields := md.Fields()
 	for i := 0; i < fields.Len(); i++ {
 		fd := fields.Get(i)
 		if path == "spec" && envelope.Holds(fd.JSONName()) {
+			continue
+		}
+		if specprojection.IsManifestOnlyField(fd) {
 			continue
 		}
 		byKey[fd.JSONName()] = fd
@@ -180,7 +191,7 @@ func compareObject(node *schemaNode, md protoreflect.MessageDescriptor, path str
 			*findings = append(*findings, path+"."+key+" is served by the custom resource and not modeled in the spec")
 			continue
 		}
-		compareField(child, fd, path+"."+key, findings)
+		compareField(child, fd, path+"."+key, inCollection, findings)
 	}
 	for key := range byKey {
 		if _, ok := node.Properties[key]; !ok {
@@ -193,13 +204,13 @@ func compareObject(node *schemaNode, md protoreflect.MessageDescriptor, path str
 			// a manifest that omits the property still satisfies the rule.
 			continue
 		}
-		if fd, ok := byKey[key]; ok && !presenceGuaranteed(fd) {
+		if fd, ok := byKey[key]; ok && !presenceGuaranteed(fd, inCollection) {
 			*findings = append(*findings, path+"."+key+" is required by the custom resource and may be absent from a valid manifest (add a required rule, a minimum, or a platform default)")
 		}
 	}
 }
 
-func compareField(node *schemaNode, fd protoreflect.FieldDescriptor, path string, findings *[]string) {
+func compareField(node *schemaNode, fd protoreflect.FieldDescriptor, path string, inCollection bool, findings *[]string) {
 	switch {
 	case fd.IsMap():
 		if node.Type != "object" || node.AdditionalProperties == nil || len(node.Properties) > 0 {
@@ -212,7 +223,7 @@ func compareField(node *schemaNode, fd protoreflect.FieldDescriptor, path string
 				*findings = append(*findings, path+" is a list-valued map in the spec and its custom resource values are not lists")
 				return
 			}
-			compareValue(node.AdditionalProperties.Items, wrapper, path+".*[]", findings)
+			compareValue(node.AdditionalProperties.Items, wrapper, path+".*[]", true, findings)
 			return
 		}
 		if specprojection.IsKubernetesMapValuedMapField(fd) {
@@ -222,24 +233,24 @@ func compareField(node *schemaNode, fd protoreflect.FieldDescriptor, path string
 				*findings = append(*findings, path+" is a map-valued map in the spec and its custom resource values are not free-keyed objects")
 				return
 			}
-			compareValue(inner.AdditionalProperties, wrapper.MapValue(), path+".*.*", findings)
+			compareValue(inner.AdditionalProperties, wrapper.MapValue(), path+".*.*", true, findings)
 			return
 		}
-		compareValue(node.AdditionalProperties, fd.MapValue(), path+".*", findings)
+		compareValue(node.AdditionalProperties, fd.MapValue(), path+".*", true, findings)
 	case fd.IsList():
 		if node.Type != "array" || node.Items == nil {
 			*findings = append(*findings, path+" is a list in the spec and not an array in the custom resource")
 			return
 		}
-		compareValue(node.Items, fd, path+"[]", findings)
+		compareValue(node.Items, fd, path+"[]", true, findings)
 	default:
-		compareValue(node, fd, path, findings)
+		compareValue(node, fd, path, inCollection, findings)
 	}
 }
 
 // compareValue checks one value's type: fd's element type for a list, its
 // value type for a map.
-func compareValue(node *schemaNode, fd protoreflect.FieldDescriptor, path string, findings *[]string) {
+func compareValue(node *schemaNode, fd protoreflect.FieldDescriptor, path string, inCollection bool, findings *[]string) {
 	mismatch := func(want string) {
 		*findings = append(*findings, path+" is "+want+" in the custom resource and "+describeKind(fd)+" in the spec")
 	}
@@ -283,7 +294,7 @@ func compareValue(node *schemaNode, fd protoreflect.FieldDescriptor, path string
 			mismatch(describeSchema(node))
 			return
 		}
-		compareObject(node, fd.Message(), path, manifestprojection.Envelope{}, findings)
+		compareObject(node, fd.Message(), path, manifestprojection.Envelope{}, inCollection, findings)
 		return
 	}
 	switch node.Type {
@@ -312,13 +323,15 @@ func compareValue(node *schemaNode, fd protoreflect.FieldDescriptor, path string
 }
 
 // presenceGuaranteed reports whether every manifest that passes validation
-// carries the field, so the projection always renders it.
-func presenceGuaranteed(fd protoreflect.FieldDescriptor) bool {
+// carries the field, so the projection always renders it. A platform default
+// guarantees presence only outside lists and maps (inCollection false): the
+// CLI and the platform fill defaults into singular paths alone.
+func presenceGuaranteed(fd protoreflect.FieldDescriptor, inCollection bool) bool {
 	opts := fd.Options()
 	if opts == nil {
 		return false
 	}
-	if proto.HasExtension(opts, options.E_Default) {
+	if proto.HasExtension(opts, options.E_Default) && !inCollection {
 		return true
 	}
 	rules, _ := proto.GetExtension(opts, validate.E_Field).(*validate.FieldRules)
@@ -429,9 +442,59 @@ func TestMirrorFindings_AQuantityIsNeverMarked(t *testing.T) {
 	node := &schemaNode{IntOrString: true, Pattern: quantityPattern}
 
 	var findings []string
-	compareValue(node, endpoint.Fields().ByName("target_port"), "spec.endpoints[].targetPort", &findings)
+	compareValue(node, endpoint.Fields().ByName("target_port"), "spec.endpoints[].targetPort", true, &findings)
 	want := "spec.endpoints[].targetPort is a quantity in the custom resource and string in the spec"
 	if len(findings) != 1 || findings[0] != want {
 		t.Errorf("findings = %q, want [%q]", findings, want)
+	}
+}
+
+// TestMirrorFindings_ManifestOnlyHasNoCounterpart proves a manifest_only
+// field is the manifest's own word: KubernetesMongodb's GCS storage carries
+// `keyless`, which no definition serves, and the comparison names nothing.
+func TestMirrorFindings_ManifestOnlyHasNoCounterpart(t *testing.T) {
+	msg, err := catalogkindreflect.NewInstance(catalogkind.CatalogKind_KubernetesMongodb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := msg.ProtoReflect().Descriptor().Fields().ByName("spec").Message()
+	gcs := spec.Fields().ByName("backup").Message().Fields().ByName("storages").MapValue().Message().Fields().ByName("gcs").Message()
+	if !specprojection.IsManifestOnlyField(gcs.Fields().ByName("keyless")) {
+		t.Fatal("the GCS storage's keyless field is expected to be manifest_only")
+	}
+	str := &schemaNode{Type: "string"}
+	node := &schemaNode{Type: "object", Required: []string{"bucket"}, Properties: map[string]*schemaNode{
+		"bucket":            str,
+		"prefix":            str,
+		"credentialsSecret": str,
+		"chunkSize":         &schemaNode{Type: "integer"},
+		"retryer": &schemaNode{Type: "object", Properties: map[string]*schemaNode{
+			"backoffInitial":    &schemaNode{Type: "integer"},
+			"backoffMax":        &schemaNode{Type: "integer"},
+			"backoffMultiplier": &schemaNode{Type: "number"},
+		}},
+	}}
+	var findings []string
+	compareObject(node, gcs, "spec.backup.storages.*.gcs", manifestprojection.Envelope{}, true, &findings)
+	if len(findings) > 0 {
+		t.Errorf("findings = %q, want none", findings)
+	}
+}
+
+// TestPresenceGuaranteed_DefaultsOutsideCollectionsOnly proves a platform
+// default counts as presence on a singular path and not inside a list or map
+// value, where neither the CLI nor the platform fills it.
+func TestPresenceGuaranteed_DefaultsOutsideCollectionsOnly(t *testing.T) {
+	msg, err := catalogkindreflect.NewInstance(catalogkind.CatalogKind_KubernetesMongodb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := msg.ProtoReflect().Descriptor().Fields().ByName("spec").Message()
+	image := spec.Fields().ByName("backup").Message().Fields().ByName("image")
+	if !presenceGuaranteed(image, false) {
+		t.Error("a defaulted field on a singular path is expected to be present in every manifest")
+	}
+	if presenceGuaranteed(image, true) {
+		t.Error("a defaulted field inside a list or map value is not filled, so it is expected not to count")
 	}
 }

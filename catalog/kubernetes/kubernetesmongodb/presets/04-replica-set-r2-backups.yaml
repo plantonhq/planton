@@ -1,0 +1,58 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: prod-mongo
+spec:
+  namespace:
+    value: prod-mongo
+  replsets:
+    - name: rs0
+      size: 3
+      podDisruptionBudget:
+        maxUnavailable: "1"
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          cpu: "2"
+          memory: 4Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 100Gi
+  tls:
+    mode: requireTLS
+  backup:
+    enabled: true
+    storages:
+      r2:
+        type: s3
+        main: true
+        s3:
+          bucket: <r2-bucket>
+          region: auto
+          prefix: prod-mongo
+          endpointUrl: https://<cloudflare-account-id>.r2.cloudflarestorage.com
+          forcePathStyle: true
+          # An R2 API token's S3 keys, under AWS_ACCESS_KEY_ID and
+          # AWS_SECRET_ACCESS_KEY.
+          credentialsSecret:
+            valueFrom:
+              kind: KubernetesSecret
+              name: prod-mongo-r2-keys
+              fieldPath: status.outputs.secret_name
+    pitr:
+      enabled: true
+      oplogSpanMin: 10
+    tasks:
+      - name: nightly
+        enabled: true
+        schedule: "0 2 * * *"
+        storageName: r2
+        type: logical
+        retention:
+          type: count
+          count: 14
+          deleteFromStorage: true

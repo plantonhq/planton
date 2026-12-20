@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbclustersync.v1alpha1;
+
+// KubernetesMongodbClusterSyncOutputs names the sync, so a person or an agent
+// can read its progress.
+message KubernetesMongodbClusterSyncOutputs {
+  // The namespace the sync runs in: the target cluster's.
+  string namespace = 1;
+
+  // The PerconaServerMongoDBClusterSync object (its metadata.name). Its
+  // status reports the state, the lag and the initial copy's progress:
+  // `kubectl get perconaservermongodbclustersync <this> -n <namespace>`.
+  string cluster_sync_name = 2;
+}

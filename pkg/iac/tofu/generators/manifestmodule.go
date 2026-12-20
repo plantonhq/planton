@@ -294,6 +294,9 @@ func envelopePhrase(e manifestprojection.Envelope) string {
 	case e.AnnotationsKey != "":
 		parts = append(parts, "its own annotations")
 	}
+	if e.FinalizersKey != "" {
+		parts = append(parts, "its finalizers")
+	}
 	return strings.Join(parts, ", ")
 }
 
@@ -314,6 +317,10 @@ func manifestMainTF(resourceName, apiVersion, crdKind string, envelope manifestp
 	entries = append(entries, [2]string{"labels", "local.labels"})
 	if envelope.AnnotationsKey != "" {
 		entries = append(entries, [2]string{"annotations", "local.annotations"})
+	}
+	if envelope.FinalizersKey != "" {
+		// An unset list renders null, which the API server reads as absent.
+		entries = append(entries, [2]string{"finalizers", "try(var.spec." + envelope.FinalizersKey + ", null)"})
 	}
 	width := 0
 	for _, e := range entries {

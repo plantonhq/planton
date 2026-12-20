@@ -16,6 +16,7 @@ import (
 //
 //	# <Kind>            -- one page per kind, H1 is the kind name
 //	## Example          -- minimal validated manifest
+//	## Essential Settings -- the settings marked essential, when the kind marks any
 //	## Spec Fields      -- one table row per field, dotted YAML paths
 //	## Field Details    -- one `### <path>` block per field: docs, rules, enums
 //	## Validation Rules -- the spec's cross-field rules
@@ -69,6 +70,20 @@ func RenderMarkdown(report *Report, opts MarkdownOptions) string {
 	}
 
 	specRows := flattenFields("spec", report.Spec, authoredName)
+	if essentials := essentialRows(report.Spec); len(essentials) > 0 {
+		b.WriteString("## Essential Settings\n\n")
+		b.WriteString("The settings most deployments decide. Every other setting is listed under Spec Fields, typed and validated the same way.\n\n")
+		b.WriteString("| Path | Type | Default | What it is |\n")
+		b.WriteString("|---|---|---|---|\n")
+		for _, row := range essentials {
+			def := ""
+			if row.Field.RecommendedDefault != "" {
+				def = "`" + row.Field.RecommendedDefault + "`"
+			}
+			fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", row.Path, tableCell("`"+row.Field.Type+"`"), tableCell(def), tableCell(firstSentence(row.Field.Doc)))
+		}
+		b.WriteString("\n")
+	}
 	if len(specRows) > 0 {
 		b.WriteString("## Spec Fields\n\n")
 		writeFieldTable(&b, specRows)

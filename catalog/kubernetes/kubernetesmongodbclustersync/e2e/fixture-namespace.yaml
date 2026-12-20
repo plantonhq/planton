@@ -1,0 +1,8 @@
+# The namespace the sync, its source, its target and the source user's
+# Secret share (Percona runs a sync in its target's namespace).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: e2e-mdb-sync-ns
+spec:
+  name: e2e-mdb-sync

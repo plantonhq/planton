@@ -1,0 +1,43 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbClusterSync
+metadata:
+  name: legacy-to-prod
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  source:
+    uri:
+      value: mongodb://<source-host-1>:27017,<source-host-2>:27017,<source-host-3>:27017/?replicaSet=<source-replica-set>
+    credentialsSecret:
+      valueFrom:
+        kind: KubernetesSecret
+        name: legacy-mongo-sync-user
+        fieldPath: status.outputs.secret_name
+  mode: running
+  # Two PCSM instances: one active, one standby that takes over through a
+  # lease on the target if the active one's node goes away.
+  size: 2
+  podDisruptionBudget:
+    maxUnavailable: "1"
+  # Collections not worth moving.
+  excludeNamespaces:
+    - analytics.scratch
+    - app.sessions
+  pcsmConfig:
+    logLevel: info
+    logJSON: true
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi

@@ -1,0 +1,56 @@
+# Full-surface manifest for the offline module proofs: a two-instance sync
+# (active and standby, with its disruption budget) from a MongoDB outside the
+# catalog, excluding two namespaces, with PCSM's logging, pod placement,
+# hardened contexts, probes and an extra PCSM setting through env.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbClusterSync
+metadata:
+  name: test-sync
+spec:
+  namespace:
+    value: test-mongodb-ns
+  clusterName:
+    value: test-mongodb
+  source:
+    uri:
+      value: mongodb://legacy-mongo-0.legacy.example.com:27017,legacy-mongo-1.legacy.example.com:27017/?replicaSet=rs0
+    credentialsSecret:
+      value: legacy-mongo-sync-user
+  mode: running
+  size: 2
+  podDisruptionBudget:
+    maxUnavailable: "1"
+  excludeNamespaces:
+    - admin.system
+    - analytics.scratch
+  pcsmConfig:
+    logLevel: info
+    logJSON: true
+  imagePullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+  affinity:
+    antiAffinityTopologyKey: kubernetes.io/hostname
+  nodeSelector:
+    workload: migration
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: migration
+      effect: NoSchedule
+  podSecurityContext:
+    runAsNonRoot: true
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+  livenessProbe:
+    periodSeconds: 30
+  env:
+    - name: PCSM_CLONE_NUM_PARALLEL_COLLECTIONS
+      value: "4"
+  labels:
+    team: platform

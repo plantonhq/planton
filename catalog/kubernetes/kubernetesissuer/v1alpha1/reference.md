@@ -1029,6 +1029,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesCertificate | `spec.issuerRef.issuer.name` | `status.outputs.issuer_name` |
 | KubernetesKeda | `spec.certificates.certManagerIssuer.issuer.name` | `status.outputs.issuer_name` |
 | KubernetesMetricsServer | `spec.tls.certManagerIssuer.issuer.name` | `status.outputs.issuer_name` |
+| KubernetesMongodb | `spec.tls.issuerConf.name` | `status.outputs.issuer_name` |
 
 ## See Also
 

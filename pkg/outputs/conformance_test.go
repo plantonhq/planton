@@ -93,7 +93,8 @@ func TestOutputsConformance(t *testing.T) {
 		{
 			// KubernetesMongodb: the PSMDB naming contract — the replica-set
 			// discovery Service, the endpoint with the driver's replicaSet
-			// parameter source, and the system-users Secret's admin key.
+			// parameter source, the system-users Secret's admin key, and the
+			// credential-free connection string a cluster sync reads.
 			name: "KubernetesMongodb",
 			kind: catalogkind.CatalogKind_KubernetesMongodb,
 			rawOutputs: map[string]interface{}{
@@ -107,13 +108,33 @@ func TestOutputsConformance(t *testing.T) {
 					"name": "orders-mongo-secrets",
 					"key":  "MONGODB_DATABASE_ADMIN_PASSWORD",
 				},
-				"restore_name": "orders-mongo-restore-9412eb87",
+				"connection_uri": "mongodb://orders-mongo-rs0.team-alpha.svc.cluster.local:27017/?replicaSet=rs0",
 			},
 			mustPopulate: []string{
 				"namespace", "cluster_name", "service", "kube_endpoint",
 				"replica_set", "port_forward_command",
-				"admin_password_secret", "restore_name",
+				"admin_password_secret", "connection_uri",
 			},
+		},
+		{
+			// KubernetesMongodbRestore: the run's hashed object name, which
+			// no recipe can recompute, and its namespace.
+			name: "KubernetesMongodbRestore",
+			kind: catalogkind.CatalogKind_KubernetesMongodbRestore,
+			rawOutputs: map[string]interface{}{
+				"restore_name": "orders-pitr-9412eb87",
+				"namespace":    "team-alpha",
+			},
+			mustPopulate: []string{"restore_name", "namespace"},
+		},
+		{
+			name: "KubernetesMongodbClusterSync",
+			kind: catalogkind.CatalogKind_KubernetesMongodbClusterSync,
+			rawOutputs: map[string]interface{}{
+				"namespace":         "team-alpha",
+				"cluster_sync_name": "legacy-to-orders",
+			},
+			mustPopulate: []string{"namespace", "cluster_sync_name"},
 		},
 		{
 			// KubernetesOpenBao: the composition handles plus the backup and

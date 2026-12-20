@@ -4,28 +4,23 @@ metadata:
   name: dev-mongo
 spec:
   namespace:
-    # The operator watches its OWN namespace by default — declare the
-    # database where KubernetesPerconaMongoOperator is installed, or
-    # widen the operator's watch.
-    value: percona-mongo
-  replica_sets:
-    - name: rs0 # the upstream convention for the first replica set
-      # One member = no failover: a single point of failure, fine for
-      # development. The first production step is 3 members (see
-      # 02-replica-set).
+    value: dev-mongo
+  # A single member has no majority to fail over to: the operator refuses it
+  # unless replsetSize is declared unsafe. Development and CI only.
+  unsafeFlags:
+    replsetSize: true
+  replsets:
+    - name: rs0
       size: 1
-      storage:
-        size: 5Gi # grows are applied to live PVCs; shrinks are rejected
       resources:
         requests:
           cpu: 100m
           memory: 256Mi
         limits:
           cpu: 500m
-          memory: 512Mi # WiredTiger sizes its cache from the memory limit
-  unsafe:
-    # The operator REJECTS replica sets smaller than 3 members unless
-    # explicitly opted in — a development convenience, never production.
-    replset_size: true
-  # No backup block — a deliberate development choice, not a default to
-  # forget in production.
+          memory: 512Mi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 5Gi

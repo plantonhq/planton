@@ -1,0 +1,81 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: kubernetesmongodbclustersync
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: not_applicable
+      notes: The sync stores nothing of its own; the copied data rests on the target cluster's volumes, whose encryption the KubernetesMongodb owns.
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: See enc-at-rest.
+    - control_id: enc-in-transit
+      status: configurable
+      field_path: source
+      evidence:
+        type: spec_default
+        reference: PCSM connects to the source with the options in source.uri (tls=true for a TLS source), and to the target over TLS when the target's crVersion is 1.24.0 or later.
+    - control_id: no-public-access
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: PCSM runs as an in-cluster Deployment the operator creates with no Service exposed outside the cluster.
+    - control_id: restricted-ingress
+      status: not_applicable
+      notes: The sync serves no inbound traffic; it connects out to the source and the target.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: The sync serves no HTTP traffic.
+    - control_id: rbac
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: The operator creates a dedicated clustersync-<name> user on the target with the roles PCSM needs; the source user is the one named in source.credentialsSecret.
+      notes: The clustersync-<name> user stays on the target after the sync is deleted; drop it once the cutover is done.
+    - control_id: workload-identity
+      status: not_applicable
+      notes: PCSM authenticates to MongoDB with database users, not a cloud identity.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: MongoDB SCRAM authentication; no weaker path is modeled.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: The component has no sign-in.
+    - control_id: audit-logging
+      status: configurable
+      field_path: pcsm_config
+      evidence:
+        type: spec_default
+        reference: pcsmConfig.logLevel and logJSON shape PCSM's logs for the cluster's log pipeline.
+    - control_id: monitoring-integration
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: The sync's status reports its state, the replication lag and the initial copy's progress; from crVersion 1.24.0 PCSM's probes read its metrics endpoint.
+    - control_id: backup-recovery
+      status: not_applicable
+      notes: The sync moves data; backups are the target cluster's. Backups wait while a sync holds the target.
+    - control_id: backup-retention-policy
+      status: not_applicable
+      notes: See backup-recovery.
+    - control_id: multi-zone-ha
+      status: configurable
+      field_path: size
+      evidence:
+        type: spec_default
+        reference: size 2 or more runs a standby PCSM instance that takes over through a lease on the target; affinity spreads them.
+    - control_id: deletion-protection
+      status: not_applicable
+      notes: Deleting the resource stops the sync and keeps the data copied so far; nothing blocks the delete.
+    - control_id: managed-patching
+      status: configurable
+      field_path: image
+      evidence:
+        type: spec_default
+        reference: The PCSM image defaults to the version operator 1.24.0 ships; moving it is a manifest change.

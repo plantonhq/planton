@@ -1,0 +1,31 @@
+# THE RESTORE PROOF on GKE (GCS, keyless through GKE Workload Identity): the source cluster's backup, located in the
+# store by its destination, restored into a fresh three-member target and
+# rolled forward to the latest archived oplog, the disaster-recovery shape a
+# customer runs when the original is gone. The verifier waits for the run to
+# reach ready, reads markers A and B back through the target with the
+# source's credentials, and asserts the members landed on distinct nodes.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: e2e-mdb-gke-gcs-restore
+  annotations:
+    planton.dev/e2e-cluster-profile: "gcp-gke"
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-namespace.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-backup-sa.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-src.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-dr.yaml"
+    planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbrestore/e2e/scenarios/restore-seed.setup.sh"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-gke-dr
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-gke-dr
+      fieldPath: status.outputs.cluster_name
+  storageName: gcs
+  backupSource:
+    type: logical
+    destination: ${E2E_SETUP:MONGO_BACKUP_DESTINATION}
+  pitr:
+    type: latest

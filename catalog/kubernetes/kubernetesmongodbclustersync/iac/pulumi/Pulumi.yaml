@@ -1,0 +1,4 @@
+name: kubernetes-mongodb-cluster-sync
+runtime:
+  name: go
+description: Pulumi module that provisions a Percona PerconaServerMongoDBClusterSync from a KubernetesMongodbClusterSync manifest.

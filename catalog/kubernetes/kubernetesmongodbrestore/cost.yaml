@@ -1,0 +1,11 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Schema: finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: kubernetesmongodbrestore
+spec:
+  billing_model: free
+  free_tier: A restore run is a record in the Kubernetes API server; the operator does the work inside the target cluster's existing pods. It reserves no cluster capacity of its own.
+  notes: "The run reads the backup from object storage: a store that charges egress or class B operations (S3 across regions, GCS across regions) bills those reads to the storage's account. Cloudflare R2 charges no egress."

@@ -303,7 +303,9 @@ message KubernetesPerconaMongoOperatorWatch {
    */
   repeated dev.planton.shared.foreignkey.v1.StringValueOrRef namespaces = 2 [
     (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesNamespace,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name"
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name",
+    // Watching a namespace is access: the operator runs in its own namespace.
+    (dev.planton.shared.foreignkey.v1.containment_exempt) = true
   ];
 
   option (buf.validate.message).cel = {

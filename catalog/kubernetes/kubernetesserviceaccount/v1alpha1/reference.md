@@ -246,6 +246,16 @@ Fields on other kinds that can point at this resource:
 | KubernetesIssuer | `spec.config.acme.solvers[].dns01.route53.serviceAccount.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesIssuer | `spec.config.vault.kubernetesAuth.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesJob | `spec.pod.serviceAccount` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].arbiter.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].nonvoting.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.replsets[].hidden.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.arbiter.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.nonvoting.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.configsvrReplSet.hidden.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.sharding.mongos.serviceAccountName` | `status.outputs.service_account_name` |
+| KubernetesMongodb | `spec.vault.syncUsers.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesRbac | `spec.subjects[].serviceAccount.name` | `spec.name` |
 | KubernetesSecret | `spec.serviceAccountToken.serviceAccountName` | `spec.name` |
 | KubernetesSecretStore | `spec.config.aws.serviceAccountName` | `status.outputs.service_account_name` |

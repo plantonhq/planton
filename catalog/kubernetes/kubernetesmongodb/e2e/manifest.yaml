@@ -1,12 +1,13 @@
-# Full-surface manifest for offline module proofs (tofu validate/plan and
-# pulumi preview). Exercises every typed block coherently: a sharded
-# cluster (two shards, config servers, mongos routers with an exposed
-# Service), per-set tuned mongod config, an arbiter, cert-manager TLS,
-# declarative users with roles and declared passwords, PBM backups to an
-# S3-compatible (MinIO-style) store with declared keys plus a keyless GCS
-# arm, a schedule and PITR, hard anti-affinity with tolerations, PDBs, the
-# log-collector sidecar, and image pull secrets. Both engines must render
-# identical CRs + credential Secrets from it.
+# Full-surface manifest for the offline module proofs (tofu plan, pulumi
+# preview, the cross-engine test and the served-schema test). It exercises
+# the surface coherently in Percona's own shape: a sharded cluster (two
+# shards, config servers, mongos with an exposed Service), per-set mongod
+# configuration, hidden and non-voting members, an arbiter-free odd set,
+# dedicated journal volumes, cert-manager TLS through a referenced issuer,
+# application users and a custom role, PBM backups to a keyless GCS bucket and
+# a keyed S3-compatible store with a schedule and point-in-time recovery, PMM
+# 3, the log collector, storage scaling, upgrade options pinned off, image pull
+# secrets, the finalizers, and every group's ServiceAccount (keyless needs it).
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesMongodb
 metadata:
@@ -14,131 +15,179 @@ metadata:
 spec:
   namespace:
     value: test-mongodb-ns
-  create_namespace: true
-  image_name: percona/percona-server-mongodb:8.0.19-7
-  replica_sets:
+  finalizers:
+    - percona.com/delete-psmdb-pods-in-order
+    - percona.com/delete-pitr-chunks
+  crVersion: 1.24.0
+  image: percona/percona-server-mongodb:8.0.38-16
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets:
+    - name:
+        value: ghcr-pull-secret
+  updateStrategy: SmartUpdate
+  upgradeOptions:
+    apply: disabled
+  replsets:
     - name: rs0
       size: 3
-      storage:
-        size: 20Gi
-        storage_class:
-          value: fast-ssd
+      serviceAccountName:
+        value: mongo-backup
+      affinity:
+        antiAffinityTopologyKey: topology.kubernetes.io/zone
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: mongo
+          effect: NoSchedule
+      podDisruptionBudget:
+        maxUnavailable: "1"
       resources:
         requests:
           cpu: 500m
           memory: 1Gi
         limits:
-          cpu: 2000m
+          cpu: "2"
           memory: 4Gi
-      mongod_config: |
+      configuration: |
         operationProfiling:
           mode: slowOp
           slowOpThresholdMs: 200
-      arbiter:
+      volumeSpec:
+        persistentVolumeClaim:
+          storageClassName:
+            value: fast-ssd
+          resources:
+            requests:
+              storage: 20Gi
+      journalStorage:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 2Gi
+      expose:
+        enabled: true
+        type: ClusterIP
+      hidden:
         enabled: true
         size: 1
-      pod_disruption_budget:
-        max_unavailable: 1
-      scheduling:
-        anti_affinity_topology_key: topology.kubernetes.io/zone
-        node_selector:
-          workload: database
-        tolerations:
-          - key: dedicated
-            operator: Equal
-            value: database
-            effect: NoSchedule
-        priority_class_name: database-critical
+        serviceAccountName:
+          value: mongo-backup
+        volumeSpec:
+          persistentVolumeClaim:
+            resources:
+              requests:
+                storage: 20Gi
+      nonvoting:
+        enabled: true
+        size: 1
+        serviceAccountName:
+          value: mongo-backup
+        volumeSpec:
+          persistentVolumeClaim:
+            resources:
+              requests:
+                storage: 20Gi
     - name: rs1
       size: 3
-      storage:
-        size: 20Gi
-      expose:
-        enabled: true
-        type: ClusterIP
-        annotations:
-          example.com/team: data
+      serviceAccountName:
+        value: mongo-backup
+      resources:
+        requests:
+          cpu: 500m
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 20Gi
   sharding:
     enabled: true
-    balancer_enabled: true
-    config_server:
+    configsvrReplSet:
       size: 3
-      storage:
-        size: 5Gi
-      resources:
-        requests:
-          cpu: 250m
-          memory: 512Mi
+      serviceAccountName:
+        value: mongo-backup
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 5Gi
     mongos:
       size: 2
+      expose:
+        type: LoadBalancer
+        loadBalancerSourceRanges:
+          - 10.0.0.0/8
       resources:
         requests:
           cpu: 250m
           memory: 512Mi
-      expose:
-        enabled: true
-        type: ClusterIP
   tls:
     mode: requireTLS
-    issuer:
-      value: org-ca-issuer
-    issuer_kind: ClusterIssuer
-    cert_validity_duration: 2160h
+    certValidityDuration: 2160h
+    issuerConf:
+      name:
+        value: mongo-ca
+      kind: Issuer
   users:
-    - name: appuser
+    - name: app
       db: admin
-      password: initial-app-password
+      passwordSecretRef:
+        name:
+          value: test-mongodb-app
+        key: password
       roles:
         - name: readWrite
           db: appdb
-    - name: reporting
+  roles:
+    - role: reporting
       db: admin
-      password: reporting-password
-      roles:
-        - name: read
-          db: appdb
+      privileges:
+        - actions: [find]
+          resource:
+            db: appdb
+            collection: orders
   backup:
+    enabled: true
     storages:
-      - name: minio
+      gcs:
+        type: gcs
         main: true
+        gcs:
+          bucket: acme-mongo-backups
+          prefix: test-mongodb
+          keyless: true
+      minio:
+        type: s3
         s3:
           bucket: mongo-backups
-          region: minio
-          prefix: test-mongodb
-          endpoint_url: http://minio.minio-system.svc:9000
-          insecure_skip_tls_verify: true
-          access_keys:
-            access_key_id: minio-access-key
-            secret_access_key: minio-secret-key
-      - name: gcs-archive
-        gcs:
-          bucket: mongo-archive
-          prefix: test-mongodb
-          # GCS has no keyless arm: PBM authenticates with a service-account
-          # key. Here the key already lives in the cluster (an
-          # ExternalSecret-synced Secret in the operator's GCS_CLIENT_EMAIL /
-          # GCS_PRIVATE_KEY shape); `service_account_key` takes the key
-          # itself, raw or as a GcpServiceAccount's key_base64 output.
-          credentials:
-            existing_secret_name: mongo-archive-gcs-credentials
-    tasks:
-      - name: nightly
-        schedule: "0 3 * * *"
-        storage_name: minio
-        type: physical
-        keep: 7
-        delete_from_storage: true
-        compression: gzip
+          region: us-east-1
+          endpointUrl: https://minio.example.com:9000
+          forcePathStyle: true
+          credentialsSecret:
+            value: minio-keys
     pitr:
       enabled: true
-      oplog_span_min: 10
-      compression: gzip
-  log_collector:
+      oplogSpanMin: 10
+      compressionType: zstd
+    tasks:
+      - name: nightly
+        enabled: true
+        schedule: "0 3 * * *"
+        storageName: gcs
+        type: physical
+        retention:
+          type: count
+          count: 7
+          deleteFromStorage: true
+  pmm:
     enabled: true
-    resources:
-      requests:
-        cpu: 50m
-        memory: 64Mi
-  update_strategy: SmartUpdate
-  image_pull_secrets:
-    - ghcr-pull-secret
+    serverHost: pmm.example.com
+  logcollector:
+    enabled: true
+  storageScaling:
+    enableVolumeScaling: true
+    autoscaling:
+      enabled: true
+      triggerThresholdPercent: 80
+      growthStep: 2Gi
+      maxSize: 100Gi

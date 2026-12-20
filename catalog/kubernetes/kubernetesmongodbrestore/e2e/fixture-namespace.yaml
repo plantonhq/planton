@@ -1,0 +1,8 @@
+# The namespace the MinIO restore proof's two clusters, their keys and the run
+# share (Percona runs a restore in its target's namespace).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: e2e-mdb-restore-ns
+spec:
+  name: e2e-mdb-restore

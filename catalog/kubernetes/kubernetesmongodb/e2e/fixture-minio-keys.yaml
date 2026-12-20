@@ -1,0 +1,19 @@
+# The keys the backup scenario's S3 storage reads, under the names PBM reads
+# (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY): MinIO's well-known test
+# defaults, so nothing here is a real secret. A deploy without the platform
+# takes the literals; on Planton each value is a $secret/ reference.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesSecret
+metadata:
+  name: e2e-mdb-backup-minio-keys
+spec:
+  name: e2e-mdb-backup-minio-keys
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-backup-ns
+      fieldPath: spec.name
+  opaque:
+    data:
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin

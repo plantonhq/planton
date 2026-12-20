@@ -7,9 +7,9 @@
 #
 # What it creates (manifests/): three backup identities (keyless ones the
 # Postgres pods and the OpenBao backup job assume via Workload Identity, a
-# keyed one PBM presents for MongoDB), the Workload Identity bindings for the
+# keyless one the MongoDB backup agents assume), the Workload Identity bindings for the
 # Postgres source and recovery clusters and the OpenBao source and target
-# backup jobs, the GCS backup bucket granting every identity object-admin,
+# backup jobs and the MongoDB backup agents, the GCS backup bucket granting every identity object-admin,
 # the Cloudflare R2 side the `r2` arms archive to (a bucket and an account
 # API token scoped to it), and the OpenBao seal node set (a server identity
 # with bindings on both vaults' ServiceAccounts, a Cloud KMS key ring, the
@@ -136,9 +136,7 @@ if ! apply_set; then
 fi
 
 # The lanes read the outputs through env tokens. Emails and the bucket name
-# are deterministic from the manifests; the Mongo key is the identity node's
-# output, read from its set-lane workspace state (a live credential —
-# the env file is mode 600 and lives outside the repo).
+# are deterministic from the manifests (every backup identity is keyless).
 mongo_gsa="planton-e2e-gke-mongo-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
 pg_gsa="planton-e2e-gke-pg-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
 openbao_backup_gsa="planton-e2e-gke-openbao-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
@@ -155,11 +153,6 @@ substrate_bucket="planton-e2e-gke-substrate-${GCP_PROJECT_ID}"
 # BARE names, in the ring's location — which is the bucket's region.
 openbao_key_ring="planton-e2e-gke-openbao-unseal"
 openbao_crypto_key="planton-e2e-gke-openbao-unseal-${PLANTON_E2E_GKE_BATCH_ID}"
-
-mongo_state="${setdeploy_root}/gcpserviceaccount/planton-e2e-gke-mongo-backup/terraform.tfstate"
-[ -f "${mongo_state}" ] || { echo "set-lane state for the mongo backup identity not found at ${mongo_state}" >&2; exit 1; }
-key_b64="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["outputs"]["key_base64"]["value"])' "${mongo_state}")"
-[ -n "${key_b64}" ] || { echo "the mongo backup identity exported no key_base64" >&2; exit 1; }
 
 # The R2 side: the bucket name and jurisdiction are fixed by the manifest;
 # the token's S3 pair is Cloudflare's rule applied to the token node's
@@ -191,7 +184,6 @@ export PLANTON_E2E_GCP_REGION="${GCP_REGION}"
 export PLANTON_E2E_GKE_BACKUP_BUCKET="${bucket}"
 export PLANTON_E2E_GKE_PG_BACKUP_GSA="${pg_gsa}"
 export PLANTON_E2E_GKE_MONGO_BACKUP_GSA="${mongo_gsa}"
-export PLANTON_E2E_GKE_MONGO_BACKUP_KEY_B64="${key_b64}"
 export PLANTON_E2E_GKE_R2_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID}"
 export PLANTON_E2E_GKE_R2_BUCKET="${r2_bucket}"
 export PLANTON_E2E_GKE_R2_JURISDICTION="${r2_jurisdiction}"

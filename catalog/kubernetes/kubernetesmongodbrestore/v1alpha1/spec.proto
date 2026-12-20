@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "catalog/kubernetes/percona_mongodb_api.proto";
+import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
+
+// KubernetesMongodbRestoreSpec restores a backup into a Percona Server for
+// MongoDB cluster: the psmdb.percona.com/v1 PerconaServerMongoDBRestore
+// custom
+// resource, field for field.
+//
+// A restore is a run, not a state: the operator runs it once and never reads
+// its spec again. So each declaration is its own run: the object is named
+// after
+// the resource plus a hash of its spec, an unchanged spec applies as a no-op,
+// and a changed spec (another backup, a later point in time) starts a new
+// run.
+// The outcome is the object's `status.state` (`ready` or `error`); read it
+// with
+// `kubectl get perconaservermongodbrestore -n <namespace>`.
+//
+// Name the backup (`backupName`), or point at it in storage (`backupSource`
+// with its destination). With point-in-time recovery on, `pitr` replays the
+// oplog up to a moment or to the latest chunk. The cluster must be ready
+// first,
+// which the KubernetesMongodb apply already waits for.
+message KubernetesMongodbRestoreSpec {
+  option (buf.validate.message).cel = {
+    id: "restore.source"
+    message: "Name what to restore: backupName (a backup the cluster knows) or backupSource (a backup's location in storage)."
+    expression: "this.backup_name != '' || has(this.backup_source)"
+  };
+
+  // The namespace the run is created in: the target cluster's, which the
+  // operator requires. A KubernetesNamespace by default; reference the
+  // KubernetesMongodb (its `namespace` output) to put the run beside its
+  // cluster by construction.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef namespace = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesNamespace,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name",
+    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesNamespace, field_path: "spec.name"},
+    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesMongodb, field_path: "status.outputs.namespace"}
+  ];
+
+  // The cluster to restore into. A KubernetesMongodb by default (its
+  // `cluster_name`).
+  dev.planton.shared.foreignkey.v1.StringValueOrRef cluster_name = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesMongodb,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.cluster_name",
+    (dev.planton.shared.options.essential) = true,
+    (buf.validate.field).required = true
+  ];
+
+  // A backup the cluster knows, by its PerconaServerMongoDBBackup name.
+  string backup_name = 3 [(dev.planton.shared.options.essential) = true];
+
+  // A backup's location in storage, for a backup the cluster does not know
+  // (another cluster's, or one taken before a rebuild): its `type`,
+  // `destination` (`s3://bucket/prefix/<time>`, `gs://...`, `azure://...`)
+  // and the storage block to read it with.
+  KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus backup_source = 4 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The storage, among the cluster's `backup.storages`, to read
+  // `backupSource` from.
+  string storage_name = 5;
+
+  // Replays the oplog after the backup: to a `date` or to the `latest` chunk.
+  // Needs point-in-time recovery on when the backup was taken.
+  KubernetesPerconaMongodbApiPITRestoreSpec pitr = 6 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Restores only some namespaces, optionally renaming one.
+  KubernetesPerconaMongodbApiSelectiveRestoreOpts selective = 7;
+
+  // Maps the backup's replica set names to the cluster's, when they differ.
+  map<string, string> replset_remapping = 8;
+}

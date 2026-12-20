@@ -34,6 +34,8 @@ const (
 	KubernetesObjectMetadataField_object_annotations KubernetesObjectMetadataField = 2
 	// metadata.name
 	KubernetesObjectMetadataField_object_name KubernetesObjectMetadataField = 3
+	// metadata.finalizers
+	KubernetesObjectMetadataField_object_finalizers KubernetesObjectMetadataField = 4
 )
 
 // Enum value maps for KubernetesObjectMetadataField.
@@ -43,12 +45,14 @@ var (
 		1: "object_labels",
 		2: "object_annotations",
 		3: "object_name",
+		4: "object_finalizers",
 	}
 	KubernetesObjectMetadataField_value = map[string]int32{
 		"kubernetes_object_metadata_field_unspecified": 0,
 		"object_labels":      1,
 		"object_annotations": 2,
 		"object_name":        3,
+		"object_finalizers":  4,
 	}
 )
 
@@ -410,6 +414,14 @@ var file_shared_options_options_proto_extTypes = []protoimpl.ExtensionInfo{
 		Filename:      "shared/options/options.proto",
 	},
 	{
+		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
+		ExtensionType: (*bool)(nil),
+		Field:         60017,
+		Name:          "dev.planton.shared.options.essential",
+		Tag:           "varint,60017,opt,name=essential",
+		Filename:      "shared/options/options.proto",
+	},
+	{
 		ExtendedType:  (*descriptorpb.EnumValueOptions)(nil),
 		ExtensionType: (*string)(nil),
 		Field:         60050,
@@ -564,17 +576,19 @@ var (
 	// of the custom resource's OWN metadata: its name (a singular string), its
 	// labels or its annotations (map<string, string>). Such a field describes
 	// the object, not its spec, so every engine routes it to metadata.name,
-	// metadata.labels or metadata.annotations and never into the custom
-	// resource's spec -- the same way the namespace reference is routed to
-	// metadata.namespace.
+	// metadata.labels, metadata.annotations or metadata.finalizers and never
+	// into the custom resource's spec -- the same way the namespace reference is
+	// routed to metadata.namespace.
 	//
 	// It exists because for some custom resources the object's metadata is
 	// configuration: prometheus-operator selects ServiceMonitors, PodMonitors
 	// and PrometheusRules by their labels, so a kind that could not set them
-	// could not be picked up by a Prometheus with a selector; and a GKE
+	// could not be picked up by a Prometheus with a selector; a GKE
 	// ComputeClass named `default` is the cluster's default class, while pods
 	// select every other class by its name, so the object's name is the value
-	// workloads reference rather than the Planton resource's name. A kind
+	// workloads reference rather than the Planton resource's name; and Percona's
+	// operators read a cluster's finalizers as its teardown choices (delete the
+	// pods in order, delete the volumes, delete the backup chunks). A kind
 	// without an object_name field names its object after metadata.name.
 	//
 	// Planton's identity labels (planton.ai/resource, resource-name,
@@ -583,8 +597,9 @@ var (
 	// resource. The routing is implemented once, in
 	// pkg/kubernetes/manifestprojection, which both the generated Terraform
 	// module and the Pulumi module read; a catalog test proves each value sits
-	// only on its field shape (a top-level string map, or a top-level singular
-	// string for object_name) of a projection kind's spec.
+	// only on its field shape (a top-level string map for labels and
+	// annotations, a top-level singular string for object_name, a top-level
+	// repeated string for object_finalizers) of a projection kind's spec.
 	//
 	// optional dev.planton.shared.options.KubernetesObjectMetadataField kubernetes_object_metadata = 60011;
 	E_KubernetesObjectMetadata = &file_shared_options_options_proto_extTypes[10]
@@ -686,12 +701,35 @@ var (
 	//
 	// optional dev.planton.shared.options.SecretByName secret_by_name = 60016;
 	E_SecretByName = &file_shared_options_options_proto_extTypes[15]
+	// Marks a setting most engineers set: the short list a person or an agent
+	// meets first when configuring the kind. A kind that mirrors an operator's
+	// custom resource carries every setting the resource serves, often
+	// thousands; this marker is how the catalog curates that surface without a
+	// second vocabulary. The marked settings keep their upstream keys and rules,
+	// and every other setting stays one level down, typed and validated the
+	// same way.
+	//
+	// Surfaces lead with the marked settings: `planton explain` lists them
+	// first, the generated reference opens with an "Essential settings" table,
+	// the skills' reference pack carries the same list, and a console wizard
+	// builds its guided steps from them. The marker never changes validation,
+	// defaults or rendering: an unmarked setting is exactly as supported as a
+	// marked one.
+	//
+	// Mark the settings a production deployment of the kind is expected to
+	// decide (sizes, storage, images, the backup target, the identity), not
+	// every field a common example happens to set. A field inside a repeated or
+	// map value is marked on its own message; the marker applies wherever that
+	// message is reached.
+	//
+	// optional bool essential = 60017;
+	E_Essential = &file_shared_options_options_proto_extTypes[16]
 )
 
 // Extension fields to descriptorpb.EnumValueOptions.
 var (
 	// optional string display_label = 60050;
-	E_DisplayLabel = &file_shared_options_options_proto_extTypes[16]
+	E_DisplayLabel = &file_shared_options_options_proto_extTypes[17]
 )
 
 var File_shared_options_options_proto protoreflect.FileDescriptor
@@ -705,12 +743,13 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\fSecretByName\x12\x18\n" +
 	"\asibling\x18\x01 \x01(\tR\asibling\x12C\n" +
 	"\x05store\x18\x02 \x01(\x0e2-.dev.planton.shared.options.SecretByNameStoreR\x05store\x12!\n" +
-	"\freader_field\x18\x03 \x01(\tR\vreaderField*\x8d\x01\n" +
+	"\freader_field\x18\x03 \x01(\tR\vreaderField*\xa4\x01\n" +
 	"\x1dKubernetesObjectMetadataField\x120\n" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +
 	"\x12object_annotations\x10\x02\x12\x0f\n" +
-	"\vobject_name\x10\x03*\x82\x01\n" +
+	"\vobject_name\x10\x03\x12\x15\n" +
+	"\x11object_finalizers\x10\x04*\x82\x01\n" +
 	"\x11SecretByNameStore\x12$\n" +
 	" secret_by_name_store_unspecified\x10\x00\x12\x19\n" +
 	"\x15google_secret_manager\x10\x01\x12\x13\n" +
@@ -732,7 +771,8 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x1akubernetes_list_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xed\xd4\x03 \x01(\bR\x17kubernetesListValuedMap:Z\n" +
 	"\x19kubernetes_map_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xee\xd4\x03 \x01(\bR\x16kubernetesMapValuedMap:S\n" +
 	"\x15serving_hostname_slot\x12\x1d.google.protobuf.FieldOptions\x18\xef\xd4\x03 \x01(\bR\x13servingHostnameSlot:o\n" +
-	"\x0esecret_by_name\x12\x1d.google.protobuf.FieldOptions\x18\xf0\xd4\x03 \x01(\v2(.dev.planton.shared.options.SecretByNameR\fsecretByName:H\n" +
+	"\x0esecret_by_name\x12\x1d.google.protobuf.FieldOptions\x18\xf0\xd4\x03 \x01(\v2(.dev.planton.shared.options.SecretByNameR\fsecretByName:=\n" +
+	"\tessential\x12\x1d.google.protobuf.FieldOptions\x18\xf1\xd4\x03 \x01(\bR\tessential:H\n" +
 	"\rdisplay_label\x12!.google.protobuf.EnumValueOptions\x18\x92\xd5\x03 \x01(\tR\fdisplayLabelB\xe7\x01\n" +
 	"\x1ecom.dev.planton.shared.optionsB\fOptionsProtoP\x01Z+github.com/plantonhq/planton/shared/options\xa2\x02\x04DPSO\xaa\x02\x1aDev.Planton.Shared.Options\xca\x02\x1aDev\\Planton\\Shared\\Options\xe2\x02&Dev\\Planton\\Shared\\Options\\GPBMetadata\xea\x02\x1dDev::Planton::Shared::Optionsb\x06proto3"
 
@@ -776,14 +816,15 @@ var file_shared_options_options_proto_depIdxs = []int32{
 	4,  // 14: dev.planton.shared.options.kubernetes_map_valued_map:extendee -> google.protobuf.FieldOptions
 	4,  // 15: dev.planton.shared.options.serving_hostname_slot:extendee -> google.protobuf.FieldOptions
 	4,  // 16: dev.planton.shared.options.secret_by_name:extendee -> google.protobuf.FieldOptions
-	5,  // 17: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
-	2,  // 18: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
-	0,  // 19: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
-	3,  // 20: dev.planton.shared.options.secret_by_name:type_name -> dev.planton.shared.options.SecretByName
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	18, // [18:21] is the sub-list for extension type_name
-	1,  // [1:18] is the sub-list for extension extendee
+	4,  // 17: dev.planton.shared.options.essential:extendee -> google.protobuf.FieldOptions
+	5,  // 18: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
+	2,  // 19: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
+	0,  // 20: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
+	3,  // 21: dev.planton.shared.options.secret_by_name:type_name -> dev.planton.shared.options.SecretByName
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	19, // [19:22] is the sub-list for extension type_name
+	1,  // [1:19] is the sub-list for extension extendee
 	0,  // [0:1] is the sub-list for field type_name
 }
 
@@ -799,7 +840,7 @@ func file_shared_options_options_proto_init() {
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shared_options_options_proto_rawDesc), len(file_shared_options_options_proto_rawDesc)),
 			NumEnums:      2,
 			NumMessages:   2,
-			NumExtensions: 17,
+			NumExtensions: 18,
 			NumServices:   0,
 		},
 		GoTypes:           file_shared_options_options_proto_goTypes,

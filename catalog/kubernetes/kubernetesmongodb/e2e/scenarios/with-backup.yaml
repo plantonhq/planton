@@ -1,24 +1,26 @@
 # The backup proof: a single-member development cluster (the unsafe
-# replset-size opt-in exercised deliberately) with PBM backups into the
-# in-cluster MinIO fixture — the full backup chain proven live with no
-# cloud account. The verifier (switched on by this scenario's name) drives
-# a real PBM backup to completion against the declared storage. PITR
-# oplog archiving rides along.
+# replsetSize opt-in exercised deliberately) with PBM backups into the
+# in-cluster MinIO fixture, through the S3 storage with its keys in a
+# KubernetesSecret, the full backup chain proven live with no cloud account.
+# The verifier (switched on by this scenario's name) drives a real PBM backup
+# to completion against the main storage. PITR oplog archiving rides along.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesMongodb
 metadata:
   name: e2e-mdb-backup
   annotations:
-    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml"
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodb/e2e/fixture-backup-namespace.yaml,catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio-keys.yaml"
 spec:
   namespace:
-    value: e2e-mdb-backup
-  create_namespace: true
-  replica_sets:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-backup-ns
+      fieldPath: spec.name
+  unsafeFlags:
+    replsetSize: true
+  replsets:
     - name: rs0
       size: 1
-      storage:
-        size: 1Gi
       resources:
         requests:
           cpu: 100m
@@ -26,25 +28,38 @@ spec:
         limits:
           cpu: "1"
           memory: 1Gi
-  unsafe:
-    replset_size: true
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi
   backup:
+    enabled: true
     storages:
-      - name: minio
+      minio:
+        type: s3
         main: true
         s3:
           bucket: mongo-backups
-          region: minio
-          endpoint_url: http://minio.e2e-mongodb-minio.svc.cluster.local:9000
-          insecure_skip_tls_verify: true
-          access_keys:
-            access_key_id: minioadmin
-            secret_access_key: minioadmin
+          region: us-east-1
+          endpointUrl: http://minio.e2e-mongodb-minio.svc.cluster.local:9000
+          forcePathStyle: true
+          insecureSkipTLSVerify: true
+          credentialsSecret:
+            valueFrom:
+              kind: KubernetesSecret
+              name: e2e-mdb-backup-minio-keys
+              fieldPath: status.outputs.secret_name
     pitr:
       enabled: true
-      oplog_span_min: 10
+      oplogSpanMin: 10
     tasks:
       - name: nightly
+        enabled: true
         schedule: "0 3 * * *"
-        storage_name: minio
-        keep: 3
+        storageName: minio
+        type: logical
+        retention:
+          type: count
+          count: 3
+          deleteFromStorage: true

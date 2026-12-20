@@ -1,0 +1,30 @@
+# THE RESTORE PROOF on kind: the source cluster's backup, located in MinIO by
+# its destination, restored into a fresh target cluster and rolled forward to
+# the latest archived oplog. The setup script wrote marker A, took the
+# backup, then wrote marker B: the verifier waits for the run to reach ready
+# and reads both markers back through the target with the source's
+# credentials. B proves the archived oplog replayed past the base backup.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: e2e-mdb-restore
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-minio-keys.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-src.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-dr.yaml"
+    planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbrestore/e2e/scenarios/restore-seed.setup.sh"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-restore-dr
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-restore-dr
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  backupSource:
+    type: logical
+    destination: ${E2E_SETUP:MONGO_BACKUP_DESTINATION}
+  pitr:
+    type: latest

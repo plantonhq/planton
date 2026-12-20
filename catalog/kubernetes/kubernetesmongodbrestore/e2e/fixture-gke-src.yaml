@@ -1,0 +1,47 @@
+# The SOURCE of the GKE gcs restore proof: the database a customer runs in
+# production. Three members on the operator's default hostname anti-affinity
+# (the GKE autoscaler adds nodes to honor it), PBM backups to gcs, and
+# point-in-time recovery archiving the oplog in one-minute chunks. The setup
+# script writes marker A, takes a backup here, and writes marker B. Every pod
+# group runs as the e2e-mdb-gke-backup ServiceAccount, the one the real-cluster
+# bootstrap binds to the backup identity.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: e2e-mdb-gke-src
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-gke-ns
+      fieldPath: spec.name
+  replsets:
+    - name: rs0
+      size: 3
+      serviceAccountName:
+        value: e2e-mdb-gke-backup
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 2Gi
+  backup:
+    enabled: true
+    storages:
+      gcs:
+        type: gcs
+        main: true
+        gcs:
+          bucket: ${E2E_ENV:PLANTON_E2E_GKE_BACKUP_BUCKET}
+          prefix: mongo/${E2E_RUN_ID}/e2e-mdb-gke-src
+          keyless: true
+    pitr:
+      enabled: true
+      oplogSpanMin: 1

@@ -1065,7 +1065,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesKeda | `spec.certificates.certManagerIssuer.clusterIssuer.name` | `status.outputs.cluster_issuer_name` |
 | KubernetesKyverno | `spec.certificates.certManager.issuerName` | `metadata.name` |
 | KubernetesMetricsServer | `spec.tls.certManagerIssuer.clusterIssuer.name` | `status.outputs.cluster_issuer_name` |
-| KubernetesMongodb | `spec.tls.issuer` | `metadata.name` |
+| KubernetesMongodb | `spec.tls.issuerConf.name` | `status.outputs.cluster_issuer_name` |
 | KubernetesMysql | `spec.tls.issuer` | `metadata.name` |
 | KubernetesStigmer | `spec.ingress.tls.issuer.name` | `status.outputs.cluster_issuer_name` |
 

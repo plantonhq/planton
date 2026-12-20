@@ -17,7 +17,8 @@ import (
 // engine, so the field would reach its module in the wrong shape.
 //
 //   - kubernetes_object_metadata: a top-level map<string, string> of the spec
-//     for labels and annotations, a top-level singular string for the name.
+//     for labels and annotations, a top-level singular string for the name, a
+//     top-level repeated string for the finalizers.
 //   - kubernetes_int_or_string: a singular string field.
 //   - kubernetes_list_valued_map: a map whose value is a message with exactly
 //     one field, and that field repeated.
@@ -66,6 +67,10 @@ func TestProjectionMarkers_SitWhereTheyAreHonored(t *testing.T) {
 				case metadataPart == options.KubernetesObjectMetadataField_object_name:
 					if !(md == spec && fd.Kind() == protoreflect.StringKind && !fd.IsList() && !fd.IsMap()) {
 						t.Errorf("%s: kubernetes_object_metadata = object_name on %s, which is not a top-level singular string of the spec", kind, fd.FullName())
+					}
+				case metadataPart == options.KubernetesObjectMetadataField_object_finalizers:
+					if !(md == spec && fd.Kind() == protoreflect.StringKind && fd.IsList()) {
+						t.Errorf("%s: kubernetes_object_metadata = object_finalizers on %s, which is not a top-level repeated string of the spec", kind, fd.FullName())
 					}
 				case objectMetadata:
 					if !(md == spec && fd.IsMap() && fd.MapValue().Kind() == protoreflect.StringKind) {

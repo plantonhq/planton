@@ -70,14 +70,14 @@ that the resource set the guides document composes.
 
 | Asset | Purpose |
 |---|---|
-| `manifests/01-backup-identities.yaml` | Three `GcpServiceAccount`s: the keyless identities the Postgres pods and the OpenBao backup job assume, the keyed one PBM presents for MongoDB (`user_managed_key`) |
+| `manifests/01-backup-identities.yaml` | Three `GcpServiceAccount`s: the keyless identities the Postgres pods, the MongoDB backup agents and the OpenBao backup job assume |
 | `manifests/02-workload-identity.yaml` | `GcpGkeWorkloadIdentityBinding`s for the Postgres source and recovery clusters (KSA = cluster name) and for the OpenBao source and target backup jobs (KSA = `<vault>-backup`) |
 | `manifests/03-backup-bucket.yaml` | The GCS `GcpGcsBucket`, every backup identity granted `objectAdmin` AND `legacyBucketReader` |
 | `manifests/04-r2-backup-store.yaml` | The Cloudflare R2 side: a `CloudflareR2Bucket` and a `CloudflareAccountApiToken` scoped to it with `Workers R2 Storage Bucket Item Write` — the `r2` arms archive here |
 | `manifests/05-openbao-unseal.yaml` | The OpenBao seal set: the server identity `GcpServiceAccount`, its bindings on both vaults' ServiceAccounts (KSA = vault name), a `GcpKmsKeyRing` (permanent by GCP design, fixed name), a `GcpKmsKey` named by the bootstrap's batch id (a destroyed key's name is never reusable), and the two `GcpKmsKeyIamMember`s a seal needs — `cryptoKeyEncrypterDecrypter` to use the key and `cloudkms.viewer` to read it (the server checks the key exists when it configures its seal at start) |
 | `manifests/06-langfuse-gcs.yaml` | Langfuse's keyless storage set: its own `GcpServiceAccount`, a `GcpGkeWorkloadIdentityBinding` on the scenario's ServiceAccount (`e2e-langfuse/e2e-lf-gke`, KSA = resource name) and its own `GcpGcsBucket` with `objectAdmin` -- the bucket Langfuse's native GCS driver writes events to through Application Default Credentials |
 | `manifests/07-agent-substrate-gcs.yaml` | Agent Substrate's keyless snapshot set: one `GcpServiceAccount` each for the node agent and the API server, their `GcpGkeWorkloadIdentityBinding`s on upstream's own ServiceAccounts (`ate-system/atelet`, `ate-system/ate-api-server`), and the control plane's `GcpGcsBucket` granting both `objectAdmin` and `bucketViewer`. The Agent Substrate lane also needs the cluster to serve the pod-certificate and cluster-trust-bundle APIs (`certificates.k8s.io` PodCertificateRequest and ClusterTrustBundle): on GKE, a version that serves them or a cluster created with them enabled |
-| `bootstrap.sh` | Renders the placeholders (plus the per-bootstrap `PLANTON_E2E_GKE_BATCH_ID`, reused on re-runs), adopts the permanent KMS key ring back into its node's state when a previous batch left it in the project (its teardown is an abandon, so the next bootstrap's create would 409), applies the set, reads the Mongo key and the R2 token's S3 pair from the set lane's node state, writes the kubeconfig and `env.sh` (mode 600) |
+| `bootstrap.sh` | Renders the placeholders (plus the per-bootstrap `PLANTON_E2E_GKE_BATCH_ID`, reused on re-runs), adopts the permanent KMS key ring back into its node's state when a previous batch left it in the project (its teardown is an abandon, so the next bootstrap's create would 409), applies the set, reads the R2 token's S3 pair from the set lane's node state, writes the kubeconfig and `env.sh` (mode 600) |
 | `teardown.sh` | Empties the R2 bucket over the S3 API (R2 refuses to delete a non-empty bucket), then destroys every node in reverse order from its set-lane workspace — the KMS ring's destroy is an abandon by GCP design |
 | `audit.sh` | Enumerates the GCP and Cloudflare resource classes; fails on any survivor, and asserts the KMS residue GCP leaves by design is in its expected shape (ring present, no enabled version left on this batch's key) |
 
@@ -98,7 +98,7 @@ go test -tags=e2e -timeout=90m -v -count=1 -run 'TestKubernetesOpenBao_' ./e2e/
 ```
 
 The env file publishes `PLANTON_E2E_GKE_*`: the GCS bucket, the backup
-identities' emails, the Mongo key, the R2 side (`_R2_ACCOUNT_ID`, `_R2_BUCKET`,
+identities' emails, the R2 side (`_R2_ACCOUNT_ID`, `_R2_BUCKET`,
 `_R2_JURISDICTION`, `_R2_ACCESS_KEY_ID`, `_R2_SECRET_ACCESS_KEY`), and the
 OpenBao seal set (`_OPENBAO_BACKUP_GSA`, `_OPENBAO_UNSEAL_GSA`,
 `_OPENBAO_KEY_RING`, `_OPENBAO_CRYPTO_KEY`, `_BATCH_ID`). The set lane

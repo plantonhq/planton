@@ -1,18 +1,27 @@
-# The baseline: one replica set at the production shape (3 members,
-# operator defaults for everything else) — automated failover with the
-# smallest honest declaration. Resources sized for the kind cluster.
+# The baseline: one replica set at the production shape (3 members, the
+# operator's defaults for everything else), written as Percona's
+# documentation writes it. The apply returns once the cluster reports ready.
+# Resources sized for the kind cluster.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesMongodb
 metadata:
   name: e2e-mdb-minimal
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-namespace-minimal.yaml"
 spec:
   namespace:
-    value: e2e-mdb-minimal
-  create_namespace: true
-  replica_sets:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-minimal-ns
+      fieldPath: spec.name
+  replsets:
     - name: rs0
-      storage:
-        size: 1Gi
+      size: 3
+      # The operator's default hostname anti-affinity can never place three
+      # members on a single-node cluster; "none" is the operator's own off
+      # switch (node placement is real-cluster material).
+      affinity:
+        antiAffinityTopologyKey: "none"
       resources:
         requests:
           cpu: 100m
@@ -20,9 +29,8 @@ spec:
         limits:
           cpu: "1"
           memory: 1Gi
-      # The operator's default hostname anti-affinity can never place
-      # three members on a single-node cluster — "none" is the
-      # operator's own OFF switch (node placement is real-cluster
-      # material).
-      scheduling:
-        anti_affinity_topology_key: "none"
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi

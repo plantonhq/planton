@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1;
+
+// KubernetesMongodbRestoreOutputs names the restore run, so a person or an
+// agent can read its outcome.
+message KubernetesMongodbRestoreOutputs {
+  // The PerconaServerMongoDBRestore object of this declaration:
+  // `<name>-<8 hex of the spec>`. Its `status.state` is the run's outcome
+  // (`ready` or `error`): `kubectl get perconaservermongodbrestore <this> -n
+  // <namespace>`.
+  string restore_name = 1;
+
+  // The namespace the run is in: the target cluster's.
+  string namespace = 2;
+}

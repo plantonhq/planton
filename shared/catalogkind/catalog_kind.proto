@@ -6861,6 +6861,10 @@ enum CatalogKind {
     id_prefix: "k8smdb"
     prerequisites: [KubernetesPerconaMongoOperator]
     service_group: kubernetes_open_source_software
+    kubernetes_manifest_projection: {
+      api_version: "psmdb.percona.com/v1"
+      kind: "PerconaServerMongoDB"
+    }
   }];
   KubernetesStrimziKafkaOperator = 4107 [(kind_meta) = {
     provider: kubernetes
@@ -7021,6 +7025,32 @@ enum CatalogKind {
       KubernetesCloudNativePgOperator
     ]
     service_group: kubernetes_operators_controllers
+  }];
+  // KubernetesMongodbClusterSync and KubernetesMongodbRestore close the
+  // data band: the Percona Operator for MongoDB's migration and restore
+  // runs. The operator installs their definitions, so it is their
+  // prerequisite; the KubernetesMongodb each runs against is a reference.
+  KubernetesMongodbClusterSync = 4128 [(kind_meta) = {
+    provider: kubernetes
+    version: "v1alpha1"
+    id_prefix: "k8smdbcs"
+    prerequisites: [KubernetesPerconaMongoOperator]
+    service_group: kubernetes_open_source_software
+    kubernetes_manifest_projection: {
+      api_version: "psmdb.percona.com/v1"
+      kind: "PerconaServerMongoDBClusterSync"
+    }
+  }];
+  KubernetesMongodbRestore = 4129 [(kind_meta) = {
+    provider: kubernetes
+    version: "v1alpha1"
+    id_prefix: "k8smdbrs"
+    prerequisites: [KubernetesPerconaMongoOperator]
+    service_group: kubernetes_open_source_software
+    kubernetes_manifest_projection: {
+      api_version: "psmdb.percona.com/v1"
+      kind: "PerconaServerMongoDBRestore"
+    }
   }];
   // 4130–4149: Kubernetes analytics and ML
   // KubernetesPostgres is a prerequisite because Airflow's metadata

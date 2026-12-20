@@ -128,6 +128,9 @@ type Field struct {
 	// "google_secret_manager", "azure_key_vault"): it decides what the
 	// platform puts in the sibling and what the workload needs to read it.
 	SecretByNameStore string `json:"secretByNameStore,omitempty"`
+	// Essential marks a setting most engineers set (the essential option):
+	// surfaces list these first. It never changes validation or rendering.
+	Essential bool `json:"essential,omitempty"`
 	// RecommendedDefault is the value the platform recommends when the
 	// field is left unset.
 	RecommendedDefault string `json:"recommendedDefault,omitempty"`

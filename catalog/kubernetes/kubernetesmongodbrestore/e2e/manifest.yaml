@@ -1,0 +1,27 @@
+# Full-surface manifest for the offline module proofs: a restore of a named
+# backup into a cluster, rolled forward to a moment, restoring two
+# namespaces with their users and roles and renaming one, across renamed
+# replica sets.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: test-restore
+spec:
+  namespace:
+    value: test-mongodb-ns
+  clusterName:
+    value: test-mongodb
+  backupName: test-mongodb-nightly-2026-12-20
+  storageName: gcs
+  pitr:
+    type: date
+    date: "2026-12-20 23:45:00"
+  selective:
+    withUsersAndRoles: true
+    namespaces:
+      - appdb.orders
+      - appdb.customers
+    nsFrom: appdb.orders
+    nsTo: appdb.orders_restored
+  replsetRemapping:
+    rs0: rs1

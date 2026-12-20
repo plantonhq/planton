@@ -1,0 +1,20 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Schema: finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: kubernetesmongodbclustersync
+spec:
+  billing_model: cluster_capacity
+  cost_drivers:
+    - field_path: resources
+      sku_meter: cluster CPU and memory reservations
+      impact: Each PCSM instance reserves what resources requests, for as long as the sync exists -- finalized included, until the resource is deleted.
+    - field_path: size
+      sku_meter: cluster CPU and memory reservations
+      impact: Multiplies the reservation -- a standby instance reserves as much as the active one.
+  estimate_exclusions:
+    - the price of reserved CPU and memory is the target cluster's node economics, which this catalog cannot know
+    - network transfer from the source to the target is billed wherever the source runs (cross-region or cross-cloud egress)
+  notes: "The sync creates no cloud SKU of its own -- its cost is the share of the cluster its PCSM pods reserve, plus the source's egress while the data moves. Delete the resource after the cutover to give the reservation back."

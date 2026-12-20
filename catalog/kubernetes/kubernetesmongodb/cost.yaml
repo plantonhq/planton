@@ -8,7 +8,7 @@ metadata:
 spec:
   billing_model: cluster_capacity
   cost_drivers:
-    - field_path: replica_sets
+    - field_path: replsets
       sku_meter: cluster CPU and memory reservations
       impact: Every replica set contributes size x its declared resources -- each member is a full mongod pod reserving its requests whether queries run or not, plus one persistent volume per member (grows only, never shrinks). An enabled arbiter adds a vote-only pod per set at near-zero data cost.
     - field_path: sharding
@@ -17,16 +17,16 @@ spec:
     - field_path: backup
       sku_meter: object storage for backups
       pricing_unit: GB-months
-      impact: Scheduled backups and PITR oplog chunks accumulate on the declared object stores (S3, Cloudflare R2, GCS, Azure); each task's keep count bounds how many backups survive pruning.
-    - field_path: log_collector
+      impact: Scheduled backups and point-in-time oplog chunks accumulate on the declared storages (S3, Cloudflare R2, GCS, Azure, MinIO, OSS, OCI); each task's retention.count bounds how many backups survive pruning.
+    - field_path: logcollector
       sku_meter: cluster CPU and memory reservations
-      impact: When declared, the fluent-bit log-collector sidecar rides every member pod; its resources field is the only reservation it declares.
+      impact: When enabled, the Fluent Bit log collector rides every member pod, with its own resources; logStorage adds a log volume per member.
     - field_path: pause
       sku_meter: persistent volume storage
       pricing_unit: GB-months
       impact: Pausing scales every pod to zero -- the CPU and memory reservations are released, but the data volumes stay, so the storage reservation persists while paused.
   estimate_exclusions:
     - the price of reserved CPU, memory, and volume storage is the target cluster's node and storage-class economics, which this catalog cannot know
-    - when backup is configured, Percona Backup for MongoDB agents ride every member pod with no resources surface in this spec -- real consumption, no reservation
-    - object-store bytes for backups and PITR oplog chunks grow with database churn across each task's keep window
+    - when backup is enabled, the Percona Backup for MongoDB agent in every member pod reserves backup.resources
+    - object-store bytes for backups and point-in-time oplog chunks grow with database churn across each task's retention window
   notes: "This component creates no cloud SKU of its own -- its cost is the share of the cluster it reserves, realized on the cluster's bill. An honest manifest-time statement is the capacity footprint summed over replica sets -- for each set, size x (requests + storage volume) -- plus the config-server and mongos terms when sharding is enabled. The Percona operator that reconciles this cluster is its own component (kubernetesperconamongooperator) and carries its own footprint."

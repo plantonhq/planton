@@ -1,0 +1,38 @@
+# THE SYNC PROOF, act one: a live sync from a catalog source cluster into a
+# catalog target. The setup script seeded a marker in the source; the
+# verifier waits for the initial copy to finish and reads the marker back on
+# the target.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbClusterSync
+metadata:
+  name: e2e-mdb-sync
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-source-user.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-source.yaml,catalog/kubernetes/kubernetesmongodbclustersync/e2e/fixture-target.yaml"
+    planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbclustersync/e2e/scenarios/sync-seed.setup.sh"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-sync-target
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-sync-target
+      fieldPath: status.outputs.cluster_name
+  source:
+    uri:
+      valueFrom:
+        kind: KubernetesMongodb
+        name: e2e-mdb-sync-source
+        fieldPath: status.outputs.connection_uri
+    credentialsSecret:
+      valueFrom:
+        kind: KubernetesSecret
+        name: e2e-mdb-sync-source-user
+        fieldPath: status.outputs.secret_name
+  mode: running
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

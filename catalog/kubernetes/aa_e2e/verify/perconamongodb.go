@@ -46,16 +46,12 @@ type PsmdbClusterVerifier struct {
 	BackupStorage string
 	// UsersSecretName is the system-users Secret the cluster runs with:
 	// `<cluster>-secrets` when the operator generates it, or the Secret
-	// the manifest brought (system_users_secret_name — the restore
-	// target's credential-continuity seam, pointing at the SOURCE's).
+	// the manifest names (secrets.users — a restore target's
+	// credential-continuity seam, pointing at the SOURCE's).
 	UsersSecretName string
-	// RestoreProof switches on THE RESTORE PROOF (the gke-gcs-restore
-	// scenario): this cluster declared a restore from another cluster's
-	// backup, and must show the Restore run reached ready, both seeded
-	// markers readable with the brought (source) credentials — A from the
-	// base backup, B only from the archived oplog replayed past it — and
-	// its members spread over distinct nodes.
-	RestoreProof bool
+	// NodeSpread asserts, after a restore, that the members landed on
+	// distinct nodes (a multi-node cluster's promise; kind has one node).
+	NodeSpread bool
 }
 
 // psmdbRestoreMarkers are the documents the restore scenario's seed script
@@ -82,11 +78,6 @@ func (v *PsmdbClusterVerifier) VerifyExists(ctx context.Context, kubeconfig stri
 
 	if v.BackupProof {
 		if err := v.proveBackupCompleted(ctx, kubeconfig); err != nil {
-			return err
-		}
-	}
-	if v.RestoreProof {
-		if err := v.proveRestore(ctx, kubeconfig); err != nil {
 			return err
 		}
 	}
@@ -171,6 +162,9 @@ restored:
 		fmt.Printf("  [verify] RESTORE PROOF: %s present in the restored set — %s\n", marker, restoreMarkerMeaning(marker))
 	}
 
+	if !v.NodeSpread {
+		return nil
+	}
 	return v.proveNodeSpread(ctx, kubeconfig)
 }
 
@@ -386,28 +380,11 @@ func (v *PsmdbClusterVerifier) currentPrimaryPod(ctx context.Context, kubeconfig
 	return strings.Split(host, ".")[0], nil
 }
 
-// specKey reads a spec map key tolerating both the snake_case scenario
-// convention and protojson camelCase.
-func specKey(spec map[string]interface{}, snake, camel string) (interface{}, bool) {
-	if v, ok := spec[snake]; ok {
-		return v, true
-	}
-	v, ok := spec[camel]
-	return v, ok
-}
-
 // mongodbFirstReplset reads the first declared replica set's name and size
 // from a scenario manifest's spec map (verifier-construction input).
 func mongodbFirstReplset(spec map[string]interface{}) (string, int64) {
 	name, size := "rs0", int64(3)
-	if spec == nil {
-		return name, size
-	}
-	raw, ok := specKey(spec, "replica_sets", "replicaSets")
-	if !ok {
-		return name, size
-	}
-	list, ok := raw.([]interface{})
+	list, ok := spec["replsets"].([]interface{})
 	if !ok || len(list) == 0 {
 		return name, size
 	}
@@ -429,43 +406,31 @@ func mongodbFirstReplset(spec map[string]interface{}) (string, int64) {
 	return name, size
 }
 
-// mongodbFirstBackupStorage reads the first declared backup storage's name
-// — the storage the with-backup scenario's driver Backup writes to.
-func mongodbFirstBackupStorage(spec map[string]interface{}) string {
-	if spec == nil {
-		return ""
+// mongodbMainBackupStorage reads the storage the with-backup scenario's
+// driver Backup writes to: the one marked main, else the only one.
+func mongodbMainBackupStorage(spec map[string]interface{}) string {
+	backup, _ := spec["backup"].(map[string]interface{})
+	storages, _ := backup["storages"].(map[string]interface{})
+	var names []string
+	for name, raw := range storages {
+		if storage, ok := raw.(map[string]interface{}); ok && storage["main"] == true {
+			return name
+		}
+		names = append(names, name)
 	}
-	backup, ok := spec["backup"].(map[string]interface{})
-	if !ok {
-		return ""
+	if len(names) == 1 {
+		return names[0]
 	}
-	raw, ok := backup["storages"]
-	if !ok {
-		return ""
-	}
-	list, ok := raw.([]interface{})
-	if !ok || len(list) == 0 {
-		return ""
-	}
-	first, ok := list[0].(map[string]interface{})
-	if !ok {
-		return ""
-	}
-	name, _ := first["name"].(string)
-	return name
+	return ""
 }
 
-// mongodbUsersSecretName reads a brought system-users Secret name from the
-// scenario manifest's spec map ("" = the operator-generated default).
+// mongodbUsersSecretName reads secrets.users from the scenario manifest's
+// spec map ("" = the operator-generated default). A literal is
+// `{value: <name>}`.
 func mongodbUsersSecretName(spec map[string]interface{}) string {
-	if spec == nil {
-		return ""
-	}
-	raw, ok := specKey(spec, "system_users_secret_name", "systemUsersSecretName")
-	if !ok {
-		return ""
-	}
-	name, _ := raw.(string)
+	secrets, _ := spec["secrets"].(map[string]interface{})
+	users, _ := secrets["users"].(map[string]interface{})
+	name, _ := users["value"].(string)
 	return name
 }
 

@@ -2399,6 +2399,12 @@ const (
 	// so both are prerequisites: nothing to register with, or no
 	// certificates, and the release never becomes ready.
 	CatalogKind_KubernetesCnpgBarmanCloudPlugin CatalogKind = 4127
+	// KubernetesMongodbClusterSync and KubernetesMongodbRestore close the
+	// data band: the Percona Operator for MongoDB's migration and restore
+	// runs. The operator installs their definitions, so it is their
+	// prerequisite; the KubernetesMongodb each runs against is a reference.
+	CatalogKind_KubernetesMongodbClusterSync CatalogKind = 4128
+	CatalogKind_KubernetesMongodbRestore     CatalogKind = 4129
 	// 4130–4149: Kubernetes analytics and ML
 	// KubernetesPostgres is a prerequisite because Airflow's metadata
 	// database composes a KubernetesPostgres by default (the spec's FK
@@ -3558,6 +3564,8 @@ var (
 		4125:  "KubernetesRabbitMqOperator",
 		4126:  "KubernetesRabbitMq",
 		4127:  "KubernetesCnpgBarmanCloudPlugin",
+		4128:  "KubernetesMongodbClusterSync",
+		4129:  "KubernetesMongodbRestore",
 		4130:  "KubernetesAirflow",
 		4131:  "KubernetesSparkOperator",
 		4132:  "KubernetesKubeRayOperator",
@@ -4412,6 +4420,8 @@ var (
 		"KubernetesRabbitMqOperator":                     4125,
 		"KubernetesRabbitMq":                             4126,
 		"KubernetesCnpgBarmanCloudPlugin":                4127,
+		"KubernetesMongodbClusterSync":                   4128,
+		"KubernetesMongodbRestore":                       4129,
 		"KubernetesAirflow":                              4130,
 		"KubernetesSparkOperator":                        4131,
 		"KubernetesKubeRayOperator":                      4132,
@@ -5036,7 +5046,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x1cKubernetesManifestProjection\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*\x8a\x9d\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*\xae\x9f\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5775,8 +5785,9 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x10KubernetesValkey\x10\x86 \x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8svlkP\x92\x03\x12H\n" +
 	"\x1eKubernetesPerconaMysqlOperator\x10\x87 \x1a#\xa2\xf7\x04\x1f\b\x13\x12\bv1alpha1\"\x0ek8sprcnmysqlopP\x91\x03\x127\n" +
 	"\x0fKubernetesMysql\x10\x88 \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\bk8smysql:\x02\x87 P\x92\x03\x12F\n" +
-	"\x1eKubernetesPerconaMongoOperator\x10\x89 \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\fk8sprcnmdbopP\x91\x03\x127\n" +
-	"\x11KubernetesMongodb\x10\x8a \x1a\x1f\xa2\xf7\x04\x1b\b\x13\x12\bv1alpha1\"\x06k8smdb:\x02\x89 P\x92\x03\x12B\n" +
+	"\x1eKubernetesPerconaMongoOperator\x10\x89 \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\fk8sprcnmdbopP\x91\x03\x12e\n" +
+	"\x11KubernetesMongodb\x10\x8a \x1aM\xa2\xf7\x04I\b\x13\x12\bv1alpha1\"\x06k8smdb:\x02\x89 B,\n" +
+	"\x14psmdb.percona.com/v1\x12\x14PerconaServerMongoDBP\x92\x03\x12B\n" +
 	"\x1eKubernetesStrimziKafkaOperator\x10\x8b \x1a\x1d\xa2\xf7\x04\x19\b\x13\x12\bv1alpha1\"\bk8sstzopP\x91\x03\x127\n" +
 	"\x0fKubernetesKafka\x10\x8c \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\x06k8skaf0\x01:\x02\x8b P\x92\x03\x12=\n" +
 	"\x14KubernetesKafkaTopic\x10\x8d \x1a\"\xa2\xf7\x04\x1e\b\x13\x12\bv1alpha1\"\tk8skaftop:\x02\x8c P\x92\x03\x12<\n" +
@@ -5797,7 +5808,11 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x10KubernetesQdrant\x10\x9c \x1a\x1c\xa2\xf7\x04\x18\b\x13\x12\bv1alpha1\"\ak8sqdrtP\x92\x03\x12B\n" +
 	"\x1aKubernetesRabbitMqOperator\x10\x9d \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\bk8srmqop:\x02\xbe\x1fP\x91\x03\x128\n" +
 	"\x12KubernetesRabbitMq\x10\x9e \x1a\x1f\xa2\xf7\x04\x1b\b\x13\x12\bv1alpha1\"\x06k8srmq:\x02\x9d P\x92\x03\x12G\n" +
-	"\x1fKubernetesCnpgBarmanCloudPlugin\x10\x9f \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\x06k8sbcp:\x04\xbe\x1f\x84 P\x91\x03\x128\n" +
+	"\x1fKubernetesCnpgBarmanCloudPlugin\x10\x9f \x1a!\xa2\xf7\x04\x1d\b\x13\x12\bv1alpha1\"\x06k8sbcp:\x04\xbe\x1f\x84 P\x91\x03\x12}\n" +
+	"\x1cKubernetesMongodbClusterSync\x10\xa0 \x1aZ\xa2\xf7\x04V\b\x13\x12\bv1alpha1\"\bk8smdbcs:\x02\x89 B7\n" +
+	"\x14psmdb.percona.com/v1\x12\x1fPerconaServerMongoDBClusterSyncP\x92\x03\x12u\n" +
+	"\x18KubernetesMongodbRestore\x10\xa1 \x1aV\xa2\xf7\x04R\b\x13\x12\bv1alpha1\"\bk8smdbrs:\x02\x89 B3\n" +
+	"\x14psmdb.percona.com/v1\x12\x1bPerconaServerMongoDBRestoreP\x92\x03\x128\n" +
 	"\x11KubernetesAirflow\x10\xa2 \x1a \xa2\xf7\x04\x1c\b\x13\x12\bv1alpha1\"\ak8saflw:\x02\x85 P\x92\x03\x12<\n" +
 	"\x17KubernetesSparkOperator\x10\xa3 \x1a\x1e\xa2\xf7\x04\x1a\b\x13\x12\bv1alpha1\"\tk8ssprkopP\x91\x03\x12>\n" +
 	"\x19KubernetesKubeRayOperator\x10\xa4 \x1a\x1e\xa2\xf7\x04\x1a\b\x13\x12\bv1alpha1\"\tk8skrayopP\x91\x03\x12<\n" +

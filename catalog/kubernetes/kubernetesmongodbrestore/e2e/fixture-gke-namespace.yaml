@@ -1,0 +1,7 @@
+# The namespace the GKE restore proofs' clusters and runs share.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: e2e-mdb-gke-ns
+spec:
+  name: e2e-mdb-gke

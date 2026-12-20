@@ -1163,11 +1163,11 @@ const file_catalog_kubernetes_kubernetesperconamongooperator_v1alpha1_spec_proto
 	"\t_replicasB\x1c\n" +
 	"\x1a_max_concurrent_reconcilesB\x19\n" +
 	"\x17_cert_manager_namespaceB\x19\n" +
-	"\x17_revision_history_limit\"\x81\x03\n" +
+	"\x17_revision_history_limit\"\x85\x03\n" +
 	"#KubernetesPerconaMongoOperatorWatch\x12!\n" +
-	"\fcluster_wide\x18\x01 \x01(\bR\vclusterWide\x12f\n" +
+	"\fcluster_wide\x18\x01 \x01(\bR\vclusterWide\x12j\n" +
 	"\n" +
-	"namespaces\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x12\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\n" +
+	"namespaces\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x16\x88\xd4a\xa0\x1f\x92\xd4a\tspec.name\x98\xd4a\x01R\n" +
 	"namespaces:\xce\x01\xbaH\xca\x01\x1a\xc7\x01\n" +
 	"&spec.watch.cluster_wide_xor_namespaces\x12icluster_wide and namespaces are mutually exclusive — a cluster-wide operator already watches everything\x1a2!(this.cluster_wide && this.namespaces.size() > 0)\"\xe9\x01\n" +
 	"!KubernetesPerconaMongoOperatorLog\x12\x1e\n" +

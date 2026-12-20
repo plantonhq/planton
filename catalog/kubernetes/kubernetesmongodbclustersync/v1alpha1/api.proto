@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbclustersync.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "catalog/kubernetes/kubernetesmongodbclustersync/v1alpha1/outputs.proto";
+import "catalog/kubernetes/kubernetesmongodbclustersync/v1alpha1/spec.proto";
+import "shared/metadata.proto";
+
+// KubernetesMongodbClusterSync copies a live MongoDB into a Percona Server for
+// MongoDB cluster (a KubernetesMongodb) and keeps it in sync until it is
+// finalized: the operator's PerconaServerMongoDBClusterSync, run by Percona
+// ClusterSync for MongoDB.
+message KubernetesMongodbClusterSync {
+  // api-version
+  string api_version = 1 [(buf.validate.field).string.const = 'kubernetes.planton.dev/v1alpha1'];
+
+  // resource-kind
+  string kind = 2 [(buf.validate.field).string.const = 'KubernetesMongodbClusterSync'];
+
+  // metadata
+  dev.planton.shared.CatalogObjectMetadata metadata = 3 [(buf.validate.field).required = true];
+
+  // spec
+  KubernetesMongodbClusterSyncSpec spec = 4 [(buf.validate.field).required = true];
+
+  // status
+  KubernetesMongodbClusterSyncStatus status = 5;
+}
+
+// KubernetesMongodbClusterSyncStatus holds the deployment status and outputs.
+message KubernetesMongodbClusterSyncStatus {
+  // outputs
+  KubernetesMongodbClusterSyncOutputs outputs = 1;
+}

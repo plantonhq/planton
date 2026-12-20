@@ -1,0 +1,19 @@
+# The ServiceAccount every data-bearing pod group of the GKE restore lanes'
+# clusters runs as. Its GKE Workload Identity names the lane's keyless MongoDB
+# backup identity; the real-cluster bootstrap binds the two
+# (02-workload-identity.yaml).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesServiceAccount
+metadata:
+  name: e2e-mdb-gke-backup
+spec:
+  name: e2e-mdb-gke-backup
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-gke-ns
+      fieldPath: spec.name
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        value: ${E2E_ENV:PLANTON_E2E_GKE_MONGO_BACKUP_GSA}

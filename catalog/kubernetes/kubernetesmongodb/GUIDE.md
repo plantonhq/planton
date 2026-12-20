@@ -31,8 +31,8 @@ first rotation and hides the dependency from the diagram.
 
 A database shares its namespace — with its application consumers, its
 scheduled jobs, or its co-located operator. That is the multi-tenant
-case where `createNamespace: true` is wrong: wire `spec.namespace` to a
-dedicated KubernetesNamespace —
+case for a dedicated namespace: wire `spec.namespace` to a
+KubernetesNamespace —
 [namespace-ownership pattern](../../_patterns/namespace-ownership.md).
 
 ## A half-uninstalled cert-manager blocks every cluster
@@ -41,103 +41,27 @@ The operator probes the cluster for cert-manager before it mints TLS
 certificates (a dry-run CertificateRequest that the cert-manager webhook must
 mutate). Three outcomes: no cert-manager CRDs — it generates the
 certificates itself; cert-manager running — it issues them through
-cert-manager, whether or not `tls.issuer` names one; cert-manager's CRDs
+cert-manager, whether or not `tls.issuerConf` names one; cert-manager's CRDs
 present but nothing behind them — the probe fails and every new cluster parks
 in error before its first pod ("check cert-manager: the cert-manager mutation
 webhook did not mutate the dry-run CertificateRequest object"). The third
 state is what a `KubernetesCertManager` uninstall leaves behind by default
 (`crds.keep_on_uninstall`), and it is invisible until the next MongoDB
 declaration. Remove the orphaned CRDs, reinstall cert-manager, or bring your
-own `<name>-ssl` / `<name>-ssl-internal` Secrets.
+own `<name>-ssl` / `<name>-ssl-internal` Secrets (`secrets.ssl`, `secrets.sslInternal`).
 
 ## Disaster recovery on GKE: the resource set
 
-"Highly available, backed up, restorable" is five catalog resources on the
-GCP side and the Kubernetes side together — every one a kind in this catalog,
-wired by reference, proven live on GKE: a three-member replica set spread
-over three nodes, PBM backups plus oplog archiving landing in a GCS bucket,
-and a fresh replica set restored from that backup and rolled forward to the
-latest archived oplog.
+"Highly available, backed up, restorable" on GKE is a handful of catalog resources wired by reference, with no stored key anywhere:
 
-| # | Resource | What it is for | Wiring |
-|---|---|---|---|
-| 1 | `GcpServiceAccount` (e.g. `mongo-backup`) | The identity PBM presents to GCS — KEYED: `user_managed_key: {}` (Percona Backup for MongoDB has no Workload Identity path; a key is the only GCS credential it accepts) | exports `key_base64` |
-| 2 | `GcpGcsBucket` | The backup store | `iam_members`: **two** roles for the identity — `roles/storage.objectAdmin` AND `roles/storage.legacyBucketReader` (the storage client reads bucket attributes before writing) — `member` by reference to #1's `status.outputs.member` |
-| 3 | `KubernetesPerconaMongoOperator` | The engine (must watch the database's namespace) | — |
-| 4 | `KubernetesMongodb` (the production database) | HA + backups | `replica_sets[0].size: 3` on the default hostname anti-affinity, `backup.storages[gcs]` with `bucket`, a per-cluster `prefix`, and `credentials.service_account_key` by reference to #1's `status.outputs.key_base64`; `backup.tasks` for the schedule; `backup.pitr.enabled: true` |
-| 5 | `KubernetesMongodb` (the restore target, on the bad day) | Restore | the SAME `backup.storages[gcs]` entry (name, bucket, prefix, credentials); `restore.backup_source.storage_name` = that entry, `destination` = the backup's full path (`gs://<bucket>/<prefix>/<PBM timestamp>` — list the bucket, or the DESTINATION column of `kubectl get psmdb-backup` while the source lives), `restore.pitr.type: latest`; `system_users_secret_name` = the source's `<name>-secrets` |
+1. A `GcpServiceAccount` with no key: the identity backups write as.
+2. A `KubernetesServiceAccount` in the database's namespace, `workloadIdentity.gke` naming that service account.
+3. A `GcpGkeWorkloadIdentityBinding` letting the Kubernetes ServiceAccount act as it, and one for the KubernetesPerconaMongoOperator's own identity: the operator reads storage to check a backup before a restore and to delete old ones.
+4. A `GcpGcsBucket` granting both identities object access.
+5. The `KubernetesMongodb`: a three-member replica set, `serviceAccountName` on every data-bearing group, a `gcs` storage with `keyless: true`, a nightly task and point-in-time recovery. The `03-gke-replica-set-keyless-gcs-backups` preset is this resource.
+6. When it matters, a `KubernetesMongodbRestore` into a fresh cluster that declares the same storage, with the source's system users Secret in `secrets.users`.
 
-Two rules the set stands on:
-
-- **Credential continuity.** A restored database carries the source's users
-  and passwords, and the operator logs in with the system-users Secret. The
-  restore target must reference the source's `<name>-secrets`
-  (`system_users_secret_name`), so that Secret must outlive the source —
-  back it up with the data (a `KubernetesSecret` / `ExternalSecret`
-  declaration, or the secret backend).
-- **The key is a live credential.** Rotate it like a password (recreate the
-  `GcpServiceAccount` key and re-apply); never paste it into a manifest — the
-  reference to `key_base64` keeps it in state and in the operator's Secret
-  only.
-
-Where each piece lives, validated: rows 1 and 2 are the
-[GKE keyless store set](../../_patterns/stateful-kind-disaster-recovery.md#the-gke-keyless-store-set-complete)
-in the disaster-recovery pattern, taken KEYED here — the identity declares
-`userManagedKey: {}` and there is no binding, exactly as the pattern's third
-rule says; row 4 is the `03-gke-replica-set-gcs-backups` preset (named by
-slug — presets ship in the release's `presets.zip` and in the catalog
-repository, not in the skill's pack); row 5's whole delta from that preset
-is its table row above.
-
-## Disaster recovery on GKE with Cloudflare R2: the resource set
-
-The same story with the backups outside Google — in a Cloudflare R2 bucket
-declared from the catalog. R2 speaks S3, so Percona Backup for MongoDB reaches
-it through its S3 client, but the database declares the storage in R2's own
-terms and the module does the translation (the jurisdiction's endpoint host,
-region `auto`, path-style addressing, the token as an S3 key pair). Four
-resources, proven live on GKE: PBM backups plus oplog archiving landing in the
-R2 bucket, and a fresh replica set restored from that backup and rolled forward
-to the latest archived oplog.
-
-| # | Resource | What it is for | Wiring |
-|---|---|---|---|
-| 1 | `CloudflareR2Bucket` | The backup store | `jurisdiction` fixed at creation (`default`, `eu`, `fedramp`, `us`) — it decides which host serves the bucket; exports `bucket_name`, `account_id`, `jurisdiction`, `s3_endpoint` |
-| 2 | `CloudflareAccountApiToken` (e.g. `mongo-archive-writer`) | The credential — R2 has NO keyless posture from any cluster | one policy: permission group `Workers R2 Storage Bucket Item Write` on resource `com.cloudflare.edge.r2.bucket.<account>_<jurisdiction>_<bucket>` (least privilege: objects in this bucket only); exports the token as the S3 key pair, `r2_access_key_id` + `r2_secret_access_key` |
-| 3 | `KubernetesPerconaMongoOperator` | The engine (must watch the database's namespace) | — |
-| 4 | `KubernetesMongodb` (the production database) | HA + backups | `replica_sets[0].size: 3` on the default hostname anti-affinity, `backup.storages[r2]` with `bucket`, `account_id`, and `jurisdiction` by reference to #1, a per-cluster `prefix`, and `credentials.access_key_id` / `secret_access_key` by reference to #2; `backup.tasks` for the schedule; `backup.pitr.enabled: true` |
-| 5 | `KubernetesMongodb` (the restore target, on the bad day) | Restore | the SAME `backup.storages[r2]` entry (name, references, prefix); `restore.backup_source.storage_name` = that entry, `destination` = the backup's full path (`s3://<bucket>/<prefix>/<PBM timestamp>` — the DESTINATION column of `kubectl get psmdb-backup` while the source lives, or list the bucket over the S3 API), `restore.pitr.type: latest`; `system_users_secret_name` = the source's `<name>-secrets` |
-
-The credential-continuity rule above stands unchanged. Three R2-specific facts
-join it:
-
-- **The module owns the S3 dialect.** The rendered storage carries the
-  jurisdiction's endpoint, region `auto`, and path-style addressing; the
-  agents' aws-sdk-go-v2 defaults (request checksums included) work against
-  R2 unchanged. Logical backups, PITR oplog chunks, and a point-in-time
-  restore into a fresh 3-member replica set are live-proven on GKE with a
-  token scoped to the single bucket (`Workers R2 Storage Bucket Item Write`);
-  no account-level Cloudflare permission is needed. The restore target waits
-  for the cluster to report `ready` before the Restore object exists (see
-  the `restore` field) — declare the restore with the cluster and expect the
-  apply to take as long as the replica set takes to form.
-
-- **The token is the key.** Rotating the token (or deleting and recreating
-  it) mints a new key pair; the databases follow the references on their
-  next apply. A token without an R2 permission group authenticates and then
-  fails every backup with AccessDenied — the permission group is the grant,
-  there is no bucket-side policy to attach.
-- **Emptying the bucket is yours.** Deleting a `CloudflareR2Bucket` that
-  still holds objects is refused by Cloudflare (the provider has no
-  force-destroy); retire a backup store by emptying the bucket over the S3
-  API (`aws s3 rm --recursive`, against `s3_endpoint` with the token's pair)
-  before destroying it.
-
-Where each piece lives, validated: rows 1 and 2 are the R2 store pair
-embedded whole in the
-[disaster-recovery pattern](../../_patterns/stateful-kind-disaster-recovery.md#the-composition);
-row 4 is the `04-gke-replica-set-r2-backups` preset (by slug); row 5's
-whole delta from that preset is its table row above.
+Outside GKE, the `04-replica-set-r2-backups` preset backs up to Cloudflare R2 with its keys in a `KubernetesSecret`; R2 charges no egress, so restoring elsewhere costs nothing to read.
 
 ## On the diagram
 
@@ -151,5 +75,7 @@ sharded topology lives inside this one spec — it does not add nodes.
 - KubernetesPerconaMongoOperator — required; placement judgment in its
   guide.
 - KubernetesNamespace — the shared namespace's owner (pattern above).
-- Application workloads — connect via the exported service handles and
-  the operator-generated credentials Secret.
+- Application workloads — connect via `connection_uri` and the
+  operator-generated credentials Secret.
+- KubernetesMongodbRestore and KubernetesMongodbClusterSync — the restore
+  runs and live migrations that target this cluster.

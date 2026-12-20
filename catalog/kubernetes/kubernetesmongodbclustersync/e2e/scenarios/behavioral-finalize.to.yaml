@@ -1,0 +1,37 @@
+# THE SYNC PROOF, act two: the same sync set to finalized, which builds the
+# indexes and ends it for good. The verifier waits for the finalized state.
+# Not a scenario of its own (the second-act annotation keeps discovery from
+# running it as a lane).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbClusterSync
+metadata:
+  name: e2e-mdb-sync
+  annotations:
+    planton.dev/e2e-second-act: behavioral-finalize.yaml
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-sync-target
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-sync-target
+      fieldPath: status.outputs.cluster_name
+  source:
+    uri:
+      valueFrom:
+        kind: KubernetesMongodb
+        name: e2e-mdb-sync-source
+        fieldPath: status.outputs.connection_uri
+    credentialsSecret:
+      valueFrom:
+        kind: KubernetesSecret
+        name: e2e-mdb-sync-source-user
+        fieldPath: status.outputs.secret_name
+  mode: finalized
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

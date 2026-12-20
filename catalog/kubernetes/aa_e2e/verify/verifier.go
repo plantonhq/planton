@@ -460,9 +460,28 @@ func GetVerifierFromManifest(manifestPath string) (ResourceVerifier, error) {
 			Size:            rsSize,
 			Behavioral:      strings.Contains(manifestPath, "behavioral-failover"),
 			BackupProof:     strings.Contains(manifestPath, "with-backup"),
-			BackupStorage:   mongodbFirstBackupStorage(spec),
+			BackupStorage:   mongodbMainBackupStorage(spec),
 			UsersSecretName: mongodbUsersSecretName(spec),
-			RestoreProof:    scenarioMatches(manifestPath, "gke-", "-restore"),
+		}, nil
+
+	// A restore run into a Percona MongoDB cluster: the run reaches ready
+	// and the seeded markers read back through the restored set; on a
+	// multi-node cluster (the gke- scenarios) its members spread across
+	// nodes.
+	case "kubernetesmongodbrestore":
+		return &PsmdbRestoreVerifier{
+			Namespace:    info.Namespace,
+			ResourceName: info.Name,
+			NodeSpread:   strings.Contains(manifestPath, "gke-"),
+		}, nil
+
+	// A live migration into a Percona MongoDB cluster: the sync copies the
+	// source's seeded markers onto the target; the finalize act ends it.
+	case "kubernetesmongodbclustersync":
+		return &PsmdbClusterSyncVerifier{
+			Namespace: info.Namespace,
+			Name:      info.Name,
+			Finalized: manifestMode(manifestPath) == "finalized",
 		}, nil
 
 	// A Strimzi-operator-managed KRaft Kafka cluster: the Kafka resource

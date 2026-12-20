@@ -1,0 +1,17 @@
+# The R2 API token's S3 keys, under the names PBM reads. The real-cluster
+# lane's environment carries them; nothing is committed.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesSecret
+metadata:
+  name: e2e-mdb-gke-r2-keys
+spec:
+  name: e2e-mdb-gke-r2-keys
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-gke-ns
+      fieldPath: spec.name
+  opaque:
+    data:
+      AWS_ACCESS_KEY_ID: ${E2E_ENV:PLANTON_E2E_GKE_R2_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${E2E_ENV:PLANTON_E2E_GKE_R2_SECRET_ACCESS_KEY}

@@ -831,3 +831,54 @@ questions:
       - kind: KubernetesStigmer
         file: reference.md
         pattern: 'keys_export_command'
+
+  - id: q33
+    class: composition
+    question: >
+      A platform engineer on GKE wants a MongoDB replica set backed up to a
+      GCS bucket with no stored service account key. What does the
+      KubernetesMongodb manifest carry, and what is refused?
+    answer: >
+      A backup storage of type gcs with gcs.keyless: true (instead of
+      credentialsSecret) and serviceAccountName, a reference onto a
+      KubernetesServiceAccount carrying the GKE workload identity, on every
+      pod group that runs the backup agent (each replset, its hidden and
+      nonvoting members, the config servers); arbiters and mongos are exempt.
+      A keyless storage without those ServiceAccounts is refused before
+      apply, and an s3 storage on storage.googleapis.com is refused too.
+    checks:
+      - kind: KubernetesMongodb
+        file: reference.md
+        pattern: 'spec\.backup\.storages\.\*\.gcs\.keyless'
+      - kind: KubernetesMongodb
+        file: reference.md
+        pattern: 'spec\.keyless_storage_needs_service_accounts'
+      - kind: KubernetesMongodb
+        file: reference.md
+        pattern: 'The operator refuses an s3 storage on storage\.googleapis\.com'
+
+  - id: q34
+    class: kind-discovery
+    question: >
+      An engineer needs to restore last night's MongoDB backup into a
+      catalog cluster, and separately to migrate a self-run MongoDB into
+      one without downtime. Which kinds do each, and how does each end?
+    answer: >
+      KubernetesMongodbRestore restores a backup (backupName, or
+      backupSource with its destination, optionally pitr) into a
+      KubernetesMongodb; a changed spec is a new run, and the outcome is the
+      run's status. KubernetesMongodbClusterSync copies and follows a live
+      MongoDB (source.uri, source.credentialsSecret) into the cluster;
+      mode finalized builds the indexes and ends it, and deleting it stops
+      the sync and keeps the data copied so far.
+    checks:
+      - provider: kubernetes
+        pattern: 'KubernetesMongodbRestore'
+      - provider: kubernetes
+        pattern: 'KubernetesMongodbClusterSync'
+      - kind: KubernetesMongodbRestore
+        file: reference.md
+        pattern: 'Name what to restore: backupName'
+      - kind: KubernetesMongodbClusterSync
+        file: reference.md
+        pattern: 'finalized'

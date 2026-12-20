@@ -170,10 +170,10 @@ gen-altinity-operator:
 # schemas type their backup `storages` as a map of NESTED objects, which
 # crd2pulumi flattens to map[string]map[string]string — a generated type
 # that structurally cannot carry the nested s3/gcs/azure storage bodies.
-# The KubernetesMysql and KubernetesMongodb Pulumi modules render those CRs
-# through apiextensions.CustomResource with untyped args instead (the same
-# posture as the cert-manager issuer kinds), so the generated packages
-# would have no consumer.
+# KubernetesMysql renders its CR through apiextensions.CustomResource with
+# untyped args (the same posture as the cert-manager issuer kinds), and the
+# Percona MongoDB kinds are manifest projections (pkg/kubernetes/manifestprojection),
+# so the generated packages would have no consumer.
 
 .PHONY: gen-rabbitmq-cluster-operator
 gen-rabbitmq-cluster-operator:

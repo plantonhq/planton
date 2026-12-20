@@ -768,6 +768,55 @@ stored definition (regenerated for a chart or bundle pin, re-captured for a
 served pin) and repeats steps 2 and 3; the checks then name every field the
 spec must gain.
 
+### A kind that wraps an operator's custom resource
+
+A kind whose upstream is an operator's custom resource (a database cluster,
+a restore run, a migration) is a projection kind with a curated surface,
+never a Planton-shaped spec mapped by hand. The spec is the resource
+(Phase 6e); Planton's curation sits on that one vocabulary:
+
+1. **Rules.** CEL for production safety and the operator's own refusals,
+   so an agent learns before apply what the operator would reject after.
+   Each message says what was refused and what to set.
+2. **References.** Every field naming another object (a Secret, a
+   ServiceAccount, a ConfigMap, a PriorityClass, an issuer, a target
+   cluster) is a `StringValueOrRef` onto its kind. A namespace that must
+   equal another kind's (a run in its target's namespace) keeps
+   `default_kind: KubernetesNamespace` (envelope detection needs it) and
+   names the other kind as a `candidate`.
+3. **The essential surface.** `(dev.planton.shared.options.essential)` on
+   the settings a production deployment decides; `planton explain`, the
+   reference, the skills and the wizard lead with them. It changes nothing
+   else.
+4. **Defaults and presets.** `(default)` only on singular paths: neither the
+   CLI nor the platform fills a default inside a list element or a map
+   value, and the mirror test refuses one there, so a required leaf under a
+   list carries a required rule instead. Presets are the curated starting
+   manifests.
+5. **Companion kinds** for anything with its own lifecycle: a restore run,
+   a live migration, an on-demand backup. Each is its own projection kind
+   referencing the cluster.
+
+Intent the resource spells by the absence of other keys (no credentials
+means keyless) is a `manifest_only` field with a rule making it exclusive
+with the keys it replaces; no engine forwards it. A stateful resource's
+apply waits for its ready state with the engine's own await (Pulumi
+`pulumi.com/waitFor`, OpenTofu `wait_for`), a stated timeout, and skips for
+states that never report ready (paused, unmanaged); its module is then
+hand-owned, listed in `manifestModuleGaps` with the reason, built on
+`manifestprojection.Render` and `manifestcr.ApplyObject`, and held to the
+other engine by a committed cross-engine test that plans the OpenTofu module
+(no cluster needed for `kubectl_manifest`) and compares the object, the
+await and the outputs. A run the operator executes once and never re-reads
+(a restore) is named after the resource plus a hash of its spec in both
+engines, so a changed declaration is a new run. The object's finalizers,
+when the operator reads them as teardown choices, are an envelope field
+(`kubernetes_object_metadata = object_finalizers`).
+
+Draft the spec from the definition and the upstream Go types with a tool if
+it helps (thousands of leaves), then curate every comment, rule, reference
+and essential mark by hand; the mirror test is the oracle for structure.
+
 ### Phase 7: Presets (Rule 018)
 
 16. **018-presets** - Generate initial presets (2-3 common configuration templates)

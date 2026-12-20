@@ -4,39 +4,40 @@ metadata:
   name: prod-mongo
 spec:
   namespace:
-    # The operator watches its OWN namespace by default — declare the
-    # database where KubernetesPerconaMongoOperator is installed, or
-    # widen the operator's watch.
-    value: percona-mongo
-  replica_sets:
+    value: prod-mongo
+  replsets:
     - name: rs0
-      # The production shape: a majority survives one member loss, so a
-      # new primary is elected in seconds when the current one dies.
+      # The production shape: a majority survives one member loss, so a new
+      # primary is elected in seconds when the current one dies.
       size: 3
-      storage:
-        size: 100Gi # grows are applied to live PVCs; shrinks are rejected
+      affinity:
+        # One member per zone: a zone outage costs one member, not the quorum.
+        antiAffinityTopologyKey: topology.kubernetes.io/zone
+      podDisruptionBudget:
+        maxUnavailable: "1"
       resources:
         requests:
           cpu: "1"
           memory: 2Gi
         limits:
           cpu: "2"
-          memory: 4Gi # WiredTiger sizes its cache from the memory limit
-      pod_disruption_budget:
-        # Never let voluntary disruptions (node drains, upgrades) take
-        # down more than one member — the majority must survive.
-        max_unavailable: 1
-      scheduling:
-        # Spread members across zones instead of the upstream default
-        # (one per node) — a zone loss costs one member, not the quorum.
-        anti_affinity_topology_key: topology.kubernetes.io/zone
+          memory: 4Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 100Gi
   tls:
-    mode: requireTLS # clients must speak TLS — the production posture
+    mode: requireTLS
   users:
     - name: app
-      # No password declared — the operator generates one into the
-      # `prod-mongo-user-app` Secret; rotating the Secret rotates the
-      # database password.
+      db: admin
+      # The operator generates the password into this Secret when it does not
+      # exist; applications read it from there.
+      passwordSecretRef:
+        name:
+          value: prod-mongo-app
+        key: password
       roles:
         - name: readWrite
           db: app

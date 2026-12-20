@@ -1,0 +1,35 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbClusterSync
+metadata:
+  name: legacy-to-prod
+spec:
+  # Percona runs a sync in its target's namespace.
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  source:
+    # The MongoDB being migrated, with no credentials in the URI.
+    uri:
+      value: mongodb://<source-host-1>:27017,<source-host-2>:27017,<source-host-3>:27017/?replicaSet=<source-replica-set>
+    # A Secret in prod-mongo with the source user's `username` and `password`.
+    credentialsSecret:
+      valueFrom:
+        kind: KubernetesSecret
+        name: legacy-mongo-sync-user
+        fieldPath: status.outputs.secret_name
+  # running: copy, then follow changes. paused: hold. finalized: end (one-way).
+  mode: running
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi

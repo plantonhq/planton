@@ -1,0 +1,64 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: kubernetesmongodbrestore
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: not_applicable
+      notes: A restore stores nothing of its own; the restored data rests on the target cluster's volumes, whose encryption the KubernetesMongodb owns.
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: See enc-at-rest; the target cluster and its storage carry the keys.
+    - control_id: enc-in-transit
+      status: not_applicable
+      notes: The backup agents read the backup over the storage's own TLS endpoint, configured on the target cluster's backup storage.
+    - control_id: no-public-access
+      status: not_applicable
+      notes: A restore exposes nothing; it is a run inside the target cluster.
+    - control_id: restricted-ingress
+      status: not_applicable
+      notes: A restore opens no network surface.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: A restore serves no HTTP traffic.
+    - control_id: rbac
+      status: not_applicable
+      notes: Who may restore is the target namespace's Kubernetes RBAC on perconaservermongodbrestores.
+    - control_id: workload-identity
+      status: not_applicable
+      notes: The run reads storage as the target cluster's backup agents, whose identity the KubernetesMongodb's storages and serviceAccountName decide.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: A restore authenticates nowhere of its own.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: The component has no sign-in.
+    - control_id: audit-logging
+      status: not_applicable
+      notes: Creating a restore is a Kubernetes API operation, captured by the cluster's audit policy; the run's outcome is its status.
+    - control_id: monitoring-integration
+      status: not_applicable
+      notes: The run's progress is its status (state, error); the target cluster's PMM sees the restore's load.
+    - control_id: backup-recovery
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: This kind is the recovery half of backup-recovery -- it restores a named backup or one located in storage, optionally to a point in time.
+    - control_id: backup-retention-policy
+      status: not_applicable
+      notes: Retention belongs to the backups, on the target or source cluster's backup tasks.
+    - control_id: multi-zone-ha
+      status: not_applicable
+      notes: A restore runs once; availability is the target cluster's.
+    - control_id: deletion-protection
+      status: not_applicable
+      notes: Deleting a finished run deletes its record only; the restored data stays in the cluster.
+    - control_id: managed-patching
+      status: not_applicable
+      notes: A restore has no software of its own to patch.

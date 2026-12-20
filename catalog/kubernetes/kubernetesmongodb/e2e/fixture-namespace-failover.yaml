@@ -1,0 +1,9 @@
+# The namespace of the failover scenario's cluster. The scenario references it
+# through valueFrom, so the lane proves the namespace reference resolves on
+# both engines; its teardown removes the namespace after the cluster.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: e2e-mdb-failover-ns
+spec:
+  name: e2e-mdb-failover

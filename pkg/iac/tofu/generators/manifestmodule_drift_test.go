@@ -13,15 +13,19 @@ import (
 )
 
 // manifestModuleGaps names the projection kinds whose committed module the
-// generator cannot yet express, each with what it does that the generator
-// does not. Such a module stays hand-owned until the generator learns the
-// shape or the kind stops being a pure projection; it is never hand-patched
-// to match. The list only shrinks: a listed kind whose module matches the
-// generator fails the guard until its entry is removed.
+// generator cannot express, each with what it does that the generator does
+// not: a derived output, an await its dependents need, an object name the
+// module computes. Such a module stays hand-owned, still applying the
+// manifest's projection verbatim, and is never hand-patched to match the
+// generator. An entry leaves the moment the generator learns its shape: a
+// listed kind whose module matches the generator fails the guard until its
+// entry is removed.
 var manifestModuleGaps = map[string]string{
 	"KubernetesHttpRoute":         "exports first_host, a value derived from spec.hostnames that no generator rule maps",
 	"KubernetesListenerSet":       "its gateway-name output is the resolved spec.parentRef.name, which the generator's *_name rule would map to metadata.name",
 	"KubernetesKarpenterNodePool": "its locals default nodeClassRef.group and kind and reshape template metadata, so its spec is not passed through verbatim",
+	"KubernetesMongodb":           "awaits status.state ready (except paused or unmanaged), writes the default finalizer, and exports connection outputs derived from the operator's naming contract",
+	"KubernetesMongodbRestore":    "names each run after the resource plus a hash of its spec, because the operator never re-reads a Restore",
 }
 
 // TestManifestModuleDrift asserts that every Kubernetes manifest projection

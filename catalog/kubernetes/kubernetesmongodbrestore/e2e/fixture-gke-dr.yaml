@@ -1,0 +1,45 @@
+# The TARGET of the GKE gcs restore proof: a fresh three-member cluster that
+# declares the same storage and runs with the source's system users Secret,
+# because restored data carries the source's users and passwords. The
+# verifier checks its members spread over distinct nodes.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: e2e-mdb-gke-dr
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-gke-ns
+      fieldPath: spec.name
+  secrets:
+    users:
+      value: e2e-mdb-gke-src-secrets
+  replsets:
+    - name: rs0
+      size: 3
+      serviceAccountName:
+        value: e2e-mdb-gke-backup
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 2Gi
+  backup:
+    enabled: true
+    storages:
+      gcs:
+        type: gcs
+        main: true
+        gcs:
+          bucket: ${E2E_ENV:PLANTON_E2E_GKE_BACKUP_BUCKET}
+          prefix: mongo/${E2E_RUN_ID}/e2e-mdb-gke-src
+          keyless: true
+

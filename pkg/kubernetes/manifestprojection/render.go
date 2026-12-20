@@ -24,6 +24,9 @@ type Object struct {
 	Namespace   string
 	Labels      map[string]string
 	Annotations map[string]string
+	// Finalizers are the object's own finalizers, in the order the manifest
+	// lists them; empty when the kind carries none.
+	Finalizers []string
 	// Spec is the custom resource's spec: the projected spec minus the
 	// envelope, keyed by the custom resource's own JSON keys.
 	Spec map[string]interface{}
@@ -76,6 +79,9 @@ func Render(m Manifest) (*Object, error) {
 			obj.Annotations = a
 		}
 	}
+	if envelope.FinalizersKey != "" {
+		obj.Finalizers = stringList(spec[envelope.FinalizersKey])
+	}
 	for key := range spec {
 		if envelope.Holds(key) {
 			delete(spec, key)
@@ -115,6 +121,20 @@ func stringMap(v interface{}) map[string]string {
 	for k, val := range raw {
 		if s, ok := val.(string); ok {
 			out[k] = s
+		}
+	}
+	return out
+}
+
+func stringList(v interface{}) []string {
+	raw, ok := v.([]interface{})
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(raw))
+	for _, val := range raw {
+		if s, ok := val.(string); ok {
+			out = append(out, s)
 		}
 	}
 	return out

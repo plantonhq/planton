@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesmongodbrestore
+spec:
+  # One kubectl_manifest applying the PerconaServerMongoDBRestore run. Its
+  # name hashes the spec, so it rides in as an output rather than a
+  # derivation a recipe could recompute.
+  values:
+    - name: api_version
+      derivations:
+        - literal: psmdb.percona.com/v1
+      where_to_find: Always "psmdb.percona.com/v1" — the custom resource's group and version.
+    - name: kind
+      derivations:
+        - literal: PerconaServerMongoDBRestore
+      where_to_find: Always "PerconaServerMongoDBRestore" — the custom resource this module applies.
+    - name: name
+      derivations:
+        - from_output: restore_name
+      where_to_find: >-
+        The run's metadata.name (`<name>-<8 hex of the spec>`) — the
+        `restore_name` output, or `kubectl get psmdb-restore -n <namespace>`.
+    - name: namespace
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        The run's namespace, its target cluster's — `kubectl get psmdb-restore -A`
+        (NAMESPACE column).

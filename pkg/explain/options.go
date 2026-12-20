@@ -17,8 +17,8 @@ import (
 type OptionInterpreter func(protoreflect.FieldDescriptor, *Field)
 
 // SharedOptions interprets this repo's dev.planton.shared option family:
-// sensitivity, secret homes, by-name delivery, recommended defaults, and foreign-key reference
-// targets.
+// sensitivity, secret homes, by-name delivery, the essential mark, recommended
+// defaults, and foreign-key reference targets.
 func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 	opts, ok := fd.Options().(proto.Message)
 	if !ok || opts == nil {
@@ -45,6 +45,9 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 				f.SecretByName = sibling.JSONName()
 			}
 		}
+	}
+	if proto.HasExtension(opts, options.E_Essential) {
+		f.Essential = proto.GetExtension(opts, options.E_Essential).(bool)
 	}
 	if proto.HasExtension(opts, options.E_RecommendedDefault) {
 		f.RecommendedDefault = proto.GetExtension(opts, options.E_RecommendedDefault).(string)

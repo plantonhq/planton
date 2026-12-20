@@ -5,11 +5,10 @@
 #     instance pods present their GKE Workload Identity, so the account has
 #     no key and the trust is a GcpGkeWorkloadIdentityBinding per KSA
 #     (02-workload-identity.yaml).
-#   - MongoDB (Percona + PBM) is KEYED: PBM's Google client refuses to start
-#     without a client email and private key (no ADC path exists), so the
-#     account exports a user-managed key and the KubernetesMongodb manifest
-#     wires it in by reference (`credentials.service_account_key` <-
-#     `status.outputs.key_base64`).
+#   - MongoDB (Percona + PBM) is KEYLESS: a gcs storage with `keyless: true`
+#     makes PBM use Application Default Credentials, so every data-bearing
+#     pod group runs as the lane's `e2e-mdb-gke-backup` ServiceAccount and the
+#     trust is its GcpGkeWorkloadIdentityBinding (02-workload-identity.yaml).
 #   - OpenBao's backup job (the module-owned CronJob that snapshots the vault
 #     and ships it with rclone) is KEYLESS: rclone resolves Application
 #     Default Credentials, which on GKE is the metadata server's token for
@@ -39,12 +38,8 @@ spec:
   serviceAccountId: planton-e2e-gke-mongo-backup
   projectId:
     value: ${GCP_PROJECT_ID}
-  displayName: Planton E2E (gcp-gke) - MongoDB backups via service-account key
-  description: Keyed identity Percona Backup for MongoDB presents to GCS (PBM has no Workload Identity path); the key rides into the cluster as the operator's credentials Secret
-  # The generate flow: GCP mints the key pair and the private key is exported
-  # as `key_base64` — a live, long-lived credential the lane hands to the
-  # KubernetesMongodb manifests through the env-file contract.
-  userManagedKey: {}
+  displayName: Planton E2E (gcp-gke) - MongoDB backups via Workload Identity
+  description: Keyless identity the Percona Backup for MongoDB agents assume through GKE Workload Identity to write backups and oplog chunks to the batch bucket
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpServiceAccount

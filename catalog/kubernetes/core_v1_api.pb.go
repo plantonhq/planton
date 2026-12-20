@@ -5017,6 +5017,536 @@ func (*KubernetesCoreV1ApiObjectMeta) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{46}
 }
 
+// KubernetesCoreV1ApiPersistentVolumeClaim is a user's request for and claim
+// to a persistent volume.
+//
+// Faithful to upstream core/v1 PersistentVolumeClaim. A custom resource that
+// embeds whole claims (an operator's sidecar volume claims, which it turns into
+// a StatefulSet's volume claim templates) serves this shape; the claim's own
+// name is how a container's volume mount refers to it.
+type KubernetesCoreV1ApiPersistentVolumeClaim struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// APIVersion defines the versioned schema of this representation of an
+	// object. Servers should convert recognized schemas to the latest internal
+	// value, and may reject unrecognized values. More info:
+	// https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+	ApiVersion string `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`
+	// Kind is a string value representing the REST resource this object
+	// represents. Servers may infer this from the endpoint the client submits
+	// requests to. Cannot be updated. In CamelCase. More info:
+	// https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	// Standard object's metadata. A custom resource that embeds claims usually
+	// serves this object with no properties, so the API server keeps nothing set
+	// inside it; the shape stays upstream's. More info:
+	// https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+	Metadata *KubernetesCoreV1ApiObjectMeta `protobuf:"bytes,3,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// spec defines the desired characteristics of a volume requested by a pod
+	// author. More info:
+	// https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+	Spec *KubernetesCoreV1ApiPersistentVolumeClaimSpec `protobuf:"bytes,4,opt,name=spec,proto3" json:"spec,omitempty"`
+	// status represents the current information/status of a persistent volume
+	// claim. Read-only: a manifest has no reason to set it. More info:
+	// https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims
+	Status        *KubernetesCoreV1ApiPersistentVolumeClaimStatus `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) Reset() {
+	*x = KubernetesCoreV1ApiPersistentVolumeClaim{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiPersistentVolumeClaim) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiPersistentVolumeClaim.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiPersistentVolumeClaim) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) GetApiVersion() string {
+	if x != nil {
+		return x.ApiVersion
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) GetMetadata() *KubernetesCoreV1ApiObjectMeta {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) GetSpec() *KubernetesCoreV1ApiPersistentVolumeClaimSpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaim) GetStatus() *KubernetesCoreV1ApiPersistentVolumeClaimStatus {
+	if x != nil {
+		return x.Status
+	}
+	return nil
+}
+
+// KubernetesCoreV1ApiPersistentVolumeClaimStatus is the current status of a
+// persistent volume claim.
+//
+// Faithful to upstream core/v1 PersistentVolumeClaimStatus.
+type KubernetesCoreV1ApiPersistentVolumeClaimStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// phase represents the current phase of PersistentVolumeClaim.
+	Phase string `protobuf:"bytes,1,opt,name=phase,proto3" json:"phase,omitempty"`
+	// accessModes contains the actual access modes the volume backing the PVC
+	// has. More info:
+	// https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1
+	AccessModes []string `protobuf:"bytes,2,rep,name=access_modes,json=accessModes,proto3" json:"access_modes,omitempty"`
+	// capacity represents the actual resources of the underlying volume.
+	Capacity map[string]string `protobuf:"bytes,3,rep,name=capacity,proto3" json:"capacity,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// conditions is the current Condition of persistent volume claim. If
+	// underlying persistent volume is being resized then the Condition will be
+	// set to 'Resizing'.
+	Conditions []*KubernetesCoreV1ApiPersistentVolumeClaimCondition `protobuf:"bytes,4,rep,name=conditions,proto3" json:"conditions,omitempty"`
+	// allocatedResources tracks the resources allocated to a PVC including its
+	// capacity. Key names follow standard Kubernetes label syntax: `storage` for
+	// the capacity of the volume, or an implementation-defined prefixed name for
+	// a custom resource.
+	AllocatedResources map[string]string `protobuf:"bytes,5,rep,name=allocated_resources,json=allocatedResources,proto3" json:"allocated_resources,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// allocatedResourceStatuses stores status of resource being resized for the
+	// given PVC, keyed like allocatedResources (`storage`, or a prefixed custom
+	// resource name).
+	AllocatedResourceStatuses map[string]string `protobuf:"bytes,6,rep,name=allocated_resource_statuses,json=allocatedResourceStatuses,proto3" json:"allocated_resource_statuses,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// currentVolumeAttributesClassName is the current name of the
+	// VolumeAttributesClass the PVC is using. When unset, there is no
+	// VolumeAttributeClass applied to this PersistentVolumeClaim.
+	CurrentVolumeAttributesClassName *string `protobuf:"bytes,7,opt,name=current_volume_attributes_class_name,json=currentVolumeAttributesClassName,proto3,oneof" json:"current_volume_attributes_class_name,omitempty"`
+	// ModifyVolumeStatus represents the status object of ControllerModifyVolume
+	// operation. When this is unset, there is no ModifyVolume operation being
+	// attempted.
+	ModifyVolumeStatus *KubernetesCoreV1ApiModifyVolumeStatus `protobuf:"bytes,8,opt,name=modify_volume_status,json=modifyVolumeStatus,proto3" json:"modify_volume_status,omitempty"`
+	// healthStatus contains the latest controller-reported health information
+	// for the volume bound to this claim.
+	HealthStatus  *KubernetesCoreV1ApiVolumeHealthStatus `protobuf:"bytes,9,opt,name=health_status,json=healthStatus,proto3" json:"health_status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) Reset() {
+	*x = KubernetesCoreV1ApiPersistentVolumeClaimStatus{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiPersistentVolumeClaimStatus) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiPersistentVolumeClaimStatus.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiPersistentVolumeClaimStatus) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetAccessModes() []string {
+	if x != nil {
+		return x.AccessModes
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetCapacity() map[string]string {
+	if x != nil {
+		return x.Capacity
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetConditions() []*KubernetesCoreV1ApiPersistentVolumeClaimCondition {
+	if x != nil {
+		return x.Conditions
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetAllocatedResources() map[string]string {
+	if x != nil {
+		return x.AllocatedResources
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetAllocatedResourceStatuses() map[string]string {
+	if x != nil {
+		return x.AllocatedResourceStatuses
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetCurrentVolumeAttributesClassName() string {
+	if x != nil && x.CurrentVolumeAttributesClassName != nil {
+		return *x.CurrentVolumeAttributesClassName
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetModifyVolumeStatus() *KubernetesCoreV1ApiModifyVolumeStatus {
+	if x != nil {
+		return x.ModifyVolumeStatus
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimStatus) GetHealthStatus() *KubernetesCoreV1ApiVolumeHealthStatus {
+	if x != nil {
+		return x.HealthStatus
+	}
+	return nil
+}
+
+// KubernetesCoreV1ApiPersistentVolumeClaimCondition contains details about
+// state of pvc.
+//
+// Faithful to upstream core/v1 PersistentVolumeClaimCondition.
+type KubernetesCoreV1ApiPersistentVolumeClaimCondition struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Type is the type of the condition.
+	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	// Status is the status of the condition. Can be True, False, Unknown.
+	Status string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	// lastProbeTime is the time we probed the condition (RFC 3339).
+	LastProbeTime string `protobuf:"bytes,3,opt,name=last_probe_time,json=lastProbeTime,proto3" json:"last_probe_time,omitempty"`
+	// lastTransitionTime is the time the condition transitioned from one status
+	// to another (RFC 3339).
+	LastTransitionTime string `protobuf:"bytes,4,opt,name=last_transition_time,json=lastTransitionTime,proto3" json:"last_transition_time,omitempty"`
+	// reason is a unique, this should be a short, machine understandable string
+	// that gives the reason for condition's last transition. If it reports
+	// "Resizing" that means the underlying persistent volume is being resized.
+	Reason string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	// message is the human-readable message indicating details about last
+	// transition.
+	Message       string `protobuf:"bytes,6,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) Reset() {
+	*x = KubernetesCoreV1ApiPersistentVolumeClaimCondition{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiPersistentVolumeClaimCondition) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiPersistentVolumeClaimCondition.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiPersistentVolumeClaimCondition) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetLastProbeTime() string {
+	if x != nil {
+		return x.LastProbeTime
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetLastTransitionTime() string {
+	if x != nil {
+		return x.LastTransitionTime
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiPersistentVolumeClaimCondition) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+// KubernetesCoreV1ApiModifyVolumeStatus represents the status object of
+// ControllerModifyVolume operation.
+//
+// Faithful to upstream core/v1 ModifyVolumeStatus.
+type KubernetesCoreV1ApiModifyVolumeStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// targetVolumeAttributesClassName is the name of the VolumeAttributesClass
+	// the PVC currently being reconciled.
+	TargetVolumeAttributesClassName string `protobuf:"bytes,1,opt,name=target_volume_attributes_class_name,json=targetVolumeAttributesClassName,proto3" json:"target_volume_attributes_class_name,omitempty"`
+	// status is the status of the ControllerModifyVolume operation: Pending (the
+	// claim cannot be modified due to unmet requirements, such as the specified
+	// VolumeAttributesClass not existing), InProgress (the volume is being
+	// modified) or Infeasible (the request was rejected as invalid by the CSI
+	// driver; to resolve it, specify a valid VolumeAttributesClass).
+	Status        string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiModifyVolumeStatus) Reset() {
+	*x = KubernetesCoreV1ApiModifyVolumeStatus{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiModifyVolumeStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiModifyVolumeStatus) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiModifyVolumeStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiModifyVolumeStatus.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiModifyVolumeStatus) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *KubernetesCoreV1ApiModifyVolumeStatus) GetTargetVolumeAttributesClassName() string {
+	if x != nil {
+		return x.TargetVolumeAttributesClassName
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiModifyVolumeStatus) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// KubernetesCoreV1ApiVolumeHealthStatus contains health information for a
+// volume reported by the CSI controller plugin.
+//
+// Faithful to upstream core/v1 VolumeHealthStatus.
+type KubernetesCoreV1ApiVolumeHealthStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// conditions is the set of adverse conditions reported by the CSI controller
+	// plugin. An empty list means no adverse condition. At most 16 conditions
+	// may be reported.
+	HealthConditions []*KubernetesCoreV1ApiVolumeHealthCondition `protobuf:"bytes,1,rep,name=health_conditions,json=healthConditions,proto3" json:"health_conditions,omitempty"`
+	// lastTransitionTime is when the current set of conditions first appeared
+	// (RFC 3339).
+	LastTransitionTime string `protobuf:"bytes,2,opt,name=last_transition_time,json=lastTransitionTime,proto3" json:"last_transition_time,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthStatus) Reset() {
+	*x = KubernetesCoreV1ApiVolumeHealthStatus{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiVolumeHealthStatus) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiVolumeHealthStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiVolumeHealthStatus.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiVolumeHealthStatus) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthStatus) GetHealthConditions() []*KubernetesCoreV1ApiVolumeHealthCondition {
+	if x != nil {
+		return x.HealthConditions
+	}
+	return nil
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthStatus) GetLastTransitionTime() string {
+	if x != nil {
+		return x.LastTransitionTime
+	}
+	return ""
+}
+
+// KubernetesCoreV1ApiVolumeHealthCondition represents an adverse health
+// condition reported for a volume.
+//
+// Faithful to upstream core/v1 VolumeHealthCondition.
+type KubernetesCoreV1ApiVolumeHealthCondition struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// status is the machine-parseable health category: "Inaccessible" (the
+	// volume cannot be accessed), "DataLoss" (data loss has been detected on the
+	// volume) or "Degraded" (the volume is functioning with reduced capability).
+	Status string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	// reason is a brief CamelCase machine-parseable reason. Together with status
+	// it forms the unique identity of a condition entry. Maximum permitted length
+	// of a reason is 256 bytes.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// message is a human-readable description. Maximum permitted length of a
+	// message is 1024 bytes.
+	Message       string `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) Reset() {
+	*x = KubernetesCoreV1ApiVolumeHealthCondition{}
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesCoreV1ApiVolumeHealthCondition) ProtoMessage() {}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesCoreV1ApiVolumeHealthCondition.ProtoReflect.Descriptor instead.
+func (*KubernetesCoreV1ApiVolumeHealthCondition) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *KubernetesCoreV1ApiVolumeHealthCondition) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 // KubernetesCoreV1ApiPersistentVolumeClaimSpec describes the common attributes
 // of storage devices and allows a Source for provider-specific attributes.
 //
@@ -5099,7 +5629,7 @@ type KubernetesCoreV1ApiPersistentVolumeClaimSpec struct {
 
 func (x *KubernetesCoreV1ApiPersistentVolumeClaimSpec) Reset() {
 	*x = KubernetesCoreV1ApiPersistentVolumeClaimSpec{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[47]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5111,7 +5641,7 @@ func (x *KubernetesCoreV1ApiPersistentVolumeClaimSpec) String() string {
 func (*KubernetesCoreV1ApiPersistentVolumeClaimSpec) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPersistentVolumeClaimSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[47]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5124,7 +5654,7 @@ func (x *KubernetesCoreV1ApiPersistentVolumeClaimSpec) ProtoReflect() protorefle
 
 // Deprecated: Use KubernetesCoreV1ApiPersistentVolumeClaimSpec.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPersistentVolumeClaimSpec) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{47}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *KubernetesCoreV1ApiPersistentVolumeClaimSpec) GetAccessModes() []string {
@@ -5212,7 +5742,7 @@ type KubernetesCoreV1ApiVolumeResourceRequirements struct {
 
 func (x *KubernetesCoreV1ApiVolumeResourceRequirements) Reset() {
 	*x = KubernetesCoreV1ApiVolumeResourceRequirements{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[48]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5224,7 +5754,7 @@ func (x *KubernetesCoreV1ApiVolumeResourceRequirements) String() string {
 func (*KubernetesCoreV1ApiVolumeResourceRequirements) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiVolumeResourceRequirements) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[48]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5237,7 +5767,7 @@ func (x *KubernetesCoreV1ApiVolumeResourceRequirements) ProtoReflect() protorefl
 
 // Deprecated: Use KubernetesCoreV1ApiVolumeResourceRequirements.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiVolumeResourceRequirements) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{48}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *KubernetesCoreV1ApiVolumeResourceRequirements) GetLimits() map[string]string {
@@ -5295,7 +5825,7 @@ type KubernetesCoreV1ApiTypedLocalObjectReference struct {
 
 func (x *KubernetesCoreV1ApiTypedLocalObjectReference) Reset() {
 	*x = KubernetesCoreV1ApiTypedLocalObjectReference{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[49]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5307,7 +5837,7 @@ func (x *KubernetesCoreV1ApiTypedLocalObjectReference) String() string {
 func (*KubernetesCoreV1ApiTypedLocalObjectReference) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiTypedLocalObjectReference) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[49]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5320,7 +5850,7 @@ func (x *KubernetesCoreV1ApiTypedLocalObjectReference) ProtoReflect() protorefle
 
 // Deprecated: Use KubernetesCoreV1ApiTypedLocalObjectReference.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiTypedLocalObjectReference) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{49}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *KubernetesCoreV1ApiTypedLocalObjectReference) GetApiGroup() string {
@@ -5371,7 +5901,7 @@ type KubernetesCoreV1ApiTypedObjectReference struct {
 
 func (x *KubernetesCoreV1ApiTypedObjectReference) Reset() {
 	*x = KubernetesCoreV1ApiTypedObjectReference{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[50]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5383,7 +5913,7 @@ func (x *KubernetesCoreV1ApiTypedObjectReference) String() string {
 func (*KubernetesCoreV1ApiTypedObjectReference) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiTypedObjectReference) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[50]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5396,7 +5926,7 @@ func (x *KubernetesCoreV1ApiTypedObjectReference) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesCoreV1ApiTypedObjectReference.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiTypedObjectReference) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{50}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *KubernetesCoreV1ApiTypedObjectReference) GetApiGroup() string {
@@ -5455,7 +5985,7 @@ type KubernetesCoreV1ApiImageVolumeSource struct {
 
 func (x *KubernetesCoreV1ApiImageVolumeSource) Reset() {
 	*x = KubernetesCoreV1ApiImageVolumeSource{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[51]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5467,7 +5997,7 @@ func (x *KubernetesCoreV1ApiImageVolumeSource) String() string {
 func (*KubernetesCoreV1ApiImageVolumeSource) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiImageVolumeSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[51]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5480,7 +6010,7 @@ func (x *KubernetesCoreV1ApiImageVolumeSource) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use KubernetesCoreV1ApiImageVolumeSource.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiImageVolumeSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{51}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *KubernetesCoreV1ApiImageVolumeSource) GetReference() string {
@@ -5657,7 +6187,7 @@ type KubernetesCoreV1ApiContainer struct {
 
 func (x *KubernetesCoreV1ApiContainer) Reset() {
 	*x = KubernetesCoreV1ApiContainer{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[52]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5669,7 +6199,7 @@ func (x *KubernetesCoreV1ApiContainer) String() string {
 func (*KubernetesCoreV1ApiContainer) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[52]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5682,7 +6212,7 @@ func (x *KubernetesCoreV1ApiContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiContainer.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiContainer) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{52}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *KubernetesCoreV1ApiContainer) GetName() string {
@@ -5889,7 +6419,7 @@ type KubernetesCoreV1ApiContainerPort struct {
 
 func (x *KubernetesCoreV1ApiContainerPort) Reset() {
 	*x = KubernetesCoreV1ApiContainerPort{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[53]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5901,7 +6431,7 @@ func (x *KubernetesCoreV1ApiContainerPort) String() string {
 func (*KubernetesCoreV1ApiContainerPort) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiContainerPort) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[53]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5914,7 +6444,7 @@ func (x *KubernetesCoreV1ApiContainerPort) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiContainerPort.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiContainerPort) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{53}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *KubernetesCoreV1ApiContainerPort) GetName() string {
@@ -5971,7 +6501,7 @@ type KubernetesCoreV1ApiEnvFromSource struct {
 
 func (x *KubernetesCoreV1ApiEnvFromSource) Reset() {
 	*x = KubernetesCoreV1ApiEnvFromSource{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[54]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5983,7 +6513,7 @@ func (x *KubernetesCoreV1ApiEnvFromSource) String() string {
 func (*KubernetesCoreV1ApiEnvFromSource) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiEnvFromSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[54]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5996,7 +6526,7 @@ func (x *KubernetesCoreV1ApiEnvFromSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiEnvFromSource.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiEnvFromSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{54}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *KubernetesCoreV1ApiEnvFromSource) GetPrefix() string {
@@ -6046,7 +6576,7 @@ type KubernetesCoreV1ApiConfigMapEnvSource struct {
 
 func (x *KubernetesCoreV1ApiConfigMapEnvSource) Reset() {
 	*x = KubernetesCoreV1ApiConfigMapEnvSource{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[55]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6058,7 +6588,7 @@ func (x *KubernetesCoreV1ApiConfigMapEnvSource) String() string {
 func (*KubernetesCoreV1ApiConfigMapEnvSource) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiConfigMapEnvSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[55]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6071,7 +6601,7 @@ func (x *KubernetesCoreV1ApiConfigMapEnvSource) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesCoreV1ApiConfigMapEnvSource.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiConfigMapEnvSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{55}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *KubernetesCoreV1ApiConfigMapEnvSource) GetName() *v1.StringValueOrRef {
@@ -6113,7 +6643,7 @@ type KubernetesCoreV1ApiSecretEnvSource struct {
 
 func (x *KubernetesCoreV1ApiSecretEnvSource) Reset() {
 	*x = KubernetesCoreV1ApiSecretEnvSource{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[56]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6125,7 +6655,7 @@ func (x *KubernetesCoreV1ApiSecretEnvSource) String() string {
 func (*KubernetesCoreV1ApiSecretEnvSource) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSecretEnvSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[56]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6138,7 +6668,7 @@ func (x *KubernetesCoreV1ApiSecretEnvSource) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiSecretEnvSource.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSecretEnvSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{56}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *KubernetesCoreV1ApiSecretEnvSource) GetName() *v1.StringValueOrRef {
@@ -6181,7 +6711,7 @@ type KubernetesCoreV1ApiEnvVar struct {
 
 func (x *KubernetesCoreV1ApiEnvVar) Reset() {
 	*x = KubernetesCoreV1ApiEnvVar{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[57]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6193,7 +6723,7 @@ func (x *KubernetesCoreV1ApiEnvVar) String() string {
 func (*KubernetesCoreV1ApiEnvVar) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiEnvVar) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[57]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6206,7 +6736,7 @@ func (x *KubernetesCoreV1ApiEnvVar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiEnvVar.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiEnvVar) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{57}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *KubernetesCoreV1ApiEnvVar) GetName() string {
@@ -6257,7 +6787,7 @@ type KubernetesCoreV1ApiEnvVarSource struct {
 
 func (x *KubernetesCoreV1ApiEnvVarSource) Reset() {
 	*x = KubernetesCoreV1ApiEnvVarSource{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[58]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6269,7 +6799,7 @@ func (x *KubernetesCoreV1ApiEnvVarSource) String() string {
 func (*KubernetesCoreV1ApiEnvVarSource) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiEnvVarSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[58]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6282,7 +6812,7 @@ func (x *KubernetesCoreV1ApiEnvVarSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiEnvVarSource.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiEnvVarSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{58}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *KubernetesCoreV1ApiEnvVarSource) GetFieldRef() *KubernetesCoreV1ApiObjectFieldSelector {
@@ -6344,7 +6874,7 @@ type KubernetesCoreV1ApiConfigMapKeySelector struct {
 
 func (x *KubernetesCoreV1ApiConfigMapKeySelector) Reset() {
 	*x = KubernetesCoreV1ApiConfigMapKeySelector{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[59]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6356,7 +6886,7 @@ func (x *KubernetesCoreV1ApiConfigMapKeySelector) String() string {
 func (*KubernetesCoreV1ApiConfigMapKeySelector) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiConfigMapKeySelector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[59]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6369,7 +6899,7 @@ func (x *KubernetesCoreV1ApiConfigMapKeySelector) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesCoreV1ApiConfigMapKeySelector.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiConfigMapKeySelector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{59}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *KubernetesCoreV1ApiConfigMapKeySelector) GetName() *v1.StringValueOrRef {
@@ -6416,7 +6946,7 @@ type KubernetesCoreV1ApiSecretKeySelector struct {
 
 func (x *KubernetesCoreV1ApiSecretKeySelector) Reset() {
 	*x = KubernetesCoreV1ApiSecretKeySelector{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[60]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6428,7 +6958,7 @@ func (x *KubernetesCoreV1ApiSecretKeySelector) String() string {
 func (*KubernetesCoreV1ApiSecretKeySelector) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSecretKeySelector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[60]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6441,7 +6971,7 @@ func (x *KubernetesCoreV1ApiSecretKeySelector) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use KubernetesCoreV1ApiSecretKeySelector.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSecretKeySelector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{60}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *KubernetesCoreV1ApiSecretKeySelector) GetName() *v1.StringValueOrRef {
@@ -6496,7 +7026,7 @@ type KubernetesCoreV1ApiFileKeySelector struct {
 
 func (x *KubernetesCoreV1ApiFileKeySelector) Reset() {
 	*x = KubernetesCoreV1ApiFileKeySelector{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[61]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6508,7 +7038,7 @@ func (x *KubernetesCoreV1ApiFileKeySelector) String() string {
 func (*KubernetesCoreV1ApiFileKeySelector) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiFileKeySelector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[61]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6521,7 +7051,7 @@ func (x *KubernetesCoreV1ApiFileKeySelector) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiFileKeySelector.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiFileKeySelector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{61}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *KubernetesCoreV1ApiFileKeySelector) GetVolumeName() string {
@@ -6581,7 +7111,7 @@ type KubernetesCoreV1ApiResourceRequirements struct {
 
 func (x *KubernetesCoreV1ApiResourceRequirements) Reset() {
 	*x = KubernetesCoreV1ApiResourceRequirements{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[62]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6593,7 +7123,7 @@ func (x *KubernetesCoreV1ApiResourceRequirements) String() string {
 func (*KubernetesCoreV1ApiResourceRequirements) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiResourceRequirements) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[62]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6606,7 +7136,7 @@ func (x *KubernetesCoreV1ApiResourceRequirements) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesCoreV1ApiResourceRequirements.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiResourceRequirements) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{62}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *KubernetesCoreV1ApiResourceRequirements) GetLimits() map[string]string {
@@ -6650,7 +7180,7 @@ type KubernetesCoreV1ApiResourceClaim struct {
 
 func (x *KubernetesCoreV1ApiResourceClaim) Reset() {
 	*x = KubernetesCoreV1ApiResourceClaim{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[63]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6662,7 +7192,7 @@ func (x *KubernetesCoreV1ApiResourceClaim) String() string {
 func (*KubernetesCoreV1ApiResourceClaim) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiResourceClaim) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[63]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6675,7 +7205,7 @@ func (x *KubernetesCoreV1ApiResourceClaim) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiResourceClaim.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiResourceClaim) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{63}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *KubernetesCoreV1ApiResourceClaim) GetName() string {
@@ -6710,7 +7240,7 @@ type KubernetesCoreV1ApiContainerResizePolicy struct {
 
 func (x *KubernetesCoreV1ApiContainerResizePolicy) Reset() {
 	*x = KubernetesCoreV1ApiContainerResizePolicy{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[64]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6722,7 +7252,7 @@ func (x *KubernetesCoreV1ApiContainerResizePolicy) String() string {
 func (*KubernetesCoreV1ApiContainerResizePolicy) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiContainerResizePolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[64]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6735,7 +7265,7 @@ func (x *KubernetesCoreV1ApiContainerResizePolicy) ProtoReflect() protoreflect.M
 
 // Deprecated: Use KubernetesCoreV1ApiContainerResizePolicy.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiContainerResizePolicy) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{64}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *KubernetesCoreV1ApiContainerResizePolicy) GetResourceName() string {
@@ -6769,7 +7299,7 @@ type KubernetesCoreV1ApiContainerRestartRule struct {
 
 func (x *KubernetesCoreV1ApiContainerRestartRule) Reset() {
 	*x = KubernetesCoreV1ApiContainerRestartRule{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[65]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6781,7 +7311,7 @@ func (x *KubernetesCoreV1ApiContainerRestartRule) String() string {
 func (*KubernetesCoreV1ApiContainerRestartRule) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiContainerRestartRule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[65]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6794,7 +7324,7 @@ func (x *KubernetesCoreV1ApiContainerRestartRule) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesCoreV1ApiContainerRestartRule.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiContainerRestartRule) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{65}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *KubernetesCoreV1ApiContainerRestartRule) GetAction() string {
@@ -6832,7 +7362,7 @@ type KubernetesCoreV1ApiContainerRestartRuleOnExitCodes struct {
 
 func (x *KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) Reset() {
 	*x = KubernetesCoreV1ApiContainerRestartRuleOnExitCodes{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[66]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6844,7 +7374,7 @@ func (x *KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) String() string {
 func (*KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[66]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6857,7 +7387,7 @@ func (x *KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) ProtoReflect() prot
 
 // Deprecated: Use KubernetesCoreV1ApiContainerRestartRuleOnExitCodes.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{66}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *KubernetesCoreV1ApiContainerRestartRuleOnExitCodes) GetOperator() string {
@@ -6930,7 +7460,7 @@ type KubernetesCoreV1ApiVolumeMount struct {
 
 func (x *KubernetesCoreV1ApiVolumeMount) Reset() {
 	*x = KubernetesCoreV1ApiVolumeMount{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[67]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6942,7 +7472,7 @@ func (x *KubernetesCoreV1ApiVolumeMount) String() string {
 func (*KubernetesCoreV1ApiVolumeMount) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiVolumeMount) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[67]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6955,7 +7485,7 @@ func (x *KubernetesCoreV1ApiVolumeMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiVolumeMount.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiVolumeMount) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{67}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *KubernetesCoreV1ApiVolumeMount) GetName() string {
@@ -7031,7 +7561,7 @@ type KubernetesCoreV1ApiVolumeDevice struct {
 
 func (x *KubernetesCoreV1ApiVolumeDevice) Reset() {
 	*x = KubernetesCoreV1ApiVolumeDevice{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[68]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7043,7 +7573,7 @@ func (x *KubernetesCoreV1ApiVolumeDevice) String() string {
 func (*KubernetesCoreV1ApiVolumeDevice) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiVolumeDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[68]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7056,7 +7586,7 @@ func (x *KubernetesCoreV1ApiVolumeDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiVolumeDevice.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiVolumeDevice) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{68}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *KubernetesCoreV1ApiVolumeDevice) GetName() string {
@@ -7123,7 +7653,7 @@ type KubernetesCoreV1ApiProbe struct {
 
 func (x *KubernetesCoreV1ApiProbe) Reset() {
 	*x = KubernetesCoreV1ApiProbe{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[69]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7135,7 +7665,7 @@ func (x *KubernetesCoreV1ApiProbe) String() string {
 func (*KubernetesCoreV1ApiProbe) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiProbe) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[69]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7148,7 +7678,7 @@ func (x *KubernetesCoreV1ApiProbe) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiProbe.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiProbe) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{69}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *KubernetesCoreV1ApiProbe) GetExec() *KubernetesCoreV1ApiExecAction {
@@ -7239,7 +7769,7 @@ type KubernetesCoreV1ApiExecAction struct {
 
 func (x *KubernetesCoreV1ApiExecAction) Reset() {
 	*x = KubernetesCoreV1ApiExecAction{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[70]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7251,7 +7781,7 @@ func (x *KubernetesCoreV1ApiExecAction) String() string {
 func (*KubernetesCoreV1ApiExecAction) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiExecAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[70]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7264,7 +7794,7 @@ func (x *KubernetesCoreV1ApiExecAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiExecAction.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiExecAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{70}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *KubernetesCoreV1ApiExecAction) GetCommand() []string {
@@ -7304,7 +7834,7 @@ type KubernetesCoreV1ApiHTTPGetAction struct {
 
 func (x *KubernetesCoreV1ApiHTTPGetAction) Reset() {
 	*x = KubernetesCoreV1ApiHTTPGetAction{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[71]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7316,7 +7846,7 @@ func (x *KubernetesCoreV1ApiHTTPGetAction) String() string {
 func (*KubernetesCoreV1ApiHTTPGetAction) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiHTTPGetAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[71]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7329,7 +7859,7 @@ func (x *KubernetesCoreV1ApiHTTPGetAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiHTTPGetAction.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiHTTPGetAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{71}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *KubernetesCoreV1ApiHTTPGetAction) GetPath() string {
@@ -7391,7 +7921,7 @@ type KubernetesCoreV1ApiHTTPHeader struct {
 
 func (x *KubernetesCoreV1ApiHTTPHeader) Reset() {
 	*x = KubernetesCoreV1ApiHTTPHeader{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[72]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7403,7 +7933,7 @@ func (x *KubernetesCoreV1ApiHTTPHeader) String() string {
 func (*KubernetesCoreV1ApiHTTPHeader) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiHTTPHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[72]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7416,7 +7946,7 @@ func (x *KubernetesCoreV1ApiHTTPHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiHTTPHeader.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiHTTPHeader) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{72}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *KubernetesCoreV1ApiHTTPHeader) GetName() string {
@@ -7450,7 +7980,7 @@ type KubernetesCoreV1ApiTCPSocketAction struct {
 
 func (x *KubernetesCoreV1ApiTCPSocketAction) Reset() {
 	*x = KubernetesCoreV1ApiTCPSocketAction{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[73]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7462,7 +7992,7 @@ func (x *KubernetesCoreV1ApiTCPSocketAction) String() string {
 func (*KubernetesCoreV1ApiTCPSocketAction) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiTCPSocketAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[73]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7475,7 +8005,7 @@ func (x *KubernetesCoreV1ApiTCPSocketAction) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiTCPSocketAction.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiTCPSocketAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{73}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *KubernetesCoreV1ApiTCPSocketAction) GetPort() string {
@@ -7519,7 +8049,7 @@ type KubernetesCoreV1ApiGRPCAction struct {
 
 func (x *KubernetesCoreV1ApiGRPCAction) Reset() {
 	*x = KubernetesCoreV1ApiGRPCAction{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[74]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7531,7 +8061,7 @@ func (x *KubernetesCoreV1ApiGRPCAction) String() string {
 func (*KubernetesCoreV1ApiGRPCAction) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiGRPCAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[74]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7544,7 +8074,7 @@ func (x *KubernetesCoreV1ApiGRPCAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiGRPCAction.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiGRPCAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{74}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *KubernetesCoreV1ApiGRPCAction) GetPort() int32 {
@@ -7605,7 +8135,7 @@ type KubernetesCoreV1ApiLifecycle struct {
 
 func (x *KubernetesCoreV1ApiLifecycle) Reset() {
 	*x = KubernetesCoreV1ApiLifecycle{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[75]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7617,7 +8147,7 @@ func (x *KubernetesCoreV1ApiLifecycle) String() string {
 func (*KubernetesCoreV1ApiLifecycle) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiLifecycle) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[75]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7630,7 +8160,7 @@ func (x *KubernetesCoreV1ApiLifecycle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiLifecycle.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiLifecycle) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{75}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *KubernetesCoreV1ApiLifecycle) GetPostStart() *KubernetesCoreV1ApiLifecycleHandler {
@@ -7677,7 +8207,7 @@ type KubernetesCoreV1ApiLifecycleHandler struct {
 
 func (x *KubernetesCoreV1ApiLifecycleHandler) Reset() {
 	*x = KubernetesCoreV1ApiLifecycleHandler{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[76]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7689,7 +8219,7 @@ func (x *KubernetesCoreV1ApiLifecycleHandler) String() string {
 func (*KubernetesCoreV1ApiLifecycleHandler) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiLifecycleHandler) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[76]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7702,7 +8232,7 @@ func (x *KubernetesCoreV1ApiLifecycleHandler) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use KubernetesCoreV1ApiLifecycleHandler.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiLifecycleHandler) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{76}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *KubernetesCoreV1ApiLifecycleHandler) GetExec() *KubernetesCoreV1ApiExecAction {
@@ -7746,7 +8276,7 @@ type KubernetesCoreV1ApiSleepAction struct {
 
 func (x *KubernetesCoreV1ApiSleepAction) Reset() {
 	*x = KubernetesCoreV1ApiSleepAction{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[77]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7758,7 +8288,7 @@ func (x *KubernetesCoreV1ApiSleepAction) String() string {
 func (*KubernetesCoreV1ApiSleepAction) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSleepAction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[77]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7771,7 +8301,7 @@ func (x *KubernetesCoreV1ApiSleepAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiSleepAction.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSleepAction) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{77}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *KubernetesCoreV1ApiSleepAction) GetSeconds() int64 {
@@ -7859,7 +8389,7 @@ type KubernetesCoreV1ApiSecurityContext struct {
 
 func (x *KubernetesCoreV1ApiSecurityContext) Reset() {
 	*x = KubernetesCoreV1ApiSecurityContext{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[78]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7871,7 +8401,7 @@ func (x *KubernetesCoreV1ApiSecurityContext) String() string {
 func (*KubernetesCoreV1ApiSecurityContext) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSecurityContext) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[78]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7884,7 +8414,7 @@ func (x *KubernetesCoreV1ApiSecurityContext) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiSecurityContext.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSecurityContext) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{78}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *KubernetesCoreV1ApiSecurityContext) GetCapabilities() *KubernetesCoreV1ApiCapabilities {
@@ -7987,7 +8517,7 @@ type KubernetesCoreV1ApiCapabilities struct {
 
 func (x *KubernetesCoreV1ApiCapabilities) Reset() {
 	*x = KubernetesCoreV1ApiCapabilities{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[79]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7999,7 +8529,7 @@ func (x *KubernetesCoreV1ApiCapabilities) String() string {
 func (*KubernetesCoreV1ApiCapabilities) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[79]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8012,7 +8542,7 @@ func (x *KubernetesCoreV1ApiCapabilities) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiCapabilities.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiCapabilities) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{79}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *KubernetesCoreV1ApiCapabilities) GetAdd() []string {
@@ -8049,7 +8579,7 @@ type KubernetesCoreV1ApiSELinuxOptions struct {
 
 func (x *KubernetesCoreV1ApiSELinuxOptions) Reset() {
 	*x = KubernetesCoreV1ApiSELinuxOptions{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[80]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8061,7 +8591,7 @@ func (x *KubernetesCoreV1ApiSELinuxOptions) String() string {
 func (*KubernetesCoreV1ApiSELinuxOptions) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSELinuxOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[80]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8074,7 +8604,7 @@ func (x *KubernetesCoreV1ApiSELinuxOptions) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use KubernetesCoreV1ApiSELinuxOptions.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSELinuxOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{80}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *KubernetesCoreV1ApiSELinuxOptions) GetUser() string {
@@ -8135,7 +8665,7 @@ type KubernetesCoreV1ApiWindowsSecurityContextOptions struct {
 
 func (x *KubernetesCoreV1ApiWindowsSecurityContextOptions) Reset() {
 	*x = KubernetesCoreV1ApiWindowsSecurityContextOptions{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[81]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8147,7 +8677,7 @@ func (x *KubernetesCoreV1ApiWindowsSecurityContextOptions) String() string {
 func (*KubernetesCoreV1ApiWindowsSecurityContextOptions) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiWindowsSecurityContextOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[81]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8160,7 +8690,7 @@ func (x *KubernetesCoreV1ApiWindowsSecurityContextOptions) ProtoReflect() protor
 
 // Deprecated: Use KubernetesCoreV1ApiWindowsSecurityContextOptions.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiWindowsSecurityContextOptions) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{81}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *KubernetesCoreV1ApiWindowsSecurityContextOptions) GetGmsaCredentialSpecName() string {
@@ -8216,7 +8746,7 @@ type KubernetesCoreV1ApiSeccompProfile struct {
 
 func (x *KubernetesCoreV1ApiSeccompProfile) Reset() {
 	*x = KubernetesCoreV1ApiSeccompProfile{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[82]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8228,7 +8758,7 @@ func (x *KubernetesCoreV1ApiSeccompProfile) String() string {
 func (*KubernetesCoreV1ApiSeccompProfile) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSeccompProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[82]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8241,7 +8771,7 @@ func (x *KubernetesCoreV1ApiSeccompProfile) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use KubernetesCoreV1ApiSeccompProfile.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSeccompProfile) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{82}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *KubernetesCoreV1ApiSeccompProfile) GetType() string {
@@ -8279,7 +8809,7 @@ type KubernetesCoreV1ApiAppArmorProfile struct {
 
 func (x *KubernetesCoreV1ApiAppArmorProfile) Reset() {
 	*x = KubernetesCoreV1ApiAppArmorProfile{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[83]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8291,7 +8821,7 @@ func (x *KubernetesCoreV1ApiAppArmorProfile) String() string {
 func (*KubernetesCoreV1ApiAppArmorProfile) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiAppArmorProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[83]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8304,7 +8834,7 @@ func (x *KubernetesCoreV1ApiAppArmorProfile) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiAppArmorProfile.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiAppArmorProfile) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{83}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *KubernetesCoreV1ApiAppArmorProfile) GetType() string {
@@ -8459,7 +8989,7 @@ type KubernetesCoreV1ApiEphemeralContainer struct {
 
 func (x *KubernetesCoreV1ApiEphemeralContainer) Reset() {
 	*x = KubernetesCoreV1ApiEphemeralContainer{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[84]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8471,7 +9001,7 @@ func (x *KubernetesCoreV1ApiEphemeralContainer) String() string {
 func (*KubernetesCoreV1ApiEphemeralContainer) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiEphemeralContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[84]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8484,7 +9014,7 @@ func (x *KubernetesCoreV1ApiEphemeralContainer) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesCoreV1ApiEphemeralContainer.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiEphemeralContainer) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{84}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *KubernetesCoreV1ApiEphemeralContainer) GetName() string {
@@ -8789,7 +9319,7 @@ type KubernetesCoreV1ApiPodSecurityContext struct {
 
 func (x *KubernetesCoreV1ApiPodSecurityContext) Reset() {
 	*x = KubernetesCoreV1ApiPodSecurityContext{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[85]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8801,7 +9331,7 @@ func (x *KubernetesCoreV1ApiPodSecurityContext) String() string {
 func (*KubernetesCoreV1ApiPodSecurityContext) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodSecurityContext) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[85]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8814,7 +9344,7 @@ func (x *KubernetesCoreV1ApiPodSecurityContext) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesCoreV1ApiPodSecurityContext.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodSecurityContext) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{85}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *KubernetesCoreV1ApiPodSecurityContext) GetSeLinuxOptions() *KubernetesCoreV1ApiSELinuxOptions {
@@ -8923,7 +9453,7 @@ type KubernetesCoreV1ApiSysctl struct {
 
 func (x *KubernetesCoreV1ApiSysctl) Reset() {
 	*x = KubernetesCoreV1ApiSysctl{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[86]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8935,7 +9465,7 @@ func (x *KubernetesCoreV1ApiSysctl) String() string {
 func (*KubernetesCoreV1ApiSysctl) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiSysctl) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[86]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8948,7 +9478,7 @@ func (x *KubernetesCoreV1ApiSysctl) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiSysctl.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiSysctl) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{86}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *KubernetesCoreV1ApiSysctl) GetName() string {
@@ -8984,7 +9514,7 @@ type KubernetesCoreV1ApiAffinity struct {
 
 func (x *KubernetesCoreV1ApiAffinity) Reset() {
 	*x = KubernetesCoreV1ApiAffinity{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[87]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8996,7 +9526,7 @@ func (x *KubernetesCoreV1ApiAffinity) String() string {
 func (*KubernetesCoreV1ApiAffinity) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[87]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9009,7 +9539,7 @@ func (x *KubernetesCoreV1ApiAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiAffinity.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{87}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *KubernetesCoreV1ApiAffinity) GetNodeAffinity() *KubernetesCoreV1ApiNodeAffinity {
@@ -9061,7 +9591,7 @@ type KubernetesCoreV1ApiNodeAffinity struct {
 
 func (x *KubernetesCoreV1ApiNodeAffinity) Reset() {
 	*x = KubernetesCoreV1ApiNodeAffinity{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[88]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9073,7 +9603,7 @@ func (x *KubernetesCoreV1ApiNodeAffinity) String() string {
 func (*KubernetesCoreV1ApiNodeAffinity) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiNodeAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[88]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9086,7 +9616,7 @@ func (x *KubernetesCoreV1ApiNodeAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiNodeAffinity.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiNodeAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{88}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *KubernetesCoreV1ApiNodeAffinity) GetRequiredDuringSchedulingIgnoredDuringExecution() *KubernetesCoreV1ApiNodeSelector {
@@ -9118,7 +9648,7 @@ type KubernetesCoreV1ApiNodeSelector struct {
 
 func (x *KubernetesCoreV1ApiNodeSelector) Reset() {
 	*x = KubernetesCoreV1ApiNodeSelector{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[89]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9130,7 +9660,7 @@ func (x *KubernetesCoreV1ApiNodeSelector) String() string {
 func (*KubernetesCoreV1ApiNodeSelector) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiNodeSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[89]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9143,7 +9673,7 @@ func (x *KubernetesCoreV1ApiNodeSelector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiNodeSelector.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiNodeSelector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{89}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *KubernetesCoreV1ApiNodeSelector) GetNodeSelectorTerms() []*KubernetesCoreV1ApiNodeSelectorTerm {
@@ -9170,7 +9700,7 @@ type KubernetesCoreV1ApiNodeSelectorTerm struct {
 
 func (x *KubernetesCoreV1ApiNodeSelectorTerm) Reset() {
 	*x = KubernetesCoreV1ApiNodeSelectorTerm{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[90]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9182,7 +9712,7 @@ func (x *KubernetesCoreV1ApiNodeSelectorTerm) String() string {
 func (*KubernetesCoreV1ApiNodeSelectorTerm) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiNodeSelectorTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[90]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9195,7 +9725,7 @@ func (x *KubernetesCoreV1ApiNodeSelectorTerm) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use KubernetesCoreV1ApiNodeSelectorTerm.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiNodeSelectorTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{90}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *KubernetesCoreV1ApiNodeSelectorTerm) GetMatchExpressions() []*KubernetesCoreV1ApiNodeSelectorRequirement {
@@ -9236,7 +9766,7 @@ type KubernetesCoreV1ApiNodeSelectorRequirement struct {
 
 func (x *KubernetesCoreV1ApiNodeSelectorRequirement) Reset() {
 	*x = KubernetesCoreV1ApiNodeSelectorRequirement{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[91]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9248,7 +9778,7 @@ func (x *KubernetesCoreV1ApiNodeSelectorRequirement) String() string {
 func (*KubernetesCoreV1ApiNodeSelectorRequirement) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiNodeSelectorRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[91]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9261,7 +9791,7 @@ func (x *KubernetesCoreV1ApiNodeSelectorRequirement) ProtoReflect() protoreflect
 
 // Deprecated: Use KubernetesCoreV1ApiNodeSelectorRequirement.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiNodeSelectorRequirement) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{91}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *KubernetesCoreV1ApiNodeSelectorRequirement) GetKey() string {
@@ -9303,7 +9833,7 @@ type KubernetesCoreV1ApiPreferredSchedulingTerm struct {
 
 func (x *KubernetesCoreV1ApiPreferredSchedulingTerm) Reset() {
 	*x = KubernetesCoreV1ApiPreferredSchedulingTerm{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[92]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9315,7 +9845,7 @@ func (x *KubernetesCoreV1ApiPreferredSchedulingTerm) String() string {
 func (*KubernetesCoreV1ApiPreferredSchedulingTerm) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPreferredSchedulingTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[92]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9328,7 +9858,7 @@ func (x *KubernetesCoreV1ApiPreferredSchedulingTerm) ProtoReflect() protoreflect
 
 // Deprecated: Use KubernetesCoreV1ApiPreferredSchedulingTerm.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPreferredSchedulingTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{92}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *KubernetesCoreV1ApiPreferredSchedulingTerm) GetWeight() int32 {
@@ -9375,7 +9905,7 @@ type KubernetesCoreV1ApiPodAffinity struct {
 
 func (x *KubernetesCoreV1ApiPodAffinity) Reset() {
 	*x = KubernetesCoreV1ApiPodAffinity{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[93]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9387,7 +9917,7 @@ func (x *KubernetesCoreV1ApiPodAffinity) String() string {
 func (*KubernetesCoreV1ApiPodAffinity) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[93]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9400,7 +9930,7 @@ func (x *KubernetesCoreV1ApiPodAffinity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiPodAffinity.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{93}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *KubernetesCoreV1ApiPodAffinity) GetRequiredDuringSchedulingIgnoredDuringExecution() []*KubernetesCoreV1ApiPodAffinityTerm {
@@ -9473,7 +10003,7 @@ type KubernetesCoreV1ApiPodAffinityTerm struct {
 
 func (x *KubernetesCoreV1ApiPodAffinityTerm) Reset() {
 	*x = KubernetesCoreV1ApiPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[94]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9485,7 +10015,7 @@ func (x *KubernetesCoreV1ApiPodAffinityTerm) String() string {
 func (*KubernetesCoreV1ApiPodAffinityTerm) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[94]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9498,7 +10028,7 @@ func (x *KubernetesCoreV1ApiPodAffinityTerm) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiPodAffinityTerm.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{94}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *KubernetesCoreV1ApiPodAffinityTerm) GetLabelSelector() *KubernetesCoreV1ApiLabelSelector {
@@ -9561,7 +10091,7 @@ type KubernetesCoreV1ApiWeightedPodAffinityTerm struct {
 
 func (x *KubernetesCoreV1ApiWeightedPodAffinityTerm) Reset() {
 	*x = KubernetesCoreV1ApiWeightedPodAffinityTerm{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[95]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9573,7 +10103,7 @@ func (x *KubernetesCoreV1ApiWeightedPodAffinityTerm) String() string {
 func (*KubernetesCoreV1ApiWeightedPodAffinityTerm) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiWeightedPodAffinityTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[95]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9586,7 +10116,7 @@ func (x *KubernetesCoreV1ApiWeightedPodAffinityTerm) ProtoReflect() protoreflect
 
 // Deprecated: Use KubernetesCoreV1ApiWeightedPodAffinityTerm.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiWeightedPodAffinityTerm) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{95}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *KubernetesCoreV1ApiWeightedPodAffinityTerm) GetWeight() int32 {
@@ -9633,7 +10163,7 @@ type KubernetesCoreV1ApiPodAntiAffinity struct {
 
 func (x *KubernetesCoreV1ApiPodAntiAffinity) Reset() {
 	*x = KubernetesCoreV1ApiPodAntiAffinity{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[96]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9645,7 +10175,7 @@ func (x *KubernetesCoreV1ApiPodAntiAffinity) String() string {
 func (*KubernetesCoreV1ApiPodAntiAffinity) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodAntiAffinity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[96]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9658,7 +10188,7 @@ func (x *KubernetesCoreV1ApiPodAntiAffinity) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use KubernetesCoreV1ApiPodAntiAffinity.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodAntiAffinity) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{96}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *KubernetesCoreV1ApiPodAntiAffinity) GetRequiredDuringSchedulingIgnoredDuringExecution() []*KubernetesCoreV1ApiPodAffinityTerm {
@@ -9711,7 +10241,7 @@ type KubernetesCoreV1ApiToleration struct {
 
 func (x *KubernetesCoreV1ApiToleration) Reset() {
 	*x = KubernetesCoreV1ApiToleration{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[97]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9723,7 +10253,7 @@ func (x *KubernetesCoreV1ApiToleration) String() string {
 func (*KubernetesCoreV1ApiToleration) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiToleration) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[97]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9736,7 +10266,7 @@ func (x *KubernetesCoreV1ApiToleration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiToleration.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiToleration) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{97}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *KubernetesCoreV1ApiToleration) GetKey() string {
@@ -9790,7 +10320,7 @@ type KubernetesCoreV1ApiHostAlias struct {
 
 func (x *KubernetesCoreV1ApiHostAlias) Reset() {
 	*x = KubernetesCoreV1ApiHostAlias{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[98]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9802,7 +10332,7 @@ func (x *KubernetesCoreV1ApiHostAlias) String() string {
 func (*KubernetesCoreV1ApiHostAlias) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiHostAlias) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[98]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9815,7 +10345,7 @@ func (x *KubernetesCoreV1ApiHostAlias) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiHostAlias.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiHostAlias) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{98}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *KubernetesCoreV1ApiHostAlias) GetIp() string {
@@ -9857,7 +10387,7 @@ type KubernetesCoreV1ApiPodDNSConfig struct {
 
 func (x *KubernetesCoreV1ApiPodDNSConfig) Reset() {
 	*x = KubernetesCoreV1ApiPodDNSConfig{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[99]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9869,7 +10399,7 @@ func (x *KubernetesCoreV1ApiPodDNSConfig) String() string {
 func (*KubernetesCoreV1ApiPodDNSConfig) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodDNSConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[99]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9882,7 +10412,7 @@ func (x *KubernetesCoreV1ApiPodDNSConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiPodDNSConfig.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodDNSConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{99}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *KubernetesCoreV1ApiPodDNSConfig) GetNameservers() []string {
@@ -9921,7 +10451,7 @@ type KubernetesCoreV1ApiPodDNSConfigOption struct {
 
 func (x *KubernetesCoreV1ApiPodDNSConfigOption) Reset() {
 	*x = KubernetesCoreV1ApiPodDNSConfigOption{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[100]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9933,7 +10463,7 @@ func (x *KubernetesCoreV1ApiPodDNSConfigOption) String() string {
 func (*KubernetesCoreV1ApiPodDNSConfigOption) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodDNSConfigOption) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[100]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9946,7 +10476,7 @@ func (x *KubernetesCoreV1ApiPodDNSConfigOption) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesCoreV1ApiPodDNSConfigOption.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodDNSConfigOption) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{100}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *KubernetesCoreV1ApiPodDNSConfigOption) GetName() string {
@@ -9978,7 +10508,7 @@ type KubernetesCoreV1ApiPodReadinessGate struct {
 
 func (x *KubernetesCoreV1ApiPodReadinessGate) Reset() {
 	*x = KubernetesCoreV1ApiPodReadinessGate{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[101]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9990,7 +10520,7 @@ func (x *KubernetesCoreV1ApiPodReadinessGate) String() string {
 func (*KubernetesCoreV1ApiPodReadinessGate) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodReadinessGate) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[101]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10003,7 +10533,7 @@ func (x *KubernetesCoreV1ApiPodReadinessGate) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use KubernetesCoreV1ApiPodReadinessGate.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodReadinessGate) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{101}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *KubernetesCoreV1ApiPodReadinessGate) GetConditionType() string {
@@ -10115,7 +10645,7 @@ type KubernetesCoreV1ApiTopologySpreadConstraint struct {
 
 func (x *KubernetesCoreV1ApiTopologySpreadConstraint) Reset() {
 	*x = KubernetesCoreV1ApiTopologySpreadConstraint{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[102]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10127,7 +10657,7 @@ func (x *KubernetesCoreV1ApiTopologySpreadConstraint) String() string {
 func (*KubernetesCoreV1ApiTopologySpreadConstraint) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiTopologySpreadConstraint) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[102]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10140,7 +10670,7 @@ func (x *KubernetesCoreV1ApiTopologySpreadConstraint) ProtoReflect() protoreflec
 
 // Deprecated: Use KubernetesCoreV1ApiTopologySpreadConstraint.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiTopologySpreadConstraint) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{102}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *KubernetesCoreV1ApiTopologySpreadConstraint) GetMaxSkew() int32 {
@@ -10217,7 +10747,7 @@ type KubernetesCoreV1ApiPodOS struct {
 
 func (x *KubernetesCoreV1ApiPodOS) Reset() {
 	*x = KubernetesCoreV1ApiPodOS{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[103]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10229,7 +10759,7 @@ func (x *KubernetesCoreV1ApiPodOS) String() string {
 func (*KubernetesCoreV1ApiPodOS) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodOS) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[103]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10242,7 +10772,7 @@ func (x *KubernetesCoreV1ApiPodOS) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesCoreV1ApiPodOS.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodOS) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{103}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *KubernetesCoreV1ApiPodOS) GetName() string {
@@ -10267,7 +10797,7 @@ type KubernetesCoreV1ApiPodSchedulingGate struct {
 
 func (x *KubernetesCoreV1ApiPodSchedulingGate) Reset() {
 	*x = KubernetesCoreV1ApiPodSchedulingGate{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[104]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10279,7 +10809,7 @@ func (x *KubernetesCoreV1ApiPodSchedulingGate) String() string {
 func (*KubernetesCoreV1ApiPodSchedulingGate) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodSchedulingGate) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[104]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10292,7 +10822,7 @@ func (x *KubernetesCoreV1ApiPodSchedulingGate) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use KubernetesCoreV1ApiPodSchedulingGate.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodSchedulingGate) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{104}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *KubernetesCoreV1ApiPodSchedulingGate) GetName() string {
@@ -10358,7 +10888,7 @@ type KubernetesCoreV1ApiPodResourceClaim struct {
 
 func (x *KubernetesCoreV1ApiPodResourceClaim) Reset() {
 	*x = KubernetesCoreV1ApiPodResourceClaim{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[105]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10370,7 +10900,7 @@ func (x *KubernetesCoreV1ApiPodResourceClaim) String() string {
 func (*KubernetesCoreV1ApiPodResourceClaim) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodResourceClaim) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[105]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10383,7 +10913,7 @@ func (x *KubernetesCoreV1ApiPodResourceClaim) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use KubernetesCoreV1ApiPodResourceClaim.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodResourceClaim) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{105}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *KubernetesCoreV1ApiPodResourceClaim) GetName() string {
@@ -10423,7 +10953,7 @@ type KubernetesCoreV1ApiPodSchedulingGroup struct {
 
 func (x *KubernetesCoreV1ApiPodSchedulingGroup) Reset() {
 	*x = KubernetesCoreV1ApiPodSchedulingGroup{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[106]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10435,7 +10965,7 @@ func (x *KubernetesCoreV1ApiPodSchedulingGroup) String() string {
 func (*KubernetesCoreV1ApiPodSchedulingGroup) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiPodSchedulingGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[106]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10448,7 +10978,7 @@ func (x *KubernetesCoreV1ApiPodSchedulingGroup) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesCoreV1ApiPodSchedulingGroup.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiPodSchedulingGroup) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{106}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *KubernetesCoreV1ApiPodSchedulingGroup) GetPodGroupName() string {
@@ -10492,7 +11022,7 @@ type KubernetesCoreV1ApiEvictionResponder struct {
 
 func (x *KubernetesCoreV1ApiEvictionResponder) Reset() {
 	*x = KubernetesCoreV1ApiEvictionResponder{}
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[107]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10504,7 +11034,7 @@ func (x *KubernetesCoreV1ApiEvictionResponder) String() string {
 func (*KubernetesCoreV1ApiEvictionResponder) ProtoMessage() {}
 
 func (x *KubernetesCoreV1ApiEvictionResponder) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[107]
+	mi := &file_catalog_kubernetes_core_v1_api_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10517,7 +11047,7 @@ func (x *KubernetesCoreV1ApiEvictionResponder) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use KubernetesCoreV1ApiEvictionResponder.ProtoReflect.Descriptor instead.
 func (*KubernetesCoreV1ApiEvictionResponder) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{107}
+	return file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *KubernetesCoreV1ApiEvictionResponder) GetName() string {
@@ -10955,7 +11485,53 @@ const file_catalog_kubernetes_core_v1_api_proto_rawDesc = "" +
 	"0KubernetesCoreV1ApiPersistentVolumeClaimTemplate\x12Q\n" +
 	"\bmetadata\x18\x01 \x01(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiObjectMetaR\bmetadata\x12`\n" +
 	"\x04spec\x18\x02 \x01(\v2D.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpecB\x06\xbaH\x03\xc8\x01\x01R\x04spec\"\x1f\n" +
-	"\x1dKubernetesCoreV1ApiObjectMeta\"\x8d\a\n" +
+	"\x1dKubernetesCoreV1ApiObjectMeta\"\xec\x02\n" +
+	"(KubernetesCoreV1ApiPersistentVolumeClaim\x12\x1f\n" +
+	"\vapi_version\x18\x01 \x01(\tR\n" +
+	"apiVersion\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12Q\n" +
+	"\bmetadata\x18\x03 \x01(\v25.dev.planton.kubernetes.KubernetesCoreV1ApiObjectMetaR\bmetadata\x12X\n" +
+	"\x04spec\x18\x04 \x01(\v2D.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpecR\x04spec\x12^\n" +
+	"\x06status\x18\x05 \x01(\v2F.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatusR\x06status\"\xa5\t\n" +
+	".KubernetesCoreV1ApiPersistentVolumeClaimStatus\x12\x14\n" +
+	"\x05phase\x18\x01 \x01(\tR\x05phase\x12!\n" +
+	"\faccess_modes\x18\x02 \x03(\tR\vaccessModes\x12p\n" +
+	"\bcapacity\x18\x03 \x03(\v2T.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.CapacityEntryR\bcapacity\x12i\n" +
+	"\n" +
+	"conditions\x18\x04 \x03(\v2I.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimConditionR\n" +
+	"conditions\x12\x8f\x01\n" +
+	"\x13allocated_resources\x18\x05 \x03(\v2^.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourcesEntryR\x12allocatedResources\x12\xa5\x01\n" +
+	"\x1ballocated_resource_statuses\x18\x06 \x03(\v2e.dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourceStatusesEntryR\x19allocatedResourceStatuses\x12S\n" +
+	"$current_volume_attributes_class_name\x18\a \x01(\tH\x00R currentVolumeAttributesClassName\x88\x01\x01\x12o\n" +
+	"\x14modify_volume_status\x18\b \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiModifyVolumeStatusR\x12modifyVolumeStatus\x12b\n" +
+	"\rhealth_status\x18\t \x01(\v2=.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthStatusR\fhealthStatus\x1a;\n" +
+	"\rCapacityEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aE\n" +
+	"\x17AllocatedResourcesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aL\n" +
+	"\x1eAllocatedResourceStatusesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B'\n" +
+	"%_current_volume_attributes_class_name\"\xfd\x01\n" +
+	"1KubernetesCoreV1ApiPersistentVolumeClaimCondition\x12\x1b\n" +
+	"\x04type\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04type\x12\x1f\n" +
+	"\x06status\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06status\x12&\n" +
+	"\x0flast_probe_time\x18\x03 \x01(\tR\rlastProbeTime\x120\n" +
+	"\x14last_transition_time\x18\x04 \x01(\tR\x12lastTransitionTime\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x18\n" +
+	"\amessage\x18\x06 \x01(\tR\amessage\"\x96\x01\n" +
+	"%KubernetesCoreV1ApiModifyVolumeStatus\x12L\n" +
+	"#target_volume_attributes_class_name\x18\x01 \x01(\tR\x1ftargetVolumeAttributesClassName\x12\x1f\n" +
+	"\x06status\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06status\"\xc8\x01\n" +
+	"%KubernetesCoreV1ApiVolumeHealthStatus\x12m\n" +
+	"\x11health_conditions\x18\x01 \x03(\v2@.dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthConditionR\x10healthConditions\x120\n" +
+	"\x14last_transition_time\x18\x02 \x01(\tR\x12lastTransitionTime\"\x86\x01\n" +
+	"(KubernetesCoreV1ApiVolumeHealthCondition\x12\x1f\n" +
+	"\x06status\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06status\x12\x1f\n" +
+	"\x06reason\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06reason\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\"\x8d\a\n" +
 	",KubernetesCoreV1ApiPersistentVolumeClaimSpec\x12k\n" +
 	"\faccess_modes\x18\x01 \x03(\tBH\xbaHE\x92\x01B\"@r>R\rReadWriteOnceR\fReadOnlyManyR\rReadWriteManyR\x10ReadWriteOncePodR\vaccessModes\x12T\n" +
 	"\bselector\x18\x02 \x01(\v28.dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelectorR\bselector\x12c\n" +
@@ -11425,7 +12001,7 @@ func file_catalog_kubernetes_core_v1_api_proto_rawDescGZIP() []byte {
 	return file_catalog_kubernetes_core_v1_api_proto_rawDescData
 }
 
-var file_catalog_kubernetes_core_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 118)
+var file_catalog_kubernetes_core_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 127)
 var file_catalog_kubernetes_core_v1_api_proto_goTypes = []any{
 	(*KubernetesCoreV1ApiPodSpec)(nil),                           // 0: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec
 	(*KubernetesCoreV1ApiVolume)(nil),                            // 1: dev.planton.kubernetes.KubernetesCoreV1ApiVolume
@@ -11474,102 +12050,111 @@ var file_catalog_kubernetes_core_v1_api_proto_goTypes = []any{
 	(*KubernetesCoreV1ApiEphemeralVolumeSource)(nil),             // 44: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralVolumeSource
 	(*KubernetesCoreV1ApiPersistentVolumeClaimTemplate)(nil),     // 45: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimTemplate
 	(*KubernetesCoreV1ApiObjectMeta)(nil),                        // 46: dev.planton.kubernetes.KubernetesCoreV1ApiObjectMeta
-	(*KubernetesCoreV1ApiPersistentVolumeClaimSpec)(nil),         // 47: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
-	(*KubernetesCoreV1ApiVolumeResourceRequirements)(nil),        // 48: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements
-	(*KubernetesCoreV1ApiTypedLocalObjectReference)(nil),         // 49: dev.planton.kubernetes.KubernetesCoreV1ApiTypedLocalObjectReference
-	(*KubernetesCoreV1ApiTypedObjectReference)(nil),              // 50: dev.planton.kubernetes.KubernetesCoreV1ApiTypedObjectReference
-	(*KubernetesCoreV1ApiImageVolumeSource)(nil),                 // 51: dev.planton.kubernetes.KubernetesCoreV1ApiImageVolumeSource
-	(*KubernetesCoreV1ApiContainer)(nil),                         // 52: dev.planton.kubernetes.KubernetesCoreV1ApiContainer
-	(*KubernetesCoreV1ApiContainerPort)(nil),                     // 53: dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
-	(*KubernetesCoreV1ApiEnvFromSource)(nil),                     // 54: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
-	(*KubernetesCoreV1ApiConfigMapEnvSource)(nil),                // 55: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource
-	(*KubernetesCoreV1ApiSecretEnvSource)(nil),                   // 56: dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource
-	(*KubernetesCoreV1ApiEnvVar)(nil),                            // 57: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
-	(*KubernetesCoreV1ApiEnvVarSource)(nil),                      // 58: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource
-	(*KubernetesCoreV1ApiConfigMapKeySelector)(nil),              // 59: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector
-	(*KubernetesCoreV1ApiSecretKeySelector)(nil),                 // 60: dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector
-	(*KubernetesCoreV1ApiFileKeySelector)(nil),                   // 61: dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
-	(*KubernetesCoreV1ApiResourceRequirements)(nil),              // 62: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	(*KubernetesCoreV1ApiResourceClaim)(nil),                     // 63: dev.planton.kubernetes.KubernetesCoreV1ApiResourceClaim
-	(*KubernetesCoreV1ApiContainerResizePolicy)(nil),             // 64: dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
-	(*KubernetesCoreV1ApiContainerRestartRule)(nil),              // 65: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
-	(*KubernetesCoreV1ApiContainerRestartRuleOnExitCodes)(nil),   // 66: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleOnExitCodes
-	(*KubernetesCoreV1ApiVolumeMount)(nil),                       // 67: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
-	(*KubernetesCoreV1ApiVolumeDevice)(nil),                      // 68: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
-	(*KubernetesCoreV1ApiProbe)(nil),                             // 69: dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	(*KubernetesCoreV1ApiExecAction)(nil),                        // 70: dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
-	(*KubernetesCoreV1ApiHTTPGetAction)(nil),                     // 71: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
-	(*KubernetesCoreV1ApiHTTPHeader)(nil),                        // 72: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPHeader
-	(*KubernetesCoreV1ApiTCPSocketAction)(nil),                   // 73: dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
-	(*KubernetesCoreV1ApiGRPCAction)(nil),                        // 74: dev.planton.kubernetes.KubernetesCoreV1ApiGRPCAction
-	(*KubernetesCoreV1ApiLifecycle)(nil),                         // 75: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
-	(*KubernetesCoreV1ApiLifecycleHandler)(nil),                  // 76: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
-	(*KubernetesCoreV1ApiSleepAction)(nil),                       // 77: dev.planton.kubernetes.KubernetesCoreV1ApiSleepAction
-	(*KubernetesCoreV1ApiSecurityContext)(nil),                   // 78: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	(*KubernetesCoreV1ApiCapabilities)(nil),                      // 79: dev.planton.kubernetes.KubernetesCoreV1ApiCapabilities
-	(*KubernetesCoreV1ApiSELinuxOptions)(nil),                    // 80: dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
-	(*KubernetesCoreV1ApiWindowsSecurityContextOptions)(nil),     // 81: dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
-	(*KubernetesCoreV1ApiSeccompProfile)(nil),                    // 82: dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
-	(*KubernetesCoreV1ApiAppArmorProfile)(nil),                   // 83: dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
-	(*KubernetesCoreV1ApiEphemeralContainer)(nil),                // 84: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer
-	(*KubernetesCoreV1ApiPodSecurityContext)(nil),                // 85: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
-	(*KubernetesCoreV1ApiSysctl)(nil),                            // 86: dev.planton.kubernetes.KubernetesCoreV1ApiSysctl
-	(*KubernetesCoreV1ApiAffinity)(nil),                          // 87: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	(*KubernetesCoreV1ApiNodeAffinity)(nil),                      // 88: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity
-	(*KubernetesCoreV1ApiNodeSelector)(nil),                      // 89: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector
-	(*KubernetesCoreV1ApiNodeSelectorTerm)(nil),                  // 90: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
-	(*KubernetesCoreV1ApiNodeSelectorRequirement)(nil),           // 91: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
-	(*KubernetesCoreV1ApiPreferredSchedulingTerm)(nil),           // 92: dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm
-	(*KubernetesCoreV1ApiPodAffinity)(nil),                       // 93: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity
-	(*KubernetesCoreV1ApiPodAffinityTerm)(nil),                   // 94: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
-	(*KubernetesCoreV1ApiWeightedPodAffinityTerm)(nil),           // 95: dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
-	(*KubernetesCoreV1ApiPodAntiAffinity)(nil),                   // 96: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity
-	(*KubernetesCoreV1ApiToleration)(nil),                        // 97: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	(*KubernetesCoreV1ApiHostAlias)(nil),                         // 98: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
-	(*KubernetesCoreV1ApiPodDNSConfig)(nil),                      // 99: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
-	(*KubernetesCoreV1ApiPodDNSConfigOption)(nil),                // 100: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigOption
-	(*KubernetesCoreV1ApiPodReadinessGate)(nil),                  // 101: dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
-	(*KubernetesCoreV1ApiTopologySpreadConstraint)(nil),          // 102: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	(*KubernetesCoreV1ApiPodOS)(nil),                             // 103: dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
-	(*KubernetesCoreV1ApiPodSchedulingGate)(nil),                 // 104: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
-	(*KubernetesCoreV1ApiPodResourceClaim)(nil),                  // 105: dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
-	(*KubernetesCoreV1ApiPodSchedulingGroup)(nil),                // 106: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
-	(*KubernetesCoreV1ApiEvictionResponder)(nil),                 // 107: dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
-	nil,                         // 108: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.NodeSelectorEntry
-	nil,                         // 109: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.OverheadEntry
-	nil,                         // 110: dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.OptionsEntry
-	nil,                         // 111: dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.MatchLabelsEntry
-	nil,                         // 112: dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.UserAnnotationsEntry
-	nil,                         // 113: dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.VolumeAttributesEntry
-	nil,                         // 114: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.LimitsEntry
-	nil,                         // 115: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.RequestsEntry
-	nil,                         // 116: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.LimitsEntry
-	nil,                         // 117: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.RequestsEntry
-	(*v1.StringValueOrRef)(nil), // 118: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*KubernetesCoreV1ApiPersistentVolumeClaim)(nil),             // 47: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim
+	(*KubernetesCoreV1ApiPersistentVolumeClaimStatus)(nil),       // 48: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus
+	(*KubernetesCoreV1ApiPersistentVolumeClaimCondition)(nil),    // 49: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimCondition
+	(*KubernetesCoreV1ApiModifyVolumeStatus)(nil),                // 50: dev.planton.kubernetes.KubernetesCoreV1ApiModifyVolumeStatus
+	(*KubernetesCoreV1ApiVolumeHealthStatus)(nil),                // 51: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthStatus
+	(*KubernetesCoreV1ApiVolumeHealthCondition)(nil),             // 52: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthCondition
+	(*KubernetesCoreV1ApiPersistentVolumeClaimSpec)(nil),         // 53: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	(*KubernetesCoreV1ApiVolumeResourceRequirements)(nil),        // 54: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements
+	(*KubernetesCoreV1ApiTypedLocalObjectReference)(nil),         // 55: dev.planton.kubernetes.KubernetesCoreV1ApiTypedLocalObjectReference
+	(*KubernetesCoreV1ApiTypedObjectReference)(nil),              // 56: dev.planton.kubernetes.KubernetesCoreV1ApiTypedObjectReference
+	(*KubernetesCoreV1ApiImageVolumeSource)(nil),                 // 57: dev.planton.kubernetes.KubernetesCoreV1ApiImageVolumeSource
+	(*KubernetesCoreV1ApiContainer)(nil),                         // 58: dev.planton.kubernetes.KubernetesCoreV1ApiContainer
+	(*KubernetesCoreV1ApiContainerPort)(nil),                     // 59: dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
+	(*KubernetesCoreV1ApiEnvFromSource)(nil),                     // 60: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
+	(*KubernetesCoreV1ApiConfigMapEnvSource)(nil),                // 61: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource
+	(*KubernetesCoreV1ApiSecretEnvSource)(nil),                   // 62: dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource
+	(*KubernetesCoreV1ApiEnvVar)(nil),                            // 63: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
+	(*KubernetesCoreV1ApiEnvVarSource)(nil),                      // 64: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource
+	(*KubernetesCoreV1ApiConfigMapKeySelector)(nil),              // 65: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector
+	(*KubernetesCoreV1ApiSecretKeySelector)(nil),                 // 66: dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector
+	(*KubernetesCoreV1ApiFileKeySelector)(nil),                   // 67: dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
+	(*KubernetesCoreV1ApiResourceRequirements)(nil),              // 68: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	(*KubernetesCoreV1ApiResourceClaim)(nil),                     // 69: dev.planton.kubernetes.KubernetesCoreV1ApiResourceClaim
+	(*KubernetesCoreV1ApiContainerResizePolicy)(nil),             // 70: dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	(*KubernetesCoreV1ApiContainerRestartRule)(nil),              // 71: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	(*KubernetesCoreV1ApiContainerRestartRuleOnExitCodes)(nil),   // 72: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleOnExitCodes
+	(*KubernetesCoreV1ApiVolumeMount)(nil),                       // 73: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
+	(*KubernetesCoreV1ApiVolumeDevice)(nil),                      // 74: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	(*KubernetesCoreV1ApiProbe)(nil),                             // 75: dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	(*KubernetesCoreV1ApiExecAction)(nil),                        // 76: dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
+	(*KubernetesCoreV1ApiHTTPGetAction)(nil),                     // 77: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
+	(*KubernetesCoreV1ApiHTTPHeader)(nil),                        // 78: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPHeader
+	(*KubernetesCoreV1ApiTCPSocketAction)(nil),                   // 79: dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
+	(*KubernetesCoreV1ApiGRPCAction)(nil),                        // 80: dev.planton.kubernetes.KubernetesCoreV1ApiGRPCAction
+	(*KubernetesCoreV1ApiLifecycle)(nil),                         // 81: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	(*KubernetesCoreV1ApiLifecycleHandler)(nil),                  // 82: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
+	(*KubernetesCoreV1ApiSleepAction)(nil),                       // 83: dev.planton.kubernetes.KubernetesCoreV1ApiSleepAction
+	(*KubernetesCoreV1ApiSecurityContext)(nil),                   // 84: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*KubernetesCoreV1ApiCapabilities)(nil),                      // 85: dev.planton.kubernetes.KubernetesCoreV1ApiCapabilities
+	(*KubernetesCoreV1ApiSELinuxOptions)(nil),                    // 86: dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
+	(*KubernetesCoreV1ApiWindowsSecurityContextOptions)(nil),     // 87: dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
+	(*KubernetesCoreV1ApiSeccompProfile)(nil),                    // 88: dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
+	(*KubernetesCoreV1ApiAppArmorProfile)(nil),                   // 89: dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
+	(*KubernetesCoreV1ApiEphemeralContainer)(nil),                // 90: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer
+	(*KubernetesCoreV1ApiPodSecurityContext)(nil),                // 91: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	(*KubernetesCoreV1ApiSysctl)(nil),                            // 92: dev.planton.kubernetes.KubernetesCoreV1ApiSysctl
+	(*KubernetesCoreV1ApiAffinity)(nil),                          // 93: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	(*KubernetesCoreV1ApiNodeAffinity)(nil),                      // 94: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity
+	(*KubernetesCoreV1ApiNodeSelector)(nil),                      // 95: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector
+	(*KubernetesCoreV1ApiNodeSelectorTerm)(nil),                  // 96: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
+	(*KubernetesCoreV1ApiNodeSelectorRequirement)(nil),           // 97: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
+	(*KubernetesCoreV1ApiPreferredSchedulingTerm)(nil),           // 98: dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm
+	(*KubernetesCoreV1ApiPodAffinity)(nil),                       // 99: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity
+	(*KubernetesCoreV1ApiPodAffinityTerm)(nil),                   // 100: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
+	(*KubernetesCoreV1ApiWeightedPodAffinityTerm)(nil),           // 101: dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
+	(*KubernetesCoreV1ApiPodAntiAffinity)(nil),                   // 102: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity
+	(*KubernetesCoreV1ApiToleration)(nil),                        // 103: dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	(*KubernetesCoreV1ApiHostAlias)(nil),                         // 104: dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	(*KubernetesCoreV1ApiPodDNSConfig)(nil),                      // 105: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	(*KubernetesCoreV1ApiPodDNSConfigOption)(nil),                // 106: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigOption
+	(*KubernetesCoreV1ApiPodReadinessGate)(nil),                  // 107: dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	(*KubernetesCoreV1ApiTopologySpreadConstraint)(nil),          // 108: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	(*KubernetesCoreV1ApiPodOS)(nil),                             // 109: dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	(*KubernetesCoreV1ApiPodSchedulingGate)(nil),                 // 110: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	(*KubernetesCoreV1ApiPodResourceClaim)(nil),                  // 111: dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	(*KubernetesCoreV1ApiPodSchedulingGroup)(nil),                // 112: dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	(*KubernetesCoreV1ApiEvictionResponder)(nil),                 // 113: dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	nil,                         // 114: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.NodeSelectorEntry
+	nil,                         // 115: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.OverheadEntry
+	nil,                         // 116: dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.OptionsEntry
+	nil,                         // 117: dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.MatchLabelsEntry
+	nil,                         // 118: dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.UserAnnotationsEntry
+	nil,                         // 119: dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.VolumeAttributesEntry
+	nil,                         // 120: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.CapacityEntry
+	nil,                         // 121: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourcesEntry
+	nil,                         // 122: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourceStatusesEntry
+	nil,                         // 123: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.LimitsEntry
+	nil,                         // 124: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.RequestsEntry
+	nil,                         // 125: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.LimitsEntry
+	nil,                         // 126: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.RequestsEntry
+	(*v1.StringValueOrRef)(nil), // 127: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_kubernetes_core_v1_api_proto_depIdxs = []int32{
 	1,   // 0: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.volumes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolume
-	52,  // 1: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.init_containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
-	52,  // 2: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
-	84,  // 3: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.ephemeral_containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer
-	108, // 4: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.NodeSelectorEntry
-	118, // 5: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	85,  // 6: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
+	58,  // 1: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.init_containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
+	58,  // 2: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainer
+	90,  // 3: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.ephemeral_containers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer
+	114, // 4: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.node_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.NodeSelectorEntry
+	127, // 5: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.service_account_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	91,  // 6: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext
 	11,  // 7: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.image_pull_secrets:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
-	87,  // 8: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
-	97,  // 9: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	98,  // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
-	118, // 11: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	99,  // 12: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
-	101, // 13: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.readiness_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
-	109, // 14: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.overhead:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.OverheadEntry
-	102, // 15: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
-	103, // 16: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.os:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
-	104, // 17: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.scheduling_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
-	105, // 18: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.resource_claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
-	62,  // 19: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	106, // 20: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.scheduling_group:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
-	107, // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.eviction_responders:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
+	93,  // 8: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAffinity
+	103, // 9: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	104, // 10: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.host_aliases:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostAlias
+	127, // 11: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.priority_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	105, // 12: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.dns_config:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig
+	107, // 13: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.readiness_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodReadinessGate
+	115, // 14: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.overhead:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.OverheadEntry
+	108, // 15: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.topology_spread_constraints:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint
+	109, // 16: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.os:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodOS
+	110, // 17: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.scheduling_gates:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGate
+	111, // 18: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.resource_claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodResourceClaim
+	68,  // 19: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	112, // 20: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.scheduling_group:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodSchedulingGroup
+	113, // 21: dev.planton.kubernetes.KubernetesCoreV1ApiPodSpec.eviction_responders:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEvictionResponder
 	2,   // 22: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.host_path:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHostPathVolumeSource
 	3,   // 23: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.empty_dir:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEmptyDirVolumeSource
 	4,   // 24: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.gce_persistent_disk:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiGCEPersistentDiskVolumeSource
@@ -11599,22 +12184,22 @@ var file_catalog_kubernetes_core_v1_api_proto_depIdxs = []int32{
 	42,  // 48: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.storageos:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiStorageOSVolumeSource
 	43,  // 49: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.csi:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource
 	44,  // 50: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.ephemeral:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralVolumeSource
-	51,  // 51: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.image:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiImageVolumeSource
-	118, // 52: dev.planton.kubernetes.KubernetesCoreV1ApiSecretVolumeSource.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	57,  // 51: dev.planton.kubernetes.KubernetesCoreV1ApiVolume.image:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiImageVolumeSource
+	127, // 52: dev.planton.kubernetes.KubernetesCoreV1ApiSecretVolumeSource.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,   // 53: dev.planton.kubernetes.KubernetesCoreV1ApiSecretVolumeSource.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiKeyToPath
 	11,  // 54: dev.planton.kubernetes.KubernetesCoreV1ApiISCSIVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
-	118, // 55: dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	118, // 56: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimVolumeSource.claim_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 55: dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 56: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimVolumeSource.claim_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11,  // 57: dev.planton.kubernetes.KubernetesCoreV1ApiRBDVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
 	11,  // 58: dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
-	110, // 59: dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.OptionsEntry
+	116, // 59: dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiFlexVolumeSource.OptionsEntry
 	11,  // 60: dev.planton.kubernetes.KubernetesCoreV1ApiCinderVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
 	11,  // 61: dev.planton.kubernetes.KubernetesCoreV1ApiCephFSVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
 	20,  // 62: dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIVolumeSource.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIVolumeFile
 	21,  // 63: dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIVolumeFile.field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiObjectFieldSelector
 	22,  // 64: dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIVolumeFile.resource_field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceFieldSelector
-	118, // 65: dev.planton.kubernetes.KubernetesCoreV1ApiAzureFileVolumeSource.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	118, // 66: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapVolumeSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 65: dev.planton.kubernetes.KubernetesCoreV1ApiAzureFileVolumeSource.secret_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 66: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapVolumeSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,   // 67: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapVolumeSource.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiKeyToPath
 	31,  // 68: dev.planton.kubernetes.KubernetesCoreV1ApiProjectedVolumeSource.sources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeProjection
 	32,  // 69: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeProjection.secret:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretProjection
@@ -11623,115 +12208,125 @@ var file_catalog_kubernetes_core_v1_api_proto_depIdxs = []int32{
 	35,  // 72: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeProjection.service_account_token:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiServiceAccountTokenProjection
 	36,  // 73: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeProjection.cluster_trust_bundle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiClusterTrustBundleProjection
 	39,  // 74: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeProjection.pod_certificate:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection
-	118, // 75: dev.planton.kubernetes.KubernetesCoreV1ApiSecretProjection.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 75: dev.planton.kubernetes.KubernetesCoreV1ApiSecretProjection.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,   // 76: dev.planton.kubernetes.KubernetesCoreV1ApiSecretProjection.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiKeyToPath
 	20,  // 77: dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIProjection.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiDownwardAPIVolumeFile
-	118, // 78: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapProjection.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 78: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapProjection.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	8,   // 79: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapProjection.items:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiKeyToPath
 	37,  // 80: dev.planton.kubernetes.KubernetesCoreV1ApiClusterTrustBundleProjection.label_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
-	111, // 81: dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.match_labels:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.MatchLabelsEntry
+	117, // 81: dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.match_labels:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.MatchLabelsEntry
 	38,  // 82: dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector.match_expressions:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelectorRequirement
-	112, // 83: dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.user_annotations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.UserAnnotationsEntry
+	118, // 83: dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.user_annotations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodCertificateProjection.UserAnnotationsEntry
 	11,  // 84: dev.planton.kubernetes.KubernetesCoreV1ApiScaleIOVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
 	11,  // 85: dev.planton.kubernetes.KubernetesCoreV1ApiStorageOSVolumeSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
-	113, // 86: dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.volume_attributes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.VolumeAttributesEntry
+	119, // 86: dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.volume_attributes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.VolumeAttributesEntry
 	11,  // 87: dev.planton.kubernetes.KubernetesCoreV1ApiCSIVolumeSource.node_publish_secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
 	45,  // 88: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralVolumeSource.volume_claim_template:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimTemplate
 	46,  // 89: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimTemplate.metadata:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiObjectMeta
-	47,  // 90: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
-	37,  // 91: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
-	48,  // 92: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements
-	118, // 93: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.storage_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	49,  // 94: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.data_source:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTypedLocalObjectReference
-	50,  // 95: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.data_source_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTypedObjectReference
-	114, // 96: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.limits:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.LimitsEntry
-	115, // 97: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.requests:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.RequestsEntry
-	53,  // 98: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.ports:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
-	54,  // 99: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
-	57,  // 100: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
-	62,  // 101: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	64,  // 102: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
-	65,  // 103: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
-	67,  // 104: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
-	68,  // 105: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
-	69,  // 106: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	69,  // 107: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	69,  // 108: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	75,  // 109: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
-	78,  // 110: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	55,  // 111: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource
-	56,  // 112: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource
-	118, // 113: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	118, // 114: dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	58,  // 115: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar.value_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource
-	21,  // 116: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiObjectFieldSelector
-	22,  // 117: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.resource_field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceFieldSelector
-	59,  // 118: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.config_map_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector
-	60,  // 119: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.secret_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector
-	61,  // 120: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.file_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
-	118, // 121: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	118, // 122: dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	116, // 123: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.limits:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.LimitsEntry
-	117, // 124: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.requests:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.RequestsEntry
-	63,  // 125: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceClaim
-	66,  // 126: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule.exit_codes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleOnExitCodes
-	70,  // 127: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.exec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
-	71,  // 128: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.http_get:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
-	73,  // 129: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.tcp_socket:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
-	74,  // 130: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.grpc:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiGRPCAction
-	72,  // 131: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction.http_headers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPHeader
-	76,  // 132: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.post_start:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
-	76,  // 133: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.pre_stop:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
-	70,  // 134: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.exec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
-	71,  // 135: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.http_get:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
-	73,  // 136: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.tcp_socket:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
-	77,  // 137: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.sleep:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSleepAction
-	79,  // 138: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.capabilities:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiCapabilities
-	80,  // 139: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.se_linux_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
-	81,  // 140: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.windows_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
-	82,  // 141: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
-	83,  // 142: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.app_armor_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
-	53,  // 143: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.ports:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
-	54,  // 144: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
-	57,  // 145: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
-	62,  // 146: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	64,  // 147: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
-	65,  // 148: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
-	67,  // 149: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
-	68,  // 150: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
-	69,  // 151: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	69,  // 152: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	69,  // 153: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
-	75,  // 154: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
-	78,  // 155: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
-	80,  // 156: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.se_linux_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
-	81,  // 157: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.windows_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
-	86,  // 158: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.sysctls:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSysctl
-	82,  // 159: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
-	83,  // 160: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.app_armor_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
-	88,  // 161: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.node_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity
-	93,  // 162: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.pod_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity
-	96,  // 163: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.pod_anti_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity
-	89,  // 164: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector
-	92,  // 165: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm
-	90,  // 166: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector.node_selector_terms:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
-	91,  // 167: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm.match_expressions:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
-	91,  // 168: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm.match_fields:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
-	90,  // 169: dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm.preference:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
-	94,  // 170: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
-	95,  // 171: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
-	37,  // 172: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm.label_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
-	37,  // 173: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm.namespace_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
-	94,  // 174: dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm.pod_affinity_term:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
-	94,  // 175: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
-	95,  // 176: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
-	100, // 177: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig.options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigOption
-	37,  // 178: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.label_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
-	179, // [179:179] is the sub-list for method output_type
-	179, // [179:179] is the sub-list for method input_type
-	179, // [179:179] is the sub-list for extension type_name
-	179, // [179:179] is the sub-list for extension extendee
-	0,   // [0:179] is the sub-list for field type_name
+	53,  // 90: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimTemplate.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	46,  // 91: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim.metadata:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiObjectMeta
+	53,  // 92: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim.spec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec
+	48,  // 93: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaim.status:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus
+	120, // 94: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.capacity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.CapacityEntry
+	49,  // 95: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.conditions:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimCondition
+	121, // 96: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.allocated_resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourcesEntry
+	122, // 97: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.allocated_resource_statuses:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.AllocatedResourceStatusesEntry
+	50,  // 98: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.modify_volume_status:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiModifyVolumeStatus
+	51,  // 99: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimStatus.health_status:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthStatus
+	52,  // 100: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthStatus.health_conditions:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeHealthCondition
+	37,  // 101: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
+	54,  // 102: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements
+	127, // 103: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.storage_class_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	55,  // 104: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.data_source:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTypedLocalObjectReference
+	56,  // 105: dev.planton.kubernetes.KubernetesCoreV1ApiPersistentVolumeClaimSpec.data_source_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTypedObjectReference
+	123, // 106: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.limits:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.LimitsEntry
+	124, // 107: dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.requests:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeResourceRequirements.RequestsEntry
+	59,  // 108: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.ports:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
+	60,  // 109: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
+	63,  // 110: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
+	68,  // 111: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	70,  // 112: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	71,  // 113: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	73,  // 114: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
+	74,  // 115: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	75,  // 116: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	75,  // 117: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	75,  // 118: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	81,  // 119: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	84,  // 120: dev.planton.kubernetes.KubernetesCoreV1ApiContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	61,  // 121: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource.config_map_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource
+	62,  // 122: dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource.secret_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource
+	127, // 123: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapEnvSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 124: dev.planton.kubernetes.KubernetesCoreV1ApiSecretEnvSource.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	64,  // 125: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar.value_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource
+	21,  // 126: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiObjectFieldSelector
+	22,  // 127: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.resource_field_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceFieldSelector
+	65,  // 128: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.config_map_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector
+	66,  // 129: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.secret_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector
+	67,  // 130: dev.planton.kubernetes.KubernetesCoreV1ApiEnvVarSource.file_key_ref:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiFileKeySelector
+	127, // 131: dev.planton.kubernetes.KubernetesCoreV1ApiConfigMapKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	127, // 132: dev.planton.kubernetes.KubernetesCoreV1ApiSecretKeySelector.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	125, // 133: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.limits:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.LimitsEntry
+	126, // 134: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.requests:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.RequestsEntry
+	69,  // 135: dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.claims:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceClaim
+	72,  // 136: dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule.exit_codes:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRuleOnExitCodes
+	76,  // 137: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.exec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
+	77,  // 138: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.http_get:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
+	79,  // 139: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.tcp_socket:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
+	80,  // 140: dev.planton.kubernetes.KubernetesCoreV1ApiProbe.grpc:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiGRPCAction
+	78,  // 141: dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction.http_headers:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPHeader
+	82,  // 142: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.post_start:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
+	82,  // 143: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle.pre_stop:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler
+	76,  // 144: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.exec:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiExecAction
+	77,  // 145: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.http_get:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiHTTPGetAction
+	79,  // 146: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.tcp_socket:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiTCPSocketAction
+	83,  // 147: dev.planton.kubernetes.KubernetesCoreV1ApiLifecycleHandler.sleep:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSleepAction
+	85,  // 148: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.capabilities:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiCapabilities
+	86,  // 149: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.se_linux_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
+	87,  // 150: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.windows_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
+	88,  // 151: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
+	89,  // 152: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext.app_armor_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
+	59,  // 153: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.ports:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerPort
+	60,  // 154: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.env_from:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvFromSource
+	63,  // 155: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.env:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiEnvVar
+	68,  // 156: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	70,  // 157: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.resize_policy:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerResizePolicy
+	71,  // 158: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.restart_policy_rules:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiContainerRestartRule
+	73,  // 159: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.volume_mounts:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeMount
+	74,  // 160: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.volume_devices:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiVolumeDevice
+	75,  // 161: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.liveness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	75,  // 162: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.readiness_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	75,  // 163: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.startup_probe:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiProbe
+	81,  // 164: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.lifecycle:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLifecycle
+	84,  // 165: dev.planton.kubernetes.KubernetesCoreV1ApiEphemeralContainer.security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	86,  // 166: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.se_linux_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSELinuxOptions
+	87,  // 167: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.windows_options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWindowsSecurityContextOptions
+	92,  // 168: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.sysctls:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSysctl
+	88,  // 169: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.seccomp_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSeccompProfile
+	89,  // 170: dev.planton.kubernetes.KubernetesCoreV1ApiPodSecurityContext.app_armor_profile:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiAppArmorProfile
+	94,  // 171: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.node_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity
+	99,  // 172: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.pod_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity
+	102, // 173: dev.planton.kubernetes.KubernetesCoreV1ApiAffinity.pod_anti_affinity:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity
+	95,  // 174: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector
+	98,  // 175: dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm
+	96,  // 176: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelector.node_selector_terms:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
+	97,  // 177: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm.match_expressions:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
+	97,  // 178: dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm.match_fields:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorRequirement
+	96,  // 179: dev.planton.kubernetes.KubernetesCoreV1ApiPreferredSchedulingTerm.preference:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiNodeSelectorTerm
+	100, // 180: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
+	101, // 181: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
+	37,  // 182: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm.label_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
+	37,  // 183: dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm.namespace_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
+	100, // 184: dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm.pod_affinity_term:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
+	100, // 185: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity.required_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodAffinityTerm
+	101, // 186: dev.planton.kubernetes.KubernetesCoreV1ApiPodAntiAffinity.preferred_during_scheduling_ignored_during_execution:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiWeightedPodAffinityTerm
+	106, // 187: dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfig.options:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiPodDNSConfigOption
+	37,  // 188: dev.planton.kubernetes.KubernetesCoreV1ApiTopologySpreadConstraint.label_selector:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLabelSelector
+	189, // [189:189] is the sub-list for method output_type
+	189, // [189:189] is the sub-list for method input_type
+	189, // [189:189] is the sub-list for extension type_name
+	189, // [189:189] is the sub-list for extension extendee
+	0,   // [0:189] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_core_v1_api_proto_init() }
@@ -11758,44 +12353,45 @@ func file_catalog_kubernetes_core_v1_api_proto_init() {
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[36].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[39].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[43].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[47].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[49].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[50].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[51].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[52].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[48].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[53].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[55].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[56].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[57].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[58].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[59].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[60].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[61].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[62].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[65].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[66].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[67].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[69].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[71].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[74].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[73].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[75].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[77].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[78].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[80].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[81].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[82].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[83].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[84].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[85].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[92].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[95].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[97].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[100].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[102].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[105].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[87].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[88].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[89].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[90].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[91].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[98].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[101].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[103].OneofWrappers = []any{}
 	file_catalog_kubernetes_core_v1_api_proto_msgTypes[106].OneofWrappers = []any{}
-	file_catalog_kubernetes_core_v1_api_proto_msgTypes[107].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[108].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[111].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[112].OneofWrappers = []any{}
+	file_catalog_kubernetes_core_v1_api_proto_msgTypes[113].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_core_v1_api_proto_rawDesc), len(file_catalog_kubernetes_core_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   118,
+			NumMessages:   127,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

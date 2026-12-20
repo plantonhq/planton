@@ -1,0 +1,18 @@
+# The source user's credentials: the source cluster creates the user from
+# this Secret's `password` key, and the sync reads its `username` and
+# `password` keys to connect. A test password, nothing real.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesSecret
+metadata:
+  name: e2e-mdb-sync-source-user
+spec:
+  name: e2e-mdb-sync-source-user
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-sync-ns
+      fieldPath: spec.name
+  opaque:
+    data:
+      username: pcsm
+      password: e2e-sync-password

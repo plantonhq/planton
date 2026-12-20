@@ -3,1362 +3,276 @@ syntax = "proto3";
 package dev.planton.kubernetes.kubernetesmongodb.v1alpha1;
 
 import "buf/validate/validate.proto";
-import "catalog/kubernetes/kubernetes.proto";
-import "catalog/kubernetes/workload_pod.proto";
+import "catalog/kubernetes/core_v1_api.proto";
+import "catalog/kubernetes/percona_mongodb_api.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
 import "shared/options/options.proto";
 
-/**
- * **KubernetesMongodbSpec** declares a production-grade MongoDB cluster
- * reconciled by the Percona Operator for MongoDB
- * (KubernetesPerconaMongoOperator must be on the cluster). The spec
- * renders a `psmdb.percona.com/v1` PerconaServerMongoDB custom
- * resource: replica sets with automated failover (a new primary is
- * elected in seconds when the current one dies), optional SHARDING
- * (mongos routers + config servers, each declared replica set becoming
- * a shard), scheduled logical/physical/incremental backups with
- * point-in-time recovery via Percona Backup for MongoDB, TLS, and
- * declarative users.
- *
- * The server is Percona Server for MongoDB — a fully MongoDB-compatible
- * open-source distribution (every driver, tool, and query works
- * unchanged) with enterprise-grade features under an open license.
- *
- * TOPOLOGY: `replica_sets` declares the data-bearing sets. Without
- * sharding, exactly one replica set (3 members is the production
- * shape). With `sharding` enabled, EVERY declared replica set becomes a
- * shard behind the mongos routers, and clients connect to mongos.
- *
- * NAMING CONTRACT: every object derives from `metadata.name` — pods
- * (`<name>-<rs>-0..N`), the per-replica-set headless Services
- * (`<name>-<rs>`), the mongos Service (`<name>-mongos`, sharding only),
- * and the system-users Secret (`<name>-secrets`, operator-generated
- * passwords for the built-in accounts — unless `system_users_secret_name`
- * points at one you bring).
- *
- * DISASTER RECOVERY IS TWO DECLARATIONS: `backup` on the cluster that
- * writes (storages + scheduled tasks + PITR oplog archiving), and
- * `restore` on the cluster that reads — a fresh cluster declares the
- * same storage, names the backup to restore from, and comes up carrying
- * the data. The restored data includes the SOURCE cluster's users and
- * their passwords, so the restore target must also reference the
- * source's system-users Secret (`system_users_secret_name`); back that
- * Secret up alongside the data or the operator cannot log in to what it
- * restored.
- *
- * EXPOSURE IS COMPOSED, never embedded: the cluster is in-cluster
- * plumbing reachable at the exported `kube_endpoint`. The per-set
- * `expose` block exists for the managed-cloud LoadBalancer recipes and
- * cross-cluster topologies, documented per environment.
- *
- * DELIBERATELY NOT MODELED (reachable via the operator's own upstream
- * surface where noted, recorded in the research doc): multi-cluster
- * deployments, split horizons, hidden and non-voting members, external
- * nodes, Vault integration, hook scripts, sidecar containers, custom
- * MongoDB roles.
- */
+// KubernetesMongodbSpec is a Percona Server for MongoDB cluster: the
+// psmdb.percona.com/v1 PerconaServerMongoDB custom resource, field for field,
+// as
+// Percona's documentation and its sample `cr.yaml` show it. The Percona
+// Operator
+// for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica sets, an
+// optional sharded topology with config servers and mongos routers, TLS,
+// users and roles, backups with point-in-time recovery, monitoring and logs.
+//
+// Start from the essential settings (`crVersion`, the images, `replsets` with
+// their size, resources and volume, `sharding`, `tls`, `users`, `backup`):
+// every
+// other setting is one level down, typed and checked the same way. Settings
+// added in a crVersion only take effect when `crVersion` is at least that
+// version, and the operator kind must install a chart that serves them.
+//
+// The apply finishes when the cluster reports ready (`status.state: ready`),
+// so
+// anything that depends on it (an application, a KubernetesMongodbRestore, a
+// KubernetesMongodbClusterSync) starts against a database that takes
+// connections. A paused or unmanaged cluster never reports ready and is not
+// waited on.
+//
+// Restoring a backup into the cluster is a KubernetesMongodbRestore, and
+// migrating a live MongoDB into it is a KubernetesMongodbClusterSync.
 message KubernetesMongodbSpec {
-  /**
-   * Namespace to create the MongoDB cluster in. The reconciling
-   * operator must watch this namespace (the default operator posture
-   * watches its OWN namespace — install the operator there, or widen
-   * its watch). Accepts a literal namespace name or a reference to a
-   * KubernetesNamespace resource.
-   */
+  option (buf.validate.message).cel = {
+    id: "spec.replset_size_is_safe"
+    message: "A replica set needs an odd size of at least 3, or with an arbiter (arbiter.size 1) an even size of at least 4, so it keeps a majority when a member fails. Set unsafeFlags.replsetSize to run a smaller or even set (development only)."
+    expression: "this.allow_unsafe_configurations || (has(this.unsafe_flags) && this.unsafe_flags.replset_size) || (this.replsets.all(r, (r.arbiter.enabled ? (r.arbiter.size == 1 && r.size >= 4 && r.size % 2 == 0) : (r.size >= 3 && r.size % 2 == 1))) && (!has(this.sharding) || !this.sharding.enabled || !has(this.sharding.configsvr_repl_set) || (this.sharding.configsvr_repl_set.size >= 3 && this.sharding.configsvr_repl_set.size % 2 == 1)))"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.replset_names_unique"
+    message: "Each replica set needs its own name: the operator names its pods, Services and StatefulSets after it."
+    expression: "this.replsets.all(r, this.replsets.filter(x, x.name == r.name).size() == 1)"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.tls_disabled_is_unsafe"
+    message: "tls.mode disabled sends credentials and data in clear text, and the operator refuses it. Set unsafeFlags.tls to run without TLS (development only), or choose preferTLS or requireTLS."
+    expression: "!has(this.tls) || this.tls.mode != 'disabled' || this.allow_unsafe_configurations || (has(this.unsafe_flags) && this.unsafe_flags.tls)"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.sharding_needs_config_servers_and_mongos"
+    message: "A sharded cluster needs sharding.configsvrReplSet (the config servers) and sharding.mongos (the routers clients connect to)."
+    expression: "!has(this.sharding) || !this.sharding.enabled || (has(this.sharding.configsvr_repl_set) && has(this.sharding.mongos))"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.pmm_mongolog_needs_logcollector"
+    message: "pmm.querySource mongolog reads queries from mongod's log files, which only the log collector keeps. Enable logcollector, or use querySource profiler."
+    expression: "!has(this.pmm) || !this.pmm.enabled || this.pmm.query_source != 'mongolog' || (has(this.logcollector) && this.logcollector.enabled)"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.backup_one_main_storage"
+    message: "With more than one backup storage, mark exactly one main: true. The main storage is where point-in-time recovery writes its oplog chunks and where tasks without a storageName go."
+    expression: "!has(this.backup) || this.backup.storages.size() <= 1 || this.backup.storages.filter(k, this.backup.storages[k].main).size() == 1"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.backup_task_storage_declared"
+    message: "A backup task's storageName must name one of backup.storages."
+    expression: "!has(this.backup) || this.backup.tasks.all(t, t.storage_name == '' || t.storage_name in this.backup.storages)"
+  };
+  option (buf.validate.message).cel = {
+    id: "spec.keyless_storage_needs_service_accounts"
+    message: "A keyless backup storage (gcs or s3 with keyless: true, or oci with okeWorkloadIdentity) authenticates as the pods' ServiceAccount, so every pod group that runs the backup agent needs serviceAccountName: each replset, its hidden and nonvoting members when enabled, and sharding.configsvrReplSet when sharding is enabled. Arbiters and mongos run no backup agent."
+    expression: "!has(this.backup) || !this.backup.enabled || !this.backup.storages.exists(k, (has(this.backup.storages[k].gcs) && this.backup.storages[k].gcs.keyless) || (has(this.backup.storages[k].s3) && this.backup.storages[k].s3.keyless) || (has(this.backup.storages[k].oci) && this.backup.storages[k].oci.credentials.type == 'okeWorkloadIdentity')) || (this.replsets.all(r, has(r.service_account_name) && (!r.hidden.enabled || has(r.hidden.service_account_name)) && (!r.nonvoting.enabled || has(r.nonvoting.service_account_name))) && (!has(this.sharding) || !this.sharding.enabled || (has(this.sharding.configsvr_repl_set) && has(this.sharding.configsvr_repl_set.service_account_name))))"
+  };
+
+  // The namespace the cluster runs in. A KubernetesNamespace by default.
+  // Every object the operator creates for the cluster lives here, named after
+  // the resource's `metadata.name`: pods `<name>-<replset>-<n>`, the Service
+  // per replica set `<name>-<replset>`, the mongos Service `<name>-mongos`
+  // and the system users Secret `<name>-secrets`.
   dev.planton.shared.foreignkey.v1.StringValueOrRef namespace = 1 [
     (buf.validate.field).required = true,
     (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesNamespace,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name"
   ];
 
-  /**
-   * When true, the namespace is created (with the standard Planton
-   * governance labels) before the cluster and deleted with the
-   * resource. When false, the namespace must already exist.
-   */
-  bool create_namespace = 2;
-
-  /**
-   * Percona Server for MongoDB container image, tag form (e.g.
-   * "percona/percona-server-mongodb:8.0.19-7" — MongoDB 8.0). Empty =
-   * the module's default for the pinned operator. This is how the
-   * MongoDB version is chosen; changing it on a live cluster performs a
-   * SmartUpdate rolling upgrade.
-   */
-  string image_name = 3;
-
-  /**
-   * The data-bearing replica sets. Exactly one without sharding; with
-   * sharding, each set becomes a shard. 3 members is the production
-   * shape (automated failover needs a majority); 1 is a development
-   * posture that REQUIRES unsafe.replset_size.
-   */
-  repeated KubernetesMongodbReplicaSet replica_sets = 4 [
-    (buf.validate.field).repeated.min_items = 1,
-    (buf.validate.field).cel = {
-      id: "spec.replica_sets.unique_names"
-      message: "each replica set needs a distinct name"
-      expression: "this.all(r1, this.exists_one(r2, r1.name == r2.name))"
+  // The cluster's finalizers: what the operator does when the cluster is
+  // deleted. Each is one of:
+  //
+  //   - `percona.com/delete-psmdb-pods-in-order`: deletes members in order,
+  //     primary last (the safe teardown of a replica set);
+  //   - `percona.com/delete-psmdb-pvc`: deletes the data volumes and the
+  //     cluster's Secrets. The data is gone for good; keep it off unless the
+  //     cluster is disposable or fully backed up;
+  //   - `percona.com/delete-pitr-chunks`: deletes the point-in-time oplog
+  //     chunks from backup storage.
+  //
+  // Leave it unset for `percona.com/delete-psmdb-pods-in-order` alone, which
+  // keeps the volumes after a delete. Listing finalizers replaces that
+  // default, so name it too when you add another.
+  repeated string finalizers = 2 [
+    (dev.planton.shared.options.kubernetes_object_metadata) = object_finalizers,
+    (buf.validate.field).repeated = {
+      unique: true
+      items: {
+        string: {
+          in: [
+            "percona.com/delete-psmdb-pods-in-order",
+            "percona.com/delete-psmdb-pvc",
+            "percona.com/delete-pitr-chunks"
+          ]
+        }
+      }
     }
   ];
 
-  /**
-   * Sharding: mongos routers + a config-server replica set; every
-   * declared replica set becomes a shard. Omitted = a plain replica-set
-   * cluster (the common shape — shard when a single set's write volume
-   * or working set no longer fits).
-   */
-  KubernetesMongodbSharding sharding = 5;
+  // Stops the cluster: the operator scales every member to zero and keeps the
+  // volumes. Set it back to false to start the cluster again. A paused
+  // cluster reports `paused`, and its apply does not wait for ready.
+  bool pause = 3;
 
-  /**
-   * TLS posture. Omitted = preferTLS with operator-generated
-   * certificates (the upstream default). Point issuer at a cert-manager
-   * (Cluster)Issuer for an organization-trusted chain; disabling TLS
-   * REQUIRES unsafe.tls.
-   *
-   * The operator decides HOW it mints the certificates by probing the
-   * cluster for cert-manager, not by reading this block: with no
-   * cert-manager CRDs it generates the certificates itself; with
-   * cert-manager running it issues them through cert-manager even when no
-   * issuer is named here. A cluster that has cert-manager's CRDs but no
-   * cert-manager behind them — cert-manager uninstalled with its CRDs
-   * kept, the posture KubernetesCertManager's `crds.keep_on_uninstall`
-   * default leaves behind — fails the probe outright, and the cluster
-   * parks in error with "TLS secrets handler: check cert-manager: the
-   * cert-manager mutation webhook did not mutate the dry-run
-   * CertificateRequest object" before a single pod is created (verified
-   * at the pinned operator 1.22.0). The ways out: remove the orphaned
-   * cert-manager CRDs, reinstall cert-manager, or bring your own
-   * `<name>-ssl` and `<name>-ssl-internal` Secrets (the operator uses a
-   * pre-created TLS Secret without probing).
-   */
-  KubernetesMongodbTls tls = 6;
+  // Hands the cluster's replica set configuration to someone else: the
+  // operator still runs the pods but does not initialize or reconfigure the
+  // replica set. Used for a multi-cluster deployment where another cluster's
+  // operator manages it. An unmanaged cluster is not waited on.
+  bool unmanaged = 4;
 
-  /**
-   * Declarative application users: the operator creates them, keeps
-   * their roles reconciled, and manages their password Secrets.
-   */
-  repeated KubernetesMongodbUser users = 7 [(buf.validate.field).cel = {
-    id: "spec.users.unique_names"
-    message: "each user needs a distinct name"
-    expression: "this.all(u1, this.exists_one(u2, u1.name == u2.name))"
-  }];
-
-  /**
-   * Scheduled backups + point-in-time recovery via Percona Backup for
-   * MongoDB. Omitted = no backups (a deliberate choice to make, not a
-   * default to forget).
-   */
-  KubernetesMongodbBackup backup = 8;
-
-  /**
-   * How updates roll across the cluster: SmartUpdate (the operator
-   * orders restarts safely — the upstream default), RollingUpdate
-   * (StatefulSet semantics), or OnDelete.
-   */
-  optional string update_strategy = 9 [
-    (dev.planton.shared.options.default) = "SmartUpdate",
-    (buf.validate.field).cel = {
-      id: "spec.update_strategy_enum"
-      message: "update_strategy must be SmartUpdate, RollingUpdate, or OnDelete"
-      expression: "this == '' || this in ['SmartUpdate', 'RollingUpdate', 'OnDelete']"
-    }
+  // The operator API version this cluster is written for. Features newer than
+  // it stay off, and older behavior is kept, so raise it on purpose after the
+  // operator itself is upgraded. Use the version of the operator chart the
+  // KubernetesPerconaMongoOperator installs.
+  string cr_version = 5 [
+    (dev.planton.shared.options.essential) = true,
+    (dev.planton.shared.options.default) = "1.24.0"
   ];
 
-  /**
-   * The fluent-bit log-collector sidecar shipping mongod logs. Omitted
-   * = DISABLED: the operator runs the sidecar only when this block is
-   * present (and enabled) — declare it to turn log collection on.
-   */
-  KubernetesMongodbLogCollector log_collector = 10;
+  // The platform the operator tunes for: `kubernetes` or `openshift`.
+  // Detected when unset.
+  optional string platform = 6;
 
-  /**
-   * Explicit opt-in to unsafe topologies and postures the operator
-   * otherwise REJECTS. Development conveniences — never production.
-   */
-  KubernetesMongodbUnsafe unsafe = 11;
-
-  /**
-   * Pause the cluster: scale everything to zero while keeping the data
-   * volumes (and resume by flipping back).
-   */
-  bool pause = 12;
-
-  /**
-   * Names of image-pull secrets (in the cluster's namespace) for
-   * pulling images from a private registry.
-   */
-  repeated string image_pull_secrets = 13 [(dev.planton.shared.options.sensitive_exempt_reason) = "Names of existing Kubernetes Secrets (references), not secret material"];
-
-  /**
-   * Restore this cluster from a backup — the disaster-recovery and
-   * clone path. Declared on the cluster that RECEIVES the data: the
-   * operator runs a PerconaServerMongoDBRestore against it once the
-   * members are up. Requires `backup` with the storage the backup lives
-   * in (the PBM agents that perform the restore ride the backup
-   * configuration), and — for a backup taken by ANOTHER cluster —
-   * `system_users_secret_name` pointing at that cluster's system-users
-   * Secret, because a restored database carries the source's users and
-   * passwords. Each distinct declaration runs exactly once; change it
-   * (a different backup, a different point in time) to restore again.
-   */
-  KubernetesMongodbRestore restore = 14;
-
-  /**
-   * Bring your own system-users Secret instead of letting the operator
-   * generate `<name>-secrets`: the name of an existing Secret in this
-   * namespace carrying the operator's built-in account keys
-   * (MONGODB_BACKUP_USER/PASSWORD, MONGODB_CLUSTER_ADMIN_USER/PASSWORD,
-   * MONGODB_CLUSTER_MONITOR_USER/PASSWORD, MONGODB_USER_ADMIN_USER/
-   * PASSWORD, MONGODB_DATABASE_ADMIN_USER/PASSWORD). The load-bearing
-   * use is disaster recovery: a cluster restoring another cluster's
-   * backup inherits that cluster's users, so it must authenticate with
-   * that cluster's passwords — point this at the source's
-   * `<source>-secrets` (kept alive by a KubernetesSecret, an
-   * ExternalSecret, or the secret backend). Empty = operator-generated.
-   */
-  string system_users_secret_name = 15;
-
-  option (buf.validate.message).cel = {
-    id: "spec.restore_requires_backup"
-    message: "a restore needs the backup block: the PBM agents that perform it are configured by spec.backup, and the restore's storage must be one of spec.backup.storages"
-    expression: "!has(this.restore) || has(this.backup)"
-  };
-
-  option (buf.validate.message).cel = {
-    id: "spec.restore_storage_declared"
-    message: "restore.backup_source.storage_name must name one of spec.backup.storages — the restore reads the backup through that storage's configuration and credentials"
-    expression: "!has(this.restore) || !has(this.restore.backup_source) || !has(this.backup) || this.backup.storages.exists(s, s.name == this.restore.backup_source.storage_name)"
-  };
-
-  option (buf.validate.message).cel = {
-    id: "spec.single_replset_without_sharding"
-    message: "without sharding, declare exactly one replica set — multiple sets only make sense as shards (enable sharding)"
-    expression: "(has(this.sharding) && this.sharding.enabled) || this.replica_sets.size() == 1"
-  };
-
-  option (buf.validate.message).cel = {
-    id: "spec.replset_size_or_unsafe"
-    message: "a replica set smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)"
-    expression: "this.replica_sets.all(r, !has(r.size) || r.size >= 3) || (has(this.unsafe) && this.unsafe.replset_size)"
-  };
-
-  option (buf.validate.message).cel = {
-    id: "spec.config_server_size_or_unsafe"
-    message: "a config server smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)"
-    expression: "(!has(this.sharding) || !has(this.sharding.config_server) || !has(this.sharding.config_server.size) || this.sharding.config_server.size >= 3) || (has(this.unsafe) && this.unsafe.replset_size)"
-  };
-
-  option (buf.validate.message).cel = {
-    id: "spec.tls_disabled_or_unsafe"
-    message: "tls mode disabled is a plaintext development posture — the operator rejects it unless unsafe.tls explicitly opts in"
-    expression: "(!has(this.tls) || !has(this.tls.mode) || this.tls.mode != 'disabled') || (has(this.unsafe) && this.unsafe.tls)"
-  };
-}
-
-/**
- * One data-bearing replica set (a shard, when sharding is enabled).
- */
-message KubernetesMongodbReplicaSet {
-  /**
-   * Replica set name ("rs0" is the upstream convention for the first).
-   */
-  string name = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.replica_sets.name_format"
-      message: "replica set name must be a lowercase DNS label (letters, numbers, hyphens)"
-      expression: "this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')"
-    }
+  // The Percona Server for MongoDB image. Operator 1.24.0 supports
+  // `percona/percona-server-mongodb:8.3.17-5` (its default for new clusters),
+  // `8.0.38-16` and `7.0.48-25`. Moving to a newer major version is a MongoDB
+  // upgrade: follow Percona's upgrade order (one major version at a time).
+  string image = 7 [
+    (dev.planton.shared.options.essential) = true,
+    (dev.planton.shared.options.default) = "percona/percona-server-mongodb:8.3.17-5"
   ];
 
-  /**
-   * Data-bearing members. 3 is the production shape (a majority
-   * survives one loss); even numbers waste a vote — add the arbiter
-   * instead. 1 REQUIRES unsafe.replset_size.
-   */
-  optional int32 size = 2 [
-    (dev.planton.shared.options.default) = "3",
-    (buf.validate.field).int32.gte = 1
+  // Secrets used to pull the cluster's images from a private registry.
+  repeated KubernetesCoreV1ApiLocalObjectReference image_pull_secrets = 8;
+
+  // Deprecated upstream in favor of `unsafeFlags`. When true it turns every
+  // unsafe flag on and forces TLS off. Development only.
+  bool allow_unsafe_configurations = 9;
+
+  // Turns off the operator's production safety checks one by one (replica set
+  // size, mongos size, TLS, the termination grace period, backups on an
+  // unhealthy cluster). Each is for development only.
+  KubernetesPerconaMongodbApiUnsafeFlags unsafe_flags = 10 [
+    (dev.planton.shared.options.essential) = true
   ];
 
-  /**
-   * Storage for every member. Required: the operator provisions one
-   * PVC per member; grows are applied in place (never shrinks).
-   */
-  KubernetesMongodbStorage storage = 3 [(buf.validate.field).required = true];
+  // Label keys the operator leaves alone on the objects it manages, so labels
+  // another tool sets are not removed.
+  repeated string ignore_labels = 11;
 
-  /**
-   * CPU/memory for every member pod. Empty = no requests/limits (fine
-   * for evaluation, not production — WiredTiger sizes its cache from
-   * the memory limit).
-   */
-  dev.planton.kubernetes.ContainerResources resources = 4;
+  // Annotation keys the operator leaves alone on the objects it manages.
+  repeated string ignore_annotations = 12;
 
-  /**
-   * Extra mongod configuration merged over the operator's defaults
-   * (YAML, mongod.conf shape — operationProfiling, setParameter,
-   * storage.wiredTiger tuning, ...). Replication and security
-   * essentials are operator-managed.
-   */
-  string mongod_config = 5;
-
-  /**
-   * An arbiter: votes in elections but holds no data — majority
-   * elections for an even number of data members at near-zero cost.
-   */
-  KubernetesMongodbArbiter arbiter = 6;
-
-  /**
-   * Per-member Services instead of the default headless Service —
-   * the managed-cloud LoadBalancer / cross-cluster recipe surface.
-   */
-  KubernetesMongodbExpose expose = 7;
-
-  /**
-   * PodDisruptionBudget for the members. Omitted = the upstream
-   * default (max one member down to voluntary disruptions).
-   */
-  KubernetesMongodbPodDisruptionBudget pod_disruption_budget = 8;
-
-  /**
-   * Where member pods run: anti-affinity spreading, node selection,
-   * tolerations, and scheduling priority.
-   */
-  KubernetesMongodbScheduling scheduling = 9;
-}
-
-/**
- * One PVC specification.
- */
-message KubernetesMongodbStorage {
-  /**
-   * Volume size as a Kubernetes quantity (e.g. "10Gi"). Grows are
-   * applied to live PVCs; shrinks are rejected.
-   */
-  string size = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.storage.size_quantity"
-      message: "size must be a Kubernetes quantity like '10Gi' or '500Mi'"
-      expression: "this.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$')"
-    }
+  // The replica sets. An unsharded cluster has one (by convention `rs0`); a
+  // sharded cluster has one per shard.
+  repeated KubernetesPerconaMongodbApiReplsetSpec replsets = 13 [
+    (dev.planton.shared.options.essential) = true,
+    (buf.validate.field).repeated.min_items = 1
   ];
 
-  /**
-   * StorageClass for the PVCs. Empty = the cluster's default class.
-   * Accepts a literal class name or a reference to a
-   * KubernetesStorageClass resource.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_class = 2 [
-    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesStorageClass,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.storage_class_name"
-  ];
-}
+  // Names of the Secrets the cluster reads: its system users, TLS
+  // certificates, the internal key file, the encryption key and Vault token.
+  // The operator creates the ones it can (system users with generated
+  // passwords, certificates through cert-manager) when they do not exist.
+  KubernetesPerconaMongodbApiSecretsSpec secrets = 14;
 
-/**
- * Replica-set arbiter.
- */
-message KubernetesMongodbArbiter {
-  /**
-   * Run arbiters.
-   */
-  bool enabled = 1;
+  // Backups through Percona Backup for MongoDB (PBM): the storages backups go
+  // to, scheduled tasks and point-in-time recovery. A backup agent runs
+  // beside every data-bearing member.
+  KubernetesPerconaMongodbApiBackupSpec backup = 15 [(dev.planton.shared.options.essential) = true];
 
-  /**
-   * Arbiter count. Upstream default: 1 (one is almost always right —
-   * arbiters exist to break ties).
-   */
-  optional int32 size = 2 [
-    (dev.planton.shared.options.default) = "1",
-    (buf.validate.field).int32.gte = 1
-  ];
-}
+  // When the kubelet pulls the cluster's images.
+  string image_pull_policy = 16;
 
-/**
- * Per-member exposure.
- */
-message KubernetesMongodbExpose {
-  /**
-   * Create one Service per member (drivers discover the set through
-   * them). Without it, members are reachable through the headless
-   * Service — the right in-cluster posture.
-   */
-  bool enabled = 1;
+  // Monitoring through Percona Monitoring and Management (PMM 3): a
+  // pmm-client sidecar in every member that reports to a PMM server.
+  KubernetesPerconaMongodbApiPMMSpec pmm = 17 [(dev.planton.shared.options.essential) = true];
 
-  /**
-   * Service type: ClusterIP (default), NodePort, or LoadBalancer.
-   */
-  optional string type = 2 [
-    (dev.planton.shared.options.default) = "ClusterIP",
-    (buf.validate.field).cel = {
-      id: "spec.expose.type_enum"
-      message: "expose type must be ClusterIP, NodePort, or LoadBalancer"
-      expression: "this == '' || this in ['ClusterIP', 'NodePort', 'LoadBalancer']"
-    }
-  ];
+  // How members are updated: `SmartUpdate` (the operator restarts secondaries
+  // first and the primary last, the recommended strategy), `RollingUpdate` or
+  // `OnDelete`.
+  string update_strategy = 18;
 
-  /**
-   * Service annotations — the per-cloud LoadBalancer recipe surface.
-   */
-  map<string, string> annotations = 3;
-}
+  // How many old StatefulSet revisions Kubernetes keeps.
+  optional int32 revision_history_limit = 19;
 
-/**
- * Sharding topology.
- */
-message KubernetesMongodbSharding {
-  /**
-   * Enable sharding: every declared replica set becomes a shard;
-   * clients connect through mongos.
-   */
-  bool enabled = 1;
+  // Automatic version upgrades through Percona's version service. Off unless
+  // `apply` names a version or channel.
+  KubernetesPerconaMongodbApiUpgradeOptions upgrade_options = 20;
 
-  /**
-   * The config-server replica set (cluster metadata — which chunks
-   * live on which shard). Required when sharding is enabled.
-   */
-  KubernetesMongodbConfigServer config_server = 2;
+  // The scheduler the cluster's pods use.
+  string scheduler_name = 21;
 
-  /**
-   * The mongos query routers. Required when sharding is enabled.
-   */
-  KubernetesMongodbMongos mongos = 3;
+  // The cluster's DNS suffix. Defaults to `svc.cluster.local`.
+  string cluster_service_dns_suffix = 22 [json_name = "clusterServiceDNSSuffix"];
 
-  /**
-   * The shard balancer (moves chunks between shards to even the load).
-   * Upstream default: enabled.
-   */
-  optional bool balancer_enabled = 4 [(dev.planton.shared.options.default) = "true"];
+  // How members address each other: `Internal` (Service DNS names),
+  // `ServiceMesh` (names a service mesh routes) or `External` (the exposed
+  // addresses).
+  string cluster_service_dns_mode = 23 [json_name = "clusterServiceDNSMode"];
 
-  option (buf.validate.message).cel = {
-    id: "spec.sharding.enabled_needs_topology"
-    message: "sharding needs config_server and mongos declarations"
-    expression: "!this.enabled || (has(this.config_server) && has(this.mongos))"
-  };
-}
+  // The sharded topology: config servers, mongos routers and the balancer.
+  // Off by default.
+  KubernetesPerconaMongodbApiSharding sharding = 24 [(dev.planton.shared.options.essential) = true];
 
-/**
- * The config-server replica set.
- */
-message KubernetesMongodbConfigServer {
-  /**
-   * Members. 3 is the production shape. 1 REQUIRES
-   * unsafe.replset_size.
-   */
-  optional int32 size = 1 [
-    (dev.planton.shared.options.default) = "3",
-    (buf.validate.field).int32.gte = 1
+  // The image of the init container that installs the operator's tools in
+  // each pod. Defaults to the operator's own image.
+  string init_image = 25;
+
+  // The security context of the init container.
+  KubernetesCoreV1ApiSecurityContext init_container_security_context = 26;
+
+  // Joins clusters across Kubernetes clusters with Multi-Cluster Services.
+  KubernetesPerconaMongodbApiMultiCluster multi_cluster = 27;
+
+  // TLS for client and member traffic, and how its certificates are issued.
+  KubernetesPerconaMongodbApiTLSSpec tls = 28 [(dev.planton.shared.options.essential) = true];
+
+  // Application users the operator creates and keeps in sync. A user's
+  // password comes from the Secret `passwordSecretRef` names; when that
+  // Secret does not exist the operator generates the password and creates it.
+  repeated KubernetesPerconaMongodbApiUser users = 29 [
+    (dev.planton.shared.options.essential) = true
   ];
 
-  /**
-   * Storage for every config-server member. Required — metadata is
-   * small but precious (a few Gi is the norm).
-   */
-  KubernetesMongodbStorage storage = 2 [(buf.validate.field).required = true];
+  // Custom MongoDB roles the operator creates and keeps in sync.
+  repeated KubernetesPerconaMongodbApiRole roles = 30;
 
-  /**
-   * CPU/memory for every config-server pod.
-   */
-  dev.planton.kubernetes.ContainerResources resources = 3;
-}
+  // Deprecated upstream: use `storageScaling.enableVolumeScaling`.
+  bool enable_volume_expansion = 31;
 
-/**
- * The mongos query routers.
- */
-message KubernetesMongodbMongos {
-  /**
-   * Router count. Upstream default: 3 (2+ keeps the query path
-   * available — a single router is a development posture, though the
-   * pinned operator does not reject it).
-   */
-  optional int32 size = 1 [
-    (dev.planton.shared.options.default) = "3",
-    (buf.validate.field).int32.gte = 1
+  // The log collector: a Fluent Bit sidecar that keeps mongod's logs on a
+  // volume (and the logrotate container that rotates them).
+  KubernetesPerconaMongodbApiLogCollectorSpec logcollector = 32;
+
+  // Deprecated upstream: use `storageScaling.enableExternalAutoscaling`.
+  bool enable_external_volume_autoscaling = 33;
+
+  // Volume expansion, shrinking and automatic growth.
+  KubernetesPerconaMongodbApiStorageScalingSpec storage_scaling = 34;
+
+  // HashiCorp Vault (or OpenBao) as the source of the system users' passwords
+  // and the encryption key.
+  KubernetesPerconaMongodbApiVaultSpec vault = 35;
+
+  // Vertical Pod Autoscaler recommendations for the cluster's resources.
+  // Needs the VPA installed.
+  KubernetesPerconaMongodbApiVPASpec vpa = 36;
+
+  // Tech preview upstream, not for production. MongoDB Vector Search
+  // (mongot): one search pod per replica set or shard. Its images are
+  // experimental 8.3 builds.
+  KubernetesPerconaMongodbApiSearchSpec search = 37;
+
+  // The cluster-wide default read and write concern the operator sets.
+  KubernetesPerconaMongodbApiDefaultRWConcern default_rw_concern = 38 [
+    json_name = "defaultRWConcern"
   ];
-
-  /**
-   * CPU/memory for every mongos pod.
-   */
-  dev.planton.kubernetes.ContainerResources resources = 2;
-
-  /**
-   * The mongos client Service (`<name>-mongos`). Type and per-cloud
-   * annotations for the managed-LoadBalancer recipes.
-   */
-  KubernetesMongodbExpose expose = 3;
-}
-
-/**
- * TLS posture.
- */
-message KubernetesMongodbTls {
-  /**
-   * TLS mode: disabled (REQUIRES unsafe.tls), allowTLS, preferTLS (the
-   * upstream default), or requireTLS (the production posture — clients
-   * must speak TLS).
-   */
-  optional string mode = 1 [
-    (dev.planton.shared.options.default) = "preferTLS",
-    (buf.validate.field).cel = {
-      id: "spec.tls.mode_enum"
-      message: "tls mode must be disabled, allowTLS, preferTLS, or requireTLS"
-      expression: "this == '' || this in ['disabled', 'allowTLS', 'preferTLS', 'requireTLS']"
-    }
-  ];
-
-  /**
-   * cert-manager issuer for the cluster's certificates instead of the
-   * operator's self-generated ones — the organization-trust seam.
-   * References a KubernetesClusterIssuer (set issuer_kind to "Issuer"
-   * for a namespaced KubernetesIssuer).
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef issuer = 2 [
-    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesClusterIssuer,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "metadata.name"
-  ];
-
-  /**
-   * Kind of the cert-manager issuer named above: "ClusterIssuer" (the
-   * default) or "Issuer" (must live in the database's namespace).
-   */
-  optional string issuer_kind = 3 [
-    (dev.planton.shared.options.default) = "ClusterIssuer",
-    (buf.validate.field).cel = {
-      id: "spec.tls.issuer_kind_enum"
-      message: "issuer_kind must be ClusterIssuer or Issuer"
-      expression: "this == '' || this in ['ClusterIssuer', 'Issuer']"
-    }
-  ];
-
-  /**
-   * Validity of operator-generated certificates (Go duration; upstream
-   * default "2160h" = 90 days).
-   */
-  string cert_validity_duration = 4;
-}
-
-/**
- * A declaratively managed application user.
- */
-message KubernetesMongodbUser {
-  /**
-   * Username.
-   */
-  string name = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Authentication database. Upstream default: "admin".
-   */
-  optional string db = 2 [(dev.planton.shared.options.default) = "admin"];
-
-  /**
-   * Password, materialized as a Kubernetes Secret the operator watches
-   * (`<cluster>-user-<name>`) — rotating the value rotates the
-   * database password. Empty = the operator generates a password into
-   * the same Secret.
-   */
-  string password = 3 [(dev.planton.shared.options.sensitive) = true];
-
-  /**
-   * Roles granted to the user.
-   */
-  repeated KubernetesMongodbUserRole roles = 4 [(buf.validate.field).repeated.min_items = 1];
-}
-
-/**
- * One role grant.
- */
-message KubernetesMongodbUserRole {
-  /**
-   * Role name (readWrite, read, dbAdmin, clusterAdmin, ...).
-   */
-  string name = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Database the role applies to.
-   */
-  string db = 2 [(buf.validate.field).required = true];
-}
-
-/**
- * Scheduled backups + point-in-time recovery via Percona Backup for
- * MongoDB (PBM agents ride every member pod).
- */
-message KubernetesMongodbBackup {
-  /**
-   * Backup storage destinations, referenced by tasks and PITR via
-   * their names. The storage marked main (or the single storage, main
-   * implicitly) is where PITR oplog chunks land.
-   */
-  repeated KubernetesMongodbBackupStorage storages = 1 [
-    (buf.validate.field).repeated.min_items = 1,
-    (buf.validate.field).cel = {
-      id: "spec.backup.storages.unique_names"
-      message: "each backup storage needs a distinct name"
-      expression: "this.all(s1, this.exists_one(s2, s1.name == s2.name))"
-    }
-  ];
-
-  /**
-   * Scheduled backup tasks.
-   */
-  repeated KubernetesMongodbBackupTask tasks = 2 [(buf.validate.field).cel = {
-    id: "spec.backup.tasks.unique_names"
-    message: "each backup task needs a distinct name"
-    expression: "this.all(t1, this.exists_one(t2, t1.name == t2.name))"
-  }];
-
-  /**
-   * Point-in-time recovery: continuously archive oplog chunks so a
-   * restore can land between backups. Requires at least one completed
-   * base backup to be meaningful — PBM starts archiving only after the
-   * first backup succeeds, and a `restore.pitr` on the target replays
-   * exactly these chunks (live-proven: a write made after the backup came
-   * back through them). The recovery point is the last CLOSED chunk
-   * (`oplog_span_min`), so writes in the final span before a total loss
-   * may not be in the archive.
-   */
-  KubernetesMongodbPitr pitr = 3;
-
-  option (buf.validate.message).cel = {
-    id: "spec.backup.storages.single_main"
-    message: "with multiple backup storages, mark exactly one main: true — PITR oplog chunks and restore metadata land there (a single storage is main implicitly)"
-    expression: "this.storages.size() <= 1 || this.storages.exists_one(s, s.main)"
-  };
-}
-
-/**
- * One backup storage destination.
- */
-message KubernetesMongodbBackupStorage {
-  /**
-   * Name tasks reference this storage by.
-   */
-  string name = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.backup.storages.name_format"
-      message: "storage name must be a lowercase DNS label (letters, numbers, hyphens)"
-      expression: "this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')"
-    }
-  ];
-
-  /**
-   * Mark this storage as the MAIN one (PITR oplog chunks and
-   * un-storaged operations land here). Exactly one storage is main
-   * when several are declared; a single storage is main implicitly.
-   */
-  bool main = 2;
-
-  /**
-   * Backend. Exactly one arm; declared credentials materialize as a
-   * Kubernetes Secret the PBM agents read — never plaintext in the
-   * rendered resource.
-   */
-  oneof backend {
-    option (buf.validate.oneof).required = true;
-
-    /**
-     * AWS S3 — or ANY S3-compatible store (MinIO, Ceph RGW, ...) via
-     * the endpoint_url override. Cloudflare R2 has its own arm (`r2`)
-     * that composes the catalog's Cloudflare kinds; this arm still
-     * reaches R2 for a hand-carried endpoint and key pair.
-     */
-    KubernetesMongodbS3Storage s3 = 3;
-
-    /**
-     * Google Cloud Storage (native GCS API).
-     */
-    KubernetesMongodbGcsStorage gcs = 4;
-
-    /**
-     * Azure Blob Storage.
-     */
-    KubernetesMongodbAzureStorage azure = 5;
-
-    /**
-     * Cloudflare R2, in R2's own vocabulary: the bucket, the owning
-     * account, the bucket's jurisdiction, and a Cloudflare credential —
-     * each a reference onto the catalog's CloudflareR2Bucket and
-     * CloudflareAccountApiToken by default. The module performs the S3
-     * translation R2 needs (the jurisdiction's endpoint host, region
-     * `auto`, path-style addressing, the token as an S3 key pair);
-     * nothing S3-shaped is typed here.
-     */
-    KubernetesMongodbR2Storage r2 = 6;
-  }
-}
-
-/**
- * S3 / S3-compatible backup storage.
- */
-message KubernetesMongodbS3Storage {
-  /**
-   * Bucket name.
-   */
-  string bucket = 1 [(buf.validate.field).required = true];
-
-  /**
-   * AWS region of the bucket. Required for real S3; S3-compatible
-   * stores use their expected value (MinIO accepts any).
-   */
-  string region = 2;
-
-  /**
-   * Key prefix inside the bucket (a folder for this cluster's
-   * backups). One prefix per cluster: PBM keeps its
-   * backup and oplog metadata under the prefix, and a restore target
-   * declares this same prefix (as a storage of its own) to read the
-   * backups back — so two live clusters must never share one, while the
-   * source and its restore target deliberately do.
-   */
-  string prefix = 3;
-
-  /**
-   * S3-COMPATIBLE ARM: endpoint URL of the store (e.g.
-   * http://minio.minio-system.svc:9000 for in-cluster MinIO). Empty =
-   * real AWS S3.
-   */
-  string endpoint_url = 4 [(buf.validate.field).cel = {
-    id: "spec.backup.s3.endpoint_format"
-    message: "endpoint_url must be an http(s) URL (e.g. http://minio.minio-system.svc:9000)"
-    expression: "this == '' || this.startsWith('http://') || this.startsWith('https://')"
-  }];
-
-  /**
-   * Skip TLS verification against a self-signed endpoint (test
-   * environments only).
-   */
-  bool insecure_skip_tls_verify = 5;
-
-  /**
-   * Static access keys, materialized as a Kubernetes Secret the PBM
-   * agents read. Omitted = the pods' AMBIENT AWS identity (EKS IRSA on
-   * the cluster's service account, or node instance-profile
-   * credentials) — the keyless posture for real S3.
-   */
-  KubernetesMongodbS3AccessKeys access_keys = 6;
-
-  option (buf.validate.message).cel = {
-    id: "spec.backup.s3.compatible_needs_keys"
-    message: "an S3-compatible endpoint (endpoint_url) authenticates with access_keys — the keyless posture only mints AWS credentials"
-    expression: "this.endpoint_url == '' || has(this.access_keys)"
-  };
-}
-
-/**
- * Static S3 access keys.
- */
-message KubernetesMongodbS3AccessKeys {
-  /**
-   * Access key ID — the public identifier of the key pair, not a
-   * secret. For MinIO this is the access key / username.
-   */
-  string access_key_id = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Secret access key (for MinIO: the secret key / password).
-   */
-  string secret_access_key = 2 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.options.sensitive) = true
-  ];
-}
-
-/**
- * Google Cloud Storage backup storage.
- */
-message KubernetesMongodbGcsStorage {
-  /**
-   * Bucket name.
-   */
-  string bucket = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-   * backup and oplog metadata under the prefix, and a restore target
-   * declares this same prefix (as a storage of its own) to read the
-   * backups back — so two live clusters must never share one, while the
-   * source and its restore target deliberately do.
-   */
-  string prefix = 2;
-
-  /**
-   * The credentials the PBM agents present to GCS. REQUIRED: there is
-   * no keyless posture for MongoDB backups on GCS. The operator's CRD
-   * requires a credentials Secret on every gcs storage, and Percona
-   * Backup for MongoDB refuses to build its Google client without a
-   * client email and private key — the pods' GKE Workload Identity is
-   * never consulted. (Both verified at the pinned operator 1.22.0.) The
-   * one identity-free path is HMAC keys over the S3 interoperability
-   * endpoint, which is the `s3` arm with `endpoint_url:
-   * https://storage.googleapis.com`.
-   */
-  KubernetesMongodbGcsCredentials credentials = 3 [(buf.validate.field).required = true];
-}
-
-/**
- * How the PBM agents authenticate to a GCS bucket. Exactly one source.
- */
-message KubernetesMongodbGcsCredentials {
-  oneof source {
-    option (buf.validate.oneof).required = true;
-
-    /**
-     * A GCP service-account key: the JSON key file's content, either raw
-     * or base64-encoded — the shape a GcpServiceAccount resource exports
-     * as `key_base64` when it is declared with a `user_managed_key`, so
-     * a chart wires the identity and the database in one run. The module
-     * extracts `client_email` and `private_key` into the
-     * `<name>-backup-<storage>` Secret the operator reads; the key file
-     * itself is never rendered into the custom resource. Grant the
-     * account `roles/storage.objectAdmin` AND
-     * `roles/storage.legacyBucketReader` on the bucket (a GcpGcsBucket's
-     * `iam_members`, one entry each): the storage clients read the
-     * bucket's attributes (`storage.buckets.get`) before writing, and
-     * objectAdmin alone does not carry that permission.
-     */
-    dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_key = 1 [
-      (dev.planton.shared.options.sensitive) = true,
-      (dev.planton.shared.foreignkey.v1.default_kind) = GcpServiceAccount,
-      (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.key_base64"
-    ];
-
-    /**
-     * The name of an existing Secret in this namespace already in the
-     * operator's shape: keys `GCS_CLIENT_EMAIL` + `GCS_PRIVATE_KEY` (a
-     * service-account key), or `AWS_ACCESS_KEY_ID` +
-     * `AWS_SECRET_ACCESS_KEY` (HMAC keys for the S3-compatible client).
-     * For credentials that already live in the cluster — synced by an
-     * ExternalSecret, or shared with a sibling cluster.
-     */
-    string existing_secret_name = 2;
-  }
-}
-
-/**
- * Cloudflare R2 backup storage, composed from the catalog's Cloudflare
- * kinds.
- *
- * R2 speaks S3, so Percona Backup for MongoDB reaches it through its S3
- * client — but nothing S3-shaped is declared here. The module composes the
- * endpoint from the account and the bucket's jurisdiction
- * (`https://<account>.r2.cloudflarestorage.com`, or
- * `https://<account>.<jurisdiction>.r2.cloudflarestorage.com` for an eu,
- * fedramp, or us bucket — a jurisdictional bucket is served ONLY through
- * its own host; the default host fails rather than redirects), pins the
- * region to `auto` (the only region R2 accepts) and path-style addressing,
- * and hands the agents the credential as an S3 key pair. There is NO
- * keyless posture for R2 from any cluster: R2 has no equivalent of IRSA or
- * Workload Identity, so a credential is always declared — by reference to
- * a CloudflareAccountApiToken by default.
- *
- * A backup taken into this storage reports its destination as
- * `s3://<bucket>/<prefix>/<backup-name>` (the operator composes the
- * `s3://` form for every S3-API store), which is what a restore target's
- * `restore.backup_source.destination` carries. Logical backups, PITR
- * oplog chunks, and a point-in-time restore into a fresh replica set are
- * live-proven on GKE with a token scoped to the single bucket (`Workers R2
- * Storage Bucket Item Write`); no account-level Cloudflare permission is
- * needed. Emptying the bucket is not the module's job — R2 refuses to
- * delete a non-empty bucket, so a CloudflareR2Bucket that has ever held a
- * backup must be emptied over the S3 API before it can be destroyed.
- */
-message KubernetesMongodbR2Storage {
-  /**
-   * Bucket name. By reference to the bucket resource's `bucket_name`
-   * output, so the storage follows the bucket; a literal names a bucket
-   * outside the catalog.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef bucket = 1 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareR2Bucket,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.bucket_name"
-  ];
-
-  /**
-   * Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-   * backup and oplog metadata under the prefix, and a restore target
-   * declares this same prefix (as a storage of its own) to read the
-   * backups back — so two live clusters must never share one, while the
-   * source and its restore target deliberately do.
-   */
-  string prefix = 2;
-
-  /**
-   * The Cloudflare account that owns the bucket (32 hex characters). By
-   * reference to the bucket resource's `account_id` output.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef account_id = 3 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareR2Bucket,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.account_id",
-    (buf.validate.field).cel = {
-      id: "spec.backup.r2.account_id_format"
-      message: "account_id is the 32-hex-character Cloudflare account id"
-      expression: "!has(this.value) || this.value.matches('^[0-9a-fA-F]{32}$')"
-    }
-  ];
-
-  /**
-   * The bucket's data-residency jurisdiction: `default` (or empty), `eu`,
-   * `fedramp`, or `us`. It selects the S3 host the module composes — a
-   * bucket created in a jurisdiction is unreachable through any other
-   * host — so it must match the bucket exactly; by reference to the
-   * bucket resource's `jurisdiction` output it cannot drift.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef jurisdiction = 4 [
-    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareR2Bucket,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.jurisdiction",
-    (buf.validate.field).cel = {
-      id: "spec.backup.r2.jurisdiction_valid"
-      message: "jurisdiction must be one of \"default\", \"eu\", \"fedramp\", \"us\" (or empty for default)"
-      expression: "!has(this.value) || this.value == '' || this.value in ['default', 'eu', 'fedramp', 'us']"
-    }
-  ];
-
-  /**
-   * The Cloudflare credential, as the S3 key pair R2's S3 API
-   * authenticates. Materialized as the `<name>-backup-<storage>` Secret
-   * the PBM agents read; never plaintext in the rendered resource.
-   */
-  KubernetesMongodbR2Credentials credentials = 5 [(buf.validate.field).required = true];
-}
-
-/**
- * The S3 key pair for Cloudflare R2. Cloudflare defines it from an account
- * API token: the access key id is the token's id and the secret access key
- * is the SHA-256 of the token's value — the two values a CloudflareAccountApiToken
- * exports as `r2_access_key_id` and `r2_secret_access_key`, and the two the
- * dashboard shows as "Access Key ID" / "Secret Access Key" when the same
- * token is created there. Reference the catalog token (the default kind)
- * or paste a dashboard-minted pair as literals; both are the same shape.
- *
- * The token needs an R2 permission group: `Workers R2 Storage Bucket Item
- * Write` scoped to this bucket (least privilege — read, write, list objects)
- * or `Workers R2 Storage Write` on the account. A token without one
- * authenticates and then fails every backup with AccessDenied.
- */
-message KubernetesMongodbR2Credentials {
-  /**
-   * The S3 access key id: the API token's id. By reference to the token
-   * resource's `r2_access_key_id` output.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef access_key_id = 1 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareAccountApiToken,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.r2_access_key_id"
-  ];
-
-  /**
-   * The S3 secret access key: the SHA-256 of the API token's value. By
-   * reference to the token resource's `r2_secret_access_key` output. Rotates
-   * with the token: a rotated token is a new key pair, and the Secret the
-   * module materializes follows the reference on the next apply.
-   */
-  dev.planton.shared.foreignkey.v1.StringValueOrRef secret_access_key = 2 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.options.sensitive) = true,
-    (dev.planton.shared.foreignkey.v1.default_kind) = CloudflareAccountApiToken,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.r2_secret_access_key"
-  ];
-}
-
-/**
- * Azure Blob backup storage.
- */
-message KubernetesMongodbAzureStorage {
-  /**
-   * Blob container name.
-   */
-  string container = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Key prefix inside the container. One prefix per cluster: PBM keeps its
-   * backup and oplog metadata under the prefix, and a restore target
-   * declares this same prefix (as a storage of its own) to read the
-   * backups back — so two live clusters must never share one, while the
-   * source and its restore target deliberately do.
-   */
-  string prefix = 2;
-
-  /**
-   * Endpoint URL override (sovereign clouds, Azurite). Empty = the
-   * account's default blob endpoint.
-   */
-  string endpoint_url = 3;
-
-  /**
-   * Storage-account name.
-   */
-  string storage_account = 4 [(buf.validate.field).required = true];
-
-  /**
-   * Storage-account access key, materialized as a Kubernetes Secret
-   * the PBM agents read.
-   */
-  string access_key = 5 [
-    (buf.validate.field).required = true,
-    (dev.planton.shared.options.sensitive) = true
-  ];
-}
-
-/**
- * One scheduled backup task.
- */
-message KubernetesMongodbBackupTask {
-  /**
-   * Task name.
-   */
-  string name = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.backup.tasks.name_format"
-      message: "task name must be a lowercase DNS label (letters, numbers, hyphens)"
-      expression: "this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')"
-    }
-  ];
-
-  /**
-   * Standard FIVE-field cron expression (e.g. "0 2 * * *" = daily at
-   * 02:00).
-   */
-  string schedule = 2 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.backup.tasks.cron_five_fields"
-      message: "schedule is a five-field cron expression — e.g. '0 2 * * *' for daily at 02:00"
-      expression: "this.matches('^ *[^ ]+( +[^ ]+){4} *$')"
-    }
-  ];
-
-  /**
-   * Name of the declared storage this task writes to.
-   */
-  string storage_name = 3 [(buf.validate.field).required = true];
-
-  /**
-   * Backup type: logical (BSON dump — the default; restores anywhere),
-   * physical (data-file copy — much faster for large datasets),
-   * incremental (physical delta since the last incremental-base), or
-   * incremental-base (the full physical backup increments build on).
-   */
-  optional string type = 4 [
-    (dev.planton.shared.options.default) = "logical",
-    (buf.validate.field).cel = {
-      id: "spec.backup.tasks.type_enum"
-      message: "backup type must be logical, physical, incremental, or incremental-base"
-      expression: "this == '' || this in ['logical', 'physical', 'incremental', 'incremental-base']"
-    }
-  ];
-
-  /**
-   * How many backups this task keeps. Older ones are pruned.
-   */
-  optional int32 keep = 5 [(buf.validate.field).int32.gte = 1];
-
-  /**
-   * Also delete pruned backups FROM THE STORE (not just the cluster's
-   * records).
-   */
-  optional bool delete_from_storage = 6 [(dev.planton.shared.options.default) = "true"];
-
-  /**
-   * Suspend the task (keeps the declaration, stops the backups).
-   */
-  bool suspend = 7;
-
-  /**
-   * Compression: gzip (the upstream default), snappy, lz4, pgzip,
-   * zstd, s2, or none.
-   */
-  optional string compression = 8 [
-    (dev.planton.shared.options.default) = "gzip",
-    (buf.validate.field).cel = {
-      id: "spec.backup.tasks.compression_enum"
-      message: "compression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none"
-      expression: "this == '' || this in ['gzip', 'snappy', 'lz4', 'pgzip', 'zstd', 's2', 'none']"
-    }
-  ];
-}
-
-/**
- * Point-in-time recovery.
- */
-message KubernetesMongodbPitr {
-  /**
-   * Continuously archive oplog chunks to the main storage.
-   */
-  bool enabled = 1;
-
-  /**
-   * Archive oplog ONLY — no base-backup requirement enforcement.
-   * Advanced posture for external base-backup management; leave false.
-   */
-  bool oplog_only = 2;
-
-  /**
-   * Minutes of oplog per archived chunk. Upstream default: 10 — the
-   * recovery-point objective for a total-cluster loss.
-   */
-  optional int32 oplog_span_min = 3 [
-    (dev.planton.shared.options.default) = "10",
-    (buf.validate.field).int32.gte = 1
-  ];
-
-  /**
-   * Oplog chunk compression: gzip (the upstream default), snappy,
-   * lz4, pgzip, zstd, s2, or none.
-   */
-  optional string compression = 4 [
-    (dev.planton.shared.options.default) = "gzip",
-    (buf.validate.field).cel = {
-      id: "spec.backup.pitr.compression_enum"
-      message: "compression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none"
-      expression: "this == '' || this in ['gzip', 'snappy', 'lz4', 'pgzip', 'zstd', 's2', 'none']"
-    }
-  ];
-}
-
-/**
- * Restore from a backup — rendered as a `psmdb.percona.com/v1`
- * PerconaServerMongoDBRestore against this cluster, created only after
- * the cluster reports ready. The operator then replays the backup (and,
- * with `pitr`, the archived oplog after it) INTO the running cluster,
- * replacing its data. Every distinct declaration renders a distinctly
- * named Restore object, so a restore runs exactly once per declaration
- * and re-runs only when the declaration changes. A restore that fails
- * stays failed (the operator never retries an errored Restore) — read
- * `kubectl get psmdb-restore` for the error, fix the cause, and change
- * the declaration (or delete the Restore object) to run again. Declaring
- * this on a brand-new cluster together with `backup` is the intended DR
- * shape, and the apply waits for the new cluster to be ready before the
- * Restore exists: the operator's own "agents are up" check passes while a
- * fresh cluster's backup agents are still restarting through the replica
- * set's first authentication, and a Restore created that early is parked
- * in a terminal "get backup meta: not found" (its one resync reaches no
- * listening agent and the operator gives it 30 seconds) — live-caught on
- * a three-member target. Readiness is the state after which every agent
- * listens and the store's metadata is already synced; the restore then
- * validates and runs — live-proven end to end on GKE, on GCS and on R2.
- */
-message KubernetesMongodbRestore {
-  /**
-   * Where the backup is. Exactly one source.
-   */
-  oneof source {
-    option (buf.validate.oneof).required = true;
-
-    /**
-     * The name of a PerconaServerMongoDBBackup object in this namespace
-     * — a backup THIS cluster (or a sibling in the namespace) took, whose
-     * record the operator still holds. The same-cluster rollback path.
-     */
-    string backup_name = 1;
-
-    /**
-     * A backup addressed by its location in the store — the path for a
-     * backup ANOTHER cluster took (disaster recovery into a fresh
-     * cluster, cloning an environment), where no Backup object exists
-     * here. Percona's "storage defined on target" recipe: the storage's
-     * configuration and credentials come from this cluster's own
-     * `backup.storages` entry.
-     */
-    KubernetesMongodbRestoreBackupSource backup_source = 2;
-  }
-
-  /**
-   * Point-in-time recovery: after replaying the base backup, replay the
-   * archived oplog chunks up to a moment. Requires the source cluster to
-   * have archived oplog (`backup.pitr.enabled`) into the same storage.
-   * Omitted = the base backup alone.
-   */
-  KubernetesMongodbRestorePitr pitr = 3;
-
-  /**
-   * Restore into replica sets named differently from the source's — a
-   * map of source replica-set name to this cluster's replica-set name.
-   * Omitted = names must match (the operator refuses a mismatch).
-   */
-  map<string, string> replset_remapping = 4;
-}
-
-/**
- * A backup addressed by its location in a declared storage.
- */
-message KubernetesMongodbRestoreBackupSource {
-  /**
-   * The name of the entry in this cluster's `backup.storages` that holds
-   * the backup — the restore reads through that storage's bucket, prefix,
-   * and credentials. The module copies that storage's definition into the
-   * restore object itself: the operator resolves a backup-source restore's
-   * storage from the restore object (not the cluster) when it syncs the
-   * store's metadata into a fresh cluster — which every disaster-recovery
-   * restore needs — so declaring the storage once here is enough.
-   */
-  string storage_name = 1 [(buf.validate.field).required = true];
-
-  /**
-   * Full path of the backup inside the store, in the store's native URI
-   * form with the backup name as the LAST segment:
-   * `s3://<bucket>/<prefix>/<backup-name>`, `gs://<bucket>/<prefix>/
-   * <backup-name>`, or `azure://<container>/<prefix>/<backup-name>`.
-   * The backup name is the timestamp PBM stamped when the backup
-   * started (e.g. 2026-09-09T12:00:00Z) — read it from the DESTINATION
-   * column of `kubectl get psmdb-backup` on the source cluster, or list
-   * the store.
-   */
-  string destination = 2 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.restore.backup_source.destination_uri"
-      message: "destination is the backup's full path in the store: s3://<bucket>/<prefix>/<backup-name> (S3, R2, and every S3-API store), gs://..., or azure://... — the backup name (PBM's start timestamp) is the last segment"
-      expression: "this.matches('^(s3|gs|azure)://[^/]+/.+$')"
-    }
-  ];
-
-  /**
-   * The backup's type — it must match how the source took it: logical
-   * (the default) or physical. A physical restore additionally requires
-   * this cluster to match the source's topology (same replica-set
-   * count and member count) and, if the source encrypted data at rest,
-   * the same encryption key.
-   */
-  optional string type = 3 [
-    (dev.planton.shared.options.default) = "logical",
-    (buf.validate.field).cel = {
-      id: "spec.restore.backup_source.type_enum"
-      message: "restore type must be logical or physical (incremental chains restore through their physical base)"
-      expression: "this == '' || this in ['logical', 'physical']"
-    }
-  ];
-}
-
-/**
- * The point in time a restore replays the archived oplog up to.
- */
-message KubernetesMongodbRestorePitr {
-  /**
-   * `latest` replays every archived oplog chunk (the smallest possible
-   * data loss); `date` stops at the moment in `date`.
-   */
-  string type = 1 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "spec.restore.pitr.type_enum"
-      message: "pitr type must be latest (replay everything archived) or date (stop at the moment in `date`)"
-      expression: "this in ['latest', 'date']"
-    }
-  ];
-
-  /**
-   * The moment to recover to, `YYYY-MM-DD HH:MM:SS` in UTC — the
-   * operator's own format. Required with type `date`; must not be set
-   * with `latest`.
-   */
-  string date = 2;
-
-  option (buf.validate.message).cel = {
-    id: "spec.restore.pitr.date_pairing"
-    message: "pitr type date needs `date` as 'YYYY-MM-DD HH:MM:SS' (UTC); type latest takes no date"
-    expression: "(this.type == 'date' && this.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$')) || (this.type == 'latest' && this.date == '')"
-  };
-}
-
-/**
- * Replica-set member scheduling.
- */
-message KubernetesMongodbScheduling {
-  /**
-   * Topology key the operator's anti-affinity spreads members across.
-   * Upstream default: kubernetes.io/hostname (one member per node);
-   * use topology.kubernetes.io/zone to spread across zones, or "none"
-   * to disable anti-affinity (development only).
-   */
-  string anti_affinity_topology_key = 1;
-
-  /**
-   * Node selector for the member pods.
-   */
-  map<string, string> node_selector = 2;
-
-  /**
-   * Tolerations for the member pods.
-   */
-  repeated dev.planton.kubernetes.WorkloadToleration tolerations = 3;
-
-  /**
-   * PriorityClass for the member pods — databases should outlive
-   * stateless workloads under node pressure.
-   */
-  string priority_class_name = 4;
-}
-
-/**
- * PodDisruptionBudget for the replica-set members.
- */
-message KubernetesMongodbPodDisruptionBudget {
-  /**
-   * Maximum members down during voluntary disruptions. Upstream
-   * default: 1 — the majority must survive. Mutually exclusive with
-   * min_available.
-   */
-  int32 max_unavailable = 1 [(buf.validate.field).int32.gte = 0];
-
-  /**
-   * Minimum members that must stay up. Mutually exclusive with
-   * max_unavailable.
-   */
-  int32 min_available = 2 [(buf.validate.field).int32.gte = 0];
-
-  option (buf.validate.message).cel = {
-    id: "spec.pdb.single_bound"
-    message: "declare at most one PDB bound — max_unavailable or min_available"
-    expression: "!(this.max_unavailable > 0 && this.min_available > 0)"
-  };
-}
-
-/**
- * The fluent-bit log-collector sidecar.
- */
-message KubernetesMongodbLogCollector {
-  /**
-   * Run the sidecar. Upstream default: true.
-   */
-  optional bool enabled = 1 [(dev.planton.shared.options.default) = "true"];
-
-  /**
-   * CPU/memory for the sidecar.
-   */
-  dev.planton.kubernetes.ContainerResources resources = 2;
-}
-
-/**
- * Explicit opt-in to configurations the operator otherwise rejects.
- * Every flag here trades safety for convenience — development only.
- */
-message KubernetesMongodbUnsafe {
-  /**
-   * Allow replica sets (and config servers) smaller than 3 members
-   * (single-node development clusters).
-   */
-  bool replset_size = 1;
-
-  /**
-   * Rendered onto the CR's unsafeFlags for surface parity, but the
-   * pinned operator (1.22.0) declares this flag without enforcing it —
-   * a single mongos router is never rejected.
-   */
-  bool mongos_size = 2;
-
-  /**
-   * Allow tls.mode disabled.
-   */
-  bool tls = 3;
-
-  /**
-   * Allow backups to run against an unhealthy cluster.
-   */
-  bool backup_if_unhealthy = 4;
 }

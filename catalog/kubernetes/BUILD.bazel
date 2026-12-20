@@ -17,6 +17,7 @@ go_library(
         "kubernetes_secret.pb.go",
         "networking_v1_api.pb.go",
         "options.pb.go",
+        "percona_mongodb_api.pb.go",
         "probe.pb.go",
         "prometheus_operator_api.pb.go",
         "provider.pb.go",

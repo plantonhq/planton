@@ -387,7 +387,6 @@ Fields on other kinds that can point at this resource:
 | KubernetesExternalSecretsOperator | `spec.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |
 | KubernetesGkeComputeClass | `spec.nodePoolConfig.serviceAccount` | `status.outputs.email` |
 | KubernetesLangfuse | `spec.serviceAccount.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |
-| KubernetesMongodb | `spec.backup.storages[].gcs.credentials.serviceAccountKey` | `status.outputs.key_base64` |
 | KubernetesOpenBao | `spec.autoUnseal.gcpKms.workloadIdentityServiceAccount` | `status.outputs.email` |
 | KubernetesOpenBao | `spec.backup.objectStore.gcs.serviceAccountKey` | `status.outputs.key_base64` |
 | KubernetesOpenBao | `spec.backup.workloadIdentity.gke.serviceAccountEmail` | `status.outputs.email` |

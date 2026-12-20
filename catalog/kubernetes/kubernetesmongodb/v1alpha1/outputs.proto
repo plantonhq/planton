@@ -50,20 +50,19 @@ message KubernetesMongodbOutputs {
   string port_forward_command = 6;
 
   /**
-   * The Kubernetes Secret key holding the database-admin password (the
-   * system-users Secret — the operator-managed `<name>-secrets`, or the
-   * one `system_users_secret_name` brought — key
-   * MONGODB_DATABASE_ADMIN_PASSWORD; the paired username key is
-   * MONGODB_DATABASE_ADMIN_USER).
+   * The Kubernetes Secret key holding the database-admin password: the
+   * system users Secret (`spec.secrets.users`, or the operator's default
+   * `<name>-secrets`), key MONGODB_DATABASE_ADMIN_PASSWORD; the paired
+   * username key is MONGODB_DATABASE_ADMIN_USER.
    */
   dev.planton.kubernetes.KubernetesSecretKey admin_password_secret = 7;
 
   /**
-   * Name of the PerconaServerMongoDBRestore object rendered for the spec's
-   * `restore` declaration (`<name>-restore-<8 hex>`, the suffix hashing
-   * the declaration) — the run whose status tells whether the restore
-   * reached ready: `kubectl get psmdb-restore <this> -n <namespace>`.
-   * Empty when no restore is declared.
+   * The cluster's connection string, with no credentials:
+   * `mongodb://<kube_endpoint>/?replicaSet=<rs>` for a replica set, or
+   * `mongodb://<kube_endpoint>` through mongos for a sharded cluster. A
+   * KubernetesMongodbClusterSync reads it as its source URI, and the
+   * credentials are added from a Secret, never written here.
    */
-  string restore_name = 8;
+  string connection_uri = 8;
 }

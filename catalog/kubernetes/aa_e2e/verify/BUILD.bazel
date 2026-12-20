@@ -79,6 +79,7 @@ go_library(
         "otelcollector.go",
         "oteloperator.go",
         "perconamongodb.go",
+        "perconamongodbruns.go",
         "perconamysql.go",
         "perconaoperator.go",
         "plantonplatform.go",

@@ -1,0 +1,4 @@
+name: kubernetes-mongodb-restore
+runtime:
+  name: go
+description: Pulumi module that provisions a Percona PerconaServerMongoDBRestore run from a KubernetesMongodbRestore manifest.

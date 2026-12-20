@@ -1,0 +1,7 @@
+# The namespace of the backup scenario's cluster and its MinIO keys Secret.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: e2e-mdb-backup-ns
+spec:
+  name: e2e-mdb-backup

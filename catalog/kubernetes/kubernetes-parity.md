@@ -52,7 +52,7 @@ people need to run, and every kind the catalog admits is held to full depth.
 
 ## Measurement baseline
 
-**94 of 143 kinds measured; 22 at total accounting; 134 proven live.**
+**97 of 145 kinds measured; 25 at total accounting; 133 proven live.**
 
 Every upstream definition measured, at the exact release it was taken from:
 
@@ -107,7 +107,7 @@ Every upstream definition measured, at the exact release it was taken from:
 | Helm chart | `https://openbao.github.io/openbao-helm/openbao` | `0.28.6` | 1 |
 | Helm chart | `https://openfga.github.io/helm-charts/openfga` | `0.3.10` | 1 |
 | Helm chart | `https://opensearch-project.github.io/opensearch-k8s-operator/opensearch-operator` | `2.8.0` | 1 |
-| Helm chart | `https://percona.github.io/percona-helm-charts/psmdb-operator` | `1.24.0` | 1 |
+| Helm chart | `https://percona.github.io/percona-helm-charts/psmdb-operator` | `1.24.0` | 4 |
 | Helm chart | `https://percona.github.io/percona-helm-charts/pxc-operator` | `1.20.0` | 1 |
 | Helm chart | `https://prometheus-community.github.io/helm-charts/kube-prometheus-stack` | `91.8.2` | 3 |
 | Helm chart | `https://qdrant.github.io/qdrant-helm/qdrant` | `1.18.2` | 1 |
@@ -191,6 +191,9 @@ Every upstream definition measured, at the exact release it was taken from:
 | KubernetesLoki | `loki@18.5.4` | 1908 | 4 | 0 | 0 | 0 | 1 | 1903 | 71 | ❌ | ✅ pulumi, terraform |
 | KubernetesMetricsServer | `metrics-server@3.13.1` | 107 | 8 | 0 | 0 | 0 | 3 | 96 | 17 | ❌ | ✅ pulumi, terraform |
 | KubernetesMlflow | `apis__apps__v1_openapi.json@v1.37.1`, `apis__batch__v1_openapi.json@v1.37.1` | 1827 | 0 | 0 | 0 | 0 | 0 | 1827 | 69 | ❌ | ✅ pulumi, terraform |
+| KubernetesMongodb | `psmdb-operator@1.24.0` | 6752 | 6752 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesMongodbClusterSync | `psmdb-operator@1.24.0` | 188 | 188 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
+| KubernetesMongodbRestore | `psmdb-operator@1.24.0` | 101 | 101 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | partial: pulumi, terraform |
 | KubernetesNats | `nats@2.14.2` | 242 | 0 | 0 | 0 | 0 | 0 | 242 | 59 | ❌ | ✅ pulumi, terraform |
 | KubernetesNeo4j | `neo4j@2026.6.0` | 170 | 3 | 0 | 0 | 0 | 0 | 167 | 35 | ❌ | ✅ pulumi, terraform |
 | KubernetesOpenBao | `apis__batch__v1_openapi.json@v1.37.1`, `apis__batch__v1_openapi.json@v1.37.1`, `openbao@0.28.6` | 2087 | 7 | 0 | 0 | 0 | 2 | 2078 | 94 | ❌ | ✅ pulumi, terraform |
@@ -3788,7 +3791,6 @@ with what would make it measurable.
 | KubernetesKeycloak | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (k8s.keycloak.org/v2beta1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesKeycloakOperator, KubernetesPostgres) install them |
 | KubernetesKeycloakOperator | installs upstream's release manifests, which it downloads (data "http"): the definitions they carry are measured where they are used, by the kinds that render them, and the kind's own settings configure the manifests, which publish no schema to measure them against |
 | KubernetesManifest | the module applies manifests the spec supplies (or whose apiVersion it computes), so which definitions they use is the user's choice and none can be read from the module |
-| KubernetesMongodb | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (psmdb.percona.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesPerconaMongoOperator) install them |
 | KubernetesMysql | the module renders core Kubernetes objects itself (whose Kubernetes API is not measured against yet) and custom resources (pxc.percona.com/v1) that no kubernetes_manifest_projection ties to an upstream definition; its prerequisites (KubernetesPerconaMysqlOperator) install them |
 | KubernetesNamespace | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |
 | KubernetesNetworkPolicy | no upstream definition: the module renders core Kubernetes objects itself (no chart, no custom resource), and the Kubernetes API those objects belong to is not measured against yet |

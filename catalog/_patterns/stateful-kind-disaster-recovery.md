@@ -7,6 +7,7 @@ kinds:
   - GcpGkeWorkloadIdentityBinding
   - KubernetesPostgres
   - KubernetesMongodb
+  - KubernetesMongodbRestore
   - KubernetesOpenBao
   - KubernetesPlantonPlatform
   - KubernetesStigmer
@@ -75,7 +76,7 @@ a `valueFrom` reference so the diagram shows the whole recovery path:
    the credential-continuity reference the kind needs (OpenBao: the same
    `autoUnseal` key and a Secret for the fresh cluster's init root token;
    PostgreSQL: the source's `<name>-app` Secret; MongoDB: the source's
-   `<name>-secrets` Secret).
+   `<name>-secrets` Secret, and the run itself is a KubernetesMongodbRestore).
 
 ### The bundled platform: one archive for records and secrets
 
@@ -203,13 +204,15 @@ spec:
 
 The database and the replica set declare the same store pair in their own
 shapes — PostgreSQL's archive is a `destinationPath` with the bucket inside
-it (`s3://prod-archive/prod-db`), MongoDB's is a named storage with a
-`bucket` and a `prefix`. Their complete manifests are the kinds' own R2
-presets, named by slug (`05-gke-ha-r2-backups` for PostgreSQL,
-`04-gke-replica-set-r2-backups` for MongoDB; presets ship in the release's
-`presets.zip` and the catalog repository, not in the skill's pack); the
-wiring onto `CloudflareR2Bucket` and `CloudflareAccountApiToken` is
-byte-for-byte the vault's.
+it (`s3://prod-archive/prod-db`), MongoDB's is a named `s3` storage with a
+`bucket`, a `prefix` and R2's endpoint, its keys in a `KubernetesSecret`
+(`credentialsSecret`) under the names Percona Backup for MongoDB reads. Their
+complete manifests are the kinds' own R2 presets, named by slug
+(`05-gke-ha-r2-backups` for PostgreSQL, `04-replica-set-r2-backups` for
+MongoDB; presets ship in the release's `presets.zip` and the catalog
+repository, not in the skill's pack); PostgreSQL's wiring onto
+`CloudflareR2Bucket` and `CloudflareAccountApiToken` is byte-for-byte the
+vault's.
 
 ### The GKE keyless store set, complete
 
@@ -287,10 +290,13 @@ Three rules ride with the set:
   after the Cluster, so PostgreSQL's binding uses the database's own name.
   A restore target is another instance with another ServiceAccount and needs
   its own binding on the same identity.
-- **MongoDB takes the identity keyed, not bound.** Percona Backup for
-  MongoDB has no Workload Identity path, so its identity declares
-  `userManagedKey: {}` and the replica set references the exported
-  `key_base64`; the bucket's two roles are the same, the binding is absent.
+- **MongoDB binds a ServiceAccount the cluster names.** Percona's cluster
+  takes a ServiceAccount by name on each pod group, so the set adds a
+  `KubernetesServiceAccount` whose workload identity is the store's identity,
+  the binding is on that ServiceAccount, and the cluster's `gcs` storage says
+  `keyless: true` with `serviceAccountName` on every data-bearing group. The
+  operator reads the store too (it checks a backup before a restore and
+  deletes old ones), so its own identity needs the bucket as well.
 
 The vault's `04-gke-ha-gcs-backups` preset is the instance on this set; its
 guide embeds the Cloud KMS seal set beside it (a declared restore needs the
@@ -343,8 +349,9 @@ readable, and each guide names the one step that stays with the operator:
   names the source's series (`source_server_name` = the source's
   `backup_server_name`) and archives into a series of its own.
 - **MongoDB** — the restored database carries the source's users; the target
-  references the source's `<name>-secrets` Secret, and the restore waits for
-  the replica set to form before the Restore object exists.
+  runs with the source's `<name>-secrets` Secret (`secrets.users`), and the
+  restore is its own resource (`KubernetesMongodbRestore`), created once the
+  target cluster's apply has waited for it to report ready.
 - **The bundled platform** — the vault's data comes back with the database,
   and what stays with the operator is the key that opens it. Under a cloud
   seal: nothing — the key, its grants, and the vault's binding must exist in
@@ -359,12 +366,13 @@ readable, and each guide names the one step that stays with the operator:
 
 Two consequences follow. First, a declared restore that is waiting is in a
 designed state, not a failed one — the vault's restore pod sits in
-`CreateContainerConfigError` until the token Secret exists; MongoDB's Restore
-object is not even created until the new replica set reports ready — and the
+`CreateContainerConfigError` until the token Secret exists; a
+KubernetesMongodbRestore is not created until its target cluster reports
+ready — and the
 kind's field doc names the state, so read it before calling the deploy stuck.
 Second, "restore again" means different things per kind, and deleting the
 wrong object is how a restore runs over live data. OpenBao's restore Job and
-MongoDB's Restore object are each named by a hash of the declaration: a
+a KubernetesMongodbRestore's run are each named by a hash of the declaration: a
 changed declaration is a new restore, and a deleted object is recreated on
 the next apply and restores AGAIN over whatever the instance has written
 since — change the declaration to restore deliberately; never delete the
@@ -388,10 +396,10 @@ Stigmer, the AI agent platform, follows the same shape with one more piece. With
   PostgreSQL storage is backed up by its database -- its disaster recovery
   is the database's, and the kind refuses a backup block on both, with the
   reason. Snapshots exist only for integrated Raft.
-- A restore is never an edit to a running instance: it is a new instance
-  declared with the restore member set. Editing a live instance's restore
-  block changes nothing on PostgreSQL and MongoDB, and on OpenBao it only
-  suspends the schedule.
+- A restore is never an edit to a running instance's backup settings:
+  PostgreSQL's is a new instance declared with the recovery bootstrap,
+  MongoDB's a KubernetesMongodbRestore run against the instance, and
+  OpenBao's a declared restore that only suspends the schedule while it runs.
 
 ## See also
 

@@ -25,167 +25,165 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// *
-// **KubernetesMongodbSpec** declares a production-grade MongoDB cluster
-// reconciled by the Percona Operator for MongoDB
-// (KubernetesPerconaMongoOperator must be on the cluster). The spec
-// renders a `psmdb.percona.com/v1` PerconaServerMongoDB custom
-// resource: replica sets with automated failover (a new primary is
-// elected in seconds when the current one dies), optional SHARDING
-// (mongos routers + config servers, each declared replica set becoming
-// a shard), scheduled logical/physical/incremental backups with
-// point-in-time recovery via Percona Backup for MongoDB, TLS, and
-// declarative users.
+// KubernetesMongodbSpec is a Percona Server for MongoDB cluster: the
+// psmdb.percona.com/v1 PerconaServerMongoDB custom resource, field for field,
+// as
+// Percona's documentation and its sample `cr.yaml` show it. The Percona
+// Operator
+// for MongoDB (a KubernetesPerconaMongoOperator) runs it: replica sets, an
+// optional sharded topology with config servers and mongos routers, TLS,
+// users and roles, backups with point-in-time recovery, monitoring and logs.
 //
-// The server is Percona Server for MongoDB — a fully MongoDB-compatible
-// open-source distribution (every driver, tool, and query works
-// unchanged) with enterprise-grade features under an open license.
+// Start from the essential settings (`crVersion`, the images, `replsets` with
+// their size, resources and volume, `sharding`, `tls`, `users`, `backup`):
+// every
+// other setting is one level down, typed and checked the same way. Settings
+// added in a crVersion only take effect when `crVersion` is at least that
+// version, and the operator kind must install a chart that serves them.
 //
-// TOPOLOGY: `replica_sets` declares the data-bearing sets. Without
-// sharding, exactly one replica set (3 members is the production
-// shape). With `sharding` enabled, EVERY declared replica set becomes a
-// shard behind the mongos routers, and clients connect to mongos.
+// The apply finishes when the cluster reports ready (`status.state: ready`),
+// so
+// anything that depends on it (an application, a KubernetesMongodbRestore, a
+// KubernetesMongodbClusterSync) starts against a database that takes
+// connections. A paused or unmanaged cluster never reports ready and is not
+// waited on.
 //
-// NAMING CONTRACT: every object derives from `metadata.name` — pods
-// (`<name>-<rs>-0..N`), the per-replica-set headless Services
-// (`<name>-<rs>`), the mongos Service (`<name>-mongos`, sharding only),
-// and the system-users Secret (`<name>-secrets`, operator-generated
-// passwords for the built-in accounts — unless `system_users_secret_name`
-// points at one you bring).
-//
-// DISASTER RECOVERY IS TWO DECLARATIONS: `backup` on the cluster that
-// writes (storages + scheduled tasks + PITR oplog archiving), and
-// `restore` on the cluster that reads — a fresh cluster declares the
-// same storage, names the backup to restore from, and comes up carrying
-// the data. The restored data includes the SOURCE cluster's users and
-// their passwords, so the restore target must also reference the
-// source's system-users Secret (`system_users_secret_name`); back that
-// Secret up alongside the data or the operator cannot log in to what it
-// restored.
-//
-// EXPOSURE IS COMPOSED, never embedded: the cluster is in-cluster
-// plumbing reachable at the exported `kube_endpoint`. The per-set
-// `expose` block exists for the managed-cloud LoadBalancer recipes and
-// cross-cluster topologies, documented per environment.
-//
-// DELIBERATELY NOT MODELED (reachable via the operator's own upstream
-// surface where noted, recorded in the research doc): multi-cluster
-// deployments, split horizons, hidden and non-voting members, external
-// nodes, Vault integration, hook scripts, sidecar containers, custom
-// MongoDB roles.
+// Restoring a backup into the cluster is a KubernetesMongodbRestore, and
+// migrating a live MongoDB into it is a KubernetesMongodbClusterSync.
 type KubernetesMongodbSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Namespace to create the MongoDB cluster in. The reconciling
-	// operator must watch this namespace (the default operator posture
-	// watches its OWN namespace — install the operator there, or widen
-	// its watch). Accepts a literal namespace name or a reference to a
-	// KubernetesNamespace resource.
+	// The namespace the cluster runs in. A KubernetesNamespace by default.
+	// Every object the operator creates for the cluster lives here, named after
+	// the resource's `metadata.name`: pods `<name>-<replset>-<n>`, the Service
+	// per replica set `<name>-<replset>`, the mongos Service `<name>-mongos`
+	// and the system users Secret `<name>-secrets`.
 	Namespace *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	// *
-	// When true, the namespace is created (with the standard Planton
-	// governance labels) before the cluster and deleted with the
-	// resource. When false, the namespace must already exist.
-	CreateNamespace bool `protobuf:"varint,2,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
-	// *
-	// Percona Server for MongoDB container image, tag form (e.g.
-	// "percona/percona-server-mongodb:8.0.19-7" — MongoDB 8.0). Empty =
-	// the module's default for the pinned operator. This is how the
-	// MongoDB version is chosen; changing it on a live cluster performs a
-	// SmartUpdate rolling upgrade.
-	ImageName string `protobuf:"bytes,3,opt,name=image_name,json=imageName,proto3" json:"image_name,omitempty"`
-	// *
-	// The data-bearing replica sets. Exactly one without sharding; with
-	// sharding, each set becomes a shard. 3 members is the production
-	// shape (automated failover needs a majority); 1 is a development
-	// posture that REQUIRES unsafe.replset_size.
-	ReplicaSets []*KubernetesMongodbReplicaSet `protobuf:"bytes,4,rep,name=replica_sets,json=replicaSets,proto3" json:"replica_sets,omitempty"`
-	// *
-	// Sharding: mongos routers + a config-server replica set; every
-	// declared replica set becomes a shard. Omitted = a plain replica-set
-	// cluster (the common shape — shard when a single set's write volume
-	// or working set no longer fits).
-	Sharding *KubernetesMongodbSharding `protobuf:"bytes,5,opt,name=sharding,proto3" json:"sharding,omitempty"`
-	// *
-	// TLS posture. Omitted = preferTLS with operator-generated
-	// certificates (the upstream default). Point issuer at a cert-manager
-	// (Cluster)Issuer for an organization-trusted chain; disabling TLS
-	// REQUIRES unsafe.tls.
+	// The cluster's finalizers: what the operator does when the cluster is
+	// deleted. Each is one of:
 	//
-	// The operator decides HOW it mints the certificates by probing the
-	// cluster for cert-manager, not by reading this block: with no
-	// cert-manager CRDs it generates the certificates itself; with
-	// cert-manager running it issues them through cert-manager even when no
-	// issuer is named here. A cluster that has cert-manager's CRDs but no
-	// cert-manager behind them — cert-manager uninstalled with its CRDs
-	// kept, the posture KubernetesCertManager's `crds.keep_on_uninstall`
-	// default leaves behind — fails the probe outright, and the cluster
-	// parks in error with "TLS secrets handler: check cert-manager: the
-	// cert-manager mutation webhook did not mutate the dry-run
-	// CertificateRequest object" before a single pod is created (verified
-	// at the pinned operator 1.22.0). The ways out: remove the orphaned
-	// cert-manager CRDs, reinstall cert-manager, or bring your own
-	// `<name>-ssl` and `<name>-ssl-internal` Secrets (the operator uses a
-	// pre-created TLS Secret without probing).
-	Tls *KubernetesMongodbTls `protobuf:"bytes,6,opt,name=tls,proto3" json:"tls,omitempty"`
-	// *
-	// Declarative application users: the operator creates them, keeps
-	// their roles reconciled, and manages their password Secrets.
-	Users []*KubernetesMongodbUser `protobuf:"bytes,7,rep,name=users,proto3" json:"users,omitempty"`
-	// *
-	// Scheduled backups + point-in-time recovery via Percona Backup for
-	// MongoDB. Omitted = no backups (a deliberate choice to make, not a
-	// default to forget).
-	Backup *KubernetesMongodbBackup `protobuf:"bytes,8,opt,name=backup,proto3" json:"backup,omitempty"`
-	// *
-	// How updates roll across the cluster: SmartUpdate (the operator
-	// orders restarts safely — the upstream default), RollingUpdate
-	// (StatefulSet semantics), or OnDelete.
-	UpdateStrategy *string `protobuf:"bytes,9,opt,name=update_strategy,json=updateStrategy,proto3,oneof" json:"update_strategy,omitempty"`
-	// *
-	// The fluent-bit log-collector sidecar shipping mongod logs. Omitted
-	// = DISABLED: the operator runs the sidecar only when this block is
-	// present (and enabled) — declare it to turn log collection on.
-	LogCollector *KubernetesMongodbLogCollector `protobuf:"bytes,10,opt,name=log_collector,json=logCollector,proto3" json:"log_collector,omitempty"`
-	// *
-	// Explicit opt-in to unsafe topologies and postures the operator
-	// otherwise REJECTS. Development conveniences — never production.
-	Unsafe *KubernetesMongodbUnsafe `protobuf:"bytes,11,opt,name=unsafe,proto3" json:"unsafe,omitempty"`
-	// *
-	// Pause the cluster: scale everything to zero while keeping the data
-	// volumes (and resume by flipping back).
-	Pause bool `protobuf:"varint,12,opt,name=pause,proto3" json:"pause,omitempty"`
-	// *
-	// Names of image-pull secrets (in the cluster's namespace) for
-	// pulling images from a private registry.
-	ImagePullSecrets []string `protobuf:"bytes,13,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
-	// *
-	// Restore this cluster from a backup — the disaster-recovery and
-	// clone path. Declared on the cluster that RECEIVES the data: the
-	// operator runs a PerconaServerMongoDBRestore against it once the
-	// members are up. Requires `backup` with the storage the backup lives
-	// in (the PBM agents that perform the restore ride the backup
-	// configuration), and — for a backup taken by ANOTHER cluster —
-	// `system_users_secret_name` pointing at that cluster's system-users
-	// Secret, because a restored database carries the source's users and
-	// passwords. Each distinct declaration runs exactly once; change it
-	// (a different backup, a different point in time) to restore again.
-	Restore *KubernetesMongodbRestore `protobuf:"bytes,14,opt,name=restore,proto3" json:"restore,omitempty"`
-	// *
-	// Bring your own system-users Secret instead of letting the operator
-	// generate `<name>-secrets`: the name of an existing Secret in this
-	// namespace carrying the operator's built-in account keys
-	// (MONGODB_BACKUP_USER/PASSWORD, MONGODB_CLUSTER_ADMIN_USER/PASSWORD,
-	// MONGODB_CLUSTER_MONITOR_USER/PASSWORD, MONGODB_USER_ADMIN_USER/
-	// PASSWORD, MONGODB_DATABASE_ADMIN_USER/PASSWORD). The load-bearing
-	// use is disaster recovery: a cluster restoring another cluster's
-	// backup inherits that cluster's users, so it must authenticate with
-	// that cluster's passwords — point this at the source's
-	// `<source>-secrets` (kept alive by a KubernetesSecret, an
-	// ExternalSecret, or the secret backend). Empty = operator-generated.
-	SystemUsersSecretName string `protobuf:"bytes,15,opt,name=system_users_secret_name,json=systemUsersSecretName,proto3" json:"system_users_secret_name,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	//   - `percona.com/delete-psmdb-pods-in-order`: deletes members in order,
+	//     primary last (the safe teardown of a replica set);
+	//   - `percona.com/delete-psmdb-pvc`: deletes the data volumes and the
+	//     cluster's Secrets. The data is gone for good; keep it off unless the
+	//     cluster is disposable or fully backed up;
+	//   - `percona.com/delete-pitr-chunks`: deletes the point-in-time oplog
+	//     chunks from backup storage.
+	//
+	// Leave it unset for `percona.com/delete-psmdb-pods-in-order` alone, which
+	// keeps the volumes after a delete. Listing finalizers replaces that
+	// default, so name it too when you add another.
+	Finalizers []string `protobuf:"bytes,2,rep,name=finalizers,proto3" json:"finalizers,omitempty"`
+	// Stops the cluster: the operator scales every member to zero and keeps the
+	// volumes. Set it back to false to start the cluster again. A paused
+	// cluster reports `paused`, and its apply does not wait for ready.
+	Pause bool `protobuf:"varint,3,opt,name=pause,proto3" json:"pause,omitempty"`
+	// Hands the cluster's replica set configuration to someone else: the
+	// operator still runs the pods but does not initialize or reconfigure the
+	// replica set. Used for a multi-cluster deployment where another cluster's
+	// operator manages it. An unmanaged cluster is not waited on.
+	Unmanaged bool `protobuf:"varint,4,opt,name=unmanaged,proto3" json:"unmanaged,omitempty"`
+	// The operator API version this cluster is written for. Features newer than
+	// it stay off, and older behavior is kept, so raise it on purpose after the
+	// operator itself is upgraded. Use the version of the operator chart the
+	// KubernetesPerconaMongoOperator installs.
+	CrVersion string `protobuf:"bytes,5,opt,name=cr_version,json=crVersion,proto3" json:"cr_version,omitempty"`
+	// The platform the operator tunes for: `kubernetes` or `openshift`.
+	// Detected when unset.
+	Platform *string `protobuf:"bytes,6,opt,name=platform,proto3,oneof" json:"platform,omitempty"`
+	// The Percona Server for MongoDB image. Operator 1.24.0 supports
+	// `percona/percona-server-mongodb:8.3.17-5` (its default for new clusters),
+	// `8.0.38-16` and `7.0.48-25`. Moving to a newer major version is a MongoDB
+	// upgrade: follow Percona's upgrade order (one major version at a time).
+	Image string `protobuf:"bytes,7,opt,name=image,proto3" json:"image,omitempty"`
+	// Secrets used to pull the cluster's images from a private registry.
+	ImagePullSecrets []*kubernetes.KubernetesCoreV1ApiLocalObjectReference `protobuf:"bytes,8,rep,name=image_pull_secrets,json=imagePullSecrets,proto3" json:"image_pull_secrets,omitempty"`
+	// Deprecated upstream in favor of `unsafeFlags`. When true it turns every
+	// unsafe flag on and forces TLS off. Development only.
+	AllowUnsafeConfigurations bool `protobuf:"varint,9,opt,name=allow_unsafe_configurations,json=allowUnsafeConfigurations,proto3" json:"allow_unsafe_configurations,omitempty"`
+	// Turns off the operator's production safety checks one by one (replica set
+	// size, mongos size, TLS, the termination grace period, backups on an
+	// unhealthy cluster). Each is for development only.
+	UnsafeFlags *kubernetes.KubernetesPerconaMongodbApiUnsafeFlags `protobuf:"bytes,10,opt,name=unsafe_flags,json=unsafeFlags,proto3" json:"unsafe_flags,omitempty"`
+	// Label keys the operator leaves alone on the objects it manages, so labels
+	// another tool sets are not removed.
+	IgnoreLabels []string `protobuf:"bytes,11,rep,name=ignore_labels,json=ignoreLabels,proto3" json:"ignore_labels,omitempty"`
+	// Annotation keys the operator leaves alone on the objects it manages.
+	IgnoreAnnotations []string `protobuf:"bytes,12,rep,name=ignore_annotations,json=ignoreAnnotations,proto3" json:"ignore_annotations,omitempty"`
+	// The replica sets. An unsharded cluster has one (by convention `rs0`); a
+	// sharded cluster has one per shard.
+	Replsets []*kubernetes.KubernetesPerconaMongodbApiReplsetSpec `protobuf:"bytes,13,rep,name=replsets,proto3" json:"replsets,omitempty"`
+	// Names of the Secrets the cluster reads: its system users, TLS
+	// certificates, the internal key file, the encryption key and Vault token.
+	// The operator creates the ones it can (system users with generated
+	// passwords, certificates through cert-manager) when they do not exist.
+	Secrets *kubernetes.KubernetesPerconaMongodbApiSecretsSpec `protobuf:"bytes,14,opt,name=secrets,proto3" json:"secrets,omitempty"`
+	// Backups through Percona Backup for MongoDB (PBM): the storages backups go
+	// to, scheduled tasks and point-in-time recovery. A backup agent runs
+	// beside every data-bearing member.
+	Backup *kubernetes.KubernetesPerconaMongodbApiBackupSpec `protobuf:"bytes,15,opt,name=backup,proto3" json:"backup,omitempty"`
+	// When the kubelet pulls the cluster's images.
+	ImagePullPolicy string `protobuf:"bytes,16,opt,name=image_pull_policy,json=imagePullPolicy,proto3" json:"image_pull_policy,omitempty"`
+	// Monitoring through Percona Monitoring and Management (PMM 3): a
+	// pmm-client sidecar in every member that reports to a PMM server.
+	Pmm *kubernetes.KubernetesPerconaMongodbApiPMMSpec `protobuf:"bytes,17,opt,name=pmm,proto3" json:"pmm,omitempty"`
+	// How members are updated: `SmartUpdate` (the operator restarts secondaries
+	// first and the primary last, the recommended strategy), `RollingUpdate` or
+	// `OnDelete`.
+	UpdateStrategy string `protobuf:"bytes,18,opt,name=update_strategy,json=updateStrategy,proto3" json:"update_strategy,omitempty"`
+	// How many old StatefulSet revisions Kubernetes keeps.
+	RevisionHistoryLimit *int32 `protobuf:"varint,19,opt,name=revision_history_limit,json=revisionHistoryLimit,proto3,oneof" json:"revision_history_limit,omitempty"`
+	// Automatic version upgrades through Percona's version service. Off unless
+	// `apply` names a version or channel.
+	UpgradeOptions *kubernetes.KubernetesPerconaMongodbApiUpgradeOptions `protobuf:"bytes,20,opt,name=upgrade_options,json=upgradeOptions,proto3" json:"upgrade_options,omitempty"`
+	// The scheduler the cluster's pods use.
+	SchedulerName string `protobuf:"bytes,21,opt,name=scheduler_name,json=schedulerName,proto3" json:"scheduler_name,omitempty"`
+	// The cluster's DNS suffix. Defaults to `svc.cluster.local`.
+	ClusterServiceDnsSuffix string `protobuf:"bytes,22,opt,name=cluster_service_dns_suffix,json=clusterServiceDNSSuffix,proto3" json:"cluster_service_dns_suffix,omitempty"`
+	// How members address each other: `Internal` (Service DNS names),
+	// `ServiceMesh` (names a service mesh routes) or `External` (the exposed
+	// addresses).
+	ClusterServiceDnsMode string `protobuf:"bytes,23,opt,name=cluster_service_dns_mode,json=clusterServiceDNSMode,proto3" json:"cluster_service_dns_mode,omitempty"`
+	// The sharded topology: config servers, mongos routers and the balancer.
+	// Off by default.
+	Sharding *kubernetes.KubernetesPerconaMongodbApiSharding `protobuf:"bytes,24,opt,name=sharding,proto3" json:"sharding,omitempty"`
+	// The image of the init container that installs the operator's tools in
+	// each pod. Defaults to the operator's own image.
+	InitImage string `protobuf:"bytes,25,opt,name=init_image,json=initImage,proto3" json:"init_image,omitempty"`
+	// The security context of the init container.
+	InitContainerSecurityContext *kubernetes.KubernetesCoreV1ApiSecurityContext `protobuf:"bytes,26,opt,name=init_container_security_context,json=initContainerSecurityContext,proto3" json:"init_container_security_context,omitempty"`
+	// Joins clusters across Kubernetes clusters with Multi-Cluster Services.
+	MultiCluster *kubernetes.KubernetesPerconaMongodbApiMultiCluster `protobuf:"bytes,27,opt,name=multi_cluster,json=multiCluster,proto3" json:"multi_cluster,omitempty"`
+	// TLS for client and member traffic, and how its certificates are issued.
+	Tls *kubernetes.KubernetesPerconaMongodbApiTLSSpec `protobuf:"bytes,28,opt,name=tls,proto3" json:"tls,omitempty"`
+	// Application users the operator creates and keeps in sync. A user's
+	// password comes from the Secret `passwordSecretRef` names; when that
+	// Secret does not exist the operator generates the password and creates it.
+	Users []*kubernetes.KubernetesPerconaMongodbApiUser `protobuf:"bytes,29,rep,name=users,proto3" json:"users,omitempty"`
+	// Custom MongoDB roles the operator creates and keeps in sync.
+	Roles []*kubernetes.KubernetesPerconaMongodbApiRole `protobuf:"bytes,30,rep,name=roles,proto3" json:"roles,omitempty"`
+	// Deprecated upstream: use `storageScaling.enableVolumeScaling`.
+	EnableVolumeExpansion bool `protobuf:"varint,31,opt,name=enable_volume_expansion,json=enableVolumeExpansion,proto3" json:"enable_volume_expansion,omitempty"`
+	// The log collector: a Fluent Bit sidecar that keeps mongod's logs on a
+	// volume (and the logrotate container that rotates them).
+	Logcollector *kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec `protobuf:"bytes,32,opt,name=logcollector,proto3" json:"logcollector,omitempty"`
+	// Deprecated upstream: use `storageScaling.enableExternalAutoscaling`.
+	EnableExternalVolumeAutoscaling bool `protobuf:"varint,33,opt,name=enable_external_volume_autoscaling,json=enableExternalVolumeAutoscaling,proto3" json:"enable_external_volume_autoscaling,omitempty"`
+	// Volume expansion, shrinking and automatic growth.
+	StorageScaling *kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec `protobuf:"bytes,34,opt,name=storage_scaling,json=storageScaling,proto3" json:"storage_scaling,omitempty"`
+	// HashiCorp Vault (or OpenBao) as the source of the system users' passwords
+	// and the encryption key.
+	Vault *kubernetes.KubernetesPerconaMongodbApiVaultSpec `protobuf:"bytes,35,opt,name=vault,proto3" json:"vault,omitempty"`
+	// Vertical Pod Autoscaler recommendations for the cluster's resources.
+	// Needs the VPA installed.
+	Vpa *kubernetes.KubernetesPerconaMongodbApiVPASpec `protobuf:"bytes,36,opt,name=vpa,proto3" json:"vpa,omitempty"`
+	// Tech preview upstream, not for production. MongoDB Vector Search
+	// (mongot): one search pod per replica set or shard. Its images are
+	// experimental 8.3 builds.
+	Search *kubernetes.KubernetesPerconaMongodbApiSearchSpec `protobuf:"bytes,37,opt,name=search,proto3" json:"search,omitempty"`
+	// The cluster-wide default read and write concern the operator sets.
+	DefaultRwConcern *kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern `protobuf:"bytes,38,opt,name=default_rw_concern,json=defaultRWConcern,proto3" json:"default_rw_concern,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *KubernetesMongodbSpec) Reset() {
@@ -225,72 +223,9 @@ func (x *KubernetesMongodbSpec) GetNamespace() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *KubernetesMongodbSpec) GetCreateNamespace() bool {
+func (x *KubernetesMongodbSpec) GetFinalizers() []string {
 	if x != nil {
-		return x.CreateNamespace
-	}
-	return false
-}
-
-func (x *KubernetesMongodbSpec) GetImageName() string {
-	if x != nil {
-		return x.ImageName
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbSpec) GetReplicaSets() []*KubernetesMongodbReplicaSet {
-	if x != nil {
-		return x.ReplicaSets
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetSharding() *KubernetesMongodbSharding {
-	if x != nil {
-		return x.Sharding
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetTls() *KubernetesMongodbTls {
-	if x != nil {
-		return x.Tls
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetUsers() []*KubernetesMongodbUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetBackup() *KubernetesMongodbBackup {
-	if x != nil {
-		return x.Backup
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetUpdateStrategy() string {
-	if x != nil && x.UpdateStrategy != nil {
-		return *x.UpdateStrategy
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbSpec) GetLogCollector() *KubernetesMongodbLogCollector {
-	if x != nil {
-		return x.LogCollector
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetUnsafe() *KubernetesMongodbUnsafe {
-	if x != nil {
-		return x.Unsafe
+		return x.Finalizers
 	}
 	return nil
 }
@@ -302,2694 +237,310 @@ func (x *KubernetesMongodbSpec) GetPause() bool {
 	return false
 }
 
-func (x *KubernetesMongodbSpec) GetImagePullSecrets() []string {
+func (x *KubernetesMongodbSpec) GetUnmanaged() bool {
+	if x != nil {
+		return x.Unmanaged
+	}
+	return false
+}
+
+func (x *KubernetesMongodbSpec) GetCrVersion() string {
+	if x != nil {
+		return x.CrVersion
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetPlatform() string {
+	if x != nil && x.Platform != nil {
+		return *x.Platform
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetImagePullSecrets() []*kubernetes.KubernetesCoreV1ApiLocalObjectReference {
 	if x != nil {
 		return x.ImagePullSecrets
 	}
 	return nil
 }
 
-func (x *KubernetesMongodbSpec) GetRestore() *KubernetesMongodbRestore {
+func (x *KubernetesMongodbSpec) GetAllowUnsafeConfigurations() bool {
 	if x != nil {
-		return x.Restore
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSpec) GetSystemUsersSecretName() string {
-	if x != nil {
-		return x.SystemUsersSecretName
-	}
-	return ""
-}
-
-// *
-// One data-bearing replica set (a shard, when sharding is enabled).
-type KubernetesMongodbReplicaSet struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Replica set name ("rs0" is the upstream convention for the first).
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// *
-	// Data-bearing members. 3 is the production shape (a majority
-	// survives one loss); even numbers waste a vote — add the arbiter
-	// instead. 1 REQUIRES unsafe.replset_size.
-	Size *int32 `protobuf:"varint,2,opt,name=size,proto3,oneof" json:"size,omitempty"`
-	// *
-	// Storage for every member. Required: the operator provisions one
-	// PVC per member; grows are applied in place (never shrinks).
-	Storage *KubernetesMongodbStorage `protobuf:"bytes,3,opt,name=storage,proto3" json:"storage,omitempty"`
-	// *
-	// CPU/memory for every member pod. Empty = no requests/limits (fine
-	// for evaluation, not production — WiredTiger sizes its cache from
-	// the memory limit).
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,4,opt,name=resources,proto3" json:"resources,omitempty"`
-	// *
-	// Extra mongod configuration merged over the operator's defaults
-	// (YAML, mongod.conf shape — operationProfiling, setParameter,
-	// storage.wiredTiger tuning, ...). Replication and security
-	// essentials are operator-managed.
-	MongodConfig string `protobuf:"bytes,5,opt,name=mongod_config,json=mongodConfig,proto3" json:"mongod_config,omitempty"`
-	// *
-	// An arbiter: votes in elections but holds no data — majority
-	// elections for an even number of data members at near-zero cost.
-	Arbiter *KubernetesMongodbArbiter `protobuf:"bytes,6,opt,name=arbiter,proto3" json:"arbiter,omitempty"`
-	// *
-	// Per-member Services instead of the default headless Service —
-	// the managed-cloud LoadBalancer / cross-cluster recipe surface.
-	Expose *KubernetesMongodbExpose `protobuf:"bytes,7,opt,name=expose,proto3" json:"expose,omitempty"`
-	// *
-	// PodDisruptionBudget for the members. Omitted = the upstream
-	// default (max one member down to voluntary disruptions).
-	PodDisruptionBudget *KubernetesMongodbPodDisruptionBudget `protobuf:"bytes,8,opt,name=pod_disruption_budget,json=podDisruptionBudget,proto3" json:"pod_disruption_budget,omitempty"`
-	// *
-	// Where member pods run: anti-affinity spreading, node selection,
-	// tolerations, and scheduling priority.
-	Scheduling    *KubernetesMongodbScheduling `protobuf:"bytes,9,opt,name=scheduling,proto3" json:"scheduling,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbReplicaSet) Reset() {
-	*x = KubernetesMongodbReplicaSet{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbReplicaSet) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbReplicaSet) ProtoMessage() {}
-
-func (x *KubernetesMongodbReplicaSet) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbReplicaSet.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbReplicaSet) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *KubernetesMongodbReplicaSet) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbReplicaSet) GetSize() int32 {
-	if x != nil && x.Size != nil {
-		return *x.Size
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbReplicaSet) GetStorage() *KubernetesMongodbStorage {
-	if x != nil {
-		return x.Storage
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbReplicaSet) GetResources() *kubernetes.ContainerResources {
-	if x != nil {
-		return x.Resources
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbReplicaSet) GetMongodConfig() string {
-	if x != nil {
-		return x.MongodConfig
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbReplicaSet) GetArbiter() *KubernetesMongodbArbiter {
-	if x != nil {
-		return x.Arbiter
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbReplicaSet) GetExpose() *KubernetesMongodbExpose {
-	if x != nil {
-		return x.Expose
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbReplicaSet) GetPodDisruptionBudget() *KubernetesMongodbPodDisruptionBudget {
-	if x != nil {
-		return x.PodDisruptionBudget
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbReplicaSet) GetScheduling() *KubernetesMongodbScheduling {
-	if x != nil {
-		return x.Scheduling
-	}
-	return nil
-}
-
-// *
-// One PVC specification.
-type KubernetesMongodbStorage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Volume size as a Kubernetes quantity (e.g. "10Gi"). Grows are
-	// applied to live PVCs; shrinks are rejected.
-	Size string `protobuf:"bytes,1,opt,name=size,proto3" json:"size,omitempty"`
-	// *
-	// StorageClass for the PVCs. Empty = the cluster's default class.
-	// Accepts a literal class name or a reference to a
-	// KubernetesStorageClass resource.
-	StorageClass  *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=storage_class,json=storageClass,proto3" json:"storage_class,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbStorage) Reset() {
-	*x = KubernetesMongodbStorage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbStorage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbStorage) ProtoMessage() {}
-
-func (x *KubernetesMongodbStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbStorage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbStorage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *KubernetesMongodbStorage) GetSize() string {
-	if x != nil {
-		return x.Size
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbStorage) GetStorageClass() *v1.StringValueOrRef {
-	if x != nil {
-		return x.StorageClass
-	}
-	return nil
-}
-
-// *
-// Replica-set arbiter.
-type KubernetesMongodbArbiter struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Run arbiters.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// *
-	// Arbiter count. Upstream default: 1 (one is almost always right —
-	// arbiters exist to break ties).
-	Size          *int32 `protobuf:"varint,2,opt,name=size,proto3,oneof" json:"size,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbArbiter) Reset() {
-	*x = KubernetesMongodbArbiter{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbArbiter) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbArbiter) ProtoMessage() {}
-
-func (x *KubernetesMongodbArbiter) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbArbiter.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbArbiter) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *KubernetesMongodbArbiter) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
+		return x.AllowUnsafeConfigurations
 	}
 	return false
 }
 
-func (x *KubernetesMongodbArbiter) GetSize() int32 {
-	if x != nil && x.Size != nil {
-		return *x.Size
+func (x *KubernetesMongodbSpec) GetUnsafeFlags() *kubernetes.KubernetesPerconaMongodbApiUnsafeFlags {
+	if x != nil {
+		return x.UnsafeFlags
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetIgnoreLabels() []string {
+	if x != nil {
+		return x.IgnoreLabels
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetIgnoreAnnotations() []string {
+	if x != nil {
+		return x.IgnoreAnnotations
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetReplsets() []*kubernetes.KubernetesPerconaMongodbApiReplsetSpec {
+	if x != nil {
+		return x.Replsets
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetSecrets() *kubernetes.KubernetesPerconaMongodbApiSecretsSpec {
+	if x != nil {
+		return x.Secrets
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetBackup() *kubernetes.KubernetesPerconaMongodbApiBackupSpec {
+	if x != nil {
+		return x.Backup
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetImagePullPolicy() string {
+	if x != nil {
+		return x.ImagePullPolicy
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetPmm() *kubernetes.KubernetesPerconaMongodbApiPMMSpec {
+	if x != nil {
+		return x.Pmm
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetUpdateStrategy() string {
+	if x != nil {
+		return x.UpdateStrategy
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetRevisionHistoryLimit() int32 {
+	if x != nil && x.RevisionHistoryLimit != nil {
+		return *x.RevisionHistoryLimit
 	}
 	return 0
 }
 
-// *
-// Per-member exposure.
-type KubernetesMongodbExpose struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Create one Service per member (drivers discover the set through
-	// them). Without it, members are reachable through the headless
-	// Service — the right in-cluster posture.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// *
-	// Service type: ClusterIP (default), NodePort, or LoadBalancer.
-	Type *string `protobuf:"bytes,2,opt,name=type,proto3,oneof" json:"type,omitempty"`
-	// *
-	// Service annotations — the per-cloud LoadBalancer recipe surface.
-	Annotations   map[string]string `protobuf:"bytes,3,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbExpose) Reset() {
-	*x = KubernetesMongodbExpose{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbExpose) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbExpose) ProtoMessage() {}
-
-func (x *KubernetesMongodbExpose) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[4]
+func (x *KubernetesMongodbSpec) GetUpgradeOptions() *kubernetes.KubernetesPerconaMongodbApiUpgradeOptions {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.UpgradeOptions
 	}
-	return mi.MessageOf(x)
+	return nil
 }
 
-// Deprecated: Use KubernetesMongodbExpose.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbExpose) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *KubernetesMongodbExpose) GetEnabled() bool {
+func (x *KubernetesMongodbSpec) GetSchedulerName() string {
 	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *KubernetesMongodbExpose) GetType() string {
-	if x != nil && x.Type != nil {
-		return *x.Type
+		return x.SchedulerName
 	}
 	return ""
 }
 
-func (x *KubernetesMongodbExpose) GetAnnotations() map[string]string {
+func (x *KubernetesMongodbSpec) GetClusterServiceDnsSuffix() string {
 	if x != nil {
-		return x.Annotations
-	}
-	return nil
-}
-
-// *
-// Sharding topology.
-type KubernetesMongodbSharding struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Enable sharding: every declared replica set becomes a shard;
-	// clients connect through mongos.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// *
-	// The config-server replica set (cluster metadata — which chunks
-	// live on which shard). Required when sharding is enabled.
-	ConfigServer *KubernetesMongodbConfigServer `protobuf:"bytes,2,opt,name=config_server,json=configServer,proto3" json:"config_server,omitempty"`
-	// *
-	// The mongos query routers. Required when sharding is enabled.
-	Mongos *KubernetesMongodbMongos `protobuf:"bytes,3,opt,name=mongos,proto3" json:"mongos,omitempty"`
-	// *
-	// The shard balancer (moves chunks between shards to even the load).
-	// Upstream default: enabled.
-	BalancerEnabled *bool `protobuf:"varint,4,opt,name=balancer_enabled,json=balancerEnabled,proto3,oneof" json:"balancer_enabled,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbSharding) Reset() {
-	*x = KubernetesMongodbSharding{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbSharding) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbSharding) ProtoMessage() {}
-
-func (x *KubernetesMongodbSharding) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbSharding.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbSharding) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *KubernetesMongodbSharding) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *KubernetesMongodbSharding) GetConfigServer() *KubernetesMongodbConfigServer {
-	if x != nil {
-		return x.ConfigServer
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSharding) GetMongos() *KubernetesMongodbMongos {
-	if x != nil {
-		return x.Mongos
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbSharding) GetBalancerEnabled() bool {
-	if x != nil && x.BalancerEnabled != nil {
-		return *x.BalancerEnabled
-	}
-	return false
-}
-
-// *
-// The config-server replica set.
-type KubernetesMongodbConfigServer struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Members. 3 is the production shape. 1 REQUIRES
-	// unsafe.replset_size.
-	Size *int32 `protobuf:"varint,1,opt,name=size,proto3,oneof" json:"size,omitempty"`
-	// *
-	// Storage for every config-server member. Required — metadata is
-	// small but precious (a few Gi is the norm).
-	Storage *KubernetesMongodbStorage `protobuf:"bytes,2,opt,name=storage,proto3" json:"storage,omitempty"`
-	// *
-	// CPU/memory for every config-server pod.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,3,opt,name=resources,proto3" json:"resources,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbConfigServer) Reset() {
-	*x = KubernetesMongodbConfigServer{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbConfigServer) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbConfigServer) ProtoMessage() {}
-
-func (x *KubernetesMongodbConfigServer) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbConfigServer.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbConfigServer) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *KubernetesMongodbConfigServer) GetSize() int32 {
-	if x != nil && x.Size != nil {
-		return *x.Size
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbConfigServer) GetStorage() *KubernetesMongodbStorage {
-	if x != nil {
-		return x.Storage
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbConfigServer) GetResources() *kubernetes.ContainerResources {
-	if x != nil {
-		return x.Resources
-	}
-	return nil
-}
-
-// *
-// The mongos query routers.
-type KubernetesMongodbMongos struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Router count. Upstream default: 3 (2+ keeps the query path
-	// available — a single router is a development posture, though the
-	// pinned operator does not reject it).
-	Size *int32 `protobuf:"varint,1,opt,name=size,proto3,oneof" json:"size,omitempty"`
-	// *
-	// CPU/memory for every mongos pod.
-	Resources *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
-	// *
-	// The mongos client Service (`<name>-mongos`). Type and per-cloud
-	// annotations for the managed-LoadBalancer recipes.
-	Expose        *KubernetesMongodbExpose `protobuf:"bytes,3,opt,name=expose,proto3" json:"expose,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbMongos) Reset() {
-	*x = KubernetesMongodbMongos{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbMongos) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbMongos) ProtoMessage() {}
-
-func (x *KubernetesMongodbMongos) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbMongos.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbMongos) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *KubernetesMongodbMongos) GetSize() int32 {
-	if x != nil && x.Size != nil {
-		return *x.Size
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbMongos) GetResources() *kubernetes.ContainerResources {
-	if x != nil {
-		return x.Resources
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbMongos) GetExpose() *KubernetesMongodbExpose {
-	if x != nil {
-		return x.Expose
-	}
-	return nil
-}
-
-// *
-// TLS posture.
-type KubernetesMongodbTls struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// TLS mode: disabled (REQUIRES unsafe.tls), allowTLS, preferTLS (the
-	// upstream default), or requireTLS (the production posture — clients
-	// must speak TLS).
-	Mode *string `protobuf:"bytes,1,opt,name=mode,proto3,oneof" json:"mode,omitempty"`
-	// *
-	// cert-manager issuer for the cluster's certificates instead of the
-	// operator's self-generated ones — the organization-trust seam.
-	// References a KubernetesClusterIssuer (set issuer_kind to "Issuer"
-	// for a namespaced KubernetesIssuer).
-	Issuer *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=issuer,proto3" json:"issuer,omitempty"`
-	// *
-	// Kind of the cert-manager issuer named above: "ClusterIssuer" (the
-	// default) or "Issuer" (must live in the database's namespace).
-	IssuerKind *string `protobuf:"bytes,3,opt,name=issuer_kind,json=issuerKind,proto3,oneof" json:"issuer_kind,omitempty"`
-	// *
-	// Validity of operator-generated certificates (Go duration; upstream
-	// default "2160h" = 90 days).
-	CertValidityDuration string `protobuf:"bytes,4,opt,name=cert_validity_duration,json=certValidityDuration,proto3" json:"cert_validity_duration,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbTls) Reset() {
-	*x = KubernetesMongodbTls{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbTls) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbTls) ProtoMessage() {}
-
-func (x *KubernetesMongodbTls) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbTls.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbTls) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *KubernetesMongodbTls) GetMode() string {
-	if x != nil && x.Mode != nil {
-		return *x.Mode
+		return x.ClusterServiceDnsSuffix
 	}
 	return ""
 }
 
-func (x *KubernetesMongodbTls) GetIssuer() *v1.StringValueOrRef {
+func (x *KubernetesMongodbSpec) GetClusterServiceDnsMode() string {
 	if x != nil {
-		return x.Issuer
+		return x.ClusterServiceDnsMode
+	}
+	return ""
+}
+
+func (x *KubernetesMongodbSpec) GetSharding() *kubernetes.KubernetesPerconaMongodbApiSharding {
+	if x != nil {
+		return x.Sharding
 	}
 	return nil
 }
 
-func (x *KubernetesMongodbTls) GetIssuerKind() string {
-	if x != nil && x.IssuerKind != nil {
-		return *x.IssuerKind
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbTls) GetCertValidityDuration() string {
+func (x *KubernetesMongodbSpec) GetInitImage() string {
 	if x != nil {
-		return x.CertValidityDuration
+		return x.InitImage
 	}
 	return ""
 }
 
-// *
-// A declaratively managed application user.
-type KubernetesMongodbUser struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Username.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// *
-	// Authentication database. Upstream default: "admin".
-	Db *string `protobuf:"bytes,2,opt,name=db,proto3,oneof" json:"db,omitempty"`
-	// *
-	// Password, materialized as a Kubernetes Secret the operator watches
-	// (`<cluster>-user-<name>`) — rotating the value rotates the
-	// database password. Empty = the operator generates a password into
-	// the same Secret.
-	Password string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
-	// *
-	// Roles granted to the user.
-	Roles         []*KubernetesMongodbUserRole `protobuf:"bytes,4,rep,name=roles,proto3" json:"roles,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbUser) Reset() {
-	*x = KubernetesMongodbUser{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbUser) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbUser) ProtoMessage() {}
-
-func (x *KubernetesMongodbUser) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[9]
+func (x *KubernetesMongodbSpec) GetInitContainerSecurityContext() *kubernetes.KubernetesCoreV1ApiSecurityContext {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.InitContainerSecurityContext
 	}
-	return mi.MessageOf(x)
+	return nil
 }
 
-// Deprecated: Use KubernetesMongodbUser.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbUser) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *KubernetesMongodbUser) GetName() string {
+func (x *KubernetesMongodbSpec) GetMultiCluster() *kubernetes.KubernetesPerconaMongodbApiMultiCluster {
 	if x != nil {
-		return x.Name
+		return x.MultiCluster
 	}
-	return ""
+	return nil
 }
 
-func (x *KubernetesMongodbUser) GetDb() string {
-	if x != nil && x.Db != nil {
-		return *x.Db
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbUser) GetPassword() string {
+func (x *KubernetesMongodbSpec) GetTls() *kubernetes.KubernetesPerconaMongodbApiTLSSpec {
 	if x != nil {
-		return x.Password
+		return x.Tls
 	}
-	return ""
+	return nil
 }
 
-func (x *KubernetesMongodbUser) GetRoles() []*KubernetesMongodbUserRole {
+func (x *KubernetesMongodbSpec) GetUsers() []*kubernetes.KubernetesPerconaMongodbApiUser {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+func (x *KubernetesMongodbSpec) GetRoles() []*kubernetes.KubernetesPerconaMongodbApiRole {
 	if x != nil {
 		return x.Roles
 	}
 	return nil
 }
 
-// *
-// One role grant.
-type KubernetesMongodbUserRole struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Role name (readWrite, read, dbAdmin, clusterAdmin, ...).
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// *
-	// Database the role applies to.
-	Db            string `protobuf:"bytes,2,opt,name=db,proto3" json:"db,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbUserRole) Reset() {
-	*x = KubernetesMongodbUserRole{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbUserRole) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbUserRole) ProtoMessage() {}
-
-func (x *KubernetesMongodbUserRole) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[10]
+func (x *KubernetesMongodbSpec) GetEnableVolumeExpansion() bool {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbUserRole.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbUserRole) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *KubernetesMongodbUserRole) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbUserRole) GetDb() string {
-	if x != nil {
-		return x.Db
-	}
-	return ""
-}
-
-// *
-// Scheduled backups + point-in-time recovery via Percona Backup for
-// MongoDB (PBM agents ride every member pod).
-type KubernetesMongodbBackup struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Backup storage destinations, referenced by tasks and PITR via
-	// their names. The storage marked main (or the single storage, main
-	// implicitly) is where PITR oplog chunks land.
-	Storages []*KubernetesMongodbBackupStorage `protobuf:"bytes,1,rep,name=storages,proto3" json:"storages,omitempty"`
-	// *
-	// Scheduled backup tasks.
-	Tasks []*KubernetesMongodbBackupTask `protobuf:"bytes,2,rep,name=tasks,proto3" json:"tasks,omitempty"`
-	// *
-	// Point-in-time recovery: continuously archive oplog chunks so a
-	// restore can land between backups. Requires at least one completed
-	// base backup to be meaningful — PBM starts archiving only after the
-	// first backup succeeds, and a `restore.pitr` on the target replays
-	// exactly these chunks (live-proven: a write made after the backup came
-	// back through them). The recovery point is the last CLOSED chunk
-	// (`oplog_span_min`), so writes in the final span before a total loss
-	// may not be in the archive.
-	Pitr          *KubernetesMongodbPitr `protobuf:"bytes,3,opt,name=pitr,proto3" json:"pitr,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbBackup) Reset() {
-	*x = KubernetesMongodbBackup{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbBackup) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbBackup) ProtoMessage() {}
-
-func (x *KubernetesMongodbBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbBackup.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbBackup) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *KubernetesMongodbBackup) GetStorages() []*KubernetesMongodbBackupStorage {
-	if x != nil {
-		return x.Storages
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbBackup) GetTasks() []*KubernetesMongodbBackupTask {
-	if x != nil {
-		return x.Tasks
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbBackup) GetPitr() *KubernetesMongodbPitr {
-	if x != nil {
-		return x.Pitr
-	}
-	return nil
-}
-
-// *
-// One backup storage destination.
-type KubernetesMongodbBackupStorage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Name tasks reference this storage by.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// *
-	// Mark this storage as the MAIN one (PITR oplog chunks and
-	// un-storaged operations land here). Exactly one storage is main
-	// when several are declared; a single storage is main implicitly.
-	Main bool `protobuf:"varint,2,opt,name=main,proto3" json:"main,omitempty"`
-	// *
-	// Backend. Exactly one arm; declared credentials materialize as a
-	// Kubernetes Secret the PBM agents read — never plaintext in the
-	// rendered resource.
-	//
-	// Types that are valid to be assigned to Backend:
-	//
-	//	*KubernetesMongodbBackupStorage_S3
-	//	*KubernetesMongodbBackupStorage_Gcs
-	//	*KubernetesMongodbBackupStorage_Azure
-	//	*KubernetesMongodbBackupStorage_R2
-	Backend       isKubernetesMongodbBackupStorage_Backend `protobuf_oneof:"backend"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbBackupStorage) Reset() {
-	*x = KubernetesMongodbBackupStorage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbBackupStorage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbBackupStorage) ProtoMessage() {}
-
-func (x *KubernetesMongodbBackupStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbBackupStorage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbBackupStorage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *KubernetesMongodbBackupStorage) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbBackupStorage) GetMain() bool {
-	if x != nil {
-		return x.Main
+		return x.EnableVolumeExpansion
 	}
 	return false
 }
 
-func (x *KubernetesMongodbBackupStorage) GetBackend() isKubernetesMongodbBackupStorage_Backend {
+func (x *KubernetesMongodbSpec) GetLogcollector() *kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec {
 	if x != nil {
-		return x.Backend
+		return x.Logcollector
 	}
 	return nil
 }
 
-func (x *KubernetesMongodbBackupStorage) GetS3() *KubernetesMongodbS3Storage {
+func (x *KubernetesMongodbSpec) GetEnableExternalVolumeAutoscaling() bool {
 	if x != nil {
-		if x, ok := x.Backend.(*KubernetesMongodbBackupStorage_S3); ok {
-			return x.S3
-		}
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbBackupStorage) GetGcs() *KubernetesMongodbGcsStorage {
-	if x != nil {
-		if x, ok := x.Backend.(*KubernetesMongodbBackupStorage_Gcs); ok {
-			return x.Gcs
-		}
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbBackupStorage) GetAzure() *KubernetesMongodbAzureStorage {
-	if x != nil {
-		if x, ok := x.Backend.(*KubernetesMongodbBackupStorage_Azure); ok {
-			return x.Azure
-		}
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbBackupStorage) GetR2() *KubernetesMongodbR2Storage {
-	if x != nil {
-		if x, ok := x.Backend.(*KubernetesMongodbBackupStorage_R2); ok {
-			return x.R2
-		}
-	}
-	return nil
-}
-
-type isKubernetesMongodbBackupStorage_Backend interface {
-	isKubernetesMongodbBackupStorage_Backend()
-}
-
-type KubernetesMongodbBackupStorage_S3 struct {
-	// *
-	// AWS S3 — or ANY S3-compatible store (MinIO, Ceph RGW, ...) via
-	// the endpoint_url override. Cloudflare R2 has its own arm (`r2`)
-	// that composes the catalog's Cloudflare kinds; this arm still
-	// reaches R2 for a hand-carried endpoint and key pair.
-	S3 *KubernetesMongodbS3Storage `protobuf:"bytes,3,opt,name=s3,proto3,oneof"`
-}
-
-type KubernetesMongodbBackupStorage_Gcs struct {
-	// *
-	// Google Cloud Storage (native GCS API).
-	Gcs *KubernetesMongodbGcsStorage `protobuf:"bytes,4,opt,name=gcs,proto3,oneof"`
-}
-
-type KubernetesMongodbBackupStorage_Azure struct {
-	// *
-	// Azure Blob Storage.
-	Azure *KubernetesMongodbAzureStorage `protobuf:"bytes,5,opt,name=azure,proto3,oneof"`
-}
-
-type KubernetesMongodbBackupStorage_R2 struct {
-	// *
-	// Cloudflare R2, in R2's own vocabulary: the bucket, the owning
-	// account, the bucket's jurisdiction, and a Cloudflare credential —
-	// each a reference onto the catalog's CloudflareR2Bucket and
-	// CloudflareAccountApiToken by default. The module performs the S3
-	// translation R2 needs (the jurisdiction's endpoint host, region
-	// `auto`, path-style addressing, the token as an S3 key pair);
-	// nothing S3-shaped is typed here.
-	R2 *KubernetesMongodbR2Storage `protobuf:"bytes,6,opt,name=r2,proto3,oneof"`
-}
-
-func (*KubernetesMongodbBackupStorage_S3) isKubernetesMongodbBackupStorage_Backend() {}
-
-func (*KubernetesMongodbBackupStorage_Gcs) isKubernetesMongodbBackupStorage_Backend() {}
-
-func (*KubernetesMongodbBackupStorage_Azure) isKubernetesMongodbBackupStorage_Backend() {}
-
-func (*KubernetesMongodbBackupStorage_R2) isKubernetesMongodbBackupStorage_Backend() {}
-
-// *
-// S3 / S3-compatible backup storage.
-type KubernetesMongodbS3Storage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Bucket name.
-	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
-	// *
-	// AWS region of the bucket. Required for real S3; S3-compatible
-	// stores use their expected value (MinIO accepts any).
-	Region string `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
-	// *
-	// Key prefix inside the bucket (a folder for this cluster's
-	// backups). One prefix per cluster: PBM keeps its
-	// backup and oplog metadata under the prefix, and a restore target
-	// declares this same prefix (as a storage of its own) to read the
-	// backups back — so two live clusters must never share one, while the
-	// source and its restore target deliberately do.
-	Prefix string `protobuf:"bytes,3,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	// *
-	// S3-COMPATIBLE ARM: endpoint URL of the store (e.g.
-	// http://minio.minio-system.svc:9000 for in-cluster MinIO). Empty =
-	// real AWS S3.
-	EndpointUrl string `protobuf:"bytes,4,opt,name=endpoint_url,json=endpointUrl,proto3" json:"endpoint_url,omitempty"`
-	// *
-	// Skip TLS verification against a self-signed endpoint (test
-	// environments only).
-	InsecureSkipTlsVerify bool `protobuf:"varint,5,opt,name=insecure_skip_tls_verify,json=insecureSkipTlsVerify,proto3" json:"insecure_skip_tls_verify,omitempty"`
-	// *
-	// Static access keys, materialized as a Kubernetes Secret the PBM
-	// agents read. Omitted = the pods' AMBIENT AWS identity (EKS IRSA on
-	// the cluster's service account, or node instance-profile
-	// credentials) — the keyless posture for real S3.
-	AccessKeys    *KubernetesMongodbS3AccessKeys `protobuf:"bytes,6,opt,name=access_keys,json=accessKeys,proto3" json:"access_keys,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbS3Storage) Reset() {
-	*x = KubernetesMongodbS3Storage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbS3Storage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbS3Storage) ProtoMessage() {}
-
-func (x *KubernetesMongodbS3Storage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbS3Storage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbS3Storage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *KubernetesMongodbS3Storage) GetBucket() string {
-	if x != nil {
-		return x.Bucket
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbS3Storage) GetRegion() string {
-	if x != nil {
-		return x.Region
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbS3Storage) GetPrefix() string {
-	if x != nil {
-		return x.Prefix
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbS3Storage) GetEndpointUrl() string {
-	if x != nil {
-		return x.EndpointUrl
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbS3Storage) GetInsecureSkipTlsVerify() bool {
-	if x != nil {
-		return x.InsecureSkipTlsVerify
+		return x.EnableExternalVolumeAutoscaling
 	}
 	return false
 }
 
-func (x *KubernetesMongodbS3Storage) GetAccessKeys() *KubernetesMongodbS3AccessKeys {
+func (x *KubernetesMongodbSpec) GetStorageScaling() *kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec {
 	if x != nil {
-		return x.AccessKeys
+		return x.StorageScaling
 	}
 	return nil
 }
 
-// *
-// Static S3 access keys.
-type KubernetesMongodbS3AccessKeys struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Access key ID — the public identifier of the key pair, not a
-	// secret. For MinIO this is the access key / username.
-	AccessKeyId string `protobuf:"bytes,1,opt,name=access_key_id,json=accessKeyId,proto3" json:"access_key_id,omitempty"`
-	// *
-	// Secret access key (for MinIO: the secret key / password).
-	SecretAccessKey string `protobuf:"bytes,2,opt,name=secret_access_key,json=secretAccessKey,proto3" json:"secret_access_key,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbS3AccessKeys) Reset() {
-	*x = KubernetesMongodbS3AccessKeys{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbS3AccessKeys) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbS3AccessKeys) ProtoMessage() {}
-
-func (x *KubernetesMongodbS3AccessKeys) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[14]
+func (x *KubernetesMongodbSpec) GetVault() *kubernetes.KubernetesPerconaMongodbApiVaultSpec {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbS3AccessKeys.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbS3AccessKeys) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *KubernetesMongodbS3AccessKeys) GetAccessKeyId() string {
-	if x != nil {
-		return x.AccessKeyId
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbS3AccessKeys) GetSecretAccessKey() string {
-	if x != nil {
-		return x.SecretAccessKey
-	}
-	return ""
-}
-
-// *
-// Google Cloud Storage backup storage.
-type KubernetesMongodbGcsStorage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Bucket name.
-	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
-	// *
-	// Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-	// backup and oplog metadata under the prefix, and a restore target
-	// declares this same prefix (as a storage of its own) to read the
-	// backups back — so two live clusters must never share one, while the
-	// source and its restore target deliberately do.
-	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	// *
-	// The credentials the PBM agents present to GCS. REQUIRED: there is
-	// no keyless posture for MongoDB backups on GCS. The operator's CRD
-	// requires a credentials Secret on every gcs storage, and Percona
-	// Backup for MongoDB refuses to build its Google client without a
-	// client email and private key — the pods' GKE Workload Identity is
-	// never consulted. (Both verified at the pinned operator 1.22.0.) The
-	// one identity-free path is HMAC keys over the S3 interoperability
-	// endpoint, which is the `s3` arm with `endpoint_url:
-	// https://storage.googleapis.com`.
-	Credentials   *KubernetesMongodbGcsCredentials `protobuf:"bytes,3,opt,name=credentials,proto3" json:"credentials,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbGcsStorage) Reset() {
-	*x = KubernetesMongodbGcsStorage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbGcsStorage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbGcsStorage) ProtoMessage() {}
-
-func (x *KubernetesMongodbGcsStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbGcsStorage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbGcsStorage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *KubernetesMongodbGcsStorage) GetBucket() string {
-	if x != nil {
-		return x.Bucket
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbGcsStorage) GetPrefix() string {
-	if x != nil {
-		return x.Prefix
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbGcsStorage) GetCredentials() *KubernetesMongodbGcsCredentials {
-	if x != nil {
-		return x.Credentials
+		return x.Vault
 	}
 	return nil
 }
 
-// *
-// How the PBM agents authenticate to a GCS bucket. Exactly one source.
-type KubernetesMongodbGcsCredentials struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Source:
-	//
-	//	*KubernetesMongodbGcsCredentials_ServiceAccountKey
-	//	*KubernetesMongodbGcsCredentials_ExistingSecretName
-	Source        isKubernetesMongodbGcsCredentials_Source `protobuf_oneof:"source"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbGcsCredentials) Reset() {
-	*x = KubernetesMongodbGcsCredentials{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbGcsCredentials) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbGcsCredentials) ProtoMessage() {}
-
-func (x *KubernetesMongodbGcsCredentials) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[16]
+func (x *KubernetesMongodbSpec) GetVpa() *kubernetes.KubernetesPerconaMongodbApiVPASpec {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbGcsCredentials.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbGcsCredentials) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *KubernetesMongodbGcsCredentials) GetSource() isKubernetesMongodbGcsCredentials_Source {
-	if x != nil {
-		return x.Source
+		return x.Vpa
 	}
 	return nil
 }
 
-func (x *KubernetesMongodbGcsCredentials) GetServiceAccountKey() *v1.StringValueOrRef {
+func (x *KubernetesMongodbSpec) GetSearch() *kubernetes.KubernetesPerconaMongodbApiSearchSpec {
 	if x != nil {
-		if x, ok := x.Source.(*KubernetesMongodbGcsCredentials_ServiceAccountKey); ok {
-			return x.ServiceAccountKey
-		}
+		return x.Search
 	}
 	return nil
 }
 
-func (x *KubernetesMongodbGcsCredentials) GetExistingSecretName() string {
+func (x *KubernetesMongodbSpec) GetDefaultRwConcern() *kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern {
 	if x != nil {
-		if x, ok := x.Source.(*KubernetesMongodbGcsCredentials_ExistingSecretName); ok {
-			return x.ExistingSecretName
-		}
-	}
-	return ""
-}
-
-type isKubernetesMongodbGcsCredentials_Source interface {
-	isKubernetesMongodbGcsCredentials_Source()
-}
-
-type KubernetesMongodbGcsCredentials_ServiceAccountKey struct {
-	// *
-	// A GCP service-account key: the JSON key file's content, either raw
-	// or base64-encoded — the shape a GcpServiceAccount resource exports
-	// as `key_base64` when it is declared with a `user_managed_key`, so
-	// a chart wires the identity and the database in one run. The module
-	// extracts `client_email` and `private_key` into the
-	// `<name>-backup-<storage>` Secret the operator reads; the key file
-	// itself is never rendered into the custom resource. Grant the
-	// account `roles/storage.objectAdmin` AND
-	// `roles/storage.legacyBucketReader` on the bucket (a GcpGcsBucket's
-	// `iam_members`, one entry each): the storage clients read the
-	// bucket's attributes (`storage.buckets.get`) before writing, and
-	// objectAdmin alone does not carry that permission.
-	ServiceAccountKey *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=service_account_key,json=serviceAccountKey,proto3,oneof"`
-}
-
-type KubernetesMongodbGcsCredentials_ExistingSecretName struct {
-	// *
-	// The name of an existing Secret in this namespace already in the
-	// operator's shape: keys `GCS_CLIENT_EMAIL` + `GCS_PRIVATE_KEY` (a
-	// service-account key), or `AWS_ACCESS_KEY_ID` +
-	// `AWS_SECRET_ACCESS_KEY` (HMAC keys for the S3-compatible client).
-	// For credentials that already live in the cluster — synced by an
-	// ExternalSecret, or shared with a sibling cluster.
-	ExistingSecretName string `protobuf:"bytes,2,opt,name=existing_secret_name,json=existingSecretName,proto3,oneof"`
-}
-
-func (*KubernetesMongodbGcsCredentials_ServiceAccountKey) isKubernetesMongodbGcsCredentials_Source() {
-}
-
-func (*KubernetesMongodbGcsCredentials_ExistingSecretName) isKubernetesMongodbGcsCredentials_Source() {
-}
-
-// *
-// Cloudflare R2 backup storage, composed from the catalog's Cloudflare
-// kinds.
-//
-// R2 speaks S3, so Percona Backup for MongoDB reaches it through its S3
-// client — but nothing S3-shaped is declared here. The module composes the
-// endpoint from the account and the bucket's jurisdiction
-// (`https://<account>.r2.cloudflarestorage.com`, or
-// `https://<account>.<jurisdiction>.r2.cloudflarestorage.com` for an eu,
-// fedramp, or us bucket — a jurisdictional bucket is served ONLY through
-// its own host; the default host fails rather than redirects), pins the
-// region to `auto` (the only region R2 accepts) and path-style addressing,
-// and hands the agents the credential as an S3 key pair. There is NO
-// keyless posture for R2 from any cluster: R2 has no equivalent of IRSA or
-// Workload Identity, so a credential is always declared — by reference to
-// a CloudflareAccountApiToken by default.
-//
-// A backup taken into this storage reports its destination as
-// `s3://<bucket>/<prefix>/<backup-name>` (the operator composes the
-// `s3://` form for every S3-API store), which is what a restore target's
-// `restore.backup_source.destination` carries. Logical backups, PITR
-// oplog chunks, and a point-in-time restore into a fresh replica set are
-// live-proven on GKE with a token scoped to the single bucket (`Workers R2
-// Storage Bucket Item Write`); no account-level Cloudflare permission is
-// needed. Emptying the bucket is not the module's job — R2 refuses to
-// delete a non-empty bucket, so a CloudflareR2Bucket that has ever held a
-// backup must be emptied over the S3 API before it can be destroyed.
-type KubernetesMongodbR2Storage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Bucket name. By reference to the bucket resource's `bucket_name`
-	// output, so the storage follows the bucket; a literal names a bucket
-	// outside the catalog.
-	Bucket *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
-	// *
-	// Key prefix inside the bucket. One prefix per cluster: PBM keeps its
-	// backup and oplog metadata under the prefix, and a restore target
-	// declares this same prefix (as a storage of its own) to read the
-	// backups back — so two live clusters must never share one, while the
-	// source and its restore target deliberately do.
-	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	// *
-	// The Cloudflare account that owns the bucket (32 hex characters). By
-	// reference to the bucket resource's `account_id` output.
-	AccountId *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// *
-	// The bucket's data-residency jurisdiction: `default` (or empty), `eu`,
-	// `fedramp`, or `us`. It selects the S3 host the module composes — a
-	// bucket created in a jurisdiction is unreachable through any other
-	// host — so it must match the bucket exactly; by reference to the
-	// bucket resource's `jurisdiction` output it cannot drift.
-	Jurisdiction *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=jurisdiction,proto3" json:"jurisdiction,omitempty"`
-	// *
-	// The Cloudflare credential, as the S3 key pair R2's S3 API
-	// authenticates. Materialized as the `<name>-backup-<storage>` Secret
-	// the PBM agents read; never plaintext in the rendered resource.
-	Credentials   *KubernetesMongodbR2Credentials `protobuf:"bytes,5,opt,name=credentials,proto3" json:"credentials,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbR2Storage) Reset() {
-	*x = KubernetesMongodbR2Storage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[17]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbR2Storage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbR2Storage) ProtoMessage() {}
-
-func (x *KubernetesMongodbR2Storage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[17]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbR2Storage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbR2Storage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
-}
-
-func (x *KubernetesMongodbR2Storage) GetBucket() *v1.StringValueOrRef {
-	if x != nil {
-		return x.Bucket
+		return x.DefaultRwConcern
 	}
 	return nil
-}
-
-func (x *KubernetesMongodbR2Storage) GetPrefix() string {
-	if x != nil {
-		return x.Prefix
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbR2Storage) GetAccountId() *v1.StringValueOrRef {
-	if x != nil {
-		return x.AccountId
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbR2Storage) GetJurisdiction() *v1.StringValueOrRef {
-	if x != nil {
-		return x.Jurisdiction
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbR2Storage) GetCredentials() *KubernetesMongodbR2Credentials {
-	if x != nil {
-		return x.Credentials
-	}
-	return nil
-}
-
-// *
-// The S3 key pair for Cloudflare R2. Cloudflare defines it from an account
-// API token: the access key id is the token's id and the secret access key
-// is the SHA-256 of the token's value — the two values a CloudflareAccountApiToken
-// exports as `r2_access_key_id` and `r2_secret_access_key`, and the two the
-// dashboard shows as "Access Key ID" / "Secret Access Key" when the same
-// token is created there. Reference the catalog token (the default kind)
-// or paste a dashboard-minted pair as literals; both are the same shape.
-//
-// The token needs an R2 permission group: `Workers R2 Storage Bucket Item
-// Write` scoped to this bucket (least privilege — read, write, list objects)
-// or `Workers R2 Storage Write` on the account. A token without one
-// authenticates and then fails every backup with AccessDenied.
-type KubernetesMongodbR2Credentials struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// The S3 access key id: the API token's id. By reference to the token
-	// resource's `r2_access_key_id` output.
-	AccessKeyId *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=access_key_id,json=accessKeyId,proto3" json:"access_key_id,omitempty"`
-	// *
-	// The S3 secret access key: the SHA-256 of the API token's value. By
-	// reference to the token resource's `r2_secret_access_key` output. Rotates
-	// with the token: a rotated token is a new key pair, and the Secret the
-	// module materializes follows the reference on the next apply.
-	SecretAccessKey *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=secret_access_key,json=secretAccessKey,proto3" json:"secret_access_key,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbR2Credentials) Reset() {
-	*x = KubernetesMongodbR2Credentials{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbR2Credentials) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbR2Credentials) ProtoMessage() {}
-
-func (x *KubernetesMongodbR2Credentials) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbR2Credentials.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbR2Credentials) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *KubernetesMongodbR2Credentials) GetAccessKeyId() *v1.StringValueOrRef {
-	if x != nil {
-		return x.AccessKeyId
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbR2Credentials) GetSecretAccessKey() *v1.StringValueOrRef {
-	if x != nil {
-		return x.SecretAccessKey
-	}
-	return nil
-}
-
-// *
-// Azure Blob backup storage.
-type KubernetesMongodbAzureStorage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Blob container name.
-	Container string `protobuf:"bytes,1,opt,name=container,proto3" json:"container,omitempty"`
-	// *
-	// Key prefix inside the container. One prefix per cluster: PBM keeps its
-	// backup and oplog metadata under the prefix, and a restore target
-	// declares this same prefix (as a storage of its own) to read the
-	// backups back — so two live clusters must never share one, while the
-	// source and its restore target deliberately do.
-	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3" json:"prefix,omitempty"`
-	// *
-	// Endpoint URL override (sovereign clouds, Azurite). Empty = the
-	// account's default blob endpoint.
-	EndpointUrl string `protobuf:"bytes,3,opt,name=endpoint_url,json=endpointUrl,proto3" json:"endpoint_url,omitempty"`
-	// *
-	// Storage-account name.
-	StorageAccount string `protobuf:"bytes,4,opt,name=storage_account,json=storageAccount,proto3" json:"storage_account,omitempty"`
-	// *
-	// Storage-account access key, materialized as a Kubernetes Secret
-	// the PBM agents read.
-	AccessKey     string `protobuf:"bytes,5,opt,name=access_key,json=accessKey,proto3" json:"access_key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbAzureStorage) Reset() {
-	*x = KubernetesMongodbAzureStorage{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbAzureStorage) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbAzureStorage) ProtoMessage() {}
-
-func (x *KubernetesMongodbAzureStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbAzureStorage.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbAzureStorage) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
-}
-
-func (x *KubernetesMongodbAzureStorage) GetContainer() string {
-	if x != nil {
-		return x.Container
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbAzureStorage) GetPrefix() string {
-	if x != nil {
-		return x.Prefix
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbAzureStorage) GetEndpointUrl() string {
-	if x != nil {
-		return x.EndpointUrl
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbAzureStorage) GetStorageAccount() string {
-	if x != nil {
-		return x.StorageAccount
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbAzureStorage) GetAccessKey() string {
-	if x != nil {
-		return x.AccessKey
-	}
-	return ""
-}
-
-// *
-// One scheduled backup task.
-type KubernetesMongodbBackupTask struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Task name.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// *
-	// Standard FIVE-field cron expression (e.g. "0 2 * * *" = daily at
-	// 02:00).
-	Schedule string `protobuf:"bytes,2,opt,name=schedule,proto3" json:"schedule,omitempty"`
-	// *
-	// Name of the declared storage this task writes to.
-	StorageName string `protobuf:"bytes,3,opt,name=storage_name,json=storageName,proto3" json:"storage_name,omitempty"`
-	// *
-	// Backup type: logical (BSON dump — the default; restores anywhere),
-	// physical (data-file copy — much faster for large datasets),
-	// incremental (physical delta since the last incremental-base), or
-	// incremental-base (the full physical backup increments build on).
-	Type *string `protobuf:"bytes,4,opt,name=type,proto3,oneof" json:"type,omitempty"`
-	// *
-	// How many backups this task keeps. Older ones are pruned.
-	Keep *int32 `protobuf:"varint,5,opt,name=keep,proto3,oneof" json:"keep,omitempty"`
-	// *
-	// Also delete pruned backups FROM THE STORE (not just the cluster's
-	// records).
-	DeleteFromStorage *bool `protobuf:"varint,6,opt,name=delete_from_storage,json=deleteFromStorage,proto3,oneof" json:"delete_from_storage,omitempty"`
-	// *
-	// Suspend the task (keeps the declaration, stops the backups).
-	Suspend bool `protobuf:"varint,7,opt,name=suspend,proto3" json:"suspend,omitempty"`
-	// *
-	// Compression: gzip (the upstream default), snappy, lz4, pgzip,
-	// zstd, s2, or none.
-	Compression   *string `protobuf:"bytes,8,opt,name=compression,proto3,oneof" json:"compression,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbBackupTask) Reset() {
-	*x = KubernetesMongodbBackupTask{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbBackupTask) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbBackupTask) ProtoMessage() {}
-
-func (x *KubernetesMongodbBackupTask) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbBackupTask.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbBackupTask) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *KubernetesMongodbBackupTask) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbBackupTask) GetSchedule() string {
-	if x != nil {
-		return x.Schedule
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbBackupTask) GetStorageName() string {
-	if x != nil {
-		return x.StorageName
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbBackupTask) GetType() string {
-	if x != nil && x.Type != nil {
-		return *x.Type
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbBackupTask) GetKeep() int32 {
-	if x != nil && x.Keep != nil {
-		return *x.Keep
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbBackupTask) GetDeleteFromStorage() bool {
-	if x != nil && x.DeleteFromStorage != nil {
-		return *x.DeleteFromStorage
-	}
-	return false
-}
-
-func (x *KubernetesMongodbBackupTask) GetSuspend() bool {
-	if x != nil {
-		return x.Suspend
-	}
-	return false
-}
-
-func (x *KubernetesMongodbBackupTask) GetCompression() string {
-	if x != nil && x.Compression != nil {
-		return *x.Compression
-	}
-	return ""
-}
-
-// *
-// Point-in-time recovery.
-type KubernetesMongodbPitr struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Continuously archive oplog chunks to the main storage.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// *
-	// Archive oplog ONLY — no base-backup requirement enforcement.
-	// Advanced posture for external base-backup management; leave false.
-	OplogOnly bool `protobuf:"varint,2,opt,name=oplog_only,json=oplogOnly,proto3" json:"oplog_only,omitempty"`
-	// *
-	// Minutes of oplog per archived chunk. Upstream default: 10 — the
-	// recovery-point objective for a total-cluster loss.
-	OplogSpanMin *int32 `protobuf:"varint,3,opt,name=oplog_span_min,json=oplogSpanMin,proto3,oneof" json:"oplog_span_min,omitempty"`
-	// *
-	// Oplog chunk compression: gzip (the upstream default), snappy,
-	// lz4, pgzip, zstd, s2, or none.
-	Compression   *string `protobuf:"bytes,4,opt,name=compression,proto3,oneof" json:"compression,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbPitr) Reset() {
-	*x = KubernetesMongodbPitr{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbPitr) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbPitr) ProtoMessage() {}
-
-func (x *KubernetesMongodbPitr) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbPitr.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbPitr) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
-}
-
-func (x *KubernetesMongodbPitr) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *KubernetesMongodbPitr) GetOplogOnly() bool {
-	if x != nil {
-		return x.OplogOnly
-	}
-	return false
-}
-
-func (x *KubernetesMongodbPitr) GetOplogSpanMin() int32 {
-	if x != nil && x.OplogSpanMin != nil {
-		return *x.OplogSpanMin
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbPitr) GetCompression() string {
-	if x != nil && x.Compression != nil {
-		return *x.Compression
-	}
-	return ""
-}
-
-// *
-// Restore from a backup — rendered as a `psmdb.percona.com/v1`
-// PerconaServerMongoDBRestore against this cluster, created only after
-// the cluster reports ready. The operator then replays the backup (and,
-// with `pitr`, the archived oplog after it) INTO the running cluster,
-// replacing its data. Every distinct declaration renders a distinctly
-// named Restore object, so a restore runs exactly once per declaration
-// and re-runs only when the declaration changes. A restore that fails
-// stays failed (the operator never retries an errored Restore) — read
-// `kubectl get psmdb-restore` for the error, fix the cause, and change
-// the declaration (or delete the Restore object) to run again. Declaring
-// this on a brand-new cluster together with `backup` is the intended DR
-// shape, and the apply waits for the new cluster to be ready before the
-// Restore exists: the operator's own "agents are up" check passes while a
-// fresh cluster's backup agents are still restarting through the replica
-// set's first authentication, and a Restore created that early is parked
-// in a terminal "get backup meta: not found" (its one resync reaches no
-// listening agent and the operator gives it 30 seconds) — live-caught on
-// a three-member target. Readiness is the state after which every agent
-// listens and the store's metadata is already synced; the restore then
-// validates and runs — live-proven end to end on GKE, on GCS and on R2.
-type KubernetesMongodbRestore struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Where the backup is. Exactly one source.
-	//
-	// Types that are valid to be assigned to Source:
-	//
-	//	*KubernetesMongodbRestore_BackupName
-	//	*KubernetesMongodbRestore_BackupSource
-	Source isKubernetesMongodbRestore_Source `protobuf_oneof:"source"`
-	// *
-	// Point-in-time recovery: after replaying the base backup, replay the
-	// archived oplog chunks up to a moment. Requires the source cluster to
-	// have archived oplog (`backup.pitr.enabled`) into the same storage.
-	// Omitted = the base backup alone.
-	Pitr *KubernetesMongodbRestorePitr `protobuf:"bytes,3,opt,name=pitr,proto3" json:"pitr,omitempty"`
-	// *
-	// Restore into replica sets named differently from the source's — a
-	// map of source replica-set name to this cluster's replica-set name.
-	// Omitted = names must match (the operator refuses a mismatch).
-	ReplsetRemapping map[string]string `protobuf:"bytes,4,rep,name=replset_remapping,json=replsetRemapping,proto3" json:"replset_remapping,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbRestore) Reset() {
-	*x = KubernetesMongodbRestore{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[22]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbRestore) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbRestore) ProtoMessage() {}
-
-func (x *KubernetesMongodbRestore) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[22]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbRestore.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbRestore) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *KubernetesMongodbRestore) GetSource() isKubernetesMongodbRestore_Source {
-	if x != nil {
-		return x.Source
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbRestore) GetBackupName() string {
-	if x != nil {
-		if x, ok := x.Source.(*KubernetesMongodbRestore_BackupName); ok {
-			return x.BackupName
-		}
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbRestore) GetBackupSource() *KubernetesMongodbRestoreBackupSource {
-	if x != nil {
-		if x, ok := x.Source.(*KubernetesMongodbRestore_BackupSource); ok {
-			return x.BackupSource
-		}
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbRestore) GetPitr() *KubernetesMongodbRestorePitr {
-	if x != nil {
-		return x.Pitr
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbRestore) GetReplsetRemapping() map[string]string {
-	if x != nil {
-		return x.ReplsetRemapping
-	}
-	return nil
-}
-
-type isKubernetesMongodbRestore_Source interface {
-	isKubernetesMongodbRestore_Source()
-}
-
-type KubernetesMongodbRestore_BackupName struct {
-	// *
-	// The name of a PerconaServerMongoDBBackup object in this namespace
-	// — a backup THIS cluster (or a sibling in the namespace) took, whose
-	// record the operator still holds. The same-cluster rollback path.
-	BackupName string `protobuf:"bytes,1,opt,name=backup_name,json=backupName,proto3,oneof"`
-}
-
-type KubernetesMongodbRestore_BackupSource struct {
-	// *
-	// A backup addressed by its location in the store — the path for a
-	// backup ANOTHER cluster took (disaster recovery into a fresh
-	// cluster, cloning an environment), where no Backup object exists
-	// here. Percona's "storage defined on target" recipe: the storage's
-	// configuration and credentials come from this cluster's own
-	// `backup.storages` entry.
-	BackupSource *KubernetesMongodbRestoreBackupSource `protobuf:"bytes,2,opt,name=backup_source,json=backupSource,proto3,oneof"`
-}
-
-func (*KubernetesMongodbRestore_BackupName) isKubernetesMongodbRestore_Source() {}
-
-func (*KubernetesMongodbRestore_BackupSource) isKubernetesMongodbRestore_Source() {}
-
-// *
-// A backup addressed by its location in a declared storage.
-type KubernetesMongodbRestoreBackupSource struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// The name of the entry in this cluster's `backup.storages` that holds
-	// the backup — the restore reads through that storage's bucket, prefix,
-	// and credentials. The module copies that storage's definition into the
-	// restore object itself: the operator resolves a backup-source restore's
-	// storage from the restore object (not the cluster) when it syncs the
-	// store's metadata into a fresh cluster — which every disaster-recovery
-	// restore needs — so declaring the storage once here is enough.
-	StorageName string `protobuf:"bytes,1,opt,name=storage_name,json=storageName,proto3" json:"storage_name,omitempty"`
-	// *
-	// Full path of the backup inside the store, in the store's native URI
-	// form with the backup name as the LAST segment:
-	// `s3://<bucket>/<prefix>/<backup-name>`, `gs://<bucket>/<prefix>/
-	// <backup-name>`, or `azure://<container>/<prefix>/<backup-name>`.
-	// The backup name is the timestamp PBM stamped when the backup
-	// started (e.g. 2026-09-09T12:00:00Z) — read it from the DESTINATION
-	// column of `kubectl get psmdb-backup` on the source cluster, or list
-	// the store.
-	Destination string `protobuf:"bytes,2,opt,name=destination,proto3" json:"destination,omitempty"`
-	// *
-	// The backup's type — it must match how the source took it: logical
-	// (the default) or physical. A physical restore additionally requires
-	// this cluster to match the source's topology (same replica-set
-	// count and member count) and, if the source encrypted data at rest,
-	// the same encryption key.
-	Type          *string `protobuf:"bytes,3,opt,name=type,proto3,oneof" json:"type,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbRestoreBackupSource) Reset() {
-	*x = KubernetesMongodbRestoreBackupSource{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[23]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbRestoreBackupSource) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbRestoreBackupSource) ProtoMessage() {}
-
-func (x *KubernetesMongodbRestoreBackupSource) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[23]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbRestoreBackupSource.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbRestoreBackupSource) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
-}
-
-func (x *KubernetesMongodbRestoreBackupSource) GetStorageName() string {
-	if x != nil {
-		return x.StorageName
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbRestoreBackupSource) GetDestination() string {
-	if x != nil {
-		return x.Destination
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbRestoreBackupSource) GetType() string {
-	if x != nil && x.Type != nil {
-		return *x.Type
-	}
-	return ""
-}
-
-// *
-// The point in time a restore replays the archived oplog up to.
-type KubernetesMongodbRestorePitr struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// `latest` replays every archived oplog chunk (the smallest possible
-	// data loss); `date` stops at the moment in `date`.
-	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
-	// *
-	// The moment to recover to, `YYYY-MM-DD HH:MM:SS` in UTC — the
-	// operator's own format. Required with type `date`; must not be set
-	// with `latest`.
-	Date          string `protobuf:"bytes,2,opt,name=date,proto3" json:"date,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbRestorePitr) Reset() {
-	*x = KubernetesMongodbRestorePitr{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[24]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbRestorePitr) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbRestorePitr) ProtoMessage() {}
-
-func (x *KubernetesMongodbRestorePitr) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[24]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbRestorePitr.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbRestorePitr) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
-}
-
-func (x *KubernetesMongodbRestorePitr) GetType() string {
-	if x != nil {
-		return x.Type
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbRestorePitr) GetDate() string {
-	if x != nil {
-		return x.Date
-	}
-	return ""
-}
-
-// *
-// Replica-set member scheduling.
-type KubernetesMongodbScheduling struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Topology key the operator's anti-affinity spreads members across.
-	// Upstream default: kubernetes.io/hostname (one member per node);
-	// use topology.kubernetes.io/zone to spread across zones, or "none"
-	// to disable anti-affinity (development only).
-	AntiAffinityTopologyKey string `protobuf:"bytes,1,opt,name=anti_affinity_topology_key,json=antiAffinityTopologyKey,proto3" json:"anti_affinity_topology_key,omitempty"`
-	// *
-	// Node selector for the member pods.
-	NodeSelector map[string]string `protobuf:"bytes,2,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// *
-	// Tolerations for the member pods.
-	Tolerations []*kubernetes.WorkloadToleration `protobuf:"bytes,3,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
-	// *
-	// PriorityClass for the member pods — databases should outlive
-	// stateless workloads under node pressure.
-	PriorityClassName string `protobuf:"bytes,4,opt,name=priority_class_name,json=priorityClassName,proto3" json:"priority_class_name,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbScheduling) Reset() {
-	*x = KubernetesMongodbScheduling{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[25]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbScheduling) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbScheduling) ProtoMessage() {}
-
-func (x *KubernetesMongodbScheduling) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[25]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbScheduling.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbScheduling) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
-}
-
-func (x *KubernetesMongodbScheduling) GetAntiAffinityTopologyKey() string {
-	if x != nil {
-		return x.AntiAffinityTopologyKey
-	}
-	return ""
-}
-
-func (x *KubernetesMongodbScheduling) GetNodeSelector() map[string]string {
-	if x != nil {
-		return x.NodeSelector
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbScheduling) GetTolerations() []*kubernetes.WorkloadToleration {
-	if x != nil {
-		return x.Tolerations
-	}
-	return nil
-}
-
-func (x *KubernetesMongodbScheduling) GetPriorityClassName() string {
-	if x != nil {
-		return x.PriorityClassName
-	}
-	return ""
-}
-
-// *
-// PodDisruptionBudget for the replica-set members.
-type KubernetesMongodbPodDisruptionBudget struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Maximum members down during voluntary disruptions. Upstream
-	// default: 1 — the majority must survive. Mutually exclusive with
-	// min_available.
-	MaxUnavailable int32 `protobuf:"varint,1,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
-	// *
-	// Minimum members that must stay up. Mutually exclusive with
-	// max_unavailable.
-	MinAvailable  int32 `protobuf:"varint,2,opt,name=min_available,json=minAvailable,proto3" json:"min_available,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbPodDisruptionBudget) Reset() {
-	*x = KubernetesMongodbPodDisruptionBudget{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbPodDisruptionBudget) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbPodDisruptionBudget) ProtoMessage() {}
-
-func (x *KubernetesMongodbPodDisruptionBudget) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbPodDisruptionBudget.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbPodDisruptionBudget) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
-}
-
-func (x *KubernetesMongodbPodDisruptionBudget) GetMaxUnavailable() int32 {
-	if x != nil {
-		return x.MaxUnavailable
-	}
-	return 0
-}
-
-func (x *KubernetesMongodbPodDisruptionBudget) GetMinAvailable() int32 {
-	if x != nil {
-		return x.MinAvailable
-	}
-	return 0
-}
-
-// *
-// The fluent-bit log-collector sidecar.
-type KubernetesMongodbLogCollector struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Run the sidecar. Upstream default: true.
-	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
-	// *
-	// CPU/memory for the sidecar.
-	Resources     *kubernetes.ContainerResources `protobuf:"bytes,2,opt,name=resources,proto3" json:"resources,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbLogCollector) Reset() {
-	*x = KubernetesMongodbLogCollector{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbLogCollector) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbLogCollector) ProtoMessage() {}
-
-func (x *KubernetesMongodbLogCollector) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbLogCollector.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbLogCollector) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
-}
-
-func (x *KubernetesMongodbLogCollector) GetEnabled() bool {
-	if x != nil && x.Enabled != nil {
-		return *x.Enabled
-	}
-	return false
-}
-
-func (x *KubernetesMongodbLogCollector) GetResources() *kubernetes.ContainerResources {
-	if x != nil {
-		return x.Resources
-	}
-	return nil
-}
-
-// *
-// Explicit opt-in to configurations the operator otherwise rejects.
-// Every flag here trades safety for convenience — development only.
-type KubernetesMongodbUnsafe struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// *
-	// Allow replica sets (and config servers) smaller than 3 members
-	// (single-node development clusters).
-	ReplsetSize bool `protobuf:"varint,1,opt,name=replset_size,json=replsetSize,proto3" json:"replset_size,omitempty"`
-	// *
-	// Rendered onto the CR's unsafeFlags for surface parity, but the
-	// pinned operator (1.22.0) declares this flag without enforcing it —
-	// a single mongos router is never rejected.
-	MongosSize bool `protobuf:"varint,2,opt,name=mongos_size,json=mongosSize,proto3" json:"mongos_size,omitempty"`
-	// *
-	// Allow tls.mode disabled.
-	Tls bool `protobuf:"varint,3,opt,name=tls,proto3" json:"tls,omitempty"`
-	// *
-	// Allow backups to run against an unhealthy cluster.
-	BackupIfUnhealthy bool `protobuf:"varint,4,opt,name=backup_if_unhealthy,json=backupIfUnhealthy,proto3" json:"backup_if_unhealthy,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
-}
-
-func (x *KubernetesMongodbUnsafe) Reset() {
-	*x = KubernetesMongodbUnsafe{}
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[28]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *KubernetesMongodbUnsafe) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*KubernetesMongodbUnsafe) ProtoMessage() {}
-
-func (x *KubernetesMongodbUnsafe) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[28]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use KubernetesMongodbUnsafe.ProtoReflect.Descriptor instead.
-func (*KubernetesMongodbUnsafe) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
-}
-
-func (x *KubernetesMongodbUnsafe) GetReplsetSize() bool {
-	if x != nil {
-		return x.ReplsetSize
-	}
-	return false
-}
-
-func (x *KubernetesMongodbUnsafe) GetMongosSize() bool {
-	if x != nil {
-		return x.MongosSize
-	}
-	return false
-}
-
-func (x *KubernetesMongodbUnsafe) GetTls() bool {
-	if x != nil {
-		return x.Tls
-	}
-	return false
-}
-
-func (x *KubernetesMongodbUnsafe) GetBackupIfUnhealthy() bool {
-	if x != nil {
-		return x.BackupIfUnhealthy
-	}
-	return false
 }
 
 var File_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"8catalog/kubernetes/kubernetesmongodb/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesmongodb.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a#catalog/kubernetes/kubernetes.proto\x1a%catalog/kubernetes/workload_pod.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xcd\x1b\n" +
+	"8catalog/kubernetes/kubernetesmongodb/v1alpha1/spec.proto\x121dev.planton.kubernetes.kubernetesmongodb.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/core_v1_api.proto\x1a,catalog/kubernetes/percona_mongodb_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x813\n" +
 	"\x15KubernetesMongodbSpec\x12j\n" +
-	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12)\n" +
-	"\x10create_namespace\x18\x02 \x01(\bR\x0fcreateNamespace\x12\x1d\n" +
+	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12\x96\x01\n" +
 	"\n" +
-	"image_name\x18\x03 \x01(\tR\timageName\x12\xff\x01\n" +
-	"\freplica_sets\x18\x04 \x03(\v2N.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSetB\x8b\x01\xbaH\x87\x01\xba\x01\x7f\n" +
-	"\x1espec.replica_sets.unique_names\x12&each replica set needs a distinct name\x1a5this.all(r1, this.exists_one(r2, r1.name == r2.name))\x92\x01\x02\b\x01R\vreplicaSets\x12h\n" +
-	"\bsharding\x18\x05 \x01(\v2L.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbShardingR\bsharding\x12Y\n" +
-	"\x03tls\x18\x06 \x01(\v2G.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbTlsR\x03tls\x12\xd7\x01\n" +
-	"\x05users\x18\a \x03(\v2H.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUserBw\xbaHt\xba\x01q\n" +
-	"\x17spec.users.unique_names\x12\x1feach user needs a distinct name\x1a5this.all(u1, this.exists_one(u2, u1.name == u2.name))R\x05users\x12b\n" +
-	"\x06backup\x18\b \x01(\v2J.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupR\x06backup\x12\xe6\x01\n" +
-	"\x0fupdate_strategy\x18\t \x01(\tB\xb7\x01\xbaH\xa4\x01\xba\x01\xa0\x01\n" +
-	"\x19spec.update_strategy_enum\x12?update_strategy must be SmartUpdate, RollingUpdate, or OnDelete\x1aBthis == '' || this in ['SmartUpdate', 'RollingUpdate', 'OnDelete']\x8a\xa6\x1d\vSmartUpdateH\x00R\x0eupdateStrategy\x88\x01\x01\x12u\n" +
-	"\rlog_collector\x18\n" +
-	" \x01(\v2P.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbLogCollectorR\flogCollector\x12b\n" +
-	"\x06unsafe\x18\v \x01(\v2J.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUnsafeR\x06unsafe\x12\x14\n" +
-	"\x05pause\x18\f \x01(\bR\x05pause\x12x\n" +
-	"\x12image_pull_secrets\x18\r \x03(\tBJ\xaa\xa6\x1dFNames of existing Kubernetes Secrets (references), not secret materialR\x10imagePullSecrets\x12e\n" +
-	"\arestore\x18\x0e \x01(\v2K.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestoreR\arestore\x127\n" +
-	"\x18system_users_secret_name\x18\x0f \x01(\tR\x15systemUsersSecretName:\xf0\r\xbaH\xec\r\x1a\xe6\x01\n" +
-	"\x1cspec.restore_requires_backup\x12\x9d\x01a restore needs the backup block: the PBM agents that perform it are configured by spec.backup, and the restore's storage must be one of spec.backup.storages\x1a&!has(this.restore) || has(this.backup)\x1a\xe3\x02\n" +
-	"\x1dspec.restore_storage_declared\x12\x9e\x01restore.backup_source.storage_name must name one of spec.backup.storages — the restore reads the backup through that storage's configuration and credentials\x1a\xa0\x01!has(this.restore) || !has(this.restore.backup_source) || !has(this.backup) || this.backup.storages.exists(s, s.name == this.restore.backup_source.storage_name)\x1a\xe7\x01\n" +
-	"$spec.single_replset_without_sharding\x12owithout sharding, declare exactly one replica set — multiple sets only make sense as shards (enable sharding)\x1aN(has(this.sharding) && this.sharding.enabled) || this.replica_sets.size() == 1\x1a\xa2\x02\n" +
-	"\x1bspec.replset_size_or_unsafe\x12\x99\x01a replica set smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)\x1agthis.replica_sets.all(r, !has(r.size) || r.size >= 3) || (has(this.unsafe) && this.unsafe.replset_size)\x1a\x83\x03\n" +
-	"!spec.config_server_size_or_unsafe\x12\x9b\x01a config server smaller than 3 members cannot elect a majority — the operator rejects it unless unsafe.replset_size explicitly opts in (development only)\x1a\xbf\x01(!has(this.sharding) || !has(this.sharding.config_server) || !has(this.sharding.config_server.size) || this.sharding.config_server.size >= 3) || (has(this.unsafe) && this.unsafe.replset_size)\x1a\x85\x02\n" +
-	"\x1bspec.tls_disabled_or_unsafe\x12utls mode disabled is a plaintext development posture — the operator rejects it unless unsafe.tls explicitly opts in\x1ao(!has(this.tls) || !has(this.tls.mode) || this.tls.mode != 'disabled') || (has(this.unsafe) && this.unsafe.tls)B\x12\n" +
-	"\x10_update_strategy\"\xb3\a\n" +
-	"\x1bKubernetesMongodbReplicaSet\x12\xbc\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xa7\x01\xbaH\xa3\x01\xba\x01\x9c\x01\n" +
-	"\x1dspec.replica_sets.name_format\x12Jreplica set name must be a lowercase DNS label (letters, numbers, hyphens)\x1a/this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')\xc8\x01\x01R\x04name\x12%\n" +
-	"\x04size\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\x04size\x88\x01\x01\x12m\n" +
-	"\astorage\x18\x03 \x01(\v2K.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12H\n" +
-	"\tresources\x18\x04 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12#\n" +
-	"\rmongod_config\x18\x05 \x01(\tR\fmongodConfig\x12e\n" +
-	"\aarbiter\x18\x06 \x01(\v2K.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbArbiterR\aarbiter\x12b\n" +
-	"\x06expose\x18\a \x01(\v2J.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExposeR\x06expose\x12\x8b\x01\n" +
-	"\x15pod_disruption_budget\x18\b \x01(\v2W.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPodDisruptionBudgetR\x13podDisruptionBudget\x12n\n" +
+	"finalizers\x18\x02 \x03(\tBv\xbaHo\x92\x01l\x18\x01\"hrfR&percona.com/delete-psmdb-pods-in-orderR\x1cpercona.com/delete-psmdb-pvcR\x1epercona.com/delete-pitr-chunksئ\x1d\x04R\n" +
+	"finalizers\x12\x14\n" +
+	"\x05pause\x18\x03 \x01(\bR\x05pause\x12\x1c\n" +
+	"\tunmanaged\x18\x04 \x01(\bR\tunmanaged\x12-\n" +
 	"\n" +
-	"scheduling\x18\t \x01(\v2N.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSchedulingR\n" +
-	"schedulingB\a\n" +
-	"\x05_size\"\xe2\x02\n" +
-	"\x18KubernetesMongodbStorage\x12\xbf\x01\n" +
-	"\x04size\x18\x01 \x01(\tB\xaa\x01\xbaH\xa6\x01\xba\x01\x9f\x01\n" +
-	"\x1aspec.storage.size_quantity\x129size must be a Kubernetes quantity like '10Gi' or '500Mi'\x1aFthis.matches('^[0-9]+(\\\\.[0-9]+)?(Ei|Pi|Ti|Gi|Mi|Ki|E|P|T|G|M|k|m)?$')\xc8\x01\x01R\x04size\x12\x83\x01\n" +
-	"\rstorage_class\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB*\x88\xd4a\xb0\x1f\x92\xd4a!status.outputs.storage_class_nameR\fstorageClass\"d\n" +
-	"\x18KubernetesMongodbArbiter\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12%\n" +
-	"\x04size\x18\x02 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x011H\x00R\x04size\x88\x01\x01B\a\n" +
-	"\x05_size\"\xbf\x03\n" +
-	"\x17KubernetesMongodbExpose\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\xc1\x01\n" +
-	"\x04type\x18\x02 \x01(\tB\xa7\x01\xbaH\x96\x01\xba\x01\x92\x01\n" +
-	"\x15spec.expose.type_enum\x128expose type must be ClusterIP, NodePort, or LoadBalancer\x1a?this == '' || this in ['ClusterIP', 'NodePort', 'LoadBalancer']\x8a\xa6\x1d\tClusterIPH\x00R\x04type\x88\x01\x01\x12}\n" +
-	"\vannotations\x18\x03 \x03(\v2[.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose.AnnotationsEntryR\vannotations\x1a>\n" +
-	"\x10AnnotationsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\a\n" +
-	"\x05_type\"\x85\x04\n" +
-	"\x19KubernetesMongodbSharding\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12u\n" +
-	"\rconfig_server\x18\x02 \x01(\v2P.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbConfigServerR\fconfigServer\x12b\n" +
-	"\x06mongos\x18\x03 \x01(\v2J.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbMongosR\x06mongos\x128\n" +
-	"\x10balancer_enabled\x18\x04 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x0fbalancerEnabled\x88\x01\x01:\xa3\x01\xbaH\x9f\x01\x1a\x9c\x01\n" +
-	"$spec.sharding.enabled_needs_topology\x124sharding needs config_server and mongos declarations\x1a>!this.enabled || (has(this.config_server) && has(this.mongos))B\x13\n" +
-	"\x11_balancer_enabled\"\x88\x02\n" +
-	"\x1dKubernetesMongodbConfigServer\x12%\n" +
-	"\x04size\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\x04size\x88\x01\x01\x12m\n" +
-	"\astorage\x18\x02 \x01(\v2K.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorageB\x06\xbaH\x03\xc8\x01\x01R\astorage\x12H\n" +
-	"\tresources\x18\x03 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\a\n" +
-	"\x05_size\"\xf7\x01\n" +
-	"\x17KubernetesMongodbMongos\x12%\n" +
-	"\x04size\x18\x01 \x01(\x05B\f\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x013H\x00R\x04size\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresources\x12b\n" +
-	"\x06expose\x18\x03 \x01(\v2J.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExposeR\x06exposeB\a\n" +
-	"\x05_size\"\xd5\x04\n" +
-	"\x14KubernetesMongodbTls\x12\xcd\x01\n" +
-	"\x04mode\x18\x01 \x01(\tB\xb3\x01\xbaH\xa2\x01\xba\x01\x9e\x01\n" +
-	"\x12spec.tls.mode_enum\x12=tls mode must be disabled, allowTLS, preferTLS, or requireTLS\x1aIthis == '' || this in ['disabled', 'allowTLS', 'preferTLS', 'requireTLS']\x8a\xa6\x1d\tpreferTLSH\x00R\x04mode\x88\x01\x01\x12b\n" +
-	"\x06issuer\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x16\x88\xd4a\xbf\x1f\x92\xd4a\rmetadata.nameR\x06issuer\x12\xb9\x01\n" +
-	"\vissuer_kind\x18\x03 \x01(\tB\x92\x01\xbaH~\xba\x01{\n" +
-	"\x19spec.tls.issuer_kind_enum\x12+issuer_kind must be ClusterIssuer or Issuer\x1a1this == '' || this in ['ClusterIssuer', 'Issuer']\x8a\xa6\x1d\rClusterIssuerH\x01R\n" +
-	"issuerKind\x88\x01\x01\x124\n" +
-	"\x16cert_validity_duration\x18\x04 \x01(\tR\x14certValidityDurationB\a\n" +
-	"\x05_modeB\x0e\n" +
-	"\f_issuer_kind\"\xea\x01\n" +
-	"\x15KubernetesMongodbUser\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x1e\n" +
-	"\x02db\x18\x02 \x01(\tB\t\x8a\xa6\x1d\x05adminH\x00R\x02db\x88\x01\x01\x12 \n" +
-	"\bpassword\x18\x03 \x01(\tB\x04\xa0\xa6\x1d\x01R\bpassword\x12l\n" +
-	"\x05roles\x18\x04 \x03(\v2L.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUserRoleB\b\xbaH\x05\x92\x01\x02\b\x01R\x05rolesB\x05\n" +
-	"\x03_db\"O\n" +
-	"\x19KubernetesMongodbUserRole\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x16\n" +
-	"\x02db\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x02db\"\xf3\x06\n" +
-	"\x17KubernetesMongodbBackup\x12\x82\x02\n" +
-	"\bstorages\x18\x01 \x03(\v2Q.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorageB\x92\x01\xbaH\x8e\x01\xba\x01\x85\x01\n" +
-	"!spec.backup.storages.unique_names\x12)each backup storage needs a distinct name\x1a5this.all(s1, this.exists_one(s2, s1.name == s2.name))\x92\x01\x02\b\x01R\bstorages\x12\xed\x01\n" +
-	"\x05tasks\x18\x02 \x03(\v2N.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupTaskB\x86\x01\xbaH\x82\x01\xba\x01\x7f\n" +
-	"\x1espec.backup.tasks.unique_names\x12&each backup task needs a distinct name\x1a5this.all(t1, this.exists_one(t2, t1.name == t2.name))R\x05tasks\x12\\\n" +
-	"\x04pitr\x18\x03 \x01(\v2H.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPitrR\x04pitr:\x84\x02\xbaH\x80\x02\x1a\xfd\x01\n" +
-	" spec.backup.storages.single_main\x12\x96\x01with multiple backup storages, mark exactly one main: true — PITR oplog chunks and restore metadata land there (a single storage is main implicitly)\x1a@this.storages.size() <= 1 || this.storages.exists_one(s, s.main)\"\x94\x05\n" +
-	"\x1eKubernetesMongodbBackupStorage\x12\xbb\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9b\x01\n" +
-	" spec.backup.storages.name_format\x12Fstorage name must be a lowercase DNS label (letters, numbers, hyphens)\x1a/this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')\xc8\x01\x01R\x04name\x12\x12\n" +
-	"\x04main\x18\x02 \x01(\bR\x04main\x12_\n" +
-	"\x02s3\x18\x03 \x01(\v2M.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3StorageH\x00R\x02s3\x12b\n" +
-	"\x03gcs\x18\x04 \x01(\v2N.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsStorageH\x00R\x03gcs\x12h\n" +
-	"\x05azure\x18\x05 \x01(\v2P.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbAzureStorageH\x00R\x05azure\x12_\n" +
-	"\x02r2\x18\x06 \x01(\v2M.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2StorageH\x00R\x02r2B\x10\n" +
-	"\abackend\x12\x05\xbaH\x02\b\x01\"\xdd\x05\n" +
-	"\x1aKubernetesMongodbS3Storage\x12\x1e\n" +
-	"\x06bucket\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06bucket\x12\x16\n" +
-	"\x06region\x18\x02 \x01(\tR\x06region\x12\x16\n" +
-	"\x06prefix\x18\x03 \x01(\tR\x06prefix\x12\xe4\x01\n" +
-	"\fendpoint_url\x18\x04 \x01(\tB\xc0\x01\xbaH\xbc\x01\xba\x01\xb8\x01\n" +
-	"\x1espec.backup.s3.endpoint_format\x12Mendpoint_url must be an http(s) URL (e.g. http://minio.minio-system.svc:9000)\x1aGthis == '' || this.startsWith('http://') || this.startsWith('https://')R\vendpointUrl\x127\n" +
-	"\x18insecure_skip_tls_verify\x18\x05 \x01(\bR\x15insecureSkipTlsVerify\x12q\n" +
-	"\vaccess_keys\x18\x06 \x01(\v2P.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3AccessKeysR\n" +
-	"accessKeys:\xdb\x01\xbaH\xd7\x01\x1a\xd4\x01\n" +
-	"$spec.backup.s3.compatible_needs_keys\x12zan S3-compatible endpoint (endpoint_url) authenticates with access_keys — the keyless posture only mints AWS credentials\x1a0this.endpoint_url == '' || has(this.access_keys)\"\x83\x01\n" +
-	"\x1dKubernetesMongodbS3AccessKeys\x12*\n" +
-	"\raccess_key_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vaccessKeyId\x126\n" +
-	"\x11secret_access_key\x18\x02 \x01(\tB\n" +
-	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\x0fsecretAccessKey\"\xd3\x01\n" +
-	"\x1bKubernetesMongodbGcsStorage\x12\x1e\n" +
-	"\x06bucket\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06bucket\x12\x16\n" +
-	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12|\n" +
-	"\vcredentials\x18\x03 \x01(\v2R.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsCredentialsB\x06\xbaH\x03\xc8\x01\x01R\vcredentials\"\xf5\x01\n" +
-	"\x1fKubernetesMongodbGcsCredentials\x12\x8c\x01\n" +
-	"\x13service_account_key\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xa0\xa6\x1d\x01\x88\xd4a\xc6\x17\x92\xd4a\x19status.outputs.key_base64H\x00R\x11serviceAccountKey\x122\n" +
-	"\x14existing_secret_name\x18\x02 \x01(\tH\x00R\x12existingSecretNameB\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"\x9f\a\n" +
-	"\x1aKubernetesMongodbR2Storage\x12u\n" +
-	"\x06bucket\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB)\xbaH\x03\xc8\x01\x01\x88\xd4a\xda6\x92\xd4a\x1astatus.outputs.bucket_nameR\x06bucket\x12\x16\n" +
-	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12\x9a\x02\n" +
+	"cr_version\x18\x05 \x01(\tB\x0e\x8a\xa6\x1d\x061.24.0\x88\xa7\x1d\x01R\tcrVersion\x12\x1f\n" +
+	"\bplatform\x18\x06 \x01(\tH\x00R\bplatform\x88\x01\x01\x12E\n" +
+	"\x05image\x18\a \x01(\tB/\x8a\xa6\x1d'percona/percona-server-mongodb:8.3.17-5\x88\xa7\x1d\x01R\x05image\x12m\n" +
+	"\x12image_pull_secrets\x18\b \x03(\v2?.dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReferenceR\x10imagePullSecrets\x12>\n" +
+	"\x1ballow_unsafe_configurations\x18\t \x01(\bR\x19allowUnsafeConfigurations\x12g\n" +
+	"\funsafe_flags\x18\n" +
+	" \x01(\v2>.dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlagsB\x04\x88\xa7\x1d\x01R\vunsafeFlags\x12#\n" +
+	"\rignore_labels\x18\v \x03(\tR\fignoreLabels\x12-\n" +
+	"\x12ignore_annotations\x18\f \x03(\tR\x11ignoreAnnotations\x12h\n" +
+	"\breplsets\x18\r \x03(\v2>.dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpecB\f\xbaH\x05\x92\x01\x02\b\x01\x88\xa7\x1d\x01R\breplsets\x12X\n" +
+	"\asecrets\x18\x0e \x01(\v2>.dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpecR\asecrets\x12[\n" +
+	"\x06backup\x18\x0f \x01(\v2=.dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpecB\x04\x88\xa7\x1d\x01R\x06backup\x12*\n" +
+	"\x11image_pull_policy\x18\x10 \x01(\tR\x0fimagePullPolicy\x12R\n" +
+	"\x03pmm\x18\x11 \x01(\v2:.dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpecB\x04\x88\xa7\x1d\x01R\x03pmm\x12'\n" +
+	"\x0fupdate_strategy\x18\x12 \x01(\tR\x0eupdateStrategy\x129\n" +
+	"\x16revision_history_limit\x18\x13 \x01(\x05H\x01R\x14revisionHistoryLimit\x88\x01\x01\x12j\n" +
+	"\x0fupgrade_options\x18\x14 \x01(\v2A.dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptionsR\x0eupgradeOptions\x12%\n" +
+	"\x0escheduler_name\x18\x15 \x01(\tR\rschedulerName\x12;\n" +
+	"\x1acluster_service_dns_suffix\x18\x16 \x01(\tR\x17clusterServiceDNSSuffix\x127\n" +
+	"\x18cluster_service_dns_mode\x18\x17 \x01(\tR\x15clusterServiceDNSMode\x12]\n" +
+	"\bsharding\x18\x18 \x01(\v2;.dev.planton.kubernetes.KubernetesPerconaMongodbApiShardingB\x04\x88\xa7\x1d\x01R\bsharding\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xc6\x01\xbaH\xa0\x01\xba\x01\x99\x01\n" +
-	" spec.backup.r2.account_id_format\x128account_id is the 32-hex-character Cloudflare account id\x1a;!has(this.value) || this.value.matches('^[0-9a-fA-F]{32}$')\xc8\x01\x01\x88\xd4a\xda6\x92\xd4a\x19status.outputs.account_idR\taccountId\x12\xd7\x02\n" +
-	"\fjurisdiction\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xfe\x01\xbaH\xd6\x01\xba\x01\xd2\x01\n" +
-	"!spec.backup.r2.jurisdiction_valid\x12Sjurisdiction must be one of \"default\", \"eu\", \"fedramp\", \"us\" (or empty for default)\x1aX!has(this.value) || this.value == '' || this.value in ['default', 'eu', 'fedramp', 'us']\x88\xd4a\xda6\x92\xd4a\x1bstatus.outputs.jurisdictionR\fjurisdiction\x12{\n" +
-	"\vcredentials\x18\x05 \x01(\v2Q.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2CredentialsB\x06\xbaH\x03\xc8\x01\x01R\vcredentials\"\xc2\x02\n" +
-	"\x1eKubernetesMongodbR2Credentials\x12\x86\x01\n" +
-	"\raccess_key_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xd4a\xca9\x92\xd4a\x1fstatus.outputs.r2_access_key_idR\vaccessKeyId\x12\x96\x01\n" +
-	"\x11secret_access_key\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB6\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01\x88\xd4a\xca9\x92\xd4a#status.outputs.r2_secret_access_keyR\x0fsecretAccessKey\"\xdc\x01\n" +
-	"\x1dKubernetesMongodbAzureStorage\x12$\n" +
-	"\tcontainer\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tcontainer\x12\x16\n" +
-	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12!\n" +
-	"\fendpoint_url\x18\x03 \x01(\tR\vendpointUrl\x12/\n" +
-	"\x0fstorage_account\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x0estorageAccount\x12)\n" +
-	"\n" +
-	"access_key\x18\x05 \x01(\tB\n" +
-	"\xbaH\x03\xc8\x01\x01\xa0\xa6\x1d\x01R\taccessKey\"\xdb\b\n" +
-	"\x1bKubernetesMongodbBackupTask\x12\xb5\x01\n" +
-	"\x04name\x18\x01 \x01(\tB\xa0\x01\xbaH\x9c\x01\xba\x01\x95\x01\n" +
-	"\x1dspec.backup.tasks.name_format\x12Ctask name must be a lowercase DNS label (letters, numbers, hyphens)\x1a/this.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')\xc8\x01\x01R\x04name\x12\xc7\x01\n" +
-	"\bschedule\x18\x02 \x01(\tB\xaa\x01\xbaH\xa6\x01\xba\x01\x9f\x01\n" +
-	"\"spec.backup.tasks.cron_five_fields\x12Pschedule is a five-field cron expression — e.g. '0 2 * * *' for daily at 02:00\x1a'this.matches('^ *[^ ]+( +[^ ]+){4} *$')\xc8\x01\x01R\bschedule\x12)\n" +
-	"\fstorage_name\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vstorageName\x12\xe5\x01\n" +
-	"\x04type\x18\x04 \x01(\tB\xcb\x01\xbaH\xbc\x01\xba\x01\xb8\x01\n" +
-	"\x1bspec.backup.tasks.type_enum\x12Gbackup type must be logical, physical, incremental, or incremental-base\x1aPthis == '' || this in ['logical', 'physical', 'incremental', 'incremental-base']\x8a\xa6\x1d\alogicalH\x00R\x04type\x88\x01\x01\x12 \n" +
-	"\x04keep\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x01R\x04keep\x88\x01\x01\x12=\n" +
-	"\x13delete_from_storage\x18\x06 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x02R\x11deleteFromStorage\x88\x01\x01\x12\x18\n" +
-	"\asuspend\x18\a \x01(\bR\asuspend\x12\xf1\x01\n" +
-	"\vcompression\x18\b \x01(\tB\xc9\x01\xbaH\xbd\x01\xba\x01\xb9\x01\n" +
-	"\"spec.backup.tasks.compression_enum\x12Ccompression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none\x1aNthis == '' || this in ['gzip', 'snappy', 'lz4', 'pgzip', 'zstd', 's2', 'none']\x8a\xa6\x1d\x04gzipH\x03R\vcompression\x88\x01\x01B\a\n" +
-	"\x05_typeB\a\n" +
-	"\x05_keepB\x16\n" +
-	"\x14_delete_from_storageB\x0e\n" +
-	"\f_compression\"\xa0\x03\n" +
-	"\x15KubernetesMongodbPitr\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1d\n" +
-	"\n" +
-	"oplog_only\x18\x02 \x01(\bR\toplogOnly\x128\n" +
-	"\x0eoplog_span_min\x18\x03 \x01(\x05B\r\xbaH\x04\x1a\x02(\x01\x8a\xa6\x1d\x0210H\x00R\foplogSpanMin\x88\x01\x01\x12\xf0\x01\n" +
-	"\vcompression\x18\x04 \x01(\tB\xc8\x01\xbaH\xbc\x01\xba\x01\xb8\x01\n" +
-	"!spec.backup.pitr.compression_enum\x12Ccompression must be one of gzip, snappy, lz4, pgzip, zstd, s2, none\x1aNthis == '' || this in ['gzip', 'snappy', 'lz4', 'pgzip', 'zstd', 's2', 'none']\x8a\xa6\x1d\x04gzipH\x01R\vcompression\x88\x01\x01B\x11\n" +
-	"\x0f_oplog_span_minB\x0e\n" +
-	"\f_compression\"\x89\x04\n" +
-	"\x18KubernetesMongodbRestore\x12!\n" +
-	"\vbackup_name\x18\x01 \x01(\tH\x00R\n" +
-	"backupName\x12~\n" +
-	"\rbackup_source\x18\x02 \x01(\v2W.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestoreBackupSourceH\x00R\fbackupSource\x12c\n" +
-	"\x04pitr\x18\x03 \x01(\v2O.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestorePitrR\x04pitr\x12\x8e\x01\n" +
-	"\x11replset_remapping\x18\x04 \x03(\v2a.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.ReplsetRemappingEntryR\x10replsetRemapping\x1aC\n" +
-	"\x15ReplsetRemappingEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
-	"\x06source\x12\x05\xbaH\x02\b\x01\"\xa1\x05\n" +
-	"$KubernetesMongodbRestoreBackupSource\x12)\n" +
-	"\fstorage_name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vstorageName\x12\xdc\x02\n" +
-	"\vdestination\x18\x02 \x01(\tB\xb9\x02\xbaH\xb5\x02\xba\x01\xae\x02\n" +
-	"*spec.restore.backup_source.destination_uri\x12\xd3\x01destination is the backup's full path in the store: s3://<bucket>/<prefix>/<backup-name> (S3, R2, and every S3-API store), gs://..., or azure://... — the backup name (PBM's start timestamp) is the last segment\x1a*this.matches('^(s3|gs|azure)://[^/]+/.+$')\xc8\x01\x01R\vdestination\x12\xe5\x01\n" +
-	"\x04type\x18\x03 \x01(\tB\xcb\x01\xbaH\xbc\x01\xba\x01\xb8\x01\n" +
-	"$spec.restore.backup_source.type_enum\x12arestore type must be logical or physical (incremental chains restore through their physical base)\x1a-this == '' || this in ['logical', 'physical']\x8a\xa6\x1d\alogicalH\x00R\x04type\x88\x01\x01B\a\n" +
-	"\x05_type\"\xa8\x04\n" +
-	"\x1cKubernetesMongodbRestorePitr\x12\xb7\x01\n" +
-	"\x04type\x18\x01 \x01(\tB\xa2\x01\xbaH\x9e\x01\xba\x01\x97\x01\n" +
-	"\x1bspec.restore.pitr.type_enum\x12\\pitr type must be latest (replay everything archived) or date (stop at the moment in `date`)\x1a\x1athis in ['latest', 'date']\xc8\x01\x01R\x04type\x12\x12\n" +
-	"\x04date\x18\x02 \x01(\tR\x04date:\xb9\x02\xbaH\xb5\x02\x1a\xb2\x02\n" +
-	"\x1espec.restore.pitr.date_pairing\x12Upitr type date needs `date` as 'YYYY-MM-DD HH:MM:SS' (UTC); type latest takes no date\x1a\xb8\x01(this.type == 'date' && this.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$')) || (this.type == 'latest' && this.date == '')\"\xa1\x03\n" +
-	"\x1bKubernetesMongodbScheduling\x12;\n" +
-	"\x1aanti_affinity_topology_key\x18\x01 \x01(\tR\x17antiAffinityTopologyKey\x12\x85\x01\n" +
-	"\rnode_selector\x18\x02 \x03(\v2`.dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling.NodeSelectorEntryR\fnodeSelector\x12L\n" +
-	"\vtolerations\x18\x03 \x03(\v2*.dev.planton.kubernetes.WorkloadTolerationR\vtolerations\x12.\n" +
-	"\x13priority_class_name\x18\x04 \x01(\tR\x11priorityClassName\x1a?\n" +
-	"\x11NodeSelectorEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa2\x02\n" +
-	"$KubernetesMongodbPodDisruptionBudget\x120\n" +
-	"\x0fmax_unavailable\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x0emaxUnavailable\x12,\n" +
-	"\rmin_available\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\fminAvailable:\x99\x01\xbaH\x95\x01\x1a\x92\x01\n" +
-	"\x15spec.pdb.single_bound\x12Bdeclare at most one PDB bound — max_unavailable or min_available\x1a5!(this.max_unavailable > 0 && this.min_available > 0)\"\x9e\x01\n" +
-	"\x1dKubernetesMongodbLogCollector\x12'\n" +
-	"\aenabled\x18\x01 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12H\n" +
-	"\tresources\x18\x02 \x01(\v2*.dev.planton.kubernetes.ContainerResourcesR\tresourcesB\n" +
-	"\n" +
-	"\b_enabled\"\x9f\x01\n" +
-	"\x17KubernetesMongodbUnsafe\x12!\n" +
-	"\freplset_size\x18\x01 \x01(\bR\vreplsetSize\x12\x1f\n" +
-	"\vmongos_size\x18\x02 \x01(\bR\n" +
-	"mongosSize\x12\x10\n" +
-	"\x03tls\x18\x03 \x01(\bR\x03tls\x12.\n" +
-	"\x13backup_if_unhealthy\x18\x04 \x01(\bR\x11backupIfUnhealthyB\x91\x03\n" +
+	"init_image\x18\x19 \x01(\tR\tinitImage\x12\x81\x01\n" +
+	"\x1finit_container_security_context\x18\x1a \x01(\v2:.dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContextR\x1cinitContainerSecurityContext\x12d\n" +
+	"\rmulti_cluster\x18\x1b \x01(\v2?.dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiClusterR\fmultiCluster\x12R\n" +
+	"\x03tls\x18\x1c \x01(\v2:.dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpecB\x04\x88\xa7\x1d\x01R\x03tls\x12S\n" +
+	"\x05users\x18\x1d \x03(\v27.dev.planton.kubernetes.KubernetesPerconaMongodbApiUserB\x04\x88\xa7\x1d\x01R\x05users\x12M\n" +
+	"\x05roles\x18\x1e \x03(\v27.dev.planton.kubernetes.KubernetesPerconaMongodbApiRoleR\x05roles\x126\n" +
+	"\x17enable_volume_expansion\x18\x1f \x01(\bR\x15enableVolumeExpansion\x12g\n" +
+	"\flogcollector\x18  \x01(\v2C.dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpecR\flogcollector\x12K\n" +
+	"\"enable_external_volume_autoscaling\x18! \x01(\bR\x1fenableExternalVolumeAutoscaling\x12n\n" +
+	"\x0fstorage_scaling\x18\" \x01(\v2E.dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpecR\x0estorageScaling\x12R\n" +
+	"\x05vault\x18# \x01(\v2<.dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpecR\x05vault\x12L\n" +
+	"\x03vpa\x18$ \x01(\v2:.dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpecR\x03vpa\x12U\n" +
+	"\x06search\x18% \x01(\v2=.dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpecR\x06search\x12q\n" +
+	"\x12default_rw_concern\x18& \x01(\v2C.dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcernR\x10defaultRWConcern:\xcb\x1b\xbaH\xc7\x1b\x1a\xb1\x05\n" +
+	"\x19spec.replset_size_is_safe\x12\xe7\x01A replica set needs an odd size of at least 3, or with an arbiter (arbiter.size 1) an even size of at least 4, so it keeps a majority when a member fails. Set unsafeFlags.replsetSize to run a smaller or even set (development only).\x1a\xa9\x03this.allow_unsafe_configurations || (has(this.unsafe_flags) && this.unsafe_flags.replset_size) || (this.replsets.all(r, (r.arbiter.enabled ? (r.arbiter.size == 1 && r.size >= 4 && r.size % 2 == 0) : (r.size >= 3 && r.size % 2 == 1))) && (!has(this.sharding) || !this.sharding.enabled || !has(this.sharding.configsvr_repl_set) || (this.sharding.configsvr_repl_set.size >= 3 && this.sharding.configsvr_repl_set.size % 2 == 1)))\x1a\xcf\x01\n" +
+	"\x19spec.replset_names_unique\x12eEach replica set needs its own name: the operator names its pods, Services and StatefulSets after it.\x1aKthis.replsets.all(r, this.replsets.filter(x, x.name == r.name).size() == 1)\x1a\xdf\x02\n" +
+	"\x1bspec.tls_disabled_is_unsafe\x12\xb6\x01tls.mode disabled sends credentials and data in clear text, and the operator refuses it. Set unsafeFlags.tls to run without TLS (development only), or choose preferTLS or requireTLS.\x1a\x86\x01!has(this.tls) || this.tls.mode != 'disabled' || this.allow_unsafe_configurations || (has(this.unsafe_flags) && this.unsafe_flags.tls)\x1a\xa4\x02\n" +
+	"-spec.sharding_needs_config_servers_and_mongos\x12|A sharded cluster needs sharding.configsvrReplSet (the config servers) and sharding.mongos (the routers clients connect to).\x1au!has(this.sharding) || !this.sharding.enabled || (has(this.sharding.configsvr_repl_set) && has(this.sharding.mongos))\x1a\xc4\x02\n" +
+	"$spec.pmm_mongolog_needs_logcollector\x12\x95\x01pmm.querySource mongolog reads queries from mongod's log files, which only the log collector keeps. Enable logcollector, or use querySource profiler.\x1a\x83\x01!has(this.pmm) || !this.pmm.enabled || this.pmm.query_source != 'mongolog' || (has(this.logcollector) && this.logcollector.enabled)\x1a\xd7\x02\n" +
+	"\x1cspec.backup_one_main_storage\x12\xb2\x01With more than one backup storage, mark exactly one main: true. The main storage is where point-in-time recovery writes its oplog chunks and where tasks without a storageName go.\x1a\x81\x01!has(this.backup) || this.backup.storages.size() <= 1 || this.backup.storages.filter(k, this.backup.storages[k].main).size() == 1\x1a\xd1\x01\n" +
+	"!spec.backup_task_storage_declared\x12=A backup task's storageName must name one of backup.storages.\x1am!has(this.backup) || this.backup.tasks.all(t, t.storage_name == '' || t.storage_name in this.backup.storages)\x1a\xc0\b\n" +
+	"+spec.keyless_storage_needs_service_accounts\x12\xe9\x02A keyless backup storage (gcs or s3 with keyless: true, or oci with okeWorkloadIdentity) authenticates as the pods' ServiceAccount, so every pod group that runs the backup agent needs serviceAccountName: each replset, its hidden and nonvoting members when enabled, and sharding.configsvrReplSet when sharding is enabled. Arbiters and mongos run no backup agent.\x1a\xa4\x05!has(this.backup) || !this.backup.enabled || !this.backup.storages.exists(k, (has(this.backup.storages[k].gcs) && this.backup.storages[k].gcs.keyless) || (has(this.backup.storages[k].s3) && this.backup.storages[k].s3.keyless) || (has(this.backup.storages[k].oci) && this.backup.storages[k].oci.credentials.type == 'okeWorkloadIdentity')) || (this.replsets.all(r, has(r.service_account_name) && (!r.hidden.enabled || has(r.hidden.service_account_name)) && (!r.nonvoting.enabled || has(r.nonvoting.service_account_name))) && (!has(this.sharding) || !this.sharding.enabled || (has(this.sharding.configsvr_repl_set) && has(this.sharding.configsvr_repl_set.service_account_name))))B\v\n" +
+	"\t_platformB\x19\n" +
+	"\x17_revision_history_limitB\x91\x03\n" +
 	"5com.dev.planton.kubernetes.kubernetesmongodb.v1alpha1B\tSpecProtoP\x01Zdgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodb/v1alpha1;kubernetesmongodbv1alpha1\xa2\x02\x04DPKK\xaa\x021Dev.Planton.Kubernetes.Kubernetesmongodb.V1alpha1\xca\x021Dev\\Planton\\Kubernetes\\Kubernetesmongodb\\V1alpha1\xe2\x02=Dev\\Planton\\Kubernetes\\Kubernetesmongodb\\V1alpha1\\GPBMetadata\xea\x025Dev::Planton::Kubernetes::Kubernetesmongodb::V1alpha1b\x06proto3"
 
 var (
@@ -3004,97 +555,56 @@ func file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescGZIP()
 	return file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_goTypes = []any{
-	(*KubernetesMongodbSpec)(nil),                // 0: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec
-	(*KubernetesMongodbReplicaSet)(nil),          // 1: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet
-	(*KubernetesMongodbStorage)(nil),             // 2: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorage
-	(*KubernetesMongodbArbiter)(nil),             // 3: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbArbiter
-	(*KubernetesMongodbExpose)(nil),              // 4: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose
-	(*KubernetesMongodbSharding)(nil),            // 5: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSharding
-	(*KubernetesMongodbConfigServer)(nil),        // 6: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbConfigServer
-	(*KubernetesMongodbMongos)(nil),              // 7: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbMongos
-	(*KubernetesMongodbTls)(nil),                 // 8: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbTls
-	(*KubernetesMongodbUser)(nil),                // 9: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUser
-	(*KubernetesMongodbUserRole)(nil),            // 10: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUserRole
-	(*KubernetesMongodbBackup)(nil),              // 11: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackup
-	(*KubernetesMongodbBackupStorage)(nil),       // 12: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage
-	(*KubernetesMongodbS3Storage)(nil),           // 13: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3Storage
-	(*KubernetesMongodbS3AccessKeys)(nil),        // 14: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3AccessKeys
-	(*KubernetesMongodbGcsStorage)(nil),          // 15: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsStorage
-	(*KubernetesMongodbGcsCredentials)(nil),      // 16: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsCredentials
-	(*KubernetesMongodbR2Storage)(nil),           // 17: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage
-	(*KubernetesMongodbR2Credentials)(nil),       // 18: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Credentials
-	(*KubernetesMongodbAzureStorage)(nil),        // 19: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbAzureStorage
-	(*KubernetesMongodbBackupTask)(nil),          // 20: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupTask
-	(*KubernetesMongodbPitr)(nil),                // 21: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPitr
-	(*KubernetesMongodbRestore)(nil),             // 22: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore
-	(*KubernetesMongodbRestoreBackupSource)(nil), // 23: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestoreBackupSource
-	(*KubernetesMongodbRestorePitr)(nil),         // 24: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestorePitr
-	(*KubernetesMongodbScheduling)(nil),          // 25: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling
-	(*KubernetesMongodbPodDisruptionBudget)(nil), // 26: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPodDisruptionBudget
-	(*KubernetesMongodbLogCollector)(nil),        // 27: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbLogCollector
-	(*KubernetesMongodbUnsafe)(nil),              // 28: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUnsafe
-	nil,                                          // 29: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose.AnnotationsEntry
-	nil,                                          // 30: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.ReplsetRemappingEntry
-	nil,                                          // 31: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling.NodeSelectorEntry
-	(*v1.StringValueOrRef)(nil),                  // 32: dev.planton.shared.foreignkey.v1.StringValueOrRef
-	(*kubernetes.ContainerResources)(nil),        // 33: dev.planton.kubernetes.ContainerResources
-	(*kubernetes.WorkloadToleration)(nil),        // 34: dev.planton.kubernetes.WorkloadToleration
+	(*KubernetesMongodbSpec)(nil),                                    // 0: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec
+	(*v1.StringValueOrRef)(nil),                                      // 1: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*kubernetes.KubernetesCoreV1ApiLocalObjectReference)(nil),       // 2: dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
+	(*kubernetes.KubernetesPerconaMongodbApiUnsafeFlags)(nil),        // 3: dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlags
+	(*kubernetes.KubernetesPerconaMongodbApiReplsetSpec)(nil),        // 4: dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec
+	(*kubernetes.KubernetesPerconaMongodbApiSecretsSpec)(nil),        // 5: dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpec
+	(*kubernetes.KubernetesPerconaMongodbApiBackupSpec)(nil),         // 6: dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec
+	(*kubernetes.KubernetesPerconaMongodbApiPMMSpec)(nil),            // 7: dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec
+	(*kubernetes.KubernetesPerconaMongodbApiUpgradeOptions)(nil),     // 8: dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptions
+	(*kubernetes.KubernetesPerconaMongodbApiSharding)(nil),           // 9: dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding
+	(*kubernetes.KubernetesCoreV1ApiSecurityContext)(nil),            // 10: dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	(*kubernetes.KubernetesPerconaMongodbApiMultiCluster)(nil),       // 11: dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiCluster
+	(*kubernetes.KubernetesPerconaMongodbApiTLSSpec)(nil),            // 12: dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec
+	(*kubernetes.KubernetesPerconaMongodbApiUser)(nil),               // 13: dev.planton.kubernetes.KubernetesPerconaMongodbApiUser
+	(*kubernetes.KubernetesPerconaMongodbApiRole)(nil),               // 14: dev.planton.kubernetes.KubernetesPerconaMongodbApiRole
+	(*kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec)(nil),   // 15: dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec
+	(*kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec)(nil), // 16: dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec
+	(*kubernetes.KubernetesPerconaMongodbApiVaultSpec)(nil),          // 17: dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec
+	(*kubernetes.KubernetesPerconaMongodbApiVPASpec)(nil),            // 18: dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec
+	(*kubernetes.KubernetesPerconaMongodbApiSearchSpec)(nil),         // 19: dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec
+	(*kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern)(nil),   // 20: dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern
 }
 var file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_depIdxs = []int32{
-	32, // 0: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 1: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.replica_sets:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet
-	5,  // 2: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.sharding:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSharding
-	8,  // 3: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.tls:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbTls
-	9,  // 4: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.users:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUser
-	11, // 5: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.backup:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackup
-	27, // 6: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.log_collector:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbLogCollector
-	28, // 7: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.unsafe:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUnsafe
-	22, // 8: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.restore:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore
-	2,  // 9: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.storage:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorage
-	33, // 10: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	3,  // 11: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.arbiter:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbArbiter
-	4,  // 12: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.expose:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose
-	26, // 13: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.pod_disruption_budget:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPodDisruptionBudget
-	25, // 14: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbReplicaSet.scheduling:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling
-	32, // 15: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorage.storage_class:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	29, // 16: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose.annotations:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose.AnnotationsEntry
-	6,  // 17: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSharding.config_server:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbConfigServer
-	7,  // 18: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSharding.mongos:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbMongos
-	2,  // 19: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbConfigServer.storage:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbStorage
-	33, // 20: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbConfigServer.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	33, // 21: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbMongos.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	4,  // 22: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbMongos.expose:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbExpose
-	32, // 23: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbTls.issuer:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	10, // 24: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUser.roles:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbUserRole
-	12, // 25: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackup.storages:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage
-	20, // 26: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackup.tasks:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupTask
-	21, // 27: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackup.pitr:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbPitr
-	13, // 28: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage.s3:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3Storage
-	15, // 29: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage.gcs:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsStorage
-	19, // 30: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage.azure:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbAzureStorage
-	17, // 31: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbBackupStorage.r2:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage
-	14, // 32: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3Storage.access_keys:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbS3AccessKeys
-	16, // 33: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsStorage.credentials:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsCredentials
-	32, // 34: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbGcsCredentials.service_account_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 35: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 36: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage.account_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 37: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage.jurisdiction:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	18, // 38: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Storage.credentials:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Credentials
-	32, // 39: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Credentials.access_key_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	32, // 40: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbR2Credentials.secret_access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	23, // 41: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.backup_source:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestoreBackupSource
-	24, // 42: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.pitr:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestorePitr
-	30, // 43: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.replset_remapping:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbRestore.ReplsetRemappingEntry
-	31, // 44: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling.node_selector:type_name -> dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling.NodeSelectorEntry
-	34, // 45: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbScheduling.tolerations:type_name -> dev.planton.kubernetes.WorkloadToleration
-	33, // 46: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbLogCollector.resources:type_name -> dev.planton.kubernetes.ContainerResources
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	1,  // 0: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	2,  // 1: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.image_pull_secrets:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiLocalObjectReference
+	3,  // 2: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.unsafe_flags:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiUnsafeFlags
+	4,  // 3: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.replsets:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiReplsetSpec
+	5,  // 4: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.secrets:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSecretsSpec
+	6,  // 5: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.backup:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupSpec
+	7,  // 6: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.pmm:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPMMSpec
+	8,  // 7: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.upgrade_options:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiUpgradeOptions
+	9,  // 8: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.sharding:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSharding
+	10, // 9: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.init_container_security_context:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiSecurityContext
+	11, // 10: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.multi_cluster:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiMultiCluster
+	12, // 11: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.tls:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiTLSSpec
+	13, // 12: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.users:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiUser
+	14, // 13: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.roles:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiRole
+	15, // 14: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.logcollector:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiLogCollectorSpec
+	16, // 15: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.storage_scaling:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiStorageScalingSpec
+	17, // 16: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.vault:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVaultSpec
+	18, // 17: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.vpa:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiVPASpec
+	19, // 18: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.search:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSearchSpec
+	20, // 19: dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.default_rw_concern:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiDefaultRWConcern
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_init() }
@@ -3103,39 +613,13 @@ func file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_init() {
 		return
 	}
 	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{
-		(*KubernetesMongodbBackupStorage_S3)(nil),
-		(*KubernetesMongodbBackupStorage_Gcs)(nil),
-		(*KubernetesMongodbBackupStorage_Azure)(nil),
-		(*KubernetesMongodbBackupStorage_R2)(nil),
-	}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[16].OneofWrappers = []any{
-		(*KubernetesMongodbGcsCredentials_ServiceAccountKey)(nil),
-		(*KubernetesMongodbGcsCredentials_ExistingSecretName)(nil),
-	}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[20].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[21].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[22].OneofWrappers = []any{
-		(*KubernetesMongodbRestore_BackupName)(nil),
-		(*KubernetesMongodbRestore_BackupSource)(nil),
-	}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[23].OneofWrappers = []any{}
-	file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_msgTypes[27].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kubernetesmongodb_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   1,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

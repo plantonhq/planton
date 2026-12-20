@@ -1,0 +1,18 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: orders-restore
+spec:
+  # The run lives beside its cluster: Percona requires the target's namespace.
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  # A backup the cluster took: `kubectl get psmdb-backup -n prod-mongo`.
+  backupName: <backup-name>

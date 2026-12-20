@@ -140,7 +140,6 @@ entries:
   - kind:KubernetesManifest
   - kind:KubernetesMetricsServer
   - kind:KubernetesMlflow
-  - kind:KubernetesMongodb
   - kind:KubernetesMysql
   - kind:KubernetesNamespace
   - kind:KubernetesNats

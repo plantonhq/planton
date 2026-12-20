@@ -1905,6 +1905,14 @@ Fields that can point at another resource's outputs:
 | `spec.backup.workloadIdentity.eks.roleArn` | AwsIamRole | `status.outputs.role_arn` |
 | `spec.backup.workloadIdentity.aks.clientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
 
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| KubernetesMongodb | `spec.vault.endpointURL` | `status.outputs.api_endpoint` |
+
 ## See Also
 
 - [Overview](../README.md)

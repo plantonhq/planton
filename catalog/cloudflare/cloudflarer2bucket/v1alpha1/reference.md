@@ -668,9 +668,6 @@ Fields on other kinds that can point at this resource:
 | KubernetesLoki | `spec.storage.r2.accountId` | `status.outputs.account_id` |
 | KubernetesLoki | `spec.storage.r2.jurisdiction` | `status.outputs.jurisdiction` |
 | KubernetesLoki | `spec.storage.r2.bucket` | `status.outputs.bucket_name` |
-| KubernetesMongodb | `spec.backup.storages[].r2.bucket` | `status.outputs.bucket_name` |
-| KubernetesMongodb | `spec.backup.storages[].r2.accountId` | `status.outputs.account_id` |
-| KubernetesMongodb | `spec.backup.storages[].r2.jurisdiction` | `status.outputs.jurisdiction` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.bucket` | `status.outputs.bucket_name` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.accountId` | `status.outputs.account_id` |
 | KubernetesOpenBao | `spec.backup.objectStore.r2.jurisdiction` | `status.outputs.jurisdiction` |

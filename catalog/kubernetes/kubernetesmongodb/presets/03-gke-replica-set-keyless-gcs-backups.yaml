@@ -1,0 +1,61 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: prod-mongo
+spec:
+  namespace:
+    value: prod-mongo
+  replsets:
+    - name: rs0
+      size: 3
+      # The backup agent runs in every data member and authenticates as this
+      # ServiceAccount, whose GKE Workload Identity names the Google service
+      # account the bucket grants.
+      serviceAccountName:
+        valueFrom:
+          kind: KubernetesServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.service_account_name
+      podDisruptionBudget:
+        maxUnavailable: "1"
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+        limits:
+          cpu: "2"
+          memory: 4Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 100Gi
+  tls:
+    mode: requireTLS
+  backup:
+    enabled: true
+    storages:
+      gcs:
+        type: gcs
+        main: true
+        gcs:
+          bucket: <backups-bucket>
+          # One prefix per cluster: a restore reads the backups from here.
+          prefix: prod-mongo
+          # No key: PBM uses the pods' workload identity.
+          keyless: true
+    pitr:
+      # Continuous oplog archiving between backups: a restore lands at any
+      # second, not just at the last nightly backup.
+      enabled: true
+      oplogSpanMin: 10
+    tasks:
+      - name: nightly
+        enabled: true
+        schedule: "0 2 * * *"
+        storageName: gcs
+        type: physical
+        retention:
+          type: count
+          count: 14
+          deleteFromStorage: true

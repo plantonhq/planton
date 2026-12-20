@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1;
+
+import "catalog/kubernetes/kubernetesmongodbrestore/v1alpha1/api.proto";
+import "catalog/kubernetes/provider.proto";
+
+// KubernetesMongodbRestoreIacInput is what both IaC engines receive.
+message KubernetesMongodbRestoreIacInput {
+  // the catalog object to deploy
+  KubernetesMongodbRestore target = 1;
+  // provider-config
+  dev.planton.kubernetes.KubernetesProviderConfig provider_config = 2;
+}

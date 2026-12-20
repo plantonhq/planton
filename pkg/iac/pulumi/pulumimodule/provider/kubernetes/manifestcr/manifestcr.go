@@ -28,7 +28,20 @@ func Apply(ctx *pulumi.Context, manifest manifestprojection.Manifest, opts ...pu
 	if err != nil {
 		return nil, errors.Wrap(err, "render custom resource")
 	}
+	if err := ApplyObject(ctx, obj, opts...); err != nil {
+		return nil, err
+	}
+	return obj, nil
+}
 
+// ApplyObject creates the custom resource for an object already rendered.
+// A hand-owned projection module (one listed in the Terraform generator's
+// manifestModuleGaps) renders with manifestprojection.Render, adjusts what
+// only it knows (an await annotation for a resource whose dependents need it
+// ready, a finalizer it writes when the manifest names none, a hashed object
+// name for a run), and applies the result here, so the object is still the
+// manifest's projection.
+func ApplyObject(ctx *pulumi.Context, obj *manifestprojection.Object, opts ...pulumi.ResourceOption) error {
 	meta := &metav1.ObjectMetaArgs{
 		Name:   pulumi.String(obj.Name),
 		Labels: pulumi.ToStringMap(obj.Labels),
@@ -39,14 +52,16 @@ func Apply(ctx *pulumi.Context, manifest manifestprojection.Manifest, opts ...pu
 	if len(obj.Annotations) > 0 {
 		meta.Annotations = pulumi.ToStringMap(obj.Annotations)
 	}
-
+	if len(obj.Finalizers) > 0 {
+		meta.Finalizers = pulumi.ToStringArray(obj.Finalizers)
+	}
 	if _, err := apiextensions.NewCustomResource(ctx, obj.Name, &apiextensions.CustomResourceArgs{
 		ApiVersion:  pulumi.String(obj.APIVersion),
 		Kind:        pulumi.String(obj.Kind),
 		Metadata:    meta,
 		OtherFields: kubernetes.UntypedArgs{"spec": obj.Spec},
 	}, opts...); err != nil {
-		return nil, errors.Wrapf(err, "create %s %s", obj.Kind, obj.Name)
+		return errors.Wrapf(err, "create %s %s", obj.Kind, obj.Name)
 	}
-	return obj, nil
+	return nil
 }

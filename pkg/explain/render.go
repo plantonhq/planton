@@ -47,6 +47,15 @@ func Render(report *Report) string {
 			writeIndented(&b, "- "+rule.Message, 1)
 		}
 	}
+	if essentials := essentialRows(report.Spec); len(essentials) > 0 {
+		b.WriteString("\nESSENTIAL SETTINGS (most deployments set these; every setting is under SPEC):\n")
+		for _, row := range essentials {
+			writeIndented(&b, fmt.Sprintf("%s <%s>", strings.TrimPrefix(row.Path, "spec."), row.Field.Type), 1)
+			if sentence := firstSentence(row.Field.Doc); sentence != "" {
+				writeIndented(&b, sentence, 2)
+			}
+		}
+	}
 	if len(report.Spec) > 0 {
 		b.WriteString("\nSPEC:\n")
 		for _, f := range report.Spec {
@@ -89,6 +98,9 @@ func renderFieldTree(b *strings.Builder, f Field, depth int, expandEnumDocs bool
 	}
 	if f.Provenance != "" {
 		markers = append(markers, "("+f.Provenance+")")
+	}
+	if f.Essential {
+		markers = append(markers, "(essential)")
 	}
 	line := fmt.Sprintf("%s <%s>", f.Name, f.Type)
 	if len(markers) > 0 {
@@ -182,4 +194,26 @@ func secretByNameSentence(f Field, quote string) string {
 		return "when the secret a reference names already lives in a store the workload reads itself, a platform may put " +
 			"the store's own name for it in " + sibling + " instead, so the value never passes through the platform or the module"
 	}
+}
+
+// essentialRows lists the spec's essential settings, depth-first in
+// declaration order, each with its dotted authored path.
+func essentialRows(spec []Field) []flatField {
+	var out []flatField
+	for _, row := range flattenFields("spec", spec, authoredName) {
+		if row.Field.Essential {
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+// firstSentence is the opening sentence of a field's documentation, on one
+// line: the summary an index of settings shows beside each path.
+func firstSentence(doc string) string {
+	text := flattenText(doc)
+	if i := strings.Index(text, ". "); i >= 0 {
+		return text[:i+1]
+	}
+	return text
 }

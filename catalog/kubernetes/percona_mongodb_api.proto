@@ -1,0 +1,2879 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes;
+
+import "buf/validate/validate.proto";
+import "catalog/kubernetes/core_v1_api.proto";
+import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
+
+// Shared Percona Operator for MongoDB API types (psmdb.percona.com/v1) used by
+// the Planton kinds that mirror its custom resources: KubernetesMongodb
+// (PerconaServerMongoDB), KubernetesMongodbRestore
+// (PerconaServerMongoDBRestore) and KubernetesMongodbClusterSync
+// (PerconaServerMongoDBClusterSync). Translated from the operator's
+// pkg/apis/psmdb/v1 at v1.24.0, checked key for key against the definitions
+// the KubernetesPerconaMongoOperator chart installs. Kubernetes' own types
+// (pod specs, probes, security contexts, volumes, claims) come from
+// `core_v1_api.proto`.
+//
+// Messages are named for their upstream type, prefixed
+// `KubernetesPerconaMongodbApi*`; field JSON names are upstream's, so a
+// projected custom resource is the object a person would write by hand from
+// Percona's documentation. Every field that names another object (a Secret, a
+// ServiceAccount, a ConfigMap, a PriorityClass, an issuer) is a reference onto
+// the kind that owns it, or a literal.
+
+// KubernetesPerconaMongodbApiUnsafeFlags turns off the operator's production
+// safety checks, one at a time. Each is for development only. Faithful to
+// upstream UnsafeFlags.
+message KubernetesPerconaMongodbApiUnsafeFlags {
+  // Allows `tls.mode: disabled`.
+  bool tls = 1;
+
+  // Allows a replica set smaller than 3 members, an even size without an
+  // arbiter, or more than one arbiter.
+  bool replset_size = 2;
+
+  // Allows fewer than 2 mongos routers.
+  bool mongos_size = 3;
+
+  // Allows a termination grace period under 30 seconds.
+  bool termination_grace_period = 4;
+
+  // Lets scheduled backups run while the cluster is unhealthy.
+  bool backup_if_unhealthy = 5;
+}
+
+// KubernetesPerconaMongodbApiPodAffinity is where a pod group's pods may run:
+// Percona's spreading key, or a full Kubernetes affinity. Faithful to
+// upstream PodAffinity.
+message KubernetesPerconaMongodbApiPodAffinity {
+  option (buf.validate.message).cel = {
+    id: "affinity.topology_key_known"
+    message: "antiAffinityTopologyKey must be none, kubernetes.io/hostname, topology.kubernetes.io/zone or topology.kubernetes.io/region; use advanced for any other affinity."
+    expression: "!has(this.anti_affinity_topology_key) || this.anti_affinity_topology_key in ['none', 'kubernetes.io/hostname', 'topology.kubernetes.io/zone', 'topology.kubernetes.io/region']"
+  };
+
+  // Spreads the group's pods across this topology: `kubernetes.io/hostname`
+  // (the default, one per node), `topology.kubernetes.io/zone`,
+  // `topology.kubernetes.io/region`, or `none` to turn spreading off.
+  optional string anti_affinity_topology_key = 1;
+
+  // A full Kubernetes affinity, which replaces `antiAffinityTopologyKey` when
+  // set.
+  KubernetesCoreV1ApiAffinity advanced = 2;
+}
+
+// KubernetesPerconaMongodbApiPodDisruptionBudgetSpec bounds how many of a
+// group's pods a voluntary disruption (a drain) may take at once. Faithful to
+// upstream PodDisruptionBudgetSpec.
+message KubernetesPerconaMongodbApiPodDisruptionBudgetSpec {
+  option (buf.validate.message).cel = {
+    id: "pdb.one_bound"
+    message: "Set minAvailable or maxUnavailable, not both."
+    expression: "!(has(this.min_available) && has(this.max_unavailable))"
+  };
+
+  // Pods that must stay available: a number (`2`) or a percentage (`50%`).
+  optional string min_available = 1 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
+
+  // Pods that may be down at once: a number (`1`) or a percentage.
+  optional string max_unavailable = 2 [
+    (dev.planton.shared.options.kubernetes_int_or_string) = true
+  ];
+}
+
+// KubernetesPerconaMongodbApiConfigMapReference names a ConfigMap in the
+// cluster's namespace. Faithful to upstream ConfigMapReference.
+message KubernetesPerconaMongodbApiConfigMapReference {
+  // The ConfigMap's name. A KubernetesConfigMap by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef name = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesConfigMap,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.configmap_name"
+  ];
+}
+
+// KubernetesPerconaMongodbApiHookScriptSpec is a script the operator runs
+// before the database process starts. Faithful to upstream HookScriptSpec.
+message KubernetesPerconaMongodbApiHookScriptSpec {
+  // The script, inline.
+  string script = 1;
+
+  // A ConfigMap holding the script, instead of `script`.
+  KubernetesPerconaMongodbApiConfigMapReference config_map_ref = 2;
+}
+
+// KubernetesPerconaMongodbApiArbiter is a replica set's arbiter: a member
+// that votes and holds no data. Faithful to upstream Arbiter.
+message KubernetesPerconaMongodbApiArbiter {
+  // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
+  // across a topology (the operator's default is `kubernetes.io/hostname`,
+  // one member per node; `topology.kubernetes.io/zone` spreads them across
+  // zones; `none` turns spreading off). `advanced` takes a full Kubernetes
+  // affinity and replaces the key when set.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 1;
+
+  // Kubernetes topology spread constraints for the group's pods, beside or
+  // instead of `affinity`.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 2;
+
+  // Node labels the group's pods must match.
+  map<string, string> node_selector = 3;
+
+  // Taints the group's pods tolerate.
+  repeated KubernetesCoreV1ApiToleration tolerations = 4;
+
+  // The PriorityClass of the group's pods. A KubernetesPriorityClass by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The ServiceAccount the group's pods run as. A KubernetesServiceAccount by
+  // default. This is how a pod group gets a cloud identity: on GKE, EKS or
+  // AKS the ServiceAccount's workload identity is what the backup agent uses
+  // for a keyless storage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 6 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name"
+  ];
+
+  // Annotations on the group's pods.
+  map<string, string> annotations = 7;
+
+  // Labels on the group's pods.
+  map<string, string> labels = 8;
+
+  // The PodDisruptionBudget the operator keeps for the group: at most one of
+  // `minAvailable` or `maxUnavailable`.
+  KubernetesPerconaMongodbApiPodDisruptionBudgetSpec pod_disruption_budget = 9;
+
+  // Seconds the group's pods get to shut down cleanly. The operator defaults
+  // it to 60 and refuses less than 30 unless
+  // `unsafeFlags.terminationGracePeriod` is set.
+  optional int64 termination_grace_period_seconds = 10;
+
+  // The RuntimeClass the group's pods run with.
+  optional string runtime_class_name = 11;
+
+  // A script the operator runs in the group's containers before mongod or
+  // mongos starts, inline or from a ConfigMap.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 12;
+
+  // CPU and memory requests and limits for the group's database container.
+  KubernetesCoreV1ApiResourceRequirements resources = 13;
+
+  // Extra containers the operator adds to each of the group's pods. Each is a
+  // full Kubernetes container.
+  repeated KubernetesCoreV1ApiContainer sidecars = 14;
+
+  // Volumes the sidecars mount.
+  repeated KubernetesCoreV1ApiVolume sidecar_volumes = 15;
+
+  // Persistent volume claims for the sidecars: each becomes a claim per
+  // member, which a sidecar mounts by the claim's name.
+  repeated KubernetesCoreV1ApiPersistentVolumeClaim sidecar_pv_cs = 16 [json_name = "sidecarPVCs"];
+
+  // Turns the arbiter on.
+  optional bool enabled = 17 [(buf.validate.field).required = true];
+
+  // The number of arbiters. The operator refuses anything but 1 unless
+  // `unsafeFlags.replsetSize` is set.
+  optional int32 size = 18 [(buf.validate.field).required = true];
+}
+
+// KubernetesPerconaMongodbApiExternalDNSConfig is the DNS records
+// external-dns creates for exposed Services. Faithful to upstream
+// ExternalDNSConfig.
+message KubernetesPerconaMongodbApiExternalDNSConfig {
+  // A prefix for the record names.
+  string prefix = 1;
+
+  // The domain the records go in.
+  string domain = 2 [(buf.validate.field).string.min_len = 1];
+
+  // The records' TTL, in seconds.
+  int32 ttl = 3;
+}
+
+// KubernetesPerconaMongodbApiExposeTogglable exposes each replica set member
+// with its own Service. Faithful to upstream ExposeTogglable.
+message KubernetesPerconaMongodbApiExposeTogglable {
+  // Creates a Service per member.
+  optional bool enabled = 1 [(buf.validate.field).required = true];
+
+  // The Services' type: `ClusterIP`, `NodePort` or `LoadBalancer`.
+  string type = 2;
+
+  // Deprecated upstream: use `type`.
+  string expose_type = 3;
+
+  // CIDR ranges allowed through a load balancer.
+  repeated string load_balancer_source_ranges = 4;
+
+  // The load balancer implementation; set only at creation.
+  optional string load_balancer_class = 5;
+
+  // Annotations on the Services (a cloud's load balancer settings).
+  map<string, string> annotations = 6;
+
+  // Deprecated upstream: use `annotations`.
+  map<string, string> service_annotations = 7;
+
+  // Labels on the Services.
+  map<string, string> labels = 8;
+
+  // Deprecated upstream: use `labels`.
+  map<string, string> service_labels = 9;
+
+  // `Cluster` or `Local`.
+  optional string internal_traffic_policy = 10;
+
+  // `Cluster` or `Local` (keeps the client's address).
+  string external_traffic_policy = 11;
+
+  // Records external-dns creates for the Services.
+  KubernetesPerconaMongodbApiExternalDNSConfig external_dns = 12 [json_name = "externalDNS"];
+}
+
+// KubernetesPerconaMongodbApiPVCSpec is the claim a pod group's volume is
+// made from: Kubernetes' PersistentVolumeClaimSpec, plus labels and
+// annotations the operator puts on every claim it creates from it. Faithful
+// to upstream PVCSpec.
+//
+// The operator turns it into the StatefulSet's volume claim template, so a
+// claim exists per member. Its `resources.requests.storage` is the volume
+// size; raising it later expands the volume only when
+// `storageScaling.enableVolumeScaling` is on and the storage class allows
+// expansion.
+message KubernetesPerconaMongodbApiPVCSpec {
+  // Annotations the operator puts on each claim.
+  map<string, string> annotations = 1;
+
+  // Labels the operator puts on each claim.
+  map<string, string> labels = 2;
+
+  // accessModes contains the desired access modes the volume should have. More
+  // info:
+  // https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1
+  repeated string access_modes = 3 [(buf.validate.field).repeated.items.string = {
+    in: [
+      "ReadWriteOnce",
+      "ReadOnlyMany",
+      "ReadWriteMany",
+      "ReadWriteOncePod"
+    ]
+  }];
+
+  // selector is a label query over volumes to consider for binding.
+  KubernetesCoreV1ApiLabelSelector selector = 4;
+
+  // resources represents the minimum resources the volume should have. Users
+  // are allowed to specify resource requirements that are lower than previous
+  // value but must still be higher than capacity recorded in the status field
+  // of the claim. More info:
+  // https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources
+  KubernetesCoreV1ApiVolumeResourceRequirements resources = 5;
+
+  // volumeName is the binding reference to the PersistentVolume backing this
+  // claim.
+  string volume_name = 6;
+
+  // storageClassName is the name of the StorageClass required by the claim.
+  // More info:
+  // https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1
+  //
+  // Defaults to a KubernetesStorageClass reference (its storage_class_name
+  // output); pass the literal name with `value:` for one Planton does not
+  // manage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_class_name = 7 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesStorageClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.storage_class_name"
+  ];
+
+  // volumeMode defines what type of volume is required by the claim. Value of
+  // Filesystem is implied when not included in claim spec.
+  optional string volume_mode = 8 [(buf.validate.field).string = {
+    in: [
+      "Block",
+      "Filesystem"
+    ]
+  }];
+
+  // dataSource field can be used to specify either: * An existing
+  // VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An
+  // existing PVC (PersistentVolumeClaim) If the provisioner or an external
+  // controller can support the specified data source, it will create a new
+  // volume based on the contents of the specified data source. dataSource
+  // contents will be copied to dataSourceRef, and dataSourceRef contents will
+  // be copied to dataSource when dataSourceRef.namespace is not specified. If
+  // the namespace is specified, then dataSourceRef will not be copied to
+  // dataSource.
+  KubernetesCoreV1ApiTypedLocalObjectReference data_source = 9;
+
+  // dataSourceRef specifies the object from which to populate the volume with
+  // data, if a non-empty volume is desired. This may be any object from a
+  // non-empty API group (non core object) or a PersistentVolumeClaim object.
+  // When this field is specified, volume binding will only succeed if the type
+  // of the specified object matches some installed volume populator or dynamic
+  // provisioner. This field will replace the functionality of the dataSource
+  // field and as such if both fields are non-empty, they must have the same
+  // value. For backwards compatibility, when namespace isn't specified in
+  // dataSourceRef, both fields (dataSource and dataSourceRef) will be set to
+  // the same value automatically if one of them is empty and the other is
+  // non-empty. When namespace is specified in dataSourceRef, dataSource isn't
+  // set to the same value and must be empty. There are three important
+  // differences between dataSource and dataSourceRef: * While dataSource only
+  // allows two specific types of objects, dataSourceRef allows any non-core
+  // object, as well as PersistentVolumeClaim objects. * While dataSource
+  // ignores disallowed values (dropping them), dataSourceRef preserves all
+  // values, and generates an error if a disallowed value is specified. * While
+  // dataSource only allows local objects, dataSourceRef allows objects in any
+  // namespaces. (Alpha) Using the namespace field of dataSourceRef requires the
+  // CrossNamespaceVolumeDataSource feature gate to be enabled.
+  KubernetesCoreV1ApiTypedObjectReference data_source_ref = 10;
+
+  // volumeAttributesClassName may be used to set the VolumeAttributesClass used
+  // by this claim. If specified, the CSI driver will create or update the
+  // volume with the attributes defined in the corresponding
+  // VolumeAttributesClass. This has a different purpose than storageClassName,
+  // it can be changed after the claim is created. An empty string or nil value
+  // indicates that no VolumeAttributesClass will be applied to the claim. If
+  // the claim enters an Infeasible error state, this field can be reset to its
+  // previous value (including nil) to cancel the modification. If the resource
+  // referred to by volumeAttributesClass does not exist, this
+  // PersistentVolumeClaim will be set to a Pending state, as reflected by the
+  // modifyVolumeStatus field, until such as a resource exists. More info:
+  // https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/
+  optional string volume_attributes_class_name = 11;
+}
+
+// KubernetesPerconaMongodbApiVolumeSpec is a data volume: a claim, a hostPath
+// or an emptyDir. Faithful to upstream VolumeSpec.
+message KubernetesPerconaMongodbApiVolumeSpec {
+  // A temporary directory that lives as long as the pod. Data is lost when
+  // the pod goes.
+  KubernetesCoreV1ApiEmptyDirVolumeSource empty_dir = 1;
+
+  // A directory on the node.
+  KubernetesCoreV1ApiHostPathVolumeSource host_path = 2;
+
+  // A persistent volume claim per member. Takes precedence over hostPath and
+  // emptyDir.
+  KubernetesPerconaMongodbApiPVCSpec persistent_volume_claim = 3 [
+    (dev.planton.shared.options.essential) = true
+  ];
+}
+
+// KubernetesPerconaMongodbApiLivenessProbeExtended is a mongod or mongos
+// liveness probe: Kubernetes' Probe, plus Percona's startup delay. Faithful to
+// upstream LivenessProbeExtended.
+//
+// The operator runs its own health check binary as the probe's command; set
+// the timing fields to tune it, and leave the handler (exec, httpGet,
+// tcpSocket, grpc) unset unless you replace the check entirely.
+message KubernetesPerconaMongodbApiLivenessProbeExtended {
+  option (buf.validate.message).cel = {
+    id: "probe.one_source"
+    message: "Set at most one of exec, httpGet, tcpSocket, grpc"
+    expression: "[has(this.exec), has(this.http_get), has(this.tcp_socket), has(this.grpc)].filter(x, x).size() <= 1"
+  };
+
+  // `exec` specifies a command to execute in the container.
+  KubernetesCoreV1ApiExecAction exec = 1;
+
+  // `httpGet` specifies an HTTP GET request to perform.
+  KubernetesCoreV1ApiHTTPGetAction http_get = 2;
+
+  // `tcpSocket` specifies a connection to a TCP port.
+  KubernetesCoreV1ApiTCPSocketAction tcp_socket = 3;
+
+  // `grpc` specifies a GRPC HealthCheckRequest.
+  KubernetesCoreV1ApiGRPCAction grpc = 4;
+
+  // Number of seconds after the container has started before liveness probes
+  // are initiated. More info:
+  // https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+  int32 initial_delay_seconds = 5;
+
+  // Number of seconds after which the probe times out. Defaults to 1 second.
+  // Minimum value is 1. More info:
+  // https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle#container-probes
+  int32 timeout_seconds = 6;
+
+  // How often (in seconds) to perform the probe. Default to 10 seconds. Minimum
+  // value is 1.
+  int32 period_seconds = 7;
+
+  // Minimum consecutive successes for the probe to be considered successful
+  // after having failed. Defaults to 1. Must be 1 for liveness and startup.
+  // Minimum value is 1.
+  int32 success_threshold = 8;
+
+  // Minimum consecutive failures for the probe to be considered failed after
+  // having succeeded. Defaults to 3. Minimum value is 1.
+  int32 failure_threshold = 9;
+
+  // Optional duration in seconds the pod needs to terminate gracefully upon
+  // probe failure. The grace period is the duration in seconds after the
+  // processes running in the pod are sent a termination signal and the time
+  // when the processes are forcibly halted with a kill signal. Set this value
+  // longer than the expected cleanup time for your process. If this value is
+  // nil, the pod's terminationGracePeriodSeconds will be used. Otherwise, this
+  // value overrides the value provided by the pod spec. Value must be
+  // non-negative integer. The value zero indicates stop immediately via the
+  // kill signal (no opportunity to shut down). This is a beta field and
+  // requires enabling ProbeTerminationGracePeriod feature gate. Minimum value
+  // is 1. spec.terminationGracePeriodSeconds is used if unset.
+  optional int64 termination_grace_period_seconds = 10;
+
+  // Deprecated upstream: from crVersion 1.23.0 this option has no effect.
+  // Kept so a manifest written for an older crVersion still applies.
+  int32 startup_delay_seconds = 11;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecInMemoryEngineConfig sizes the
+// in-memory engine. Faithful to upstream MongodSpecInMemoryEngineConfig.
+message KubernetesPerconaMongodbApiMongodSpecInMemoryEngineConfig {
+  // Its share of the container's memory limit (`0.9`).
+  double in_memory_size_ratio = 1;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecInMemory is the in-memory engine.
+// Faithful to upstream MongodSpecInMemory.
+message KubernetesPerconaMongodbApiMongodSpecInMemory {
+  // Its memory size.
+  KubernetesPerconaMongodbApiMongodSpecInMemoryEngineConfig engine_config = 1;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecMMAPv1 is settings of the removed
+// MMAPv1 engine, which current MongoDB versions ignore. Faithful to upstream
+// MongodSpecMMAPv1.
+message KubernetesPerconaMongodbApiMongodSpecMMAPv1 {
+  // The namespace file size, in MB.
+  int32 ns_size = 1;
+
+  // Uses smaller data files.
+  bool smallfiles = 2;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecWiredTigerCollectionConfig is
+// collection compression. Faithful to upstream
+// MongodSpecWiredTigerCollectionConfig.
+message KubernetesPerconaMongodbApiMongodSpecWiredTigerCollectionConfig {
+  // `none`, `snappy`, `zlib` or `zstd`.
+  optional string block_compressor = 1;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecWiredTigerEngineConfig is WiredTiger's
+// cache and journal. Faithful to upstream MongodSpecWiredTigerEngineConfig.
+message KubernetesPerconaMongodbApiMongodSpecWiredTigerEngineConfig {
+  // The cache's share of the container's memory limit (`0.5`).
+  double cache_size_ratio = 1;
+
+  // Stores indexes in their own directory.
+  bool directory_for_indexes = 2;
+
+  // The journal's compression: `none`, `snappy`, `zlib` or `zstd`.
+  optional string journal_compressor = 3;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecWiredTigerIndexConfig is index
+// compression. Faithful to upstream MongodSpecWiredTigerIndexConfig.
+message KubernetesPerconaMongodbApiMongodSpecWiredTigerIndexConfig {
+  // Compresses index key prefixes.
+  bool prefix_compression = 1;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecWiredTiger is WiredTiger's settings.
+// Faithful to upstream MongodSpecWiredTiger.
+message KubernetesPerconaMongodbApiMongodSpecWiredTiger {
+  // Collection compression.
+  KubernetesPerconaMongodbApiMongodSpecWiredTigerCollectionConfig collection_config = 1;
+
+  // The cache and the journal.
+  KubernetesPerconaMongodbApiMongodSpecWiredTigerEngineConfig engine_config = 2;
+
+  // Index compression.
+  KubernetesPerconaMongodbApiMongodSpecWiredTigerIndexConfig index_config = 3;
+}
+
+// KubernetesPerconaMongodbApiMongodSpecStorage is mongod's storage engine.
+// Faithful to upstream MongodSpecStorage.
+message KubernetesPerconaMongodbApiMongodSpecStorage {
+  // `wiredTiger` (the default) or `inMemory`.
+  string engine = 1;
+
+  // Stores each database in its own directory.
+  bool directory_per_db = 2 [json_name = "directoryPerDB"];
+
+  // Seconds between flushes to disk.
+  int32 sync_period_secs = 3;
+
+  // In-memory engine settings.
+  KubernetesPerconaMongodbApiMongodSpecInMemory in_memory = 4;
+
+  // Settings of the removed MMAPv1 engine; ignored by current MongoDB
+  // versions.
+  KubernetesPerconaMongodbApiMongodSpecMMAPv1 mmapv1 = 5;
+
+  // WiredTiger settings.
+  KubernetesPerconaMongodbApiMongodSpecWiredTiger wired_tiger = 6;
+}
+
+// KubernetesPerconaMongodbApiExternalNode is a replica set member that runs
+// outside this cluster. Faithful to upstream ExternalNode.
+message KubernetesPerconaMongodbApiExternalNode {
+  // The member's host.
+  string host = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The member's port. Defaults to 27017.
+  int32 port = 2;
+
+  // Its election priority; 0 never becomes primary.
+  optional int32 priority = 3 [(buf.validate.field).required = true];
+
+  // Its votes: 0 or 1.
+  optional int32 votes = 4 [(buf.validate.field).required = true];
+
+  // Adds it as an arbiter.
+  bool arbiter_only = 5;
+
+  // Its split-horizon addresses.
+  map<string, string> horizons = 6;
+
+  // Its member tags.
+  map<string, string> tags = 7;
+}
+
+// ComponentVPASpec provides per-component VPA configuration that overrides
+// the cluster-wide VPASpec.
+message KubernetesPerconaMongodbApiComponentVPASpec {
+  // ObjectName is the name of the VPA object to read recommendations from.
+  // When omitted the operator uses the convention
+  // "<cluster>-<component>-vpa".
+  string object_name = 1;
+
+  // MinAllowed overrides spec.vpa.minAllowed for this component.
+  map<string, string> min_allowed = 2;
+
+  // MaxAllowed overrides spec.vpa.maxAllowed for this component.
+  map<string, string> max_allowed = 3;
+
+  // StabilizationWindow overrides spec.vpa.stabilizationWindow for this
+  // component.
+  optional string stabilization_window = 4;
+}
+
+// KubernetesPerconaMongodbApiStorageSpec is a dedicated volume for the
+// journal or the logs. Faithful to upstream StorageSpec.
+message KubernetesPerconaMongodbApiStorageSpec {
+  option (buf.validate.message).cel = {
+    id: "storage.claim_has_size"
+    message: "A dedicated volume's claim needs its size: set persistentVolumeClaim.resources.requests.storage."
+    expression: "!has(this.persistent_volume_claim) || (has(this.persistent_volume_claim.resources) && 'storage' in this.persistent_volume_claim.resources.requests)"
+  };
+
+  // The claim backing the volume.
+  KubernetesPerconaMongodbApiPVCSpec persistent_volume_claim = 1;
+}
+
+// KubernetesPerconaMongodbApiNonVotingSpec is a replica set's non-voting
+// members and their pods. Faithful to upstream NonVotingSpec.
+message KubernetesPerconaMongodbApiNonVotingSpec {
+  // Turns the non-voting members on.
+  optional bool enabled = 1 [(buf.validate.field).required = true];
+
+  // The number of non-voting members.
+  optional int32 size = 2 [(buf.validate.field).required = true];
+
+  // The group's data volume: a persistent volume claim (the production
+  // choice), a hostPath or an emptyDir. A claim takes precedence over
+  // hostPath, and hostPath over emptyDir.
+  KubernetesPerconaMongodbApiVolumeSpec volume_spec = 3;
+
+  // Overrides the readiness probe of the group's database container.
+  KubernetesCoreV1ApiProbe readiness_probe = 4;
+
+  // Overrides the timing of the liveness probe of the group's database
+  // container.
+  KubernetesPerconaMongodbApiLivenessProbeExtended liveness_probe = 5;
+
+  // Overrides the startup probe of the group's database container.
+  KubernetesCoreV1ApiProbe startup_probe = 6;
+
+  // The pod security context of the group's pods.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 7;
+
+  // The security context of the group's database container.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 8;
+
+  // Raw configuration for this group's mongod, as the YAML body of a MongoDB
+  // configuration file, which the operator merges into the file it generates.
+  // TLS is set by `spec.tls.mode`, never here: the operator refuses a
+  // `net.tls.mode` in this block.
+  string configuration = 9;
+
+  // Overrides, for this group, the cluster-wide VPA settings under
+  // `spec.vpa`.
+  KubernetesPerconaMongodbApiComponentVPASpec vpa = 10;
+
+  // Moves the WiredTiger journal to its own claim at `/data/db/journal`.
+  // Turning it on for running members needs `updateStrategy: SmartUpdate` and
+  // rolls them one at a time; it cannot be turned off, and only its size can
+  // change later. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec journal_storage = 11;
+
+  // Moves mongod's logs to their own claim at `/data/db/logs`. Needs the log
+  // collector. Turning it on or off for running members needs
+  // `updateStrategy: SmartUpdate` and recreates the StatefulSet; data claims
+  // are kept. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec log_storage = 12;
+
+  // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
+  // across a topology (the operator's default is `kubernetes.io/hostname`,
+  // one member per node; `topology.kubernetes.io/zone` spreads them across
+  // zones; `none` turns spreading off). `advanced` takes a full Kubernetes
+  // affinity and replaces the key when set.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 13;
+
+  // Kubernetes topology spread constraints for the group's pods, beside or
+  // instead of `affinity`.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 14;
+
+  // Node labels the group's pods must match.
+  map<string, string> node_selector = 15;
+
+  // Taints the group's pods tolerate.
+  repeated KubernetesCoreV1ApiToleration tolerations = 16;
+
+  // The PriorityClass of the group's pods. A KubernetesPriorityClass by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 17 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The ServiceAccount the group's pods run as. A KubernetesServiceAccount by
+  // default. This is how a pod group gets a cloud identity: on GKE, EKS or
+  // AKS the ServiceAccount's workload identity is what the backup agent uses
+  // for a keyless storage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 18 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name"
+  ];
+
+  // Annotations on the group's pods.
+  map<string, string> annotations = 19;
+
+  // Labels on the group's pods.
+  map<string, string> labels = 20;
+
+  // The PodDisruptionBudget the operator keeps for the group: at most one of
+  // `minAvailable` or `maxUnavailable`.
+  KubernetesPerconaMongodbApiPodDisruptionBudgetSpec pod_disruption_budget = 21;
+
+  // Seconds the group's pods get to shut down cleanly. The operator defaults
+  // it to 60 and refuses less than 30 unless
+  // `unsafeFlags.terminationGracePeriod` is set.
+  optional int64 termination_grace_period_seconds = 22;
+
+  // The RuntimeClass the group's pods run with.
+  optional string runtime_class_name = 23;
+
+  // A script the operator runs in the group's containers before mongod or
+  // mongos starts, inline or from a ConfigMap.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 24;
+
+  // CPU and memory requests and limits for the group's database container.
+  KubernetesCoreV1ApiResourceRequirements resources = 25;
+
+  // Extra containers the operator adds to each of the group's pods. Each is a
+  // full Kubernetes container.
+  repeated KubernetesCoreV1ApiContainer sidecars = 26;
+
+  // Volumes the sidecars mount.
+  repeated KubernetesCoreV1ApiVolume sidecar_volumes = 27;
+
+  // Persistent volume claims for the sidecars: each becomes a claim per
+  // member, which a sidecar mounts by the claim's name.
+  repeated KubernetesCoreV1ApiPersistentVolumeClaim sidecar_pv_cs = 28 [json_name = "sidecarPVCs"];
+}
+
+// KubernetesPerconaMongodbApiHiddenSpec is a replica set's hidden members and
+// their pods. Faithful to upstream HiddenSpec.
+message KubernetesPerconaMongodbApiHiddenSpec {
+  // Turns the hidden members on.
+  optional bool enabled = 1 [(buf.validate.field).required = true];
+
+  // The number of hidden members.
+  optional int32 size = 2 [(buf.validate.field).required = true];
+
+  // The group's data volume: a persistent volume claim (the production
+  // choice), a hostPath or an emptyDir. A claim takes precedence over
+  // hostPath, and hostPath over emptyDir.
+  KubernetesPerconaMongodbApiVolumeSpec volume_spec = 3;
+
+  // Overrides the readiness probe of the group's database container.
+  KubernetesCoreV1ApiProbe readiness_probe = 4;
+
+  // Overrides the timing of the liveness probe of the group's database
+  // container.
+  KubernetesPerconaMongodbApiLivenessProbeExtended liveness_probe = 5;
+
+  // Overrides the startup probe of the group's database container.
+  KubernetesCoreV1ApiProbe startup_probe = 6;
+
+  // The pod security context of the group's pods.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 7;
+
+  // The security context of the group's database container.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 8;
+
+  // Raw configuration for this group's mongod, as the YAML body of a MongoDB
+  // configuration file, which the operator merges into the file it generates.
+  // TLS is set by `spec.tls.mode`, never here: the operator refuses a
+  // `net.tls.mode` in this block.
+  string configuration = 9;
+
+  // Overrides, for this group, the cluster-wide VPA settings under
+  // `spec.vpa`.
+  KubernetesPerconaMongodbApiComponentVPASpec vpa = 10;
+
+  // Moves the WiredTiger journal to its own claim at `/data/db/journal`.
+  // Turning it on for running members needs `updateStrategy: SmartUpdate` and
+  // rolls them one at a time; it cannot be turned off, and only its size can
+  // change later. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec journal_storage = 11;
+
+  // Moves mongod's logs to their own claim at `/data/db/logs`. Needs the log
+  // collector. Turning it on or off for running members needs
+  // `updateStrategy: SmartUpdate` and recreates the StatefulSet; data claims
+  // are kept. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec log_storage = 12;
+
+  // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
+  // across a topology (the operator's default is `kubernetes.io/hostname`,
+  // one member per node; `topology.kubernetes.io/zone` spreads them across
+  // zones; `none` turns spreading off). `advanced` takes a full Kubernetes
+  // affinity and replaces the key when set.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 13;
+
+  // Kubernetes topology spread constraints for the group's pods, beside or
+  // instead of `affinity`.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 14;
+
+  // Node labels the group's pods must match.
+  map<string, string> node_selector = 15;
+
+  // Taints the group's pods tolerate.
+  repeated KubernetesCoreV1ApiToleration tolerations = 16;
+
+  // The PriorityClass of the group's pods. A KubernetesPriorityClass by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 17 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The ServiceAccount the group's pods run as. A KubernetesServiceAccount by
+  // default. This is how a pod group gets a cloud identity: on GKE, EKS or
+  // AKS the ServiceAccount's workload identity is what the backup agent uses
+  // for a keyless storage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 18 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name"
+  ];
+
+  // Annotations on the group's pods.
+  map<string, string> annotations = 19;
+
+  // Labels on the group's pods.
+  map<string, string> labels = 20;
+
+  // The PodDisruptionBudget the operator keeps for the group: at most one of
+  // `minAvailable` or `maxUnavailable`.
+  KubernetesPerconaMongodbApiPodDisruptionBudgetSpec pod_disruption_budget = 21;
+
+  // Seconds the group's pods get to shut down cleanly. The operator defaults
+  // it to 60 and refuses less than 30 unless
+  // `unsafeFlags.terminationGracePeriod` is set.
+  optional int64 termination_grace_period_seconds = 22;
+
+  // The RuntimeClass the group's pods run with.
+  optional string runtime_class_name = 23;
+
+  // A script the operator runs in the group's containers before mongod or
+  // mongos starts, inline or from a ConfigMap.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 24;
+
+  // CPU and memory requests and limits for the group's database container.
+  KubernetesCoreV1ApiResourceRequirements resources = 25;
+
+  // Extra containers the operator adds to each of the group's pods. Each is a
+  // full Kubernetes container.
+  repeated KubernetesCoreV1ApiContainer sidecars = 26;
+
+  // Volumes the sidecars mount.
+  repeated KubernetesCoreV1ApiVolume sidecar_volumes = 27;
+
+  // Persistent volume claims for the sidecars: each becomes a claim per
+  // member, which a sidecar mounts by the claim's name.
+  repeated KubernetesCoreV1ApiPersistentVolumeClaim sidecar_pv_cs = 28 [json_name = "sidecarPVCs"];
+}
+
+// KubernetesPerconaMongodbApiReplsetOverride overrides one member's entry in
+// the replica set configuration. Faithful to upstream ReplsetOverride.
+message KubernetesPerconaMongodbApiReplsetOverride {
+  // Its split-horizon addresses.
+  map<string, string> horizons = 1;
+
+  // The address other members and clients reach it at.
+  string host = 2;
+
+  // Its election priority.
+  int32 priority = 3;
+
+  // Its member tags.
+  map<string, string> tags = 4;
+}
+
+// KubernetesPerconaMongodbApiSearchReplsetOverride replaces, for one replica
+// set's mongot, cluster-wide `spec.search` settings. Tech preview upstream,
+// not for production. Faithful to upstream SearchReplsetOverride.
+message KubernetesPerconaMongodbApiSearchReplsetOverride {
+  // Replaces, for this replica set's mongot, the cluster-wide `search.size`.
+  optional int32 size = 1;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.storage`.
+  KubernetesPerconaMongodbApiVolumeSpec storage = 2;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.resources`.
+  KubernetesCoreV1ApiResourceRequirements resources = 3;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.jvmFlags`.
+  repeated string jvm_flags = 4;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.affinity`.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 5;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.nodeSelector`.
+  map<string, string> node_selector = 6;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.tolerations`.
+  repeated KubernetesCoreV1ApiToleration tolerations = 7;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.annotations`.
+  map<string, string> annotations = 8;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.labels`.
+  map<string, string> labels = 9;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.containerSecurityContext`.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 10;
+
+  // Replaces, for this replica set's mongot, the cluster-wide
+  // `search.podSecurityContext`.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 11;
+}
+
+// KubernetesPerconaMongodbApiReplsetSpec is a replica set: its members,
+// their storage and resources, how they are exposed, and its optional
+// arbiter,
+// hidden and non-voting members. Faithful to upstream ReplsetSpec. Used for
+// each
+// `spec.replsets` entry and for the config servers.
+message KubernetesPerconaMongodbApiReplsetSpec {
+  // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
+  // across a topology (the operator's default is `kubernetes.io/hostname`,
+  // one member per node; `topology.kubernetes.io/zone` spreads them across
+  // zones; `none` turns spreading off). `advanced` takes a full Kubernetes
+  // affinity and replaces the key when set.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 1;
+
+  // Kubernetes topology spread constraints for the group's pods, beside or
+  // instead of `affinity`.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 2;
+
+  // Node labels the group's pods must match.
+  map<string, string> node_selector = 3;
+
+  // Taints the group's pods tolerate.
+  repeated KubernetesCoreV1ApiToleration tolerations = 4;
+
+  // The PriorityClass of the group's pods. A KubernetesPriorityClass by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The ServiceAccount the group's pods run as. A KubernetesServiceAccount by
+  // default. This is how a pod group gets a cloud identity: on GKE, EKS or
+  // AKS the ServiceAccount's workload identity is what the backup agent uses
+  // for a keyless storage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 6 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name",
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Annotations on the group's pods.
+  map<string, string> annotations = 7;
+
+  // Labels on the group's pods.
+  map<string, string> labels = 8;
+
+  // The PodDisruptionBudget the operator keeps for the group: at most one of
+  // `minAvailable` or `maxUnavailable`.
+  KubernetesPerconaMongodbApiPodDisruptionBudgetSpec pod_disruption_budget = 9;
+
+  // Seconds the group's pods get to shut down cleanly. The operator defaults
+  // it to 60 and refuses less than 30 unless
+  // `unsafeFlags.terminationGracePeriod` is set.
+  optional int64 termination_grace_period_seconds = 10;
+
+  // The RuntimeClass the group's pods run with.
+  optional string runtime_class_name = 11;
+
+  // A script the operator runs in the group's containers before mongod or
+  // mongos starts, inline or from a ConfigMap.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 12;
+
+  // CPU and memory requests and limits for the group's database container.
+  KubernetesCoreV1ApiResourceRequirements resources = 13 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Extra containers the operator adds to each of the group's pods. Each is a
+  // full Kubernetes container.
+  repeated KubernetesCoreV1ApiContainer sidecars = 14;
+
+  // Volumes the sidecars mount.
+  repeated KubernetesCoreV1ApiVolume sidecar_volumes = 15;
+
+  // Persistent volume claims for the sidecars: each becomes a claim per
+  // member, which a sidecar mounts by the claim's name.
+  repeated KubernetesCoreV1ApiPersistentVolumeClaim sidecar_pv_cs = 16 [json_name = "sidecarPVCs"];
+
+  // The replica set's name, which names its pods, Service and StatefulSet.
+  // `rs0` by convention.
+  string name = 17 [(dev.planton.shared.options.essential) = true];
+
+  // The number of voting data members. Keep it odd and at least 3 so the set
+  // keeps a majority when one fails (or even and at least 4 with an arbiter).
+  optional int32 size = 18 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Marks the config server replica set in a sharded cluster. The operator
+  // sets it; leave it unset.
+  string cluster_role = 19;
+
+  // An arbiter: a voting member that holds no data, so an even number of data
+  // members still has a majority.
+  KubernetesPerconaMongodbApiArbiter arbiter = 20 [(dev.planton.shared.options.essential) = true];
+
+  // Exposes each member with its own Service (ClusterIP, NodePort or
+  // LoadBalancer) so clients outside the cluster can reach the replica set.
+  KubernetesPerconaMongodbApiExposeTogglable expose = 21 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The data volume of each member. Use a persistent volume claim for
+  // anything but a throwaway cluster.
+  KubernetesPerconaMongodbApiVolumeSpec volume_spec = 22 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Overrides the readiness probe of the group's database container.
+  KubernetesCoreV1ApiProbe readiness_probe = 23;
+
+  // Overrides the timing of the liveness probe of the group's database
+  // container.
+  KubernetesPerconaMongodbApiLivenessProbeExtended liveness_probe = 24;
+
+  // Overrides the startup probe of the group's database container.
+  KubernetesCoreV1ApiProbe startup_probe = 25;
+
+  // The pod security context of the group's pods.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 26;
+
+  // The security context of the group's database container.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 27;
+
+  // Storage engine settings for mongod (WiredTiger cache, compression,
+  // in-memory).
+  KubernetesPerconaMongodbApiMongodSpecStorage storage = 28;
+
+  // Raw configuration for this group's mongod, as the YAML body of a MongoDB
+  // configuration file, which the operator merges into the file it generates.
+  // TLS is set by `spec.tls.mode`, never here: the operator refuses a
+  // `net.tls.mode` in this block.
+  string configuration = 29;
+
+  // Members that run outside this cluster (another Kubernetes cluster or
+  // VMs), added to this replica set's configuration.
+  repeated KubernetesPerconaMongodbApiExternalNode external_nodes = 30;
+
+  // Non-voting members: they hold data and serve reads but never vote or
+  // become primary.
+  KubernetesPerconaMongodbApiNonVotingSpec nonvoting = 31;
+
+  // Hidden members: they hold data and vote but are invisible to clients, for
+  // backups or analytics.
+  KubernetesPerconaMongodbApiHiddenSpec hidden = 32;
+
+  // Extra /etc/hosts entries for the group's pods.
+  repeated KubernetesCoreV1ApiHostAlias host_aliases = 33;
+
+  // Split-horizon DNS: per member (`<cluster>-<replset>-<n>`), horizon name
+  // to the `host:port` clients on that horizon use. Needs TLS certificates
+  // that cover those hosts.
+  map<string, KubernetesPerconaMongodbApiSplitHorizon> split_horizons = 34 [
+    (dev.planton.shared.options.kubernetes_map_valued_map) = true
+  ];
+
+  // Per member (`<cluster>-<replset>-<n>`), overrides of the host, priority,
+  // tags and horizons in the replica set configuration.
+  map<string, KubernetesPerconaMongodbApiReplsetOverride> replset_overrides = 35;
+
+  // Member tags that mark the members preferred as primary.
+  map<string, string> primary_prefer_tag_selector = 36;
+
+  // Environment variables for the group's database container.
+  repeated KubernetesCoreV1ApiEnvVar env = 37;
+
+  // ConfigMaps or Secrets whose keys become environment variables of the
+  // group's database container.
+  repeated KubernetesCoreV1ApiEnvFromSource env_from = 38;
+
+  // Overrides, for this group, the cluster-wide VPA settings under
+  // `spec.vpa`.
+  KubernetesPerconaMongodbApiComponentVPASpec vpa = 39;
+
+  // Tech preview upstream. Overrides, for this replica set's mongot, the
+  // cluster-wide `spec.search` settings.
+  KubernetesPerconaMongodbApiSearchReplsetOverride search = 40;
+
+  // Moves the WiredTiger journal to its own claim at `/data/db/journal`.
+  // Turning it on for running members needs `updateStrategy: SmartUpdate` and
+  // rolls them one at a time; it cannot be turned off, and only its size can
+  // change later. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec journal_storage = 41;
+
+  // Moves mongod's logs to their own claim at `/data/db/logs`. Needs the log
+  // collector. Turning it on or off for running members needs
+  // `updateStrategy: SmartUpdate` and recreates the StatefulSet; data claims
+  // are kept. Needs crVersion 1.24.0.
+  KubernetesPerconaMongodbApiStorageSpec log_storage = 42;
+}
+
+// KubernetesPerconaMongodbApiSecretsSpec names the Secrets the cluster reads.
+// Each is a KubernetesSecret by default; the operator creates the ones it can
+// when they do not exist. Faithful to upstream SecretsSpec.
+message KubernetesPerconaMongodbApiSecretsSpec {
+  // The system users Secret: the passwords of the operator's system users
+  // (backup, monitor, cluster admin, user admin, database admin). The
+  // operator generates it when it does not exist. Defaults to
+  // `<name>-secrets`.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef users = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The TLS certificate Secret for client connections. Created by the
+  // operator when missing.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ssl = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The TLS certificate Secret for member-to-member traffic. Created by the
+  // operator when missing.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ssl_internal = 3 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // A TLS certificate Secret for the backup agent's connections to mongod.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ssl_pbm = 4 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    json_name = "sslPBM"
+  ];
+
+  // The Secret holding the replica set's internal authentication key file.
+  // Generated when missing.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef key_file = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The Secret holding the data-at-rest encryption key. Generated when
+  // missing.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef encryption_key = 6 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of the Secret that holds the encryption key; the key itself never appears in the manifest"
+  ];
+
+  // The Secret holding a Vault token, when encryption keys come from Vault.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef vault = 7 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The Secret holding the server-side encryption keys for S3 backups.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef sse = 8 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The Secret holding the LDAP bind credentials.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ldap_secret = 9 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+}
+
+// KubernetesPerconaMongodbApiS3Retryer is how PBM retries failed S3 requests.
+// Faithful to upstream S3Retryer.
+message KubernetesPerconaMongodbApiS3Retryer {
+  // The most retries for one request.
+  int32 num_max_retries = 1;
+
+  // The shortest wait between retries, as a Go duration (`30ms`).
+  string min_retry_delay = 2;
+
+  // The longest wait between retries, as a Go duration (`5m`).
+  string max_retry_delay = 3;
+}
+
+// KubernetesPerconaMongodbApiS3ServiceSideEncryption is how S3 encrypts the
+// backup objects. Faithful to upstream S3ServiceSideEncryption.
+message KubernetesPerconaMongodbApiS3ServiceSideEncryption {
+  // Server-managed encryption: `AES256` or `aws:kms`.
+  string sse_algorithm = 1;
+
+  // The KMS key for `aws:kms`. Also read from the `sse` Secret's
+  // `KMS_KEY_ID`.
+  string kms_key_id = 2 [json_name = "kmsKeyID"];
+
+  // Customer-provided key encryption (SSE-C): `AES256` for Amazon S3.
+  string sse_customer_algorithm = 3;
+
+  // The SSE-C key, base64-encoded. Prefer the `sse` Secret's
+  // `SSE_CUSTOMER_KEY`, which keeps it out of the object.
+  string sse_customer_key = 4 [(dev.planton.shared.options.sensitive) = true];
+}
+
+// KubernetesPerconaMongodbApiBackupStorageS3Spec is an Amazon S3 bucket or an
+// S3-compatible store. Faithful to upstream BackupStorageS3Spec, plus
+// `keyless`, the manifest's word for "no credentials Secret".
+message KubernetesPerconaMongodbApiBackupStorageS3Spec {
+  option (buf.validate.message).cel = {
+    id: "s3.keyless_or_secret"
+    message: "Choose how backups authenticate to the bucket: keyless: true to use the pods' workload identity, or credentialsSecret to name a Secret holding keys. Set exactly one."
+    expression: "this.keyless != has(this.credentials_secret)"
+  };
+
+  // The bucket's name.
+  string bucket = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // A path inside the bucket that backups go under.
+  string prefix = 2;
+
+  // The bucket's region.
+  string region = 3 [(dev.planton.shared.options.essential) = true];
+
+  // The endpoint of an S3-compatible store (Cloudflare R2's
+  // `https://<account>.r2.cloudflarestorage.com`, a MinIO URL). Unset for
+  // Amazon S3.
+  string endpoint_url = 4;
+
+  // A Secret holding keys, under `AWS_ACCESS_KEY_ID` and
+  // `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` for temporary keys). A
+  // KubernetesSecret by default. Set it, or `keyless: true` on EKS.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.essential) = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // The size, in bytes, of each multipart upload part.
+  int32 upload_part_size = 6;
+
+  // The most parts one multipart upload may have.
+  int32 max_upload_parts = 7;
+
+  // The S3 storage class objects are written with (`STANDARD`,
+  // `STANDARD_IA`).
+  string storage_class = 8;
+
+  // Skips TLS verification of the endpoint. Development only.
+  bool insecure_skip_tls_verify = 9 [json_name = "insecureSkipTLSVerify"];
+
+  // Addresses the bucket by path (`endpoint/bucket`) instead of by host
+  // (`bucket.endpoint`). Many S3-compatible stores need it.
+  optional bool force_path_style = 10;
+
+  // The AWS SDK's debug log levels, comma-separated.
+  string debug_log_levels = 11;
+
+  // How PBM retries failed requests.
+  KubernetesPerconaMongodbApiS3Retryer retryer = 12;
+
+  // Server-side encryption: S3-managed keys, a KMS key, or a customer key.
+  KubernetesPerconaMongodbApiS3ServiceSideEncryption server_side_encryption = 13;
+
+  // Authenticates as the pod's workload identity instead of keys: on EKS,
+  // the IAM role the pod group's KubernetesServiceAccount assumes through
+  // IRSA or EKS Pod Identity (PBM uses the AWS SDK's default credential
+  // chain). Set it instead of `credentialsSecret`; every pod group that runs
+  // the backup agent then needs `serviceAccountName`.
+  //
+  // The manifest's own word: the operator spells keyless as a storage with
+  // no `credentialsSecret`, so this field never reaches the object.
+  bool keyless = 14 [
+    (dev.planton.shared.options.manifest_only) = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+}
+
+// KubernetesPerconaMongodbApiMinioRetryer is how PBM retries failed MinIO
+// requests. Faithful to upstream MinioRetryer.
+message KubernetesPerconaMongodbApiMinioRetryer {
+  // The most retries for one request.
+  optional int32 num_max_retries = 1 [(buf.validate.field).required = true];
+}
+
+// KubernetesPerconaMongodbApiBackupStorageMinioSpec is a MinIO bucket, or
+// another S3-compatible store reached through the MinIO client. Faithful to
+// upstream BackupStorageMinioSpec. The operator requires the endpoint, the
+// bucket and a credentials Secret.
+message KubernetesPerconaMongodbApiBackupStorageMinioSpec {
+  // The bucket's name.
+  string bucket = 1;
+
+  // A path inside the bucket that backups go under.
+  string prefix = 2;
+
+  // The bucket's region.
+  string region = 3;
+
+  // The store's endpoint, without a scheme (`minio.example.com:9000`).
+  string endpoint_url = 4;
+
+  // A Secret holding keys, under `AWS_ACCESS_KEY_ID` and
+  // `AWS_SECRET_ACCESS_KEY`. A KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // The size, in bytes, of each upload part.
+  int64 part_size = 6;
+
+  // Skips TLS verification of the endpoint. Development only.
+  bool insecure_skip_tls_verify = 7 [json_name = "insecureSkipTLSVerify"];
+
+  // A Secret key holding the CA bundle that signs the endpoint's certificate.
+  KubernetesCoreV1ApiSecretKeySelector ca_bundle = 8;
+
+  // Addresses the bucket by path instead of by host.
+  optional bool force_path_style = 9;
+
+  // Logs every request the client makes.
+  bool debug_trace = 10;
+
+  // How PBM retries failed requests.
+  KubernetesPerconaMongodbApiMinioRetryer retryer = 11;
+
+  // Connects over TLS.
+  bool secure = 12;
+}
+
+// KubernetesPerconaMongodbApiGCSRetryer is how PBM backs off between failed
+// Google Cloud Storage requests. Faithful to upstream GCSRetryer.
+message KubernetesPerconaMongodbApiGCSRetryer {
+  // The first wait, in nanoseconds.
+  optional int64 backoff_initial = 1 [(buf.validate.field).required = true];
+
+  // The longest wait, in nanoseconds.
+  optional int64 backoff_max = 2 [(buf.validate.field).required = true];
+
+  // How much each wait grows over the last.
+  optional double backoff_multiplier = 3 [(buf.validate.field).required = true];
+}
+
+// KubernetesPerconaMongodbApiBackupStorageGCSSpec is a Google Cloud Storage
+// bucket. Faithful to upstream BackupStorageGCSSpec, plus `keyless`, the
+// manifest's word for "no credentials Secret". Needs crVersion 1.23.0 for
+// keyless.
+message KubernetesPerconaMongodbApiBackupStorageGCSSpec {
+  option (buf.validate.message).cel = {
+    id: "gcs.keyless_or_secret"
+    message: "Choose how backups authenticate to the bucket: keyless: true to use the pods' workload identity, or credentialsSecret to name a Secret holding keys. Set exactly one."
+    expression: "this.keyless != has(this.credentials_secret)"
+  };
+
+  // The bucket's name.
+  string bucket = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // A path inside the bucket that backups go under.
+  string prefix = 2;
+
+  // A Secret holding a service account key, under the keys `GCS_CLIENT_EMAIL`
+  // and `GCS_PRIVATE_KEY`. A KubernetesSecret by default. Set it, or
+  // `keyless: true`.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 3 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.essential) = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // The size, in bytes, of each upload chunk.
+  int32 chunk_size = 4;
+
+  // How PBM retries failed requests.
+  KubernetesPerconaMongodbApiGCSRetryer retryer = 5;
+
+  // Authenticates as the pod's workload identity instead of a key: on GKE,
+  // the Google service account the pod group's KubernetesServiceAccount is
+  // bound to through Workload Identity (PBM uses Application Default
+  // Credentials). Set it instead of `credentialsSecret`; every pod group
+  // that runs the backup agent then needs `serviceAccountName`. The bucket
+  // grants that Google service account object access.
+  //
+  // The manifest's own word: the operator spells keyless as a storage with
+  // no `credentialsSecret`, so this field never reaches the object.
+  bool keyless = 6 [
+    (dev.planton.shared.options.manifest_only) = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+}
+
+// KubernetesPerconaMongodbApiBackupStorageAzureSpec is an Azure Blob Storage
+// container. Faithful to upstream BackupStorageAzureSpec. Key only at this
+// pin: PBM authenticates with the storage account key.
+message KubernetesPerconaMongodbApiBackupStorageAzureSpec {
+  // The container's name.
+  string container = 1;
+
+  // A path inside the container that backups go under.
+  string prefix = 2;
+
+  // A Secret holding `AZURE_STORAGE_ACCOUNT_NAME` and
+  // `AZURE_STORAGE_ACCOUNT_KEY` (or `AZURE_STORAGE_CONNECTION_STRING`). A
+  // KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 3 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // The Blob service endpoint, for a sovereign cloud or an emulator. Unset
+  // for Azure's public cloud.
+  string endpoint_url = 4;
+}
+
+// KubernetesPerconaMongodbApiOSSRetryer is how PBM retries failed OSS
+// requests. Faithful to upstream OSSRetryer.
+message KubernetesPerconaMongodbApiOSSRetryer {
+  // The most attempts for one request.
+  optional int32 max_attempts = 1 [(buf.validate.field).required = true];
+
+  // The longest wait between attempts, as a Go duration.
+  string max_backoff = 2 [(buf.validate.field).string.min_len = 1];
+
+  // The first wait, as a Go duration.
+  string base_delay = 3 [(buf.validate.field).string.min_len = 1];
+}
+
+// KubernetesPerconaMongodbApiOSSServerSideEncryption is how OSS encrypts the
+// backup objects. Faithful to upstream OSSServerSideEncryption.
+message KubernetesPerconaMongodbApiOSSServerSideEncryption {
+  // A Secret holding the encryption key settings. A KubernetesSecret by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef secret_name = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+
+  // The server-side encryption method.
+  string encryption_method = 2;
+
+  // The encryption algorithm.
+  string encryption_algorithm = 3;
+
+  // The KMS key.
+  string encryption_key_id = 4;
+}
+
+// KubernetesPerconaMongodbApiBackupStorageOSSSpec is an Alibaba Cloud OSS
+// bucket. Faithful to upstream BackupStorageOSSSpec. Key only: PBM needs an
+// access key. Needs PBM 2.12.0 or later.
+message KubernetesPerconaMongodbApiBackupStorageOSSSpec {
+  // The bucket's name.
+  string bucket = 1;
+
+  // A path inside the bucket that backups go under.
+  string prefix = 2;
+
+  // A Secret holding `ALIBABA_ACCESS_KEY_ID` and `ALIBABA_ACCESS_KEY_SECRET`.
+  // A KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 3 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // The OSS endpoint for the bucket's region.
+  string endpoint_url = 4;
+
+  // The bucket's region.
+  string region = 5;
+
+  // How long a connection may take, as a Go duration.
+  string connect_timeout = 6;
+
+  // The size, in bytes, of each upload part.
+  int64 upload_part_size = 7;
+
+  // The most parts one upload may have.
+  int32 max_upload_parts = 8;
+
+  // How PBM retries failed requests.
+  KubernetesPerconaMongodbApiOSSRetryer retryer = 9;
+
+  // How OSS encrypts the backup objects.
+  KubernetesPerconaMongodbApiOSSServerSideEncryption server_side_encryption = 10;
+}
+
+// KubernetesPerconaMongodbApiBackupStorageFilesystemSpec is a path every
+// backup agent mounts. Faithful to upstream BackupStorageFilesystemSpec.
+message KubernetesPerconaMongodbApiBackupStorageFilesystemSpec {
+  // The path, inside the agent container, of a volume every agent shares
+  // (mount it with `backup.volumeMounts`).
+  string path = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+// KubernetesPerconaMongodbApiOCICredentialsSpec is how PBM authenticates to
+// OCI. Faithful to upstream OCICredentialsSpec.
+message KubernetesPerconaMongodbApiOCICredentialsSpec {
+  option (buf.validate.message).cel = {
+    id: "oci.user_principal_needs_secret"
+    message: "A userPrincipal credential reads the API key from a Secret: set secretName."
+    expression: "this.type != 'userPrincipal' || has(this.secret_name)"
+  };
+
+  // `okeWorkloadIdentity` (keyless on OKE: the pod group's ServiceAccount),
+  // `instancePrincipal` (the node's identity) or `userPrincipal` (an API key
+  // in `secretName`).
+  string type = 1 [
+    (buf.validate.field).string = {in: ["userPrincipal", "instancePrincipal", "okeWorkloadIdentity"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // For `userPrincipal`: a Secret holding `OCI_TENANCY`, `OCI_USER`,
+  // `OCI_FINGERPRINT`, `OCI_PRIVATE_KEY` and optionally
+  // `OCI_PRIVATE_KEY_PASSPHRASE`. A KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef secret_name = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+}
+
+// KubernetesPerconaMongodbApiOCIRetryerSpec is how PBM retries failed OCI
+// requests. Faithful to upstream OCIRetryerSpec.
+message KubernetesPerconaMongodbApiOCIRetryerSpec {
+  // Total attempts including the first; 0 uses PBM's default and 1 disables
+  // retries.
+  optional int32 max_attempts = 1 [(buf.validate.field).required = true];
+
+  // The longest wait between attempts, in nanoseconds; 0 uses PBM's default.
+  optional int64 max_backoff = 2 [(buf.validate.field).required = true];
+}
+
+// KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec is how OCI encrypts
+// the backup objects. Faithful to upstream OCIServerSideEncryptionSpec.
+message KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec {
+  // A Vault key that encrypts the objects.
+  string kms_key_id = 1 [json_name = "kmsKeyID"];
+
+  // A Secret holding a customer-provided key under `OCI_SSE_CUSTOMER_KEY`. A
+  // KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef secret_name = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name"
+  ];
+}
+
+// KubernetesPerconaMongodbApiBackupStorageOCISpec is an Oracle Cloud
+// Infrastructure Object Storage bucket. Faithful to upstream
+// BackupStorageOCISpec. Keyless on OKE through `credentials.type:
+// okeWorkloadIdentity`.
+message KubernetesPerconaMongodbApiBackupStorageOCISpec {
+  // The bucket's region (`us-ashburn-1`).
+  string region = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The tenancy's Object Storage namespace.
+  string namespace = 2 [(buf.validate.field).string.min_len = 1];
+
+  // The bucket's name.
+  string bucket = 3 [(buf.validate.field).string.min_len = 1];
+
+  // A path inside the bucket that backups go under.
+  string prefix = 4;
+
+  // How PBM authenticates.
+  KubernetesPerconaMongodbApiOCICredentialsSpec credentials = 5 [
+    (buf.validate.field).required = true
+  ];
+
+  // How PBM retries failed requests.
+  KubernetesPerconaMongodbApiOCIRetryerSpec retryer = 6;
+
+  // How the bucket encrypts the backup objects.
+  KubernetesPerconaMongodbApiOCIServerSideEncryptionSpec server_side_encryption = 7;
+
+  // The size, in bytes, of each upload part.
+  int64 upload_part_size = 8;
+
+  // The largest object PBM writes, in GB.
+  optional double max_obj_size_gb = 9 [json_name = "maxObjSizeGB"];
+
+  // Parts uploaded in parallel. The OCI SDK advises against raising it: it
+  // can cause 409 responses or timeouts.
+  int32 upload_concurrency = 10;
+}
+
+// KubernetesPerconaMongodbApiBackupStorageSpec is one backup storage:
+// its type and the matching block. Faithful to upstream BackupStorageSpec.
+//
+// Keyless is the production choice where the cloud allows it: `gcs` with
+// `keyless: true` on GKE (Workload Identity), `s3` with `keyless: true` on
+// EKS
+// (IRSA or EKS Pod Identity), `oci` with `okeWorkloadIdentity` on OKE. Each
+// authenticates as the pod group's ServiceAccount. The operator reads storage
+// too (to check a backup before a restore and to delete old ones), so the
+// KubernetesPerconaMongoOperator's own workload identity needs the same
+// access.
+message KubernetesPerconaMongodbApiBackupStorageSpec {
+  option (buf.validate.message).cel = {
+    id: "storage.type_matches_block"
+    message: "A storage's type names the block it uses: set the s3, gcs, azure, minio, oss, oci or filesystem block that matches type, and no other."
+    expression: "[has(this.s3), has(this.gcs), has(this.azure), has(this.minio), has(this.oss), has(this.oci), has(this.filesystem)].filter(x, x).size() == 1 && ((this.type == 's3' && has(this.s3)) || (this.type == 'gcs' && has(this.gcs)) || (this.type == 'azure' && has(this.azure)) || (this.type == 'minio' && has(this.minio)) || (this.type == 'oss' && has(this.oss)) || (this.type == 'oci' && has(this.oci)) || (this.type == 'filesystem' && has(this.filesystem)))"
+  };
+  option (buf.validate.message).cel = {
+    id: "storage.no_s3_on_gcs"
+    message: "The operator refuses an s3 storage on storage.googleapis.com. Use type gcs instead: with keyless: true on GKE Workload Identity, or a credentialsSecret holding a service account key."
+    expression: "this.type != 's3' || !has(this.s3) || !this.s3.endpoint_url.contains('storage.googleapis.com')"
+  };
+
+  // Which storage this is: `s3`, `gcs`, `azure`, `minio`, `oss`, `oci` or
+  // `filesystem`.
+  string type = 1 [
+    (dev.planton.shared.options.essential) = true,
+    (buf.validate.field).string = {in: ["s3", "gcs", "azure", "minio", "oss", "oci", "filesystem"]}
+  ];
+
+  // The main storage: where point-in-time oplog chunks go and where tasks
+  // without a storageName write. Exactly one when there are several.
+  bool main = 2 [(dev.planton.shared.options.essential) = true];
+
+  // Amazon S3, or an S3-compatible store (Cloudflare R2, MinIO with SigV4).
+  KubernetesPerconaMongodbApiBackupStorageS3Spec s3 = 3 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // MinIO, or another S3-compatible store that does not support AWS SDK v2's
+  // signing (SigV4). Needs PBM 2.12.0 or later.
+  KubernetesPerconaMongodbApiBackupStorageMinioSpec minio = 4;
+
+  // Google Cloud Storage.
+  KubernetesPerconaMongodbApiBackupStorageGCSSpec gcs = 5 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Azure Blob Storage.
+  KubernetesPerconaMongodbApiBackupStorageAzureSpec azure = 6;
+
+  // Alibaba Cloud OSS. Needs PBM 2.12.0 or later.
+  KubernetesPerconaMongodbApiBackupStorageOSSSpec oss = 7;
+
+  // A filesystem path every agent mounts (an NFS share, through
+  // `backup.volumeMounts`).
+  KubernetesPerconaMongodbApiBackupStorageFilesystemSpec filesystem = 8;
+
+  // Oracle Cloud Infrastructure Object Storage.
+  KubernetesPerconaMongodbApiBackupStorageOCISpec oci = 9;
+}
+
+// KubernetesPerconaMongodbApiBackupTaskSpecRetention is how many of a task's
+// backups are kept. Faithful to upstream BackupTaskSpecRetention.
+message KubernetesPerconaMongodbApiBackupTaskSpecRetention {
+  // The number of backups to keep.
+  int32 count = 1;
+
+  // How retention is counted: `count`.
+  string type = 2 [(buf.validate.field).string = {in: ["count"]}];
+
+  // Deletes the older backups' data from storage, not only their records.
+  optional bool delete_from_storage = 3;
+}
+
+// KubernetesPerconaMongodbApiBackupTaskSpec is a scheduled backup. Faithful
+// to upstream BackupTaskSpec.
+message KubernetesPerconaMongodbApiBackupTaskSpec {
+  // The task's name.
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Runs the task on its schedule.
+  optional bool enabled = 2 [(buf.validate.field).required = true];
+
+  // Deprecated upstream: use `retention`.
+  int32 keep = 3;
+
+  // How many of this task's backups to keep.
+  KubernetesPerconaMongodbApiBackupTaskSpecRetention retention = 4;
+
+  // When the task runs, as a cron expression in UTC (`0 3 * * *`).
+  string schedule = 5 [(dev.planton.shared.options.essential) = true];
+
+  // The storage the task writes to (a key of `backup.storages`). The main
+  // storage when unset.
+  string storage_name = 6 [(dev.planton.shared.options.essential) = true];
+
+  // The compression: `gzip`, `snappy`, `lz4`, `s2`, `pgzip`, `zstd` or
+  // `none`.
+  string compression_type = 7;
+
+  // The compression level.
+  optional int32 compression_level = 8;
+
+  // Tech preview upstream, not for production. For `type: external`: the
+  // VolumeSnapshotClass the snapshots use.
+  optional string volume_snapshot_class = 9;
+
+  // `logical` (a portable dump), `physical` (a copy of the data files, faster
+  // for large data), `incremental`, `incremental-base`, or `external` (tech
+  // preview upstream, not for production: volume snapshots).
+  string type = 10 [
+    (dev.planton.shared.options.essential) = true,
+    (buf.validate.field).string = {in: ["logical", "physical", "incremental", "incremental-base", "external"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+}
+
+// KubernetesPerconaMongodbApiPITRSpec is point-in-time recovery: the oplog
+// streamed to the main storage between backups. Faithful to upstream
+// PITRSpec.
+message KubernetesPerconaMongodbApiPITRSpec {
+  // Streams the oplog. Needs at least one completed backup to start from.
+  bool enabled = 1 [(dev.planton.shared.options.essential) = true];
+
+  // How often, in minutes, an oplog chunk is uploaded. The window of data a
+  // failure can lose.
+  double oplog_span_min = 2;
+
+  // Keeps streaming the oplog even without a base backup.
+  bool oplog_only = 3;
+
+  // The chunks' compression.
+  string compression_type = 4;
+
+  // The compression level.
+  optional int32 compression_level = 5;
+}
+
+// KubernetesPerconaMongodbApiBackupTimeouts bounds how long a backup may
+// wait. Faithful to upstream BackupTimeouts.
+message KubernetesPerconaMongodbApiBackupTimeouts {
+  // Seconds a backup may take to start.
+  optional int32 starting_status = 1;
+}
+
+// KubernetesPerconaMongodbApiBackupOptions tunes backups. Faithful to
+// upstream BackupOptions.
+message KubernetesPerconaMongodbApiBackupOptions {
+  // Minutes of oplog a logical backup includes.
+  optional double oplog_span_min = 1 [(buf.validate.field).required = true];
+
+  // Collections dumped in parallel.
+  int32 num_parallel_collections = 2;
+
+  // Which members back up first, by member address to a priority.
+  map<string, double> priority = 3;
+
+  // How long a backup may wait.
+  KubernetesPerconaMongodbApiBackupTimeouts timeouts = 4;
+}
+
+// KubernetesPerconaMongodbApiRestoreOptions tunes restores. Faithful to
+// upstream RestoreOptions.
+message KubernetesPerconaMongodbApiRestoreOptions {
+  // Documents inserted per batch.
+  int32 batch_size = 1;
+
+  // Insertion workers per collection.
+  int32 num_insertion_workers = 2;
+
+  // Parallel download workers for a physical restore.
+  int32 num_download_workers = 3;
+
+  // Collections restored in parallel.
+  int32 num_parallel_collections = 4;
+
+  // The download buffer, in MB.
+  int32 max_download_buffer_mb = 5;
+
+  // The download chunk, in MB.
+  int32 download_chunk_mb = 6;
+
+  // The mongod binary a physical restore runs.
+  string mongod_location = 7;
+
+  // Per member, the mongod binary a physical restore runs.
+  map<string, string> mongod_location_map = 8;
+}
+
+// KubernetesPerconaMongodbApiBackupConfig is PBM's own tuning. Faithful to
+// upstream BackupConfig.
+message KubernetesPerconaMongodbApiBackupConfig {
+  // Tuning for backups.
+  KubernetesPerconaMongodbApiBackupOptions backup_options = 1;
+
+  // Tuning for restores.
+  KubernetesPerconaMongodbApiRestoreOptions restore_options = 2;
+}
+
+// KubernetesPerconaMongodbApiBackupSpec is the cluster's backups through
+// Percona Backup for MongoDB (PBM): where they go, when they run, and
+// point-in-time recovery. A backup agent (pbm-agent) runs beside every member
+// that holds data. Faithful to upstream BackupSpec.
+//
+// Taking one backup now is a PerconaServerMongoDBBackup; restoring is a
+// KubernetesMongodbRestore.
+message KubernetesPerconaMongodbApiBackupSpec {
+  // Runs the backup agents. Storages and tasks have no effect without it.
+  optional bool enabled = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Annotations on the backup jobs' pods.
+  map<string, string> annotations = 2;
+
+  // Labels on the backup jobs' pods.
+  map<string, string> labels = 3;
+
+  // The storages backups go to, by name (the name tasks and restores use).
+  // With more than one, mark exactly one `main`. At most 64.
+  map<string, KubernetesPerconaMongodbApiBackupStorageSpec> storages = 4 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The Percona Backup for MongoDB image. Operator 1.24.0 ships with PBM
+  // 2.17.1.
+  string image = 5 [(dev.planton.shared.options.default) = "percona/percona-backup-mongodb:2.17.1"];
+
+  // Scheduled backups: each a cron schedule, a storage and a type.
+  repeated KubernetesPerconaMongodbApiBackupTaskSpec tasks = 6 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // Unused from crVersion 1.15.0: the backup agent runs in the member's pod,
+  // as the pod group's ServiceAccount (each group's `serviceAccountName`).
+  // Kept so a manifest written for an older crVersion still applies.
+  string service_account_name = 7;
+
+  // The pod security context of the backup jobs' pods.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 8;
+
+  // The security context of the backup agent container.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 9;
+
+  // CPU and memory requests and limits for the backup agent container.
+  KubernetesCoreV1ApiResourceRequirements resources = 10;
+
+  // The RuntimeClass of the backup jobs' pods.
+  optional string runtime_class_name = 11;
+
+  // Point-in-time recovery: the agents stream the oplog to the main storage
+  // between backups, so a restore can stop at any second.
+  KubernetesPerconaMongodbApiPITRSpec pitr = 12 [(dev.planton.shared.options.essential) = true];
+
+  // PBM's own tuning for backups and restores.
+  KubernetesPerconaMongodbApiBackupConfig configuration = 13;
+
+  // Extra volume mounts for the backup agent container, from the member pod's
+  // volumes.
+  repeated KubernetesCoreV1ApiVolumeMount volume_mounts = 14;
+
+  // Seconds a scheduled backup may wait to start before it is marked failed.
+  optional int64 starting_deadline_seconds = 15;
+
+  // A script the operator runs in the backup agent container before it
+  // starts.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 16;
+
+  // LivenessProbe overrides the default liveness probe of the backup-agent
+  // container. When not set the backup-agent container has no liveness probe.
+  KubernetesCoreV1ApiProbe liveness_probe = 17;
+
+  // ReadinessProbe sets a readiness probe for the backup-agent container.
+  // When not set the backup-agent container has no readiness probe.
+  KubernetesCoreV1ApiProbe readiness_probe = 18;
+}
+
+// KubernetesPerconaMongodbApiPMMSpec is monitoring through Percona Monitoring
+// and Management 3: a pmm-client sidecar in every member. PMM 2 is not
+// supported from operator 1.24.0. Faithful to upstream PMMSpec.
+message KubernetesPerconaMongodbApiPMMSpec {
+  // Adds the pmm-client sidecar. The PMM server token goes in the system
+  // users Secret under `PMM_SERVER_TOKEN`.
+  bool enabled = 1 [(dev.planton.shared.options.essential) = true];
+
+  // The PMM server's host.
+  string server_host = 2 [(dev.planton.shared.options.essential) = true];
+
+  // The pmm-client image.
+  string image = 3 [(dev.planton.shared.options.default) = "percona/pmm-client:3.11.0"];
+
+  // Extra parameters for monitoring mongod.
+  string mongod_params = 4;
+
+  // Extra parameters for monitoring mongos.
+  string mongos_params = 5;
+
+  // The pmm-client container's security context.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 6;
+
+  // The pmm-client container's resources.
+  KubernetesCoreV1ApiResourceRequirements resources = 7;
+
+  // PMM cluster name. If not set Operator uses cr.Name for PMM cluster name.
+  string custom_cluster_name = 8;
+
+  // AuthenticationMechanism is the SASL mechanism the PMM client uses to
+  // authenticate the clusterMonitor user against mongod/mongos.
+  string authentication_mechanism = 9 [
+    (buf.validate.field).string = {in: ["SCRAM-SHA-256", "SCRAM-SHA-1"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // QuerySource defines the source for Query Analytics (QAN) data collection.
+  // Use "profiler" to collect queries via the MongoDB profiler (default),
+  // or "mongolog" to collect queries from mongod log files (requires PMM >=
+  // 3.3.0
+  // and mongod configured to write logs to /data/db/logs/).
+  string query_source = 10 [
+    (buf.validate.field).string = {in: ["profiler", "mongolog"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // LivenessProbe overrides the default liveness probe of the pmm-client
+  // container. When not set the Operator uses its built-in liveness probe.
+  KubernetesCoreV1ApiProbe liveness_probe = 11;
+
+  // ReadinessProbe sets a readiness probe for the pmm-client container.
+  // When not set the pmm-client container has no readiness probe.
+  KubernetesCoreV1ApiProbe readiness_probe = 12;
+}
+
+// KubernetesPerconaMongodbApiUpgradeOptions is automatic upgrades through
+// Percona's version service. Faithful to upstream UpgradeOptions.
+message KubernetesPerconaMongodbApiUpgradeOptions {
+  // The version service. Defaults to `https://check.percona.com`.
+  string version_service_endpoint = 1;
+
+  // What to upgrade to: `disabled` (the safe choice: versions move only when
+  // the manifest moves them), `recommended`, `latest`, or a MongoDB version.
+  string apply = 2;
+
+  // When the operator checks for upgrades, as a cron expression.
+  string schedule = 3;
+
+  // Raises the feature compatibility version after a major upgrade.
+  bool set_fcv = 4 [json_name = "setFCV"];
+}
+
+// KubernetesPerconaMongodbApiMongosSpecSetParameter is mongos `setParameter`
+// values. Faithful to upstream MongosSpecSetParameter.
+message KubernetesPerconaMongodbApiMongosSpecSetParameter {
+  // Milliseconds an idle cursor lives.
+  int32 cursor_timeout_millis = 1;
+}
+
+// KubernetesPerconaMongodbApiMongosExpose is how mongos is exposed. Faithful
+// to upstream MongosExpose.
+message KubernetesPerconaMongodbApiMongosExpose {
+  // One Service per router instead of one for all.
+  bool service_per_pod = 1;
+
+  // The node port, for type NodePort.
+  int32 node_port = 2;
+
+  // The Service type: `ClusterIP`, `NodePort` or `LoadBalancer`.
+  string type = 3;
+
+  // Deprecated upstream: use `type`.
+  string expose_type = 4;
+
+  // CIDR ranges allowed through a load balancer.
+  repeated string load_balancer_source_ranges = 5;
+
+  // The load balancer implementation; set only at creation.
+  optional string load_balancer_class = 6;
+
+  // Annotations on the Service.
+  map<string, string> annotations = 7;
+
+  // Deprecated upstream: use `annotations`.
+  map<string, string> service_annotations = 8;
+
+  // Labels on the Service.
+  map<string, string> labels = 9;
+
+  // Deprecated upstream: use `labels`.
+  map<string, string> service_labels = 10;
+
+  // `Cluster` or `Local`.
+  optional string internal_traffic_policy = 11;
+
+  // `Cluster` or `Local`.
+  string external_traffic_policy = 12;
+
+  // Records external-dns creates for the Service.
+  KubernetesPerconaMongodbApiExternalDNSConfig external_dns = 13 [json_name = "externalDNS"];
+}
+
+// KubernetesPerconaMongodbApiMongosLogsSpec is a volume for mongos logs.
+// Faithful to upstream MongosLogsSpec.
+message KubernetesPerconaMongodbApiMongosLogsSpec {
+  option (buf.validate.message).cel = {
+    id: "mongos_logs.claim_has_size"
+    message: "The mongos log volume's claim needs its size: set persistentVolumeClaim.resources.requests.storage."
+    expression: "!has(this.persistent_volume_claim) || (has(this.persistent_volume_claim.resources) && 'storage' in this.persistent_volume_claim.resources.requests)"
+  };
+
+  // The claim backing the volume.
+  KubernetesPerconaMongodbApiPVCSpec persistent_volume_claim = 1;
+}
+
+// KubernetesPerconaMongodbApiMongosSpec is the mongos routers of a sharded
+// cluster: the processes clients connect to. Faithful to upstream MongosSpec.
+message KubernetesPerconaMongodbApiMongosSpec {
+  // Where the group's pods may run. `antiAffinityTopologyKey` spreads members
+  // across a topology (the operator's default is `kubernetes.io/hostname`,
+  // one member per node; `topology.kubernetes.io/zone` spreads them across
+  // zones; `none` turns spreading off). `advanced` takes a full Kubernetes
+  // affinity and replaces the key when set.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 1;
+
+  // Kubernetes topology spread constraints for the group's pods, beside or
+  // instead of `affinity`.
+  repeated KubernetesCoreV1ApiTopologySpreadConstraint topology_spread_constraints = 2;
+
+  // Node labels the group's pods must match.
+  map<string, string> node_selector = 3;
+
+  // Taints the group's pods tolerate.
+  repeated KubernetesCoreV1ApiToleration tolerations = 4;
+
+  // The PriorityClass of the group's pods. A KubernetesPriorityClass by
+  // default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef priority_class_name = 5 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesPriorityClass,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.priority_class_name"
+  ];
+
+  // The ServiceAccount the group's pods run as. A KubernetesServiceAccount by
+  // default. This is how a pod group gets a cloud identity: on GKE, EKS or
+  // AKS the ServiceAccount's workload identity is what the backup agent uses
+  // for a keyless storage.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 6 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name"
+  ];
+
+  // Annotations on the group's pods.
+  map<string, string> annotations = 7;
+
+  // Labels on the group's pods.
+  map<string, string> labels = 8;
+
+  // The PodDisruptionBudget the operator keeps for the group: at most one of
+  // `minAvailable` or `maxUnavailable`.
+  KubernetesPerconaMongodbApiPodDisruptionBudgetSpec pod_disruption_budget = 9;
+
+  // Seconds the group's pods get to shut down cleanly. The operator defaults
+  // it to 60 and refuses less than 30 unless
+  // `unsafeFlags.terminationGracePeriod` is set.
+  optional int64 termination_grace_period_seconds = 10;
+
+  // The RuntimeClass the group's pods run with.
+  optional string runtime_class_name = 11;
+
+  // A script the operator runs in the group's containers before mongod or
+  // mongos starts, inline or from a ConfigMap.
+  KubernetesPerconaMongodbApiHookScriptSpec hook_script = 12;
+
+  // CPU and memory requests and limits for the mongos container.
+  KubernetesCoreV1ApiResourceRequirements resources = 13;
+
+  // Extra containers the operator adds to each of the group's pods. Each is a
+  // full Kubernetes container.
+  repeated KubernetesCoreV1ApiContainer sidecars = 14;
+
+  // Volumes the sidecars mount.
+  repeated KubernetesCoreV1ApiVolume sidecar_volumes = 15;
+
+  // Persistent volume claims for the sidecars: each becomes a claim per
+  // member, which a sidecar mounts by the claim's name.
+  repeated KubernetesCoreV1ApiPersistentVolumeClaim sidecar_pv_cs = 16 [json_name = "sidecarPVCs"];
+
+  // The port mongos listens on. Defaults to 27017.
+  int32 port = 17;
+
+  // Binds mongos to this port on its node.
+  int32 host_port = 18;
+
+  // mongos `setParameter` values.
+  KubernetesPerconaMongodbApiMongosSpecSetParameter set_parameter = 19;
+
+  // How mongos is exposed: one Service for all routers, or one per router.
+  KubernetesPerconaMongodbApiMongosExpose expose = 20 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The number of mongos routers. Run at least 2 so clients keep a router
+  // during an update or node failure.
+  int32 size = 21 [(dev.planton.shared.options.essential) = true];
+
+  // Overrides the readiness probe of the group's database container.
+  KubernetesCoreV1ApiProbe readiness_probe = 22;
+
+  // Overrides the timing of the liveness probe of the group's database
+  // container.
+  KubernetesPerconaMongodbApiLivenessProbeExtended liveness_probe = 23;
+
+  // The pod security context of the group's pods.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 24;
+
+  // The security context of the group's database container.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 25;
+
+  // Raw mongos configuration, as the YAML body of a MongoDB configuration
+  // file, which the operator merges into the file it generates.
+  string configuration = 26;
+
+  // Environment variables for the group's database container.
+  repeated KubernetesCoreV1ApiEnvVar env = 27;
+
+  // ConfigMaps or Secrets whose keys become environment variables of the
+  // group's database container.
+  repeated KubernetesCoreV1ApiEnvFromSource env_from = 28;
+
+  // Extra /etc/hosts entries for the group's pods.
+  repeated KubernetesCoreV1ApiHostAlias host_aliases = 29;
+
+  // Overrides, for this group, the cluster-wide VPA settings under
+  // `spec.vpa`.
+  KubernetesPerconaMongodbApiComponentVPASpec vpa = 30;
+
+  // A volume for mongos logs. Needs the log collector.
+  KubernetesPerconaMongodbApiMongosLogsSpec logs = 31;
+}
+
+// KubernetesPerconaMongodbApiBalancerSpec turns the balancer, which moves
+// chunks between shards, on or off. Faithful to upstream BalancerSpec.
+message KubernetesPerconaMongodbApiBalancerSpec {
+  // Whether the balancer runs. On when unset.
+  optional bool enabled = 1;
+}
+
+// KubernetesPerconaMongodbApiSharding is a sharded topology: each
+// `spec.replsets` entry becomes a shard, the config servers hold the
+// cluster's metadata, and mongos routes queries. Faithful to upstream
+// Sharding.
+message KubernetesPerconaMongodbApiSharding {
+  // Makes the cluster sharded: each `spec.replsets` entry becomes a shard.
+  optional bool enabled = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The config server replica set. Required when sharding is enabled; 3
+  // members is the production size.
+  KubernetesPerconaMongodbApiReplsetSpec configsvr_repl_set = 2 [
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The mongos routers. Required when sharding is enabled.
+  KubernetesPerconaMongodbApiMongosSpec mongos = 3 [(dev.planton.shared.options.essential) = true];
+
+  // The sharded cluster's balancer.
+  KubernetesPerconaMongodbApiBalancerSpec balancer = 4;
+}
+
+// KubernetesPerconaMongodbApiMultiCluster joins the cluster with members in
+// other Kubernetes clusters through Multi-Cluster Services. Faithful to
+// upstream MultiCluster.
+message KubernetesPerconaMongodbApiMultiCluster {
+  // Exposes members through Multi-Cluster Services.
+  optional bool enabled = 1 [(buf.validate.field).required = true];
+
+  // The Multi-Cluster Services DNS suffix (`svc.clusterset.local`).
+  string dns_suffix = 2 [json_name = "DNSSuffix"];
+}
+
+// KubernetesPerconaMongodbApiIssuerReference names the cert-manager issuer
+// that signs the cluster's TLS certificates. Faithful to upstream
+// (cert-manager's IssuerReference).
+//
+// Leave it unset and the operator creates its own CA issuer in the cluster's
+// namespace. Name an issuer you manage to put the certificates under your own
+// PKI.
+message KubernetesPerconaMongodbApiIssuerReference {
+  // The issuer's name. A KubernetesIssuer in the cluster's namespace by
+  // default, or a KubernetesClusterIssuer when `kind` is ClusterIssuer.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef name = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesIssuer,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.issuer_name",
+    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesIssuer, field_path: "status.outputs.issuer_name"},
+    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesClusterIssuer, field_path: "status.outputs.cluster_issuer_name"},
+    (buf.validate.field).required = true
+  ];
+
+  // Issuer or ClusterIssuer. The operator defaults it to Issuer.
+  string kind = 2;
+
+  // The issuer's API group. The operator defaults it to cert-manager.io.
+  string group = 3;
+}
+
+// KubernetesPerconaMongodbApiTLSSpec is the cluster's TLS: the mode clients
+// and members use and how certificates are issued. Faithful to upstream
+// TLSSpec.
+message KubernetesPerconaMongodbApiTLSSpec {
+  // `preferTLS` (the operator's default: members use TLS, clients may connect
+  // without), `requireTLS` (every connection uses TLS), `allowTLS`, or
+  // `disabled` (needs `unsafeFlags.tls`).
+  string mode = 1 [(dev.planton.shared.options.essential) = true];
+
+  // Lets members and clients accept certificates that do not validate.
+  // Accepting invalid certificates by default is deprecated upstream and
+  // refused from 1.27.0 unless this is true.
+  optional bool allow_invalid_certificates = 2;
+
+  // How long certificates the operator issues are valid, as a Go duration
+  // (`2160h`).
+  string cert_validity_duration = 3;
+
+  // The cert-manager issuer that signs the certificates. Unset, the operator
+  // creates its own CA issuer.
+  KubernetesPerconaMongodbApiIssuerReference issuer_conf = 4;
+
+  // `auto` (the operator issues and renews certificates through cert-manager
+  // when the Secrets are missing) or `userProvidedOnly` (only the Secrets you
+  // provide in `secrets.ssl` and `secrets.sslInternal` are used). Needs
+  // crVersion 1.24.0.
+  string cert_management_policy = 5 [
+    (buf.validate.field).string = {in: ["auto", "userProvidedOnly"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+}
+
+// KubernetesPerconaMongodbApiSecretKeySelector names a key in a Secret in the
+// cluster's namespace. Faithful to upstream SecretKeySelector.
+message KubernetesPerconaMongodbApiSecretKeySelector {
+  // The Secret's name. A KubernetesSecret by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef name = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (buf.validate.field).required = true
+  ];
+
+  // The key within the Secret. Defaults to `password`.
+  string key = 2;
+}
+
+// KubernetesPerconaMongodbApiUserRole is a role granted to a user. Faithful
+// to upstream UserRole.
+message KubernetesPerconaMongodbApiUserRole {
+  // The role, built-in (`readWrite`, `dbAdmin`, `clusterMonitor`) or one in
+  // `spec.roles`.
+  string name = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The database the role applies to.
+  string db = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+// KubernetesPerconaMongodbApiUser is an application user the operator creates
+// and keeps in sync. Faithful to upstream User.
+message KubernetesPerconaMongodbApiUser {
+  // The user's name.
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // The authentication database. Defaults to `admin`.
+  string db = 2 [(dev.planton.shared.options.essential) = true];
+
+  // The Secret and key holding the user's password. When the Secret does not
+  // exist the operator generates a password and creates it.
+  KubernetesPerconaMongodbApiSecretKeySelector password_secret_ref = 3;
+
+  // The roles granted to the user.
+  repeated KubernetesPerconaMongodbApiUserRole roles = 4 [
+    (buf.validate.field).repeated.min_items = 1,
+    (dev.planton.shared.options.essential) = true
+  ];
+}
+
+// KubernetesPerconaMongodbApiRoleResource is the target of a privilege: a
+// database and collection, or the cluster. Faithful to upstream RoleResource.
+message KubernetesPerconaMongodbApiRoleResource {
+  // The collection; empty means every collection.
+  string collection = 1;
+
+  // The database; empty means every database.
+  string db = 2;
+
+  // Targets the cluster itself instead of a database.
+  optional bool cluster = 3;
+}
+
+// KubernetesPerconaMongodbApiRolePrivilege is a set of actions on one
+// resource. Faithful to upstream RolePrivilege.
+message KubernetesPerconaMongodbApiRolePrivilege {
+  // MongoDB privilege actions (`find`, `insert`, `update`).
+  repeated string actions = 1 [(buf.validate.field).repeated.min_items = 1];
+
+  // The database, collection or cluster the actions apply to.
+  KubernetesPerconaMongodbApiRoleResource resource = 2;
+}
+
+// KubernetesPerconaMongodbApiRoleAuthenticationRestriction limits where a
+// role's users connect from and to. Faithful to upstream
+// RoleAuthenticationRestriction.
+message KubernetesPerconaMongodbApiRoleAuthenticationRestriction {
+  // Client IP addresses or CIDR ranges allowed to connect.
+  repeated string client_source = 1;
+
+  // Server IP addresses or CIDR ranges clients may connect to.
+  repeated string server_address = 2;
+}
+
+// KubernetesPerconaMongodbApiInheritenceRole is a role another role inherits.
+// Faithful to upstream InheritenceRole.
+message KubernetesPerconaMongodbApiInheritenceRole {
+  // The inherited role's name.
+  string role = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The database it is defined in.
+  string db = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+// KubernetesPerconaMongodbApiRole is a custom MongoDB role the operator
+// creates and keeps in sync. Faithful to upstream Role.
+message KubernetesPerconaMongodbApiRole {
+  // The role's name.
+  string role = 1 [(buf.validate.field).string.min_len = 1];
+
+  // The database the role is defined in.
+  string db = 2 [(buf.validate.field).string.min_len = 1];
+
+  // The actions the role allows, each on a resource.
+  repeated KubernetesPerconaMongodbApiRolePrivilege privileges = 3 [
+    (buf.validate.field).repeated.min_items = 1
+  ];
+
+  // Where users with this role may connect from and to.
+  repeated KubernetesPerconaMongodbApiRoleAuthenticationRestriction authentication_restrictions = 4;
+
+  // Roles this role inherits.
+  repeated KubernetesPerconaMongodbApiInheritenceRole roles = 5;
+}
+
+// LogRotateSpec defines the configuration for the logrotate container.
+message KubernetesPerconaMongodbApiLogRotateSpec {
+  // Configuration allows overriding the default logrotate configuration.
+  string configuration = 1;
+
+  // ExtraConfig allows specifying logrotate configuration file in addition to
+  // the main configuration file.
+  // This should be a reference to a ConfigMap or a Secret in the same
+  // namespace.
+  // Key must contain the .conf extension to be processed correctly.
+  //
+  // NOTE: mongodb.conf is reserved for the default configuration specified by
+  // .configuration field.
+  KubernetesCoreV1ApiLocalObjectReference extra_config = 2;
+
+  // Schedule allows specifying the schedule for logrotate.
+  // This should be a valid cron expression.
+  string schedule = 3;
+
+  // LivenessProbe sets a liveness probe for the logrotate container.
+  // When not set the container has no liveness probe.
+  KubernetesCoreV1ApiProbe liveness_probe = 4;
+
+  // ReadinessProbe sets a readiness probe for the logrotate container.
+  // When not set the container has no readiness probe.
+  KubernetesCoreV1ApiProbe readiness_probe = 5;
+}
+
+// LogCollectorSpec defines the configuration for enabling and customizing
+// the log collection component that stores logs in a PVC.
+message KubernetesPerconaMongodbApiLogCollectorSpec {
+  // Runs the log collector.
+  bool enabled = 1;
+
+  // The Fluent Bit image.
+  string image = 2 [(dev.planton.shared.options.default) = "percona/fluentbit:5.2.1-1"];
+
+  // The log collector container's resources.
+  KubernetesCoreV1ApiResourceRequirements resources = 3;
+
+  // Fluent Bit configuration, merged into the operator's.
+  string configuration = 4;
+
+  // The log collector container's security context.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 5;
+
+  // When the kubelet pulls the image.
+  string image_pull_policy = 6;
+
+  // Environment variables for the log collector container.
+  repeated KubernetesCoreV1ApiEnvVar env = 7;
+
+  // ConfigMaps or Secrets whose keys become environment variables.
+  repeated KubernetesCoreV1ApiEnvFromSource env_from = 8;
+
+  // The logrotate container that rotates the logs.
+  KubernetesPerconaMongodbApiLogRotateSpec logrotate = 9;
+
+  // LivenessProbe sets a liveness probe for the logs (fluent-bit) container.
+  // When not set the container has no liveness probe.
+  KubernetesCoreV1ApiProbe liveness_probe = 10;
+
+  // ReadinessProbe sets a readiness probe for the logs (fluent-bit)
+  // container.
+  // When not set the container has no readiness probe.
+  KubernetesCoreV1ApiProbe readiness_probe = 11;
+}
+
+// ShrinkOptsSpec defines options for PVC shrink operations
+message KubernetesPerconaMongodbApiShrinkOptsSpec {
+  // MaxDiskUsagePercent is the maximum allowed disk usage as a percentage
+  // of the target PVC size. Shrink is rejected if any pod exceeds this
+  // threshold. Default is 80 (20% headroom).
+  optional int32 max_disk_usage_percent = 1;
+}
+
+// AutoscalingSpec defines the configuration for automatic storage expansion
+message KubernetesPerconaMongodbApiAutoscalingSpec {
+  // Enabled enables storage autoscaling for all replica sets
+  bool enabled = 1;
+
+  // TriggerThresholdPercent is the percentage of disk usage that triggers
+  // automatic storage expansion
+  int32 trigger_threshold_percent = 2;
+
+  // GrowthStep is the amount to add to storage when the threshold is exceeded
+  // (e.g., "2Gi")
+  string growth_step = 3;
+
+  // MaxSize is the maximum size for PVCs (e.g., "100Gi")
+  // If set, autoscaling will not increase storage beyond this limit
+  string max_size = 4;
+}
+
+// StorageScalingSpec defines the configuration for storage scaling behavior
+message KubernetesPerconaMongodbApiStorageScalingSpec {
+  option (buf.validate.message).cel = {
+    id: "storage_scaling.autoscaling_needs_volume_scaling"
+    message: "Storage autoscaling grows volumes, so it needs enableVolumeScaling."
+    expression: "!has(this.autoscaling) || !this.autoscaling.enabled || this.enable_volume_scaling"
+  };
+  option (buf.validate.message).cel = {
+    id: "storage_scaling.autoscaling_or_external"
+    message: "Choose one autoscaler: the operator's (autoscaling) or an external one (enableExternalAutoscaling)."
+    expression: "!has(this.autoscaling) || !this.autoscaling.enabled || !this.enable_external_autoscaling"
+  };
+
+  // EnableExternalAutoscaling delegates volume autoscaling to an external
+  // system (e.g., Kubernetes VPA)
+  // When enabled, the operator skips internal autoscaling and resize
+  // operations
+  bool enable_external_autoscaling = 1;
+
+  // EnableVolumeScaling allows volume expansion operations
+  // When disabled, PVC sizes will not be scaled up even if storage changes in
+  // the spec
+  bool enable_volume_scaling = 2;
+
+  // EnableVolumeShrink allows PVC shrink operations by deleting and
+  // recreating PVCs
+  // Requires initial sync for data recovery; only enable when replica set is
+  // healthy
+  bool enable_volume_shrink = 3;
+
+  // ShrinkOpts configures PVC shrink behavior
+  KubernetesPerconaMongodbApiShrinkOptsSpec shrink_opts = 4;
+
+  // Autoscaling configures automatic storage expansion based on disk usage
+  KubernetesPerconaMongodbApiAutoscalingSpec autoscaling = 5;
+}
+
+// KubernetesPerconaMongodbApiSyncUsersSpec is where in Vault the system
+// users' passwords live and how the operator logs in. Faithful to upstream
+// SyncUsersSpec.
+message KubernetesPerconaMongodbApiSyncUsersSpec {
+  // The Vault Kubernetes auth role.
+  string role = 1;
+
+  // A Secret holding a Vault token, instead of Kubernetes auth.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef token_secret = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of the Secret that holds the token; the token never appears in the manifest"
+  ];
+
+  // ServiceAccountName is the service account in the cluster's namespace
+  // that the operator uses for Vault Kubernetes auth when TokenSecret is
+  // empty. The operator requests a short-lived token for it with the
+  // audience "vault", so the Vault role must be bound to this service
+  // account and have audience=vault. Required when TokenSecret is empty.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef service_account_name = 3 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name"
+  ];
+
+  // The secrets engine's mount path.
+  string mount_path = 4;
+
+  // The path of the users' secret within the mount.
+  string key_path = 5;
+}
+
+// KubernetesPerconaMongodbApiVaultSpec is HashiCorp Vault (or OpenBao) as the
+// source of the system users' passwords. Faithful to upstream VaultSpec.
+message KubernetesPerconaMongodbApiVaultSpec {
+  option (buf.validate.message).cel = {
+    id: "vault.endpoint_is_url"
+    message: "endpointURL must be a URL, such as https://vault.example.com:8200."
+    expression: "!has(this.endpoint_url) || this.endpoint_url.value == '' || this.endpoint_url.value.isUri()"
+  };
+
+  // Vault's address. A KubernetesOpenBao's API endpoint by default.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef endpoint_url = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesOpenBao,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.api_endpoint",
+    json_name = "endpointURL",
+    (buf.validate.field).required = true
+  ];
+
+  // A Secret holding the CA that signs Vault's certificate.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef tls_secret = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+
+  // Reads the system users' passwords from Vault.
+  KubernetesPerconaMongodbApiSyncUsersSpec sync_users = 3;
+
+  // How often the operator re-authenticates to Vault, as a Go duration.
+  optional string reinit_interval = 4;
+
+  // RequestInterval controls how often the operator queries Vault for the
+  // users secret.
+  // If unset, Vault is queried on every reconciliation. Set this to reduce
+  // the request
+  // rate against Vault for clusters that don't need near-instant credential
+  // propagation.
+  optional string request_interval = 5;
+}
+
+// VPASpec configures how the operator reads and applies VPA recommendations
+// cluster-wide.
+// The operator never creates or modifies VPA objects — an external tool (e.g.
+// VPA Recommender,
+// Goldilocks) must create and populate them. The operator only reads
+// status.recommendation.
+message KubernetesPerconaMongodbApiVPASpec {
+  // Enabled activates VPA recommendation reading. Defaults to false.
+  optional bool enabled = 1 [(buf.validate.field).required = true];
+
+  // UpdateMode controls whether recommendations are applied (Auto) or only
+  // observed (Off).
+  // Defaults to Off.
+  string update_mode = 2 [
+    (buf.validate.field).string = {in: ["Off", "Auto"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // ControlledValues selects which resource fields are updated.
+  // Defaults to RequestsOnly.
+  string controlled_values = 3 [
+    (buf.validate.field).string = {in: ["RequestsOnly", "RequestsAndLimits"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // MinAllowed sets a floor for recommendations across all components.
+  // Per-component MinAllowed takes precedence when both are set.
+  map<string, string> min_allowed = 4;
+
+  // MaxAllowed sets a ceiling for recommendations across all components.
+  // Per-component MaxAllowed takes precedence when both are set.
+  map<string, string> max_allowed = 5;
+
+  // StabilizationWindow is the minimum time between adopting new
+  // recommendations.
+  // Prevents thrashing when recommendations change frequently.
+  string stabilization_window = 6;
+
+  // InPlaceResize applies committed resources by resizing running pods in
+  // place
+  // instead of recreating them, and falls back to recreating a pod when the
+  // resize is not possible. It requires Kubernetes 1.33+ and updateStrategy
+  // SmartUpdate, and only takes effect with updateMode Auto.
+  //
+  // Enabling or disabling it changes how the WiredTiger cache size is passed
+  // to mongod, which causes one rolling restart. While it is enabled, applies
+  // no longer restart pods, so stabilizationWindow can be lowered.
+  //
+  // The VerticalPodAutoscaler objects must keep updatePolicy.updateMode Off,
+  // otherwise the VPA updater evicts or resizes pods as well.
+  bool in_place_resize = 7;
+}
+
+// KubernetesPerconaMongodbApiSearchSpec is MongoDB Vector Search (mongot),
+// cluster-wide. Tech preview upstream, not for production: its images are
+// experimental 8.3 builds. Faithful to upstream SearchSpec.
+message KubernetesPerconaMongodbApiSearchSpec {
+  // Enabled is the cluster-wide on/off switch. When true, the operator
+  // deploys one mongot StatefulSet per replset (non-sharded) or per
+  // shard (sharded), wires mongod and mongos to it, and provisions the
+  // searchCoordinator user.
+  bool enabled = 1;
+
+  // Image is the Percona mongot container image. Required when Enabled
+  // is true. Applies to every mongot pod in the cluster.
+  string image = 2;
+
+  // ImagePullPolicy is the pull policy for the mongot image. Applies
+  // to every mongot pod in the cluster.
+  string image_pull_policy = 3;
+
+  // Configuration is raw mongot YAML merged on top of the
+  // operator-generated mongot.conf. Applies to every mongot pod in
+  // the cluster.
+  string configuration = 4;
+
+  // Size is the cluster-wide default number of mongot pods per
+  // replset/shard. v1 only supports size: 1. Per-replset overrides
+  // are accepted (for forward compatibility) but every effective
+  // value must equal 1.
+  int32 size = 5;
+
+  // Storage is the cluster-wide default PVC spec for mongot data.
+  // Per-replset override is allowed.
+  KubernetesPerconaMongodbApiVolumeSpec storage = 6;
+
+  // Resources is the cluster-wide default CPU/memory request and
+  // limits for mongot. Per-replset override is allowed.
+  KubernetesCoreV1ApiResourceRequirements resources = 7;
+
+  // JVMFlags is the cluster-wide default extra JVM flags for mongot.
+  // The operator sets the JVM max heap to 50% of the effective
+  // resources.memory if no -Xmx flag is set here. Per-replset
+  // override is allowed.
+  repeated string jvm_flags = 8;
+
+  // Affinity is the cluster-wide default pod affinity. Per-replset
+  // override replaces the cluster-wide value for that shard's mongot.
+  KubernetesPerconaMongodbApiPodAffinity affinity = 9;
+
+  // NodeSelector is the cluster-wide default. Per-replset override
+  // replaces (does not merge with) the cluster-wide value.
+  map<string, string> node_selector = 10;
+
+  // Tolerations is the cluster-wide default. Per-replset override
+  // replaces the cluster-wide value.
+  repeated KubernetesCoreV1ApiToleration tolerations = 11;
+
+  // Annotations is the cluster-wide default. Per-replset override
+  // replaces the cluster-wide value.
+  map<string, string> annotations = 12;
+
+  // Labels is the cluster-wide default. Per-replset override replaces
+  // the cluster-wide value.
+  map<string, string> labels = 13;
+
+  // ContainerSecurityContext is the cluster-wide default. Per-replset
+  // override replaces the cluster-wide value.
+  KubernetesCoreV1ApiSecurityContext container_security_context = 14;
+
+  // PodSecurityContext is the cluster-wide default. Per-replset
+  // override replaces the cluster-wide value.
+  KubernetesCoreV1ApiPodSecurityContext pod_security_context = 15;
+
+  // LivenessProbe overrides the mongot container liveness probe. Timing
+  // fields (initialDelaySeconds, periodSeconds, timeoutSeconds,
+  // successThreshold, failureThreshold) are applied as set. When no
+  // probe handler (httpGet/exec/tcpSocket/grpc) is specified, the
+  // operator keeps its default HTTP /health check. Applies to every
+  // mongot pod in the cluster.
+  KubernetesCoreV1ApiProbe liveness_probe = 16;
+
+  // ReadinessProbe overrides the mongot container readiness probe. It
+  // behaves like LivenessProbe: timing fields are applied as set, and
+  // the operator's default HTTP /health check is kept when no handler
+  // is specified. Applies to every mongot pod in the cluster.
+  KubernetesCoreV1ApiProbe readiness_probe = 17;
+}
+
+// KubernetesPerconaMongodbApiDefaultWriteConcernSpec is the default write
+// concern. Faithful to upstream DefaultWriteConcernSpec.
+message KubernetesPerconaMongodbApiDefaultWriteConcernSpec {
+  // How many members acknowledge a write: a number, or `majority`.
+  string w = 1;
+
+  // Milliseconds a write waits for acknowledgment.
+  int32 wtimeout = 2;
+}
+
+// KubernetesPerconaMongodbApiDefaultRWConcern is the cluster-wide default
+// read and write concern. Faithful to upstream DefaultRWConcern.
+message KubernetesPerconaMongodbApiDefaultRWConcern {
+  // `local`, `available` or `majority`.
+  string read_concern = 1 [
+    (buf.validate.field).string = {in: ["local", "available", "majority"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // The default write concern.
+  KubernetesPerconaMongodbApiDefaultWriteConcernSpec write_concern = 2;
+}
+
+// KubernetesPerconaMongodbApiSnapshotInfos is a recorded volume snapshot of
+// an external backup. Faithful to upstream SnapshotInfo.
+message KubernetesPerconaMongodbApiSnapshotInfos {
+  // The journal volume's snapshot.
+  string journal_snapshot_name = 1;
+
+  // The replica set it belongs to.
+  string replset_name = 2;
+
+  // The data volume's snapshot.
+  string snapshot_name = 3;
+}
+
+// KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus locates a
+// backup
+// in storage. Faithful to upstream PerconaServerMongoDBBackupStatus, which a
+// restore's `backupSource` reuses: a restore reads `type`, `destination` and
+// the
+// storage block; the other fields are a backup's recorded status and are
+// ignored here.
+message KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus {
+  // The backup's type: `logical`, `physical`, `incremental` or `external`.
+  string type = 1;
+
+  // A backup's recorded status; a restore ignores it.
+  string state = 2;
+
+  // WaitingReason identifies the blocker while State is waiting.
+  string waiting_reason = 3;
+
+  // Where the backup is: `s3://bucket/prefix/<time>`, `gs://...`,
+  // `azure://...`, `oss://...`.
+  string destination = 4;
+
+  // The storage it was taken to.
+  string storage_name = 5;
+
+  // The storage to read the backup from, when it is in an S3 bucket.
+  KubernetesPerconaMongodbApiBackupStorageS3Spec s3 = 6;
+
+  // The storage to read the backup from, when it is in a MinIO bucket.
+  KubernetesPerconaMongodbApiBackupStorageMinioSpec minio = 7;
+
+  // The storage to read the backup from, when it is in a Google Cloud Storage
+  // bucket.
+  KubernetesPerconaMongodbApiBackupStorageGCSSpec gcs = 8;
+
+  // The storage to read the backup from, when it is in an Azure container.
+  KubernetesPerconaMongodbApiBackupStorageAzureSpec azure = 9;
+
+  // The storage to read the backup from, when it is in an OSS bucket.
+  KubernetesPerconaMongodbApiBackupStorageOSSSpec oss = 10;
+
+  // The storage to read the backup from, when it is in a shared filesystem.
+  KubernetesPerconaMongodbApiBackupStorageFilesystemSpec filesystem = 11;
+
+  // The storage to read the backup from, when it is in an OCI bucket.
+  KubernetesPerconaMongodbApiBackupStorageOCISpec oci = 12;
+
+  // A backup's recorded status; a restore ignores it.
+  repeated string replset_names = 13;
+
+  // A backup's recorded status; a restore ignores it.
+  string pbm_name = 14;
+
+  // A backup's recorded status; a restore ignores it.
+  string size = 15;
+
+  // A backup's recorded status; a restore ignores it.
+  repeated KubernetesPerconaMongodbApiSnapshotInfos snapshots = 16;
+
+  // Deprecated: Use PBMPods instead
+  string pbm_pod = 17;
+
+  // A backup's recorded status; a restore ignores it.
+  map<string, string> pbm_pods = 18;
+
+  // A backup's recorded status; a restore ignores it.
+  string error = 19;
+
+  // A backup's recorded status; a restore ignores it.
+  optional string start = 20;
+
+  // A backup's recorded status; a restore ignores it.
+  optional string completed = 21;
+
+  // A backup's recorded status; a restore ignores it.
+  optional string last_write_at = 22;
+
+  // A backup's recorded status; a restore ignores it.
+  optional string last_transition = 23;
+
+  // A backup's recorded status; a restore ignores it.
+  optional string latest_restorable_time = 24;
+}
+
+// KubernetesPerconaMongodbApiPITRestoreSpec is how far a restore replays the
+// oplog. Faithful to upstream PITRestoreSpec.
+message KubernetesPerconaMongodbApiPITRestoreSpec {
+  option (buf.validate.message).cel = {
+    id: "pitr.date_format"
+    message: "With type date, set date as YYYY-MM-DD HH:MM:SS (UTC)."
+    expression: "this.type != 'date' || this.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$')"
+  };
+  option (buf.validate.message).cel = {
+    id: "pitr.latest_has_no_date"
+    message: "type latest replays every chunk there is; leave date unset."
+    expression: "this.type != 'latest' || this.date == ''"
+  };
+
+  // `date` (replay up to `date`) or `latest` (replay every chunk).
+  string type = 1;
+
+  // The moment to stop at, in UTC: `YYYY-MM-DD HH:MM:SS`.
+  optional string date = 2;
+}
+
+// KubernetesPerconaMongodbApiSelectiveRestoreOpts restores only some
+// namespaces. Faithful to upstream SelectiveRestoreOpts.
+message KubernetesPerconaMongodbApiSelectiveRestoreOpts {
+  option (buf.validate.message).cel = {
+    id: "selective.rename_pair"
+    message: "Set nsFrom and nsTo together, and to different namespaces."
+    expression: "(this.ns_from == '' && this.ns_to == '') || (this.ns_from != '' && this.ns_to != '' && this.ns_from != this.ns_to)"
+  };
+
+  // Restores the users and roles defined in the restored databases.
+  bool with_users_and_roles = 1;
+
+  // The namespaces to restore (`db.collection`, or `db.*`).
+  repeated string namespaces = 2;
+
+  // A namespace to restore under another name.
+  string ns_from = 3;
+
+  // The name `nsFrom` is restored as.
+  string ns_to = 4;
+}
+
+// KubernetesPerconaMongodbApiClusterSyncSource is the MongoDB a sync copies
+// from. Faithful to upstream ClusterSyncSource.
+message KubernetesPerconaMongodbApiClusterSyncSource {
+  // The source's connection string, without credentials
+  // (`mongodb://host1:27017,host2:27017/?replicaSet=rs0`). A
+  // KubernetesMongodb's `connection_uri` by default, or any MongoDB's URI as
+  // a literal.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef uri = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesMongodb,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.connection_uri",
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true
+  ];
+
+  // A Secret in the sync's namespace holding the source user's `username` and
+  // `password`. A KubernetesSecret by default. The operator percent-encodes
+  // them into the URI.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef credentials_secret = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_name",
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.essential) = true,
+    (dev.planton.shared.options.sensitive_exempt_reason) = "the name of a Secret; its keys never appear in the manifest"
+  ];
+}
+
+// KubernetesPerconaMongodbApiClusterSyncPCSMConfig is PCSM's logging.
+// Faithful to upstream ClusterSyncPCSMConfig.
+message KubernetesPerconaMongodbApiClusterSyncPCSMConfig {
+  // `debug`, `info`, `warn` or `error`.
+  string log_level = 1 [
+    (buf.validate.field).string = {in: ["debug", "info", "warn", "error"]},
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+
+  // Writes logs as JSON.
+  optional bool log_json = 2 [json_name = "logJSON"];
+}
+
+// KubernetesPerconaMongodbApiSplitHorizon is one member's horizons: horizon
+// name to the `host:port` clients on that horizon reach the member at. A
+// wrapper, because a proto map value cannot be a map; the projection writes the
+// bare map.
+message KubernetesPerconaMongodbApiSplitHorizon {
+  // Horizon name to `host:port`.
+  map<string, string> entries = 1;
+}

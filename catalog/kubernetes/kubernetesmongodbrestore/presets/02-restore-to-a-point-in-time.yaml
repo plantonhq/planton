@@ -1,0 +1,25 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: orders-pitr
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo-dr
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo-dr
+      fieldPath: status.outputs.cluster_name
+  # The storage, among the target's backup.storages, the backup is read from.
+  storageName: gcs
+  backupSource:
+    type: physical
+    # Where the backup is: `kubectl get psmdb-backup <name> -o jsonpath='{.status.destination}'` on the source.
+    destination: gs://<backups-bucket>/prod-mongo/<backup-time>
+  pitr:
+    type: date
+    # UTC, the moment to stop replaying the oplog at.
+    date: "2026-12-20 23:45:00"

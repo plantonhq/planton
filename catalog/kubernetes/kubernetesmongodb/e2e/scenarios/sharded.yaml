@@ -1,0 +1,56 @@
+# The sharded topology, at the smallest size kind can hold: one shard of one
+# member, one config server and one mongos router, each made possible by its
+# unsafe flag (development only). The verifier waits for ready, which the
+# operator reports only once the config server, the shard and mongos are up.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: e2e-mdb-sharded
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-namespace-sharded.yaml"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-sharded-ns
+      fieldPath: spec.name
+  unsafeFlags:
+    replsetSize: true
+    mongosSize: true
+  replsets:
+    - name: rs0
+      size: 1
+      affinity:
+        antiAffinityTopologyKey: "none"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi
+  sharding:
+    enabled: true
+    configsvrReplSet:
+      size: 1
+      affinity:
+        antiAffinityTopologyKey: "none"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi
+    mongos:
+      size: 1
+      affinity:
+        antiAffinityTopologyKey: "none"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi

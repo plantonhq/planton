@@ -1,0 +1,43 @@
+# The SOURCE of the sync proof: the MongoDB being migrated. It carries the
+# user the sync connects as (root is a test simplification); the setup script
+# seeds the marker the verifier reads back on the target.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: e2e-mdb-sync-source
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-sync-ns
+      fieldPath: spec.name
+  unsafeFlags:
+    replsetSize: true
+  users:
+    - name: pcsm
+      db: admin
+      passwordSecretRef:
+        name:
+          valueFrom:
+            kind: KubernetesSecret
+            name: e2e-mdb-sync-source-user
+            fieldPath: status.outputs.secret_name
+        key: password
+      roles:
+        - name: root
+          db: admin
+  replsets:
+    - name: rs0
+      size: 1
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi
