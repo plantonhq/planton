@@ -1,0 +1,360 @@
+# upstream: chart:oci://ghcr.io/deliveryhero/helm-charts/locust@0.35.0
+# document: values
+# locust's values.yaml at chart version 0.35.0, from
+# oci://ghcr.io/deliveryhero/helm-charts, as the module installs it. Written
+# by `make generate-kubernetes-schemas`; never edit by hand.
+
+loadtest:
+  # loadtest.name -- a name used for resources and settings in this load test
+  name: example
+  # loadtest.locust_locustfile -- the name of the locustfile
+  locust_locustfile: main.py
+  # loadtest.locust_locustfile_path -- the path of the locustfile (without trailing backslash)
+  locust_locustfile_path: "/mnt/locust"
+  # loadtest.locust_locustfile_configmap -- name of a configmap containing your locustfile (default uses the example locustfile)
+  locust_locustfile_configmap: "example-locustfile"
+  # loadtest.locust_lib_configmap -- name of a configmap containing your lib (default uses the example lib)
+  locust_lib_configmap: "example-lib"
+  # loadtest.locust_host -- the host you will load test
+  locust_host: https://www.google.com
+  # loadtest.pip_packages -- a list of extra python pip packages to install
+  pip_packages: []
+   # loadtest.pip_requirementsfile_configmap -- name of a configmap containing your extra python pip packages
+  pip_requirementsfile_configmap: ""
+  # loadtest.locust_requirementsfile_path -- the path of the requirements file (without trailing backslash)
+  locust_requirementsfile_path: "/packages"
+  # loadtest.pip_requirements_file -- the name of the pip requirements file
+  pip_requirementsfile: "requirements.txt"
+  # loadtest.environment -- environment variables used in the load test for both master and workers
+  environment: {}
+    # VAR: VALUE
+  # loadtest.environment_secret -- environment variables used in the load test for both master and workers, stored as secrets
+  environment_secret: {}
+    # VAR: VALUE
+  # loadtest.environment_external_secret -- environment variables used in the load test for both master and workers, stored in secrets created outside this chart. Each secret contains a list of values in it. Usage: `secret_name: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY]`
+  environment_external_secret: {}
+    # SECRET_NAME: VAR
+  # loadtest.environment_load_from_secrets -- environment variables used in the load test for both master and workers, stored in secrets created outside this chart. All variables from each secret are loaded. Usage: `[secret_name1, secret_name2]`
+  environment_load_from_secrets: []
+
+  # loadtest.mount_external_secret -- additional mount used in the load test for both master and workers, stored in secrets created outside this chart. Each secret contains a list of values in it. Usage: `mountPath: yourMountLocation, files: { secret_name: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY] }`
+  mount_external_secret: {}
+    # mountPath: yourMountLocation
+    # files:
+      # secret_name: var
+  # loadtest.headless -- whether to run locust with headless settings
+  headless: false
+  # loadtest.tags -- whether to run locust with `--tags [TAG [TAG ...]]` options, so only tasks with any matching tags will be executed
+  tags: ""
+  # loadtest.excludeTags -- whether to run locust with `--exclude-tags [TAG [TAG ...]]` options, so only tasks with no matching tags will be executed
+  excludeTags: ""
+  # loadtest.locustCmd -- The command to run Locust
+  locustCmd: "/opt/venv/bin/locust"
+
+image:
+  repository: locustio/locust
+  tag: 2.32.2
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  annotations: {}
+  extraLabels: {}
+  loadBalancerIP: ""
+  port: 8089
+  targetPort: 8089
+  # nodePort: 8089
+
+master:
+  # master.image -- A custom docker image including tag
+  image: ""
+  # master.logLevel -- Log level. Can be INFO or DEBUG
+  logLevel: INFO
+  # master.replicas -- Should be set to either 0 or 1.
+  replicas: 1
+  # master.revisionHistoryLimit -- Number of old ReplicaSets to retain to allow rollback
+  revisionHistoryLimit: 10
+  # master.terminationGracePeriodSeconds -- Give your pod more time to shut down by increasing its terminationGracePeriodSeconds
+  terminationGracePeriodSeconds: 30
+  # master.lifecycle -- Automated to execute a command before the main container process receives the SIGTERM
+  lifecycle: {}
+  #   preStop:
+  #     exec:
+  #       command: ["/bin/sh", "-c", "sleep 60"] # Wait for 60 seconds
+
+  # master.resources -- resources for the locust master
+  resources: {}
+    # limits:
+    #   cpu: 2000m
+    #   memory: 1024Mi
+    # requests:
+    #   cpu: 1000m
+    #   memory: 1024Mi
+  serviceAccountAnnotations: {}
+  # master.deploymentAnnotations -- Annotations on the deployment for master
+  deploymentAnnotations: {}
+  # master.envs_include_default -- Whether to include default environment variables
+  envs_include_default: true
+  # master.environment -- environment variables for the master
+  environment: {}
+  # master.args -- Any extra command args for the master
+  args: []
+  command:
+    - sh
+    - /config/docker-entrypoint.sh
+
+  # master.initContainers -- Init containers to run before the master container starts
+  # Useful for cloning repos, preparing data, or setting up dependencies
+  initContainers: []
+  # - name: git-clone
+  #   image: alpine/git:latest
+  #   command:
+  #     - sh
+  #     - -c
+  #   args:
+  #     - |
+  #       git clone --single-branch --branch main https://github.com/your-org/your-repo.git /src-temp &&
+  #       mv /src-temp/* /src/ || true
+  #   volumeMounts:
+  #     - name: src
+  #       mountPath: /src
+
+  strategy:
+    type: RollingUpdate
+  # master.pdb.enabled -- Whether to create a PodDisruptionBudget for the master pod
+  pdb:
+    enabled: false
+  # master.auth.enabled -- When enabled using image tag 2.21.0 or later you do
+  # not need username or pass word. Older image tags you are required to
+  auth:
+    enabled: false
+    username: ""
+    password: ""
+
+  # extraPorts is a list of extra ports. Specified as a YAML list.
+  # This is useful if you need to add additional ports for monitoring.
+  extraPorts: null
+    # - containerPort: 8080
+    #   name: http-monitoring
+
+  # Used to define readinessProbe for the pod
+  readinessProbe:
+    initialDelaySeconds: 5
+    periodSeconds: 30
+    timeoutSeconds: 30
+    failureThreshold: 2
+    successThreshold: 1
+    httpGet:
+      path: /
+      port: 8089
+      scheme: HTTP
+
+  # Used to define livenessProbe for the pod
+  livenessProbe: {}
+    # initialDelaySeconds: 60
+    # periodSeconds: 30
+    # timeoutSeconds: 30
+    # failureThreshold: 2
+    # successThreshold: 1
+    # httpGet:
+    #   path: /
+    #   port: 8089
+    #   scheme: HTTP
+
+  # Used to define startupProbe for the pod
+  startupProbe: {}
+    # initialDelaySeconds: 60
+    # periodSeconds: 30
+    # timeoutSeconds: 30
+    # failureThreshold: 2
+    # successThreshold: 1
+    # httpGet:
+    #   path: /
+    #   port: 8089
+    #   scheme: HTTP
+
+  # master.restartPolicy -- master pod's restartPolicy. Can be Always, OnFailure, or Never.
+  restartPolicy: Always
+  # master.nodeSelector -- Overwrites nodeSelector from global
+  nodeSelector: {}
+  # master.tolerations -- Overwrites tolerations from global
+  tolerations: []
+  # master.affinity -- Overwrites affinity from global
+  affinity: {}
+
+  # Extra volumes for the master pod
+  extraVolumes: []
+  # - name: data-volume
+  #   persistentVolumeClaim:
+  #     claimName: my-pvc
+  # - name: temp-volume
+  #   emptyDir: {}
+  # - name: host-volume
+  #   hostPath:
+  #     path: /data/locust
+  #     type: Directory
+
+  # Extra volume mounts for the master container
+  extraVolumeMounts: []
+  # - name: data-volume
+  #   mountPath: /app/data
+  # - name: temp-volume
+  #   mountPath: /tmp/locust
+  # - name: host-volume
+  #   mountPath: /mnt/host-dat
+
+worker:
+  # worker.image -- A custom docker image including tag
+  image: ""
+  # worker.logLevel -- Log level. Can be INFO or DEBUG
+  logLevel: INFO
+  replicas: 1
+  # worker.revisionHistoryLimit -- Number of old ReplicaSets to retain to allow rollback
+  revisionHistoryLimit: 10
+  # worker.pdb.enabled -- Whether to create a PodDisruptionBudget for the worker pods
+  pdb:
+    enabled: false
+  hpa:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 100
+    targetCPUUtilizationPercentage: 40
+  keda:
+    enabled: false
+    pollingInterval: 15
+    cooldownPeriod: 30
+    # worker.keda,triggers - Allow passing required triggers to scale upon as string template for complex triggering
+    triggers: |
+      # https://keda.sh/docs/latest/scalers/metrics-api/
+      - type: metrics-api
+        metadata:
+          activationTargetValue: "0"
+          targetValue: "50"   # Scale pods based on target users
+          url: "http://{{ template "locust.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ $.Values.service.port }}/stats/requests"
+          format: json
+          valueLocation: 'user_count'
+  # worker.resources -- resources for the locust worker
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 256Mi
+    # requests:
+    #   cpu: 500m
+    #   memory: 256Mi
+  # worker.ports -- ports for the locust worker
+  ports: {}
+  serviceAccountAnnotations: {}
+  # worker.deploymentAnnotations -- Annotations on the deployment for workers
+  deploymentAnnotations: {}
+  # worker.envs_include_default -- Whether to include default environment variables
+  envs_include_default: true
+  # worker.environment -- environment variables for the workers
+  environment: {}
+  # worker.args -- Any extra command args for the workers
+  args: []
+  command:
+    - sh
+    - /config/docker-entrypoint.sh
+
+  # worker.initContainers -- Init containers to run before the worker container starts
+  # Useful for cloning repos, preparing data, or setting up dependencies
+  initContainers: []
+  # - name: git-clone
+  #   image: alpine/git:latest
+  #   command:
+  #     - sh
+  #     - -c
+  #   args:
+  #     - |
+  #       git clone --single-branch --branch main https://github.com/your-org/your-repo.git /src-temp &&
+  #       mv /src-temp/* /src/ || true
+  #   volumeMounts:
+  #     - name: src
+  #       mountPath: /src
+
+  strategy:
+    type: RollingUpdate
+  # worker.restartPolicy -- worker pod's restartPolicy. Can be Always, OnFailure, or Never.
+  restartPolicy: Always
+  # worker.nodeSelector -- Overwrites nodeSelector from global
+  nodeSelector: {}
+  # worker.tolerations -- Overwrites tolerations from global
+  tolerations: []
+  # worker.affinity -- Overwrites affinity from global
+  affinity: {}
+  # Extra volumes for the worker pod
+  extraVolumes: []
+  # - name: data-volume
+  #   persistentVolumeClaim:
+  #     claimName: my-pvc
+  # - name: temp-volume
+  #   emptyDir: {}
+  # - name: host-volume
+  #   hostPath:
+  #     path: /data/locust
+  #     type: Directory
+
+  # Extra volume mounts for the worker container
+  extraVolumeMounts: []
+  # - name: data-volume
+  #   mountPath: /app/data
+  # - name: temp-volume
+  #   mountPath: /tmp/locust
+  # - name: host-volume
+  #   mountPath: /mnt/host-dat
+
+nameOverride: ""
+fullnameOverride: ""
+imagePullSecrets: []
+
+# hostAliases -- List of entries added to the /etc/hosts file on the pod to resolve custom hosts
+hostAliases: []
+  # - ip: "10.0.0.1"
+  #   hostnames:
+  #   - "example-host.com"
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  #  kubernetes.io/ingress.class: nginx
+  #  kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      pathType: ImplementationSpecific
+      path: /
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+# extraConfigMaps -- Any extra configmaps to mount for the master and worker. Can be used for extra python packages
+extraConfigMaps: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# extraLabels -- Any extra labels to apply to all resources
+extraLabels: {}
+
+# extraObjects -- Any extra manifests to deploy alongside locust. Can be used for external secret providers
+extraObjects: []
+  # - apiVersion: "kubernetes-client.io/v1"
+  #   kind: ExternalSecret
+  #   metadata:
+  #     name: locust-secrets
+  #   spec:
+  #     backendType: gcpSecretsManager
+  #     data:
+  #       - key: app-admin-password
+  #         name: adminPassword

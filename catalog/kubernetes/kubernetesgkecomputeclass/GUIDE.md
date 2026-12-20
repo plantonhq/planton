@@ -61,8 +61,8 @@ Keys proto spells differently keep their upstream spelling: `bootDiskKMSKey`, `l
 
 ## Parity accounting
 
-- **Pinned:** the ComputeClass definition GKE serves at 1.36.4-gke.2046002, committed at `pkg/kubernetes/manifestprojection/testdata/schemas/cloud.google.com_computeclasses.yaml`.
-- **Measured:** the mirror test compares the spec with the pinned definition both ways and type for type. Every property of the served spec is a field, and no field is unknown to the definition.
+- **Pinned:** the ComputeClass definition GKE serves at 1.36.4-gke.2046002 (pin `served:gke@1.36.4-gke.2046002`), committed to the upstream definitions store at `pkg/kubernetes/upstreamschemas/definitions/crds/cloud.google.com_computeclasses.yaml`.
+- **Measured:** the provider parity check accounts the spec against the pinned definition leaf by leaf, and the mirror test compares them both ways and type for type. Every property of the served spec is a field, and no field is unknown to the definition.
 - **Composed:** nothing; the kind applies one object.
 - **Excluded:** nothing. Fields GKE documents for later versions (for example `enableNestedVirtualization`, 1.37) enter when the pin moves to a version that serves them.
 

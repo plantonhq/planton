@@ -1352,24 +1352,32 @@ After all updates, **execute validation commands in sequence**:
    guard (`TestImportMapConformance`, rides `make test`) fails on any module
    resource type the catalog does not cover -- treat that failure as this step's
    tripwire, not a nuisance. Full discipline: `pkg/iac/importmap/README.md`.
-7. **If the spec surface or the Terraform module's resource set changed, and the
-   provider is instrumented for provider parity** (committed artifacts under
-   `pkg/providerparity/schemas/`): re-run the accounting and refresh the kind's
-   recorded judgment (`iac/provider-parity.yaml`) for added/renamed/removed fields
-   and resources:
+7. **If the spec surface, the module's resource set, or a chart version the module
+   installs changed:** re-run the provider-parity accounting and refresh the kind's
+   recorded judgment (`iac/provider-parity.yaml`) for added/renamed/removed fields,
+   resources and upstream settings. Every provider is measured: a cloud kind against
+   the pinned Terraform provider's schema, a Kubernetes kind against the upstream
+   definitions its module installs (`pkg/providerparity` README):
    ```bash
    planton provider-parity --provider <provider> --ga-schema <ga-schema> --kind <Kind>
+   planton provider-parity --provider kubernetes --kind <Kind>   # Kubernetes: no --ga-schema
    ```
-   New arguments are matched, mapped, or excluded WITH a reason; removed surface is
-   pruned (stale manifest entries fail the gate). If the kind was at total accounting
-   before the update, it must still be after -- never re-baseline a kind that was
-   clean. The `lint.provider-parity` CI lane is this step's tripwire.
-   For a Kubernetes projection kind the yardstick is its pinned custom resource
-   definition instead: when the upstream release or the cloud's served version
-   moves, re-pin the definition and run the projection tests (the forge
-   orchestrator's Phase 6e has the capture and the command: the mirror test
-   for keys, the served-schema test for the values every scenario sends); a
-   projection kind with no pinned definition yet enrolls in the same update.
+   New arguments are matched, mapped, module-owned or excluded WITH a reason; removed
+   surface is pruned (stale manifest entries fail the gate). If the kind was at total
+   accounting before the update, it must still be after -- never re-baseline a kind
+   that was clean. The `lint.provider-parity` CI lane is this step's tripwire.
+   For a Kubernetes kind, moving a chart's version in the module makes the check name
+   a stale pin: run `make generate-kubernetes-schemas` in the same change, which writes
+   the chart's values at the version the module now installs and removes the older
+   files, then judge every setting the new values add. For a projection kind the
+   yardstick is its custom resource definition in the store
+   (`pkg/kubernetes/upstreamschemas/definitions/crds/`): when the upstream release or
+   the cloud's served version moves, refresh the definition (regenerated for a chart
+   or bundle pin, captured by hand for a served pin) and run the projection tests (the
+   forge orchestrator's Phase 6e has the commands: the parity check for leaf coverage,
+   the mirror test for types, the served-schema test for the values every scenario
+   sends); a projection kind with no stored definition yet adds it in the same update
+   with `make generate-kubernetes-schemas KIND=<Kind>`.
    A key the new definition adds whose value is a map of lists or a map of
    maps takes a wrapper message under `kubernetes_list_valued_map` or
    `kubernetes_map_valued_map` (the forge's spec-proto step has both shapes),
@@ -1377,10 +1385,11 @@ After all updates, **execute validation commands in sequence**:
    A family whose definitions an operator kind installs from a pinned release
    (the agent-sandbox controller and its four resource kinds; the Agent
    Substrate control plane and its three) moves together: the operator's pin
-   and every resource kind's pinned definition change in one update.
-   If the provider has a committed parity page (`catalog/<provider>/terraform-parity.md`),
-   regenerate it in the same change -- `make generate-provider-parity-report` -- the
-   page's drift test fails CI when the accounting moved and the page did not.
+   and every resource kind's stored definition change in one update.
+   Regenerate the provider's committed parity page in the same change
+   (`catalog/<provider>/terraform-parity.md`, or `catalog/kubernetes/kubernetes-parity.md`)
+   -- `make generate-provider-parity-report` -- the page's drift test fails CI when the
+   accounting moved and the page did not.
 8. Generate update report
 9. Recommend running audit to verify improvements
 

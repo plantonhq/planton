@@ -2,7 +2,6 @@ package manifestprojection_test
 
 import (
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -13,6 +12,7 @@ import (
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/iac/specprojection"
 	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
+	"github.com/plantonhq/planton/pkg/kubernetes/upstreamschemas"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"github.com/plantonhq/planton/shared/options"
 	"google.golang.org/protobuf/proto"
@@ -22,9 +22,10 @@ import (
 
 // A projection kind promises that its spec mirrors one custom resource field
 // for field. TestProjection_MirrorsItsPinnedCustomResource holds that promise
-// to the custom resource's own schema: every CustomResourceDefinition pinned
-// under testdata/schemas/ is compared, in both directions and type for type,
-// with the spec of the projection kind that applies it.
+// to the custom resource's own schema: every CustomResourceDefinition in the
+// upstream definitions store (pkg/kubernetes/upstreamschemas) that a
+// projection kind applies is compared, in both directions and type for type,
+// with that kind's spec.
 //
 //   - A property the served schema has and the spec lacks is a setting no
 //     manifest can express.
@@ -34,20 +35,51 @@ import (
 //     validates (a required rule, a minimum count or length, or a platform
 //     default), or the object is refused at apply time.
 //
-// A kind enrolls by committing its pinned schema (the served definition read
-// from a real cluster or the upstream release, with its version and how it
-// was captured in the file's header). A pinned schema no projection kind
-// applies fails too: nothing is pinned ahead of the kind that uses it.
+// A kind enrolls by committing its definition to the store, under the header
+// that names its pin. This test holds type for type, required presence and
+// (in served_schema_test.go) served-schema validation. Leaf coverage, and the
+// rule that nothing is pinned ahead of the kind that uses it, belong to
+// pkg/providerparity's Kubernetes lane, which reads the same store.
 
-const pinnedSchemasDir = "testdata/schemas"
+// storeDir is the upstream definitions store, relative to this package's
+// directory (where go test and Bazel both run the test).
+const storeDir = "../upstreamschemas/definitions"
+
+// projectionDefinition is a stored CustomResourceDefinition a projection kind
+// applies, with the kind and the version it applies.
+type projectionDefinition struct {
+	doc     upstreamschemas.Document
+	kind    catalogkind.CatalogKind
+	version string
+}
+
+// projectionDefinitions reads the store and keeps every definition a
+// projection kind applies. Definitions no projection kind applies are other
+// kinds' (a chart's or controller's CRDs, measured by the parity check).
+func projectionDefinitions(t *testing.T) []projectionDefinition {
+	t.Helper()
+	store, err := upstreamschemas.Load(storeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []projectionDefinition
+	for _, doc := range store.Documents {
+		if doc.Type != upstreamschemas.CRD {
+			continue
+		}
+		if kind, version, ok := projectionKindFor(doc.Group, doc.Kind); ok {
+			out = append(out, projectionDefinition{doc: doc, kind: kind, version: version})
+		}
+	}
+	if len(out) == 0 {
+		t.Fatalf("no definition in %s is applied by a Kubernetes manifest projection kind", storeDir)
+	}
+	return out
+}
 
 // crdDocument is the part of a CustomResourceDefinition the mirror check reads.
 type crdDocument struct {
 	Spec struct {
-		Group string `json:"group"`
-		Names struct {
-			Kind string `json:"kind"`
-		} `json:"names"`
 		Versions []struct {
 			Name   string `json:"name"`
 			Served bool   `json:"served"`
@@ -79,23 +111,12 @@ type schemaNode struct {
 const quantityPattern = `^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$`
 
 func TestProjection_MirrorsItsPinnedCustomResource(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join(pinnedSchemasDir, "*.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, path := range paths {
+	for _, def := range projectionDefinitions(t) {
+		path, kind, version := def.doc.Path, def.kind, def.version
 		t.Run(filepath.Base(path), func(t *testing.T) {
-			raw, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
 			var crd crdDocument
-			if err := yaml.Unmarshal(raw, &crd); err != nil {
+			if err := yaml.Unmarshal(def.doc.Body, &crd); err != nil {
 				t.Fatalf("parse %s: %v", path, err)
-			}
-			kind, version, ok := projectionKindFor(crd.Spec.Group, crd.Spec.Names.Kind)
-			if !ok {
-				t.Fatalf("%s pins %s/%s, which no Kubernetes manifest projection kind applies; delete it or forge the kind that uses it", path, crd.Spec.Group, crd.Spec.Names.Kind)
 			}
 			var root *schemaNode
 			for _, v := range crd.Spec.Versions {

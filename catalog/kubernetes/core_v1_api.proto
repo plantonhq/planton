@@ -14,9 +14,9 @@ import "shared/options/options.proto";
 // LabelSelector, which the pod's affinity terms, topology spread constraints
 // and claims embed. Translated from k8s.io/api v0.37.1 (Kubernetes 1.37),
 // field for field, as the custom resources that embed it serve it -- first
-// agent-sandbox v1.0.7's Sandbox and SandboxTemplate, whose pinned definitions
-// under pkg/kubernetes/manifestprojection/testdata/schemas hold every key here
-// to the served schema (the mirror test).
+// agent-sandbox v1.0.7's Sandbox and SandboxTemplate, whose definitions in the
+// upstream definitions store (pkg/kubernetes/upstreamschemas/definitions/crds)
+// hold every key here to the served schema (the mirror test).
 //
 // This is not the curated workload model (`workload_pod.proto` and its
 // siblings), which renames keys and abstracts for Planton's own workload

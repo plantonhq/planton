@@ -29,7 +29,13 @@ const baselineHeader = `# Provider-parity baseline -- the accepted backlog of pa
 # total provider-config accounting. This list trends to 0. It grows only in
 # the change that moves a provider to a newer release (the canonical lock and
 # its schema artifact move together, and the findings that follow are the
-# move's migration work list); otherwise it only shrinks. The permanent record
+# move's migration work list), or a Kubernetes kind's module to a newer chart
+# or definition; once in the change that enrolls a provider, which seeds that
+# provider's backlog; and when a Kubernetes kind joins that the lane cannot
+# measure yet (its finding names what would make it measurable). Otherwise it
+# only shrinks. A gap that needs only a judgment (a rename, a value the module
+# sets, a deprecated field) is recorded as that judgment in the kind's
+# manifest, never listed here. The permanent record
 # lives in each kind's iac/provider-parity.yaml, each provider's
 # provider-config-parity.yaml, and pkg/providerparity/dispositions/.
 #

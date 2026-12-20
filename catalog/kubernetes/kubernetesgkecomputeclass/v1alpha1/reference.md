@@ -18,12 +18,13 @@ nodes when Google runs out of one machine type in a region.
 
 100% fidelity with the ComputeClass custom resource (cloud.google.com/v1)
 as GKE serves it at 1.36.4-gke.2046002. Every property of the served spec is
-a field here under its upstream key, held to the served definition by the
-mirror test (pkg/kubernetes/manifestprojection, testdata/schemas/
-cloud.google.com_computeclasses.yaml). The definition's own validation rules
-are mirrored below, so a class GKE would refuse fails validation before the
-apply. Fields carry the GKE version that introduced them; an older cluster
-prunes or refuses a field it does not serve.
+a field here under its upstream key, held to the served definition (in the
+upstream definitions store, pkg/kubernetes/upstreamschemas/definitions/crds/
+cloud.google.com_computeclasses.yaml) by the provider parity check and the
+mirror test (pkg/kubernetes/manifestprojection). The definition's own
+validation rules are mirrored below, so a class GKE would refuse fails
+validation before the apply. Fields carry the GKE version that introduced
+them; an older cluster prunes or refuses a field it does not serve.
 
 How a class takes effect:
   - A pod selects it with the node selector

@@ -1,20 +1,33 @@
 # providerparity
 
-Measures the catalog against the Terraform provider it deploys through:
-for each cloud provider, what the pinned Terraform provider can configure
-versus what the catalog's kinds expose and consume.
+Measures the catalog against the upstream surface each kind deploys
+through, and holds every difference to a recorded decision. It does so in
+one of two lanes, chosen per provider (`LaneOf`, `enrollment.go`):
+
+- **The Terraform lane**, for every cloud provider: what the pinned
+  Terraform provider can configure versus what the catalog's kinds expose
+  and consume.
+- **The sources lane**, for Kubernetes: each kind against the upstream
+  definitions its own module installs -- the values of every Helm chart it
+  installs, and, for a projection kind, the CustomResourceDefinition of the
+  custom resource it mirrors. Kubernetes has no canonical provider schema,
+  so what a kind must cover is what it installs.
+
+Both lanes share one accounting, one judgment file per kind, one baseline
+and one CI gate; they differ only in where the measured surface comes from.
 
 **This is provider parity, not cross-engine parity.** Cross-engine parity
 (`pkg/iac/MODULE_PARITY.md`, `PARITY-EXCEPTION:` comments, the kind
 audit's parity focus) is one kind's Terraform and Pulumi modules
 implementing the same contract identically. Provider parity — this package —
-is the catalog covering the full configurable surface of the pinned
-provider, with every omission recorded as a decision.
+is the catalog covering the full configurable surface of what it deploys,
+with every omission recorded as a decision.
 
-## Design
+## Design: the Terraform lane
 
 Detection is fully mechanical; judgment is recorded once, where tooling
-reads it. Three independent censuses feed the measurement:
+reads it. In the Terraform lane, three independent censuses feed the
+measurement:
 
 1. **The provider describes itself.** `schemas/` holds one committed,
    distilled `providers schema -json` artifact per provider at the exact
@@ -224,23 +237,173 @@ shrinks truthfully. The baseline holds only what has not been judged YET —
 the permanent record lives in the manifests and the ledger. CI lane:
 `.github/workflows/lint.provider-parity.yaml`.
 
+## Kubernetes: the sources lane
+
+Kubernetes has no provider schema to hold a kind to. A Kubernetes kind
+deploys a Helm chart, or a custom resource another kind's chart installs,
+so what it must cover is the upstream definition its own module installs.
+The sources lane measures exactly that, and from the census on it is the
+Terraform lane: `BuildSourcesAccounting` (`kubernetes_accounting.go`) hands
+the upstream definitions to the same per-kind walk (`accountKind`), in both
+directions, with every staleness rule, as if they were provider resources.
+
+**The source census** (`kubernetes_sources.go`) reads, from each module,
+what it installs. It is real HCL evaluation, never text matching:
+`var.spec` is the spec as the module receives it when the author sets
+nothing (the platform's proto defaults, then the module's own `optional()`
+defaults), and the module's locals are evaluated in order. Three places
+name a source:
+
+- every `resource "helm_release"` block: its repository, chart and version,
+  one chart pin per release;
+- `local.helm_crds_args`: the chart or release bundle a module derives its
+  CRDs from;
+- a projection kind's registry entry (`kubernetes_manifest_projection`):
+  the custom resource it mirrors, installed by its prerequisite kind.
+
+An argument that does not evaluate to a known string is recorded with the
+expression and the reason, never guessed.
+
+**The definitions** come from one committed store,
+`pkg/kubernetes/upstreamschemas/definitions` (its README has the file
+format and the pin grammar). `upstream_definitions.go` reads each document
+into the same `Block` model the Terraform lane walks, so a leaf means the
+same thing in both lanes:
+
+- A chart's values: its `values.schema.json` when the chart ships one,
+  walked as a JSON schema; otherwise its `values.yaml`, walked by its own
+  shape.
+- A CustomResourceDefinition: the `spec` of its storage version, walked as
+  OpenAPI. `metadata` and `status` are never configuration.
+- An object with properties is walked; an array or map of such objects is a
+  nested block with no index or key in the path. Everything else is one
+  leaf: a scalar, a list of scalars, an int-or-string, an object with no
+  declared properties, and in a `values.yaml` a `null`, `{}` or `[]`.
+
+**Matching is exact on JSON keys.** An upstream definition names its
+settings by the JSON keys the module writes (`affinity`, `podAnnotations`),
+not by proto field names. So the spec census (`kubernetes_spec_census.go`)
+records each spec leaf twice: in proto paths and in the JSON keys the module
+writes upstream, honoring the projection markers
+(`kubernetes_list_valued_map`, `kubernetes_map_valued_map`,
+`kubernetes_int_or_string`). Matching uses the JSON spelling, with zero name
+heuristics, the same rule as the Terraform lane. Manifests stay written in
+proto paths, as everywhere else; each judgment is translated to JSON before
+it is applied, and uncovered spec fields are reported in proto paths. A
+projection kind's envelope (the object's name, namespace reference, labels
+and annotations) and `manifest_only` fields have no upstream counterpart by
+construction.
+
+**Keys.** Each source is one entry under `resources:` in the kind's
+`iac/provider-parity.yaml`, the same file and grammar as the Terraform
+lane, keyed by source:
+
+```yaml
+resources:
+  values:example-operator:            # a chart's values: values:<chart>, or
+    mappings:                         # values:<release label> when the module
+      - spec: spec.container.resources  # installs one chart twice
+        arg: resources
+    moduleOwned:                      # set by the module on every install
+      - arg: fullnameOverride
+        reason: the release name, derived by the module from the kind's name
+      - arg: rbac.create
+        reason: the operator cannot run without its RBAC, so it is always true
+    exclusions:                       # deprecated or superseded surface only
+      - arg: legacyWebhook
+        reason: deprecated upstream, superseded by webhook
+  crd:example.com/Widget:             # a mirrored custom resource
+    moduleOwned:
+      - arg: crVersion
+        reason: derived by the module from the operator version it installs
+  release:helm_release:               # a release whose chart is the user's
+    external: >-                      # choice: no upstream can be named
+      the chart is the user's choice; the spec passes its values through
+specExclusions:
+  - field: spec.namespace
+    reason: where the module installs, not a chart setting
+```
+
+**`moduleOwned`** is a disposition of its own, beside mappings and
+exclusions. A module-owned setting IS configured: the module sets it itself,
+on every install (a release-identity value like `fullnameOverride`, a switch
+the install needs one way like `rbac.create`, a field the module derives).
+The reason says what the module sets and why the user never needs to. An
+exclusion says a setting is deliberately not offered, and is kept for
+deprecated or superseded surface. Like an exclusion, a module-owned entry
+may name a subtree.
+
+**The store and its distiller.** `make generate-kubernetes-schemas`
+(`kubernetesdistiller/`) refreshes every stored definition: it writes each
+chart's values (and values schema) at the version its module installs, so
+the store holds exactly the releases the catalog deploys, and moving a
+module's pin replaces the older files. A projection kind's CRD is added
+deliberately, once its spec mirrors it:
+`make generate-kubernetes-schemas KIND=<Kind>`. Adding it is the moment the
+kind is held to it, here and by `pkg/kubernetes/manifestprojection`'s
+mirror tests, which read the same store and hold type for type, required
+presence and served-schema validation of the kind's examples. Leaf coverage
+belongs to this check. A served definition (one only a platform serves,
+like GKE's ComputeClass) is captured from a cluster by hand, by the command
+its header records; the distiller keeps it as it is.
+
+**Findings.** Beside the accounting's own (unaccounted settings, uncovered
+spec fields, stale judgments), the lane has four, each keyed `kind:<Kind>`
+except the last:
+
+- **not measured:** the kind's module installs nothing the census can name.
+  The reason says what would make it measurable: core kinds (a Deployment,
+  a Service) wait for the shared core/v1 types; a kind that installs the
+  definitions other kinds mirror is measured where those are used.
+- **missing definition:** the module installs a pin the store does not
+  hold. Run `make generate-kubernetes-schemas`, or add the CRD with
+  `KIND=<Kind>`.
+- **stale pin:** the store holds the upstream at another version than the
+  module installs. After a chart bump these are the migration work list.
+- **unused definition** (`definition:<pin>`): a stored document no kind is
+  measured against. Nothing is pinned ahead of the kind that uses it.
+
+The shared baseline holds one `kind:<Kind>` line for each Kubernetes kind
+not yet at total accounting. A gap that needs only a judgment is recorded
+as that judgment in the kind's manifest, never baselined.
+
+**Known gaps in the instrument.**
+
+- An opaque value counts as one setting. A chart default like
+  `affinity: {}` or `tolerations: []` declares no shape, so it is one leaf,
+  matched by one spec field, until the shared core/v1 types are measured
+  and can stand in for its shape.
+- Served definitions are refreshed by hand: no URL publishes them, so the
+  distiller cannot see a newer platform version.
+
 ## The public parity report
 
 The same accounting renders the published parity page — the artifact that
 makes the coverage claim verifiable instead of trusted:
 
-- **Home:** `catalog/<provider>/terraform-parity.md`, a COMMITTED generated
-  file (the `reference-index.md` grain), read where the repository is
-  published.
-- **Content:** the measurement baseline (pinned schema versions, pin
-  distribution), the per-kind depth accounting with live-proof status, the
-  breadth disposition totals, and the full enumerated per-resource record.
-  Deterministic markdown — no timestamps; freshness is the named pin.
+- **Home:** `catalog/<provider>/terraform-parity.md` in the Terraform lane,
+  `catalog/kubernetes/kubernetes-parity.md` in the sources lane (the page's
+  name says its lane; `LaneOf` decides it per provider), a COMMITTED
+  generated file (the `reference-index.md` grain), read where the
+  repository is published.
+- **The Terraform lane's page** (`RenderPublicReport`) shows the
+  measurement baseline (pinned schema versions, pin distribution), the
+  per-kind depth accounting with live-proof status, the breadth disposition
+  totals, and the full enumerated per-resource record.
+- **The sources lane's page** (`RenderSourcesReport`,
+  `publicreport_sources.go`) shows each Kubernetes kind against the
+  upstream definitions its module installs: the pins measured, the per-kind
+  depth table (module-owned settings counted in their own column), each
+  kind's open gaps (capped, with the `--kind` command for the rest), and the
+  kinds not measured yet with the reason. It has no breadth section:
+  Kubernetes breadth is demand-driven, while depth is unconditional for
+  every kind the catalog ships.
+- **Deterministic markdown:** no timestamps; freshness is the named pins.
 - **PROVEN** is joined mechanically from the catalog kind E2E profiles
   (`e2eproof.go`): a kind is proven when its profile is green with BOTH
   provisioners validated. Claim language stays "built for 100% Terraform
-  parity" — the page never asserts achieved parity; it shows the measured
-  state.
+  parity" on a Terraform page and "built for 100% parity" on the Kubernetes
+  page. A page never asserts achieved parity; it shows the measured state.
 - **Drift gate:** each page embeds its generation parameters, and the drift
   test regenerates every committed page and requires byte-identical output —
   a hand edit or a stale page fails CI. Regenerate with
@@ -260,12 +423,16 @@ makes the coverage claim verifiable instead of trusted:
 - The core is provider-agnostic: `google` is configuration in the Makefile
   target, not code. Adding a provider is a new `--provider` flag and its
   catalog's registry entries.
+- The upstream definitions store follows the same rule: read from the tree,
+  never embedded.
 
 ## Running
 
 ```bash
 go test ./pkg/providerparity/          # gates + hermetic fixtures + live measurement
 make generate-provider-schemas        # refresh schemas/ after a pin change
+make generate-kubernetes-schemas      # refresh the stored Kubernetes definitions
+make generate-kubernetes-schemas KIND=<Kind>  # add a projection kind's CRD
 make generate-provider-parity-report  # regenerate the committed parity page(s)
 bash hack/guards/ensure_beta_admissions.sh  # static half of the admission gate (no Go)
 
@@ -277,4 +444,9 @@ planton provider-parity --provider gcp --ga-schema google --kind GcpGcsBucket
 planton provider-parity --provider gcp --ga-schema google --check     # the CI gate
 planton provider-parity --provider gcp --ga-schema google --output json
 planton provider-parity --provider gcp --ga-schema google --write-report
+planton provider-parity --provider kubernetes                          # the sources lane: no --ga-schema
+planton provider-parity --provider kubernetes --kind KubernetesPerconaMongoOperator
+planton provider-parity --provider kubernetes --check
+planton provider-parity --provider kubernetes --output json
+planton provider-parity --provider kubernetes --write-report
 ```

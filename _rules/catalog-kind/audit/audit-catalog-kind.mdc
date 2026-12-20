@@ -47,16 +47,19 @@ User: @audit-catalog-kind <KindName>
 
 **Provider-parity-focused run (optional flag):**
 - `@audit-catalog-kind GcpGcsBucket --provider-parity` — run the FULL audit but lead
-  with Category 5c (Provider Parity), foregrounding the total-accounting verdict against the
-  pinned Terraform provider: unaccounted arguments, uncovered spec fields (reverse drift),
-  and stale manifest entries. This is a DIFFERENT axis from `--parity`: `--parity` compares
-  the kind's two IaC engines to each other; `--provider-parity` compares the kind's
-  spec surface to the provider's. Use this when the goal of the session is to bring a
-  kind to full configuration depth. For a Kubernetes projection kind the verdict
-  is the mirror test against its pinned custom resource definition
-  (`go test ./pkg/kubernetes/manifestprojection/ -run Mirror`); a projection kind with
-  no definition under `testdata/schemas/` is reported as not yet measured, never as
-  at parity.
+  with Category 5c (Provider Parity), foregrounding the total-accounting verdict:
+  unaccounted settings, uncovered spec fields (reverse drift), and stale manifest
+  entries. A cloud kind is measured against the pinned Terraform provider; a Kubernetes
+  kind against the upstream definitions its own module installs (its charts' values,
+  and for a projection kind its custom resource definition). This is a DIFFERENT axis
+  from `--parity`: `--parity` compares the kind's two IaC engines to each other;
+  `--provider-parity` compares the kind's spec surface to what it deploys. Use this
+  when the goal of the session is to bring a kind to full configuration depth. A
+  projection kind is also held to its custom resource definition type for type by the
+  mirror test (`go test ./pkg/kubernetes/manifestprojection/ -run Mirror`); a projection
+  kind with no definition in the store
+  (`pkg/kubernetes/upstreamschemas/definitions/crds/`) is reported as not measured,
+  never as at parity.
 
 ## Workflow
 
@@ -286,21 +289,64 @@ Open `iac/pulumi/module/*.go` and `iac/tf/*.tf` and compare each dimension from
 #### Category 5c: Provider Parity (Critical GATE — no separate weight)
 
 A second gate, on a DIFFERENT axis from 5b: not "do the two engines agree with each
-other" but "does the kind expose the full configurable surface of the pinned
-Terraform provider". Detection is fully mechanical (`pkg/providerparity`); the kind's
-recorded judgment lives in its `iac/provider-parity.yaml` (renames, subtree mappings,
-exclusions with reasons, internal plumbing resources).
+other" but "does the kind expose the full configurable surface of what it deploys".
+Detection is fully mechanical (`pkg/providerparity`, whose README is the reference);
+the kind's recorded judgment lives in its `iac/provider-parity.yaml` (renames, subtree
+mappings, module-owned settings, exclusions with reasons, internal plumbing). Every
+provider is measured, in one of two lanes:
+
+- **Terraform lane** (every cloud provider): the kind against the pinned Terraform
+  provider's schema (`pkg/providerparity/schemas/`).
+- **Sources lane** (Kubernetes): the kind against the upstream definitions its module
+  installs, from the store `pkg/kubernetes/upstreamschemas/definitions`: the values of
+  every chart its `helm_release` blocks install (keyed `values:<chart>`), and for a
+  projection kind the custom resource definition it mirrors (keyed
+  `crd:<group>/<Kind>`). Matching is on the JSON keys the module writes upstream; the
+  manifest stays in proto paths.
 
 **How to evaluate (mechanical — never re-derive by hand):**
 
 ```bash
-# From the repository root (GA schema per provider, e.g. google for gcp):
+# From the repository root. Terraform lane (GA schema per provider, e.g. google for gcp):
 planton provider-parity --provider <provider> --ga-schema <ga-schema> --kind <Kind>
+# Sources lane (no --ga-schema):
+planton provider-parity --provider kubernetes --kind <Kind>
 ```
 
-This only applies to providers with committed schema artifacts under
-`pkg/providerparity/schemas/`; for a provider without artifacts, record the gate as
-NOT INSTRUMENTED (not a defect of the kind).
+**Reading a Kubernetes kind's result.** The output names each pin the kind is measured
+against (`measured against: chart:...@<version>` or a `crd` pin), counts its upstream
+settings (matched, mapped, module-owned, excluded, unaccounted), then lists each
+`SOURCE gap`, `UNACCOUNTED upstream setting`, `UNCOVERED spec field` (in proto paths)
+and `STALE judgment`. The sources lane's own findings:
+
+- **NOT MEASURED** — the module installs nothing the census can name. The reason says
+  what would make it measurable (core kinds wait for the shared core/v1 types; a kind
+  that installs other kinds' CRDs is measured where those CRDs are used). Report it
+  under "Improvement Opportunities", never as at parity.
+- **missing definition** (a `SOURCE gap`) — the module installs a release the store
+  does not hold: `make generate-kubernetes-schemas` (with `KIND=<Kind>` for a
+  projection kind's CRD).
+- **stale pin** (a `SOURCE gap`) — the store holds another version than the module
+  installs: regenerate.
+- **unused definition** (`definition:<pin>`, catalog-wide) — a stored document no kind
+  uses.
+
+An opaque chart default (`affinity: {}`, `tolerations: []`) counts as one setting, so a
+kind can be at total accounting while one spec field carries a whole subtree. Judge
+whether that field's shape is right; the count cannot.
+
+**Gate outcome (record this explicitly):**
+- **PROVIDER PARITY ✅** — the kind is at total accounting: every configurable setting
+  matched, mapped, module-owned or excluded, every spec field reaches upstream
+  surface, no stale manifest entries, no lane finding.
+- **PROVIDER PARITY ⚠️** — in debt (unaccounted settings, uncovered spec fields, or a
+  Kubernetes kind not measured yet) but inside the accepted baseline
+  (`pkg/providerparity/baseline.yaml`). Report the debt counts under "Improvement
+  Opportunities" — this is the depth-closure work list. A gap that needs only a
+  judgment is closed by recording it in the manifest, never left in the baseline.
+- **PROVIDER PARITY ❌** — stale manifest entries, a missing definition or stale pin,
+  or debt OUTSIDE the baseline (the `lint.provider-parity` CI lane would fail). Report
+  as a Critical Gap.
 
 #### Category 5d: Catalog Data Sidecars (mechanical gate — no separate weight)
 
@@ -326,16 +372,6 @@ the terraform resource types -- compare against `iac/tf/*.tf`). A kind
 whose sidecars are missing entirely appears in `pkg/anatomy/baseline.yaml`
 burn-down entries -- record that as pending adoption, not a defect introduced
 by this audit.
-
-**Gate outcome (record this explicitly):**
-- **PROVIDER PARITY ✅** — the kind is at total accounting: every configurable argument
-  matched/mapped/excluded, every spec field reaches provider surface, no stale manifest
-  entries.
-- **PROVIDER PARITY ⚠️** — in debt (unaccounted arguments and/or uncovered spec fields)
-  but inside the accepted baseline (`pkg/providerparity/baseline.yaml`). Report the debt
-  counts under "Improvement Opportunities" — this is the depth-closure work list.
-- **PROVIDER PARITY ❌** — stale manifest entries, or debt OUTSIDE the baseline (the
-  `lint.provider-parity` CI lane would fail). Report as a Critical Gap.
 
 #### Category 6: Documentation - Authored Judgment (Important - 13.18% total)
 

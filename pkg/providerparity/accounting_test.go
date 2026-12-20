@@ -1152,9 +1152,14 @@ func TestProviderParityGate(t *testing.T) {
 				accounted++
 			}
 		}
-		t.Logf("%s depth accounting: %d/%d kinds at total accounting against %s@%s",
-			acc.CloudProvider, accounted, len(acc.Kinds), acc.GASchema, acc.GASchemaVersion)
-		t.Logf("%s breadth dispositions: %v", acc.CloudProvider, acc.DispositionTotals)
+		if acc.Lane == LaneSources {
+			t.Logf("%s depth accounting: %d/%d kinds at total accounting against %d upstream definitions",
+				acc.CloudProvider, accounted, len(acc.Kinds), len(acc.Sources))
+		} else {
+			t.Logf("%s depth accounting: %d/%d kinds at total accounting against %s@%s",
+				acc.CloudProvider, accounted, len(acc.Kinds), acc.GASchema, acc.GASchemaVersion)
+			t.Logf("%s breadth dispositions: %v", acc.CloudProvider, acc.DispositionTotals)
+		}
 
 		if raw, err := json.MarshalIndent(acc, "", "  "); err == nil && os.Getenv("PLANTON_PROVIDERPARITY_DUMP") != "" {
 			path := filepath.Join(os.TempDir(), "providerparity-"+acc.CloudProvider+"-accounting.json")

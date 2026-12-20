@@ -4,7 +4,13 @@
 # total provider-config accounting. This list trends to 0. It grows only in
 # the change that moves a provider to a newer release (the canonical lock and
 # its schema artifact move together, and the findings that follow are the
-# move's migration work list); otherwise it only shrinks. The permanent record
+# move's migration work list), or a Kubernetes kind's module to a newer chart
+# or definition; once in the change that enrolls a provider, which seeds that
+# provider's backlog; and when a Kubernetes kind joins that the lane cannot
+# measure yet (its finding names what would make it measurable). Otherwise it
+# only shrinks. A gap that needs only a judgment (a rename, a value the module
+# sets, a deprecated field) is recorded as that judgment in the kind's
+# manifest, never listed here. The permanent record
 # lives in each kind's iac/provider-parity.yaml, each provider's
 # provider-config-parity.yaml, and pkg/providerparity/dispositions/.
 #
@@ -58,6 +64,128 @@ entries:
   - kind:GcpUrlMap
   - kind:GcpVertexAiSearchDataConnector
   - kind:GcpVertexAiSearchEngine
+  - kind:KubernetesAgentSandboxController
+  - kind:KubernetesAgentSubstrate
+  - kind:KubernetesAirflow
+  - kind:KubernetesAltinityOperator
+  - kind:KubernetesArgoWorkflows
+  - kind:KubernetesArgocd
+  - kind:KubernetesAuthorizationPolicy
+  - kind:KubernetesCertManager
+  - kind:KubernetesCertificate
+  - kind:KubernetesCilium
+  - kind:KubernetesClickHouse
+  - kind:KubernetesCloudNativePgOperator
+  - kind:KubernetesClusterAutoscaler
+  - kind:KubernetesClusterIssuer
+  - kind:KubernetesClusterSecretStore
+  - kind:KubernetesCnpgBarmanCloudPlugin
+  - kind:KubernetesConfigMap
+  - kind:KubernetesCronJob
+  - kind:KubernetesDaemonSet
+  - kind:KubernetesDeployment
+  - kind:KubernetesDestinationRule
+  - kind:KubernetesEnvoyFilter
+  - kind:KubernetesExternalDns
+  - kind:KubernetesExternalSecret
+  - kind:KubernetesExternalSecretsOperator
+  - kind:KubernetesFlagd
+  - kind:KubernetesFlagdFlagFile
+  - kind:KubernetesFlinkDeployment
+  - kind:KubernetesFlinkOperator
+  - kind:KubernetesGatekeeper
+  - kind:KubernetesGatewayApiCrds
+  - kind:KubernetesGhaRunnerScaleSet
+  - kind:KubernetesGhaRunnerScaleSetController
+  - kind:KubernetesGoFeatureFlag
+  - kind:KubernetesGoFeatureFlagFlagFile
+  - kind:KubernetesGrafana
+  - kind:KubernetesGrpcRoute
+  - kind:KubernetesHarbor
+  - kind:KubernetesHorizontalPodAutoscaler
+  - kind:KubernetesHttpRoute
+  - kind:KubernetesIngress
+  - kind:KubernetesIngressNginx
+  - kind:KubernetesIssuer
+  - kind:KubernetesIstio
+  - kind:KubernetesIstioBaseCrds
+  - kind:KubernetesJenkins
+  - kind:KubernetesJob
+  - kind:KubernetesJupyterHub
+  - kind:KubernetesKafka
+  - kind:KubernetesKafkaConnect
+  - kind:KubernetesKafkaConnector
+  - kind:KubernetesKafkaMirrorMaker2
+  - kind:KubernetesKafkaTopic
+  - kind:KubernetesKafkaUi
+  - kind:KubernetesKafkaUser
+  - kind:KubernetesKarapace
+  - kind:KubernetesKarpenter
+  - kind:KubernetesKarpenterEc2NodeClass
+  - kind:KubernetesKarpenterNodePool
+  - kind:KubernetesKeda
+  - kind:KubernetesKeycloak
+  - kind:KubernetesKeycloakOperator
+  - kind:KubernetesKubePrometheusStack
+  - kind:KubernetesKubeRayOperator
+  - kind:KubernetesKyverno
+  - kind:KubernetesLangfuse
+  - kind:KubernetesLocust
+  - kind:KubernetesLoki
+  - kind:KubernetesManifest
+  - kind:KubernetesMetricsServer
+  - kind:KubernetesMlflow
+  - kind:KubernetesMongodb
+  - kind:KubernetesMysql
+  - kind:KubernetesNamespace
+  - kind:KubernetesNats
+  - kind:KubernetesNeo4j
+  - kind:KubernetesNetworkPolicy
+  - kind:KubernetesOpenBao
+  - kind:KubernetesOpenFga
+  - kind:KubernetesOpenSearch
+  - kind:KubernetesOpenSearchOperator
+  - kind:KubernetesOtelCollector
+  - kind:KubernetesOtelOperator
+  - kind:KubernetesPerconaMongoOperator
+  - kind:KubernetesPerconaMysqlOperator
+  - kind:KubernetesPersistentVolumeClaim
+  - kind:KubernetesPlantonOperator
+  - kind:KubernetesPlantonPlatform
+  - kind:KubernetesPlantonRunner
+  - kind:KubernetesPodDisruptionBudget
+  - kind:KubernetesPostgres
+  - kind:KubernetesPriorityClass
+  - kind:KubernetesPrometheusRule
+  - kind:KubernetesQdrant
+  - kind:KubernetesRabbitMq
+  - kind:KubernetesRabbitMqOperator
+  - kind:KubernetesRayCluster
+  - kind:KubernetesRbac
+  - kind:KubernetesRequestAuthentication
+  - kind:KubernetesResourceQuota
+  - kind:KubernetesSeaweedFs
+  - kind:KubernetesSecret
+  - kind:KubernetesSecretStore
+  - kind:KubernetesService
+  - kind:KubernetesServiceAccount
+  - kind:KubernetesSignoz
+  - kind:KubernetesSolr
+  - kind:KubernetesSolrOperator
+  - kind:KubernetesSparkOperator
+  - kind:KubernetesStatefulSet
+  - kind:KubernetesStigmer
+  - kind:KubernetesStorageClass
+  - kind:KubernetesStrimziKafkaOperator
+  - kind:KubernetesSuperset
+  - kind:KubernetesTekton
+  - kind:KubernetesTektonOperator
+  - kind:KubernetesTelemetry
+  - kind:KubernetesTempo
+  - kind:KubernetesTemporal
+  - kind:KubernetesTrino
+  - kind:KubernetesValkey
+  - kind:KubernetesVelero
   - resource:aws_accountaccess_application
   - resource:aws_accountaccess_entitlement
   - resource:aws_agentregistry_registry

@@ -11,6 +11,7 @@ import (
 
 	"github.com/plantonhq/planton/internal/cli/cliprint"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/kubernetes/upstreamschemas"
 	"github.com/plantonhq/planton/pkg/providerparity"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"github.com/spf13/cobra"
@@ -22,18 +23,37 @@ import (
 // embedding it in the platform CLI would ship a command that always fails.
 var ProviderParity = &cobra.Command{
 	Use:   "provider-parity",
-	Short: "Total-accounting check of the catalog against its pinned Terraform provider",
-	Long: `Measure one cloud provider's catalog against the Terraform provider it deploys
-through, at the exact pinned version, and check TOTAL accounting:
+	Short: "Total-accounting check of a catalog against what its kinds deploy",
+	Long: `Measure one provider's catalog against what its kinds actually deploy, at the
+exact pinned version, and check TOTAL accounting. Each provider is measured in
+one of two lanes:
 
-  depth   -- every configurable, non-deprecated argument of every consumed
-             resource is exact-matched to a spec field, mapped by the kind's
-             iac/provider-parity.yaml, or excluded there with a reason; and
-             every spec field reaches provider surface (reverse drift check).
+  terraform -- every cloud provider (gcp, aws, cloudflare, ...) is measured
+               against the Terraform provider it deploys through; --ga-schema
+               names that provider's committed schema.
+  sources   -- the Kubernetes catalog has no single provider schema, so each
+               kind is measured against the upstream definitions its own module
+               installs: the Helm chart's values or the CustomResourceDefinition
+               it creates, at the version the module installs by default
+               (stored under pkg/kubernetes/upstreamschemas/definitions).
+
+Both lanes hold every kind to the same depth rule:
+
+  depth   -- every configurable, non-deprecated provider argument or upstream
+             setting is exact-matched to a spec field, mapped by the kind's
+             iac/provider-parity.yaml, owned by the module, or excluded there
+             with a reason; and every spec field reaches that surface
+             (reverse drift check).
+
+The terraform lane also checks breadth:
+
   breadth -- every GA resource carries exactly one disposition: modeled,
              iam-covered, and iam-uncovered are computed; composed/
              model-planned/deferred/excluded-deprecated are recorded in the
              dispositions ledger.
+
+Kubernetes breadth is demand-driven: which kinds exist follows demand, and
+every admitted kind is held to full depth.
 
 This is PROVIDER parity -- a different axis from the cross-engine parity the
 kind audit's --parity focus checks (one kind's two IaC modules
@@ -42,32 +62,35 @@ implementing the same contract).
 Run from the repository root. Default output is a per-kind accounting
 summary; --kind details one kind (what the kind audit invokes);
 --output json emits the full accounting (what the public parity report
-renders from); --check gates against the burn-down baseline for CI;
---write-baseline regenerates the baseline after judged work;
---write-report renders the provider's public parity page to
-catalog/<provider>/terraform-parity.md (drift-gated by CI once committed).`,
+renders from); --check gates every enrolled provider against the burn-down
+baseline for CI; --write-baseline regenerates the baseline after judged work;
+--write-report renders the provider's public parity page
+(catalog/<provider>/terraform-parity.md, or catalog/kubernetes/kubernetes-parity.md),
+drift-gated by CI once committed.`,
 	Example: `  planton provider-parity --provider gcp --ga-schema google
   planton provider-parity --provider gcp --ga-schema google --kind GcpGcsBucket
   planton provider-parity --provider gcp --ga-schema google --check
-  planton provider-parity --provider gcp --ga-schema google --write-report`,
+  planton provider-parity --provider gcp --ga-schema google --write-report
+  planton provider-parity --provider kubernetes
+  planton provider-parity --provider kubernetes --kind KubernetesPerconaMongoOperator
+  planton provider-parity --provider kubernetes --write-report`,
 	Run: providerParityHandler,
 }
 
 func init() {
-	ProviderParity.Flags().String("provider", "", "cloud provider whose catalog to account (e.g. gcp)")
-	ProviderParity.Flags().String("ga-schema", "", "the parity-baseline Terraform provider schema (e.g. google)")
+	ProviderParity.Flags().String("provider", "", "provider whose catalog to account (e.g. gcp, kubernetes)")
+	ProviderParity.Flags().String("ga-schema", "", "terraform lane: the parity-baseline Terraform provider schema (e.g. google); required for every provider except kubernetes")
 	ProviderParity.Flags().Bool("check", false, "exit non-zero if the parity gate fails (for CI; always gates every enrolled provider's findings)")
 	ProviderParity.Flags().Bool("write-baseline", false, "regenerate the accepted-gap baseline file (always from every enrolled provider's findings)")
 	ProviderParity.Flags().Bool("write-report", false, "render the public parity page from the accounting")
-	ProviderParity.Flags().String("report-path", "", "public parity page path (default catalog/<provider>/terraform-parity.md)")
+	ProviderParity.Flags().String("report-path", "", "public parity page path (default catalog/<provider>/terraform-parity.md, or catalog/kubernetes/kubernetes-parity.md)")
 	ProviderParity.Flags().String("baseline", providerparity.DefaultBaselinePath, "path to the baseline file")
 	ProviderParity.Flags().String("schema-dir", providerparity.DefaultSchemaDir, "directory of committed provider schema artifacts")
-	ProviderParity.Flags().String("dispositions", "", "path to the dispositions ledger (default <dispositions dir>/<ga-schema>.yaml)")
-	ProviderParity.Flags().String("admissions-dir", "", "directory of secondary-channel admission lists (default "+providerparity.DefaultAdmissionsDir+")")
+	ProviderParity.Flags().String("dispositions", "", "terraform lane: path to the dispositions ledger (default <dispositions dir>/<ga-schema>.yaml)")
+	ProviderParity.Flags().String("admissions-dir", "", "terraform lane: directory of secondary-channel admission lists (default "+providerparity.DefaultAdmissionsDir+")")
 	ProviderParity.Flags().String("kind", "", "detail one kind's accounting")
 	ProviderParity.Flags().String("output", "text", "output format: text | json")
 	_ = ProviderParity.MarkFlagRequired("provider")
-	_ = ProviderParity.MarkFlagRequired("ga-schema")
 }
 
 func providerParityHandler(cmd *cobra.Command, _ []string) {
@@ -84,6 +107,20 @@ func providerParityHandler(cmd *cobra.Command, _ []string) {
 	provider := catalogkindreflect.ProviderFromString(providerName)
 	if provider == catalogkind.CatalogProvider_catalog_provider_unspecified {
 		cliprint.PrintError(fmt.Sprintf("unknown cloud provider %q", providerName))
+		os.Exit(1)
+	}
+	lane := providerparity.LaneOf(provider)
+	if lane == providerparity.LaneSources {
+		for _, flag := range []string{"ga-schema", "dispositions", "admissions-dir"} {
+			if cmd.Flags().Changed(flag) {
+				cliprint.PrintError(fmt.Sprintf("--%s does not apply to the %s catalog: it is measured against the upstream definitions its modules install (chart values, CustomResourceDefinitions in %s), not a Terraform schema -- drop the flag",
+					flag, providerName, upstreamschemas.DefaultDir))
+				os.Exit(1)
+			}
+		}
+	} else if gaSchema == "" {
+		cliprint.PrintError(fmt.Sprintf("--ga-schema is required for %s: name the Terraform provider schema its catalog is measured against (e.g. --provider gcp --ga-schema google; the committed schemas are in %s)",
+			providerName, schemaDir))
 		os.Exit(1)
 	}
 	schemas, err := providerparity.LoadSchemas(schemaDir)
@@ -144,8 +181,13 @@ func providerParityHandler(cmd *cobra.Command, _ []string) {
 		return
 	}
 
-	acc, err := providerparity.BuildAccounting(".",
-		provider, schemas, gaSchema, dispositionsPath, admissionsDir)
+	var acc providerparity.Accounting
+	if lane == providerparity.LaneSources {
+		acc, err = providerparity.BuildSourcesAccounting(".", provider, upstreamschemas.DefaultDir)
+	} else {
+		acc, err = providerparity.BuildAccounting(".",
+			provider, schemas, gaSchema, dispositionsPath, admissionsDir)
+	}
 	if err != nil {
 		cliprint.PrintError(fmt.Sprintf("accounting failed: %v", err))
 		os.Exit(1)
@@ -190,6 +232,10 @@ func runProviderParityCheck(findings []providerparity.Finding, baselinePath stri
 }
 
 func printKindAccounting(acc providerparity.Accounting, kind string) {
+	if acc.Lane == providerparity.LaneSources {
+		printSourcesKindAccounting(acc, kind)
+		return
+	}
 	for _, k := range acc.Kinds {
 		if k.Kind != kind {
 			continue
@@ -231,6 +277,10 @@ func printKindAccounting(acc providerparity.Accounting, kind string) {
 }
 
 func printAccountingSummary(acc providerparity.Accounting) {
+	if acc.Lane == providerparity.LaneSources {
+		printSourcesAccountingSummary(acc)
+		return
+	}
 	accounted := 0
 	for _, k := range acc.Kinds {
 		if k.Accounted() {
@@ -271,5 +321,108 @@ func printAccountingSummary(acc providerparity.Accounting) {
 		}
 		fmt.Printf("  %-32s unaccounted=%d uncovered=%d stale=%d of %d args\n",
 			k.Kind, len(k.UnaccountedArgs), len(k.UncoveredSpecFields), len(k.ManifestStale), k.TotalArgs)
+	}
+}
+
+// printSourcesKindAccounting details one Kubernetes kind: what it was
+// measured against, how every upstream setting is accounted, and each open
+// gap with what to do about it.
+func printSourcesKindAccounting(acc providerparity.Accounting, kind string) {
+	for _, k := range acc.Kinds {
+		if k.Kind != kind {
+			continue
+		}
+		manifest := "none yet (iac/" + providerparity.ManifestFileName + " beside the kind's modules)"
+		if k.HasManifest {
+			manifest = "iac/" + providerparity.ManifestFileName
+		}
+		fmt.Printf("%s -- measured against the upstream definitions its module installs\n", k.Kind)
+		fmt.Printf("  judgment: %s\n", manifest)
+		if k.NotMeasured != "" {
+			fmt.Printf("  NOT MEASURED: %s\n", k.NotMeasured)
+			cliprint.PrintError("kind is NOT at total accounting: nothing it installs could be measured yet")
+			os.Exit(1)
+		}
+		for _, s := range k.Sources {
+			fmt.Printf("  measured against: %s\n", s)
+		}
+		for _, res := range k.ExternalResources {
+			fmt.Printf("  external release (no upstream can be named, by recorded judgment): %s\n", res)
+		}
+		fmt.Printf("  upstream settings: %d total = %d matched + %d mapped + %d module-owned + %d excluded + %d unaccounted\n",
+			k.TotalArgs, k.MatchedArgs, k.MappedArgs, k.ModuleOwnedArgs, k.ExcludedArgs, len(k.UnaccountedArgs))
+		for _, gap := range k.SourceGaps {
+			fmt.Printf("  SOURCE gap: %s\n", gap)
+		}
+		for _, setting := range k.UnaccountedArgs {
+			fmt.Printf("  UNACCOUNTED upstream setting: %s\n", setting)
+		}
+		for _, field := range k.UncoveredSpecFields {
+			fmt.Printf("  UNCOVERED spec field: %s\n", field)
+		}
+		for _, stale := range k.ManifestStale {
+			fmt.Printf("  STALE judgment: %s\n", stale)
+		}
+		if k.Accounted() {
+			cliprint.PrintSuccess("kind is at total accounting")
+			return
+		}
+		fmt.Println()
+		if len(k.SourceGaps) > 0 {
+			fmt.Println("  SOURCE gaps: the kind could not be measured against what its module installs -- each line names the fix.")
+		}
+		if len(k.UnaccountedArgs) > 0 {
+			fmt.Printf("  UNACCOUNTED: an upstream setting no spec field reaches -- add the field, map it, or record why it is not offered, in iac/%s.\n", providerparity.ManifestFileName)
+		}
+		if len(k.UncoveredSpecFields) > 0 {
+			fmt.Println("  UNCOVERED: a spec field that reaches no upstream setting -- a missing mapping, a renamed upstream key, or a platform field needing a specExclusions entry.")
+		}
+		if len(k.ManifestStale) > 0 {
+			fmt.Println("  STALE: recorded judgment that no longer governs anything -- delete or correct it.")
+		}
+		cliprint.PrintError("kind is NOT at total accounting")
+		os.Exit(1)
+	}
+	cliprint.PrintError(fmt.Sprintf("kind %q not found in the %s catalog", kind, acc.CloudProvider))
+	os.Exit(1)
+}
+
+// printSourcesAccountingSummary is the Kubernetes catalog at a glance: how
+// many kinds are measured, which are in debt, which cannot be measured yet.
+func printSourcesAccountingSummary(acc providerparity.Accounting) {
+	var measured, accounted int
+	var notMeasured, inDebt []providerparity.KindAccounting
+	for _, k := range acc.Kinds {
+		switch {
+		case k.NotMeasured != "":
+			notMeasured = append(notMeasured, k)
+		case k.Accounted():
+			measured++
+			accounted++
+		default:
+			measured++
+			inDebt = append(inDebt, k)
+		}
+	}
+	fmt.Printf("Provider parity (%s catalog vs the upstream definitions its modules install)\n", acc.CloudProvider)
+	fmt.Printf("  %d of %d kinds measured; %d at total accounting; %d not measured yet\n",
+		measured, len(acc.Kinds), accounted, len(notMeasured))
+	fmt.Printf("  %d upstream definitions measured (stored under %s)\n", len(acc.Sources), upstreamschemas.DefaultDir)
+
+	if len(inDebt) > 0 {
+		fmt.Println("\nKinds in debt (run --kind <Kind> for each gap and its fix):")
+		for _, k := range inDebt {
+			fmt.Printf("  %-40s unaccounted=%d uncovered=%d source-gaps=%d stale=%d of %d upstream settings\n",
+				k.Kind, len(k.UnaccountedArgs), len(k.UncoveredSpecFields), len(k.SourceGaps), len(k.ManifestStale), k.TotalArgs)
+		}
+	}
+	if len(notMeasured) > 0 {
+		fmt.Println("\nNot measured yet (what would make each measurable):")
+		for _, k := range notMeasured {
+			fmt.Printf("  %-40s %s\n", k.Kind, k.NotMeasured)
+		}
+	}
+	if len(inDebt) == 0 && len(notMeasured) == 0 {
+		cliprint.PrintSuccess("every kind is measured and at total accounting")
 	}
 }

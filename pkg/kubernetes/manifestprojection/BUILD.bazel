@@ -30,7 +30,7 @@ go_test(
         "render_test.go",
         "served_schema_test.go",
     ],
-    data = glob(["testdata/**"]),
+    data = ["//pkg/kubernetes/upstreamschemas:definitions"],
     embed = [":manifestprojection"],
     deps = [
         "//catalog/kubernetes/kubernetesgkecomputeclass/v1alpha1",
@@ -38,6 +38,7 @@ go_test(
         "//internal/manifest",
         "//pkg/catalogkindreflect",
         "//pkg/iac/specprojection",
+        "//pkg/kubernetes/upstreamschemas",
         "//pkg/manifestgraph",
         "//shared",
         "//shared/catalogkind",

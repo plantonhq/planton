@@ -131,6 +131,9 @@ type KindAccounting struct {
 	MappedArgs int `json:"mappedArgs"`
 	// ExcludedArgs carry a recorded exclusion.
 	ExcludedArgs int `json:"excludedArgs"`
+	// ModuleOwnedArgs are set by the kind's module itself, by a recorded
+	// moduleOwned judgment.
+	ModuleOwnedArgs int `json:"moduleOwnedArgs,omitempty"`
 	// InternalResources are consumed resources dispositioned as module
 	// plumbing by the manifest.
 	InternalResources []string `json:"internalResources,omitempty"`
@@ -163,13 +166,23 @@ type KindAccounting struct {
 	// ManifestStale are manifest entries referencing surface that no
 	// longer exists (after a pin bump or spec change). Each is a Finding.
 	ManifestStale []string `json:"manifestStale,omitempty"`
+	// NotMeasured (the sources lane) says why a kind has no upstream
+	// definition to be measured against; the kind's one Finding.
+	NotMeasured string `json:"notMeasured,omitempty"`
+	// Sources (the sources lane) are the pins of the upstream definitions
+	// the kind was measured against.
+	Sources []string `json:"sources,omitempty"`
+	// SourceGaps (the sources lane) are the lane's own findings for the
+	// kind: a definition missing from the store, a stale pin, a release
+	// whose chart the module does not name. Each is a Finding.
+	SourceGaps []string `json:"sourceGaps,omitempty"`
 }
 
 // Accounted reports whether the kind is at total accounting.
 func (k KindAccounting) Accounted() bool {
-	return !k.MissingModule &&
+	return !k.MissingModule && k.NotMeasured == "" &&
 		len(k.UnaccountedArgs) == 0 && len(k.UncoveredSpecFields) == 0 &&
-		len(k.ManifestStale) == 0 && len(k.AdmissionGaps) == 0
+		len(k.ManifestStale) == 0 && len(k.AdmissionGaps) == 0 && len(k.SourceGaps) == 0
 }
 
 // ResourceDisposition is one GA resource's recorded breadth judgment.
@@ -186,6 +199,13 @@ type ResourceDisposition struct {
 // every gap surfaced as a Finding.
 type Accounting struct {
 	CloudProvider string `json:"cloudProvider"`
+	// Lane is how the provider's depth is measured: LaneTerraform against
+	// a pinned Terraform provider schema, LaneSources against the upstream
+	// definitions each kind's module installs (the Kubernetes catalog).
+	Lane string `json:"lane"`
+	// Sources (the sources lane) are the pins of every upstream definition
+	// the catalog was measured against, sorted.
+	Sources []string `json:"sources,omitempty"`
 	// GASchema/GASchemaVersion name the parity baseline the accounting ran
 	// against. Secondary-channel capability (google-beta) enters per kind
 	// through the admission list below; an admitted resource is
@@ -333,6 +353,7 @@ func buildAccounting(cloudProvider string, spec []KindCensus, modules []ModuleCe
 
 	acc := Accounting{
 		CloudProvider:     cloudProvider,
+		Lane:              LaneTerraform,
 		GASchema:          gaSchema,
 		GASchemaVersion:   schemas[gaSchema].Version,
 		Admissions:        admissions,
@@ -391,21 +412,7 @@ func buildAccounting(cloudProvider string, spec []KindCensus, modules []ModuleCe
 		}
 		ka := accountKind(m, specPaths[m.Kind], manifestOnly[m.Kind], schemas, schemaNames, gaSchema, manifests[m.Kind] != nil, manifest, admittedByKind[m.Kind])
 		acc.Kinds = append(acc.Kinds, ka)
-		key := "kind:" + m.Kind
-		for _, gap := range ka.AdmissionGaps {
-			acc.Findings = append(acc.Findings, Finding{key, gap})
-		}
-		for _, arg := range ka.UnaccountedArgs {
-			acc.Findings = append(acc.Findings, Finding{key,
-				fmt.Sprintf("unaccounted provider argument %s -- match it, map it, or exclude it with a reason in the kind's %s", arg, ManifestFileName)})
-		}
-		for _, field := range ka.UncoveredSpecFields {
-			acc.Findings = append(acc.Findings, Finding{key,
-				fmt.Sprintf("spec field %s reaches no provider argument -- reverse drift, a missing mapping, or a platform field needing a specExclusions entry", field)})
-		}
-		for _, stale := range ka.ManifestStale {
-			acc.Findings = append(acc.Findings, Finding{key, stale})
-		}
+		acc.Findings = append(acc.Findings, kindFindings(ka, "provider argument")...)
 	}
 
 	// Breadth: every GA resource carries exactly one disposition.
@@ -478,13 +485,41 @@ func buildAccounting(cloudProvider string, spec []KindCensus, modules []ModuleCe
 		}
 	}
 
-	sort.Slice(acc.Findings, func(i, j int) bool {
-		if acc.Findings[i].BaselineKey != acc.Findings[j].BaselineKey {
-			return acc.Findings[i].BaselineKey < acc.Findings[j].BaselineKey
-		}
-		return acc.Findings[i].Detail < acc.Findings[j].Detail
-	})
+	sortFindings(acc.Findings)
 	return acc
+}
+
+// kindFindings turns one kind's depth accounting into its Findings, in both
+// lanes' words: surface names what the kind is measured against ("provider
+// argument" in the Terraform lane, "upstream setting" in the sources lane).
+func kindFindings(ka KindAccounting, surface string) []Finding {
+	key := "kind:" + ka.Kind
+	var out []Finding
+	for _, gap := range ka.AdmissionGaps {
+		out = append(out, Finding{key, gap})
+	}
+	for _, arg := range ka.UnaccountedArgs {
+		out = append(out, Finding{key,
+			fmt.Sprintf("unaccounted %s %s -- match it, map it, or record why it is not offered, in the kind's %s", surface, arg, ManifestFileName)})
+	}
+	for _, field := range ka.UncoveredSpecFields {
+		out = append(out, Finding{key,
+			fmt.Sprintf("spec field %s reaches no %s -- reverse drift, a missing mapping, or a platform field needing a specExclusions entry", field, surface)})
+	}
+	for _, stale := range ka.ManifestStale {
+		out = append(out, Finding{key, stale})
+	}
+	return out
+}
+
+// sortFindings orders findings by baseline key, then detail.
+func sortFindings(f []Finding) {
+	sort.Slice(f, func(i, j int) bool {
+		if f[i].BaselineKey != f[j].BaselineKey {
+			return f[i].BaselineKey < f[j].BaselineKey
+		}
+		return f[i].Detail < f[j].Detail
+	})
 }
 
 // argMatcher applies one resource's recorded judgment: exclusions first
@@ -496,6 +531,7 @@ type argMatcher struct {
 	specRoot   string
 	mappings   []Mapping // sorted by arg length, longest first
 	exclusions []string  // arg paths; each excludes itself and its subtree
+	owned      []string  // module-owned arg paths; each covers itself and its subtree
 }
 
 func newArgMatcher(rm *ResourceManifest) argMatcher {
@@ -511,7 +547,21 @@ func newArgMatcher(rm *ResourceManifest) argMatcher {
 	for _, ex := range rm.Exclusions {
 		m.exclusions = append(m.exclusions, ex.Arg)
 	}
+	for _, own := range rm.ModuleOwned {
+		m.owned = append(m.owned, own.Arg)
+	}
 	return m
+}
+
+// moduleOwned reports whether an argument is one the module sets itself, by
+// a recorded moduleOwned entry naming it or a subtree holding it.
+func (m argMatcher) moduleOwned(argPath string) bool {
+	for _, own := range m.owned {
+		if argPath == own || strings.HasPrefix(argPath, own+".") {
+			return true
+		}
+	}
+	return false
 }
 
 // excluded reports whether an argument is covered by a recorded exclusion,
@@ -711,6 +761,10 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 			}
 			argPaths[arg.Path] = true
 			ka.TotalArgs++
+			if matcher.moduleOwned(arg.Path) {
+				ka.ModuleOwnedArgs++
+				continue
+			}
 			if matcher.excluded(arg.Path) {
 				ka.ExcludedArgs++
 				continue
@@ -780,6 +834,12 @@ func accountKind(m ModuleCensus, kindSpecPaths, manifestOnlyPaths []string, sche
 			if !underPath(sortedArgs, ex.Arg) {
 				ka.ManifestStale = append(ka.ManifestStale,
 					fmt.Sprintf("%s: exclusion %s matches no configurable argument at the pin -- remove it", res, ex.Arg))
+			}
+		}
+		for _, own := range rm.ModuleOwned {
+			if !underPath(sortedArgs, own.Arg) {
+				ka.ManifestStale = append(ka.ManifestStale,
+					fmt.Sprintf("%s: moduleOwned %s matches no configurable argument at the pin -- remove it", res, own.Arg))
 			}
 		}
 	}

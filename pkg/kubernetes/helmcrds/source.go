@@ -222,33 +222,57 @@ type CRD struct {
 	YAML string
 }
 
-// Derive produces the stamped CRD set for a source under a policy: render or
-// fetch, split on document separators, keep only CustomResourceDefinitions,
-// decide ownership, apply the policy, stamp each owned CRD. The release name
-// and namespace are the identity the render runs under, so release-derived
+// Upstream returns the CustomResourceDefinitions a source carries exactly as
+// upstream ships them at its version: rendered from the chart (its crds/
+// directories, subcharts included, and its templates under the source's
+// values) or fetched from the bundle, split on document separators, kept only
+// where the document is a CustomResourceDefinition, and sorted by name. No
+// ownership is decided and nothing is stamped: it is the derivation's first
+// half, and what the committed upstream definitions store
+// (pkg/kubernetes/upstreamschemas) records. The release name and namespace
+// are the identity a chart renders under, as in Derive.
+func Upstream(ctx context.Context, src Source, releaseName, namespace string) ([]CRD, error) {
+	candidates, err := upstream(ctx, src, releaseName, namespace)
+	if err != nil {
+		return nil, err
+	}
+	crds := make([]CRD, 0, len(candidates))
+	for _, candidate := range candidates {
+		crds = append(crds, candidate.CRD)
+	}
+	return crds, nil
+}
+
+// upstream is Upstream with the two facts ownership turns on still attached
+// to each definition: which Helm surface it came from and whether the chart
+// marked it to be kept.
+func upstream(ctx context.Context, src Source, releaseName, namespace string) ([]crdDocument, error) {
+	if err := src.validate(); err != nil {
+		return nil, err
+	}
+	if src.IsBundle() {
+		documents, err := fetchBundle(ctx, src)
+		if err != nil {
+			return nil, err
+		}
+		return filterCRDs(documents, nil)
+	}
+	rendered, err := render(src, releaseName, namespace)
+	if err != nil {
+		return nil, err
+	}
+	return filterCRDs(rendered.documents, rendered.directoryNames)
+}
+
+// Derive produces the stamped CRD set for a source under a policy: the
+// upstream definitions (Upstream: render or fetch, split on document
+// separators, keep only CustomResourceDefinitions), then ownership decided,
+// the policy applied, and each owned CRD stamped. The release name and
+// namespace are the identity the render runs under, so release-derived
 // values inside a CRD (a conversion-webhook service, an inject-ca-from
 // annotation) come out pointing at the real release.
 func Derive(ctx context.Context, src Source, policy Policy, releaseName, namespace string) (Derived, error) {
-	if err := src.validate(); err != nil {
-		return Derived{}, err
-	}
-	var candidates []crdDocument
-	var err error
-	if src.IsBundle() {
-		var documents []string
-		documents, err = fetchBundle(ctx, src)
-		if err != nil {
-			return Derived{}, err
-		}
-		candidates, err = filterCRDs(documents, nil)
-	} else {
-		var rendered renderResult
-		rendered, err = render(src, releaseName, namespace)
-		if err != nil {
-			return Derived{}, err
-		}
-		candidates, err = filterCRDs(rendered.documents, rendered.directoryNames)
-	}
+	candidates, err := upstream(ctx, src, releaseName, namespace)
 	if err != nil {
 		return Derived{}, err
 	}

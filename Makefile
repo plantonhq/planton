@@ -386,10 +386,29 @@ generate-provider-schemas:
 		--provider 'auth0=auth0/auth0' \
 		--provider 'stripe=stripe/stripe'
 
-# Regenerate every committed public parity page (catalog/<provider>/terraform-parity.md)
-# from the accounting. Each page embeds its own generation parameters, so this
-# target needs no per-provider configuration; a provider enrolls its first page
-# with `planton provider-parity --provider <p> --ga-schema <s> --write-report`.
+# Regenerates pkg/kubernetes/upstreamschemas/definitions/ -- the upstream
+# documents the Kubernetes catalog is measured against: the values (and
+# values schema) of every chart a module's helm_release installs, and the
+# CustomResourceDefinition of every projection kind the store holds, from
+# what its installer installs. A projection kind's definition is added once
+# its spec mirrors it: `make generate-kubernetes-schemas KIND=<Kind>`. No
+# version is chosen here: each comes from what the module installs when the
+# manifest sets nothing, so moving a module's pin and re-running replaces the
+# older release's files (never accumulates them). Served definitions (no
+# installer, such as GKE's ComputeClass) are captured by hand and kept as
+# they are. Requires network access to the chart repositories and release
+# hosts. Deterministic: unchanged pins rewrite byte-identical files.
+.PHONY: generate-kubernetes-schemas
+generate-kubernetes-schemas:
+	go run ./pkg/providerparity/kubernetesdistiller $(if $(KIND),--add $(KIND))
+
+# Regenerate every committed public parity page (catalog/<provider>/terraform-parity.md,
+# and catalog/kubernetes/kubernetes-parity.md for the Kubernetes catalog) from the
+# accounting. Each page embeds its own generation parameters, so this target needs
+# no per-provider configuration; a provider enrolls its first page with
+# `planton provider-parity --provider <p> --ga-schema <s> --write-report`
+# (`--provider kubernetes --write-report` for the Kubernetes catalog, which takes no
+# GA schema).
 .PHONY: generate-provider-parity-report
 generate-provider-parity-report:
 	PLANTON_REGEN_PROVIDERPARITY_REPORT=1 go test -count=1 ./pkg/providerparity/ -run TestPublicReportDrift

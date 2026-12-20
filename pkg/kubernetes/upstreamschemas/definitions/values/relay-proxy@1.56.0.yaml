@@ -1,0 +1,171 @@
+# upstream: chart:https://charts.gofeatureflag.org/relay-proxy@1.56.0
+# document: values
+# relay-proxy's values.yaml at chart version 1.56.0, from
+# https://charts.gofeatureflag.org, as the module installs it. Written by
+# `make generate-kubernetes-schemas`; never edit by hand.
+
+relayproxy:
+  # -- GO Feature Flag relay proxy configuration as string (accept template). If monitoringPort is specified in the config (either as "monitoringPort: 1032" or "server.monitoringPort: 1032"), it will be exposed as a separate port and used for liveness and readiness probes instead of the main HTTP port. Example: add "monitoringPort: 1032" or "server.monitoringPort: 1032" to your config to enable separate monitoring port.
+  config: | # This is a configuration example for the relay-proxy
+    server:
+      mode: http
+      port: 1031
+    pollingInterval: 1000
+    startWithRetrieverError: false
+    logLevel: info
+    retriever:
+      kind: http
+      url: https://raw.githubusercontent.com/thomaspoignant/go-feature-flag/main/examples/retriever_file/flags.goff.yaml
+    exporter:
+      kind: log
+    enableSwagger: true
+#    envVariablePrefix: "GOFFPROXY_"
+# -- Environment variables to pass to the relay proxy
+env: {}
+# Examples:
+# SERVER_PORT: 1032
+#
+# ENV_VARIABLE_FROM_SECRET:
+#   valueFrom:
+#     secretKeyRef:
+#       name: my-secret-name
+#       key: my-secret-key
+
+# -- The number of replicas to create for the deployment
+replicaCount: 1
+
+image:
+  # -- The image repository to pull from.
+  # The same images are mirrored to the GitHub Container Registry, set this to
+  # `ghcr.io/go-feature-flag/go-feature-flag` to pull from there instead
+  # (mirrored images are only available for the versions released after v1.55.1).
+  repository: gofeatureflag/go-feature-flag
+  # -- The image is pulled only if it is not already present locally
+  pullPolicy: IfNotPresent
+  # -- Overrides the image tag whose default is the chart appVersion
+  tag: ""
+  # -- Use the FIPS 140-3 validated image variant (appends the `-fips` suffix to the tag, available since v1.54.0)
+  fips: false
+
+# -- Specify imagePullSecrets to be used for the deployment
+imagePullSecrets: []
+# -- replaces the name of the chart in the Chart.yaml file
+nameOverride: ""
+# -- Completely override the deployment name for kubernetes objects
+fullnameOverride: ""
+
+serviceAccount:
+  # -- Specifies whether a service account should be created
+  create: true
+  # -- Annotations to add to the service account
+  annotations: {}
+  # -- The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+pdb:
+  enable: false
+  minAvailable: 1
+
+# -- Pod annotations to add to the deployment
+podAnnotations: {}
+
+# -- Additional labels to add to all resources
+commonLabels: {}
+
+# -- Additional labels to add to pods
+podLabels: {}
+
+# -- A security context defines privilege and access control settings for a Pod
+podSecurityContext: {}
+# fsGroup: 2000
+
+# -- A security context defines privilege and access control settings for a Container
+securityContext: {}
+# capabilities:
+#   drop:
+#   - ALL
+# readOnlyRootFilesystem: true
+# runAsNonRoot: true
+# runAsUser: 1000
+
+service:
+  # -- The type of service to create
+  type: ClusterIP
+  # -- The port to expose on the service
+  port: 1031
+
+# -- Ingress configuration
+ingress:
+  # -- Enable ingress
+  enabled: false
+  # -- Ingress class name
+  className: ""
+  # -- Annotations to add to the ingress
+  annotations: {}
+  # kubernetes.io/ingress.class: nginx
+  # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+resources:
+  requests:
+    # -- The amount of memory to request for the container
+    memory: "128Mi"
+    # -- The amount of cpu to request for the container
+    cpu: "500m"
+
+# -- automatically scale the deployment up and down based on observed CPU and memory utilization
+autoscaling:
+  # -- enable autoscaling
+  enabled: false
+  # -- min replicas to scale to
+  minReplicas: 1
+  # -- max replicas to scale to
+  maxReplicas: 100
+  # -- target CPU utilization percentage to spin up new pods
+  targetCPUUtilizationPercentage: 80
+  # -- target memory utilization percentage to spin up new pods
+  targetMemoryUtilizationPercentage: 80
+
+# -- Node labels for pod assignment
+nodeSelector: {}
+
+# -- Tolerations for pod assignment
+tolerations: []
+
+# -- Affinity settings for pod assignment to nodes
+affinity: {}
+
+# -- Array of extra objects to deploy with the release (evaluated as a template)
+extraManifests: []
+#  - kind: Role
+#    apiVersion: rbac.authorization.k8s.io/v1
+#    metadata:
+#      name: feature-flags-relay-proxy
+#      namespace: "{{ .Release.Namespace }}"
+#    rules:
+#      - apiGroups: [""]
+#        resources:
+#          - configmaps
+#        verbs:
+#          - get
+#  - kind: RoleBinding
+#    apiVersion: rbac.authorization.k8s.io/v1
+#    metadata:
+#      name: feature-flags-relay-proxy
+#      namespace: "{{ .Release.Namespace }}"
+#    subjects:
+#    - kind: ServiceAccount
+#      name: feature-flags-relay-proxy
+#    roleRef:
+#      kind: Role
+#      name: feature-flags-relay-proxy
+#      apiGroup: ""

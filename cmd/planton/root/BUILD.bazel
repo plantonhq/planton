@@ -69,6 +69,7 @@ go_library(
         "//pkg/infrachart/validatecmd",
         "//pkg/kubernetes/execcredential",
         "//pkg/kubernetes/kubecontext",
+        "//pkg/kubernetes/upstreamschemas",
         "//pkg/kustomize/builder",
         "//pkg/outputs",
         "//pkg/protobufyaml",

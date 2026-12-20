@@ -24,6 +24,7 @@ on:
     paths:
       - 'catalog/**'
       - 'pkg/providerparity/**'
+      - 'pkg/kubernetes/upstreamschemas/**'
       - '.github/workflows/lint.provider-parity.yaml'
   push:
     branches:
@@ -31,6 +32,7 @@ on:
     paths:
       - 'catalog/**'
       - 'pkg/providerparity/**'
+      - 'pkg/kubernetes/upstreamschemas/**'
       - '.github/workflows/lint.provider-parity.yaml'
 
 permissions:

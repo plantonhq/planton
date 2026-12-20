@@ -24,8 +24,8 @@ import (
 
 // The mirror test proves a projection kind's spec has the custom resource's
 // keys. This test proves the bytes the engines actually send are accepted:
-// every e2e scenario and the full-surface e2e/manifest.yaml of each kind with a
-// pinned definition is rendered through the projection both engines apply, and
+// every e2e scenario and the full-surface e2e/manifest.yaml of each kind whose
+// definition is in the upstream definitions store is rendered through the projection both engines apply, and
 // the object is run through the API server's own structural-schema code
 // (k8s.io/apiextensions-apiserver) -- pruning, which must remove nothing, and
 // OpenAPI validation, which must find nothing. A value the projection writes in
@@ -46,23 +46,12 @@ func TestProjection_RenderedExamplesValidateAgainstServedSchema(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "catalog")); err != nil {
 		t.Skip("catalog source tree not present (bazel sandbox); runs under go test and the lint.manifest-projection lane")
 	}
-	paths, err := filepath.Glob(filepath.Join(pinnedSchemasDir, "*.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, path := range paths {
+	for _, def := range projectionDefinitions(t) {
+		path, kind, version := def.doc.Path, def.kind, def.version
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			var crd apiextensionsv1.CustomResourceDefinition
-			raw, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := yaml.Unmarshal(raw, &crd); err != nil {
+			if err := yaml.Unmarshal(def.doc.Body, &crd); err != nil {
 				t.Fatalf("parse %s: %v", path, err)
-			}
-			kind, version, ok := projectionKindFor(crd.Spec.Group, crd.Spec.Names.Kind)
-			if !ok {
-				t.Fatalf("%s pins %s/%s, which no projection kind applies", path, crd.Spec.Group, crd.Spec.Names.Kind)
 			}
 			structural, validator := servedSchema(t, &crd, version)
 

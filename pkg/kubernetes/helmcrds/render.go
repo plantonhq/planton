@@ -5,6 +5,7 @@ import (
 
 	"github.com/pkg/errors"
 	"helm.sh/helm/v3/pkg/action"
+	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/chart/loader"
 	"helm.sh/helm/v3/pkg/chartutil"
 	"helm.sh/helm/v3/pkg/cli"
@@ -25,30 +26,17 @@ type renderResult struct {
 // returns every rendered document: the templated body AND the chart's crds/
 // directory (a kind may ship its CRDs on either surface). Nothing touches a
 // cluster; the render only needs the chart repository, which the release
-// install needs anyway.
-//
-// The Helm environment (repository config and cache) is deliberately the
-// process's own, not an isolated one: the release install runs in the same
-// environment, so a stale local repository entry must fail the render exactly
-// as it would fail the install, and the Failure text carries the remedy.
+// install needs anyway. The chart is fetched as loadChart says.
 func render(src Source, releaseName, namespace string) (renderResult, error) {
-	settings := cli.New()
-	cfg := new(action.Configuration)
-	registryClient, err := registry.NewClient()
+	install, err := newInstall(src)
 	if err != nil {
-		return renderResult{}, errors.Wrap(err, "failed to create the Helm registry client")
+		return renderResult{}, err
 	}
-	cfg.RegistryClient = registryClient
-
-	install := action.NewInstall(cfg)
 	install.DryRun = true
 	install.ClientOnly = true
 	install.IncludeCRDs = true
 	install.ReleaseName = releaseName
 	install.Namespace = namespace
-	install.ChartPathOptions.Version = src.Version
-	install.ChartPathOptions.Username = src.Username
-	install.ChartPathOptions.Password = src.Password
 	if len(src.APIVersions) > 0 {
 		install.APIVersions = chartutil.VersionSet(src.APIVersions)
 	}
@@ -60,22 +48,9 @@ func render(src Source, releaseName, namespace string) (renderResult, error) {
 		install.KubeVersion = kubeVersion
 	}
 
-	// OCI charts are addressed by a single reference; HTTP charts by
-	// repository URL plus name. Helm's own CLI makes the same split.
-	chartRef := src.Chart
-	if strings.HasPrefix(src.Repository, "oci://") {
-		chartRef = strings.TrimSuffix(src.Repository, "/") + "/" + src.Chart
-	} else {
-		install.ChartPathOptions.RepoURL = src.Repository
-	}
-
-	chartPath, err := install.ChartPathOptions.LocateChart(chartRef, settings)
+	chrt, err := loadChart(install, src)
 	if err != nil {
-		return renderResult{}, classifyLocateError(src, err)
-	}
-	chrt, err := loader.Load(chartPath)
-	if err != nil {
-		return renderResult{}, renderFailure(src, err)
+		return renderResult{}, err
 	}
 
 	values, err := mergeValueDocuments(append(append([]string{}, src.Values...), src.CRDOverride))
@@ -102,6 +77,50 @@ func render(src Source, releaseName, namespace string) (renderResult, error) {
 		}
 	}
 	return renderResult{documents: splitDocuments(release.Manifest), directoryNames: directoryNames}, nil
+}
+
+// newInstall is the Helm client every chart fetch goes through, carrying the
+// source's version and credentials: the same SDK path the release install
+// takes, so a chart that cannot be fetched here cannot be installed either.
+func newInstall(src Source) (*action.Install, error) {
+	cfg := new(action.Configuration)
+	registryClient, err := registry.NewClient()
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to create the Helm registry client")
+	}
+	cfg.RegistryClient = registryClient
+	install := action.NewInstall(cfg)
+	install.ChartPathOptions.Version = src.Version
+	install.ChartPathOptions.Username = src.Username
+	install.ChartPathOptions.Password = src.Password
+	return install, nil
+}
+
+// loadChart locates the source's chart at its version (downloading it into
+// the process's Helm cache) and loads it.
+//
+// The Helm environment (repository config and cache) is deliberately the
+// process's own, not an isolated one: the release install runs in the same
+// environment, so a stale local repository entry must fail here exactly as it
+// would fail the install, and the Failure text carries the remedy.
+func loadChart(install *action.Install, src Source) (*chart.Chart, error) {
+	// OCI charts are addressed by a single reference; HTTP charts by
+	// repository URL plus name. Helm's own CLI makes the same split.
+	chartRef := src.Chart
+	if strings.HasPrefix(src.Repository, "oci://") {
+		chartRef = strings.TrimSuffix(src.Repository, "/") + "/" + src.Chart
+	} else {
+		install.ChartPathOptions.RepoURL = src.Repository
+	}
+	chartPath, err := install.ChartPathOptions.LocateChart(chartRef, cli.New())
+	if err != nil {
+		return nil, classifyLocateError(src, err)
+	}
+	chrt, err := loader.Load(chartPath)
+	if err != nil {
+		return nil, renderFailure(src, err)
+	}
+	return chrt, nil
 }
 
 // mergeValueDocuments applies helm -f semantics: later documents override

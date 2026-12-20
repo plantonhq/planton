@@ -4,6 +4,7 @@
 package providerparity
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,9 +32,14 @@ func TestRenderPublicReport_Hermetic(t *testing.T) {
 		t.Fatal("render is not deterministic")
 	}
 
-	providerName, gaSchema, err := ParseReportParams(page)
-	if err != nil || providerName != "gcp" || gaSchema != "google" {
-		t.Errorf("embedded parameters = %q/%q (%v), want gcp/google", providerName, gaSchema, err)
+	params, err := ParseReportParams(page)
+	if want := (ReportParams{Provider: "gcp", Lane: LaneTerraform, GASchema: "google"}); err != nil || params != want {
+		t.Errorf("embedded parameters = %+v (%v), want %+v", params, err, want)
+	}
+	// The Terraform lane's line is unchanged byte for byte: every committed
+	// page carries it.
+	if !strings.Contains(page, "\n     parameters: provider=gcp ga-schema=google\n") {
+		t.Error("the Terraform lane's parameters line changed shape")
 	}
 
 	for _, want := range []string{
@@ -92,11 +98,92 @@ func TestRenderPublicReport_BaselineListsOnlyOwnSchemas(t *testing.T) {
 	}
 }
 
-// TestPublicReportDrift freezes the committed parity report pages: each
-// catalog/<provider>/terraform-parity.md must be byte-identical to a fresh
-// render from the tree, so the page can never be hand-edited or go stale.
-// Each page embeds its own generation parameters, so enrollment is file
-// presence -- no per-provider configuration here. Regenerate with
+// sourcesFixture is a small fabricated sources-lane accounting: one kind
+// at total accounting and proven, one in debt with more gaps than the page
+// lists, one not measured.
+func sourcesFixture() (Accounting, map[string]E2EProof) {
+	const chart = "chart:https://charts.example.com/widget-operator@1.2.3"
+	const bundle = "bundle:https://example.com/releases/download/{{version}}/gadget.yaml@v0.4.0"
+	var unaccounted []string
+	for i := 0; i < sourcesGapListCap+5; i++ {
+		unaccounted = append(unaccounted, fmt.Sprintf("values:widget-operator: setting%03d", i))
+	}
+	acc := Accounting{
+		CloudProvider: "kubernetes",
+		Lane:          LaneSources,
+		Sources:       []string{bundle, chart},
+		Kinds: []KindAccounting{
+			{Kind: "KubernetesGadget", HasManifest: true, Sources: []string{bundle},
+				TotalArgs: 10, MatchedArgs: 6, MappedArgs: 2, ModuleOwnedArgs: 1, ExcludedArgs: 1},
+			{Kind: "KubernetesPlain", NotMeasured: "core kinds wait for the shared core/v1 types | soon"},
+			{Kind: "KubernetesWidget", HasManifest: true, Sources: []string{chart},
+				TotalArgs: 80, MatchedArgs: 20, UnaccountedArgs: unaccounted,
+				UncoveredSpecFields: []string{"spec.replicas"},
+				SourceGaps:          []string{"stale pin: helm_release.widget installs widget-operator@1.2.4"}},
+		},
+	}
+	proofs := map[string]E2EProof{
+		"KubernetesGadget": {Green: true, Engines: []string{"pulumi", "terraform"}},
+	}
+	return acc, proofs
+}
+
+// TestRenderSourcesReport_Hermetic proves the sources lane's page over a
+// fabricated accounting: deterministic bytes, parameters that round-trip
+// through ParseReportParams, the honest claim language, the pins and depth
+// tables, the capped gap list, and the not-measured table.
+func TestRenderSourcesReport_Hermetic(t *testing.T) {
+	acc, proofs := sourcesFixture()
+	page := RenderSourcesReport(acc, proofs)
+	if page != RenderSourcesReport(acc, proofs) {
+		t.Fatal("render is not deterministic")
+	}
+
+	params, err := ParseReportParams(page)
+	if want := (ReportParams{Provider: "kubernetes", Lane: LaneSources}); err != nil || params != want {
+		t.Errorf("embedded parameters = %+v (%v), want %+v", params, err, want)
+	}
+
+	for _, want := range []string{
+		"GENERATED FILE -- DO NOT EDIT",
+		"\n     parameters: provider=kubernetes lane=sources\n",
+		"Regenerate: make generate-provider-parity-report",
+		"built for 100% parity",
+		"**2 of 3 kinds measured; 1 at total accounting; 1 proven live.**",
+		"| Helm chart | `https://charts.example.com/widget-operator` | `1.2.3` | 1 |",
+		"| Release manifests | `https://example.com/releases/download/{{version}}/gadget.yaml` | `v0.4.0` | 1 |",
+		"| KubernetesGadget | `gadget.yaml@v0.4.0` | 10 | 6 | 2 | 1 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |",
+		"| KubernetesWidget | `widget-operator@1.2.3` | 80 | 20 | 0 | 0 | 0 | 55 | 1 | ❌ | — |",
+		"<details><summary>KubernetesWidget — 57 gaps</summary>",
+		"- stale pin: helm_release.widget installs widget-operator@1.2.4",
+		"- unaccounted upstream setting `values:widget-operator: setting000`",
+		"and 7 more — run `planton provider-parity --provider kubernetes --kind KubernetesWidget`",
+		"| KubernetesPlain | core kinds wait for the shared core/v1 types \\| soon |",
+		"Breadth is demand-driven for Kubernetes",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("rendered page misses %q", want)
+		}
+	}
+	// The gap list stops at the cap; the rest are named by count.
+	if !strings.Contains(page, "setting048`") || strings.Contains(page, "setting049") {
+		t.Error("gap list does not stop at its cap")
+	}
+	// A kind at total accounting has no gap block; a kind not measured is
+	// never in the depth table.
+	for _, absent := range []string{"<summary>KubernetesGadget", "| KubernetesPlain | —"} {
+		if strings.Contains(page, absent) {
+			t.Errorf("rendered page carries %q", absent)
+		}
+	}
+}
+
+// TestPublicReportDrift freezes the committed parity report pages: every
+// enrolled provider's page (terraform-parity.md, or the sources lane's
+// <provider>-parity.md) must be byte-identical to a fresh render from the
+// tree, so the page can never be hand-edited or go stale. Each page embeds
+// its own generation parameters, so enrollment is file presence -- no
+// per-provider configuration here. Regenerate with
 // PLANTON_REGEN_PROVIDERPARITY_REPORT=1 (the Makefile's
 // generate-provider-parity-report target).
 func TestPublicReportDrift(t *testing.T) {
@@ -104,37 +191,24 @@ func TestPublicReportDrift(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, catalogRoot)); err != nil {
 		t.Skip("catalog source tree not present (bazel sandbox); runs under go test")
 	}
-	pages, err := filepath.Glob(filepath.Join(root, catalogRoot, "*", PublicReportFileName))
+	enrollments, err := DiscoverEnrollments(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pages) == 0 {
+	if len(enrollments) == 0 {
 		t.Skip("no committed parity report pages yet")
 	}
 	schemas, err := LoadSchemas("schemas")
 	if err != nil {
 		t.Fatalf("committed schemas: %v", err)
 	}
-	for _, page := range pages {
+	for _, e := range enrollments {
+		page := filepath.Join(root, PublicReportPath(e.Provider))
 		committed, err := os.ReadFile(page)
 		if err != nil {
 			t.Fatal(err)
 		}
-		providerName, gaSchema, err := ParseReportParams(string(committed))
-		if err != nil {
-			t.Errorf("%s: %v", page, err)
-			continue
-		}
-		if dir := filepath.Base(filepath.Dir(page)); dir != providerName {
-			t.Errorf("%s: embedded provider %q does not match its directory %q", page, providerName, dir)
-			continue
-		}
-		provider, err := providerFromName(providerName)
-		if err != nil {
-			t.Errorf("%s: %v", page, err)
-			continue
-		}
-		fresh, err := GeneratePublicReport(root, provider, schemas, gaSchema, "", "")
+		fresh, err := GeneratePublicReport(root, e.Provider, schemas, e.GASchema, "", "")
 		if err != nil {
 			t.Errorf("%s: regenerating: %v", page, err)
 			continue

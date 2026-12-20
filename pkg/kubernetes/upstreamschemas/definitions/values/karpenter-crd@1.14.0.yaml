@@ -1,0 +1,8 @@
+# upstream: chart:oci://public.ecr.aws/karpenter/karpenter-crd@1.14.0
+# document: values
+# karpenter-crd's values.yaml at chart version 1.14.0, from
+# oci://public.ecr.aws/karpenter, as the module installs it. Written by
+# `make generate-kubernetes-schemas`; never edit by hand.
+
+# -- Additional annotations for the custom resource definitions.
+additionalAnnotations: {}

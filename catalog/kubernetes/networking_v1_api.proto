@@ -10,10 +10,10 @@ import "shared/options/options.proto";
 // kinds that mirror a custom resource embedding NetworkPolicy rules: the
 // ingress and egress rules, their peers, IP blocks and ports. Translated from
 // k8s.io/api v0.37.1 (Kubernetes 1.37), field for field, as agent-sandbox
-// v1.0.7's SandboxTemplate serves them (its pinned definition under
-// pkg/kubernetes/manifestprojection/testdata/schemas holds every key here to
-// the served schema). The label selectors are apimachinery's, from
-// `core_v1_api.proto`.
+// v1.0.7's SandboxTemplate serves them (its definition in the upstream
+// definitions store, pkg/kubernetes/upstreamschemas/definitions/crds, holds
+// every key here to the served schema). The label selectors are
+// apimachinery's, from `core_v1_api.proto`.
 //
 // This is not the curated `KubernetesNetworkPolicy` kind's model, which
 // renames keys and abstracts for a standalone policy. Every message here is

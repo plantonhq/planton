@@ -1,0 +1,194 @@
+# upstream: chart:oci://ghcr.io/plantonhq/charts/planton-runner@0.14.0
+# document: values
+# planton-runner's values.yaml at chart version 0.14.0, from
+# oci://ghcr.io/plantonhq/charts, as the module installs it. Written by
+# `make generate-kubernetes-schemas`; never edit by hand.
+
+# -- Planton Runner Helm Chart values.
+# See README.md for full documentation.
+
+image:
+  # -- Container image repository.
+  repository: ghcr.io/plantonhq/planton/runner
+  # -- Container image tag: the runner release this pod runs. Empty falls back
+  # to the chart's appVersion, the runner line this chart was validated
+  # against; the KubernetesPlantonRunner kind always sets it to the release
+  # the enrolling instance runs (a runner and its control plane move together).
+  tag: ""
+  # -- Image pull policy.
+  pullPolicy: IfNotPresent
+
+# -- Optional image pull secrets for private registries.
+imagePullSecrets: []
+
+# -- Override the release name prefix used in resource names.
+nameOverride: ""
+# -- Override the full resource name (disables prefix generation).
+fullnameOverride: ""
+
+# Runner enrollment -- the runner token that authorizes this runner to JOIN
+# the control plane. The token is never the runner's identity: on first boot
+# the runner presents it to the public join door, registers itself, and
+# receives its own individually revocable identity document, which it
+# persists on the pod's identity volume. Create a token with:
+#   planton runner token create <token-name>
+enrollment:
+  # -- The runner token (prt_ prefixed). Required unless existingSecret is set.
+  # Provide via: helm install ... --set enrollment.token=prt_...
+  token: ""
+
+  # -- The runner's name in your organization. The runner registers itself
+  # under this name on arrival. Empty uses the Helm release name.
+  runnerName: ""
+
+  # -- Control-plane gRPC endpoint the runner joins (host:port). Empty uses
+  # the runner's built-in hosted default (api.live.planton.ai:443); set it
+  # for self-hosted or local instances.
+  endpoint: ""
+
+  # -- Use a pre-existing Kubernetes Secret holding the token instead of
+  # creating one. When set, enrollment.token is ignored and no Secret is
+  # created by the chart.
+  existingSecret: ""
+
+  # -- Key within the existing Secret that holds the token.
+  # Only used when existingSecret is set.
+  existingSecretKey: "token"
+
+# Runner operational settings (independent of enrollment).
+runner:
+  # -- The runner's gRPC port. CloudOps reaches it through the tunnel when the
+  # enrolling instance operates one, and it serves the standard gRPC health
+  # service in every execution mode, which is what the pod's probes dial.
+  port: 50051
+  # -- Log level: debug, info, warn, error.
+  logLevel: "info"
+  # -- How long a stopping runner may run, in seconds: the pod's termination
+  # grace and the runner's STOP_GRACE alike. A runner told to stop takes no
+  # new work and lets its running infra jobs finish for all but the last 45
+  # seconds (which it keeps to stop an engine cleanly and release its state
+  # lock), and exits as soon as they are done. An upgrade therefore waits
+  # for the longest running job, up to this long.
+  stopGraceSeconds: 3600
+  # -- Execution mode: auto, grpc, temporal, dual. "auto" derives the mode
+  # from the identity document the runner receives when it enrolls and from
+  # its perimeter: a Temporal address with a tunnel is dual (deploys and
+  # builds over Temporal, live cloud operations over the tunnel); a Temporal
+  # address without one -- every runner enrolled with a self-hosted instance,
+  # which operates no runner tunnel -- is temporal, a pure worker. Set an
+  # explicit mode only to override; "grpc" also switches the readiness probe
+  # to the overall health service, since a grpc-only runner runs no worker.
+  executionMode: "auto"
+
+# Temporal worker settings -- an OVERRIDE lane only. The identity document
+# the runner receives at enrollment already carries the instance's
+# runner-reachable Temporal coordinates; set these only to point the worker
+# somewhere else.
+temporal:
+  # -- Temporal server address (host:port) override.
+  address: ""
+  # -- Temporal namespace override.
+  namespace: "default"
+
+# IaC operations. Each one runs OpenTofu or Pulumi and its provider plugins
+# inside this pod's memory limit (resources.limits.memory), so the runner
+# starts one only when it fits there and the rest wait in the queue.
+iac:
+  # -- The most IaC operations run at once; below it, memory decides. 0 is
+  # the runner's default, 10. Raise the memory limit (and its request) to
+  # run more at once.
+  maxConcurrency: 0
+
+# Build capability -- this runner executes build pipelines on its own cluster:
+# it creates Tekton PipelineRuns, streams task pod logs to the control plane,
+# receives Tekton CloudEvents on its webhook, and serves readiness probes.
+# Requires Tekton Pipelines installed on the cluster and executionMode
+# temporal or dual (the build worker is a Temporal worker).
+build:
+  # -- Enable the pipeline-build worker and the Tekton CloudEvents webhook.
+  # Rendered explicitly either way so the deployment states its contract:
+  # a runner without builds must not run a webhook that nothing should call.
+  enabled: false
+
+  # -- Namespace where build PipelineRuns land when a build connection leaves
+  # placement empty, and the namespace the log streamer watches. Empty uses
+  # the runner's own namespace. Exactly ONE build-capable runner may watch a
+  # Tekton namespace (the log streamer is a singleton per namespace).
+  tektonNamespace: ""
+
+  # -- Which nodes build pods may use: the runner puts these on every
+  # PipelineRun's pod template, so every task pod and the helper pod that keeps
+  # a run's pods together land only there. The usual shape is a dedicated,
+  # tainted build node pool, so a storm of builds can never starve the
+  # cluster's other workloads. These place BUILD pods; the top-level
+  # nodeSelector and tolerations place the runner itself.
+  scheduling:
+    # -- Every label must match the node (e.g. {"planton.ai/workload": "build"}).
+    nodeSelector: {}
+    # -- Kubernetes tolerations, in Kubernetes' own shape (key, operator,
+    # value, effect, tolerationSeconds), letting build pods onto tainted nodes.
+    tolerations: []
+
+  # -- Let build steps run privileged. Off: a step, step template or sidecar
+  # asking for anything Kubernetes' baseline Pod Security level forbids
+  # (privileged, added capabilities, hostPath, hostPort, an unmasked /proc, a
+  # custom SELinux type, or an Unconfined seccomp or AppArmor profile on a
+  # step that names no non-root user) is refused when its pipeline is
+  # compiled. Turn it on only for a build cluster you own whose builds need
+  # it; a privileged step's memory is outside the build's size.
+  allowPrivilegedSteps: false
+
+  # -- The largest build size this cluster's build machines can hold: small
+  # (2 CPUs, 8 GiB), medium (4, 16), large (8, 32) or xlarge (16, 64). A size
+  # fits only when a machine's allocatable CPU and memory exceed it, so an
+  # 8-CPU, 32 GiB machine holds medium. Planton grows no Automatic build past
+  # it and refuses a larger pinned size at once. Empty: Planton does not know.
+  largestSize: ""
+
+  # -- Port the Tekton CloudEvents webhook listens on inside the container.
+  webhookPort: 8086
+
+  rbac:
+    # -- Create the Role/RoleBinding the build capability needs in the build
+    # namespace: create PipelineRuns and supporting resources, reconcile by
+    # list, watch the namespace's PipelineRuns and TaskRuns (the run watcher,
+    # the build path's event transport), label-scoped cleanup, follow task pod
+    # logs. Nothing outside the build namespace is granted.
+    create: true
+
+resources:
+  requests:
+    cpu: 100m
+    # Requested and limited alike: the runner admits IaC operations against
+    # its memory limit, so the node must reserve all of it, or a neighbour
+    # can take what the runner counted on.
+    memory: 2Gi
+  limits:
+    cpu: "1"
+    # The runner starts an IaC operation only when it fits here: its own
+    # memory plus 768Mi for every operation started in the last three
+    # minutes, within nine tenths of this limit. 2Gi starts two at once.
+    memory: 2Gi
+
+serviceAccount:
+  # -- Create a Kubernetes ServiceAccount for the runner pod.
+  create: true
+  # -- Annotations for the ServiceAccount (e.g., for IRSA or Workload Identity).
+  annotations: {}
+  # -- Override the ServiceAccount name. Defaults to the release fullname.
+  name: ""
+
+# -- Additional labels to apply to all resources.
+commonLabels: {}
+
+# -- Additional annotations for the Deployment pod template.
+podAnnotations: {}
+
+# -- Node selector for pod scheduling.
+nodeSelector: {}
+
+# -- Tolerations for pod scheduling.
+tolerations: []
+
+# -- Affinity rules for pod scheduling.
+affinity: {}

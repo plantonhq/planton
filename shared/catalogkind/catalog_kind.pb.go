@@ -4696,10 +4696,12 @@ type CatalogKindMeta struct {
 	// generate-module`). absent for provider-abstraction kinds (aws/gcp/etc.),
 	// which keep idiomatic snake_case typed variables. the api_version/kind here
 	// are the UPSTREAM CRD's group-version-kind, distinct from the Planton
-	// groupVersion returned by catalogkindreflect.GroupVersion. a kind whose
-	// custom resource definition is pinned under
-	// pkg/kubernetes/manifestprojection/testdata/schemas/ is held to it field for
-	// field, both ways and type for type, by that package's mirror test.
+	// groupVersion returned by catalogkindreflect.GroupVersion. a kind's custom
+	// resource definition is committed to the upstream definitions store
+	// (pkg/kubernetes/upstreamschemas/definitions/crds/): the provider parity
+	// check measures the spec's leaf coverage against it, and
+	// pkg/kubernetes/manifestprojection's mirror test holds the spec to it both
+	// ways and type for type.
 	KubernetesManifestProjection *KubernetesManifestProjection `protobuf:"bytes,8,opt,name=kubernetes_manifest_projection,json=kubernetesManifestProjection,proto3" json:"kubernetes_manifest_projection,omitempty"`
 	// schema versions of this kind announced as deprecated. a deprecated version
 	// keeps working exactly as before -- documents authored at it are accepted

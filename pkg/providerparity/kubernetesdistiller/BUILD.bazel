@@ -1,0 +1,20 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "kubernetesdistiller_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/plantonhq/planton/pkg/providerparity/kubernetesdistiller",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//pkg/kubernetes/helmcrds",
+        "//pkg/kubernetes/upstreamschemas",
+        "//pkg/providerparity",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)
+
+go_binary(
+    name = "kubernetesdistiller",
+    embed = [":kubernetesdistiller_lib"],
+    visibility = ["//visibility:public"],
+)

@@ -595,15 +595,26 @@ header and treat its recipe as offline-validated only.
 
 ### Phase 6d: Provider-parity manifest (orchestrator step -- no flow-rule file)
 
-For providers instrumented with committed schema artifacts
-(`pkg/providerparity/schemas/`), author the kind's
+Every provider is measured (`pkg/providerparity`, whose README is the
+reference): a cloud kind against the pinned Terraform provider's schema
+(`pkg/providerparity/schemas/`), a Kubernetes kind against the upstream
+definitions its own module installs (the sources lane). Author the kind's
 `iac/provider-parity.yaml` NOW, while the modeling judgment is fresh --
 retrofitting it later means re-deriving every naming decision:
 
 1. Run the accounting for the new kind from the repository root:
    ```bash
    planton provider-parity --provider <provider> --ga-schema <ga-schema> --kind <Kind>
+   planton provider-parity --provider kubernetes --kind <Kind>   # Kubernetes: no --ga-schema
    ```
+   A Kubernetes kind is measured against the values of every chart its
+   `helm_release` blocks install (read from the store
+   `pkg/kubernetes/upstreamschemas/definitions`, written by
+   `make generate-kubernetes-schemas` at the version the module installs),
+   and a projection kind against its custom resource definition (Phase 6e).
+   Run `make generate-kubernetes-schemas` first when the kind installs a
+   chart the store does not hold yet: the check names it as a missing
+   definition.
 2. For every unaccounted argument, record the judgment in the manifest:
    a `mappings` entry (rename or subtree; e.g. plural repeated field vs the
    provider's singular block), an `exclusions` entry with the REASON, or --
@@ -639,6 +650,17 @@ retrofitting it later means re-deriving every naming decision:
    `internal`, the provider's import catalog records `terraform_data` as not
    importable (an imported tracker would replace the object), and the spec
    field says a change replaces the object.
+   A Kubernetes kind's manifest keys each source the way a Terraform
+   resource is keyed: `values:<chart>` (or `values:<release label>` when the
+   module installs one chart twice), `crd:<group>/<Kind>`, and
+   `release:<label>` for a release whose chart is the user's choice (judged
+   `external`). Matching is exact on the JSON keys the module writes
+   upstream, but the manifest stays in proto paths; the check translates
+   it. A chart setting the module sets itself on every install (a
+   release-identity value like `fullnameOverride`, a switch the install
+   needs one way like `rbac.create`) is recorded under `moduleOwned` with
+   what the module sets and why; `exclusions` are kept for deprecated or
+   superseded upstream surface.
 3. Re-run with `--check`; the kind must be at total accounting and OUT of
    `pkg/providerparity/baseline.yaml` (a new kind never ships pre-baselined
    debt). File presence IS enrollment -- the `lint.provider-parity` CI lane
@@ -654,7 +676,7 @@ retrofitting it later means re-deriving every naming decision:
    planned or deferred, the accounting now flags those entries stale --
    remove them.
 
-A provider can carry a committed schema before it is enrolled (no
+A cloud provider can carry a committed schema before it is enrolled (no
 `catalog/<provider>/terraform-parity.md` yet): enrollment waits until every
 EXISTING kind of the provider is at total accounting, because the shared
 baseline never grows and enrolling a provider whose older kinds are in debt
@@ -664,23 +686,34 @@ accounting; steps 3 and 4 begin when the provider enrolls. The manifest
 records only divergences: a kind whose every argument matches its spec field
 by exact name is at total accounting with no `provider-parity.yaml` at all.
 
-For a provider without schema artifacts, skip silently -- the gate reports
-NOT INSTRUMENTED there.
+A Kubernetes kind whose module installs nothing the check can name (a kind
+built on core types alone) is reported as not measured, with a reason that
+says what would make it measurable. It is the one new kind that ships with
+a baseline line (`kind:<Kind>`), because the gate cannot pass it until the
+check can measure it; it is never reported as at parity.
 
-### Phase 6e: Mirror schema for a projection kind (orchestrator step -- no flow-rule file)
+### Phase 6e: Upstream definition for a projection kind (orchestrator step -- no flow-rule file)
 
 A Kubernetes projection kind (registry `kubernetes_manifest_projection`)
 promises that its spec mirrors one custom resource field for field. Its
-parity is measured against that resource's served definition, not a
-Terraform schema, by `TestProjection_MirrorsItsPinnedCustomResource` in
-`pkg/kubernetes/manifestprojection`:
+parity is measured against that resource's definition, not a Terraform
+schema, read from the upstream definitions store
+(`pkg/kubernetes/upstreamschemas`, whose README says how to add a document):
 
-1. Pin the definition at
-   `pkg/kubernetes/manifestprojection/testdata/schemas/<group>_<plural>.yaml`.
-   Take it from the pinned upstream release when one publishes it, or read
-   it from a real cluster when only the cloud serves it
-   (`kubectl get crd <plural>.<group> -o yaml`). Head the file with a
-   comment naming the version it was captured at and the exact command.
+1. Add the CustomResourceDefinition to the store, at
+   `pkg/kubernetes/upstreamschemas/definitions/crds/<group>_<plural>.yaml`,
+   upstream's own bytes under the store's header (`# upstream: <pin>`,
+   `# document: crd`, then a note saying how it was captured and how to
+   replace it). When the kind's prerequisite installs it from a chart or a
+   release bundle, run `make generate-kubernetes-schemas KIND=<Kind>`: it
+   finds the definition in what the prerequisite installs and writes it
+   with its `chart:` or `bundle:` pin. A definition is added only this way,
+   deliberately, for the kind being forged; a plain
+   `make generate-kubernetes-schemas` refreshes the definitions already
+   stored and lists the projection kinds still missing one. When only the
+   cloud serves it, capture it by hand from a real cluster
+   (`kubectl get crd <plural>.<group> -o json`, keeping `apiVersion`, `kind`,
+   `metadata.name` and `spec`) under a `served:<platform>@<version>` pin.
    The served schema is the target, documented or not.
 2. Model the spec from it: every property under `spec` is a field under the
    same JSON key (`json_name` where protojson would spell an acronym or a
@@ -697,17 +730,22 @@ Terraform schema, by `TestProjection_MirrorsItsPinnedCustomResource` in
    itself (a pod specification, NetworkPolicy rules) come from the faithful
    libraries `catalog/kubernetes/core_v1_api.proto` and
    `networking_v1_api.proto`, never from the curated `workload_*` protos.
-3. Run `go test ./pkg/kubernetes/manifestprojection/`. The mirror test
-   names every key divergence by its upstream path; fix the spec, never the
-   pinned file. A pinned file no projection kind applies fails the same
-   test. `TestProjection_RenderedExamplesValidateAgainstServedSchema` then
-   renders the kind's e2e scenarios and `e2e/manifest.yaml` the way both
-   engines do and runs them through the API server's own pruning and
-   validation: a value the projection writes in the wrong form fails there,
-   with no cluster. The `lint.manifest-projection` lane runs both.
+3. Run the checks. The provider-parity check's Kubernetes lane
+   (`pkg/providerparity`, Phase 6d) measures leaf coverage against the stored
+   definition, and refuses a stored definition no kind uses. Then
+   `go test ./pkg/kubernetes/manifestprojection/`:
+   `TestProjection_MirrorsItsPinnedCustomResource` holds the spec to the
+   definition type for type and names every divergence by its upstream path
+   (fix the spec, never the stored file), and
+   `TestProjection_RenderedExamplesValidateAgainstServedSchema` renders the
+   kind's e2e scenarios and `e2e/manifest.yaml` the way both engines do and
+   runs them through the API server's own pruning and validation: a value
+   the projection writes in the wrong form fails there, with no cluster. The
+   `lint.manifest-projection` lane runs both tests.
 
-Re-pinning (an upstream release or a cloud version adds fields) repeats the
-three steps with the new definition; the test then names every field the
+Re-pinning (an upstream release or a cloud version adds fields) replaces the
+stored definition (regenerated for a chart or bundle pin, re-captured for a
+served pin) and repeats steps 2 and 3; the checks then name every field the
 spec must gain.
 
 ### Phase 7: Presets (Rule 018)

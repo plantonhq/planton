@@ -6,9 +6,10 @@
 # promises:
 #
 #   - the projection markers sit only where pkg/iac/specprojection honors them;
-#   - every custom resource definition pinned under
-#     pkg/kubernetes/manifestprojection/testdata/schemas is mirrored by its
-#     kind's spec, key for key and type for type, in both directions;
+#   - every custom resource definition in the upstream definitions store
+#     (pkg/kubernetes/upstreamschemas/definitions/crds) that a projection kind
+#     applies is mirrored by its kind's spec, key for key and type for type,
+#     in both directions;
 #   - every e2e scenario and full-surface e2e/manifest.yaml of a pinned kind,
 #     rendered the way both engines render it, survives the API server's own
 #     pruning and validation (k8s.io/apiextensions-apiserver) untouched;
@@ -16,8 +17,9 @@
 #     int-or-string values, list-valued maps, 64-bit integers).
 #
 # All static: no cluster, no network. To fix a failure, change the spec (or the
-# scenario), never the pinned definition; move a pin by replacing the file from
-# a newer upstream release. See pkg/kubernetes/manifestprojection and
+# scenario), never the stored definition; move a pin by replacing the file
+# from a newer upstream release (see pkg/kubernetes/upstreamschemas/README.md).
+# See pkg/kubernetes/manifestprojection and
 # _rules/catalog-kind/forge/flow/001-spec-proto.mdc.
 # =============================================================================
 
@@ -30,6 +32,7 @@ on:
       - 'catalog/kubernetes/**/v1alpha1/**'
       - 'catalog/kubernetes/**/e2e/**'
       - 'pkg/kubernetes/manifestprojection/**'
+      - 'pkg/kubernetes/upstreamschemas/**'
       - 'pkg/iac/specprojection/**'
       - 'shared/options/**'
       - 'shared/catalogkind/**'
@@ -42,6 +45,7 @@ on:
       - 'catalog/kubernetes/**/v1alpha1/**'
       - 'catalog/kubernetes/**/e2e/**'
       - 'pkg/kubernetes/manifestprojection/**'
+      - 'pkg/kubernetes/upstreamschemas/**'
       - 'pkg/iac/specprojection/**'
       - 'shared/options/**'
       - 'shared/catalogkind/**'

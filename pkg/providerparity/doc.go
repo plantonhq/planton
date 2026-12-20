@@ -1,6 +1,17 @@
-// Package providerparity measures the catalog against the Terraform
-// provider it deploys through: for each cloud provider, what the pinned
-// Terraform provider can configure versus what the catalog's kinds expose.
+// Package providerparity measures the catalog against the upstream surface
+// each kind deploys through, and holds every difference to a recorded
+// decision. Each provider is measured in one of two lanes (LaneOf,
+// enrollment.go):
+//
+//   - The Terraform lane, for every cloud provider: what the pinned
+//     Terraform provider can configure versus what the catalog's kinds
+//     expose.
+//   - The sources lane, for Kubernetes, which has no canonical provider
+//     schema: each kind against the upstream definitions its own module
+//     installs (kubernetes_accounting.go). See below.
+//
+// Both lanes share the accounting, the per-kind judgment file, the baseline
+// and the CI gate; only the measured surface differs.
 //
 // Naming note -- this is PROVIDER parity, a different axis from the
 // cross-engine parity the audit machinery already enforces:
@@ -9,10 +20,11 @@
 //     comments, the audit rule's --parity focus): the Terraform and Pulumi
 //     modules of ONE kind implement the same contract identically.
 //   - Provider parity (this package): the catalog as a whole, kind by kind,
-//     covers the full configurable surface of the pinned Terraform provider,
-//     with every omission recorded as a decision.
+//     covers the full configurable surface of what it deploys, with every
+//     omission recorded as a decision.
 //
-// The measurement has three independent censuses, each mechanical:
+// In the Terraform lane the measurement has three independent censuses,
+// each mechanical:
 //
 //   - The provider side is self-describing: committed, distilled
 //     `providers schema -json` artifacts per pinned provider version
@@ -69,10 +81,33 @@
 // is manifest presence; findings ride the same baseline under the
 // "provider:<cloud>" key class.
 //
-// The accounting also renders the PUBLIC parity report (publicreport.go +
-// e2eproof.go): a committed, drift-tested markdown page per provider at
-// catalog/<provider>/terraform-parity.md, read where the repository is
-// published. Generated, never hand-authored -- the page and the CI gate
-// render from the same accounting, so the published numbers can never
-// disagree with the check.
+// The SOURCES LANE (BuildSourcesAccounting) measures each Kubernetes kind
+// against what its module installs: the values of every helm_release's chart
+// (its values.schema.json when the chart ships one, else its values.yaml),
+// read from the module's HCL with its locals and the spec's defaults
+// (kubernetes_sources.go), and, for a projection kind, the
+// CustomResourceDefinition of the custom resource it mirrors, installed by
+// its prerequisite. The definitions come from the committed store
+// pkg/kubernetes/upstreamschemas, written by `make
+// generate-kubernetes-schemas` (kubernetesdistiller), and are read into the
+// same Block model the Terraform lane walks (upstream_definitions.go); the
+// Terraform lane's per-kind walk then runs unchanged. Matching is exact on
+// the JSON keys the module writes upstream (kubernetes_spec_census.go), so
+// judgments stay written in proto paths and are translated. Sources are
+// keyed values:<chart> (values:<release label> when one module installs a
+// chart twice), crd:<group>/<Kind>, and release:<label> for a release whose
+// chart is the user's choice (judged external). A setting the module sets
+// itself on every install is judged moduleOwned; exclusions are kept for
+// deprecated or superseded surface. Beside the accounting's own findings the
+// lane reports kinds not measured (with what would make them measurable),
+// missing definitions, stale pins, and stored definitions no kind uses
+// (keyed definition:<pin>).
+//
+// The accounting also renders the PUBLIC parity report (publicreport.go,
+// publicreport_sources.go, e2eproof.go): a committed, drift-tested markdown
+// page per enrolled provider, catalog/<provider>/terraform-parity.md in the
+// Terraform lane and catalog/kubernetes/kubernetes-parity.md in the sources
+// lane, read where the repository is published. Generated, never
+// hand-authored -- the page and the CI gate render from the same
+// accounting, so the published numbers can never disagree with the check.
 package providerparity

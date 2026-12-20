@@ -85,6 +85,16 @@ type ResourceManifest struct {
 	// that embeds another kind's whole surface inline (the exclusion stays
 	// one recorded decision, not one line per leaf).
 	Exclusions []ArgExclusion `yaml:"exclusions,omitempty"`
+	// ModuleOwned are upstream settings the kind's module sets itself, each
+	// with its mandatory reason: a chart's release-identity values
+	// (fullnameOverride), a switch the module must hold one way for the
+	// install to work (rbac.create), a custom resource field the module
+	// derives (crVersion). They are a disposition of their own, not an
+	// exclusion: an exclusion says the setting is deliberately not offered
+	// (reserved for deprecated or superseded surface), while a module-owned
+	// setting IS configured -- by the module, on every install. Like an
+	// exclusion, an entry may name a subtree.
+	ModuleOwned []ArgExclusion `yaml:"moduleOwned,omitempty"`
 }
 
 // Mapping is one recorded rename: arg (relative to the resource's root
@@ -185,20 +195,20 @@ func (m *Manifest) validate() error {
 				"resource %s: internal and external are mutually exclusive whole-resource judgments", resource)
 		}
 		if rm.Internal != "" {
-			if rm.SpecRoot != "" || len(rm.Mappings) > 0 || len(rm.Exclusions) > 0 {
+			if rm.SpecRoot != "" || len(rm.Mappings) > 0 || len(rm.Exclusions) > 0 || len(rm.ModuleOwned) > 0 {
 				return errors.Errorf(
-					"resource %s: internal is the whole judgment -- it cannot carry specRoot/mappings/exclusions", resource)
+					"resource %s: internal is the whole judgment -- it cannot carry specRoot/mappings/exclusions/moduleOwned", resource)
 			}
 			continue
 		}
 		if rm.External != "" {
-			if rm.SpecRoot != "" || len(rm.Mappings) > 0 || len(rm.Exclusions) > 0 {
+			if rm.SpecRoot != "" || len(rm.Mappings) > 0 || len(rm.Exclusions) > 0 || len(rm.ModuleOwned) > 0 {
 				return errors.Errorf(
-					"resource %s: external is the whole judgment -- it cannot carry specRoot/mappings/exclusions", resource)
+					"resource %s: external is the whole judgment -- it cannot carry specRoot/mappings/exclusions/moduleOwned", resource)
 			}
 			continue
 		}
-		if rm.SpecRoot == "" && len(rm.Mappings) == 0 && len(rm.Exclusions) == 0 {
+		if rm.SpecRoot == "" && len(rm.Mappings) == 0 && len(rm.Exclusions) == 0 && len(rm.ModuleOwned) == 0 {
 			return errors.Errorf("resource %s carries no judgment -- an empty entry records nothing; remove it", resource)
 		}
 		if rm.SpecRoot != "" && !isSpecPath(rm.SpecRoot) {
@@ -238,6 +248,18 @@ func (m *Manifest) validate() error {
 				return errors.Errorf("resource %s: arg %q is judged twice", resource, ex.Arg)
 			}
 			seenArgs[ex.Arg] = true
+		}
+		for _, own := range rm.ModuleOwned {
+			if own.Arg == "" {
+				return errors.Errorf("resource %s: moduleOwned entry names no arg", resource)
+			}
+			if own.Reason == "" {
+				return errors.Errorf("resource %s: moduleOwned %q carries no reason -- say what the module sets it to and why the user never needs to", resource, own.Arg)
+			}
+			if seenArgs[own.Arg] {
+				return errors.Errorf("resource %s: arg %q is judged twice", resource, own.Arg)
+			}
+			seenArgs[own.Arg] = true
 		}
 	}
 	seenFields := map[string]bool{}

@@ -1,0 +1,18 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# KubernetesHelmRelease installs whatever chart its user names: the chart,
+# its repository and its version are spec fields the user must set. No
+# upstream definition is fixed, so none can be measured; spec.values_yaml,
+# spec.set and spec.set_string carry every setting of the chosen chart
+# through unchanged.
+
+resources:
+  release:helm_release:
+    external: >-
+      the chart is the user's choice (spec.repo, spec.chart, spec.version),
+      so its values are whatever that chart defines; the spec passes them
+      through whole (spec.values_yaml, spec.set, spec.set_string), with no
+      fixed upstream to measure against

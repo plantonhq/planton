@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "upstreamschemas",
+    srcs = [
+        "doc.go",
+        "pin.go",
+        "store.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/kubernetes/upstreamschemas",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_pkg_errors//:errors",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)
+
+go_test(
+    name = "upstreamschemas_test",
+    srcs = ["store_test.go"],
+    embed = [":upstreamschemas"],
+)
+
+# The stored definitions, for the tests and checks that read them from the
+# tree (they are never embedded).
+filegroup(
+    name = "definitions",
+    srcs = glob(["definitions/**"]),
+    visibility = ["//visibility:public"],
+)

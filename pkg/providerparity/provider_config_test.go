@@ -315,6 +315,9 @@ func TestEnrolledProvidersAtTotalProviderConfigAccounting(t *testing.T) {
 	}
 	withManifest := 0
 	for _, e := range enrollments {
+		if e.Lane != LaneTerraform {
+			continue // provider blocks are a Terraform-lane surface
+		}
 		manifest, err := LoadProviderConfigManifest(root, e.Provider)
 		if err != nil {
 			t.Fatalf("%s: %v", e.Provider, err)
