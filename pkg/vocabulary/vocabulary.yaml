@@ -269,6 +269,9 @@ exclude:
   - 'pkg/kubernetes/kubernetestypes/**'
   - 'pkg/iac/actioninventory/*.yaml'
   - 'pkg/providerparity/schemas/**'
+  # Upstream's charts' values and CustomResourceDefinitions, stored byte for
+  # byte as each release ships them: their comments are the vendors' words.
+  - 'pkg/kubernetes/upstreamschemas/definitions/**'
   # The Cloudflare SDK is generated verbatim from pulumi-cloudflare's schema:
   # its comments are Pulumi's and Cloudflare's words, rewritten on every bump.
   - 'pkg/cloudflare/cloudflaresdk/**'
