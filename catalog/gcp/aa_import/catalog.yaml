@@ -235,3 +235,10 @@ spec:
     - terraform_type: random_password
       pulumi_type: random:index/randomPassword:RandomPassword
       id_format: "{password_value}"
+    - terraform_type: google_compute_network_peering
+      pulumi_type: gcp:compute/networkPeering:NetworkPeering
+      id_format: "{network_project_id}/{network_name}/{peering_name}"
+      config_only_attributes: [deletion_policy]
+    - terraform_type: google_compute_network_peering_routes_config
+      pulumi_type: gcp:compute/networkPeeringRoutesConfig:NetworkPeeringRoutesConfig
+      id_format: "projects/{network_project_id}/global/networks/{network_name}/networkPeerings/{peering_name}"

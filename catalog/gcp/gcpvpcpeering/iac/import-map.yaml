@@ -1,0 +1,21 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: gcpvpcpeering
+spec:
+  values:
+    - name: network_project_id
+      where_to_find: >-
+        The project that owns the network, from VPC network -> VPC network
+        peering.
+    - name: network_name
+      where_to_find: >-
+        The network's name (its last part, not the full path), from `gcloud
+        compute networks peerings list`.
+    - name: peering_name
+      derivations:
+        - from_spec_field: peering_name
+        - from_metadata_name: true
+        - from_output: peering_name
+      where_to_find: >-
+        The peering's name, from `gcloud compute networks peerings list`.
