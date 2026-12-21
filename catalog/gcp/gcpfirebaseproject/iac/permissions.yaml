@@ -40,7 +40,7 @@ spec:
         privilege: ordinary
         condition:
           spec_field_set: default_storage_location
-        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The Firebase Storage service creates the underlying Cloud Storage bucket with the caller's own access, so creating it also needs storage.buckets.create, and then storage.buckets.get to read the new bucket -- both measured live 2026-12-22 with an account holding exactly these permissions: without the first the project's audit log records it refused, and without the second the bucket is created and the call still fails with an unnamed 403.
+        notes: Covers google_firebase_storage_default_bucket (Terraform, beta provider) / firebase.StorageDefaultBucket (Pulumi) -- create on first apply (projects.defaultBucket.create on the Firebase Storage API), get on refresh, delete on destroy under deletion_policy DELETE (ABANDON and PREVENT call no delete API). The Firebase Storage service creates the underlying Cloud Storage bucket with the caller's own access, so creating it also needs storage.buckets.create, and then storage.buckets.get to read the new bucket -- both measured live 2026-12-22 with an account holding exactly these permissions. Without the first the project's audit log records it refused, and without the second the bucket is created and the call still fails with an unnamed 403.
       - purpose: ManageAppCheckServiceConfigs
         permissions:
           - firebaseappcheck.services.get
