@@ -66,6 +66,11 @@ func workloadSizeLaneFor(manifestPath string) workloadSizeLane {
 // re-apply kept it.
 func (v *WorkloadVerifier) proveSize(ctx context.Context, kubeconfig string) error {
 	secondAct := ctx.Value(provider.FirstActManifestPathKey{}) != nil
+	if secondAct {
+		if err := requireCatalogFieldManagerAfterUpdate(ctx, kubeconfig, v.Kind, v.Name, v.Namespace); err != nil {
+			return err
+		}
+	}
 	if v.SizeLane == sizeLaneHpaKeepsSize || v.SizeLane == sizeLaneHpaEnableKeepsSize {
 		if err := refuseMetricsAPI(ctx, kubeconfig); err != nil {
 			return err

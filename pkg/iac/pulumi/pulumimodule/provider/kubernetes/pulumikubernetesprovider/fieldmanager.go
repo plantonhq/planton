@@ -17,7 +17,9 @@ import (
 // apply can't silently release a field Planton set, and Planton's next apply
 // reports a conflict instead of silently taking theirs back. Narrower owners
 // sit beside it where a module splits a field off (planton-replicas,
-// planton-rollout on OpenTofu).
+// planton-rollout on OpenTofu). The provider creates an object (without
+// upsert) client-side under its fixed "pulumi-kubernetes", and hands those
+// fields to this manager on the object's first update.
 const FieldManager = "planton"
 
 // patchFieldManagerAnnotation is how pulumi-kubernetes takes a server-side
