@@ -17,7 +17,6 @@ import (
 	"github.com/plantonhq/planton/e2e/framework/provider"
 	"github.com/plantonhq/planton/e2e/framework/runner"
 	profilepkg "github.com/plantonhq/planton/pkg/e2e/profile"
-	kindv1 "github.com/plantonhq/planton/qa/catalogkinde2eprofile/v1"
 )
 
 var (
@@ -227,14 +226,7 @@ func runAllScenariosForKind(t *testing.T, kindDir, engine string) {
 	t.Helper()
 
 	if cp, err := profilepkg.LoadKindProfile(repoRoot, "auth0", kindDir); err == nil && cp.Spec != nil {
-		switch cp.Spec.Status {
-		case kindv1.CatalogKindE2EProfileSpec_deferred,
-			kindv1.CatalogKindE2EProfileSpec_skip,
-			kindv1.CatalogKindE2EProfileSpec_stub:
-			reason := cp.Spec.DeferredReason
-			if reason == "" {
-				reason = cp.Spec.Status.String()
-			}
+		if reason := runner.ProfileSkipReason(cp.Spec); reason != "" {
 			t.Skipf("kind %s E2E profile status is %s: %s", kindDir, cp.Spec.Status, reason)
 		}
 	}

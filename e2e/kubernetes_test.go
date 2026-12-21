@@ -1208,31 +1208,18 @@ func runAllScenariosForKind(t *testing.T, kindDir, engine string) {
 	t.Helper()
 
 	if cp, err := profilepkg.LoadKindProfile(repoRoot, "kubernetes", kindDir); err == nil && cp.Spec != nil {
-		switch cp.Spec.Status {
-		case kindv1.CatalogKindE2EProfileSpec_deferred,
-			kindv1.CatalogKindE2EProfileSpec_skip,
-			kindv1.CatalogKindE2EProfileSpec_stub,
-			// pending_proof: fully authored, offline-validated, awaiting its
-			// first live proof. The proving session flips the profile to green
-			// immediately before executing the lanes; until then a sweep must
-			// never run it.
-			kindv1.CatalogKindE2EProfileSpec_pending_proof:
+		if reason := runner.ProfileSkipReason(cp.Spec); reason != "" {
+			t.Skipf("kind %s E2E profile status is %s: %s", kindDir, cp.Spec.Status, reason)
+		}
+		// real_cluster runs only against an externally provided real
+		// cluster; the scenarios' own cluster-profile annotations then gate
+		// WHICH real cluster satisfies each of them.
+		if cp.Spec.Status == kindv1.CatalogKindE2EProfileSpec_real_cluster && !testHarness.External() {
 			reason := cp.Spec.DeferredReason
 			if reason == "" {
-				reason = cp.Spec.Status.String()
+				reason = "every lane requires an externally provided real cluster"
 			}
 			t.Skipf("kind %s E2E profile status is %s: %s", kindDir, cp.Spec.Status, reason)
-		case kindv1.CatalogKindE2EProfileSpec_real_cluster:
-			// Runs only against an externally provided real cluster; the
-			// scenarios' own cluster-profile annotations then gate WHICH
-			// real cluster satisfies each of them.
-			if !testHarness.External() {
-				reason := cp.Spec.DeferredReason
-				if reason == "" {
-					reason = "every lane requires an externally provided real cluster"
-				}
-				t.Skipf("kind %s E2E profile status is %s: %s", kindDir, cp.Spec.Status, reason)
-			}
 		}
 	}
 

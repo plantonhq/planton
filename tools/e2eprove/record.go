@@ -18,6 +18,7 @@ import (
 	"github.com/plantonhq/planton/pkg/e2e/profile"
 	"github.com/plantonhq/planton/pkg/iac/permissions"
 	"github.com/plantonhq/planton/pkg/iac/permissions/provenancewrite"
+	kindv1 "github.com/plantonhq/planton/qa/catalogkinde2eprofile/v1"
 	proofv1 "github.com/plantonhq/planton/qa/catalogkindproofrecord/v1"
 	"github.com/plantonhq/planton/shared"
 )
@@ -49,6 +50,9 @@ type kindOutcome struct {
 	kind     string
 	proved   []runner.ProveResult
 	failures []runner.ProveResult
+	// excluded is the first excluded scenario's reason, said when no
+	// scenario of the kind could prove it.
+	excluded string
 }
 
 func outcomes(results []runner.ProveResult) []*kindOutcome {
@@ -61,6 +65,9 @@ func outcomes(results []runner.ProveResult) []*kindOutcome {
 		}
 		switch {
 		case r.Excluded != "":
+			if o.excluded == "" {
+				o.excluded = r.Excluded
+			}
 		case r.Passed:
 			o.proved = append(o.proved, r)
 		default:
@@ -84,20 +91,54 @@ type queueEntry struct {
 	Error      string `json:"error,omitempty"`
 }
 
-// record writes every proven kind's proof and flags, and the run's refused
-// and broken queues, and returns the closing summary.
-func record(root, provider string, results []runner.ProveResult, runDir string) (string, error) {
+// skippedEntry is a kind the run did not prove, and why: every kind of the
+// provider lands in exactly one of the proven list, refused.yaml, broken.yaml
+// or skipped.yaml.
+type skippedEntry struct {
+	Kind   string `json:"kind"`
+	Reason string `json:"reason"`
+}
+
+// runAccount is what a finished run hands the recorder.
+type runAccount struct {
+	root, provider, runDir string
+	results                []runner.ProveResult
+	// kinds is every kind the run was asked to prove.
+	kinds []string
+	// skipped are the kinds the run never started, with the reason.
+	skipped []skippedEntry
+	noted   []string
+}
+
+// record writes every proven kind's proof and flags, and the run's refused,
+// broken and skipped queues, and returns the closing summary. A kind whose
+// record cannot be written is listed with the reason; the queues are written
+// whatever happens to any one kind.
+func record(a runAccount) (string, error) {
 	var refused, broken []queueEntry
-	var proven, unproven []string
-	for _, o := range outcomes(results) {
-		if len(o.failures) == 0 && len(o.proved) > 0 {
-			if err := writeProof(root, provider, o.kind, o.proved); err != nil {
-				return "", fmt.Errorf("%s: %w", o.kind, err)
-			}
-			proven = append(proven, o.kind)
+	var proven, pendingProven []string
+	skipped := append([]skippedEntry{}, a.skipped...)
+	seen := map[string]bool{}
+	for _, s := range skipped {
+		seen[s.Kind] = true
+	}
+	for _, o := range outcomes(a.results) {
+		seen[o.kind] = true
+		if len(o.failures) == 0 && len(o.proved) == 0 {
+			skipped = append(skipped, skippedEntry{Kind: o.kind, Reason: "every scenario is excluded from proving: " + o.excluded})
 			continue
 		}
-		unproven = append(unproven, o.kind)
+		if len(o.failures) == 0 {
+			if reason := writeProof(a.root, a.provider, o.kind, o.proved); reason != "" {
+				skipped = append(skipped, skippedEntry{Kind: o.kind, Reason: reason})
+				continue
+			}
+			proven = append(proven, o.kind)
+			if pendingProof(a.root, a.provider, o.kind) {
+				pendingProven = append(pendingProven, o.kind)
+			}
+			continue
+		}
 		for _, f := range o.failures {
 			entry := queueEntry{Kind: f.Kind, Scenario: f.Scenario, Phase: f.FailedPhase, Permission: f.RefusedPermission, Refusal: f.RefusalKind, Error: f.Error}
 			if f.RefusalKind != "" {
@@ -108,32 +149,66 @@ func record(root, provider string, results []runner.ProveResult, runDir string) 
 			}
 		}
 	}
-	for name, entries := range map[string][]queueEntry{"refused.yaml": refused, "broken.yaml": broken} {
+	for _, kind := range a.kinds {
+		if !seen[kind] {
+			skipped = append(skipped, skippedEntry{Kind: kind, Reason: "no OpenTofu lane wrote a result; lanes.jsonl says why (a missing module, a skipped scenario, or a test that never started)"})
+		}
+	}
+	sort.Slice(skipped, func(i, j int) bool { return skipped[i].Kind < skipped[j].Kind })
+	files := map[string]interface{}{"refused.yaml": refused, "broken.yaml": broken, "skipped.yaml": skipped}
+	for name, entries := range files {
 		body, err := yaml.Marshal(entries)
 		if err != nil {
 			return "", err
 		}
-		if err := os.WriteFile(filepath.Join(runDir, name), body, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(a.runDir, name), body, 0o644); err != nil {
 			return "", err
 		}
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "\nproven (%d): %s\n", len(proven), strings.Join(proven, ", "))
-	fmt.Fprintf(&b, "not proven (%d): %s\n", len(unproven), strings.Join(unproven, ", "))
-	fmt.Fprintf(&b, "refused, with the permission each cloud named: %s (%d)\n", filepath.Join(runDir, "refused.yaml"), len(refused))
-	fmt.Fprintf(&b, "broken for another reason: %s (%d)\n", filepath.Join(runDir, "broken.yaml"), len(broken))
+	if len(pendingProven) > 0 {
+		fmt.Fprintf(&b, "proven on OpenTofu while their profile still reads pending_proof (Pulumi not run); settle each profile by hand: %s\n", strings.Join(pendingProven, ", "))
+	}
+	fmt.Fprintf(&b, "refused, with the permission each cloud named: %s (%d)\n", filepath.Join(a.runDir, "refused.yaml"), len(refused))
+	fmt.Fprintf(&b, "broken for another reason: %s (%d)\n", filepath.Join(a.runDir, "broken.yaml"), len(broken))
+	fmt.Fprintf(&b, "not proven by this run, each with its reason: %s (%d)\n", filepath.Join(a.runDir, "skipped.yaml"), len(skipped))
+	if len(a.noted) > 0 {
+		fmt.Fprintf(&b, "uncommitted files the lanes neither compile nor deploy (noted): %s\n", strings.Join(a.noted, ", "))
+	}
 	b.WriteString("proof records and permission flags are written, not committed: review the diff, then commit it.\n")
 	return b.String(), nil
 }
 
+// pendingProof reports whether the kind's profile still awaits its first live
+// proof.
+func pendingProof(root, provider, kind string) bool {
+	p, err := profile.LoadKindProfile(root, provider, kind)
+	return err == nil && p.GetSpec().GetStatus() == kindv1.CatalogKindE2EProfileSpec_pending_proof
+}
+
 // writeProof writes the kind's OpenTofu proof (keeping any other engine's)
-// and marks the groups its scenarios held proven.
-func writeProof(root, provider, kind string, proved []runner.ProveResult) error {
-	moduleDir := "catalog/" + provider + "/" + kind + "/iac/tf"
-	digest, err := modulefiles.TerraformDigest(modulefiles.WorkingTree(root), moduleDir)
+// and marks the groups its scenarios held proven. It returns why it wrote
+// nothing, or "" once it wrote: a proof names the module digest its lanes
+// started on, so a module that moved during the run (another session's
+// commit) gets no proof.
+func writeProof(root, provider, kind string, proved []runner.ProveResult) string {
+	digest, err := modulefiles.TerraformDigest(modulefiles.WorkingTree(root), runner.ModuleDirOf(provider, kind))
 	if err != nil {
-		return err
+		return "its module digest could not be read: " + err.Error()
 	}
+	for _, r := range proved {
+		if r.ModuleDigest != digest {
+			return "its OpenTofu module changed while the run was proving it; run it again"
+		}
+	}
+	if err := writeProofAt(root, provider, kind, digest, proved); err != nil {
+		return "its proof could not be recorded: " + err.Error()
+	}
+	return ""
+}
+
+func writeProofAt(root, provider, kind, digest string, proved []runner.ProveResult) error {
 	recipe, err := catalogbundle.ImportRecipeDigest(filepath.Join(root, "catalog"), provider, kind)
 	if err != nil {
 		return err

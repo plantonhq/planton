@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/plantonhq/planton/e2e/framework/provider"
+	"github.com/plantonhq/planton/pkg/downloads/modulefiles"
 	"github.com/plantonhq/planton/pkg/failure"
 )
 
@@ -54,6 +55,11 @@ type ProveResult struct {
 	Granted []ProveGrantedGroup `json:"granted,omitempty"`
 	// Import is the adoption round-trip's result.
 	Import ProveImportResult `json:"import"`
+	// ModuleDigest is the kind's OpenTofu module digest when the lane
+	// started: the bytes it deployed. The prover writes no proof for a kind
+	// whose module moved under the run (another session's edit), because the
+	// proof would name bytes no lane ran.
+	ModuleDigest string `json:"moduleDigest,omitempty"`
 }
 
 // ProveGrantedGroup is one group a lane's identity held, and where.
@@ -104,13 +110,25 @@ type proveRecorder struct {
 }
 
 func newProveRecorder(tc *provider.KindTestContext, scenarioManifest string) *proveRecorder {
-	return &proveRecorder{result: ProveResult{
+	r := &proveRecorder{result: ProveResult{
 		Kind:     tc.Kind,
 		Provider: tc.Provider,
 		Scenario: ScenarioSlug(scenarioManifest),
 		Engine:   tc.Engine,
 		Import:   ProveImportResult{Result: "not_attempted"},
 	}}
+	if ProveMode() {
+		// A digest that cannot be read leaves the field empty, which the
+		// prover reads as "unknown" and refuses to prove on.
+		r.result.ModuleDigest, _ = modulefiles.TerraformDigest(modulefiles.WorkingTree(tc.RepoRoot), ModuleDirOf(tc.Provider, tc.Kind))
+	}
+	return r
+}
+
+// ModuleDirOf is a kind's OpenTofu module folder, relative to the repository
+// root: the folder a proof's module digest is computed over.
+func ModuleDirOf(provider, kind string) string {
+	return "catalog/" + provider + "/" + kind + "/iac/tf"
 }
 
 // recordGrant notes the groups the lane's identity holds.

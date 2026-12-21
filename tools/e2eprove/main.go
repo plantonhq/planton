@@ -16,14 +16,22 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/plantonhq/planton/e2e/framework/runner"
+	"github.com/plantonhq/planton/pkg/e2e/profile"
+	kindv1 "github.com/plantonhq/planton/qa/catalogkinde2eprofile/v1"
 )
 
 func main() {
 	provider := flag.String("provider", "", "the provider to prove (aws, gcp, azure, kubernetes, cloudflare, digitalocean, auth0, stripe)")
 	kinds := flag.String("kinds", "", "comma-separated kind directories to prove (default: every kind of the provider)")
 	repo := flag.String("repo", ".", "the open-source checkout")
-	timeout := flag.String("timeout", "600m", "go test's timeout for the whole run")
+	timeout := flag.String("timeout", "600m", "go test's timeout for the whole run; size a batch (--kinds) to fit under it")
+	tofuDir := flag.String("tofu", "", "a directory holding the tofu binary the lanes run, put first on their PATH (the release customers' runners pin)")
 	flag.Parse()
+	// The tool is prove mode: the profile rule it applies to pick kinds is
+	// the one the lanes apply under it.
+	os.Setenv(runner.ProveEnvVar, "1")
 	if *provider == "" {
 		fail(fmt.Errorf("--provider is required"))
 	}
@@ -31,22 +39,48 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	selected := splitList(*kinds)
-	if err := refuseDirtyKinds(root, *provider, selected); err != nil {
+	state, err := readCheckout(root, *provider)
+	if err != nil {
 		fail(err)
+	}
+	wanted := splitList(*kinds)
+	if len(wanted) == 0 {
+		if wanted, err = providerKinds(root, *provider); err != nil {
+			fail(err)
+		}
+	}
+	var run, skipKinds []string
+	var skipped []skippedEntry
+	for _, kind := range wanted {
+		switch reason := notRunReason(root, *provider, kind, state); {
+		case reason == "":
+			run = append(run, kind)
+		default:
+			skipped = append(skipped, skippedEntry{Kind: kind, Reason: reason})
+			skipKinds = append(skipKinds, kind)
+		}
 	}
 	runDir := filepath.Join(root, "build", "e2e-prove", *provider+"-"+time.Now().UTC().Format("20060102-150405"))
 	resultsDir := filepath.Join(runDir, "results")
 	if err := os.MkdirAll(resultsDir, 0o755); err != nil {
 		fail(err)
 	}
-	fmt.Printf("proving %s kinds; lane results in %s\n", *provider, resultsDir)
-	testErr := runLanes(root, *provider, selected, resultsDir, *timeout)
+	fmt.Printf("proving %d %s kinds (%d not run, listed at the end); lane results in %s\n", len(run), *provider, len(skipped), resultsDir)
+	var testErr error
+	if len(run) > 0 {
+		lanes := laneRun{root: root, provider: *provider, resultsDir: resultsDir, runDir: runDir, timeout: *timeout, tofuDir: *tofuDir}
+		if *kinds != "" {
+			lanes.kinds = run
+		} else {
+			lanes.skipKinds = skipKinds
+		}
+		testErr = runLanes(lanes)
+	}
 	results, err := readResults(resultsDir)
 	if err != nil {
 		fail(err)
 	}
-	summary, err := record(root, *provider, results, runDir)
+	summary, err := record(runAccount{root: root, provider: *provider, runDir: runDir, results: results, kinds: wanted, skipped: skipped, noted: state.noted})
 	if err != nil {
 		fail(err)
 	}
@@ -54,6 +88,37 @@ func main() {
 	if testErr != nil {
 		fmt.Printf("\ngo test ended with: %v (the lanes above that failed say why)\n", testErr)
 	}
+}
+
+// providerKinds is every kind folder of the provider that carries an e2e
+// profile.
+func providerKinds(root, provider string) ([]string, error) {
+	profiles, err := filepath.Glob(filepath.Join(root, "catalog", provider, "*", "e2e", "profile.yaml"))
+	if err != nil {
+		return nil, err
+	}
+	var kinds []string
+	for _, p := range profiles {
+		kinds = append(kinds, filepath.Base(filepath.Dir(filepath.Dir(p))))
+	}
+	return kinds, nil
+}
+
+// notRunReason says why the run leaves a kind out, or "" when it runs: another
+// session's uncommitted edits, or its profile's status (the same rule the
+// lanes apply, runner.ProfileSkipReason, under prove mode).
+func notRunReason(root, provider, kind string, state checkoutState) string {
+	if contains(state.dirtyKinds, kind) {
+		return "uncommitted edits by another session; prove it once they land"
+	}
+	p, err := profile.LoadKindProfile(root, provider, kind)
+	if err != nil || p.GetSpec() == nil {
+		return ""
+	}
+	if p.GetSpec().GetStatus() == kindv1.CatalogKindE2EProfileSpec_real_cluster {
+		return "runs only against a real cluster: " + p.GetSpec().GetDeferredReason()
+	}
+	return runner.ProfileSkipReason(p.GetSpec())
 }
 
 func splitList(value string) []string {

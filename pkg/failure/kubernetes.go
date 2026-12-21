@@ -9,6 +9,10 @@ import (
 // observation Explain looks for before speaking.
 const signatureKubernetesForbidden = "the identity this deploy runs as"
 
+// signatureKubernetesEscalation is the fragment of
+// KubernetesEscalationRefused's observation Explain looks for before speaking.
+const signatureKubernetesEscalation = "may not grant rights it does not hold itself"
+
 // signatureKubernetesFieldNotInDefinition is the fragment of
 // KubernetesFieldNotInDefinition's observation Explain looks for before
 // speaking.
@@ -200,5 +204,41 @@ func KubernetesForbidden(user, verb, resource, group, scope, raw string) *Failur
 		Observed: observed,
 		Meaning:  fmt.Sprintf("the module creates or manages %s and the identity running the deploy was never granted %s on them %s", qualified, verb, strings.TrimSpace(scope)),
 		NextStep: fmt.Sprintf("grant %s on %s %s to %s (the module's iac/permissions.yaml lists every rule it needs), or run the deploy with an identity that has it", verb, qualified, strings.TrimSpace(scope), user),
+	}
+}
+
+// KubernetesEscalationRefused: the API server refused to let the identity the
+// deploy runs as create a Role, ClusterRole or binding that grants rights the
+// identity does not hold itself (Kubernetes' escalation prevention). The
+// identity may grant them only when it carries the escalate verb on the role
+// kind it creates, or the bind verb on the role a binding names: the verbs an
+// installer that hands an operator its rights is declared with. object is the
+// API server's resource name for what was refused ("clusterroles",
+// "rolebindings", ...); raw is the server's text, kept whole.
+func KubernetesEscalationRefused(user, object, raw string) *Failure {
+	permission := kubernetesEscalationPermission(object)
+	return &Failure{
+		Refusal:  &CloudRefusal{Cloud: "kubernetes", Permission: permission, Kind: RefusalPlain},
+		Observed: fmt.Sprintf("the API server refused %s: an identity %s (the API server answered: %s)", user, signatureKubernetesEscalation, raw),
+		Meaning:  fmt.Sprintf("the module creates %s that grant more than the identity running the deploy holds, and Kubernetes allows that only to an identity carrying the escalate or bind verb", object),
+		NextStep: fmt.Sprintf("grant %s to %s (the module's iac/permissions.yaml lists every rule it needs), or run the deploy with an identity that holds every right the chart's roles grant", permission, user),
+	}
+}
+
+// kubernetesEscalationPermission names the verb Kubernetes checks for each
+// refused object, spelled as a permission group spells a Kubernetes rule's
+// grants: creating a role needs escalate on its own kind; creating a binding
+// needs bind on the role it names, a ClusterRole for a ClusterRoleBinding and,
+// as charts write them, a Role for a RoleBinding.
+func kubernetesEscalationPermission(object string) string {
+	switch object {
+	case "clusterroles":
+		return "rbac.authorization.k8s.io/clusterroles:escalate"
+	case "roles":
+		return "rbac.authorization.k8s.io/roles:escalate"
+	case "clusterrolebindings":
+		return "rbac.authorization.k8s.io/clusterroles:bind"
+	default:
+		return "rbac.authorization.k8s.io/roles:bind"
 	}
 }

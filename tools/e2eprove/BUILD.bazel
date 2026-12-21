@@ -17,6 +17,7 @@ go_library(
         "//pkg/e2e/profile",
         "//pkg/iac/permissions",
         "//pkg/iac/permissions/provenancewrite",
+        "//qa/catalogkinde2eprofile/v1:catalogkinde2eprofile",
         "//qa/catalogkindproofrecord/v1:catalogkindproofrecord",
         "//shared",
         "@io_k8s_sigs_yaml//:yaml",

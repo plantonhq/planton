@@ -104,6 +104,7 @@ var explainers = []explainer{
 	{signature: signatureHelmVersionNotPublished, explain: explainHelmVersionNotPublished},
 	{signature: signatureHelmRepositoryUnreachable, explain: explainHelmRepositoryUnreachable},
 	{signature: signatureKubernetesForbidden, explain: explainKubernetesForbidden},
+	{signature: signatureKubernetesEscalation, explain: explainKubernetesEscalation},
 	{signature: signatureKubernetesFieldNotInDefinition, explain: explainKubernetesFieldNotInDefinition},
 	{signature: signatureAuth0OrganizationsEntitlement, explain: explainAuth0OrganizationsEntitlement},
 	{signature: signatureCloudRefusal, explain: explainAwsRefusal},
@@ -200,6 +201,19 @@ func explainKubernetesForbidden(text string) *Failure {
 		return nil
 	}
 	return KubernetesForbidden(m[1], m[2], m[3], m[4], m[5], m[0])
+}
+
+// The API server's escalation-prevention refusal, when an identity creates a
+// role or binding granting rights it does not hold:
+// clusterroles.rbac.authorization.k8s.io "x" is forbidden: user "system:serviceaccount:a:b" (groups=["system:serviceaccounts" "system:authenticated"]) is attempting to grant RBAC permissions not currently held:
+var kubernetesEscalationPattern = regexp.MustCompile(`(clusterroles|roles|clusterrolebindings|rolebindings)\.rbac\.authorization\.k8s\.io "[^"]*" is forbidden: user "([^"]+)" \(groups=\[[^\]]*\]\) is attempting to grant RBAC permissions not currently held`)
+
+func explainKubernetesEscalation(text string) *Failure {
+	m := kubernetesEscalationPattern.FindStringSubmatch(text)
+	if m == nil {
+		return nil
+	}
+	return KubernetesEscalationRefused(m[2], m[1], m[0])
 }
 
 // The API server's refusal of a field the kind's installed definition does

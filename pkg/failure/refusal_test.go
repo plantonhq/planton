@@ -78,6 +78,18 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			output: `pods "x" is forbidden: User "system:serviceaccount:a:b" cannot create resource "pods" in API group "" in the namespace "ns"`,
 			cloud:  "kubernetes", permission: "/pods:create", kind: RefusalPlain,
 		},
+		{
+			// The API server's own text for a chart whose ClusterRole grants
+			// more than the installer holds.
+			name:   "kubernetes escalation on a cluster role",
+			output: `Error: clusterroles.rbac.authorization.k8s.io "cert-manager-controller-issuers" is forbidden: user "system:serviceaccount:planton-e2e-identities:lane-kubernetescertmanager-terraform-a1" (groups=["system:serviceaccounts" "system:serviceaccounts:planton-e2e-identities" "system:authenticated"]) is attempting to grant RBAC permissions not currently held: {APIGroups:["cert-manager.io"], Resources:["issuers"], Verbs:["update"]}`,
+			cloud:  "kubernetes", permission: "rbac.authorization.k8s.io/clusterroles:escalate", kind: RefusalPlain,
+		},
+		{
+			name:   "kubernetes escalation on a role binding",
+			output: `rolebindings.rbac.authorization.k8s.io "keda-operator" is forbidden: user "system:serviceaccount:a:b" (groups=["system:serviceaccounts" "system:authenticated"]) is attempting to grant RBAC permissions not currently held: {APIGroups:["coordination.k8s.io"], Resources:["leases"], Verbs:["get" "update"]}`,
+			cloud:  "kubernetes", permission: "rbac.authorization.k8s.io/roles:bind", kind: RefusalPlain,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

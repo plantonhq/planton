@@ -39,3 +39,39 @@ func TestTheImportProofTakesTheWorstScenario(t *testing.T) {
 		t.Fatalf("a failed round-trip in any scenario must fail the kind's import proof, got %+v", got)
 	}
 }
+
+func TestUncommittedWorkSkipsKindsAndRefusesOnlyWhatEveryLaneCompiles(t *testing.T) {
+	compiled := map[string]bool{
+		"catalog/kubernetes/aa_e2e/verify/verifier.go": true,
+		"e2e/kubernetes_test.go":                       true,
+	}
+	state, err := sortUncommitted([]string{
+		"catalog/kubernetes/kuberneteshttproute/v1alpha1/spec.proto",
+		"catalog/kubernetes/kuberneteshttproute/iac/tf/main.tf",
+		"catalog/kubernetes/kubernetesmongodbbackup/README.md",
+		"catalog/gcp/gcpgkeworkloadidentitybinding/v1alpha1/spec.pb.go",
+		"catalog/kubernetes/gateway_api.proto",
+		"catalog/kubernetes/aa_e2e/realcluster/README.md",
+	}, compiled, "kubernetes")
+	if err != nil {
+		t.Fatalf("nothing every lane compiles is dirty, yet the run was refused: %v", err)
+	}
+	if got := state.dirtyKinds; len(got) != 2 || got[0] != "kuberneteshttproute" || got[1] != "kubernetesmongodbbackup" {
+		t.Fatalf("the provider's dirty kinds are skipped, another provider's ignored; got %v", got)
+	}
+	if len(state.noted) != 2 {
+		t.Fatalf("a root .proto and an aa_ README are noted, never refused; got %v", state.noted)
+	}
+	if _, err := sortUncommitted([]string{"catalog/kubernetes/aa_e2e/verify/verifier.go"}, compiled, "kubernetes"); err == nil {
+		t.Fatal("a dirty Go file every lane compiles must refuse the run")
+	}
+}
+
+func TestLanePatternsMatchTheKindsTestsInGoCase(t *testing.T) {
+	if got := testPattern(nil); got != "_(Terraform|Tofu)$" {
+		t.Fatalf("every kind: got %q", got)
+	}
+	if got := testPattern([]string{"kubernetescertmanager", "kuberneteskeda"}); got != "(?i)^Test(kubernetescertmanager|kuberneteskeda)_(Terraform|Tofu)$" {
+		t.Fatalf("named kinds: got %q", got)
+	}
+}

@@ -1057,17 +1057,48 @@ without it.
 
 ### Proving a kind's permissions: prove mode and `make e2e-prove`
 
-`make e2e-prove provider=<provider> [kinds=a,b]` (`tools/e2eprove`) proves a
-provider's kinds with the lanes they already have. It runs the provider's
-OpenTofu lanes with `PLANTON_E2E_PROVE=1` and writes, for every kind whose
-proving scenarios all passed, `e2e/proof.yaml` (`qa/catalogkindproofrecord/v1`:
-the engine, the module digest the run deployed, the groups and permissions it
-held, the scenarios, the import round-trip's result) and the groups' `proven`
-flags, in place (`pkg/iac/permissions/provenancewrite`). A group no longer held
-goes back to `derived`. It writes `refused.yaml` (each kind a cloud refused,
-with the permission it named) and `broken.yaml` (every other failure) under
-`build/e2e-prove/<provider>-<time>/`, and commits nothing. It refuses kinds
-whose folders hold uncommitted edits: a proof names the bytes it ran.
+`make e2e-prove provider=<provider> [kinds=a,b] [timeout=600m] [tofu=<dir>]`
+(`tools/e2eprove`) proves a provider's kinds with the lanes they already have.
+It runs the provider's OpenTofu lanes with `PLANTON_E2E_PROVE=1` and writes,
+for every kind whose proving scenarios all passed, `e2e/proof.yaml`
+(`qa/catalogkindproofrecord/v1`: the engine, the module digest the lanes
+started on, the groups and permissions they held, the scenarios, the import
+round-trip's result) and the groups' `proven` flags, in place
+(`pkg/iac/permissions/provenancewrite`). A group no longer held goes back to
+`derived`. Everything else lands under `build/e2e-prove/<provider>-<time>/`, and
+nothing is committed:
+
+- `refused.yaml`: each kind a cloud refused, with the permission it named. Add
+  it to the kind's `iac/permissions.yaml` and prove the kind again.
+- `broken.yaml`: every other failure, with its last lines.
+- `skipped.yaml`: every kind the run did not prove, with the reason: its
+  profile's status, another session's uncommitted edits, a module that changed
+  while the run was proving it, scenarios that are all excluded.
+- `lanes.jsonl`: `go test -json` whole; the terminal prints one line per
+  finished lane.
+
+Every kind of the provider ends in exactly one of the proven list and those
+three files.
+
+**The shared checkout.** A kind whose folder holds uncommitted edits is
+skipped, never proven: a proof names the bytes it ran. A dirty Go file that
+every lane compiles (the harness, a shared package, the provider's `aa_`
+folders) refuses the whole run, naming the file. Another provider's dirty kind,
+and a dirty non-Go file outside a kind (a root `.proto` whose `.pb.go` is
+clean), are only noted.
+
+**A long provider runs in batches.** Lanes run one after another (Kubernetes'
+take three to six minutes each), so size a batch with `kinds=` to fit its
+`timeout=`; a timeout panics the test binary and loses the lane in flight.
+Pass `tofu=` a directory holding the OpenTofu release customers' runners pin,
+so the proof is made on the engine they run. A Kubernetes run deploys into its
+own kind cluster, `planton-e2e-prove`, apart from the `planton-e2e` default
+the platform's testbed shares; delete it when the last batch is done.
+
+**Pending kinds.** A kind whose profile reads `pending_proof` runs in prove
+mode (`runner.ProfileSkipReason`): this is the first live run it waits for.
+Prove mode runs OpenTofu only, so the closing summary lists such kinds and
+their profiles are settled by hand.
 
 Prove mode, in the runner (`e2e/framework/runner/prove.go`):
 
@@ -1098,7 +1129,7 @@ Each harness's declared identity, and what its own identity needs:
 | Cloudflare | an account token `pe2e-<hash>` from the held permission groups at their scopes | Account API Tokens Write |
 | Auth0 | a machine-to-machine application `pe2e-<hash>` granted the held scopes | create:clients, create:client_grants, delete:clients |
 | DigitalOcean, Stripe | a credential minted by hand once per kind, held in the vault item `planton.e2e.declared.<kind>` (field `credential`) | `op` signed in; neither provider mints scoped credentials through its API |
-| Kubernetes | a ServiceAccount bound to the held rules (above) | the kind cluster |
+| Kubernetes | a ServiceAccount bound to the held rules (above): a conditional rule only when the scenario sets its field | the kind cluster |
 
 Every harness removes its `pe2e-` identities a killed run left, in `TestMain`.
 Kubernetes needs no audit reader in prove mode: the silent hang on a refused

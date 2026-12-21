@@ -609,8 +609,8 @@ preview-site:
 # "Proving a kind's permissions"). It never commits.
 .PHONY: e2e-prove
 e2e-prove:
-	@test -n "$(provider)" || (echo "usage: make e2e-prove provider=<provider> [kinds=a,b]" && exit 2)
-	go run ./tools/e2eprove --provider $(provider) $(if $(kinds),--kinds $(kinds))
+	@test -n "$(provider)" || (echo "usage: make e2e-prove provider=<provider> [kinds=a,b] [timeout=600m] [tofu=<dir holding tofu>]" && exit 2)
+	go run ./tools/e2eprove --provider $(provider) $(if $(kinds),--kinds $(kinds)) $(if $(timeout),--timeout $(timeout)) $(if $(tofu),--tofu $(tofu))
 
 .PHONY: e2e-test-kubernetes
 e2e-test-kubernetes:  ## Run all Kubernetes E2E tests -- Tier 1 + Tier 2 + Tier 3 + Tier 4 (requires kind, pulumi, kubectl, Docker)

@@ -19,7 +19,9 @@ import (
 // The identities a Kubernetes scenario may declare with planton.dev/e2e-identity.
 //
 //	declared                                     a ServiceAccount bound to exactly the rules the
-//	                                             kind's iac/permissions.yaml declares
+//	                                             kind's iac/permissions.yaml declares that the
+//	                                             scenario's acts turn on (a conditional rule
+//	                                             only when its spec field is set)
 //	declared-minus:<apiGroup>/<resource>:<v>,<v> the same, with the named verbs withheld from the
 //	                                             named resource (the core API group is "")
 //
@@ -52,7 +54,11 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 	if err != nil {
 		return "", nil, errors.Wrapf(err, "the %q identity is built from the kind's permissions manifest", spec)
 	}
-	rules, err := clusterRoleRules(declared.GetSpec().GetKubernetes().GetRules(), withheld)
+	held, err := heldRules(ctx, tc, declared.GetSpec().GetKubernetes().GetRules())
+	if err != nil {
+		return "", nil, err
+	}
+	rules, err := clusterRoleRules(held, withheld)
 	if err != nil {
 		return "", nil, err
 	}
@@ -111,6 +117,28 @@ func (h *Harness) ProvisionIdentity(ctx context.Context, tc *provider.KindTestCo
 		cleanup()
 		os.RemoveAll(dir)
 	}, nil
+}
+
+// heldRules narrows the manifest's rules to the ones the scenario's acts turn
+// on (provider.DeclaredGroups): a rule whose condition names a spec field no
+// act sets is not granted, so the identity holds exactly the groups the
+// prover records as held, never more than its proof claims.
+func heldRules(ctx context.Context, tc *provider.KindTestContext, declared []*permissionsv1.KubernetesRule) ([]*permissionsv1.KubernetesRule, error) {
+	groups, err := provider.DeclaredGroups(ctx, tc)
+	if err != nil {
+		return nil, err
+	}
+	keys := map[string]bool{}
+	for _, g := range groups {
+		keys[g.Key] = true
+	}
+	var held []*permissionsv1.KubernetesRule
+	for _, rule := range declared {
+		if keys[permissions.KubernetesRuleKey(rule)] {
+			held = append(held, rule)
+		}
+	}
+	return held, nil
 }
 
 // withheldVerbs names verbs to withhold from one resource of one API group.

@@ -139,22 +139,13 @@ func runAllScenariosForKind(t *testing.T, kindDir string) {
 	t.Helper()
 
 	if cp, err := profilepkg.LoadKindProfile(repoRoot, "stripe", kindDir); err == nil && cp.Spec != nil {
-		switch cp.Spec.Status {
-		case kindv1.CatalogKindE2EProfileSpec_deferred,
-			kindv1.CatalogKindE2EProfileSpec_skip,
-			kindv1.CatalogKindE2EProfileSpec_stub,
-			// pending_proof: fully authored, offline-validated, awaiting its first live proof.
-			// The proving session flips the profile to green immediately before running the
-			// lanes; until then a sweep must never run it.
-			kindv1.CatalogKindE2EProfileSpec_pending_proof,
-			// real_cluster has no meaning for a SaaS provider; a profile carrying it is a
-			// mistake that must skip loudly, never run.
-			kindv1.CatalogKindE2EProfileSpec_real_cluster:
-			reason := cp.Spec.DeferredReason
-			if reason == "" {
-				reason = cp.Spec.Status.String()
-			}
+		if reason := runner.ProfileSkipReason(cp.Spec); reason != "" {
 			t.Skipf("kind %s E2E profile status is %s: %s", kindDir, cp.Spec.Status, reason)
+		}
+		// real_cluster has no meaning for a SaaS provider; a profile
+		// carrying it is a mistake that must skip loudly, never run.
+		if cp.Spec.Status == kindv1.CatalogKindE2EProfileSpec_real_cluster {
+			t.Skipf("kind %s E2E profile status is %s: a SaaS provider has no real cluster", kindDir, cp.Spec.Status)
 		}
 	}
 
