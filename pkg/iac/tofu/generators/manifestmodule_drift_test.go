@@ -21,11 +21,11 @@ import (
 // listed kind whose module matches the generator fails the guard until its
 // entry is removed.
 var manifestModuleGaps = map[string]string{
-	"KubernetesHttpRoute":         "exports first_host, a value derived from spec.hostnames that no generator rule maps",
-	"KubernetesListenerSet":       "its gateway-name output is the resolved spec.parentRef.name, which the generator's *_name rule would map to metadata.name",
-	"KubernetesKarpenterNodePool": "its locals default nodeClassRef.group and kind and reshape template metadata, so its spec is not passed through verbatim",
-	"KubernetesMongodb":           "awaits status.state ready (except paused or unmanaged), writes the default finalizer, and exports connection outputs derived from the operator's naming contract",
-	"KubernetesMongodbRestore":    "names each run after the resource plus a hash of its spec, because the operator never re-reads a Restore",
+	"KubernetesHttpRoute":      "exports first_host, a value derived from spec.hostnames that no generator rule maps",
+	"KubernetesListenerSet":    "its gateway-name output is the resolved spec.parentRef.name, which the generator's *_name rule would map to metadata.name",
+	"KubernetesMongodbBackup":  "replaces the backup when its spec changes (and only its spec, so a finalizer change applies in place), because the operator never re-reads a Backup",
+	"KubernetesMongodb":        "awaits status.state ready (except paused or unmanaged), writes the default finalizer, and exports connection outputs derived from the operator's naming contract",
+	"KubernetesMongodbRestore": "names each run after the resource plus a hash of its spec, because the operator never re-reads a Restore",
 }
 
 // TestManifestModuleDrift asserts that every Kubernetes manifest projection

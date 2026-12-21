@@ -614,8 +614,12 @@ message KubernetesKarpenterEc2NodeClassMetadataOptions {
 // KubernetesKarpenterEc2NodeClassNetworkInterface configures one network
 // interface attachment.
 message KubernetesKarpenterEc2NodeClassNetworkInterface {
-  // Device index for the attachment (0 = primary).
-  int32 device_index = 1 [(buf.validate.field).int32.gte = 0];
+  // Device index for the attachment (0 = primary). Required by Karpenter,
+  // and 0 is the primary interface, so the field carries presence.
+  optional int32 device_index = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gte = 0
+  ];
 
   // Interface type: "interface" (standard ENI) or "efa-only" (Elastic
   // Fabric Adapter without IP networking).
@@ -629,7 +633,12 @@ message KubernetesKarpenterEc2NodeClassNetworkInterface {
   ];
 
   // Index of the network card to attach to (multi-card instance types).
-  int32 network_card_index = 3 [(buf.validate.field).int32.gte = 0];
+  // Required by Karpenter, and 0 is the first card, so the field carries
+  // presence.
+  optional int32 network_card_index = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gte = 0
+  ];
 }
 
 // KubernetesKarpenterEc2NodeClassPlacementGroupSelector selects a placement

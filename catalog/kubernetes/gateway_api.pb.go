@@ -1350,8 +1350,10 @@ func (x *KubernetesGatewayApiCookieConfig) GetLifetimeType() string {
 // Upstream: Fraction in apis/v1/shared_types.go
 type KubernetesGatewayApiFraction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Numerator of the fraction. Must be non-negative.
-	Numerator int32 `protobuf:"varint,1,opt,name=numerator,proto3" json:"numerator,omitempty"`
+	// Numerator of the fraction. Must be non-negative. Required: the Gateway
+	// API refuses a fraction without it, and 0 (mirror nothing) is a valid
+	// value, so the field carries presence.
+	Numerator *int32 `protobuf:"varint,1,opt,name=numerator,proto3,oneof" json:"numerator,omitempty"`
 	// Denominator of the fraction.
 	//
 	// Upstream default: 100
@@ -1391,8 +1393,8 @@ func (*KubernetesGatewayApiFraction) Descriptor() ([]byte, []int) {
 }
 
 func (x *KubernetesGatewayApiFraction) GetNumerator() int32 {
-	if x != nil {
-		return x.Numerator
+	if x != nil && x.Numerator != nil {
+		return *x.Numerator
 	}
 	return 0
 }
@@ -1537,11 +1539,14 @@ const file_catalog_kubernetes_gateway_api_proto_rawDesc = "" +
 	"\x05_type\"^\n" +
 	" KubernetesGatewayApiCookieConfig\x12(\n" +
 	"\rlifetime_type\x18\x01 \x01(\tH\x00R\flifetimeType\x88\x01\x01B\x10\n" +
-	"\x0e_lifetime_type\"\xa6\x02\n" +
-	"\x1cKubernetesGatewayApiFraction\x12%\n" +
-	"\tnumerator\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\tnumerator\x12.\n" +
-	"\vdenominator\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x00R\vdenominator\x88\x01\x01:\x9e\x01\xbaH\x9a\x01\x1a\x97\x01\n" +
-	"\"fraction.numerator_lte_denominator\x123numerator must be less than or equal to denominator\x1a<!has(this.denominator) || this.numerator <= this.denominatorB\x0e\n" +
+	"\x0e_lifetime_type\"\xbc\x02\n" +
+	"\x1cKubernetesGatewayApiFraction\x12-\n" +
+	"\tnumerator\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02(\x00H\x00R\tnumerator\x88\x01\x01\x12.\n" +
+	"\vdenominator\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x01R\vdenominator\x88\x01\x01:\x9e\x01\xbaH\x9a\x01\x1a\x97\x01\n" +
+	"\"fraction.numerator_lte_denominator\x123numerator must be less than or equal to denominator\x1a<!has(this.denominator) || this.numerator <= this.denominatorB\f\n" +
+	"\n" +
+	"_numeratorB\x0e\n" +
 	"\f_denominatorB\xd8\x01\n" +
 	"\x1acom.dev.planton.kubernetesB\x0fGatewayApiProtoP\x01Z/github.com/plantonhq/planton/catalog/kubernetes\xa2\x02\x03DPK\xaa\x02\x16Dev.Planton.Kubernetes\xca\x02\x16Dev\\Planton\\Kubernetes\xe2\x02\"Dev\\Planton\\Kubernetes\\GPBMetadata\xea\x02\x18Dev::Planton::Kubernetesb\x06proto3"
 

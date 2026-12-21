@@ -12,21 +12,22 @@ metadata:
     planton.dev/e2e-prerequisites: "KubernetesKarpenterEc2NodeClass"
 spec:
   template:
-    node_class_ref:
-      name:
-        valueFrom:
-          kind: KubernetesKarpenterEc2NodeClass
-          name: e2e-karpenter-nodeclass-minimal
-          fieldPath: status.outputs.node_class_name
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values:
-          - on-demand
-      - key: kubernetes.io/arch
-        operator: In
-        values:
-          - amd64
+    spec:
+      node_class_ref:
+        name:
+          valueFrom:
+            kind: KubernetesKarpenterEc2NodeClass
+            name: e2e-karpenter-nodeclass-minimal
+            fieldPath: status.outputs.node_class_name
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - on-demand
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64
   disruption:
     consolidation_policy: WhenEmptyOrUnderutilized
     consolidate_after: 1m

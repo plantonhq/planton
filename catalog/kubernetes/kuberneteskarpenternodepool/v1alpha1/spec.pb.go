@@ -44,16 +44,10 @@ const (
 // mirrored below so mistakes surface at validate time, not at apply.
 type KubernetesKarpenterNodePoolSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Template for the nodes this pool launches: the node's class reference,
-	// scheduling requirements, taints, labels, and lifetime.
-	//
-	// Deliberately FLATTER than the CRD: upstream nests these under
-	// template.metadata (labels/annotations) and template.spec (everything
-	// else); this spec folds both levels into one message because the split
-	// carries no meaning for a manifest author. Both IaC modules rebuild the
-	// CRD's exact nesting when rendering — when diffing this spec against the
-	// upstream CRD, compare against the UNION of template.metadata and
-	// template.spec fields.
+	// Template for the nodes this pool launches, as Karpenter spells it: the
+	// labels and annotations every node carries (template.metadata), and the
+	// node's class reference, scheduling requirements, taints and lifetime
+	// (template.spec).
 	Template *KubernetesKarpenterNodePoolTemplate `protobuf:"bytes,1,opt,name=template,proto3" json:"template,omitempty"`
 	// Disruption policy: when Karpenter may consolidate or replace nodes it
 	// provisioned from this pool, and how many may be disrupted at once.
@@ -145,39 +139,13 @@ func (x *KubernetesKarpenterNodePoolSpec) GetReplicas() int64 {
 // node launched from this pool looks like.
 type KubernetesKarpenterNodePoolTemplate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Labels applied to every node the pool launches (max 100). The
-	// karpenter.sh and karpenter.k8s.aws label domains are restricted to
-	// Karpenter's own well-known keys, and kubernetes.io/hostname can never
-	// be set — mirrored from the CRD.
-	Labels map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Annotations applied to every node the pool launches.
-	Annotations map[string]string `protobuf:"bytes,2,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Reference to the NodeClass carrying the cloud-level machine template.
-	// Defaults address the AWS provider's EC2NodeClass.
-	NodeClassRef *KubernetesKarpenterNodePoolNodeClassRef `protobuf:"bytes,3,opt,name=node_class_ref,json=nodeClassRef,proto3" json:"node_class_ref,omitempty"`
-	// Scheduling requirements constraining what nodes the pool may launch
-	// (instance families, zones, capacity type, architecture, ...). Layered
-	// with labels and applied to every node. At least one requirement is the
-	// practical minimum — an unconstrained pool launches anything.
-	Requirements []*KubernetesKarpenterNodePoolRequirement `protobuf:"bytes,4,rep,name=requirements,proto3" json:"requirements,omitempty"`
-	// Taints applied to every node — pods must tolerate them to schedule
-	// onto the pool (the standard dedicated-pool pattern).
-	Taints []*KubernetesKarpenterNodePoolTaint `protobuf:"bytes,5,rep,name=taints,proto3" json:"taints,omitempty"`
-	// Taints applied at startup and expected to be removed shortly by a
-	// tolerating DaemonSet (initialization ordering). Unlike taints, pods do
-	// NOT need to tolerate these for the pool to provision for them.
-	StartupTaints []*KubernetesKarpenterNodePoolTaint `protobuf:"bytes,6,rep,name=startup_taints,json=startupTaints,proto3" json:"startup_taints,omitempty"`
-	// Maximum node lifetime measured from creation (Go duration limited to
-	// s/m/h, or "Never"). CRD default: "720h" (30 days) — expiry is
-	// Karpenter's eventually-consistent node-recycling mechanism.
-	ExpireAfter *string `protobuf:"bytes,7,opt,name=expire_after,json=expireAfter,proto3,oneof" json:"expire_after,omitempty"`
-	// Ceiling on how long node draining may take before pods are forcefully
-	// terminated (duration, s/m/h). Overrides pod terminationGracePeriod
-	// math and bypasses blocking PDBs once reached — the cluster admin's
-	// guarantee that nodes CAN be cycled. Empty = wait indefinitely.
-	TerminationGracePeriod *string `protobuf:"bytes,8,opt,name=termination_grace_period,json=terminationGracePeriod,proto3,oneof" json:"termination_grace_period,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Labels and annotations every node the pool launches carries.
+	Metadata *KubernetesKarpenterNodePoolTemplateMetadata `protobuf:"bytes,1,opt,name=metadata,proto3" json:"metadata,omitempty"`
+	// The node's class reference, scheduling requirements, taints and
+	// lifetime.
+	Spec          *KubernetesKarpenterNodePoolTemplateSpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesKarpenterNodePoolTemplate) Reset() {
@@ -210,56 +178,177 @@ func (*KubernetesKarpenterNodePoolTemplate) Descriptor() ([]byte, []int) {
 	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetLabels() map[string]string {
+func (x *KubernetesKarpenterNodePoolTemplate) GetMetadata() *KubernetesKarpenterNodePoolTemplateMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *KubernetesKarpenterNodePoolTemplate) GetSpec() *KubernetesKarpenterNodePoolTemplateSpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+// KubernetesKarpenterNodePoolTemplateMetadata is the metadata Karpenter
+// stamps on every node the pool launches.
+type KubernetesKarpenterNodePoolTemplateMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Labels applied to every node the pool launches (max 100). The
+	// karpenter.sh and karpenter.k8s.aws label domains are restricted to
+	// Karpenter's own well-known keys, and kubernetes.io/hostname can never
+	// be set — mirrored from the CRD.
+	Labels map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Annotations applied to every node the pool launches.
+	Annotations   map[string]string `protobuf:"bytes,2,rep,name=annotations,proto3" json:"annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateMetadata) Reset() {
+	*x = KubernetesKarpenterNodePoolTemplateMetadata{}
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesKarpenterNodePoolTemplateMetadata) ProtoMessage() {}
+
+func (x *KubernetesKarpenterNodePoolTemplateMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesKarpenterNodePoolTemplateMetadata.ProtoReflect.Descriptor instead.
+func (*KubernetesKarpenterNodePoolTemplateMetadata) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateMetadata) GetLabels() map[string]string {
 	if x != nil {
 		return x.Labels
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetAnnotations() map[string]string {
+func (x *KubernetesKarpenterNodePoolTemplateMetadata) GetAnnotations() map[string]string {
 	if x != nil {
 		return x.Annotations
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetNodeClassRef() *KubernetesKarpenterNodePoolNodeClassRef {
+// KubernetesKarpenterNodePoolTemplateSpec is the NodeClaim spec every node
+// the pool launches is created from.
+type KubernetesKarpenterNodePoolTemplateSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Reference to the NodeClass carrying the cloud-level machine template.
+	// Defaults address the AWS provider's EC2NodeClass.
+	NodeClassRef *KubernetesKarpenterNodePoolNodeClassRef `protobuf:"bytes,1,opt,name=node_class_ref,json=nodeClassRef,proto3" json:"node_class_ref,omitempty"`
+	// Scheduling requirements constraining what nodes the pool may launch
+	// (instance families, zones, capacity type, architecture, ...). Layered
+	// with labels and applied to every node. At least one requirement is the
+	// practical minimum — an unconstrained pool launches anything.
+	Requirements []*KubernetesKarpenterNodePoolRequirement `protobuf:"bytes,2,rep,name=requirements,proto3" json:"requirements,omitempty"`
+	// Taints applied to every node — pods must tolerate them to schedule
+	// onto the pool (the standard dedicated-pool pattern).
+	Taints []*KubernetesKarpenterNodePoolTaint `protobuf:"bytes,3,rep,name=taints,proto3" json:"taints,omitempty"`
+	// Taints applied at startup and expected to be removed shortly by a
+	// tolerating DaemonSet (initialization ordering). Unlike taints, pods do
+	// NOT need to tolerate these for the pool to provision for them.
+	StartupTaints []*KubernetesKarpenterNodePoolTaint `protobuf:"bytes,4,rep,name=startup_taints,json=startupTaints,proto3" json:"startup_taints,omitempty"`
+	// Maximum node lifetime measured from creation (Go duration limited to
+	// s/m/h, or "Never"). CRD default: "720h" (30 days) — expiry is
+	// Karpenter's eventually-consistent node-recycling mechanism.
+	ExpireAfter *string `protobuf:"bytes,5,opt,name=expire_after,json=expireAfter,proto3,oneof" json:"expire_after,omitempty"`
+	// Ceiling on how long node draining may take before pods are forcefully
+	// terminated (duration, s/m/h). Overrides pod terminationGracePeriod
+	// math and bypasses blocking PDBs once reached — the cluster admin's
+	// guarantee that nodes CAN be cycled. Empty = wait indefinitely.
+	TerminationGracePeriod *string `protobuf:"bytes,6,opt,name=termination_grace_period,json=terminationGracePeriod,proto3,oneof" json:"termination_grace_period,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateSpec) Reset() {
+	*x = KubernetesKarpenterNodePoolTemplateSpec{}
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KubernetesKarpenterNodePoolTemplateSpec) ProtoMessage() {}
+
+func (x *KubernetesKarpenterNodePoolTemplateSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KubernetesKarpenterNodePoolTemplateSpec.ProtoReflect.Descriptor instead.
+func (*KubernetesKarpenterNodePoolTemplateSpec) Descriptor() ([]byte, []int) {
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetNodeClassRef() *KubernetesKarpenterNodePoolNodeClassRef {
 	if x != nil {
 		return x.NodeClassRef
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetRequirements() []*KubernetesKarpenterNodePoolRequirement {
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetRequirements() []*KubernetesKarpenterNodePoolRequirement {
 	if x != nil {
 		return x.Requirements
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetTaints() []*KubernetesKarpenterNodePoolTaint {
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetTaints() []*KubernetesKarpenterNodePoolTaint {
 	if x != nil {
 		return x.Taints
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetStartupTaints() []*KubernetesKarpenterNodePoolTaint {
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetStartupTaints() []*KubernetesKarpenterNodePoolTaint {
 	if x != nil {
 		return x.StartupTaints
 	}
 	return nil
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetExpireAfter() string {
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetExpireAfter() string {
 	if x != nil && x.ExpireAfter != nil {
 		return *x.ExpireAfter
 	}
 	return ""
 }
 
-func (x *KubernetesKarpenterNodePoolTemplate) GetTerminationGracePeriod() string {
+func (x *KubernetesKarpenterNodePoolTemplateSpec) GetTerminationGracePeriod() string {
 	if x != nil && x.TerminationGracePeriod != nil {
 		return *x.TerminationGracePeriod
 	}
@@ -285,7 +374,7 @@ type KubernetesKarpenterNodePoolNodeClassRef struct {
 
 func (x *KubernetesKarpenterNodePoolNodeClassRef) Reset() {
 	*x = KubernetesKarpenterNodePoolNodeClassRef{}
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -297,7 +386,7 @@ func (x *KubernetesKarpenterNodePoolNodeClassRef) String() string {
 func (*KubernetesKarpenterNodePoolNodeClassRef) ProtoMessage() {}
 
 func (x *KubernetesKarpenterNodePoolNodeClassRef) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -310,7 +399,7 @@ func (x *KubernetesKarpenterNodePoolNodeClassRef) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use KubernetesKarpenterNodePoolNodeClassRef.ProtoReflect.Descriptor instead.
 func (*KubernetesKarpenterNodePoolNodeClassRef) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *KubernetesKarpenterNodePoolNodeClassRef) GetGroup() string {
@@ -363,7 +452,7 @@ type KubernetesKarpenterNodePoolRequirement struct {
 
 func (x *KubernetesKarpenterNodePoolRequirement) Reset() {
 	*x = KubernetesKarpenterNodePoolRequirement{}
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -375,7 +464,7 @@ func (x *KubernetesKarpenterNodePoolRequirement) String() string {
 func (*KubernetesKarpenterNodePoolRequirement) ProtoMessage() {}
 
 func (x *KubernetesKarpenterNodePoolRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -388,7 +477,7 @@ func (x *KubernetesKarpenterNodePoolRequirement) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use KubernetesKarpenterNodePoolRequirement.ProtoReflect.Descriptor instead.
 func (*KubernetesKarpenterNodePoolRequirement) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *KubernetesKarpenterNodePoolRequirement) GetKey() string {
@@ -429,14 +518,18 @@ type KubernetesKarpenterNodePoolTaint struct {
 	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
 	// Effect on pods that do not tolerate the taint: NoSchedule,
 	// PreferNoSchedule or NoExecute.
-	Effect        string `protobuf:"bytes,3,opt,name=effect,proto3" json:"effect,omitempty"`
+	Effect string `protobuf:"bytes,3,opt,name=effect,proto3" json:"effect,omitempty"`
+	// The time the taint was added (RFC 3339). Kubernetes writes it on a node
+	// for NoExecute taints; a template rarely sets it, and Karpenter copies it
+	// to the nodes it launches as written.
+	TimeAdded     *string `protobuf:"bytes,4,opt,name=time_added,json=timeAdded,proto3,oneof" json:"time_added,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *KubernetesKarpenterNodePoolTaint) Reset() {
 	*x = KubernetesKarpenterNodePoolTaint{}
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -448,7 +541,7 @@ func (x *KubernetesKarpenterNodePoolTaint) String() string {
 func (*KubernetesKarpenterNodePoolTaint) ProtoMessage() {}
 
 func (x *KubernetesKarpenterNodePoolTaint) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -461,7 +554,7 @@ func (x *KubernetesKarpenterNodePoolTaint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KubernetesKarpenterNodePoolTaint.ProtoReflect.Descriptor instead.
 func (*KubernetesKarpenterNodePoolTaint) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *KubernetesKarpenterNodePoolTaint) GetKey() string {
@@ -481,6 +574,13 @@ func (x *KubernetesKarpenterNodePoolTaint) GetValue() string {
 func (x *KubernetesKarpenterNodePoolTaint) GetEffect() string {
 	if x != nil {
 		return x.Effect
+	}
+	return ""
+}
+
+func (x *KubernetesKarpenterNodePoolTaint) GetTimeAdded() string {
+	if x != nil && x.TimeAdded != nil {
+		return *x.TimeAdded
 	}
 	return ""
 }
@@ -509,7 +609,7 @@ type KubernetesKarpenterNodePoolDisruption struct {
 
 func (x *KubernetesKarpenterNodePoolDisruption) Reset() {
 	*x = KubernetesKarpenterNodePoolDisruption{}
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -521,7 +621,7 @@ func (x *KubernetesKarpenterNodePoolDisruption) String() string {
 func (*KubernetesKarpenterNodePoolDisruption) ProtoMessage() {}
 
 func (x *KubernetesKarpenterNodePoolDisruption) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -534,7 +634,7 @@ func (x *KubernetesKarpenterNodePoolDisruption) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KubernetesKarpenterNodePoolDisruption.ProtoReflect.Descriptor instead.
 func (*KubernetesKarpenterNodePoolDisruption) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *KubernetesKarpenterNodePoolDisruption) GetConsolidationPolicy() string {
@@ -582,7 +682,7 @@ type KubernetesKarpenterNodePoolDisruptionBudget struct {
 
 func (x *KubernetesKarpenterNodePoolDisruptionBudget) Reset() {
 	*x = KubernetesKarpenterNodePoolDisruptionBudget{}
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -594,7 +694,7 @@ func (x *KubernetesKarpenterNodePoolDisruptionBudget) String() string {
 func (*KubernetesKarpenterNodePoolDisruptionBudget) ProtoMessage() {}
 
 func (x *KubernetesKarpenterNodePoolDisruptionBudget) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -607,7 +707,7 @@ func (x *KubernetesKarpenterNodePoolDisruptionBudget) ProtoReflect() protoreflec
 
 // Deprecated: Use KubernetesKarpenterNodePoolDisruptionBudget.ProtoReflect.Descriptor instead.
 func (*KubernetesKarpenterNodePoolDisruptionBudget) Descriptor() ([]byte, []int) {
-	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *KubernetesKarpenterNodePoolDisruptionBudget) GetNodes() string {
@@ -657,36 +757,40 @@ const file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_ra
 	"\x1dspec.static_limits_nodes_only\x12ponly the 'nodes' limit is supported on static NodePools (replicas set) — remove other limits or unset replicas\x1ae!has(this.replicas) || (size(this.limits) == 0 || (size(this.limits) == 1 && 'nodes' in this.limits))\x1a\xbb\x01\n" +
 	"\x1cspec.static_weight_forbidden\x12qweight is not supported on static NodePools (replicas set) — static pools are not ranked, remove one of the two\x1a(!has(this.replicas) || !has(this.weight)B\t\n" +
 	"\a_weightB\v\n" +
-	"\t_replicas\"\xf0\x14\n" +
-	"#KubernetesKarpenterNodePoolTemplate\x12\xbc\x04\n" +
-	"\x06labels\x18\x01 \x03(\v2l.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.LabelsEntryB\xb5\x03\xbaH\xb1\x03\xba\x01\xf3\x02\n" +
-	"'spec.template.labels.restricted_domains\x12\xa6\x01labels in the karpenter.sh domain are restricted to karpenter.sh/capacity-type, kubernetes.io/hostname can never be set, and karpenter.sh/nodepool is controller-owned\x1a\x9e\x01this.all(k, k != 'kubernetes.io/hostname' && k != 'karpenter.sh/nodepool' && (k == 'karpenter.sh/capacity-type' || !k.matches('^([^/]*\\\\.)?karpenter\\\\.sh/')))\x9a\x017\x10d*3r1\x18?2-^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$R\x06labels\x12\x93\x01\n" +
-	"\vannotations\x18\x02 \x03(\v2q.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.AnnotationsEntryR\vannotations\x12\x92\x01\n" +
-	"\x0enode_class_ref\x18\x03 \x01(\v2d.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRefB\x06\xbaH\x03\xc8\x01\x01R\fnodeClassRef\x12\xda\x06\n" +
-	"\frequirements\x18\x04 \x03(\v2c.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirementB\xd0\x05\xbaH\xcc\x05\xba\x01\xa9\x01\n" +
-	"*spec.template.requirements.in_needs_values\x12<requirements with operator 'In' must have at least one value\x1a=this.all(x, x.operator == 'In' ? x.values.size() != 0 : true)\xba\x01\xba\x02\n" +
-	"/spec.template.requirements.numeric_single_value\x12frequirements with operator 'Gt', 'Lt', 'Gte' or 'Lte' must have exactly one non-negative integer value\x1a\x9e\x01this.all(x, (x.operator == 'Gt' || x.operator == 'Lt' || x.operator == 'Gte' || x.operator == 'Lte') ? (x.values.size() == 1 && int(x.values[0]) >= 0) : true)\xba\x01\xd6\x01\n" +
-	"1spec.template.requirements.min_values_satisfiable\x12@requirements with min_values must list at least that many values\x1a_this.all(x, (x.operator == 'In' && has(x.min_values)) ? x.values.size() >= x.min_values : true)\x92\x01\x04\b\x01\x10dR\frequirements\x12u\n" +
-	"\x06taints\x18\x05 \x03(\v2].dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaintR\x06taints\x12\x84\x01\n" +
-	"\x0estartup_taints\x18\x06 \x03(\v2].dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaintR\rstartupTaints\x12\xe2\x01\n" +
-	"\fexpire_after\x18\a \x01(\tB\xb9\x01\xbaH\xad\x01\xba\x01\xa9\x01\n" +
-	"!spec.template.expire_after_format\x12Jexpire_after must be a duration using s/m/h units (e.g. \"720h\") or \"Never\"\x1a8this == '' || this.matches('^(([0-9]+(s|m|h))+|Never)$')\x8a\xa6\x1d\x04720hH\x00R\vexpireAfter\x88\x01\x01\x12\xf5\x01\n" +
-	"\x18termination_grace_period\x18\b \x01(\tB\xb5\x01\xbaH\xb1\x01\xba\x01\xad\x01\n" +
-	"-spec.template.termination_grace_period_format\x12Jtermination_grace_period must be a duration using s/m/h units (e.g. \"48h\")\x1a0this == '' || this.matches('^([0-9]+(s|m|h))+$')H\x01R\x16terminationGracePeriod\x88\x01\x01\x1a9\n" +
+	"\t_replicas\"\xaf\x02\n" +
+	"#KubernetesKarpenterNodePoolTemplate\x12\x84\x01\n" +
+	"\bmetadata\x18\x01 \x01(\v2h.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadataR\bmetadata\x12\x80\x01\n" +
+	"\x04spec\x18\x02 \x01(\v2d.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpecB\x06\xbaH\x03\xc8\x01\x01R\x04spec\"\x96\a\n" +
+	"+KubernetesKarpenterNodePoolTemplateMetadata\x12\xcd\x04\n" +
+	"\x06labels\x18\x01 \x03(\v2t.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.LabelsEntryB\xbe\x03\xbaH\xba\x03\xba\x01\xfc\x02\n" +
+	"0spec.template.metadata.labels.restricted_domains\x12\xa6\x01labels in the karpenter.sh domain are restricted to karpenter.sh/capacity-type, kubernetes.io/hostname can never be set, and karpenter.sh/nodepool is controller-owned\x1a\x9e\x01this.all(k, k != 'kubernetes.io/hostname' && k != 'karpenter.sh/nodepool' && (k == 'karpenter.sh/capacity-type' || !k.matches('^([^/]*\\\\.)?karpenter\\\\.sh/')))\x9a\x017\x10d*3r1\x18?2-^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$R\x06labels\x12\x9b\x01\n" +
+	"\vannotations\x18\x02 \x03(\v2y.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.AnnotationsEntryR\vannotations\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
 	"\x10AnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbd\x0e\n" +
+	"'KubernetesKarpenterNodePoolTemplateSpec\x12\x92\x01\n" +
+	"\x0enode_class_ref\x18\x01 \x01(\v2d.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRefB\x06\xbaH\x03\xc8\x01\x01R\fnodeClassRef\x12\xe9\x06\n" +
+	"\frequirements\x18\x02 \x03(\v2c.dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirementB\xdf\x05\xbaH\xdb\x05\xba\x01\xae\x01\n" +
+	"/spec.template.spec.requirements.in_needs_values\x12<requirements with operator 'In' must have at least one value\x1a=this.all(x, x.operator == 'In' ? x.values.size() != 0 : true)\xba\x01\xbf\x02\n" +
+	"4spec.template.spec.requirements.numeric_single_value\x12frequirements with operator 'Gt', 'Lt', 'Gte' or 'Lte' must have exactly one non-negative integer value\x1a\x9e\x01this.all(x, (x.operator == 'Gt' || x.operator == 'Lt' || x.operator == 'Gte' || x.operator == 'Lte') ? (x.values.size() == 1 && int(x.values[0]) >= 0) : true)\xba\x01\xdb\x01\n" +
+	"6spec.template.spec.requirements.min_values_satisfiable\x12@requirements with min_values must list at least that many values\x1a_this.all(x, (x.operator == 'In' && has(x.min_values)) ? x.values.size() >= x.min_values : true)\x92\x01\x04\b\x01\x10dR\frequirements\x12u\n" +
+	"\x06taints\x18\x03 \x03(\v2].dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaintR\x06taints\x12\x84\x01\n" +
+	"\x0estartup_taints\x18\x04 \x03(\v2].dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaintR\rstartupTaints\x12\xe7\x01\n" +
+	"\fexpire_after\x18\x05 \x01(\tB\xbe\x01\xbaH\xb2\x01\xba\x01\xae\x01\n" +
+	"&spec.template.spec.expire_after_format\x12Jexpire_after must be a duration using s/m/h units (e.g. \"720h\") or \"Never\"\x1a8this == '' || this.matches('^(([0-9]+(s|m|h))+|Never)$')\x8a\xa6\x1d\x04720hH\x00R\vexpireAfter\x88\x01\x01\x12\xfa\x01\n" +
+	"\x18termination_grace_period\x18\x06 \x01(\tB\xba\x01\xbaH\xb6\x01\xba\x01\xb2\x01\n" +
+	"2spec.template.spec.termination_grace_period_format\x12Jtermination_grace_period must be a duration using s/m/h units (e.g. \"48h\")\x1a0this == '' || this.matches('^([0-9]+(s|m|h))+$')H\x01R\x16terminationGracePeriod\x88\x01\x01B\x0f\n" +
 	"\r_expire_afterB\x1b\n" +
-	"\x19_termination_grace_period\"\x82\x04\n" +
-	"'KubernetesKarpenterNodePoolNodeClassRef\x12\xa6\x01\n" +
-	"\x05group\x18\x01 \x01(\tB\x8a\x01\xbaHr\xba\x01a\n" +
-	",spec.template.node_class_ref.group_not_empty\x12%node_class_ref group may not be empty\x1a\n" +
-	"this != ''r\f\x18\xfd\x012\a^[^/]*$\x8a\xa6\x1d\x11karpenter.k8s.awsH\x00R\x05group\x88\x01\x01\x12\x8e\x01\n" +
-	"\x04kind\x18\x02 \x01(\tBu\xbaHb\xba\x01_\n" +
-	"+spec.template.node_class_ref.kind_not_empty\x12$node_class_ref kind may not be empty\x1a\n" +
+	"\x19_termination_grace_period\"\x8c\x04\n" +
+	"'KubernetesKarpenterNodePoolNodeClassRef\x12\xab\x01\n" +
+	"\x05group\x18\x01 \x01(\tB\x8f\x01\xbaHw\xba\x01f\n" +
+	"1spec.template.spec.node_class_ref.group_not_empty\x12%node_class_ref group may not be empty\x1a\n" +
+	"this != ''r\f\x18\xfd\x012\a^[^/]*$\x8a\xa6\x1d\x11karpenter.k8s.awsH\x00R\x05group\x88\x01\x01\x12\x93\x01\n" +
+	"\x04kind\x18\x02 \x01(\tBz\xbaHg\xba\x01d\n" +
+	"0spec.template.spec.node_class_ref.kind_not_empty\x12$node_class_ref kind may not be empty\x1a\n" +
 	"this != ''\x8a\xa6\x1d\fEC2NodeClassH\x01R\x04kind\x88\x01\x01\x12\x89\x01\n" +
 	"\x04name\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBA\xbaH\x03\xc8\x01\x01\xb2\xa6\x1d\x10machine template\x88\xd4a\xe1\x1f\x92\xd4a\x1estatus.outputs.node_class_nameR\x04nameB\b\n" +
 	"\x06_groupB\a\n" +
@@ -699,12 +803,15 @@ const file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_ra
 	"\x06values\x18\x03 \x03(\tB;\xbaH8\x92\x015\"3r1\x18?2-^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$R\x06values\x12-\n" +
 	"\n" +
 	"min_values\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x182(\x01H\x00R\tminValues\x88\x01\x01B\r\n" +
-	"\v_min_values\"\x85\x04\n" +
+	"\v_min_values\"\xb8\x04\n" +
 	" KubernetesKarpenterNodePoolTaint\x12\x8e\x01\n" +
 	"\x03key\x18\x01 \x01(\tB|\xbaHy\xc8\x01\x01rt\x10\x012p^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$R\x03key\x12\x90\x01\n" +
 	"\x05value\x18\x02 \x01(\tBz\xbaHwru2s^(([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$R\x05value\x12\xbc\x01\n" +
 	"\x06effect\x18\x03 \x01(\tB\xa3\x01\xbaH\x9f\x01\xba\x01\x98\x01\n" +
-	"\x16spec.taint.effect_enum\x12Eeffect must be one of 'NoSchedule', 'PreferNoSchedule' or 'NoExecute'\x1a7this in ['NoSchedule', 'PreferNoSchedule', 'NoExecute']\xc8\x01\x01R\x06effect\"\xe9\a\n" +
+	"\x16spec.taint.effect_enum\x12Eeffect must be one of 'NoSchedule', 'PreferNoSchedule' or 'NoExecute'\x1a7this in ['NoSchedule', 'PreferNoSchedule', 'NoExecute']\xc8\x01\x01R\x06effect\x12\"\n" +
+	"\n" +
+	"time_added\x18\x04 \x01(\tH\x00R\ttimeAdded\x88\x01\x01B\r\n" +
+	"\v_time_added\"\xe9\a\n" +
 	"%KubernetesKarpenterNodePoolDisruption\x12\xb0\x02\n" +
 	"\x14consolidation_policy\x18\x01 \x01(\tB\xf7\x01\xbaH\xd7\x01\xba\x01\xd3\x01\n" +
 	")spec.disruption.consolidation_policy_enum\x12Yconsolidation_policy must be one of 'WhenEmpty', 'WhenEmptyOrUnderutilized' or 'Balanced'\x1aKthis == '' || this in ['WhenEmpty', 'WhenEmptyOrUnderutilized', 'Balanced']\x8a\xa6\x1d\x18WhenEmptyOrUnderutilizedH\x00R\x13consolidationPolicy\x88\x01\x01\x12\xf4\x01\n" +
@@ -736,37 +843,41 @@ func file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_raw
 	return file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_goTypes = []any{
 	(*KubernetesKarpenterNodePoolSpec)(nil),             // 0: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec
 	(*KubernetesKarpenterNodePoolTemplate)(nil),         // 1: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate
-	(*KubernetesKarpenterNodePoolNodeClassRef)(nil),     // 2: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef
-	(*KubernetesKarpenterNodePoolRequirement)(nil),      // 3: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirement
-	(*KubernetesKarpenterNodePoolTaint)(nil),            // 4: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
-	(*KubernetesKarpenterNodePoolDisruption)(nil),       // 5: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption
-	(*KubernetesKarpenterNodePoolDisruptionBudget)(nil), // 6: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruptionBudget
-	nil,                         // 7: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.LimitsEntry
-	nil,                         // 8: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.LabelsEntry
-	nil,                         // 9: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.AnnotationsEntry
-	(*v1.StringValueOrRef)(nil), // 10: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*KubernetesKarpenterNodePoolTemplateMetadata)(nil), // 2: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata
+	(*KubernetesKarpenterNodePoolTemplateSpec)(nil),     // 3: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec
+	(*KubernetesKarpenterNodePoolNodeClassRef)(nil),     // 4: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef
+	(*KubernetesKarpenterNodePoolRequirement)(nil),      // 5: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirement
+	(*KubernetesKarpenterNodePoolTaint)(nil),            // 6: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
+	(*KubernetesKarpenterNodePoolDisruption)(nil),       // 7: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption
+	(*KubernetesKarpenterNodePoolDisruptionBudget)(nil), // 8: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruptionBudget
+	nil,                         // 9: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.LimitsEntry
+	nil,                         // 10: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.LabelsEntry
+	nil,                         // 11: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.AnnotationsEntry
+	(*v1.StringValueOrRef)(nil), // 12: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.template:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate
-	5,  // 1: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.disruption:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption
-	7,  // 2: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.limits:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.LimitsEntry
-	8,  // 3: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.labels:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.LabelsEntry
-	9,  // 4: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.annotations:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.AnnotationsEntry
-	2,  // 5: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.node_class_ref:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef
-	3,  // 6: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.requirements:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirement
-	4,  // 7: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.taints:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
-	4,  // 8: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.startup_taints:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
-	10, // 9: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 10: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption.budgets:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruptionBudget
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	7,  // 1: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.disruption:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption
+	9,  // 2: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.limits:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolSpec.LimitsEntry
+	2,  // 3: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.metadata:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata
+	3,  // 4: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplate.spec:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec
+	10, // 5: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.labels:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.LabelsEntry
+	11, // 6: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.annotations:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateMetadata.AnnotationsEntry
+	4,  // 7: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec.node_class_ref:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef
+	5,  // 8: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec.requirements:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolRequirement
+	6,  // 9: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec.taints:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
+	6,  // 10: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTemplateSpec.startup_taints:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolTaint
+	12, // 11: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolNodeClassRef.name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	8,  // 12: dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruption.budgets:type_name -> dev.planton.kubernetes.kuberneteskarpenternodepool.v1alpha1.KubernetesKarpenterNodePoolDisruptionBudget
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_init() }
@@ -775,18 +886,19 @@ func file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_ini
 		return
 	}
 	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
+	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
+	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
+	file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDesc), len(file_catalog_kubernetes_kuberneteskarpenternodepool_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

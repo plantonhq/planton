@@ -241,7 +241,7 @@ var _ = ginkgo.Describe("KubernetesGrpcRoute Validation Tests", func() {
 					RequestMirror: &KubernetesGrpcRouteRequestMirrorFilter{
 						BackendRef: &kubernetes.KubernetesGatewayApiBackendObjectReference{Name: literal("m"), Port: int32Ptr(9000)},
 						Percent:    int32Ptr(10),
-						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: 5},
+						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: int32Ptr(5)},
 					},
 				},
 			}

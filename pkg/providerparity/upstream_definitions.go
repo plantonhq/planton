@@ -57,6 +57,22 @@ import (
 // name. The storage version is the one the API server persists, so it is the
 // shape a kind's manifests must ultimately fit.
 func CRDBlock(body []byte) (*Block, string, error) {
+	return crdBlock(body, "")
+}
+
+// CRDVersionBlock is CRDBlock for one served version: the version a
+// projection kind applies (its registry api_version), which is the schema
+// its manifests are validated against -- and the one the mirror test in
+// pkg/kubernetes/manifestprojection compares types with, so the two checks
+// read one schema.
+func CRDVersionBlock(body []byte, version string) (*Block, error) {
+	block, _, err := crdBlock(body, version)
+	return block, err
+}
+
+// crdBlock reads the spec Block of the named served version, or of the
+// storage version when version is empty.
+func crdBlock(body []byte, version string) (*Block, string, error) {
 	var crd struct {
 		Kind string `yaml:"kind"`
 		Spec struct {
@@ -76,17 +92,21 @@ func CRDBlock(body []byte) (*Block, string, error) {
 	if crd.Kind != "CustomResourceDefinition" {
 		return nil, "", errors.Errorf("document is kind %q, not CustomResourceDefinition", crd.Kind)
 	}
+	which := "storage version"
+	if version != "" {
+		which = "served version"
+	}
 	for _, v := range crd.Spec.Versions {
-		if !v.Served || !v.Storage {
+		if !v.Served || (version == "" && !v.Storage) || (version != "" && v.Name != version) {
 			continue
 		}
 		root := v.Schema.OpenAPIV3Schema
 		if root == nil {
-			return nil, "", errors.Errorf("storage version %s carries no openAPIV3Schema", v.Name)
+			return nil, "", errors.Errorf("%s %s carries no openAPIV3Schema", which, v.Name)
 		}
 		spec, ok := root.Properties["spec"]
 		if !ok || spec == nil {
-			return nil, "", errors.Errorf("storage version %s's schema declares no spec", v.Name)
+			return nil, "", errors.Errorf("%s %s's schema declares no spec", which, v.Name)
 		}
 		w := &schemaWalker{root: root}
 		block := w.objectBlock(spec)
@@ -97,6 +117,9 @@ func CRDBlock(body []byte) (*Block, string, error) {
 			block = &Block{}
 		}
 		return block, v.Name, nil
+	}
+	if version != "" {
+		return nil, "", errors.Errorf("the definition serves no version %s", version)
 	}
 	return nil, "", errors.New("no served version is marked storage: true")
 }

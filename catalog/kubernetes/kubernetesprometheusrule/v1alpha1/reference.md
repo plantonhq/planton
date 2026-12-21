@@ -265,8 +265,9 @@ The PromQL expression to evaluate. For an alerting rule, every series the
 expression returns is an active alert, one per distinct label set; for a
 recording rule, its result is written as the `record` series.
 
-Upstream accepts an integer or a string here; a string carries both,
-since an integer is itself a valid PromQL expression ("1").
+Upstream accepts an integer or a string here (a literal number is itself
+a valid PromQL expression); an all-digit value ("1") is written as the
+integer, anything else as the string.
 
 - rule: {"string":{"minLen":"1"}}
 

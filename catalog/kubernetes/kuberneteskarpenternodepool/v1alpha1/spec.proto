@@ -25,16 +25,10 @@ import "shared/options/options.proto";
 // pkg/apis/crds/karpenter.sh_nodepools.yaml); the CRD's own CEL rules are
 // mirrored below so mistakes surface at validate time, not at apply.
 message KubernetesKarpenterNodePoolSpec {
-  // Template for the nodes this pool launches: the node's class reference,
-  // scheduling requirements, taints, labels, and lifetime.
-  //
-  // Deliberately FLATTER than the CRD: upstream nests these under
-  // template.metadata (labels/annotations) and template.spec (everything
-  // else); this spec folds both levels into one message because the split
-  // carries no meaning for a manifest author. Both IaC modules rebuild the
-  // CRD's exact nesting when rendering — when diffing this spec against the
-  // upstream CRD, compare against the UNION of template.metadata and
-  // template.spec fields.
+  // Template for the nodes this pool launches, as Karpenter spells it: the
+  // labels and annotations every node carries (template.metadata), and the
+  // node's class reference, scheduling requirements, taints and lifetime
+  // (template.spec).
   KubernetesKarpenterNodePoolTemplate template = 1 [(buf.validate.field).required = true];
 
   // Disruption policy: when Karpenter may consolidate or replace nodes it
@@ -82,6 +76,17 @@ message KubernetesKarpenterNodePoolSpec {
 // KubernetesKarpenterNodePoolTemplate is the NodeClaim template: what each
 // node launched from this pool looks like.
 message KubernetesKarpenterNodePoolTemplate {
+  // Labels and annotations every node the pool launches carries.
+  KubernetesKarpenterNodePoolTemplateMetadata metadata = 1;
+
+  // The node's class reference, scheduling requirements, taints and
+  // lifetime.
+  KubernetesKarpenterNodePoolTemplateSpec spec = 2 [(buf.validate.field).required = true];
+}
+
+// KubernetesKarpenterNodePoolTemplateMetadata is the metadata Karpenter
+// stamps on every node the pool launches.
+message KubernetesKarpenterNodePoolTemplateMetadata {
   // Labels applied to every node the pool launches (max 100). The
   // karpenter.sh and karpenter.k8s.aws label domains are restricted to
   // Karpenter's own well-known keys, and kubernetes.io/hostname can never
@@ -97,7 +102,7 @@ message KubernetesKarpenterNodePoolTemplate {
       }
     },
     (buf.validate.field).cel = {
-      id: "spec.template.labels.restricted_domains"
+      id: "spec.template.metadata.labels.restricted_domains"
       message: "labels in the karpenter.sh domain are restricted to karpenter.sh/capacity-type, kubernetes.io/hostname can never be set, and karpenter.sh/nodepool is controller-owned"
       expression: "this.all(k, k != 'kubernetes.io/hostname' && k != 'karpenter.sh/nodepool' && (k == 'karpenter.sh/capacity-type' || !k.matches('^([^/]*\\\\.)?karpenter\\\\.sh/')))"
     }
@@ -105,32 +110,36 @@ message KubernetesKarpenterNodePoolTemplate {
 
   // Annotations applied to every node the pool launches.
   map<string, string> annotations = 2;
+}
 
+// KubernetesKarpenterNodePoolTemplateSpec is the NodeClaim spec every node
+// the pool launches is created from.
+message KubernetesKarpenterNodePoolTemplateSpec {
   // Reference to the NodeClass carrying the cloud-level machine template.
   // Defaults address the AWS provider's EC2NodeClass.
-  KubernetesKarpenterNodePoolNodeClassRef node_class_ref = 3 [(buf.validate.field).required = true];
+  KubernetesKarpenterNodePoolNodeClassRef node_class_ref = 1 [(buf.validate.field).required = true];
 
   // Scheduling requirements constraining what nodes the pool may launch
   // (instance families, zones, capacity type, architecture, ...). Layered
   // with labels and applied to every node. At least one requirement is the
   // practical minimum — an unconstrained pool launches anything.
-  repeated KubernetesKarpenterNodePoolRequirement requirements = 4 [
+  repeated KubernetesKarpenterNodePoolRequirement requirements = 2 [
     (buf.validate.field).repeated = {
       min_items: 1
       max_items: 100
     },
     (buf.validate.field).cel = {
-      id: "spec.template.requirements.in_needs_values"
+      id: "spec.template.spec.requirements.in_needs_values"
       message: "requirements with operator 'In' must have at least one value"
       expression: "this.all(x, x.operator == 'In' ? x.values.size() != 0 : true)"
     },
     (buf.validate.field).cel = {
-      id: "spec.template.requirements.numeric_single_value"
+      id: "spec.template.spec.requirements.numeric_single_value"
       message: "requirements with operator 'Gt', 'Lt', 'Gte' or 'Lte' must have exactly one non-negative integer value"
       expression: "this.all(x, (x.operator == 'Gt' || x.operator == 'Lt' || x.operator == 'Gte' || x.operator == 'Lte') ? (x.values.size() == 1 && int(x.values[0]) >= 0) : true)"
     },
     (buf.validate.field).cel = {
-      id: "spec.template.requirements.min_values_satisfiable"
+      id: "spec.template.spec.requirements.min_values_satisfiable"
       message: "requirements with min_values must list at least that many values"
       expression: "this.all(x, (x.operator == 'In' && has(x.min_values)) ? x.values.size() >= x.min_values : true)"
     }
@@ -138,20 +147,20 @@ message KubernetesKarpenterNodePoolTemplate {
 
   // Taints applied to every node — pods must tolerate them to schedule
   // onto the pool (the standard dedicated-pool pattern).
-  repeated KubernetesKarpenterNodePoolTaint taints = 5;
+  repeated KubernetesKarpenterNodePoolTaint taints = 3;
 
   // Taints applied at startup and expected to be removed shortly by a
   // tolerating DaemonSet (initialization ordering). Unlike taints, pods do
   // NOT need to tolerate these for the pool to provision for them.
-  repeated KubernetesKarpenterNodePoolTaint startup_taints = 6;
+  repeated KubernetesKarpenterNodePoolTaint startup_taints = 4;
 
   // Maximum node lifetime measured from creation (Go duration limited to
   // s/m/h, or "Never"). CRD default: "720h" (30 days) — expiry is
   // Karpenter's eventually-consistent node-recycling mechanism.
-  optional string expire_after = 7 [
+  optional string expire_after = 5 [
     (dev.planton.shared.options.default) = "720h",
     (buf.validate.field).cel = {
-      id: "spec.template.expire_after_format"
+      id: "spec.template.spec.expire_after_format"
       message: "expire_after must be a duration using s/m/h units (e.g. \"720h\") or \"Never\""
       expression: "this == '' || this.matches('^(([0-9]+(s|m|h))+|Never)$')"
     }
@@ -161,8 +170,8 @@ message KubernetesKarpenterNodePoolTemplate {
   // terminated (duration, s/m/h). Overrides pod terminationGracePeriod
   // math and bypasses blocking PDBs once reached — the cluster admin's
   // guarantee that nodes CAN be cycled. Empty = wait indefinitely.
-  optional string termination_grace_period = 8 [(buf.validate.field).cel = {
-    id: "spec.template.termination_grace_period_format"
+  optional string termination_grace_period = 6 [(buf.validate.field).cel = {
+    id: "spec.template.spec.termination_grace_period_format"
     message: "termination_grace_period must be a duration using s/m/h units (e.g. \"48h\")"
     expression: "this == '' || this.matches('^([0-9]+(s|m|h))+$')"
   }];
@@ -179,7 +188,7 @@ message KubernetesKarpenterNodePoolNodeClassRef {
       pattern: "^[^/]*$"
     },
     (buf.validate.field).cel = {
-      id: "spec.template.node_class_ref.group_not_empty"
+      id: "spec.template.spec.node_class_ref.group_not_empty"
       message: "node_class_ref group may not be empty"
       expression: "this != ''"
     }
@@ -189,7 +198,7 @@ message KubernetesKarpenterNodePoolNodeClassRef {
   optional string kind = 2 [
     (dev.planton.shared.options.default) = "EC2NodeClass",
     (buf.validate.field).cel = {
-      id: "spec.template.node_class_ref.kind_not_empty"
+      id: "spec.template.spec.node_class_ref.kind_not_empty"
       message: "node_class_ref kind may not be empty"
       expression: "this != ''"
     }
@@ -283,6 +292,11 @@ message KubernetesKarpenterNodePoolTaint {
       expression: "this in ['NoSchedule', 'PreferNoSchedule', 'NoExecute']"
     }
   ];
+
+  // The time the taint was added (RFC 3339). Kubernetes writes it on a node
+  // for NoExecute taints; a template rarely sets it, and Karpenter copies it
+  // to the nodes it launches as written.
+  optional string time_added = 4;
 }
 
 // KubernetesKarpenterNodePoolDisruption controls when Karpenter may disrupt

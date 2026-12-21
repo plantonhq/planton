@@ -24,11 +24,8 @@ import (
 // for field. TestProjection_MirrorsItsPinnedCustomResource holds that promise
 // to the custom resource's own schema: every CustomResourceDefinition in the
 // upstream definitions store (pkg/kubernetes/upstreamschemas) that a
-// projection kind applies is compared, in both directions and type for type,
-// with that kind's spec.
+// projection kind applies is compared, type for type, with that kind's spec.
 //
-//   - A property the served schema has and the spec lacks is a setting no
-//     manifest can express.
 //   - A spec field the served schema lacks is a key the API server prunes or
 //     rejects, so the setting silently never lands.
 //   - A property the schema requires must be present in every manifest that
@@ -43,9 +40,14 @@ import (
 //
 // A kind enrolls by committing its definition to the store, under the header
 // that names its pin. This test holds type for type, required presence and
-// (in served_schema_test.go) served-schema validation. Leaf coverage, and the
-// rule that nothing is pinned ahead of the kind that uses it, belong to
-// pkg/providerparity's Kubernetes lane, which reads the same store.
+// (in served_schema_test.go) served-schema validation. Coverage -- a property
+// the served schema has and the spec lacks, a setting no manifest can
+// express -- belongs to pkg/providerparity's Kubernetes lane, which reads the
+// same store: there a deliberate omission (a deprecated or superseded field
+// upstream still serves) is recorded once, as an exclusion in the kind's
+// iac/provider-parity.yaml, and a projection kind whose definition is stored
+// is never baselined, so an unmodeled field fails the gate. A served property
+// the spec doesn't model is therefore skipped here, subtree and all.
 
 // storeDir is the upstream definitions store, relative to this package's
 // directory (where go test and Bazel both run the test).
@@ -188,7 +190,7 @@ func compareObject(node *schemaNode, md protoreflect.MessageDescriptor, path str
 	for key, child := range node.Properties {
 		fd, ok := byKey[key]
 		if !ok {
-			*findings = append(*findings, path+"."+key+" is served by the custom resource and not modeled in the spec")
+			// Coverage is the parity check's (see the file header).
 			continue
 		}
 		compareField(child, fd, path+"."+key, inCollection, findings)
@@ -381,7 +383,8 @@ func describeSchema(node *schemaNode) string {
 
 // TestMirrorFindings_NamesEveryDivergence proves the comparison itself against
 // a projection kind it is not enrolled for, with a schema built to diverge in
-// each way the check exists to catch.
+// each way the check exists to catch -- and a served property the spec lacks
+// (served_only), which is coverage, the parity check's, and no finding here.
 func TestMirrorFindings_NamesEveryDivergence(t *testing.T) {
 	msg, err := catalogkindreflect.NewInstance(catalogkind.CatalogKind_KubernetesPrometheusRule)
 	if err != nil {
@@ -390,7 +393,7 @@ func TestMirrorFindings_NamesEveryDivergence(t *testing.T) {
 	spec := msg.ProtoReflect().Descriptor().Fields().ByName("spec").Message()
 	str := &schemaNode{Type: "string"}
 	rule := &schemaNode{Type: "object", Required: []string{"expr", "alert"}, Properties: map[string]*schemaNode{
-		"record":          str,
+		"record":          &schemaNode{IntOrString: true},
 		"alert":           str,
 		"expr":            &schemaNode{IntOrString: true},
 		"for":             str,
@@ -420,8 +423,7 @@ func TestMirrorFindings_NamesEveryDivergence(t *testing.T) {
 	want := []string{
 		"spec.groups[].limit is a boolean in the custom resource and int32 in the spec",
 		"spec.groups[].rules[].alert is required by the custom resource and may be absent from a valid manifest (add a required rule, a minimum, or a platform default)",
-		"spec.groups[].rules[].expr is an int-or-string in the custom resource and string in the spec",
-		"spec.groups[].served_only is served by the custom resource and not modeled in the spec",
+		"spec.groups[].rules[].record is an int-or-string in the custom resource and string in the spec",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("findings =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

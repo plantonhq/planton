@@ -1,0 +1,14 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# The spec mirrors Istio 1.30.3's AuthorizationPolicy field for field (the
+# kind is its projection); every served setting is matched, and the ones Istio
+# serves but tells users not to set are recorded below.
+
+resources:
+  crd:security.istio.io/AuthorizationPolicy:
+    exclusions:
+      - arg: targetRef
+        reason: "superseded by targetRefs, which the spec models: Istio hides the singular field from its API docs ($hide_from_docs) and admits at most one of selector, targetRef and targetRefs, so a policy targets through the list"

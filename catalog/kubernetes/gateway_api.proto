@@ -682,8 +682,13 @@ message KubernetesGatewayApiFraction {
     expression: "!has(this.denominator) || this.numerator <= this.denominator"
   };
 
-  // Numerator of the fraction. Must be non-negative.
-  int32 numerator = 1 [(buf.validate.field).int32.gte = 0];
+  // Numerator of the fraction. Must be non-negative. Required: the Gateway
+  // API refuses a fraction without it, and 0 (mirror nothing) is a valid
+  // value, so the field carries presence.
+  optional int32 numerator = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gte = 0
+  ];
 
   // Denominator of the fraction.
   //

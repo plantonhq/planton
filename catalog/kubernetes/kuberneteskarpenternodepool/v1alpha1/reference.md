@@ -36,53 +36,55 @@ metadata:
   name: gp-spot-pool
 spec:
   template:
-    labels:
-      pool-tier: general-purpose
-      karpenter.sh/capacity-type: spot
-    annotations:
-      example.com/owner: platform-team
-    nodeClassRef:
-      group: karpenter.k8s.aws
-      kind: EC2NodeClass
-      name:
-        value: gp-nodeclass
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values:
-          - spot
-      - key: kubernetes.io/arch
-        operator: In
-        values:
-          - amd64
-          - arm64
-      - key: karpenter.k8s.aws/instance-category
-        operator: NotIn
-        values:
-          - t
-      - key: karpenter.k8s.aws/instance-generation
-        operator: Gt
-        values:
-          - "2"
-      - key: node.kubernetes.io/instance-type
-        operator: In
-        values:
-          - m5.large
-          - m5.xlarge
-          - m6i.large
-          - m6i.xlarge
-        minValues: 2
-      - key: topology.kubernetes.io/zone
-        operator: Exists
-    taints:
-      - key: dedicated
-        value: batch
-        effect: NoSchedule
-    startupTaints:
-      - key: example.com/cni-not-ready
-        effect: NoExecute
-    expireAfter: 720h
-    terminationGracePeriod: 48h
+    metadata:
+      labels:
+        pool-tier: general-purpose
+        karpenter.sh/capacity-type: spot
+      annotations:
+        example.com/owner: platform-team
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name:
+          value: gp-nodeclass
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values:
+            - spot
+        - key: kubernetes.io/arch
+          operator: In
+          values:
+            - amd64
+            - arm64
+        - key: karpenter.k8s.aws/instance-category
+          operator: NotIn
+          values:
+            - t
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values:
+            - "2"
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values:
+            - m5.large
+            - m5.xlarge
+            - m6i.large
+            - m6i.xlarge
+          minValues: 2
+        - key: topology.kubernetes.io/zone
+          operator: Exists
+      taints:
+        - key: dedicated
+          value: batch
+          effect: NoSchedule
+      startupTaints:
+        - key: example.com/cni-not-ready
+          effect: NoExecute
+      expireAfter: 720h
+      terminationGracePeriod: 48h
   disruption:
     consolidationPolicy: WhenEmptyOrUnderutilized
     consolidateAfter: 5m
@@ -105,27 +107,31 @@ spec:
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.template` | `KubernetesKarpenterNodePoolTemplate` | yes |  |  |
-| `spec.template.labels` | `map<string, string>` |  |  |  |
-| `spec.template.annotations` | `map<string, string>` |  |  |  |
-| `spec.template.nodeClassRef` | `KubernetesKarpenterNodePoolNodeClassRef` | yes |  |  |
-| `spec.template.nodeClassRef.group` | `string` |  | `karpenter.k8s.aws` |  |
-| `spec.template.nodeClassRef.kind` | `string` |  | `EC2NodeClass` |  |
-| `spec.template.nodeClassRef.name` | `string \| valueFrom` | yes |  | KubernetesKarpenterEc2NodeClass (`status.outputs.node_class_name`) |
-| `spec.template.requirements` | `[]KubernetesKarpenterNodePoolRequirement` | yes |  |  |
-| `spec.template.requirements[].key` | `string` | yes |  |  |
-| `spec.template.requirements[].operator` | `string` | yes |  |  |
-| `spec.template.requirements[].values` | `[]string` |  |  |  |
-| `spec.template.requirements[].minValues` | `int32` |  |  |  |
-| `spec.template.taints` | `[]KubernetesKarpenterNodePoolTaint` |  |  |  |
-| `spec.template.taints[].key` | `string` | yes |  |  |
-| `spec.template.taints[].value` | `string` |  |  |  |
-| `spec.template.taints[].effect` | `string` | yes |  |  |
-| `spec.template.startupTaints` | `[]KubernetesKarpenterNodePoolTaint` |  |  |  |
-| `spec.template.startupTaints[].key` | `string` | yes |  |  |
-| `spec.template.startupTaints[].value` | `string` |  |  |  |
-| `spec.template.startupTaints[].effect` | `string` | yes |  |  |
-| `spec.template.expireAfter` | `string` |  | `720h` |  |
-| `spec.template.terminationGracePeriod` | `string` |  |  |  |
+| `spec.template.metadata` | `KubernetesKarpenterNodePoolTemplateMetadata` |  |  |  |
+| `spec.template.metadata.labels` | `map<string, string>` |  |  |  |
+| `spec.template.metadata.annotations` | `map<string, string>` |  |  |  |
+| `spec.template.spec` | `KubernetesKarpenterNodePoolTemplateSpec` | yes |  |  |
+| `spec.template.spec.nodeClassRef` | `KubernetesKarpenterNodePoolNodeClassRef` | yes |  |  |
+| `spec.template.spec.nodeClassRef.group` | `string` |  | `karpenter.k8s.aws` |  |
+| `spec.template.spec.nodeClassRef.kind` | `string` |  | `EC2NodeClass` |  |
+| `spec.template.spec.nodeClassRef.name` | `string \| valueFrom` | yes |  | KubernetesKarpenterEc2NodeClass (`status.outputs.node_class_name`) |
+| `spec.template.spec.requirements` | `[]KubernetesKarpenterNodePoolRequirement` | yes |  |  |
+| `spec.template.spec.requirements[].key` | `string` | yes |  |  |
+| `spec.template.spec.requirements[].operator` | `string` | yes |  |  |
+| `spec.template.spec.requirements[].values` | `[]string` |  |  |  |
+| `spec.template.spec.requirements[].minValues` | `int32` |  |  |  |
+| `spec.template.spec.taints` | `[]KubernetesKarpenterNodePoolTaint` |  |  |  |
+| `spec.template.spec.taints[].key` | `string` | yes |  |  |
+| `spec.template.spec.taints[].value` | `string` |  |  |  |
+| `spec.template.spec.taints[].effect` | `string` | yes |  |  |
+| `spec.template.spec.taints[].timeAdded` | `string` |  |  |  |
+| `spec.template.spec.startupTaints` | `[]KubernetesKarpenterNodePoolTaint` |  |  |  |
+| `spec.template.spec.startupTaints[].key` | `string` | yes |  |  |
+| `spec.template.spec.startupTaints[].value` | `string` |  |  |  |
+| `spec.template.spec.startupTaints[].effect` | `string` | yes |  |  |
+| `spec.template.spec.startupTaints[].timeAdded` | `string` |  |  |  |
+| `spec.template.spec.expireAfter` | `string` |  | `720h` |  |
+| `spec.template.spec.terminationGracePeriod` | `string` |  |  |  |
 | `spec.disruption` | `KubernetesKarpenterNodePoolDisruption` |  |  |  |
 | `spec.disruption.consolidationPolicy` | `string` |  | `WhenEmptyOrUnderutilized` |  |
 | `spec.disruption.consolidateAfter` | `string` |  | `0s` |  |
@@ -144,20 +150,20 @@ spec:
 
 `KubernetesKarpenterNodePoolTemplate` · required
 
-Template for the nodes this pool launches: the node's class reference,
-scheduling requirements, taints, labels, and lifetime.
-
-Deliberately FLATTER than the CRD: upstream nests these under
-template.metadata (labels/annotations) and template.spec (everything
-else); this spec folds both levels into one message because the split
-carries no meaning for a manifest author. Both IaC modules rebuild the
-CRD's exact nesting when rendering — when diffing this spec against the
-upstream CRD, compare against the UNION of template.metadata and
-template.spec fields.
+Template for the nodes this pool launches, as Karpenter spells it: the
+labels and annotations every node carries (template.metadata), and the
+node's class reference, scheduling requirements, taints and lifetime
+(template.spec).
 
 - rule: {"required":true}
 
-### spec.template.labels
+### spec.template.metadata
+
+`KubernetesKarpenterNodePoolTemplateMetadata`
+
+Labels and annotations every node the pool launches carries.
+
+### spec.template.metadata.labels
 
 `map<string, string>`
 
@@ -169,13 +175,22 @@ be set — mirrored from the CRD.
 - rule: labels in the karpenter.sh domain are restricted to karpenter.sh/capacity-type, kubernetes.io/hostname can never be set, and karpenter.sh/nodepool is controller-owned
 - rule: {"map":{"maxPairs":"100","values":{"string":{"maxLen":"63","pattern":"^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"}}}}
 
-### spec.template.annotations
+### spec.template.metadata.annotations
 
 `map<string, string>`
 
 Annotations applied to every node the pool launches.
 
-### spec.template.nodeClassRef
+### spec.template.spec
+
+`KubernetesKarpenterNodePoolTemplateSpec` · required
+
+The node's class reference, scheduling requirements, taints and
+lifetime.
+
+- rule: {"required":true}
+
+### spec.template.spec.nodeClassRef
 
 `KubernetesKarpenterNodePoolNodeClassRef` · required
 
@@ -184,7 +199,7 @@ Defaults address the AWS provider's EC2NodeClass.
 
 - rule: {"required":true}
 
-### spec.template.nodeClassRef.group
+### spec.template.spec.nodeClassRef.group
 
 `string` · optional (explicit presence)
 
@@ -194,7 +209,7 @@ API group of the NodeClass. AWS provider: "karpenter.k8s.aws".
 - rule: node_class_ref group may not be empty
 - rule: {"string":{"maxLen":"253","pattern":"^[^/]*$"}}
 
-### spec.template.nodeClassRef.kind
+### spec.template.spec.nodeClassRef.kind
 
 `string` · optional (explicit presence)
 
@@ -203,7 +218,7 @@ Kind of the NodeClass. AWS provider: "EC2NodeClass".
 - default: `EC2NodeClass`
 - rule: node_class_ref kind may not be empty
 
-### spec.template.nodeClassRef.name
+### spec.template.spec.nodeClassRef.name
 
 `string | valueFrom` · required
 
@@ -216,7 +231,7 @@ deploys after its machine template. Pass the literal name with
 - rule: {"required":true}
 - rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesKarpenterEc2NodeClass, name: <that resource's name>, fieldPath: status.outputs.node_class_name}} -- a bare string does not parse
 
-### spec.template.requirements
+### spec.template.spec.requirements
 
 `[]KubernetesKarpenterNodePoolRequirement` · required
 
@@ -230,7 +245,7 @@ practical minimum — an unconstrained pool launches anything.
 - rule: requirements with min_values must list at least that many values
 - rule: {"repeated":{"minItems":"1","maxItems":"100"}}
 
-### spec.template.requirements[].key
+### spec.template.spec.requirements[].key
 
 `string` · required
 
@@ -245,7 +260,7 @@ constrained — mirrored from the CRD.
 - rule: kubernetes.io/hostname and karpenter.sh/nodepool cannot be constrained; the karpenter.sh domain only allows karpenter.sh/capacity-type
 - rule: {"required":true,"string":{"maxLen":"316","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$"}}
 
-### spec.template.requirements[].operator
+### spec.template.spec.requirements[].operator
 
 `string` · required
 
@@ -256,7 +271,7 @@ one integer value).
 - rule: operator must be one of 'In', 'NotIn', 'Exists', 'DoesNotExist', 'Gt', 'Lt', 'Gte' or 'Lte'
 - rule: {"required":true}
 
-### spec.template.requirements[].values
+### spec.template.spec.requirements[].values
 
 `[]string`
 
@@ -265,7 +280,7 @@ Exists/DoesNotExist; a single integer for Gt/Lt/Gte/Lte).
 
 - rule: {"repeated":{"items":{"string":{"maxLen":"63","pattern":"^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"}}}}
 
-### spec.template.requirements[].minValues
+### spec.template.spec.requirements[].minValues
 
 `int32` · optional (explicit presence)
 
@@ -275,14 +290,14 @@ the launched fleet — the instance-type-diversity knob for spot pools
 
 - rule: {"int32":{"lte":50,"gte":1}}
 
-### spec.template.taints
+### spec.template.spec.taints
 
 `[]KubernetesKarpenterNodePoolTaint`
 
 Taints applied to every node — pods must tolerate them to schedule
 onto the pool (the standard dedicated-pool pattern).
 
-### spec.template.taints[].key
+### spec.template.spec.taints[].key
 
 `string` · required
 
@@ -290,7 +305,7 @@ Taint key.
 
 - rule: {"required":true,"string":{"minLen":"1","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$"}}
 
-### spec.template.taints[].value
+### spec.template.spec.taints[].value
 
 `string`
 
@@ -298,7 +313,7 @@ Taint value (optional).
 
 - rule: {"string":{"pattern":"^(([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"}}
 
-### spec.template.taints[].effect
+### spec.template.spec.taints[].effect
 
 `string` · required
 
@@ -308,7 +323,15 @@ PreferNoSchedule or NoExecute.
 - rule: effect must be one of 'NoSchedule', 'PreferNoSchedule' or 'NoExecute'
 - rule: {"required":true}
 
-### spec.template.startupTaints
+### spec.template.spec.taints[].timeAdded
+
+`string` · optional (explicit presence)
+
+The time the taint was added (RFC 3339). Kubernetes writes it on a node
+for NoExecute taints; a template rarely sets it, and Karpenter copies it
+to the nodes it launches as written.
+
+### spec.template.spec.startupTaints
 
 `[]KubernetesKarpenterNodePoolTaint`
 
@@ -316,7 +339,7 @@ Taints applied at startup and expected to be removed shortly by a
 tolerating DaemonSet (initialization ordering). Unlike taints, pods do
 NOT need to tolerate these for the pool to provision for them.
 
-### spec.template.startupTaints[].key
+### spec.template.spec.startupTaints[].key
 
 `string` · required
 
@@ -324,7 +347,7 @@ Taint key.
 
 - rule: {"required":true,"string":{"minLen":"1","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9]$"}}
 
-### spec.template.startupTaints[].value
+### spec.template.spec.startupTaints[].value
 
 `string`
 
@@ -332,7 +355,7 @@ Taint value (optional).
 
 - rule: {"string":{"pattern":"^(([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*(\\/))?([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$"}}
 
-### spec.template.startupTaints[].effect
+### spec.template.spec.startupTaints[].effect
 
 `string` · required
 
@@ -342,7 +365,15 @@ PreferNoSchedule or NoExecute.
 - rule: effect must be one of 'NoSchedule', 'PreferNoSchedule' or 'NoExecute'
 - rule: {"required":true}
 
-### spec.template.expireAfter
+### spec.template.spec.startupTaints[].timeAdded
+
+`string` · optional (explicit presence)
+
+The time the taint was added (RFC 3339). Kubernetes writes it on a node
+for NoExecute taints; a template rarely sets it, and Karpenter copies it
+to the nodes it launches as written.
+
+### spec.template.spec.expireAfter
 
 `string` · optional (explicit presence)
 
@@ -353,7 +384,7 @@ Karpenter's eventually-consistent node-recycling mechanism.
 - default: `720h`
 - rule: expire_after must be a duration using s/m/h units (e.g. "720h") or "Never"
 
-### spec.template.terminationGracePeriod
+### spec.template.spec.terminationGracePeriod
 
 `string` · optional (explicit presence)
 
@@ -496,7 +527,7 @@ Fields that can point at another resource's outputs:
 
 | Field | Kind | Output |
 |---|---|---|
-| `spec.template.nodeClassRef.name` | KubernetesKarpenterEc2NodeClass | `status.outputs.node_class_name` |
+| `spec.template.spec.nodeClassRef.name` | KubernetesKarpenterEc2NodeClass | `status.outputs.node_class_name` |
 
 ## See Also
 

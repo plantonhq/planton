@@ -1,0 +1,20 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# The spec mirrors Istio 1.30.3's DestinationRule field for field (the
+# kind is its projection); every served setting is matched, and the ones Istio
+# serves but tells users not to set are recorded below.
+
+resources:
+  crd:networking.istio.io/DestinationRule:
+    exclusions:
+      - arg: trafficPolicy.outlierDetection.consecutiveErrors
+        reason: "deprecated upstream ([deprecated = true], $hide_from_docs) and superseded by consecutive5xxErrors and consecutiveGatewayErrors, which the spec models"
+      - arg: trafficPolicy.portLevelSettings.outlierDetection.consecutiveErrors
+        reason: "deprecated upstream ([deprecated = true], $hide_from_docs) and superseded by consecutive5xxErrors and consecutiveGatewayErrors, which the spec models"
+      - arg: subsets.trafficPolicy.outlierDetection.consecutiveErrors
+        reason: "deprecated upstream ([deprecated = true], $hide_from_docs) and superseded by consecutive5xxErrors and consecutiveGatewayErrors, which the spec models"
+      - arg: subsets.trafficPolicy.portLevelSettings.outlierDetection.consecutiveErrors
+        reason: "deprecated upstream ([deprecated = true], $hide_from_docs) and superseded by consecutive5xxErrors and consecutiveGatewayErrors, which the spec models"

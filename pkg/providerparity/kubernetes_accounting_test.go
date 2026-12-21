@@ -4,6 +4,7 @@
 package providerparity
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -357,6 +358,45 @@ func TestSourcesAccounting_ProjectionMatchesOnJSONKeys(t *testing.T) {
 	}
 }
 
+// A projection kind whose spec misses a field its stored definition serves is
+// red, keyed projection:<Kind>, and the gate never accepts that key from the
+// baseline: coverage of a mirrored definition is closed in the change that
+// stores it (the mirror test holds only types and presence).
+func TestSourcesAccounting_ProjectionGapIsNeverBaselined(t *testing.T) {
+	md := fixtureSpec(t, map[string][]fixtureField{
+		"Spec": {str("for_duration", "for")},
+	}, nil)
+	census := CollectKubernetesSpecCensus(md, true)
+	pin := mustPin(t, "served:fixture@1")
+	store := storeOf(t, upstreamschemas.Header(pin, upstreamschemas.CRD, nil)+ruleCRD)
+	acc, err := buildSourcesAccounting("kubernetes", []KindSource{{
+		Kind:       "KubernetesRuleFixture",
+		Projection: &ProjectionSource{Group: "monitoring.example.com", Version: "v1", Kind: "Rule"},
+	}}, map[string]KubernetesSpecCensus{"KubernetesRuleFixture": census}, nil, store, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(acc.Findings) == 0 {
+		t.Fatal("a served field the spec does not model must be a finding")
+	}
+	for _, f := range acc.Findings {
+		if f.BaselineKey != ProjectionKeyPrefix+"KubernetesRuleFixture" {
+			t.Errorf("finding keyed %q, want the projection key: %s", f.BaselineKey, f.Detail)
+		}
+	}
+	res := Gate(acc.Findings, map[string]bool{ProjectionKeyPrefix + "KubernetesRuleFixture": true})
+	if len(res.NewFindings) != len(acc.Findings) {
+		t.Errorf("a listed projection key must not hide its findings: %+v", res)
+	}
+	path := filepath.Join(t.TempDir(), "baseline.yaml")
+	if err := WriteBaseline(path, acc.Findings); err != nil {
+		t.Fatal(err)
+	}
+	if set, err := LoadBaseline(path); err != nil || len(set) != 0 {
+		t.Errorf("a projection key must never be written to the baseline: %v %v", set, err)
+	}
+}
+
 func TestSourcesAccounting_ProjectionPinFollowsItsInstaller(t *testing.T) {
 	md := fixtureSpec(t, map[string][]fixtureField{"Spec": {str("for_duration", "for"), str("keep_firing_for", "keep_firing_for"), str("labels", "labels")}}, nil)
 	census := map[string]KubernetesSpecCensus{"KubernetesRuleFixture": CollectKubernetesSpecCensus(md, true)}
@@ -381,7 +421,7 @@ func TestSourcesAccounting_ProjectionPinFollowsItsInstaller(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !containsLine(findingDetails(moved), "kind:KubernetesRuleFixture", "stale pin: KubernetesRuleCrds fetches bundle:"+template+"@v1.1.0", "@v1.0.0") {
+	if !containsLine(findingDetails(moved), "projection:KubernetesRuleFixture", "stale pin: KubernetesRuleCrds fetches bundle:"+template+"@v1.1.0", "@v1.0.0") {
 		t.Errorf("moved installer not reported:\n%s", strings.Join(findingDetails(moved), "\n"))
 	}
 }

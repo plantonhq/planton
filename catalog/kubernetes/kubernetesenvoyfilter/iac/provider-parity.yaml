@@ -1,0 +1,14 @@
+# Provider-parity manifest: this kind's recorded judgment against the upstream
+# definitions its module installs (checked by `planton provider-parity
+# --provider kubernetes --check` and the lint.provider-parity CI lane; format
+# documented in pkg/providerparity).
+#
+# The spec mirrors Istio 1.30.3's EnvoyFilter field for field (the
+# kind is its projection); every served setting is matched, and the ones Istio
+# serves but tells users not to set are recorded below.
+
+resources:
+  crd:networking.istio.io/EnvoyFilter:
+    exclusions:
+      - arg: configPatches.match.listener.portName
+        reason: "not implemented by Istio: its API marks the listener match by port name \"Not implemented\" and hides it from the docs; match a listener by portNumber, which the spec models"

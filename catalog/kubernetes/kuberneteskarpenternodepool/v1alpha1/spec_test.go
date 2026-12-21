@@ -61,11 +61,14 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 			},
 			Spec: &KubernetesKarpenterNodePoolSpec{
 				Template: &KubernetesKarpenterNodePoolTemplate{
-					NodeClassRef: &KubernetesKarpenterNodePoolNodeClassRef{
-						Name: literal("default-ec2"),
-					},
-					Requirements: []*KubernetesKarpenterNodePoolRequirement{
-						capacityTypeRequirement(),
+					Metadata: &KubernetesKarpenterNodePoolTemplateMetadata{},
+					Spec: &KubernetesKarpenterNodePoolTemplateSpec{
+						NodeClassRef: &KubernetesKarpenterNodePoolNodeClassRef{
+							Name: literal("default-ec2"),
+						},
+						Requirements: []*KubernetesKarpenterNodePoolRequirement{
+							capacityTypeRequirement(),
+						},
 					},
 				},
 			},
@@ -78,33 +81,33 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 		})
 
 		ginkgo.It("full surface should be valid", func() {
-			input.Spec.Template.Labels = map[string]string{
+			input.Spec.Template.Metadata.Labels = map[string]string{
 				"team":                       "platform",
 				"karpenter.sh/capacity-type": "spot",
 			}
-			input.Spec.Template.Annotations = map[string]string{
+			input.Spec.Template.Metadata.Annotations = map[string]string{
 				"example.com/owner": "platform-team",
 			}
-			input.Spec.Template.NodeClassRef = &KubernetesKarpenterNodePoolNodeClassRef{
+			input.Spec.Template.Spec.NodeClassRef = &KubernetesKarpenterNodePoolNodeClassRef{
 				Group: stringPtr("karpenter.k8s.aws"),
 				Kind:  stringPtr("EC2NodeClass"),
 				Name:  literal("gp-nodeclass"),
 			}
-			input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+			input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 				capacityTypeRequirement(),
 				{Key: "kubernetes.io/arch", Operator: "In", Values: []string{"amd64", "arm64"}},
 				{Key: "karpenter.k8s.aws/instance-category", Operator: "NotIn", Values: []string{"t"}},
 				{Key: "karpenter.k8s.aws/instance-generation", Operator: "Gt", Values: []string{"2"}},
 				{Key: "topology.kubernetes.io/zone", Operator: "Exists"},
 			}
-			input.Spec.Template.Taints = []*KubernetesKarpenterNodePoolTaint{
+			input.Spec.Template.Spec.Taints = []*KubernetesKarpenterNodePoolTaint{
 				{Key: "dedicated", Value: "batch", Effect: "NoSchedule"},
 			}
-			input.Spec.Template.StartupTaints = []*KubernetesKarpenterNodePoolTaint{
+			input.Spec.Template.Spec.StartupTaints = []*KubernetesKarpenterNodePoolTaint{
 				{Key: "example.com/cni-not-ready", Effect: "NoExecute"},
 			}
-			input.Spec.Template.ExpireAfter = stringPtr("720h")
-			input.Spec.Template.TerminationGracePeriod = stringPtr("48h")
+			input.Spec.Template.Spec.ExpireAfter = stringPtr("720h")
+			input.Spec.Template.Spec.TerminationGracePeriod = stringPtr("48h")
 			input.Spec.Disruption = &KubernetesKarpenterNodePoolDisruption{
 				ConsolidationPolicy: stringPtr("WhenEmptyOrUnderutilized"),
 				ConsolidateAfter:    stringPtr("5m"),
@@ -127,7 +130,7 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 		})
 
 		ginkgo.It("nodeClassRef name as a foreign-key reference should be valid", func() {
-			input.Spec.Template.NodeClassRef.Name = valueFrom(
+			input.Spec.Template.Spec.NodeClassRef.Name = valueFrom(
 				catalogkind.CatalogKind_KubernetesKarpenterEc2NodeClass,
 				"gp-nodeclass", "status.outputs.node_class_name")
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -145,9 +148,9 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 		})
 
 		ginkgo.It("expire_after 'Never' and compound durations should be valid", func() {
-			input.Spec.Template.ExpireAfter = stringPtr("Never")
+			input.Spec.Template.Spec.ExpireAfter = stringPtr("Never")
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
-			input.Spec.Template.ExpireAfter = stringPtr("1h30m")
+			input.Spec.Template.Spec.ExpireAfter = stringPtr("1h30m")
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
@@ -168,7 +171,7 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 		})
 
 		ginkgo.It("requirement with min_values satisfied by the values list should be valid", func() {
-			input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+			input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 				{
 					Key:       "node.kubernetes.io/instance-type",
 					Operator:  "In",
@@ -181,7 +184,7 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 
 		ginkgo.It("numeric operators with a single non-negative integer value should be valid", func() {
 			for _, operator := range []string{"Gt", "Lt", "Gte", "Lte"} {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "karpenter.k8s.aws/instance-cpu", Operator: operator, Values: []string{"4"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -189,7 +192,7 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 		})
 
 		ginkgo.It("labels outside the karpenter.sh domain should be valid", func() {
-			input.Spec.Template.Labels = map[string]string{
+			input.Spec.Template.Metadata.Labels = map[string]string{
 				"karpenter.k8s.aws/instance-family": "m5",
 				"example.com/pool-tier":             "general",
 			}
@@ -229,6 +232,11 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
+			ginkgo.It("a template without its spec should fail", func() {
+				input.Spec.Template.Spec = nil
+				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+			})
+
 			ginkgo.It("limit value that is not a Kubernetes quantity should fail", func() {
 				input.Spec.Limits = map[string]string{"cpu": "lots"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
@@ -247,27 +255,27 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 
 		ginkgo.Describe("template label domain restrictions", func() {
 			ginkgo.It("kubernetes.io/hostname label should fail", func() {
-				input.Spec.Template.Labels = map[string]string{"kubernetes.io/hostname": "n1"}
+				input.Spec.Template.Metadata.Labels = map[string]string{"kubernetes.io/hostname": "n1"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("karpenter.sh/nodepool label should fail (controller-owned)", func() {
-				input.Spec.Template.Labels = map[string]string{"karpenter.sh/nodepool": "mine"}
+				input.Spec.Template.Metadata.Labels = map[string]string{"karpenter.sh/nodepool": "mine"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("arbitrary karpenter.sh-domain label should fail", func() {
-				input.Spec.Template.Labels = map[string]string{"karpenter.sh/custom": "x"}
+				input.Spec.Template.Metadata.Labels = map[string]string{"karpenter.sh/custom": "x"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("karpenter.sh subdomain label should fail", func() {
-				input.Spec.Template.Labels = map[string]string{"compute.karpenter.sh/custom": "x"}
+				input.Spec.Template.Metadata.Labels = map[string]string{"compute.karpenter.sh/custom": "x"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("label value violating the label-value pattern should fail", func() {
-				input.Spec.Template.Labels = map[string]string{"team": "-bad-"}
+				input.Spec.Template.Metadata.Labels = map[string]string{"team": "-bad-"}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
@@ -276,41 +284,41 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 				for i := 0; i < 101; i++ {
 					labels[fmt.Sprintf("example.com/label-%d", i)] = "x"
 				}
-				input.Spec.Template.Labels = labels
+				input.Spec.Template.Metadata.Labels = labels
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 		})
 
 		ginkgo.Describe("nodeClassRef", func() {
 			ginkgo.It("missing nodeClassRef should fail", func() {
-				input.Spec.Template.NodeClassRef = nil
+				input.Spec.Template.Spec.NodeClassRef = nil
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("missing nodeClassRef name should fail", func() {
-				input.Spec.Template.NodeClassRef.Name = nil
+				input.Spec.Template.Spec.NodeClassRef.Name = nil
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("explicitly empty group should fail", func() {
-				input.Spec.Template.NodeClassRef.Group = stringPtr("")
+				input.Spec.Template.Spec.NodeClassRef.Group = stringPtr("")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("group containing a slash should fail (pattern ^[^/]*$)", func() {
-				input.Spec.Template.NodeClassRef.Group = stringPtr("karpenter.k8s.aws/v1")
+				input.Spec.Template.Spec.NodeClassRef.Group = stringPtr("karpenter.k8s.aws/v1")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("explicitly empty kind should fail", func() {
-				input.Spec.Template.NodeClassRef.Kind = stringPtr("")
+				input.Spec.Template.Spec.NodeClassRef.Kind = stringPtr("")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 		})
 
 		ginkgo.Describe("requirements", func() {
 			ginkgo.It("zero requirements should fail (min_items=1)", func() {
-				input.Spec.Template.Requirements = nil
+				input.Spec.Template.Spec.Requirements = nil
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
@@ -319,33 +327,33 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 				for i := 0; i < 101; i++ {
 					requirements = append(requirements, capacityTypeRequirement())
 				}
-				input.Spec.Template.Requirements = requirements
+				input.Spec.Template.Spec.Requirements = requirements
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("operator 'In' with no values should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "kubernetes.io/arch", Operator: "In"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("numeric operator with two values should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "karpenter.k8s.aws/instance-cpu", Operator: "Gt", Values: []string{"2", "4"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("numeric operator with a non-integer value should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "karpenter.k8s.aws/instance-cpu", Operator: "Lt", Values: []string{"four"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("min_values greater than the number of values should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{
 						Key:       "node.kubernetes.io/instance-type",
 						Operator:  "In",
@@ -359,47 +367,47 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 			ginkgo.It("min_values of 0 should fail (gte=1)", func() {
 				requirement := capacityTypeRequirement()
 				requirement.MinValues = int32Ptr(0)
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{requirement}
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{requirement}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("min_values above 50 should fail (lte=50)", func() {
 				requirement := capacityTypeRequirement()
 				requirement.MinValues = int32Ptr(51)
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{requirement}
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{requirement}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("unknown operator should fail (closed enum)", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "kubernetes.io/arch", Operator: "Equals", Values: []string{"amd64"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("constraining kubernetes.io/hostname should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "kubernetes.io/hostname", Operator: "In", Values: []string{"n1"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("constraining karpenter.sh/nodepool should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "karpenter.sh/nodepool", Operator: "In", Values: []string{"other"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("arbitrary karpenter.sh-domain key should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "karpenter.sh/custom", Operator: "Exists"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("requirement value violating the label-value pattern should fail", func() {
-				input.Spec.Template.Requirements = []*KubernetesKarpenterNodePoolRequirement{
+				input.Spec.Template.Spec.Requirements = []*KubernetesKarpenterNodePoolRequirement{
 					{Key: "kubernetes.io/arch", Operator: "In", Values: []string{"-bad-"}},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
@@ -408,35 +416,35 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 
 		ginkgo.Describe("taints", func() {
 			ginkgo.It("taint without a key should fail", func() {
-				input.Spec.Template.Taints = []*KubernetesKarpenterNodePoolTaint{
+				input.Spec.Template.Spec.Taints = []*KubernetesKarpenterNodePoolTaint{
 					{Effect: "NoSchedule"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("taint without an effect should fail", func() {
-				input.Spec.Template.Taints = []*KubernetesKarpenterNodePoolTaint{
+				input.Spec.Template.Spec.Taints = []*KubernetesKarpenterNodePoolTaint{
 					{Key: "dedicated"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("taint with an unknown effect should fail (closed enum)", func() {
-				input.Spec.Template.Taints = []*KubernetesKarpenterNodePoolTaint{
+				input.Spec.Template.Spec.Taints = []*KubernetesKarpenterNodePoolTaint{
 					{Key: "dedicated", Effect: "Evict"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("startup taint with an unknown effect should fail", func() {
-				input.Spec.Template.StartupTaints = []*KubernetesKarpenterNodePoolTaint{
+				input.Spec.Template.Spec.StartupTaints = []*KubernetesKarpenterNodePoolTaint{
 					{Key: "example.com/not-ready", Effect: "Sometimes"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("taint value violating the value pattern should fail", func() {
-				input.Spec.Template.Taints = []*KubernetesKarpenterNodePoolTaint{
+				input.Spec.Template.Spec.Taints = []*KubernetesKarpenterNodePoolTaint{
 					{Key: "dedicated", Value: "-bad-", Effect: "NoSchedule"},
 				}
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
@@ -445,17 +453,17 @@ var _ = ginkgo.Describe("KubernetesKarpenterNodePool Validation Tests", func() {
 
 		ginkgo.Describe("node lifetime durations", func() {
 			ginkgo.It("expire_after using unsupported units should fail", func() {
-				input.Spec.Template.ExpireAfter = stringPtr("30d")
+				input.Spec.Template.Spec.ExpireAfter = stringPtr("30d")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("termination_grace_period 'Never' should fail (durations only)", func() {
-				input.Spec.Template.TerminationGracePeriod = stringPtr("Never")
+				input.Spec.Template.Spec.TerminationGracePeriod = stringPtr("Never")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 
 			ginkgo.It("termination_grace_period using unsupported units should fail", func() {
-				input.Spec.Template.TerminationGracePeriod = stringPtr("2d")
+				input.Spec.Template.Spec.TerminationGracePeriod = stringPtr("2d")
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 			})
 		})

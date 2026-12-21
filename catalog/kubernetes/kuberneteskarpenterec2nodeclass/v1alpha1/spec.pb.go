@@ -1135,13 +1135,16 @@ func (x *KubernetesKarpenterEc2NodeClassMetadataOptions) GetHttpTokens() string 
 // interface attachment.
 type KubernetesKarpenterEc2NodeClassNetworkInterface struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Device index for the attachment (0 = primary).
-	DeviceIndex int32 `protobuf:"varint,1,opt,name=device_index,json=deviceIndex,proto3" json:"device_index,omitempty"`
+	// Device index for the attachment (0 = primary). Required by Karpenter,
+	// and 0 is the primary interface, so the field carries presence.
+	DeviceIndex *int32 `protobuf:"varint,1,opt,name=device_index,json=deviceIndex,proto3,oneof" json:"device_index,omitempty"`
 	// Interface type: "interface" (standard ENI) or "efa-only" (Elastic
 	// Fabric Adapter without IP networking).
 	InterfaceType string `protobuf:"bytes,2,opt,name=interface_type,json=interfaceType,proto3" json:"interface_type,omitempty"`
 	// Index of the network card to attach to (multi-card instance types).
-	NetworkCardIndex int32 `protobuf:"varint,3,opt,name=network_card_index,json=networkCardIndex,proto3" json:"network_card_index,omitempty"`
+	// Required by Karpenter, and 0 is the first card, so the field carries
+	// presence.
+	NetworkCardIndex *int32 `protobuf:"varint,3,opt,name=network_card_index,json=networkCardIndex,proto3,oneof" json:"network_card_index,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1177,8 +1180,8 @@ func (*KubernetesKarpenterEc2NodeClassNetworkInterface) Descriptor() ([]byte, []
 }
 
 func (x *KubernetesKarpenterEc2NodeClassNetworkInterface) GetDeviceIndex() int32 {
-	if x != nil {
-		return x.DeviceIndex
+	if x != nil && x.DeviceIndex != nil {
+		return *x.DeviceIndex
 	}
 	return 0
 }
@@ -1191,8 +1194,8 @@ func (x *KubernetesKarpenterEc2NodeClassNetworkInterface) GetInterfaceType() str
 }
 
 func (x *KubernetesKarpenterEc2NodeClassNetworkInterface) GetNetworkCardIndex() int32 {
-	if x != nil {
-		return x.NetworkCardIndex
+	if x != nil && x.NetworkCardIndex != nil {
+		return *x.NetworkCardIndex
 	}
 	return 0
 }
@@ -1467,12 +1470,16 @@ const file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_prot
 	"\x0e_http_endpointB\x15\n" +
 	"\x13_http_protocol_ipv6B\x1e\n" +
 	"\x1c_http_put_response_hop_limitB\x0e\n" +
-	"\f_http_tokens\"\xba\x02\n" +
-	"/KubernetesKarpenterEc2NodeClassNetworkInterface\x12*\n" +
-	"\fdevice_index\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\vdeviceIndex\x12\xa3\x01\n" +
+	"\f_http_tokens\"\xf2\x02\n" +
+	"/KubernetesKarpenterEc2NodeClassNetworkInterface\x122\n" +
+	"\fdevice_index\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02(\x00H\x00R\vdeviceIndex\x88\x01\x01\x12\xa3\x01\n" +
 	"\x0einterface_type\x18\x02 \x01(\tB|\xbaHy\xba\x01s\n" +
-	"\x1cspec.nic.interface_type_enum\x120interface_type must be 'interface' or 'efa-only'\x1a!this in ['interface', 'efa-only']\xc8\x01\x01R\rinterfaceType\x125\n" +
-	"\x12network_card_index\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x10networkCardIndex\"\xc6\x02\n" +
+	"\x1cspec.nic.interface_type_enum\x120interface_type must be 'interface' or 'efa-only'\x1a!this in ['interface', 'efa-only']\xc8\x01\x01R\rinterfaceType\x12=\n" +
+	"\x12network_card_index\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02(\x00H\x01R\x10networkCardIndex\x88\x01\x01B\x0f\n" +
+	"\r_device_indexB\x15\n" +
+	"\x13_network_card_index\"\xc6\x02\n" +
 	"5KubernetesKarpenterEc2NodeClassPlacementGroupSelector\x12 \n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x00R\x04name\x88\x01\x01\x12*\n" +
 	"\x02id\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^pg-[0-9a-z]+$H\x01R\x02id\x88\x01\x01:\xae\x01\xbaH\xaa\x01\x1a\xa7\x01\n" +
@@ -1565,6 +1572,7 @@ func file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto
 	file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
+	file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
 	file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

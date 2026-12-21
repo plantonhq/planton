@@ -107,9 +107,11 @@ type Finding struct {
 	// (breadth disposition), "provider:<cloud>" (provider-block
 	// accounting), "admission:<resource>" (a recorded secondary-channel
 	// admission that has gone stale), and in the sources lane
-	// "type:<Message>" (a shared Kubernetes type's own accounting) or
+	// "type:<Message>" (a shared Kubernetes type's own accounting),
 	// "definition:<pin>" (a stored upstream definition no check uses, or
-	// one a manifest names at another version).
+	// one a manifest names at another version) or "projection:<Kind>" (a
+	// projection kind measured against its own stored definition, which the
+	// gate never accepts from the baseline; ProjectionKeyPrefix).
 	BaselineKey string `json:"baselineKey"`
 	// Detail names the exact gap and, where possible, the fix.
 	Detail string `json:"detail"`
@@ -520,9 +522,11 @@ func buildAccounting(cloudProvider string, spec []KindCensus, modules []ModuleCe
 // lanes' words: surface names what the kind is measured against ("provider
 // argument" in the Terraform lane, "upstream setting" in the sources lane).
 func kindFindings(ka KindAccounting, surface string) []Finding {
-	return accountingFindings("kind:"+ka.Kind, ka, surface,
-		"match it, map it, or record why it is not offered, in the kind's "+ManifestFileName)
+	return accountingFindings("kind:"+ka.Kind, ka, surface, kindFix)
 }
+
+// kindFix says what closes a kind's unaccounted setting.
+const kindFix = "match it, map it, or record why it is not offered, in the kind's " + ManifestFileName
 
 // accountingFindings turns one depth accounting into Findings under key: a
 // kind's ("kind:<Kind>") or a shared Kubernetes type's ("type:<Message>").

@@ -752,7 +752,11 @@ schema, read from the upstream definitions store
    `networking_v1_api.proto`, never from the curated `workload_*` protos.
 3. Run the checks. The provider-parity check's Kubernetes lane
    (`pkg/providerparity`, Phase 6d) measures leaf coverage against the stored
-   definition, and refuses a stored definition no kind uses. Then
+   definition, refuses a stored definition no kind uses, and never lets the
+   kind's gaps into the baseline: a served field the spec leaves out is
+   modeled, or (only when upstream deprecates or supersedes it) recorded as
+   an `exclusions` entry with its reason under the kind's
+   `crd:<group>/<Kind>` key in `iac/provider-parity.yaml`. Then
    `go test ./pkg/kubernetes/manifestprojection/`:
    `TestProjection_MirrorsItsPinnedCustomResource` holds the spec to the
    definition type for type and names every divergence by its upstream path
@@ -809,7 +813,13 @@ other engine by a committed cross-engine test that plans the OpenTofu module
 (no cluster needed for `kubectl_manifest`) and compares the object, the
 await and the outputs. A run the operator executes once and never re-reads
 (a restore) is named after the resource plus a hash of its spec in both
-engines, so a changed declaration is a new run. The object's finalizers,
+engines, so a changed declaration is a new run. A run that other kinds
+reference by name (a backup a restore points at) keeps the resource's name
+instead, so a referencing run never starts again because the referenced one
+was taken again: a change to its spec replaces it, delete-before-create
+(OpenTofu `replace_triggered_by` on a `terraform_data` holding the spec's
+hash, Pulumi `ReplaceOnChanges` on `spec` with `DeleteBeforeReplace`), and a
+change to its finalizers alone applies in place. The object's finalizers,
 when the operator reads them as teardown choices, are an envelope field
 (`kubernetes_object_metadata = object_finalizers`).
 

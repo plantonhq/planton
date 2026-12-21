@@ -59,11 +59,11 @@ time, not at apply.
 
 ### Required
 
-- **`spec.template.node_class_ref`**: the NodeClass carrying the machine
+- **`spec.template.spec.node_class_ref`**: the NodeClass carrying the machine
   template — `group`/`kind` default to the AWS provider's
   `karpenter.k8s.aws` / `EC2NodeClass`; `name` is a literal or a
   KubernetesKarpenterEc2NodeClass reference
-- **`spec.template.requirements`**: 1–100 scheduling requirements
+- **`spec.template.spec.requirements`**: 1–100 scheduling requirements
   (well-known keys such as `karpenter.sh/capacity-type`,
   `node.kubernetes.io/instance-type`, `topology.kubernetes.io/zone`,
   `kubernetes.io/arch`, or any `karpenter.k8s.aws/instance-*` discovery
@@ -72,16 +72,16 @@ time, not at apply.
 
 ### Common
 
-- **`spec.template.labels` / `annotations`**: applied to every node the
+- **`spec.template.metadata.labels` / `annotations`**: applied to every node the
   pool launches (labels max 100; the restricted domains apply)
-- **`spec.template.taints` / `startup_taints`**: `taints` require pods
+- **`spec.template.spec.taints` / `startup_taints`**: `taints` require pods
   to tolerate them (the dedicated-pool pattern); `startup_taints` are
   expected to be removed shortly by a tolerating DaemonSet, and pods do
   NOT need to tolerate them for provisioning
-- **`spec.template.expire_after`**: maximum node lifetime (CRD default
+- **`spec.template.spec.expire_after`**: maximum node lifetime (CRD default
   `720h`, or `Never`) — Karpenter's eventually-consistent node-recycling
   mechanism
-- **`spec.template.termination_grace_period`**: ceiling on node draining
+- **`spec.template.spec.termination_grace_period`**: ceiling on node draining
   before pods are forcefully terminated — overrides pod
   terminationGracePeriod math and bypasses blocking PDBs once reached;
   empty waits indefinitely
@@ -109,7 +109,7 @@ time, not at apply.
 
 ## Composing in Infra Charts
 
-- **`spec.template.node_class_ref.name`** is a foreign key (default kind
+- **`spec.template.spec.node_class_ref.name`** is a foreign key (default kind
   KubernetesKarpenterEc2NodeClass, field path
   `status.outputs.node_class_name`) — wire it with `valueFrom` and the
   pool deploys after its machine template. Pass the literal name with
@@ -133,22 +133,23 @@ metadata:
   name: general-spot
 spec:
   template:
-    nodeClassRef:
-      name:
-        valueFrom:
-          kind: KubernetesKarpenterEc2NodeClass
-          name: default-al2023
-          fieldPath: status.outputs.node_class_name
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values: [spot]
-      - key: kubernetes.io/arch
-        operator: In
-        values: [amd64]
-      - key: karpenter.k8s.aws/instance-category
-        operator: NotIn
-        values: [t]
+    spec:
+      nodeClassRef:
+        name:
+          valueFrom:
+            kind: KubernetesKarpenterEc2NodeClass
+            name: default-al2023
+            fieldPath: status.outputs.node_class_name
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [spot]
+        - key: kubernetes.io/arch
+          operator: In
+          values: [amd64]
+        - key: karpenter.k8s.aws/instance-category
+          operator: NotIn
+          values: [t]
   limits:
     cpu: "1000"
   weight: 50
@@ -163,22 +164,24 @@ metadata:
   name: gpu-pool
 spec:
   template:
-    nodeClassRef:
-      name:
-        value: gpu-nodeclass
-    labels:
-      pool-tier: gpu
-    taints:
-      - key: nvidia.com/gpu
-        value: "true"
-        effect: NoSchedule
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values: [on-demand]
-      - key: node.kubernetes.io/instance-type
-        operator: In
-        values: [g5.xlarge, g5.2xlarge]
+    metadata:
+      labels:
+        pool-tier: gpu
+    spec:
+      nodeClassRef:
+        name:
+          value: gpu-nodeclass
+      taints:
+        - key: nvidia.com/gpu
+          value: "true"
+          effect: NoSchedule
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [on-demand]
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: [g5.xlarge, g5.2xlarge]
   disruption:
     consolidationPolicy: WhenEmpty
     consolidateAfter: 5m
@@ -193,13 +196,14 @@ metadata:
   name: steady-pool
 spec:
   template:
-    nodeClassRef:
-      name:
-        value: default-al2023
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values: [on-demand]
+    spec:
+      nodeClassRef:
+        name:
+          value: default-al2023
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [on-demand]
   disruption:
     budgets:
       - nodes: 10%

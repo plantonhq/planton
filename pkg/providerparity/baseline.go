@@ -50,6 +50,9 @@ const baselineHeader = `# Provider-parity baseline -- the accepted backlog of pa
 #
 # Entry format: kind:<Kind> | resource:<terraform resource type> | provider:<cloud>
 #   | admission:<resource> | type:<shared Kubernetes type> | definition:<pin>
+# A projection kind measured against its own stored definition
+# (projection:<Kind>) is never listed: the gate refuses it, so its spec
+# stays a full mirror of the definition.
 # Regenerate with:  PLANTON_REGEN_PROVIDERPARITY_BASELINE=1 go test ./pkg/providerparity/
 `
 
@@ -79,6 +82,9 @@ func LoadBaseline(path string) (map[string]bool, error) {
 func WriteBaseline(path string, findings []Finding) error {
 	keys := map[string]bool{}
 	for _, f := range findings {
+		if strings.HasPrefix(f.BaselineKey, ProjectionKeyPrefix) {
+			continue
+		}
 		keys[f.BaselineKey] = true
 	}
 	sorted := make([]string, 0, len(keys))
@@ -98,6 +104,17 @@ func WriteBaseline(path string, findings []Finding) error {
 	}
 	return os.WriteFile(path, []byte(b.String()), 0o644)
 }
+
+// ProjectionKeyPrefix keys the findings of a Kubernetes projection kind
+// measured against its own stored CustomResourceDefinition. The gate never
+// accepts such a key from the baseline, and WriteBaseline never writes one:
+// a projection kind's spec mirrors its definition, so a definition is stored
+// only once the spec mirrors it, and every field a newer definition adds is
+// modeled (or recorded as an exclusion) in the change that stores it. This
+// is what keeps an unmodeled served field a hard failure -- the coverage half
+// of the projection promise, whose type-for-type half is the mirror test in
+// pkg/kubernetes/manifestprojection.
+const ProjectionKeyPrefix = "projection:"
 
 // GateResult is the verdict of comparing live findings to the baseline.
 type GateResult struct {
@@ -122,12 +139,14 @@ func Gate(findings []Finding, baseline map[string]bool) GateResult {
 	current := map[string]bool{}
 	for _, f := range findings {
 		current[f.BaselineKey] = true
-		if !baseline[f.BaselineKey] {
+		if !baseline[f.BaselineKey] || strings.HasPrefix(f.BaselineKey, ProjectionKeyPrefix) {
 			res.NewFindings = append(res.NewFindings, f)
 		}
 	}
 	for key := range baseline {
-		if !current[key] {
+		// A projection key in the baseline is never an accepted gap: with
+		// findings it fails as new above, without them it is stale here.
+		if !current[key] || strings.HasPrefix(key, ProjectionKeyPrefix) {
 			res.StaleEntries = append(res.StaleEntries, key)
 		}
 	}

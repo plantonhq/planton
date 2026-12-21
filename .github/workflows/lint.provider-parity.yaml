@@ -6,7 +6,8 @@
 # match, mapping, or recorded exclusion; a spec field the provider no longer
 # serves (reverse drift); a stale manifest or ledger entry; or a GA resource
 # with no recorded disposition -- for any kind/resource outside the accepted
-# baseline. Also fails on a stale baseline entry, so the burn-down list can
+# baseline. A Kubernetes projection kind measured against its own stored
+# definition is never baselined: an unmodeled served field always fails. Also fails on a stale baseline entry, so the burn-down list can
 # only shrink truthfully. Omission is a decision, never an accident.
 #
 # To fix a failure: record the judgment where it belongs (the kind's
@@ -25,6 +26,13 @@ on:
       - 'catalog/**'
       - 'pkg/providerparity/**'
       - 'pkg/kubernetes/upstreamschemas/**'
+      # The Kubernetes lane reads a projection kind's envelope and its
+      # manifest-only fields through these, and owns a projection's coverage
+      # (the mirror test holds only types and presence).
+      - 'shared/catalogkind/**'
+      - 'shared/options/**'
+      - 'pkg/iac/specprojection/**'
+      - 'pkg/kubernetes/manifestprojection/**'
       - '.github/workflows/lint.provider-parity.yaml'
   push:
     branches:
@@ -33,6 +41,13 @@ on:
       - 'catalog/**'
       - 'pkg/providerparity/**'
       - 'pkg/kubernetes/upstreamschemas/**'
+      # The Kubernetes lane reads a projection kind's envelope and its
+      # manifest-only fields through these, and owns a projection's coverage
+      # (the mirror test holds only types and presence).
+      - 'shared/catalogkind/**'
+      - 'shared/options/**'
+      - 'pkg/iac/specprojection/**'
+      - 'pkg/kubernetes/manifestprojection/**'
       - '.github/workflows/lint.provider-parity.yaml'
 
 permissions:

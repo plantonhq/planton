@@ -173,11 +173,37 @@ var _ = ginkgo.Describe("KubernetesHttpRoute Validation Tests", func() {
 					Type: "RequestMirror",
 					RequestMirror: &KubernetesHttpRouteRequestMirrorFilter{
 						BackendRef: &kubernetes.KubernetesGatewayApiBackendObjectReference{Name: literal("mirror-svc"), Port: int32Ptr(80)},
-						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: 5, Denominator: int32Ptr(1000)},
+						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: int32Ptr(5), Denominator: int32Ptr(1000)},
 					},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("request mirror filter with a fraction of zero should be valid", func() {
+			input.Spec.Rules[0].Filters = []*KubernetesHttpRouteFilter{
+				{
+					Type: "RequestMirror",
+					RequestMirror: &KubernetesHttpRouteRequestMirrorFilter{
+						BackendRef: &kubernetes.KubernetesGatewayApiBackendObjectReference{Name: literal("mirror-svc"), Port: int32Ptr(80)},
+						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: int32Ptr(0)},
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("request mirror filter with a fraction missing its numerator should fail", func() {
+			input.Spec.Rules[0].Filters = []*KubernetesHttpRouteFilter{
+				{
+					Type: "RequestMirror",
+					RequestMirror: &KubernetesHttpRouteRequestMirrorFilter{
+						BackendRef: &kubernetes.KubernetesGatewayApiBackendObjectReference{Name: literal("mirror-svc"), Port: int32Ptr(80)},
+						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Denominator: int32Ptr(1000)},
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 
 		ginkgo.It("CORS filter should be valid", func() {
@@ -511,7 +537,7 @@ var _ = ginkgo.Describe("KubernetesHttpRoute Validation Tests", func() {
 					RequestMirror: &KubernetesHttpRouteRequestMirrorFilter{
 						BackendRef: &kubernetes.KubernetesGatewayApiBackendObjectReference{Name: literal("mirror-svc"), Port: int32Ptr(80)},
 						Percent:    int32Ptr(10),
-						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: 5, Denominator: int32Ptr(1000)},
+						Fraction:   &kubernetes.KubernetesGatewayApiFraction{Numerator: int32Ptr(5), Denominator: int32Ptr(1000)},
 					},
 				},
 			}

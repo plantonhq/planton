@@ -352,14 +352,22 @@ deliberately, once its spec mirrors it:
 `make generate-kubernetes-schemas KIND=<Kind>`. Adding it is the moment the
 kind is held to it, here and by `pkg/kubernetes/manifestprojection`'s
 mirror tests, which read the same store and hold type for type, required
-presence and served-schema validation of the kind's examples. Leaf coverage
-belongs to this check. A served definition (one only a platform serves,
+presence, spec fields the cluster would prune, and served-schema validation
+of the kind's examples. Coverage -- a setting the definition serves and the
+spec does not model -- belongs to this check alone, so a deliberate
+omission (a deprecated or superseded field upstream still serves) is
+recorded once, as an `exclusions` entry under the kind's
+`crd:<group>/<Kind>` key. A served definition (one only a platform serves,
 like GKE's ComputeClass) is captured from a cluster by hand, by the command
 its header records; the distiller keeps it as it is.
 
 **Findings.** Beside the accounting's own (unaccounted settings, uncovered
 spec fields, stale judgments), the lane has four, each keyed `kind:<Kind>`
-except the last:
+except the last. A projection kind measured against its own stored
+definition is keyed `projection:<Kind>` instead, and the gate never accepts
+that key from the baseline (`ProjectionKeyPrefix`): its spec mirrors the
+definition, so a field a newer definition adds is modeled, or recorded as
+an exclusion, in the change that stores it.
 
 - **not measured:** the kind's module installs nothing the census can name.
   The reason says what would make it measurable: a kind whose module
@@ -376,7 +384,8 @@ except the last:
   measured against. Nothing is pinned ahead of the kind that uses it.
 
 The shared baseline holds one `kind:<Kind>` line for each Kubernetes kind
-not yet at total accounting, and one `type:<Message>` line for each shared
+not yet at total accounting (never a projection kind whose definition is
+stored), and one `type:<Message>` line for each shared
 type with gaps (below). A gap that needs only a judgment is recorded as
 that judgment in the kind's manifest, never baselined.
 

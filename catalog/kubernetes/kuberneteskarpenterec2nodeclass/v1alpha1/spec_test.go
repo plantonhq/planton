@@ -193,11 +193,18 @@ var _ = ginkgo.Describe("KubernetesKarpenterEc2NodeClass Validation Tests", func
 
 		ginkgo.It("network interfaces with a primary plus one efa-only per card should be valid", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 0, InterfaceType: "interface", NetworkCardIndex: 0},
-				{DeviceIndex: 1, InterfaceType: "efa-only", NetworkCardIndex: 0},
-				{DeviceIndex: 0, InterfaceType: "efa-only", NetworkCardIndex: 1},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "interface", NetworkCardIndex: int32Ptr(0)},
+				{DeviceIndex: int32Ptr(1), InterfaceType: "efa-only", NetworkCardIndex: int32Ptr(0)},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "efa-only", NetworkCardIndex: int32Ptr(1)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("a network interface without its device index should fail", func() {
+			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
+				{InterfaceType: "interface", NetworkCardIndex: int32Ptr(0)},
+			}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 
 		ginkgo.It("placement group by name should be valid", func() {
@@ -649,38 +656,38 @@ var _ = ginkgo.Describe("KubernetesKarpenterEc2NodeClass Validation Tests", func
 	ginkgo.Describe("network interface rules", func() {
 		ginkgo.It("interfaces without a primary at device 0 / card 0 should fail", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 1, InterfaceType: "interface", NetworkCardIndex: 0},
+				{DeviceIndex: int32Ptr(1), InterfaceType: "interface", NetworkCardIndex: int32Ptr(0)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("duplicate (card, device) pairs should fail", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 0, InterfaceType: "interface", NetworkCardIndex: 0},
-				{DeviceIndex: 0, InterfaceType: "efa-only", NetworkCardIndex: 0},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "interface", NetworkCardIndex: int32Ptr(0)},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "efa-only", NetworkCardIndex: int32Ptr(0)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("two efa-only interfaces on the same card should fail", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 0, InterfaceType: "interface", NetworkCardIndex: 0},
-				{DeviceIndex: 1, InterfaceType: "efa-only", NetworkCardIndex: 0},
-				{DeviceIndex: 2, InterfaceType: "efa-only", NetworkCardIndex: 0},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "interface", NetworkCardIndex: int32Ptr(0)},
+				{DeviceIndex: int32Ptr(1), InterfaceType: "efa-only", NetworkCardIndex: int32Ptr(0)},
+				{DeviceIndex: int32Ptr(2), InterfaceType: "efa-only", NetworkCardIndex: int32Ptr(0)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("interface_type outside interface/efa-only should fail", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 0, InterfaceType: "efa", NetworkCardIndex: 0},
+				{DeviceIndex: int32Ptr(0), InterfaceType: "efa", NetworkCardIndex: int32Ptr(0)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("missing interface_type should fail (required)", func() {
 			input.Spec.NetworkInterfaces = []*KubernetesKarpenterEc2NodeClassNetworkInterface{
-				{DeviceIndex: 0, NetworkCardIndex: 0},
+				{DeviceIndex: int32Ptr(0), NetworkCardIndex: int32Ptr(0)},
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})

@@ -75,7 +75,6 @@ entries:
   - kind:KubernetesAltinityOperator
   - kind:KubernetesArgoWorkflows
   - kind:KubernetesArgocd
-  - kind:KubernetesAuthorizationPolicy
   - kind:KubernetesCertManager
   - kind:KubernetesCertificate
   - kind:KubernetesCilium
@@ -89,8 +88,6 @@ entries:
   - kind:KubernetesCronJob
   - kind:KubernetesDaemonSet
   - kind:KubernetesDeployment
-  - kind:KubernetesDestinationRule
-  - kind:KubernetesEnvoyFilter
   - kind:KubernetesExternalDns
   - kind:KubernetesExternalSecret
   - kind:KubernetesExternalSecretsOperator
@@ -105,10 +102,8 @@ entries:
   - kind:KubernetesGoFeatureFlag
   - kind:KubernetesGoFeatureFlagFlagFile
   - kind:KubernetesGrafana
-  - kind:KubernetesGrpcRoute
   - kind:KubernetesHarbor
   - kind:KubernetesHorizontalPodAutoscaler
-  - kind:KubernetesHttpRoute
   - kind:KubernetesIngress
   - kind:KubernetesIngressNginx
   - kind:KubernetesIssuer
@@ -126,8 +121,6 @@ entries:
   - kind:KubernetesKafkaUser
   - kind:KubernetesKarapace
   - kind:KubernetesKarpenter
-  - kind:KubernetesKarpenterEc2NodeClass
-  - kind:KubernetesKarpenterNodePool
   - kind:KubernetesKeda
   - kind:KubernetesKeycloak
   - kind:KubernetesKeycloakOperator
@@ -159,13 +152,11 @@ entries:
   - kind:KubernetesPodDisruptionBudget
   - kind:KubernetesPostgres
   - kind:KubernetesPriorityClass
-  - kind:KubernetesPrometheusRule
   - kind:KubernetesQdrant
   - kind:KubernetesRabbitMq
   - kind:KubernetesRabbitMqOperator
   - kind:KubernetesRayCluster
   - kind:KubernetesRbac
-  - kind:KubernetesRequestAuthentication
   - kind:KubernetesResourceQuota
   - kind:KubernetesSeaweedFs
   - kind:KubernetesSecret
@@ -183,7 +174,6 @@ entries:
   - kind:KubernetesSuperset
   - kind:KubernetesTekton
   - kind:KubernetesTektonOperator
-  - kind:KubernetesTelemetry
   - kind:KubernetesTempo
   - kind:KubernetesTemporal
   - kind:KubernetesTrino

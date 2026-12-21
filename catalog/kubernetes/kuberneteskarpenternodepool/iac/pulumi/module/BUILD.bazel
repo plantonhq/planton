@@ -3,23 +3,16 @@ load("@rules_go//go:def.bzl", "go_library")
 go_library(
     name = "module",
     srcs = [
-        "disruption.go",
-        "locals.go",
         "main.go",
         "outputs.go",
-        "template.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskarpenternodepool/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
         "//catalog/kubernetes/kuberneteskarpenternodepool/v1alpha1",
-        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/manifestcr",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
-        "//pkg/kubernetes/kubernetestypes/karpenter/kubernetes/karpenter/v1:karpenter",
-        "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",
-        "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes",
-        "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/meta/v1:meta",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
 )

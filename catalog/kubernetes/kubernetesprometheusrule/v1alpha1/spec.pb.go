@@ -297,8 +297,9 @@ type KubernetesPrometheusRuleRule struct {
 	// expression returns is an active alert, one per distinct label set; for a
 	// recording rule, its result is written as the `record` series.
 	//
-	// Upstream accepts an integer or a string here; a string carries both,
-	// since an integer is itself a valid PromQL expression ("1").
+	// Upstream accepts an integer or a string here (a literal number is itself
+	// a valid PromQL expression); an all-digit value ("1") is written as the
+	// integer, anything else as the string.
 	Expr string `protobuf:"bytes,3,opt,name=expr,proto3" json:"expr,omitempty"`
 	// Upstream `for`: how long an alerting rule's expression must keep returning
 	// a series before the alert moves from pending to firing, as a Prometheus
@@ -440,12 +441,12 @@ const file_catalog_kubernetes_kubernetesprometheusrule_v1alpha1_spec_proto_rawDe
 	"\t_intervalB\x0f\n" +
 	"\r_query_offsetB\b\n" +
 	"\x06_limitB\x1c\n" +
-	"\x1a_partial_response_strategy\"\xf2\n" +
+	"\x1a_partial_response_strategy\"\xf6\n" +
 	"\n" +
 	"\x1cKubernetesPrometheusRuleRule\x12>\n" +
 	"\x06record\x18\x01 \x01(\tB!\xbaH\x1er\x1c2\x1a^[a-zA-Z_:][a-zA-Z0-9_:]*$H\x00R\x06record\x88\x01\x01\x12\"\n" +
-	"\x05alert\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x01R\x05alert\x88\x01\x01\x12\x1b\n" +
-	"\x04expr\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04expr\x12\x82\x01\n" +
+	"\x05alert\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x01R\x05alert\x88\x01\x01\x12\x1f\n" +
+	"\x04expr\x18\x03 \x01(\tB\v\xbaH\x04r\x02\x10\x01\xe0\xa6\x1d\x01R\x04expr\x12\x82\x01\n" +
 	"\ffor_duration\x18\x04 \x01(\tBb\xbaH_r]2[^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$H\x02R\x03for\x88\x01\x01\x12\x93\x01\n" +
 	"\x0fkeep_firing_for\x18\x05 \x01(\tBd\xbaHar_\x10\x012[^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$H\x03R\x0fkeep_firing_for\x88\x01\x01\x12z\n" +
 	"\x06labels\x18\x06 \x03(\v2b.dev.planton.kubernetes.kubernetesprometheusrule.v1alpha1.KubernetesPrometheusRuleRule.LabelsEntryR\x06labels\x12\x89\x01\n" +

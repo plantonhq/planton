@@ -11632,7 +11632,7 @@ edges:
     to: "AwsIamRole"
     target: "status.outputs.role_arn"
   - from: "KubernetesKarpenterNodePool"
-    field: "spec.template.nodeClassRef.name"
+    field: "spec.template.spec.nodeClassRef.name"
     to: "KubernetesKarpenterEc2NodeClass"
     target: "status.outputs.node_class_name"
   - from: "KubernetesKeda"

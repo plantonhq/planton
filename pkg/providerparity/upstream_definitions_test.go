@@ -328,6 +328,19 @@ spec:
 	if _, _, err := CRDBlock([]byte(versioned(false, false))); err == nil {
 		t.Error("no storage version: want an error")
 	}
+
+	// A projection is measured at the version it applies, whichever one is
+	// stored.
+	applied, err := CRDVersionBlock([]byte(versioned(false, true)), "v1alpha1")
+	if err != nil {
+		t.Fatalf("CRDVersionBlock: %v", err)
+	}
+	if got := argSummary(applied.ConfigurableArgs("")); !reflect.DeepEqual(got, []string{"oldField"}) {
+		t.Errorf("applied-version args = %v, want [oldField]", got)
+	}
+	if _, err := CRDVersionBlock([]byte(versioned(false, true)), "v2"); err == nil {
+		t.Error("a version the definition does not serve: want an error")
+	}
 }
 
 func TestCRDBlockRejects(t *testing.T) {

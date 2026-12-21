@@ -38,19 +38,20 @@ metadata:
   env: prod
 spec:
   template:
-    nodeClassRef:
-      name:
-        valueFrom:
-          kind: KubernetesKarpenterEc2NodeClass
-          name: default-al2023
-          fieldPath: status.outputs.node_class_name
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values: [spot]
-      - key: kubernetes.io/arch
-        operator: In
-        values: [amd64]
+    spec:
+      nodeClassRef:
+        name:
+          valueFrom:
+            kind: KubernetesKarpenterEc2NodeClass
+            name: default-al2023
+            fieldPath: status.outputs.node_class_name
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [spot]
+        - key: kubernetes.io/arch
+          operator: In
+          values: [amd64]
   limits:
     cpu: "1000"
 ```
@@ -68,16 +69,17 @@ When deploying as part of a multi-resource environment, wire the node class bind
 ```yaml
 spec:
   template:
-    nodeClassRef:
-      name:
-        valueFrom:
-          kind: KubernetesKarpenterEc2NodeClass
-          name: default-al2023
-          fieldPath: status.outputs.node_class_name
-    requirements:
-      - key: karpenter.sh/capacity-type
-        operator: In
-        values: [on-demand]
+    spec:
+      nodeClassRef:
+        name:
+          valueFrom:
+            kind: KubernetesKarpenterEc2NodeClass
+            name: default-al2023
+            fieldPath: status.outputs.node_class_name
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [on-demand]
   limits:
     cpu: "500"
 ```
@@ -104,7 +106,7 @@ These are the most important decisions when configuring a NodePool. Explore the 
 
 | Dependency | Field | Reference Path |
 |------------|-------|-------------------|
-| **Karpenter EC2 Node Class** | `template.nodeClassRef.name` | `status.outputs.node_class_name` |
+| **Karpenter EC2 Node Class** | `template.spec.nodeClassRef.name` | `status.outputs.node_class_name` |
 
 ### What This Kind Provides
 

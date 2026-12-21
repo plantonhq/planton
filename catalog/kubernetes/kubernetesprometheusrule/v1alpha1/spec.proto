@@ -188,9 +188,13 @@ message KubernetesPrometheusRuleRule {
   // expression returns is an active alert, one per distinct label set; for a
   // recording rule, its result is written as the `record` series.
   //
-  // Upstream accepts an integer or a string here; a string carries both,
-  // since an integer is itself a valid PromQL expression ("1").
-  string expr = 3 [(buf.validate.field).string.min_len = 1];
+  // Upstream accepts an integer or a string here (a literal number is itself
+  // a valid PromQL expression); an all-digit value ("1") is written as the
+  // integer, anything else as the string.
+  string expr = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (dev.planton.shared.options.kubernetes_int_or_string) = true
+  ];
 
   // Upstream `for`: how long an alerting rule's expression must keep returning
   // a series before the alert moves from pending to firing, as a Prometheus

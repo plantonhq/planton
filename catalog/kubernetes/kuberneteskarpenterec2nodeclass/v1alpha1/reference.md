@@ -164,9 +164,9 @@ spec:
 | `spec.metadataOptions.httpPutResponseHopLimit` | `int64` |  | `1` |  |
 | `spec.metadataOptions.httpTokens` | `string` |  | `required` |  |
 | `spec.networkInterfaces` | `[]KubernetesKarpenterEc2NodeClassNetworkInterface` |  |  |  |
-| `spec.networkInterfaces[].deviceIndex` | `int32` |  |  |  |
+| `spec.networkInterfaces[].deviceIndex` | `int32` | yes |  |  |
 | `spec.networkInterfaces[].interfaceType` | `string` | yes |  |  |
-| `spec.networkInterfaces[].networkCardIndex` | `int32` |  |  |  |
+| `spec.networkInterfaces[].networkCardIndex` | `int32` | yes |  |  |
 | `spec.placementGroupSelector` | `KubernetesKarpenterEc2NodeClassPlacementGroupSelector` |  |  |  |
 | `spec.placementGroupSelector.name` | `string` | yes |  |  |
 | `spec.placementGroupSelector.id` | `string` |  |  |  |
@@ -740,11 +740,12 @@ efa-only interface per card. Empty = one default interface.
 
 ### spec.networkInterfaces[].deviceIndex
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Device index for the attachment (0 = primary).
+Device index for the attachment (0 = primary). Required by Karpenter,
+and 0 is the primary interface, so the field carries presence.
 
-- rule: {"int32":{"gte":0}}
+- rule: {"required":true,"int32":{"gte":0}}
 
 ### spec.networkInterfaces[].interfaceType
 
@@ -758,11 +759,13 @@ Fabric Adapter without IP networking).
 
 ### spec.networkInterfaces[].networkCardIndex
 
-`int32`
+`int32` · required · optional (explicit presence)
 
 Index of the network card to attach to (multi-card instance types).
+Required by Karpenter, and 0 is the first card, so the field carries
+presence.
 
-- rule: {"int32":{"gte":0}}
+- rule: {"required":true,"int32":{"gte":0}}
 
 ### spec.placementGroupSelector
 
@@ -830,7 +833,7 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
-| KubernetesKarpenterNodePool | `spec.template.nodeClassRef.name` | `status.outputs.node_class_name` |
+| KubernetesKarpenterNodePool | `spec.template.spec.nodeClassRef.name` | `status.outputs.node_class_name` |
 
 ## See Also
 

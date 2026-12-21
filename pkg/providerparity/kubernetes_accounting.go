@@ -186,6 +186,18 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 			continue
 		}
 
+		// A projection kind measured against its own stored definition is
+		// keyed projection:<Kind>, which the gate never accepts from the
+		// baseline: its spec mirrors the definition, so every gap is closed
+		// in the change that opens it (see ProjectionKeyPrefix).
+		if p := ks.Projection; p != nil {
+			for _, s := range sources {
+				if s.key == "crd:"+p.Group+"/"+p.Kind {
+					key = ProjectionKeyPrefix + ks.Kind
+				}
+			}
+		}
+
 		translated := translateManifest(manifest, spec)
 		module := ModuleCensus{Kind: ks.Kind}
 		blocks := map[string]*Block{}
@@ -271,7 +283,7 @@ func buildSourcesAccounting(cloudProvider string, census []KindSource, specs map
 		for _, gap := range ka.DelegationGaps {
 			acc.Findings = append(acc.Findings, Finding{key, gap})
 		}
-		acc.Findings = append(acc.Findings, kindFindings(ka, "upstream setting")...)
+		acc.Findings = append(acc.Findings, accountingFindings(key, ka, "upstream setting", kindFix)...)
 	}
 
 	if shared != nil {
@@ -409,7 +421,9 @@ func kindSources(ks KindSource, byKind map[string]KindSource, store *upstreamsch
 			if gap := installerPinGap(doc.Pin, p.Installer, byKind); gap != "" {
 				gaps = append(gaps, gap)
 			}
-			block, _, err := CRDBlock(doc.Body)
+			// Measured at the version the kind applies, never the
+			// storage version: that is the schema its manifests meet.
+			block, err := CRDVersionBlock(doc.Body, p.Version)
 			if err != nil {
 				return nil, nil, nil, errors.Wrapf(err, "%s: reading %s", ks.Kind, doc.Path)
 			}

@@ -189,7 +189,7 @@ spec:
 | `spec.rules[].filters[].requestMirror.backendRef.port` | `int32` |  |  |  |
 | `spec.rules[].filters[].requestMirror.percent` | `int32` |  |  |  |
 | `spec.rules[].filters[].requestMirror.fraction` | `KubernetesGatewayApiFraction` |  |  |  |
-| `spec.rules[].filters[].requestMirror.fraction.numerator` | `int32` |  |  |  |
+| `spec.rules[].filters[].requestMirror.fraction.numerator` | `int32` | yes |  |  |
 | `spec.rules[].filters[].requestMirror.fraction.denominator` | `int32` |  |  |  |
 | `spec.rules[].filters[].requestRedirect` | `KubernetesHttpRouteRequestRedirectFilter` |  |  |  |
 | `spec.rules[].filters[].requestRedirect.scheme` | `string` |  |  |  |
@@ -251,7 +251,7 @@ spec:
 | `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.port` | `int32` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestMirror.percent` | `int32` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestMirror.fraction` | `KubernetesGatewayApiFraction` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.fraction.numerator` | `int32` |  |  |  |
+| `spec.rules[].backendRefs[].filters[].requestMirror.fraction.numerator` | `int32` | yes |  |  |
 | `spec.rules[].backendRefs[].filters[].requestMirror.fraction.denominator` | `int32` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestRedirect` | `KubernetesHttpRouteRequestRedirectFilter` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestRedirect.scheme` | `string` |  |  |  |
@@ -821,11 +821,13 @@ Fraction of requests to mirror. When neither percent nor fraction is set,
 
 ### spec.rules[].filters[].requestMirror.fraction.numerator
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Numerator of the fraction. Must be non-negative.
+Numerator of the fraction. Must be non-negative. Required: the Gateway
+API refuses a fraction without it, and 0 (mirror nothing) is a valid
+value, so the field carries presence.
 
-- rule: {"int32":{"gte":0}}
+- rule: {"required":true,"int32":{"gte":0}}
 
 ### spec.rules[].filters[].requestMirror.fraction.denominator
 
@@ -1427,11 +1429,13 @@ Fraction of requests to mirror. When neither percent nor fraction is set,
 
 ### spec.rules[].backendRefs[].filters[].requestMirror.fraction.numerator
 
-`int32`
+`int32` · required · optional (explicit presence)
 
-Numerator of the fraction. Must be non-negative.
+Numerator of the fraction. Must be non-negative. Required: the Gateway
+API refuses a fraction without it, and 0 (mirror nothing) is a valid
+value, so the field carries presence.
 
-- rule: {"int32":{"gte":0}}
+- rule: {"required":true,"int32":{"gte":0}}
 
 ### spec.rules[].backendRefs[].filters[].requestMirror.fraction.denominator
 
