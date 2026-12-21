@@ -20,8 +20,13 @@
 # The Kubernetes release the catalog is measured against: the shared types,
 # and the built-in workload objects modules apply (each measured against its
 # spec in that release's apps/v1 or batch/v1 API). It is the release the exact
-# library is translated from, which moves with the custom resources that
-# embed it.
+# library is translated from: the newest Kubernetes release every stored
+# custom resource that embeds the library's types (a pod template, a
+# sidecar, a volume claim) is generated from. It moves only when all of them
+# do -- never ahead, because a projection kind built on the library would
+# offer a field its custom resource prunes. The mirror tests in
+# pkg/kubernetes/manifestprojection find the embedding resources and hold
+# the library to them.
 kubernetesApi: v1.37.1
 
 types:

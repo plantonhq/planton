@@ -128,6 +128,8 @@ Every upstream definition measured, at the exact release it was taken from:
 | Helm chart | `oci://public.ecr.aws/karpenter/karpenter` | `1.14.0` | 1 |
 | Served by the platform | `gke` | `1.36.4-gke.2046002` | 1 |
 
+The Kubernetes API release is the newest one every stored custom resource that embeds Kubernetes' own types is generated from. It moves when they do, so no kind offers a field its cluster would prune.
+
 ## Depth: per-kind accounting
 
 | Kind | Measured against | Upstream settings | Matched | Mapped | Module-owned | Excluded | Delegated | Unaccounted | Uncovered spec fields | Accounted | Proven |

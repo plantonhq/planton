@@ -163,6 +163,7 @@ func TestRenderSourcesReport_Hermetic(t *testing.T) {
 		"| Helm chart | `https://charts.example.com/widget-operator` | `1.2.3` | 2 |",
 		"| Release manifests | `https://example.com/releases/download/{{version}}/gadget.yaml` | `v0.4.0` | 1 |",
 		"| Kubernetes API | `https://raw.githubusercontent.com/kubernetes/kubernetes/{{version}}/api/openapi-spec/v3/api__v1_openapi.json` | `v1.37.1` | 1 |",
+		"The Kubernetes API release is the newest one every stored custom resource that embeds Kubernetes' own types is generated from.",
 		"| KubernetesGadget | `gadget.yaml@v0.4.0` | 10 | 6 | 2 | 1 | 1 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |",
 		"| KubernetesWidget | `widget-operator@1.2.3` | 80 | 20 | 0 | 0 | 0 | 0 | 55 | 1 | ❌ | — |",
 		"| KubernetesSprocket | `widget-operator@1.2.3` | 5 | 3 | 0 | 0 | 0 | 2 | 0 | 0 | ❌ | — |",

@@ -136,11 +136,16 @@ people need to run, and every kind the catalog admits is held to full depth.
 		b.WriteString("Every upstream definition measured, at the exact release it was taken from:\n\n")
 		b.WriteString("| Source | Upstream | Version | Kinds measured against it |\n")
 		b.WriteString("|---|---|---|---|\n")
+		kubernetesAPI := false
 		for _, s := range acc.Sources {
 			label, source, version := describePin(s)
+			kubernetesAPI = kubernetesAPI || label == kubernetesAPILabel
 			fmt.Fprintf(&b, "| %s | `%s` | `%s` | %d |\n", label, source, version, kindsPerPin[s])
 		}
 		b.WriteString("\n")
+		if kubernetesAPI {
+			b.WriteString(kubernetesAPIReleaseNote + "\n\n")
+		}
 	}
 
 	// Depth.
@@ -312,6 +317,13 @@ func describePin(text string) (label, source, version string) {
 // kubernetesAPILabel names Kubernetes' own published API in the
 // measurement baseline.
 const kubernetesAPILabel = "Kubernetes API"
+
+// kubernetesAPIReleaseNote says why the Kubernetes API release can trail
+// Kubernetes' latest: the exact core/v1 library is embedded by custom
+// resources (a sandbox's pod template, a database's sidecars), and a field
+// newer than the release their definitions are generated from would be
+// offered by those kinds and pruned by the API server.
+const kubernetesAPIReleaseNote = "The Kubernetes API release is the newest one every stored custom resource that embeds Kubernetes' own types is generated from. It moves when they do, so no kind offers a field its cluster would prune."
 
 // shortPin names a pin by its chart, file or platform at its version.
 func shortPin(text string) string {

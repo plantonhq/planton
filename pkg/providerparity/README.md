@@ -443,6 +443,13 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   another version is a stale pin. The mirror tests hold the same exact
   library to the custom resources embedding it, so the library and those
   definitions move together.
+- **Which release.** The newest Kubernetes release every stored custom
+  resource embedding the library is generated from, never one ahead of
+  them. A field a newer release adds would be offered by every projection
+  kind built on the library and pruned by its custom resource. So a
+  Kubernetes release waits for those upstreams to regenerate their
+  definitions from it; the mirror tests name which ones still lag, and the
+  public page says why the release trails Kubernetes' latest.
 - **Undeclared.** An opaque chart value whose spec field holds a shared
   message nobody declared is a finding naming the fix. An opaque value a
   kind models with its own message (the chart's own structure) is
