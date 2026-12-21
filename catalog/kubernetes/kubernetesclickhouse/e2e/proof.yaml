@@ -1,0 +1,65 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesclickhouse
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: clickhouse.altinity.com/clickhouseinstallations:create,delete,get,patch,update
+              reach: target
+            - key: clickhouse-keeper.altinity.com/clickhousekeeperinstallations:create,delete,get,patch,update
+              reach: target
+            - key: clickhouse-keeper.altinity.com/clickhousekeeperinstallations:list,watch
+              reach: target
+            - key: clickhouse.altinity.com/clickhouseinstallations:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:create
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:delete
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:get
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:list
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:patch
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:update
+            - clickhouse-keeper.altinity.com/clickhousekeeperinstallations:watch
+            - clickhouse.altinity.com/clickhouseinstallations:create
+            - clickhouse.altinity.com/clickhouseinstallations:delete
+            - clickhouse.altinity.com/clickhouseinstallations:get
+            - clickhouse.altinity.com/clickhouseinstallations:list
+            - clickhouse.altinity.com/clickhouseinstallations:patch
+            - clickhouse.altinity.com/clickhouseinstallations:update
+            - clickhouse.altinity.com/clickhouseinstallations:watch
+          import:
+            attributes_supplied:
+                - password_value
+            recipe_digest: ca7692517defe9a870730afd362935c746fa52ca38d66c34c533baa25e2ff8b9
+            result: round_tripped
+          module_digest: ed6a7638e93ec218042a9777acaaaeda71e37b52bb30cb6fb364c139620624f9
+          proven_on: "2026-12-21"
+          scenarios:
+            - behavioral-durability
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

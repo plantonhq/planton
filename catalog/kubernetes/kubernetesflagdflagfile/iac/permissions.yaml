@@ -23,5 +23,5 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_config_map_v1.flag_file (Terraform main.tf; module/main.go in Pulumi) -- the one ConfigMap named after the resource. list and watch are Pulumi only -- pulumi-kubernetes waits on an informer of a deleted ConfigMap until it is gone.

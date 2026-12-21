@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsubstratesandboxconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ate.dev/sandboxconfigs:create,delete,get,patch,update
+              reach: target
+            - key: ate.dev/sandboxconfigs:list,watch
+              reach: target
+          granted_permissions:
+            - ate.dev/sandboxconfigs:create
+            - ate.dev/sandboxconfigs:delete
+            - ate.dev/sandboxconfigs:get
+            - ate.dev/sandboxconfigs:list
+            - ate.dev/sandboxconfigs:patch
+            - ate.dev/sandboxconfigs:update
+            - ate.dev/sandboxconfigs:watch
+          import:
+            reason: 'address kubectl_manifest.sandbox_config: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: d8d8b40802263a5e36d7ccb5a4e2f7609766d16d2161b4a3a5d0185fb5ba9ddc
+            result: failed
+          module_digest: 076016c52f7050d55540142be80f18ee3faa0aa7ce3775e487503d63a0a2300d
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

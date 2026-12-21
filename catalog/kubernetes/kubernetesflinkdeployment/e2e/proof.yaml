@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesflinkdeployment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: flink.apache.org/flinkdeployments:create,delete,get,patch,update
+              reach: target
+            - key: flink.apache.org/flinkdeployments:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - flink.apache.org/flinkdeployments:create
+            - flink.apache.org/flinkdeployments:delete
+            - flink.apache.org/flinkdeployments:get
+            - flink.apache.org/flinkdeployments:list
+            - flink.apache.org/flinkdeployments:patch
+            - flink.apache.org/flinkdeployments:update
+            - flink.apache.org/flinkdeployments:watch
+          import:
+            recipe_digest: ff808d0e16ae79201fa633c6d3cd5b43ab26bc71c50cc9be2605439b85d77014
+            result: round_tripped
+          module_digest: dbaa86916ac1ee16d90dc27e91e3953db1a97ae92c3a8dc953a032750c5b598e
+          proven_on: "2026-12-21"
+          scenarios:
+            - application
+            - behavioral-recovery
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:01Z

@@ -1,0 +1,230 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsubstrate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/daemonsets,deployments,statefulsets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /configmaps,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /persistentvolumeclaims:get,list
+              reach: target
+            - key: /persistentvolumeclaims:watch
+              reach: target
+            - key: /endpoints,events,pods:list,watch
+              reach: target
+            - key: apps/replicasets:list,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles,rolebindings,roles:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterroles,roles:bind,escalate
+              reach: target
+            - key: networking.k8s.io/networkpolicies:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: policy/poddisruptionbudgets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /resourcequotas:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: certificates.k8s.io/clustertrustbundles:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: certificates.k8s.io/signers:attest
+              reach: target
+            - key: scheduling.k8s.io/priorityclasses:delete,get,list,watch
+              reach: target
+            - key: admissionregistration.k8s.io/validatingadmissionpolicies,validatingadmissionpolicybindings:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: ate.dev/sandboxconfigs:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.googleapis.com/podmonitorings:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /endpoints:list
+            - /endpoints:watch
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:watch
+            - /pods:list
+            - /pods:watch
+            - /resourcequotas:create
+            - /resourcequotas:delete
+            - /resourcequotas:get
+            - /resourcequotas:list
+            - /resourcequotas:patch
+            - /resourcequotas:update
+            - /resourcequotas:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - admissionregistration.k8s.io/validatingadmissionpolicies:create
+            - admissionregistration.k8s.io/validatingadmissionpolicies:delete
+            - admissionregistration.k8s.io/validatingadmissionpolicies:get
+            - admissionregistration.k8s.io/validatingadmissionpolicies:list
+            - admissionregistration.k8s.io/validatingadmissionpolicies:patch
+            - admissionregistration.k8s.io/validatingadmissionpolicies:update
+            - admissionregistration.k8s.io/validatingadmissionpolicies:watch
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:create
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:delete
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:get
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:list
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:patch
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:update
+            - admissionregistration.k8s.io/validatingadmissionpolicybindings:watch
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apiextensions.k8s.io/customresourcedefinitions:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - apps/replicasets:watch
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - ate.dev/sandboxconfigs:create
+            - ate.dev/sandboxconfigs:delete
+            - ate.dev/sandboxconfigs:get
+            - ate.dev/sandboxconfigs:list
+            - ate.dev/sandboxconfigs:patch
+            - ate.dev/sandboxconfigs:update
+            - ate.dev/sandboxconfigs:watch
+            - certificates.k8s.io/clustertrustbundles:create
+            - certificates.k8s.io/clustertrustbundles:delete
+            - certificates.k8s.io/clustertrustbundles:get
+            - certificates.k8s.io/clustertrustbundles:list
+            - certificates.k8s.io/clustertrustbundles:patch
+            - certificates.k8s.io/clustertrustbundles:update
+            - certificates.k8s.io/clustertrustbundles:watch
+            - certificates.k8s.io/signers:attest
+            - monitoring.googleapis.com/podmonitorings:create
+            - monitoring.googleapis.com/podmonitorings:delete
+            - monitoring.googleapis.com/podmonitorings:get
+            - monitoring.googleapis.com/podmonitorings:list
+            - monitoring.googleapis.com/podmonitorings:patch
+            - monitoring.googleapis.com/podmonitorings:update
+            - monitoring.googleapis.com/podmonitorings:watch
+            - networking.k8s.io/networkpolicies:create
+            - networking.k8s.io/networkpolicies:delete
+            - networking.k8s.io/networkpolicies:get
+            - networking.k8s.io/networkpolicies:list
+            - networking.k8s.io/networkpolicies:patch
+            - networking.k8s.io/networkpolicies:update
+            - networking.k8s.io/networkpolicies:watch
+            - policy/poddisruptionbudgets:create
+            - policy/poddisruptionbudgets:delete
+            - policy/poddisruptionbudgets:get
+            - policy/poddisruptionbudgets:list
+            - policy/poddisruptionbudgets:patch
+            - policy/poddisruptionbudgets:update
+            - policy/poddisruptionbudgets:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:list
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterrolebindings:watch
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:list
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/clusterroles:watch
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:list
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/rolebindings:watch
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:list
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - rbac.authorization.k8s.io/roles:watch
+            - scheduling.k8s.io/priorityclasses:delete
+            - scheduling.k8s.io/priorityclasses:get
+            - scheduling.k8s.io/priorityclasses:list
+            - scheduling.k8s.io/priorityclasses:watch
+          import:
+            reason: 'address kubectl_manifest.helm_crds["csidriverconfigs.ate.dev"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: e683a678a1cba6bf78f5a12400220c61825aacf73cb94b51bb7270df9477de50
+            result: failed
+          module_digest: ec9569960985781b1609d2ae0fcd622fd6ab4cf5d18de212e0f63ec9a19d3be2
+          proven_on: "2026-12-21"
+          scenarios:
+            - agentgateway
+            - credential-policy-change
+            - external-database
+            - full-surface
+            - minimal
+            - release-move
+          source: e2e-prove run on 2026-12-21T14:42:00Z

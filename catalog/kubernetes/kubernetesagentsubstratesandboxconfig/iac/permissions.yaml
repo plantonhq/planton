@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers the kubectl_manifest.sandbox_config resource (Terraform) and the apiextensions.CustomResource the manifestcr helper creates (Pulumi) -- each module's only resource, applying one cluster-scoped SandboxConfig (ate.dev/v1). The cluster's sandboxconfig-assets admission policy evaluates every create and update; it needs no permission of the runner's.
       - api_groups:
           - ate.dev
@@ -31,5 +31,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes reads while it waits for a deleted object to be gone (an informer of the object's kind); OpenTofu, polling the one object with get, never needs them. An informer whose list is forbidden never syncs, so the destroy hangs with no error instead of failing.

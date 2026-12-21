@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesclusterissuer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: cert-manager.io/clusterissuers:create,delete,get,patch,update
+              reach: target
+            - key: cert-manager.io/clusterissuers:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+          granted_permissions:
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - cert-manager.io/clusterissuers:create
+            - cert-manager.io/clusterissuers:delete
+            - cert-manager.io/clusterissuers:get
+            - cert-manager.io/clusterissuers:list
+            - cert-manager.io/clusterissuers:patch
+            - cert-manager.io/clusterissuers:update
+            - cert-manager.io/clusterissuers:watch
+          import:
+            reason: 'address kubectl_manifest.cluster_issuer: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: 3f42d78ca13055e7a3d08ccd5a33f39850c58b419ee18946589073369471d1fb
+            result: failed
+          module_digest: 738e72d7cd1a9b68ea658f6140dbecea3bde24d548b304ab4976b9e1f3ff7c1e
+          proven_on: "2026-12-21"
+          scenarios:
+            - self-signed
+          source: e2e-prove run on 2026-12-21T14:42:00Z

@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesbackendtlspolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: gateway.networking.k8s.io/backendtlspolicies:create,delete,get,patch,update
+              reach: target
+            - key: gateway.networking.k8s.io/backendtlspolicies:list,watch
+              reach: target
+          granted_permissions:
+            - gateway.networking.k8s.io/backendtlspolicies:create
+            - gateway.networking.k8s.io/backendtlspolicies:delete
+            - gateway.networking.k8s.io/backendtlspolicies:get
+            - gateway.networking.k8s.io/backendtlspolicies:list
+            - gateway.networking.k8s.io/backendtlspolicies:patch
+            - gateway.networking.k8s.io/backendtlspolicies:update
+            - gateway.networking.k8s.io/backendtlspolicies:watch
+          import:
+            recipe_digest: fbf4f6d6f7ed6580a69e9f476eec763811654a730f2d39df3a63e3461fccb03d
+            result: round_tripped
+          module_digest: 3cae6b5b296e5b7ead7b4583a40dddfa502174e619de45d0f3dc53491e1ac401
+          proven_on: "2026-12-21"
+          scenarios:
+            - composed-target
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

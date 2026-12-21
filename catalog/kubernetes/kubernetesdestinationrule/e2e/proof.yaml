@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesdestinationrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: networking.istio.io/destinationrules:create,delete,get,patch,update
+              reach: target
+            - key: networking.istio.io/destinationrules:list,watch
+              reach: target
+          granted_permissions:
+            - networking.istio.io/destinationrules:create
+            - networking.istio.io/destinationrules:delete
+            - networking.istio.io/destinationrules:get
+            - networking.istio.io/destinationrules:list
+            - networking.istio.io/destinationrules:patch
+            - networking.istio.io/destinationrules:update
+            - networking.istio.io/destinationrules:watch
+          import:
+            recipe_digest: f24c435f11be4f1ded0e94011b4d1133e98864bd84817559eb65828cd2055c4b
+            result: round_tripped
+          module_digest: 30130c8d77ae625131f08aeec81328b0f9a9998d135d4a1c57f4d0db4f0d6354
+          proven_on: "2026-12-21"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

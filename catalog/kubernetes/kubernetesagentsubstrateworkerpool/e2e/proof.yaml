@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsubstrateworkerpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ate.dev/workerpools:create,delete,get,patch,update
+              reach: target
+            - key: ate.dev/workerpools:list,watch
+              reach: target
+          granted_permissions:
+            - ate.dev/workerpools:create
+            - ate.dev/workerpools:delete
+            - ate.dev/workerpools:get
+            - ate.dev/workerpools:list
+            - ate.dev/workerpools:patch
+            - ate.dev/workerpools:update
+            - ate.dev/workerpools:watch
+          import:
+            recipe_digest: cb4e46fb2a0c828aaa264b1247156807bf49681dea49a8cb8770ec46b4f12d78
+            result: round_tripped
+          module_digest: 7acc65da54ebb9d2254202eb04fd3b065c15efce3fba2ffef95025d8c0956714
+          proven_on: "2026-12-21"
+          scenarios:
+            - behavioral-actor-lifecycle
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

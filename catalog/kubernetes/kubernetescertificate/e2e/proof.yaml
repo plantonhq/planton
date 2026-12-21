@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetescertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: cert-manager.io/certificates:create,delete,get,patch,update
+              reach: target
+            - key: cert-manager.io/certificates:list,watch
+              reach: target
+          granted_permissions:
+            - cert-manager.io/certificates:create
+            - cert-manager.io/certificates:delete
+            - cert-manager.io/certificates:get
+            - cert-manager.io/certificates:list
+            - cert-manager.io/certificates:patch
+            - cert-manager.io/certificates:update
+            - cert-manager.io/certificates:watch
+          import:
+            recipe_digest: 63d3089297c7338c53ac5de856b51957c2e2d1d0370842acab64464f0e81b104
+            result: round_tripped
+          module_digest: d7ae6c9d5f244646be1a616fc5e28619f79e163178fc12de01da7a53b6357c41
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

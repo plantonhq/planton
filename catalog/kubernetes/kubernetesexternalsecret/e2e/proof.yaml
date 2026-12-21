@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesexternalsecret
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: external-secrets.io/externalsecrets:create,delete,get,patch,update
+              reach: target
+            - key: external-secrets.io/externalsecrets:list,watch
+              reach: target
+          granted_permissions:
+            - external-secrets.io/externalsecrets:create
+            - external-secrets.io/externalsecrets:delete
+            - external-secrets.io/externalsecrets:get
+            - external-secrets.io/externalsecrets:list
+            - external-secrets.io/externalsecrets:patch
+            - external-secrets.io/externalsecrets:update
+            - external-secrets.io/externalsecrets:watch
+          import:
+            recipe_digest: 94be5d8eb6bfd05232f49edbad305c0e6dbfce49fac0347e50db95199cc652af
+            result: round_tripped
+          module_digest: 03de45d8c76a019ebf06463250593efb5a194c1137c9009270e7cf691b502cc1
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:01Z

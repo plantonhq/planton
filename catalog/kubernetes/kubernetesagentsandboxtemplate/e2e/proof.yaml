@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsandboxtemplate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: extensions.agents.x-k8s.io/sandboxtemplates:create,delete,get,patch,update
+              reach: target
+            - key: extensions.agents.x-k8s.io/sandboxtemplates:list,watch
+              reach: target
+          granted_permissions:
+            - extensions.agents.x-k8s.io/sandboxtemplates:create
+            - extensions.agents.x-k8s.io/sandboxtemplates:delete
+            - extensions.agents.x-k8s.io/sandboxtemplates:get
+            - extensions.agents.x-k8s.io/sandboxtemplates:list
+            - extensions.agents.x-k8s.io/sandboxtemplates:patch
+            - extensions.agents.x-k8s.io/sandboxtemplates:update
+            - extensions.agents.x-k8s.io/sandboxtemplates:watch
+          import:
+            recipe_digest: 2fa7c888c38f40b7ab02be9f190683e86e47c6bad849cc5ebb5f6afa29bd9609
+            result: round_tripped
+          module_digest: f380fcdff210b8349186b55c28ca1002dbf472e7d0b569d994b48edff134a68e
+          proven_on: "2026-12-21"
+          scenarios:
+            - behavioral-unmanaged
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

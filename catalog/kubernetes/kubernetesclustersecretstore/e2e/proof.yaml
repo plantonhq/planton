@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesclustersecretstore
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: external-secrets.io/clustersecretstores:create,delete,get,patch,update
+              reach: target
+            - key: external-secrets.io/clustersecretstores:list,watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+          granted_permissions:
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - external-secrets.io/clustersecretstores:create
+            - external-secrets.io/clustersecretstores:delete
+            - external-secrets.io/clustersecretstores:get
+            - external-secrets.io/clustersecretstores:list
+            - external-secrets.io/clustersecretstores:patch
+            - external-secrets.io/clustersecretstores:update
+            - external-secrets.io/clustersecretstores:watch
+          import:
+            reason: 'address kubectl_manifest.cluster_secret_store: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: d8b90ab20522456f8bb465f92839ccff6ad396ea59dc89995adaee9c5aca3626
+            result: failed
+          module_digest: 8e79f3efaca4483ef8bac7811e44018d8a4c6a9bc1f8a9a0ae4219fe423b08c4
+          proven_on: "2026-12-21"
+          scenarios:
+            - fake-backend
+          source: e2e-prove run on 2026-12-21T14:42:00Z

@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsandbox
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: agents.x-k8s.io/sandboxes:create,delete,get,patch,update
+              reach: target
+            - key: agents.x-k8s.io/sandboxes:list,watch
+              reach: target
+          granted_permissions:
+            - agents.x-k8s.io/sandboxes:create
+            - agents.x-k8s.io/sandboxes:delete
+            - agents.x-k8s.io/sandboxes:get
+            - agents.x-k8s.io/sandboxes:list
+            - agents.x-k8s.io/sandboxes:patch
+            - agents.x-k8s.io/sandboxes:update
+            - agents.x-k8s.io/sandboxes:watch
+          import:
+            recipe_digest: 062a15d5a484cdfe21e119368f035b2f05206a9ed4bfda6c6016a9c5e18b280a
+            result: round_tripped
+          module_digest: bb005c8d93d82341672e8b56dfc822ab4a1219d46ba26820243b655b62ec27d3
+          proven_on: "2026-12-21"
+          scenarios:
+            - behavioral-suspend
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsubstratecsidriverconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ate.dev/csidriverconfigs:create,delete,get,patch,update
+              reach: target
+            - key: ate.dev/csidriverconfigs:list,watch
+              reach: target
+          granted_permissions:
+            - ate.dev/csidriverconfigs:create
+            - ate.dev/csidriverconfigs:delete
+            - ate.dev/csidriverconfigs:get
+            - ate.dev/csidriverconfigs:list
+            - ate.dev/csidriverconfigs:patch
+            - ate.dev/csidriverconfigs:update
+            - ate.dev/csidriverconfigs:watch
+          import:
+            reason: 'address kubectl_manifest.csi_driver_config: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: d676cdbe494e597d3dc1a2434e1f17dc2d4204069fd361800b42ec9891933dcc
+            result: failed
+          module_digest: b8a66d619434353d4b78542316e5f31223bba1b27c136c25569417405824283b
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

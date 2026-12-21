@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesagentsandboxwarmpool
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: extensions.agents.x-k8s.io/sandboxwarmpools:create,delete,get,patch,update
+              reach: target
+            - key: extensions.agents.x-k8s.io/sandboxwarmpools:list,watch
+              reach: target
+          granted_permissions:
+            - extensions.agents.x-k8s.io/sandboxwarmpools:create
+            - extensions.agents.x-k8s.io/sandboxwarmpools:delete
+            - extensions.agents.x-k8s.io/sandboxwarmpools:get
+            - extensions.agents.x-k8s.io/sandboxwarmpools:list
+            - extensions.agents.x-k8s.io/sandboxwarmpools:patch
+            - extensions.agents.x-k8s.io/sandboxwarmpools:update
+            - extensions.agents.x-k8s.io/sandboxwarmpools:watch
+          import:
+            recipe_digest: 52cbaf6996752907edb60f7234f4cd82ff314a11e7d3518b9443d32f705ce5c0
+            result: round_tripped
+          module_digest: 838ebe1f559d1058c92c5bb17b921fd74a65ae2ec23f5106b0c49a0f2df8679b
+          proven_on: "2026-12-21"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:00Z

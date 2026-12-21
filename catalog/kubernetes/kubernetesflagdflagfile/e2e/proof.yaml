@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesflagdflagfile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /configmaps:create,delete,get,list,patch,update,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+          import:
+            recipe_digest: d9395fd3b224de5be880eaafa32d19b0889a006f8ec94a087b700de87f16f239
+            result: round_tripped
+          module_digest: 7ddc6e3a9e0d62fec1292d827638baa8a7ed698ffbf10767890557c19460c77b
+          proven_on: "2026-12-21"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-21T14:42:01Z
