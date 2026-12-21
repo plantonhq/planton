@@ -433,8 +433,8 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   ```yaml
   kubernetesApi: v1.37.1          # the one place the release is written
   types:
-    WorkloadToleration:
-      upstream: io.k8s.api.core.v1.Toleration
+    WorkloadVolume:
+      upstream: io.k8s.api.core.v1.Volume
   ```
 
 - **When a setting is delegated.** The path the kind's own judgment derives
@@ -474,10 +474,9 @@ Kubernetes publishes (`shared_types.go`, `openapi_definitions.go`).
   it delegates to is. Otherwise it reads "waiting on" the type in the CLI
   and on the page; the gap is recorded once, on the type, never repeated
   per kind.
-- **No judgment hides a narrowing.** A curated type that models two keys of
-  an open map (`ContainerResources`: cpu and memory of `limits`) gets no
-  mapping folding the map onto them; its gaps stay listed, and the fix is
-  the exact type.
+- **No judgment hides a narrowing.** A curated type that models a few keys
+  of an open map (cpu and memory of a resource list) gets no mapping folding
+  the map onto them; its gaps stay listed, and the fix is the exact type.
 - **The pin.** `kubernetesApi` names the release; `make
   generate-kubernetes-schemas` stores that release's OpenAPI for each group
   the catalog is measured against (core/v1, apps/v1, batch/v1;

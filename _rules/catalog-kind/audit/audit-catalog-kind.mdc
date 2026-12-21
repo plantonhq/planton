@@ -342,9 +342,9 @@ A chart value that is one of Kubernetes' own types (`affinity: {}`, `tolerations
 `catalog/kubernetes/shared-types-parity.yaml`), the setting and the spec subtree are
 accounted by that type, which is measured once against Kubernetes' published API. The
 `--kind` output names each type delegated to and whether it is at total accounting; a
-kind using a type with gaps reads `WAITING ON` and is not at total accounting. Report a
-kind on a curated partial type (`ContainerResources`) as an improvement: move the field to
-the exact type. `DELEGATION gap` lines name a chart key the type lacks, or an opaque value
+kind using a type with gaps reads `WAITING ON` and is not at total accounting. A kind that
+models one of Kubernetes' own types (resources, tolerations) with a message of its own
+instead of the exact type is a finding: move the field to the exact type. `DELEGATION gap` lines name a chart key the type lacks, or an opaque value
 whose spec field holds an undeclared shared message; each names its fix. An opaque value a
 kind models with its own message (the chart's own structure, not a Kubernetes type) is
 still one setting: judge that field's shape yourself; the count cannot.

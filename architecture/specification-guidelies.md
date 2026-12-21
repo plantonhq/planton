@@ -55,7 +55,7 @@ Specifications should feel natural for engineers deploying resources on Kubernet
 ```protobuf
 message MongodbKubernetesContainer {
   int32 replicas = 1;
-  ContainerResources resources = 2;
+  dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements resources = 2;
   bool is_persistence_enabled = 3;
   string disk_size = 4;
 }
