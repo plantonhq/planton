@@ -1,0 +1,24 @@
+# THE DELETE-FROM-STORAGE PROOF on kind, act two: the finalizer removed. A
+# change to the finalizers alone never replaces the backup: the verifier sees
+# the same object, and after the destroy the cluster's PBM still lists the
+# backup. Not a scenario of its own (the second-act annotation keeps
+# discovery from running it as a lane).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-backup-keep
+  annotations:
+    planton.dev/e2e-second-act: delete-from-storage.yaml
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  type: logical

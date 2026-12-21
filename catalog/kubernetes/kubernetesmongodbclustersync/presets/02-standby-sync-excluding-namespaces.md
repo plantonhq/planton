@@ -25,5 +25,7 @@ A sync meant to run for days before the cutover: two PCSM instances so a node lo
 
 | Placeholder | Description |
 |---|---|
-| `<source-host-N>` | The source's member hosts. |
+| `<source-host-1>` | The source's first member host. |
+| `<source-host-2>` | The source's second member host. |
+| `<source-host-3>` | The source's third member host. |
 | `<source-replica-set>` | The source's replica set name. |

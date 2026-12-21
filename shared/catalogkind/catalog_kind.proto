@@ -7436,6 +7436,23 @@ enum CatalogKind {
     service_group: kubernetes_open_source_software
   }];
 
+  // 4210–4239: Kubernetes data platforms, continued (the data platforms
+  // sub-band 4100–4129 is full).
+  // KubernetesMongodbBackup is the Percona Operator for MongoDB's on-demand
+  // backup. The operator installs its definition, so it is the prerequisite;
+  // the KubernetesMongodb it backs up is a reference.
+  KubernetesMongodbBackup = 4210 [(kind_meta) = {
+    provider: kubernetes
+    version: "v1alpha1"
+    id_prefix: "k8smdbbk"
+    prerequisites: [KubernetesPerconaMongoOperator]
+    service_group: kubernetes_open_source_software
+    kubernetes_manifest_projection: {
+      api_version: "psmdb.percona.com/v1"
+      kind: "PerconaServerMongoDBBackup"
+    }
+  }];
+
   // 5000–5999: DigitalOcean resources
   DigitalOceanApp = 5000 [(kind_meta) = {
     provider: digital_ocean

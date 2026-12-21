@@ -41,8 +41,14 @@ message KubernetesMongodbClusterSyncSpec {
     (buf.validate.field).required = true,
     (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesNamespace,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "spec.name",
-    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesNamespace, field_path: "spec.name"},
-    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesMongodb, field_path: "status.outputs.namespace"}
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesNamespace
+      field_path: "spec.name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesMongodb
+      field_path: "status.outputs.namespace"
+    }
   ];
 
   // The target cluster the data is copied into. A KubernetesMongodb by
@@ -55,9 +61,7 @@ message KubernetesMongodbClusterSyncSpec {
   ];
 
   // The PCSM image.
-  string image = 3 [
-    (dev.planton.shared.options.default) = "percona/percona-clustersync-mongodb:1.1.1"
-  ];
+  string image = 3 [(dev.planton.shared.options.default) = "percona/percona-clustersync-mongodb:1.1.1"];
 
   // PCSM instances. More than one forms an active and standby group that
   // elects a leader through a lease on the target.
@@ -124,7 +128,13 @@ message KubernetesMongodbClusterSyncSpec {
   // applications at the target (a KubernetesMongodb's `connection_uri`).
   string mode = 21 [
     (dev.planton.shared.options.essential) = true,
-    (buf.validate.field).string = {in: ["paused", "running", "finalized"]},
+    (buf.validate.field).string = {
+      in: [
+        "paused",
+        "running",
+        "finalized"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 

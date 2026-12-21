@@ -36,8 +36,10 @@ spec:
       kind: GcpServiceAccount
       name: planton-e2e-gke-langfuse
       fieldPath: status.outputs.email
-  ksaNamespace: e2e-langfuse
-  ksaName: e2e-lf-gke
+  ksaNamespace:
+    value: e2e-langfuse
+  ksaName:
+    value: e2e-lf-gke
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpGcsBucket

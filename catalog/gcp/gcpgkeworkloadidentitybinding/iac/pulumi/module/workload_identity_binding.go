@@ -44,8 +44,8 @@ func workloadIdentityBinding(ctx *pulumi.Context,
 	workloadIdentityMember := fmt.Sprintf(
 		"serviceAccount:%s.svc.id.goog[%s/%s]",
 		poolProject,
-		spec.KsaNamespace,
-		spec.KsaName,
+		spec.KsaNamespace.GetValue(),
+		spec.KsaName.GetValue(),
 	)
 
 	args := &serviceaccount.IAMMemberArgs{

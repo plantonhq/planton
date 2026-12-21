@@ -49,12 +49,16 @@ hand the definitions over; after that, upgrades carry them.
 ## Keyless backup storage needs the operator's identity too
 
 The operator reads backup storage itself: it checks a backup exists
-before restoring from it, and deletes stored backups when a backup with
-storage deletion is removed. A keyless (workload identity) backup
-therefore binds the operator's ServiceAccount as well as the database
-pods'. Set `workloadIdentity` here, and bind the cloud identity to the
-ServiceAccount named in this resource's `service_account_name` output, in
-its `namespace` output.
+before restoring from it, and deletes a backup's data when a
+KubernetesMongodbBackup listing `percona.com/delete-backup` is deleted. A
+keyless (workload identity) backup therefore binds the operator's
+ServiceAccount as well as the database pods'. Set `workloadIdentity` here,
+and bind the cloud identity by reference to this resource's `namespace`
+and `service_account_name` outputs (on GKE, a GcpGkeWorkloadIdentityBinding
+whose `ksaNamespace` and `ksaName` reference them). The operator serves
+every cluster it watches, so give it its own identity and grant that
+identity each cluster's bucket. The `02-gke-workload-identity` preset is
+this operator.
 
 ## Namespace ownership
 

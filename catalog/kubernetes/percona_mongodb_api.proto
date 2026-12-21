@@ -79,9 +79,7 @@ message KubernetesPerconaMongodbApiPodDisruptionBudgetSpec {
   optional string min_available = 1 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 
   // Pods that may be down at once: a number (`1`) or a percentage.
-  optional string max_unavailable = 2 [
-    (dev.planton.shared.options.kubernetes_int_or_string) = true
-  ];
+  optional string max_unavailable = 2 [(dev.planton.shared.options.kubernetes_int_or_string) = true];
 }
 
 // KubernetesPerconaMongodbApiConfigMapReference names a ConfigMap in the
@@ -362,9 +360,7 @@ message KubernetesPerconaMongodbApiVolumeSpec {
 
   // A persistent volume claim per member. Takes precedence over hostPath and
   // emptyDir.
-  KubernetesPerconaMongodbApiPVCSpec persistent_volume_claim = 3 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiPVCSpec persistent_volume_claim = 3 [(dev.planton.shared.options.essential) = true];
 }
 
 // KubernetesPerconaMongodbApiLivenessProbeExtended is a mongod or mongos
@@ -952,9 +948,7 @@ message KubernetesPerconaMongodbApiReplsetSpec {
   KubernetesPerconaMongodbApiHookScriptSpec hook_script = 12;
 
   // CPU and memory requests and limits for the group's database container.
-  KubernetesCoreV1ApiResourceRequirements resources = 13 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesCoreV1ApiResourceRequirements resources = 13 [(dev.planton.shared.options.essential) = true];
 
   // Extra containers the operator adds to each of the group's pods. Each is a
   // full Kubernetes container.
@@ -988,9 +982,7 @@ message KubernetesPerconaMongodbApiReplsetSpec {
 
   // Exposes each member with its own Service (ClusterIP, NodePort or
   // LoadBalancer) so clients outside the cluster can reach the replica set.
-  KubernetesPerconaMongodbApiExposeTogglable expose = 21 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiExposeTogglable expose = 21 [(dev.planton.shared.options.essential) = true];
 
   // The data volume of each member. Use a persistent volume claim for
   // anything but a throwaway cluster.
@@ -1043,9 +1035,7 @@ message KubernetesPerconaMongodbApiReplsetSpec {
   // Split-horizon DNS: per member (`<cluster>-<replset>-<n>`), horizon name
   // to the `host:port` clients on that horizon use. Needs TLS certificates
   // that cover those hosts.
-  map<string, KubernetesPerconaMongodbApiSplitHorizon> split_horizons = 34 [
-    (dev.planton.shared.options.kubernetes_map_valued_map) = true
-  ];
+  map<string, KubernetesPerconaMongodbApiSplitHorizon> split_horizons = 34 [(dev.planton.shared.options.kubernetes_map_valued_map) = true];
 
   // Per member (`<cluster>-<replset>-<n>`), overrides of the host, priority,
   // tags and horizons in the replica set configuration.
@@ -1497,7 +1487,13 @@ message KubernetesPerconaMongodbApiOCICredentialsSpec {
   // `instancePrincipal` (the node's identity) or `userPrincipal` (an API key
   // in `secretName`).
   string type = 1 [
-    (buf.validate.field).string = {in: ["userPrincipal", "instancePrincipal", "okeWorkloadIdentity"]},
+    (buf.validate.field).string = {
+      in: [
+        "userPrincipal",
+        "instancePrincipal",
+        "okeWorkloadIdentity"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
@@ -1553,9 +1549,7 @@ message KubernetesPerconaMongodbApiBackupStorageOCISpec {
   string prefix = 4;
 
   // How PBM authenticates.
-  KubernetesPerconaMongodbApiOCICredentialsSpec credentials = 5 [
-    (buf.validate.field).required = true
-  ];
+  KubernetesPerconaMongodbApiOCICredentialsSpec credentials = 5 [(buf.validate.field).required = true];
 
   // How PBM retries failed requests.
   KubernetesPerconaMongodbApiOCIRetryerSpec retryer = 6;
@@ -1601,7 +1595,17 @@ message KubernetesPerconaMongodbApiBackupStorageSpec {
   // `filesystem`.
   string type = 1 [
     (dev.planton.shared.options.essential) = true,
-    (buf.validate.field).string = {in: ["s3", "gcs", "azure", "minio", "oss", "oci", "filesystem"]}
+    (buf.validate.field).string = {
+      in: [
+        "s3",
+        "gcs",
+        "azure",
+        "minio",
+        "oss",
+        "oci",
+        "filesystem"
+      ]
+    }
   ];
 
   // The main storage: where point-in-time oplog chunks go and where tasks
@@ -1609,18 +1613,14 @@ message KubernetesPerconaMongodbApiBackupStorageSpec {
   bool main = 2 [(dev.planton.shared.options.essential) = true];
 
   // Amazon S3, or an S3-compatible store (Cloudflare R2, MinIO with SigV4).
-  KubernetesPerconaMongodbApiBackupStorageS3Spec s3 = 3 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiBackupStorageS3Spec s3 = 3 [(dev.planton.shared.options.essential) = true];
 
   // MinIO, or another S3-compatible store that does not support AWS SDK v2's
   // signing (SigV4). Needs PBM 2.12.0 or later.
   KubernetesPerconaMongodbApiBackupStorageMinioSpec minio = 4;
 
   // Google Cloud Storage.
-  KubernetesPerconaMongodbApiBackupStorageGCSSpec gcs = 5 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiBackupStorageGCSSpec gcs = 5 [(dev.planton.shared.options.essential) = true];
 
   // Azure Blob Storage.
   KubernetesPerconaMongodbApiBackupStorageAzureSpec azure = 6;
@@ -1643,7 +1643,9 @@ message KubernetesPerconaMongodbApiBackupTaskSpecRetention {
   int32 count = 1;
 
   // How retention is counted: `count`.
-  string type = 2 [(buf.validate.field).string = {in: ["count"]}];
+  string type = 2 [(buf.validate.field).string = {
+    in: ["count"]
+  }];
 
   // Deletes the older backups' data from storage, not only their records.
   optional bool delete_from_storage = 3;
@@ -1690,7 +1692,15 @@ message KubernetesPerconaMongodbApiBackupTaskSpec {
   // preview upstream, not for production: volume snapshots).
   string type = 10 [
     (dev.planton.shared.options.essential) = true,
-    (buf.validate.field).string = {in: ["logical", "physical", "incremental", "incremental-base", "external"]},
+    (buf.validate.field).string = {
+      in: [
+        "logical",
+        "physical",
+        "incremental",
+        "incremental-base",
+        "external"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 }
@@ -1799,18 +1809,14 @@ message KubernetesPerconaMongodbApiBackupSpec {
 
   // The storages backups go to, by name (the name tasks and restores use).
   // With more than one, mark exactly one `main`. At most 64.
-  map<string, KubernetesPerconaMongodbApiBackupStorageSpec> storages = 4 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  map<string, KubernetesPerconaMongodbApiBackupStorageSpec> storages = 4 [(dev.planton.shared.options.essential) = true];
 
   // The Percona Backup for MongoDB image. Operator 1.24.0 ships with PBM
   // 2.17.1.
   string image = 5 [(dev.planton.shared.options.default) = "percona/percona-backup-mongodb:2.17.1"];
 
   // Scheduled backups: each a cron schedule, a storage and a type.
-  repeated KubernetesPerconaMongodbApiBackupTaskSpec tasks = 6 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  repeated KubernetesPerconaMongodbApiBackupTaskSpec tasks = 6 [(dev.planton.shared.options.essential) = true];
 
   // Unused from crVersion 1.15.0: the backup agent runs in the member's pod,
   // as the pod group's ServiceAccount (each group's `serviceAccountName`).
@@ -1888,7 +1894,12 @@ message KubernetesPerconaMongodbApiPMMSpec {
   // AuthenticationMechanism is the SASL mechanism the PMM client uses to
   // authenticate the clusterMonitor user against mongod/mongos.
   string authentication_mechanism = 9 [
-    (buf.validate.field).string = {in: ["SCRAM-SHA-256", "SCRAM-SHA-1"]},
+    (buf.validate.field).string = {
+      in: [
+        "SCRAM-SHA-256",
+        "SCRAM-SHA-1"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
@@ -1898,7 +1909,12 @@ message KubernetesPerconaMongodbApiPMMSpec {
   // 3.3.0
   // and mongod configured to write logs to /data/db/logs/).
   string query_source = 10 [
-    (buf.validate.field).string = {in: ["profiler", "mongolog"]},
+    (buf.validate.field).string = {
+      in: [
+        "profiler",
+        "mongolog"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
@@ -2073,9 +2089,7 @@ message KubernetesPerconaMongodbApiMongosSpec {
   KubernetesPerconaMongodbApiMongosSpecSetParameter set_parameter = 19;
 
   // How mongos is exposed: one Service for all routers, or one per router.
-  KubernetesPerconaMongodbApiMongosExpose expose = 20 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiMongosExpose expose = 20 [(dev.planton.shared.options.essential) = true];
 
   // The number of mongos routers. Run at least 2 so clients keep a router
   // during an update or node failure.
@@ -2136,9 +2150,7 @@ message KubernetesPerconaMongodbApiSharding {
 
   // The config server replica set. Required when sharding is enabled; 3
   // members is the production size.
-  KubernetesPerconaMongodbApiReplsetSpec configsvr_repl_set = 2 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiReplsetSpec configsvr_repl_set = 2 [(dev.planton.shared.options.essential) = true];
 
   // The mongos routers. Required when sharding is enabled.
   KubernetesPerconaMongodbApiMongosSpec mongos = 3 [(dev.planton.shared.options.essential) = true];
@@ -2171,8 +2183,14 @@ message KubernetesPerconaMongodbApiIssuerReference {
   dev.planton.shared.foreignkey.v1.StringValueOrRef name = 1 [
     (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesIssuer,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.issuer_name",
-    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesIssuer, field_path: "status.outputs.issuer_name"},
-    (dev.planton.shared.foreignkey.v1.candidate) = {kind: KubernetesClusterIssuer, field_path: "status.outputs.cluster_issuer_name"},
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesIssuer
+      field_path: "status.outputs.issuer_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesClusterIssuer
+      field_path: "status.outputs.cluster_issuer_name"
+    },
     (buf.validate.field).required = true
   ];
 
@@ -2210,7 +2228,12 @@ message KubernetesPerconaMongodbApiTLSSpec {
   // provide in `secrets.ssl` and `secrets.sslInternal` are used). Needs
   // crVersion 1.24.0.
   string cert_management_policy = 5 [
-    (buf.validate.field).string = {in: ["auto", "userProvidedOnly"]},
+    (buf.validate.field).string = {
+      in: [
+        "auto",
+        "userProvidedOnly"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 }
@@ -2317,9 +2340,7 @@ message KubernetesPerconaMongodbApiRole {
   string db = 2 [(buf.validate.field).string.min_len = 1];
 
   // The actions the role allows, each on a resource.
-  repeated KubernetesPerconaMongodbApiRolePrivilege privileges = 3 [
-    (buf.validate.field).repeated.min_items = 1
-  ];
+  repeated KubernetesPerconaMongodbApiRolePrivilege privileges = 3 [(buf.validate.field).repeated.min_items = 1];
 
   // Where users with this role may connect from and to.
   repeated KubernetesPerconaMongodbApiRoleAuthenticationRestriction authentication_restrictions = 4;
@@ -2543,14 +2564,24 @@ message KubernetesPerconaMongodbApiVPASpec {
   // observed (Off).
   // Defaults to Off.
   string update_mode = 2 [
-    (buf.validate.field).string = {in: ["Off", "Auto"]},
+    (buf.validate.field).string = {
+      in: [
+        "Off",
+        "Auto"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
   // ControlledValues selects which resource fields are updated.
   // Defaults to RequestsOnly.
   string controlled_values = 3 [
-    (buf.validate.field).string = {in: ["RequestsOnly", "RequestsAndLimits"]},
+    (buf.validate.field).string = {
+      in: [
+        "RequestsOnly",
+        "RequestsAndLimits"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
@@ -2683,7 +2714,13 @@ message KubernetesPerconaMongodbApiDefaultWriteConcernSpec {
 message KubernetesPerconaMongodbApiDefaultRWConcern {
   // `local`, `available` or `majority`.
   string read_concern = 1 [
-    (buf.validate.field).string = {in: ["local", "available", "majority"]},
+    (buf.validate.field).string = {
+      in: [
+        "local",
+        "available",
+        "majority"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 
@@ -2861,7 +2898,14 @@ message KubernetesPerconaMongodbApiClusterSyncSource {
 message KubernetesPerconaMongodbApiClusterSyncPCSMConfig {
   // `debug`, `info`, `warn` or `error`.
   string log_level = 1 [
-    (buf.validate.field).string = {in: ["debug", "info", "warn", "error"]},
+    (buf.validate.field).string = {
+      in: [
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
 

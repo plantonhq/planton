@@ -42,8 +42,10 @@ spec:
     value: test-gcp-project
   serviceAccountEmail:
     value: test-gsa@test-gcp-project.iam.gserviceaccount.com
-  ksaNamespace: cert-manager
-  ksaName: cert-manager
+  ksaNamespace:
+    value: cert-manager
+  ksaName:
+    value: cert-manager
 ```
 
 ## Spec Fields
@@ -52,8 +54,8 @@ spec:
 |---|---|---|---|---|
 | `spec.projectId` | `string \| valueFrom` |  |  | GcpProject (`status.outputs.project_id`) |
 | `spec.serviceAccountEmail` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.email`) |
-| `spec.ksaNamespace` | `string` | yes |  |  |
-| `spec.ksaName` | `string` | yes |  |  |
+| `spec.ksaNamespace` | `string \| valueFrom` | yes |  | KubernetesServiceAccount (`status.outputs.namespace`), KubernetesPerconaMongoOperator (`status.outputs.namespace`), KubernetesOpenBao (`status.outputs.namespace`), KubernetesVelero (`status.outputs.namespace`), KubernetesExternalDns (`status.outputs.namespace`), KubernetesCertManager (`status.outputs.namespace`), KubernetesKeda (`status.outputs.namespace`) |
+| `spec.ksaName` | `string \| valueFrom` | yes |  | KubernetesServiceAccount (`status.outputs.service_account_name`), KubernetesPerconaMongoOperator (`status.outputs.service_account_name`), KubernetesOpenBao (`status.outputs.backup_service_account_name`), KubernetesOpenBao (`status.outputs.service_account_name`), KubernetesVelero (`status.outputs.service_account_name`), KubernetesExternalDns (`status.outputs.service_account_name`), KubernetesCertManager (`status.outputs.service_account_name`), KubernetesKeda (`status.outputs.operator_service_account_name`) |
 | `spec.condition` | `GcpGkeWorkloadIdentityBindingCondition` |  |  |  |
 | `spec.condition.title` | `string` | yes |  |  |
 | `spec.condition.expression` | `string` | yes |  |  |
@@ -89,22 +91,38 @@ Example: "cert-manager@my-project.iam.gserviceaccount.com"
 
 ### spec.ksaNamespace
 
-`string` · required
+`string | valueFrom` · required
 
-Kubernetes namespace of the ServiceAccount running in the cluster.
-Validated as an RFC 1123 label — a typo here would otherwise produce a
+Kubernetes namespace of the ServiceAccount running in the cluster. A
+KubernetesServiceAccount by default (its `namespace` output); reference
+the kind that owns the ServiceAccount, the same one `ksaName` references,
+so the principal follows the object instead of a copied name. A literal
+is validated as an RFC 1123 label — a typo would otherwise produce a
 syntactically valid but permanently broken principal.
 
-- rule: {"required":true,"string":{"maxLen":"63","pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}}
+- references: KubernetesServiceAccount (`status.outputs.namespace`), KubernetesPerconaMongoOperator (`status.outputs.namespace`), KubernetesOpenBao (`status.outputs.namespace`), KubernetesVelero (`status.outputs.namespace`), KubernetesExternalDns (`status.outputs.namespace`), KubernetesCertManager (`status.outputs.namespace`), KubernetesKeda (`status.outputs.namespace`)
+- rule: ksa_namespace must be an RFC 1123 label: lowercase letters, digits and '-', at most 63 characters, starting and ending with a letter or digit.
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.namespace}} -- a bare string does not parse
 
 ### spec.ksaName
 
-`string` · required
+`string | valueFrom` · required
 
-Name of the Kubernetes ServiceAccount. Validated as an RFC 1123 DNS
-subdomain (Kubernetes object-name rules).
+Name of the Kubernetes ServiceAccount. A KubernetesServiceAccount by
+default (its `service_account_name` output). A ServiceAccount a kind
+creates itself is referenced on that kind: the
+KubernetesPerconaMongoOperator's own (`service_account_name`, named by
+its chart's naming rule), a KubernetesOpenBao's backup job
+(`backup_service_account_name`) or server (`service_account_name`), and
+the controllers of KubernetesVelero, KubernetesExternalDns,
+KubernetesCertManager and KubernetesKeda. A literal is validated as an
+RFC 1123 DNS subdomain (Kubernetes object-name rules).
 
-- rule: {"required":true,"string":{"maxLen":"253","pattern":"^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"}}
+- references: KubernetesServiceAccount (`status.outputs.service_account_name`), KubernetesPerconaMongoOperator (`status.outputs.service_account_name`), KubernetesOpenBao (`status.outputs.backup_service_account_name`), KubernetesOpenBao (`status.outputs.service_account_name`), KubernetesVelero (`status.outputs.service_account_name`), KubernetesExternalDns (`status.outputs.service_account_name`), KubernetesCertManager (`status.outputs.service_account_name`), KubernetesKeda (`status.outputs.operator_service_account_name`)
+- rule: ksa_name must be an RFC 1123 DNS subdomain: lowercase letters, digits, '-' and '.', at most 253 characters, starting and ending with a letter or digit.
+- rule: {"required":true}
+- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesServiceAccount, name: <that resource's name>, fieldPath: status.outputs.service_account_name}} -- a bare string does not parse
 
 ### spec.condition
 
@@ -157,6 +175,21 @@ Fields that can point at another resource's outputs:
 |---|---|---|
 | `spec.projectId` | GcpProject | `status.outputs.project_id` |
 | `spec.serviceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
+| `spec.ksaNamespace` | KubernetesServiceAccount | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesPerconaMongoOperator | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesOpenBao | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesVelero | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesExternalDns | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesCertManager | `status.outputs.namespace` |
+| `spec.ksaNamespace` | KubernetesKeda | `status.outputs.namespace` |
+| `spec.ksaName` | KubernetesServiceAccount | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesPerconaMongoOperator | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesOpenBao | `status.outputs.backup_service_account_name` |
+| `spec.ksaName` | KubernetesOpenBao | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesVelero | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesExternalDns | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesCertManager | `status.outputs.service_account_name` |
+| `spec.ksaName` | KubernetesKeda | `status.outputs.operator_service_account_name` |
 
 ## See Also
 

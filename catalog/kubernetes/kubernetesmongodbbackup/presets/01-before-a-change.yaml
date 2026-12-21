@@ -1,0 +1,20 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: before-schema-v2
+spec:
+  # The backup lives beside its cluster: Percona requires the cluster's
+  # namespace.
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  # One of the cluster's backup.storages.
+  storageName: gcs
+  type: logical

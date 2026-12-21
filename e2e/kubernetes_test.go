@@ -92,10 +92,11 @@ var kubernetesTier3Kinds = []string{
 	"kuberneteskafka",
 	"kubernetesopensearch",
 	"kubernetesmongodb",
-	// The restore and sync runs compose catalog clusters (scenario fixtures)
-	// under the same operator prerequisite.
+	// The restore, sync and backup runs compose catalog clusters (scenario
+	// fixtures) under the same operator prerequisite.
 	"kubernetesmongodbrestore",
 	"kubernetesmongodbclustersync",
+	"kubernetesmongodbbackup",
 	"kubernetesmysql",
 	"kubernetessolr",
 	"kubernetesclickhouse",
@@ -733,6 +734,9 @@ func TestKubernetesMongodbRestore_Pulumi(t *testing.T) {
 func TestKubernetesMongodbClusterSync_Pulumi(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesmongodbclustersync", "pulumi")
 }
+func TestKubernetesMongodbBackup_Pulumi(t *testing.T) {
+	runAllScenariosForKind(t, "kubernetesmongodbbackup", "pulumi")
+}
 func TestKubernetesMysql_Pulumi(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesmysql", "pulumi")
 }
@@ -831,6 +835,9 @@ func TestKubernetesMongodbRestore_Terraform(t *testing.T) {
 }
 func TestKubernetesMongodbClusterSync_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesmongodbclustersync", "terraform")
+}
+func TestKubernetesMongodbBackup_Terraform(t *testing.T) {
+	runAllScenariosForKind(t, "kubernetesmongodbbackup", "terraform")
 }
 func TestKubernetesMysql_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesmysql", "terraform")

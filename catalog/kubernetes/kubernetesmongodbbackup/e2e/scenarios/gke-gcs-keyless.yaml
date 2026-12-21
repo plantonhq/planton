@@ -1,0 +1,28 @@
+# THE KEYLESS BACKUP PROOF on GKE: a logical backup of a keyless cluster into the batch's GCS bucket through GKE Workload
+# Identity, with percona.com/delete-backup. The verifier waits for the backup
+# to reach ready with its gs:// destination. The destroy proves the operator's
+# own identity: the operator deletes the data from the bucket, and after the
+# destroy the cluster's PBM lists no backup this lane took.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-gke-backup
+  annotations:
+    planton.dev/e2e-cluster-profile: "gcp-gke"
+    planton.dev/e2e-prerequisite-install-manifest: "KubernetesPerconaMongoOperator=catalog/kubernetes/kubernetesmongodbrestore/e2e/prerequisites/kubernetesperconamongooperator.gke.yaml"
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-namespace.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-gke-backup-sa.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-gke-cluster.yaml"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-gke-backup-src
+      fieldPath: status.outputs.namespace
+  finalizers:
+    - percona.com/delete-backup
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-gke-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: gcs
+  type: logical

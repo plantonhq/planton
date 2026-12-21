@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package dev.planton.kubernetes.kubernetesmongodbbackup.v1alpha1;
+
+message KubernetesMongodbBackupOutputs {
+  // The PerconaServerMongoDBBackup object, named exactly as this resource: the
+  // name a KubernetesMongodbRestore's `backupName` references. It stays the
+  // same when the backup's spec changes, so a restore pointing at it never
+  // starts a new run because the backup was taken again. The backup's state,
+  // destination and any error are the object's status: `kubectl get
+  // psmdb-backup <this> -n <namespace>`.
+  string backup_name = 1;
+
+  // The namespace the backup is in: its cluster's.
+  string namespace = 2;
+}

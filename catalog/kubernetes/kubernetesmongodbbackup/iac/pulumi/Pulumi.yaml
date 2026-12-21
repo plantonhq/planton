@@ -1,0 +1,4 @@
+name: kubernetes-mongodb-backup
+runtime:
+  name: go
+description: Pulumi module that provisions a Percona PerconaServerMongoDBBackup from a KubernetesMongodbBackup manifest.

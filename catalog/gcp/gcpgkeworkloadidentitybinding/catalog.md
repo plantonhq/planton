@@ -44,8 +44,10 @@ spec:
     value: "acme-prod-12345"
   serviceAccountEmail:
     value: "cert-manager@acme-prod-12345.iam.gserviceaccount.com"
-  ksaNamespace: cert-manager
-  ksaName: cert-manager
+  ksaNamespace:
+    value: cert-manager
+  ksaName:
+    value: cert-manager
 ```
 
 ```shell
@@ -70,15 +72,27 @@ spec:
       kind: GcpServiceAccount
       name: cert-manager-sa
       fieldPath: status.outputs.email
+  # The ServiceAccount cert-manager's own chart creates, read from the
+  # KubernetesCertManager's outputs instead of a copied name.
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesCertManager
+      name: cert-manager
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesCertManager
+      name: cert-manager
+      fieldPath: status.outputs.service_account_name
 ```
 
-The InfraPipeline resolves the dependency graph, deploys the project and service account first, then creates the Workload Identity binding with the resolved values.
+The InfraPipeline resolves the dependency graph, deploys the project, the service account and cert-manager first, then creates the Workload Identity binding with the resolved values.
 
 ## Key Configuration
 
 These are the most important decisions when configuring a Workload Identity binding. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**KSA namespace and name** — The `ksaNamespace` and `ksaName` fields must exactly match the Kubernetes ServiceAccount that pods use. The binding is namespace-scoped — a KSA in namespace `default` cannot use a binding created for namespace `cert-manager`.
+**KSA namespace and name** — `ksaNamespace` and `ksaName` name the Kubernetes ServiceAccount the pods run as, and must match it exactly. Reference the resource that owns it rather than copying its name: a `KubernetesServiceAccount` (the default), or a kind that creates its own ServiceAccount and exports it (the `KubernetesPerconaMongoOperator`, a `KubernetesOpenBao`'s backup job, cert-manager, external-dns, Velero, KEDA). A literal `value:` works too and is checked against Kubernetes naming rules. The binding is namespace-scoped — a KSA in namespace `default` cannot use a binding created for namespace `cert-manager`.
 
 **Google ServiceAccount selection** — The GSA referenced by `serviceAccountEmail` determines what GCP permissions the KSA inherits. Follow least-privilege principles: create purpose-specific GSAs with only the IAM roles the workload needs, rather than reusing a broadly-permissioned account.
 
@@ -96,6 +110,7 @@ These are the most important decisions when configuring a Workload Identity bind
 |------------|-------|-------------------|
 | **GCP Project** | `projectId` | `status.outputs.project_id` |
 | **GCP Service Account** | `serviceAccountEmail` | `status.outputs.email` |
+| **Kubernetes ServiceAccount** (or a kind that creates its own: KubernetesPerconaMongoOperator, KubernetesOpenBao, KubernetesCertManager, KubernetesExternalDns, KubernetesVelero, KubernetesKeda) | `ksaNamespace`, `ksaName` | `status.outputs.namespace`, `status.outputs.service_account_name` (OpenBao's backup job: `backup_service_account_name`; KEDA: `operator_service_account_name`) |
 
 ### What This Kind Provides
 

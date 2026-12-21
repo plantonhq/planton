@@ -11,7 +11,8 @@ spec:
     value: test-mongodb-ns
   clusterName:
     value: test-mongodb
-  backupName: test-mongodb-nightly-2026-12-20
+  backupName:
+    value: test-mongodb-nightly-2026-12-20
   storageName: gcs
   pitr:
     type: date

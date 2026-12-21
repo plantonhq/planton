@@ -1941,10 +1941,10 @@ type KubernetesOpenBaoBackup struct {
 	// S3 (EKS IRSA), Google Cloud Storage (GKE Workload Identity), or
 	// Azure Blob (AKS Workload Identity) without stored keys. Pair with
 	// the store's `keyless: true`. The cloud-side binding names exactly
-	// that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding with
-	// `ksa_name` = `<name>-backup` and `ksa_namespace` = this namespace,
-	// one per OpenBao (a restore target is another OpenBao and needs its
-	// own). This is the JOB's identity; the server's identity for KMS
+	// that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding whose
+	// `ksa_name` and `ksa_namespace` reference this resource's
+	// `backup_service_account_name` and `namespace` outputs, one per
+	// OpenBao (a restore target is another OpenBao and needs its own). This is the JOB's identity; the server's identity for KMS
 	// auto-unseal is declared on `auto_unseal` and `service_account`.
 	WorkloadIdentity *kubernetes.KubernetesWorkloadIdentity `protobuf:"bytes,4,opt,name=workload_identity,json=workloadIdentity,proto3" json:"workload_identity,omitempty"`
 	// *

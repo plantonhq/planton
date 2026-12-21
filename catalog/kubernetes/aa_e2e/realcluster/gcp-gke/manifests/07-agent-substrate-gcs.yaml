@@ -81,8 +81,10 @@ spec:
       kind: GcpServiceAccount
       name: planton-e2e-gke-atelet
       fieldPath: status.outputs.email
-  ksaNamespace: ate-system
-  ksaName: atelet
+  ksaNamespace:
+    value: ate-system
+  ksaName:
+    value: atelet
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpGkeWorkloadIdentityBinding
@@ -96,8 +98,10 @@ spec:
       kind: GcpServiceAccount
       name: planton-e2e-gke-ate-api
       fieldPath: status.outputs.email
-  ksaNamespace: ate-system
-  ksaName: ate-api-server
+  ksaNamespace:
+    value: ate-system
+  ksaName:
+    value: ate-api-server
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpGcsBucket

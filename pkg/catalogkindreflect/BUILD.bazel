@@ -806,6 +806,7 @@ go_library(
         "//catalog/kubernetes/kubernetesmetricsserver/v1alpha1",
         "//catalog/kubernetes/kubernetesmlflow/v1alpha1",
         "//catalog/kubernetes/kubernetesmongodb/v1alpha1",
+        "//catalog/kubernetes/kubernetesmongodbbackup/v1alpha1",
         "//catalog/kubernetes/kubernetesmongodbclustersync/v1alpha1",
         "//catalog/kubernetes/kubernetesmongodbrestore/v1alpha1",
         "//catalog/kubernetes/kubernetesmysql/v1alpha1",

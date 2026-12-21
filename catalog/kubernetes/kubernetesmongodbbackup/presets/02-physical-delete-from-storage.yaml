@@ -1,0 +1,22 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: pre-upgrade-snapshot
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  # Deleting this resource deletes the backup from storage too: for a
+  # short-lived restore point that is safe to lose.
+  finalizers:
+    - percona.com/delete-backup
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  storageName: gcs
+  type: physical
+  compressionType: zstd

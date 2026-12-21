@@ -31,8 +31,10 @@ import "shared/options/options.proto";
 // connections. A paused or unmanaged cluster never reports ready and is not
 // waited on.
 //
-// Restoring a backup into the cluster is a KubernetesMongodbRestore, and
-// migrating a live MongoDB into it is a KubernetesMongodbClusterSync.
+// A backup taken at a moment you choose (before a migration) is a
+// KubernetesMongodbBackup, restoring a backup into the cluster is a
+// KubernetesMongodbRestore, and migrating a live MongoDB into it is a
+// KubernetesMongodbClusterSync.
 message KubernetesMongodbSpec {
   option (buf.validate.message).cel = {
     id: "spec.replset_size_is_safe"
@@ -159,9 +161,7 @@ message KubernetesMongodbSpec {
   // Turns off the operator's production safety checks one by one (replica set
   // size, mongos size, TLS, the termination grace period, backups on an
   // unhealthy cluster). Each is for development only.
-  KubernetesPerconaMongodbApiUnsafeFlags unsafe_flags = 10 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  KubernetesPerconaMongodbApiUnsafeFlags unsafe_flags = 10 [(dev.planton.shared.options.essential) = true];
 
   // Label keys the operator leaves alone on the objects it manages, so labels
   // another tool sets are not removed.
@@ -238,9 +238,7 @@ message KubernetesMongodbSpec {
   // Application users the operator creates and keeps in sync. A user's
   // password comes from the Secret `passwordSecretRef` names; when that
   // Secret does not exist the operator generates the password and creates it.
-  repeated KubernetesPerconaMongodbApiUser users = 29 [
-    (dev.planton.shared.options.essential) = true
-  ];
+  repeated KubernetesPerconaMongodbApiUser users = 29 [(dev.planton.shared.options.essential) = true];
 
   // Custom MongoDB roles the operator creates and keeps in sync.
   repeated KubernetesPerconaMongodbApiRole roles = 30;
@@ -272,7 +270,5 @@ message KubernetesMongodbSpec {
   KubernetesPerconaMongodbApiSearchSpec search = 37;
 
   // The cluster-wide default read and write concern the operator sets.
-  KubernetesPerconaMongodbApiDefaultRWConcern default_rw_concern = 38 [
-    json_name = "defaultRWConcern"
-  ];
+  KubernetesPerconaMongodbApiDefaultRWConcern default_rw_concern = 38 [json_name = "defaultRWConcern"];
 }

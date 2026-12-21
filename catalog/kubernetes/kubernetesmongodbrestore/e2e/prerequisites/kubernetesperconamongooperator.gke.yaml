@@ -1,0 +1,26 @@
+# The operator for the MongoDB lanes on the real GKE cluster that back up or
+# restore keylessly to GCS (the restore kind's gke-gcs-restore, the backup
+# kind's gke-gcs-keyless): the consumer-scoped operator plus its own GKE
+# Workload Identity. The operator reads the bucket itself (it checks a backup
+# exists before a restore, and deletes a backup's data when its
+# PerconaServerMongoDBBackup carries percona.com/delete-backup), so its
+# ServiceAccount needs the identity as well as the database pods. The
+# real-cluster bootstrap binds that ServiceAccount (this resource's
+# `service_account_name` output, `e2e-psmdb-op-for-mongodb-psmdb-operator`,
+# in `psmdb-operator-system`) to the identity and grants it the bucket
+# (manifests 01 to 03). Takes the operator's slot through
+# planton.dev/e2e-prerequisite-install-manifest.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: e2e-psmdb-op-for-mongodb
+spec:
+  namespace:
+    value: psmdb-operator-system
+  create_namespace: true
+  watch:
+    cluster_wide: true
+  workload_identity:
+    gke:
+      service_account_email:
+        value: ${E2E_ENV:PLANTON_E2E_GKE_MONGO_OPERATOR_GSA}

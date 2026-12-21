@@ -19,7 +19,6 @@ violations:
   - catalog/gcp/gcpfirewallrule/presets/01-ingress-allow-web.yaml:invalid-preset
   - catalog/gcp/gcpfirewallrule/presets/02-ingress-allow-ssh-iap.yaml:invalid-preset
   - catalog/gcp/gcpfirewallrule/presets/03-egress-deny-all.yaml:invalid-preset
-  - catalog/gcp/gcpgkeworkloadidentitybinding/presets/01-standard.yaml:invalid-preset
   - catalog/gcp/gcpglobaladdress/presets/01-external-static-ip.yaml:invalid-preset
   - catalog/gcp/gcpglobaladdress/presets/02-internal-vpc-peering-range.yaml:invalid-preset
   - catalog/gcp/gcpglobaladdress/presets/03-private-service-connect.yaml:invalid-preset

@@ -1,0 +1,11 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Schema: finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: kubernetesmongodbbackup
+spec:
+  billing_model: free
+  free_tier: A backup is a record in the Kubernetes API server; the cluster's own backup agents take it inside the pods that already run. It reserves no cluster capacity of its own.
+  notes: "The backup's data is billed by the storage it lands in (the cluster's backup.storages): object storage per GB-month, plus write operations, and for a store across regions the transfer. It stays billed after this resource is deleted unless the resource lists percona.com/delete-backup. Compression (compression_type) shrinks what is stored."

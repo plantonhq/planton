@@ -1038,6 +1038,15 @@ Fields that can point at another resource's outputs:
 | `spec.backupStorage.gcs.workloadIdentityServiceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
 | `spec.backupStorage.azureBlob.workloadIdentityClientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
 
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
+
 ## See Also
 
 - [Overview](../README.md)

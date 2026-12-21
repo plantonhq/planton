@@ -1,0 +1,31 @@
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: psmdb-operator # also the Helm release name
+spec:
+  namespace:
+    value: percona-mongo
+  create_namespace: true
+  chart_version: "1.24.0"
+  disable_telemetry: true
+  log:
+    structured: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  # The operator's own keyless identity: it reads the backup bucket to check
+  # a backup before a restore, and deletes a backup's data under
+  # percona.com/delete-backup. Bind it with a GcpGkeWorkloadIdentityBinding
+  # that references this resource's namespace and service_account_name
+  # outputs, and grant the Google service account each cluster's bucket.
+  workload_identity:
+    gke:
+      service_account_email:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.email

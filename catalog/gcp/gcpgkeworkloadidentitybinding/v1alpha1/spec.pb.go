@@ -59,13 +59,23 @@ type GcpGkeWorkloadIdentityBindingSpec struct {
 	// is attached to THIS service account's IAM policy.
 	// Example: "cert-manager@my-project.iam.gserviceaccount.com"
 	ServiceAccountEmail *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=service_account_email,json=serviceAccountEmail,proto3" json:"service_account_email,omitempty"`
-	// Kubernetes namespace of the ServiceAccount running in the cluster.
-	// Validated as an RFC 1123 label — a typo here would otherwise produce a
+	// Kubernetes namespace of the ServiceAccount running in the cluster. A
+	// KubernetesServiceAccount by default (its `namespace` output); reference
+	// the kind that owns the ServiceAccount, the same one `ksaName` references,
+	// so the principal follows the object instead of a copied name. A literal
+	// is validated as an RFC 1123 label — a typo would otherwise produce a
 	// syntactically valid but permanently broken principal.
-	KsaNamespace string `protobuf:"bytes,3,opt,name=ksa_namespace,json=ksaNamespace,proto3" json:"ksa_namespace,omitempty"`
-	// Name of the Kubernetes ServiceAccount. Validated as an RFC 1123 DNS
-	// subdomain (Kubernetes object-name rules).
-	KsaName string `protobuf:"bytes,4,opt,name=ksa_name,json=ksaName,proto3" json:"ksa_name,omitempty"`
+	KsaNamespace *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=ksa_namespace,json=ksaNamespace,proto3" json:"ksa_namespace,omitempty"`
+	// Name of the Kubernetes ServiceAccount. A KubernetesServiceAccount by
+	// default (its `service_account_name` output). A ServiceAccount a kind
+	// creates itself is referenced on that kind: the
+	// KubernetesPerconaMongoOperator's own (`service_account_name`, named by
+	// its chart's naming rule), a KubernetesOpenBao's backup job
+	// (`backup_service_account_name`) or server (`service_account_name`), and
+	// the controllers of KubernetesVelero, KubernetesExternalDns,
+	// KubernetesCertManager and KubernetesKeda. A literal is validated as an
+	// RFC 1123 DNS subdomain (Kubernetes object-name rules).
+	KsaName *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=ksa_name,json=ksaName,proto3" json:"ksa_name,omitempty"`
 	// Optional IAM Condition restricting when this grant applies. The
 	// condition is part of the grant's identity: the same grant with and
 	// without a condition are two independent grants that do not interfere.
@@ -118,18 +128,18 @@ func (x *GcpGkeWorkloadIdentityBindingSpec) GetServiceAccountEmail() *v1.StringV
 	return nil
 }
 
-func (x *GcpGkeWorkloadIdentityBindingSpec) GetKsaNamespace() string {
+func (x *GcpGkeWorkloadIdentityBindingSpec) GetKsaNamespace() *v1.StringValueOrRef {
 	if x != nil {
 		return x.KsaNamespace
 	}
-	return ""
+	return nil
 }
 
-func (x *GcpGkeWorkloadIdentityBindingSpec) GetKsaName() string {
+func (x *GcpGkeWorkloadIdentityBindingSpec) GetKsaName() *v1.StringValueOrRef {
 	if x != nil {
 		return x.KsaName
 	}
-	return ""
+	return nil
 }
 
 func (x *GcpGkeWorkloadIdentityBindingSpec) GetCondition() *GcpGkeWorkloadIdentityBindingCondition {
@@ -211,13 +221,15 @@ var File_catalog_gcp_gcpgkeworkloadidentitybinding_v1alpha1_spec_proto protorefl
 
 const file_catalog_gcp_gcpgkeworkloadidentitybinding_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"=catalog/gcp/gcpgkeworkloadidentitybinding/v1alpha1/spec.proto\x126dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xc2\x04\n" +
+	"=catalog/gcp/gcpgkeworkloadidentitybinding/v1alpha1/spec.proto\x126dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xc6\x0e\n" +
 	"!GcpGkeWorkloadIdentityBindingSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12\x8b\x01\n" +
-	"\x15service_account_email\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\xbaH\x03\xc8\x01\x01\x88\xd4a\xc6\x17\x92\xd4a\x14status.outputs.emailR\x13serviceAccountEmail\x12P\n" +
-	"\rksa_namespace\x18\x03 \x01(\tB+\xbaH(\xc8\x01\x01r#\x18?2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\fksaNamespace\x12H\n" +
-	"\bksa_name\x18\x04 \x01(\tB-\xbaH*\xc8\x01\x01r%\x18\xfd\x012 ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$R\aksaName\x12|\n" +
+	"\x15service_account_email\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\xbaH\x03\xc8\x01\x01\x88\xd4a\xc6\x17\x92\xd4a\x14status.outputs.emailR\x13serviceAccountEmail\x12\x83\x05\n" +
+	"\rksa_namespace\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xa9\x04\xbaH\x9d\x02\xba\x01\x96\x02\n" +
+	"\x1bksa_namespace.rfc1123_label\x12\x8e\x01ksa_namespace must be an RFC 1123 label: lowercase letters, digits and '-', at most 63 characters, starting and ending with a letter or digit.\x1af!has(this.value) || (this.value.size() <= 63 && this.value.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'))\xc8\x01\x01\x88\xd4a\xab\x1f\x92\xd4a\x18status.outputs.namespace\xa2\xd4a\x1d\b\xab\x1f\x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\x89 \x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\xfb\x1f\x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\xe3\x1f\x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\xc2\x1f\x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\xbe\x1f\x12\x18status.outputs.namespace\xa2\xd4a\x1d\b\xde\x1f\x12\x18status.outputs.namespaceR\fksaNamespace\x12\x97\x06\n" +
+	"\bksa_name\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xc7\x05\xbaH\xa7\x02\xba\x01\xa0\x02\n" +
+	"\x1aksa_name.rfc1123_subdomain\x12\x97\x01ksa_name must be an RFC 1123 DNS subdomain: lowercase letters, digits, '-' and '.', at most 253 characters, starting and ending with a letter or digit.\x1ah!has(this.value) || (this.value.size() <= 253 && this.value.matches('^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$'))\xc8\x01\x01\x88\xd4a\xab\x1f\x92\xd4a#status.outputs.service_account_name\xa2\xd4a(\b\xab\x1f\x12#status.outputs.service_account_name\xa2\xd4a(\b\x89 \x12#status.outputs.service_account_name\xa2\xd4a/\b\xfb\x1f\x12*status.outputs.backup_service_account_name\xa2\xd4a(\b\xfb\x1f\x12#status.outputs.service_account_name\xa2\xd4a(\b\xe3\x1f\x12#status.outputs.service_account_name\xa2\xd4a(\b\xc2\x1f\x12#status.outputs.service_account_name\xa2\xd4a(\b\xbe\x1f\x12#status.outputs.service_account_name\xa2\xd4a1\b\xde\x1f\x12,status.outputs.operator_service_account_nameR\aksaName\x12|\n" +
 	"\tcondition\x18\x05 \x01(\v2^.dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingConditionR\tcondition\"\x9e\x01\n" +
 	"&GcpGkeWorkloadIdentityBindingCondition\x12 \n" +
 	"\x05title\x18\x01 \x01(\tB\n" +
@@ -249,12 +261,14 @@ var file_catalog_gcp_gcpgkeworkloadidentitybinding_v1alpha1_spec_proto_goTypes =
 var file_catalog_gcp_gcpgkeworkloadidentitybinding_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.project_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2, // 1: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.service_account_email:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1, // 2: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.condition:type_name -> dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingCondition
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 2: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.ksa_namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	2, // 3: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.ksa_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1, // 4: dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingSpec.condition:type_name -> dev.planton.gcp.gcpgkeworkloadidentitybinding.v1alpha1.GcpGkeWorkloadIdentityBindingCondition
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_catalog_gcp_gcpgkeworkloadidentitybinding_v1alpha1_spec_proto_init() }

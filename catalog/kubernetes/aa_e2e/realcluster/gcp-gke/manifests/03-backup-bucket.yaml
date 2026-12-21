@@ -57,6 +57,18 @@ spec:
       member:
         valueFrom:
           kind: GcpServiceAccount
+          name: planton-e2e-gke-mongo-operator
+          fieldPath: status.outputs.member
+    - role: roles/storage.legacyBucketReader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: planton-e2e-gke-mongo-operator
+          fieldPath: status.outputs.member
+    - role: roles/storage.objectAdmin
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
           name: planton-e2e-gke-openbao-backup
           fieldPath: status.outputs.member
     - role: roles/storage.legacyBucketReader

@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesmongodbbackup
+spec:
+  # One kubectl_manifest applying the PerconaServerMongoDBBackup, named as
+  # the resource. The spec tracker (terraform_data) holds nothing in the
+  # cluster and is never imported: created on the first apply after an
+  # import, it leaves the backup untouched.
+  values:
+    - name: api_version
+      derivations:
+        - literal: psmdb.percona.com/v1
+      where_to_find: Always "psmdb.percona.com/v1" — the custom resource's group and version.
+    - name: kind
+      derivations:
+        - literal: PerconaServerMongoDBBackup
+      where_to_find: Always "PerconaServerMongoDBBackup" — the custom resource this module applies.
+    - name: name
+      derivations:
+        - from_metadata_name: true
+        - from_output: backup_name
+      where_to_find: >-
+        The backup's metadata.name, which is the resource's name — the
+        `backup_name` output, or `kubectl get psmdb-backup -n <namespace>`.
+    - name: namespace
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        The backup's namespace, its cluster's — `kubectl get psmdb-backup -A`
+        (NAMESPACE column).

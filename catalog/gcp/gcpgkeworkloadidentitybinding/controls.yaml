@@ -22,7 +22,7 @@ spec:
       status: enforced_by_default
       evidence:
         type: spec_validation
-        reference: A public grant is unrepresentable -- the modules construct the member string from validated parts (serviceAccount:<pool-project>.svc.id.goog[<ksa_namespace>/<ksa_name>], with both KSA fields held to RFC 1123 patterns), so allUsers, allAuthenticatedUsers, or any hand-typed principal cannot appear in this grant.
+        reference: A public grant is unrepresentable -- the modules construct the member string from validated parts (serviceAccount:<pool-project>.svc.id.goog[<ksa_namespace>/<ksa_name>], with a literal KSA namespace and name held to RFC 1123 patterns, and a reference resolved from the ServiceAccount's own outputs), so allUsers, allAuthenticatedUsers, or any hand-typed principal cannot appear in this grant.
       notes: This is the structural advantage over a generic IAM-member resource -- the only identity this component can ever empower is one named Kubernetes ServiceAccount in one named namespace of the pool project's cluster fleet.
     - control_id: restricted-ingress
       status: not_applicable

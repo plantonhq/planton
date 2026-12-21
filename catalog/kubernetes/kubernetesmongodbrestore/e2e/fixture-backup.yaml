@@ -1,0 +1,19 @@
+# The backup the by-backup-reference restore points at: a logical backup of
+# the backup lanes' fixture cluster, declared as a KubernetesMongodbBackup.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-restore-ref-backup
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  type: logical

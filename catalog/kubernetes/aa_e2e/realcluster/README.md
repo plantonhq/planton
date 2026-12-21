@@ -70,8 +70,8 @@ that the resource set the guides document composes.
 
 | Asset | Purpose |
 |---|---|
-| `manifests/01-backup-identities.yaml` | Three `GcpServiceAccount`s: the keyless identities the Postgres pods, the MongoDB backup agents and the OpenBao backup job assume |
-| `manifests/02-workload-identity.yaml` | `GcpGkeWorkloadIdentityBinding`s for the Postgres source and recovery clusters (KSA = cluster name) and for the OpenBao source and target backup jobs (KSA = `<vault>-backup`) |
+| `manifests/01-backup-identities.yaml` | Four `GcpServiceAccount`s: the keyless identities the Postgres pods, the MongoDB backup agents, the Percona MongoDB operator and the OpenBao backup job assume |
+| `manifests/02-workload-identity.yaml` | `GcpGkeWorkloadIdentityBinding`s for the Postgres source and recovery clusters (KSA = cluster name), the OpenBao source and target backup jobs (KSA = `<vault>-backup`), the MongoDB lanes' backup ServiceAccount (`e2e-mdb-gke/e2e-mdb-gke-backup`) and the Percona operator's own (`psmdb-operator-system/e2e-psmdb-op-for-mongodb-psmdb-operator`, the operator kind's outputs). The MongoDB lanes that back up or restore keylessly install that operator through the substitute `catalog/kubernetes/kubernetesmongodbrestore/e2e/prerequisites/kubernetesperconamongooperator.gke.yaml`, which carries its workload identity: the operator reads the bucket to check a backup before a restore and to delete a backup's data |
 | `manifests/03-backup-bucket.yaml` | The GCS `GcpGcsBucket`, every backup identity granted `objectAdmin` AND `legacyBucketReader` |
 | `manifests/04-r2-backup-store.yaml` | The Cloudflare R2 side: a `CloudflareR2Bucket` and a `CloudflareAccountApiToken` scoped to it with `Workers R2 Storage Bucket Item Write` — the `r2` arms archive here |
 | `manifests/05-openbao-unseal.yaml` | The OpenBao seal set: the server identity `GcpServiceAccount`, its bindings on both vaults' ServiceAccounts (KSA = vault name), a `GcpKmsKeyRing` (permanent by GCP design, fixed name), a `GcpKmsKey` named by the bootstrap's batch id (a destroyed key's name is never reusable), and the two `GcpKmsKeyIamMember`s a seal needs — `cryptoKeyEncrypterDecrypter` to use the key and `cloudkms.viewer` to read it (the server checks the key exists when it configures its seal at start) |
@@ -92,13 +92,13 @@ writes its own kubeconfig and an inherited one changes what the lanes target.
 env -u KUBECONFIG ./gcp-gke/bootstrap.sh
 source ~/.planton-e2e/planton-e2e-gke/env.sh
 go test -tags=e2e -timeout=60m -v -count=1 -run 'TestKubernetesPostgres_' ./e2e/
-go test -tags=e2e -timeout=60m -v -count=1 -run 'TestKubernetesMongodb_' ./e2e/
+go test -tags=e2e -timeout=60m -v -count=1 -run 'TestKubernetesMongodb(Restore|Backup)?_' ./e2e/
 go test -tags=e2e -timeout=90m -v -count=1 -run 'TestKubernetesOpenBao_' ./e2e/
 ./gcp-gke/teardown.sh && ./gcp-gke/audit.sh
 ```
 
 The env file publishes `PLANTON_E2E_GKE_*`: the GCS bucket, the backup
-identities' emails, the R2 side (`_R2_ACCOUNT_ID`, `_R2_BUCKET`,
+identities' emails (`_MONGO_BACKUP_GSA`, `_MONGO_OPERATOR_GSA` among them), the R2 side (`_R2_ACCOUNT_ID`, `_R2_BUCKET`,
 `_R2_JURISDICTION`, `_R2_ACCESS_KEY_ID`, `_R2_SECRET_ACCESS_KEY`), and the
 OpenBao seal set (`_OPENBAO_BACKUP_GSA`, `_OPENBAO_UNSEAL_GSA`,
 `_OPENBAO_KEY_RING`, `_OPENBAO_CRYPTO_KEY`, `_BATCH_ID`). The set lane

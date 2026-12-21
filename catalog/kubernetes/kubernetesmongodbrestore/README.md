@@ -17,7 +17,7 @@ The run starts only once the target cluster is ready, because the KubernetesMong
 | Setting | What it decides |
 |---|---|
 | `clusterName` | The cluster to restore into (a KubernetesMongodb reference). |
-| `backupName` | A backup the cluster knows, by its PerconaServerMongoDBBackup name. |
+| `backupName` | A backup the cluster knows: a reference to a `KubernetesMongodbBackup`, or a scheduled backup's name as a value. |
 | `backupSource` | A backup's location in storage: its `type` and `destination` (`gs://...`, `s3://...`). |
 | `pitr` | Replay the oplog to a `date` (UTC, `YYYY-MM-DD HH:MM:SS`) or to the `latest` chunk. |
 

@@ -1,0 +1,24 @@
+# THE DELETE PROOF on kind: a backup that keeps percona.com/delete-backup to
+# the end. After the destroy, the cluster's PBM lists no backup: the operator
+# deleted the data from MinIO with the object.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-backup-delete
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-minio-keys.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-cluster.yaml"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  finalizers:
+    - percona.com/delete-backup
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  type: logical

@@ -40,7 +40,8 @@ const (
 // with
 // `kubectl get perconaservermongodbrestore -n <namespace>`.
 //
-// Name the backup (`backupName`), or point at it in storage (`backupSource`
+// Name the backup (`backupName`, usually a reference to a
+// KubernetesMongodbBackup), or point at it in storage (`backupSource`
 // with its destination). With point-in-time recovery on, `pitr` replays the
 // oplog up to a moment or to the latest chunk. The cluster must be ready
 // first,
@@ -55,11 +56,15 @@ type KubernetesMongodbRestoreSpec struct {
 	// The cluster to restore into. A KubernetesMongodb by default (its
 	// `cluster_name`).
 	ClusterName *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=cluster_name,json=clusterName,proto3" json:"cluster_name,omitempty"`
-	// A backup the cluster knows, by its PerconaServerMongoDBBackup name. List
-	// them, newest last, with `kubectl get psmdb-backup -n <namespace>
-	// --sort-by=.status.completed`; a scheduled task's backups are named after
-	// the task and the time.
-	BackupName string `protobuf:"bytes,3,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
+	// A backup the cluster knows, by its PerconaServerMongoDBBackup name. A
+	// KubernetesMongodbBackup by default (its `backup_name`): declare the
+	// backup and reference it, and the restore starts once that backup is
+	// ready (Percona waits for it, and fails the run if the backup failed).
+	// For a scheduled task's backup, give its name as a value: list them,
+	// newest last, with `kubectl get psmdb-backup -n <namespace>
+	// --sort-by=.status.completed`; they are named after the task and the
+	// time.
+	BackupName *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
 	// A backup's location in storage, for a backup the cluster does not know
 	// (another cluster's, or one taken before a rebuild): its `type`,
 	// `destination` (`s3://bucket/prefix/<time>`, `gs://...`, `azure://...`)
@@ -123,11 +128,11 @@ func (x *KubernetesMongodbRestoreSpec) GetClusterName() *v1.StringValueOrRef {
 	return nil
 }
 
-func (x *KubernetesMongodbRestoreSpec) GetBackupName() string {
+func (x *KubernetesMongodbRestoreSpec) GetBackupName() *v1.StringValueOrRef {
 	if x != nil {
 		return x.BackupName
 	}
-	return ""
+	return nil
 }
 
 func (x *KubernetesMongodbRestoreSpec) GetBackupSource() *kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus {
@@ -169,11 +174,12 @@ var File_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto protore
 
 const file_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"?catalog/kubernetes/kubernetesmongodbrestore/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/percona_mongodb_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf3\b\n" +
+	"?catalog/kubernetes/kubernetesmongodbrestore/v1alpha1/spec.proto\x128dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a,catalog/kubernetes/percona_mongodb_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x91\n" +
+	"\n" +
 	"\x1cKubernetesMongodbRestoreSpec\x12\x9d\x01\n" +
 	"\tnamespace\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefBK\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.name\xa2\xd4a\x0e\b\xa0\x1f\x12\tspec.name\xa2\xd4a\x1d\b\x8a \x12\x18status.outputs.namespaceR\tnamespace\x12\x85\x01\n" +
-	"\fcluster_name\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xa7\x1d\x01\x88\xd4a\x8a \x92\xd4a\x1bstatus.outputs.cluster_nameR\vclusterName\x12%\n" +
-	"\vbackup_name\x18\x03 \x01(\tB\x04\x88\xa7\x1d\x01R\n" +
+	"\fcluster_name\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xa7\x1d\x01\x88\xd4a\x8a \x92\xd4a\x1bstatus.outputs.cluster_nameR\vclusterName\x12|\n" +
+	"\vbackup_name\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\x88\xa7\x1d\x01\x88\xd4a\xf2 \x92\xd4a\x1astatus.outputs.backup_nameR\n" +
 	"backupName\x12~\n" +
 	"\rbackup_source\x18\x04 \x01(\v2S.dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatusB\x04\x88\xa7\x1d\x01R\fbackupSource\x12!\n" +
 	"\fstorage_name\x18\x05 \x01(\tR\vstorageName\x12[\n" +
@@ -182,8 +188,8 @@ const file_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto_rawDe
 	"\x11replset_remapping\x18\b \x03(\v2l.dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.ReplsetRemappingEntryR\x10replsetRemapping\x1aC\n" +
 	"\x15ReplsetRemappingEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbb\x01\xbaH\xb7\x01\x1a\xb4\x01\n" +
-	"\x0erestore.source\x12oName what to restore: backupName (a backup the cluster knows) or backupSource (a backup's location in storage).\x1a1this.backup_name != '' || has(this.backup_source)B\xc2\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x82\x02\xbaH\xfe\x01\x1a\xfb\x01\n" +
+	"\x0erestore.source\x12oName what to restore: backupName (a backup the cluster knows) or backupSource (a backup's location in storage).\x1ax(has(this.backup_name) && (this.backup_name.value != '' || has(this.backup_name.value_from))) || has(this.backup_source)B\xc2\x03\n" +
 	"<com.dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1B\tSpecProtoP\x01Zrgithub.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodbrestore/v1alpha1;kubernetesmongodbrestorev1alpha1\xa2\x02\x04DPKK\xaa\x028Dev.Planton.Kubernetes.Kubernetesmongodbrestore.V1alpha1\xca\x028Dev\\Planton\\Kubernetes\\Kubernetesmongodbrestore\\V1alpha1\xe2\x02DDev\\Planton\\Kubernetes\\Kubernetesmongodbrestore\\V1alpha1\\GPBMetadata\xea\x02<Dev::Planton::Kubernetes::Kubernetesmongodbrestore::V1alpha1b\x06proto3"
 
 var (
@@ -210,15 +216,16 @@ var file_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto_goTypes
 var file_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto_depIdxs = []int32{
 	2, // 0: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.namespace:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	2, // 1: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.cluster_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3, // 2: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.backup_source:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus
-	4, // 3: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.pitr:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPITRestoreSpec
-	5, // 4: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.selective:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSelectiveRestoreOpts
-	1, // 5: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.replset_remapping:type_name -> dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.ReplsetRemappingEntry
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	2, // 2: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.backup_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3, // 3: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.backup_source:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus
+	4, // 4: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.pitr:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiPITRestoreSpec
+	5, // 5: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.selective:type_name -> dev.planton.kubernetes.KubernetesPerconaMongodbApiSelectiveRestoreOpts
+	1, // 6: dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.replset_remapping:type_name -> dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.ReplsetRemappingEntry
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesmongodbrestore_v1alpha1_spec_proto_init() }

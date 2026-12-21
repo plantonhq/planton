@@ -1,0 +1,69 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: kubernetesmongodbbackup
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: not_applicable
+      notes: The backup rests in the cluster's backup storage, whose encryption (the bucket's, or server-side encryption on the storage block) the KubernetesMongodb's backup.storages decide.
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: See enc-at-rest; customer-managed keys are set on the storage the cluster declares.
+    - control_id: enc-in-transit
+      status: not_applicable
+      notes: The backup agents write over the storage's own TLS endpoint, configured on the cluster's backup storage.
+    - control_id: no-public-access
+      status: not_applicable
+      notes: A backup exposes nothing; the bucket's access is the storage's.
+    - control_id: restricted-ingress
+      status: not_applicable
+      notes: A backup opens no network surface.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: A backup serves no HTTP traffic.
+    - control_id: rbac
+      status: not_applicable
+      notes: Who may take or delete a backup is the namespace's Kubernetes RBAC on perconaservermongodbbackups.
+    - control_id: workload-identity
+      status: not_applicable
+      notes: The backup is written as the cluster's backup agents, whose identity the KubernetesMongodb's storages and serviceAccountName decide (keyless on GKE and EKS); deleting a backup's data runs as the KubernetesPerconaMongoOperator's own identity.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: A backup authenticates nowhere of its own.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: The component has no sign-in.
+    - control_id: audit-logging
+      status: not_applicable
+      notes: Creating or deleting a backup is a Kubernetes API operation, captured by the cluster's audit policy; the backup's outcome is its status.
+    - control_id: monitoring-integration
+      status: not_applicable
+      notes: The backup's progress is its status (state, destination, error); the cluster's PMM sees the backup's load.
+    - control_id: backup-recovery
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: This kind is a backup of the cluster, taken when it is declared; a KubernetesMongodbRestore restores it by reference.
+    - control_id: backup-retention-policy
+      status: configurable
+      field_path: finalizers
+      evidence:
+        type: spec_default
+        reference: finalizers -- unset keeps the backup's data in storage after the resource is deleted; percona.com/delete-backup deletes it with the resource. Scheduled retention is the cluster's backup.tasks.
+    - control_id: multi-zone-ha
+      status: not_applicable
+      notes: A backup is taken once; availability is the storage's and the cluster's.
+    - control_id: deletion-protection
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: Deleting the resource deletes only the backup object; the data stays in storage unless the resource lists percona.com/delete-backup.
+    - control_id: managed-patching
+      status: not_applicable
+      notes: A backup has no software of its own to patch.

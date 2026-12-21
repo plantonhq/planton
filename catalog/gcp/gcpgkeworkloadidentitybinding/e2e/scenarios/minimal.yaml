@@ -20,5 +20,7 @@ spec:
       kind: GcpServiceAccount
       name: planton-oss-e2e-gsa-wib-prereq
       fieldPath: status.outputs.email
-  ksaNamespace: e2e-${E2E_RUN_ID}
-  ksaName: workload-sa
+  ksaNamespace:
+    value: e2e-${E2E_RUN_ID}
+  ksaName:
+    value: workload-sa

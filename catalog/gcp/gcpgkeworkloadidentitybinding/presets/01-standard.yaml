@@ -7,5 +7,15 @@ spec:
     value: "<gcp-project-id>"
   serviceAccountEmail:
     value: "<gsa-email>"
-  ksaNamespace: <kubernetes-namespace>
-  ksaName: <kubernetes-service-account>
+  # The Kubernetes ServiceAccount the pods run as: the KubernetesServiceAccount
+  # that carries the matching workload identity, by reference.
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: <kubernetes-service-account>
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: <kubernetes-service-account>
+      fieldPath: status.outputs.service_account_name

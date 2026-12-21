@@ -1,0 +1,25 @@
+# THE BACKUP PROOF on kind, act two: the same backup with another
+# compression. The operator never re-reads a backup's spec, so the change
+# replaces the object: the verifier sees a new object under the same name,
+# ready. Not a scenario of its own (the second-act annotation keeps discovery
+# from running it as a lane).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-backup
+  annotations:
+    planton.dev/e2e-second-act: minimal.yaml
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  type: logical
+  compressionType: zstd

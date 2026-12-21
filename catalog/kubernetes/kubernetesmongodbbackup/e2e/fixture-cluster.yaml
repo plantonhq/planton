@@ -1,0 +1,49 @@
+# The cluster the backup lanes back up: a one-member development cluster
+# with one S3 storage on the in-cluster MinIO, under a prefix of its own per
+# run, and no scheduled tasks or point-in-time recovery, so every backup PBM
+# lists after a lane is one the lane's KubernetesMongodbBackup took.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: e2e-mdb-backup-src
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-backup-ns
+      fieldPath: spec.name
+  unsafeFlags:
+    replsetSize: true
+  replsets:
+    - name: rs0
+      size: 1
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 1Gi
+  backup:
+    enabled: true
+    storages:
+      minio:
+        type: s3
+        main: true
+        s3:
+          bucket: mongo-backups
+          region: us-east-1
+          prefix: backup/${E2E_RUN_ID}
+          endpointUrl: http://minio.e2e-mongodb-minio.svc.cluster.local:9000
+          forcePathStyle: true
+          insecureSkipTLSVerify: true
+          credentialsSecret:
+            valueFrom:
+              kind: KubernetesSecret
+              name: e2e-mdb-backup-minio-keys
+              fieldPath: status.outputs.secret_name

@@ -33,8 +33,8 @@ func baseBinding() *GcpGkeWorkloadIdentityBinding {
 		Spec: &GcpGkeWorkloadIdentityBindingSpec{
 			ProjectId:           literal("test-project-123"),
 			ServiceAccountEmail: literal("cert-manager@test-project-123.iam.gserviceaccount.com"),
-			KsaNamespace:        "cert-manager",
-			KsaName:             "cert-manager",
+			KsaNamespace:        literal("cert-manager"),
+			KsaName:             literal("cert-manager"),
 		},
 	}
 }
@@ -47,9 +47,26 @@ var _ = ginkgo.Describe("GcpGkeWorkloadIdentityBindingSpec Validation Tests", fu
 			gomega.Expect(protovalidate.Validate(baseBinding())).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept the ServiceAccount by reference to the kind that owns it", func() {
+			input := baseBinding()
+			input.Spec.KsaNamespace = &foreignkeyv1.StringValueOrRef{
+				LiteralOrRef: &foreignkeyv1.StringValueOrRef_ValueFrom{ValueFrom: &foreignkeyv1.ValueFromRef{
+					Name:      "psmdb-operator",
+					FieldPath: "status.outputs.namespace",
+				}},
+			}
+			input.Spec.KsaName = &foreignkeyv1.StringValueOrRef{
+				LiteralOrRef: &foreignkeyv1.StringValueOrRef_ValueFrom{ValueFrom: &foreignkeyv1.ValueFromRef{
+					Name:      "psmdb-operator",
+					FieldPath: "status.outputs.service_account_name",
+				}},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a KSA name with dots (DNS subdomain rules)", func() {
 			input := baseBinding()
-			input.Spec.KsaName = "workload.v2"
+			input.Spec.KsaName = literal("workload.v2")
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
@@ -65,8 +82,8 @@ var _ = ginkgo.Describe("GcpGkeWorkloadIdentityBindingSpec Validation Tests", fu
 
 		ginkgo.It("should accept single-character namespace and name", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = "a"
-			input.Spec.KsaName = "b"
+			input.Spec.KsaNamespace = literal("a")
+			input.Spec.KsaName = literal("b")
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 	})
@@ -87,43 +104,43 @@ var _ = ginkgo.Describe("GcpGkeWorkloadIdentityBindingSpec Validation Tests", fu
 
 		ginkgo.It("should reject a missing ksa_namespace", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = ""
+			input.Spec.KsaNamespace = nil
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject a missing ksa_name", func() {
 			input := baseBinding()
-			input.Spec.KsaName = ""
+			input.Spec.KsaName = nil
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject an uppercase namespace (RFC 1123 label)", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = "CertManager"
+			input.Spec.KsaNamespace = literal("CertManager")
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject a namespace with dots (labels take no dots)", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = "kube.system"
+			input.Spec.KsaNamespace = literal("kube.system")
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject a namespace ending with a hyphen", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = "cert-manager-"
+			input.Spec.KsaNamespace = literal("cert-manager-")
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject a namespace longer than 63 characters", func() {
 			input := baseBinding()
-			input.Spec.KsaNamespace = "a123456789a123456789a123456789a123456789a123456789a123456789abcd"
+			input.Spec.KsaNamespace = literal("a123456789a123456789a123456789a123456789a123456789a123456789abcd")
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject a KSA name with underscores", func() {
 			input := baseBinding()
-			input.Spec.KsaName = "cert_manager"
+			input.Spec.KsaName = literal("cert_manager")
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 

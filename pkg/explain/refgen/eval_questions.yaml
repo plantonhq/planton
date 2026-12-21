@@ -453,7 +453,7 @@ questions:
         pattern: '## Disaster recovery on GKE: the resource set'
       - kind: KubernetesPlantonPlatform
         file: GUIDE.md
-        pattern: 'ksaName: planton-openbao'
+        pattern: 'value: planton-openbao'
       - kind: KubernetesPlantonPlatform
         file: GUIDE.md
         pattern: 'the seal key and the archive bucket are different blast radii'
@@ -864,7 +864,8 @@ questions:
       catalog cluster, and separately to migrate a self-run MongoDB into
       one without downtime. Which kinds do each, and how does each end?
     answer: >
-      KubernetesMongodbRestore restores a backup (backupName, or
+      KubernetesMongodbRestore restores a backup (backupName, a reference to
+      a KubernetesMongodbBackup or a scheduled backup's name, or
       backupSource with its destination, optionally pitr) into a
       KubernetesMongodb; a changed spec is a new run, and the outcome is the
       run's status. KubernetesMongodbClusterSync copies and follows a live
@@ -882,3 +883,33 @@ questions:
       - kind: KubernetesMongodbClusterSync
         file: reference.md
         pattern: 'finalized'
+
+  - id: q35
+    class: composition
+    question: >
+      Before a schema migration, an engineer wants a backup of a catalog
+      MongoDB taken now, a way back if the migration goes wrong, and the
+      backup's data deleted from the bucket once they remove it. What do
+      they declare, and when is the backup safe?
+    answer: >
+      A KubernetesMongodbBackup referencing the KubernetesMongodb
+      (clusterName) and one of its backup.storages (storageName), with
+      finalizers: [percona.com/delete-backup] so deleting the resource
+      deletes the data; without it the data stays. The apply does not wait:
+      the backup is safe when its status.state is ready (kubectl get
+      psmdb-backup). The way back is a KubernetesMongodbRestore whose
+      backupName references the backup's backup_name output; Percona starts
+      it only once the backup is ready. The backup keeps its own name, so
+      taking it again never re-runs the restore.
+    checks:
+      - provider: kubernetes
+        pattern: 'KubernetesMongodbBackup'
+      - kind: KubernetesMongodbBackup
+        file: reference.md
+        pattern: 'percona\.com/delete-backup'
+      - kind: KubernetesMongodbBackup
+        file: reference.md
+        pattern: 'status\.outputs\.backup_name'
+      - kind: KubernetesMongodbRestore
+        file: reference.md
+        pattern: 'KubernetesMongodbBackup'

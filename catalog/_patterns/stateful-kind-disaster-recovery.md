@@ -8,6 +8,8 @@ kinds:
   - KubernetesPostgres
   - KubernetesMongodb
   - KubernetesMongodbRestore
+  - KubernetesMongodbBackup
+  - KubernetesPerconaMongoOperator
   - KubernetesOpenBao
   - KubernetesPlantonPlatform
   - KubernetesStigmer
@@ -273,8 +275,17 @@ spec:
       kind: GcpServiceAccount
       name: openbao-backup
       fieldPath: status.outputs.email
-  ksaNamespace: openbao
-  ksaName: openbao-backup
+  # The backup job's ServiceAccount, as the vault names it (<name>-backup).
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesOpenBao
+      name: openbao
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesOpenBao
+      name: openbao
+      fieldPath: status.outputs.backup_service_account_name
 ```
 
 Three rules ride with the set:
@@ -284,19 +295,29 @@ Three rules ride with the set:
   carries `storage.buckets.get`, which rclone, Barman Cloud, and the storage
   clients exercise on the bucket before they write. With the first role
   alone the first backup fails on the bucket-level GET, not on the object.
-- **The binding names the ServiceAccount the KIND renders**, and each kind
-  renders a different one: OpenBao's backup job runs as `<name>-backup` in
-  the vault's namespace; CloudNativePG names the instance ServiceAccount
-  after the Cluster, so PostgreSQL's binding uses the database's own name.
-  A restore target is another instance with another ServiceAccount and needs
-  its own binding on the same identity.
-- **MongoDB binds a ServiceAccount the cluster names.** Percona's cluster
-  takes a ServiceAccount by name on each pod group, so the set adds a
-  `KubernetesServiceAccount` whose workload identity is the store's identity,
-  the binding is on that ServiceAccount, and the cluster's `gcs` storage says
-  `keyless: true` with `serviceAccountName` on every data-bearing group. The
-  operator reads the store too (it checks a backup before a restore and
-  deletes old ones), so its own identity needs the bucket as well.
+- **The binding references the ServiceAccount the KIND renders**, and each
+  kind renders a different one. OpenBao's backup job runs as `<name>-backup`
+  in the vault's namespace, which the vault exports
+  (`backup_service_account_name`), so the binding references it.
+  CloudNativePG names the instance ServiceAccount after the Cluster and
+  PostgreSQL exports no ServiceAccount output, so PostgreSQL's binding gives
+  the database's own name as a value. A restore target is another instance
+  with another ServiceAccount and needs its own binding on the same
+  identity.
+- **MongoDB binds a ServiceAccount the cluster names, and the operator's
+  own.** Percona's cluster takes a ServiceAccount by name on each pod group,
+  so the set adds a `KubernetesServiceAccount` whose workload identity is
+  the store's identity, the binding references that ServiceAccount, and the
+  cluster's `gcs` storage says `keyless: true` with `serviceAccountName` on
+  every data-bearing group. The operator reads the store too: it checks a
+  backup exists before a restore, and deletes a backup's data when its
+  `KubernetesMongodbBackup` lists `percona.com/delete-backup`. So the
+  `KubernetesPerconaMongoOperator` carries a workload identity of its own (a
+  second keyless `GcpServiceAccount`, which the bucket also grants), and its
+  binding references the operator's `namespace` and `service_account_name`
+  outputs. Without it a keyless restore fails the operator's check before it
+  starts. The operator serves every cluster it watches, so its identity is
+  one per operator, granted on each cluster's bucket.
 
 The vault's `04-gke-ha-gcs-backups` preset is the instance on this set; its
 guide embeds the Cloud KMS seal set beside it (a declared restore needs the
@@ -376,7 +397,9 @@ a KubernetesMongodbRestore's run are each named by a hash of the declaration: a
 changed declaration is a new restore, and a deleted object is recreated on
 the next apply and restores AGAIN over whatever the instance has written
 since — change the declaration to restore deliberately; never delete the
-object to "clean up". PostgreSQL's recovery is the cluster's bootstrap: it
+object to "clean up". A KubernetesMongodbBackup, the backup taken before a
+change, keeps its resource's name instead, so a restore that references it
+never runs again because the backup was taken again. PostgreSQL's recovery is the cluster's bootstrap: it
 runs once, when the cluster is first created, and a second recovery is a
 second cluster.
 

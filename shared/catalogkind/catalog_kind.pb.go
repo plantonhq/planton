@@ -2531,6 +2531,12 @@ const (
 	// KubernetesStigmer installs the Stigmer operator and declares the one
 	// Stigmer it reconciles, so it carries no prerequisite.
 	CatalogKind_KubernetesStigmer CatalogKind = 4200
+	// 4210–4239: Kubernetes data platforms, continued (the data platforms
+	// sub-band 4100–4129 is full).
+	// KubernetesMongodbBackup is the Percona Operator for MongoDB's on-demand
+	// backup. The operator installs its definition, so it is the prerequisite;
+	// the KubernetesMongodb it backs up is a reference.
+	CatalogKind_KubernetesMongodbBackup CatalogKind = 4210
 	// 5000–5999: DigitalOcean resources
 	CatalogKind_DigitalOceanApp               CatalogKind = 5000
 	CatalogKind_DigitalOceanBucket            CatalogKind = 5001
@@ -3605,6 +3611,7 @@ var (
 		4192:  "KubernetesAgentSubstrateSandboxConfig",
 		4193:  "KubernetesAgentSubstrateCsiDriverConfig",
 		4200:  "KubernetesStigmer",
+		4210:  "KubernetesMongodbBackup",
 		5000:  "DigitalOceanApp",
 		5001:  "DigitalOceanBucket",
 		5002:  "DigitalOceanContainerRegistry",
@@ -4461,6 +4468,7 @@ var (
 		"KubernetesAgentSubstrateSandboxConfig":          4192,
 		"KubernetesAgentSubstrateCsiDriverConfig":        4193,
 		"KubernetesStigmer":                              4200,
+		"KubernetesMongodbBackup":                        4210,
 		"DigitalOceanApp":                                5000,
 		"DigitalOceanBucket":                             5001,
 		"DigitalOceanContainerRegistry":                  5002,
@@ -5046,7 +5054,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x1cKubernetesManifestProjection\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*\xae\x9f\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*\xa3\xa0\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5863,7 +5871,9 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"k8sasubcsi:\x02\xde B\x1d\n" +
 	"\n" +
 	"ate.dev/v1\x12\x0fCSIDriverConfigP\x91\x03\x123\n" +
-	"\x11KubernetesStigmer\x10\xe8 \x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8sstgP\x92\x03\x120\n" +
+	"\x11KubernetesStigmer\x10\xe8 \x1a\x1b\xa2\xf7\x04\x17\b\x13\x12\bv1alpha1\"\x06k8sstgP\x92\x03\x12s\n" +
+	"\x17KubernetesMongodbBackup\x10\xf2 \x1aU\xa2\xf7\x04Q\b\x13\x12\bv1alpha1\"\bk8smdbbk:\x02\x89 B2\n" +
+	"\x14psmdb.percona.com/v1\x12\x1aPerconaServerMongoDBBackupP\x92\x03\x120\n" +
 	"\x0fDigitalOceanApp\x10\x88'\x1a\x1a\xa2\xf7\x04\x16\b\x11\x12\bv1alpha1\"\x05doappP\xf6\x03\x123\n" +
 	"\x12DigitalOceanBucket\x10\x89'\x1a\x1a\xa2\xf7\x04\x16\b\x11\x12\bv1alpha1\"\x05dobktP\xf8\x03\x12=\n" +
 	"\x1dDigitalOceanContainerRegistry\x10\x8a'\x1a\x19\xa2\xf7\x04\x15\b\x11\x12\bv1alpha1\"\x04docrP\xfa\x03\x12=\n" +

@@ -68,12 +68,26 @@ spec:
       kind: GcpServiceAccount
       name: dns01-solver
       fieldPath: status.outputs.email
-  ksaNamespace: cert-manager
-  ksaName: cert-manager
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesCertManager
+      name: cert-manager
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesCertManager
+      name: cert-manager
+      fieldPath: status.outputs.service_account_name
 ```
 
-This grant allows pods using the `cert-manager` ServiceAccount in the
-`cert-manager` namespace to impersonate the referenced GSA.
+This grant allows pods running as cert-manager's own ServiceAccount to
+impersonate the referenced GSA. `ksaNamespace` and `ksaName` reference the
+resource that owns the ServiceAccount, so the principal follows it: a
+`KubernetesServiceAccount` by default, or a kind that creates and exports
+its own (the `KubernetesPerconaMongoOperator`, a `KubernetesOpenBao`'s
+backup job, cert-manager, external-dns, Velero, KEDA). A literal works too
+(`ksaNamespace: {value: cert-manager}`) and is checked against Kubernetes
+naming rules.
 
 ## Common Use Cases
 

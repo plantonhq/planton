@@ -51,6 +51,7 @@ var definitionOwners = map[string]definitionOwner{
 	"PerconaServerMongoDB":            {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
 	"PerconaServerMongoDBRestore":     {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
 	"PerconaServerMongoDBClusterSync": {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
+	"PerconaServerMongoDBBackup":      {kind: "KubernetesPerconaMongoOperator", versionField: "spec.chart_version"},
 }
 
 // KubernetesFieldNotInDefinition: the API server rejected a field of a custom

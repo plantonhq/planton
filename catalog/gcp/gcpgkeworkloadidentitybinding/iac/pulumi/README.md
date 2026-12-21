@@ -31,8 +31,10 @@ target:
       value: prod-project
     serviceAccountEmail:
       value: dns01-solver@prod-project.iam.gserviceaccount.com
-    ksaNamespace: cert-manager
-    ksaName: cert-manager
+    ksaNamespace:
+      value: cert-manager
+    ksaName:
+      value: cert-manager
 EOF
 )
 ```

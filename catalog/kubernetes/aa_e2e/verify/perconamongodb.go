@@ -52,6 +52,12 @@ type PsmdbClusterVerifier struct {
 	// NodeSpread asserts, after a restore, that the members landed on
 	// distinct nodes (a multi-node cluster's promise; kind has one node).
 	NodeSpread bool
+	// RolledBack proves an in-place restore by reference to a
+	// KubernetesMongodbBackup: the marker the scenario's setup script wrote
+	// after the backup was ready is gone, so the cluster went back to the
+	// backup. Without it, the proof reads the seeded markers back
+	// (psmdbRestoreMarkers).
+	RolledBack bool
 }
 
 // psmdbRestoreMarkers are the documents the restore scenario's seed script
@@ -148,6 +154,9 @@ restored:
 	}
 	fmt.Printf("  [verify] CREDENTIAL CONTINUITY: the source's databaseAdmin (from %s) authenticated against the restored set, primary %q\n", v.UsersSecretName, primary)
 
+	if v.RolledBack {
+		return v.proveRolledBack(ctx, kubeconfig, primary, user, password)
+	}
 	for _, marker := range psmdbRestoreMarkers {
 		out, err := v.mongosh(ctx, kubeconfig, primary, user, password,
 			fmt.Sprintf("print(db.getSiblingDB('e2e').dr_markers.countDocuments({_id: '%s'}));", marker))
@@ -187,6 +196,26 @@ func (v *PsmdbClusterVerifier) proveNodeSpread(ctx context.Context, kubeconfig s
 			v.Size, len(distinct), nodes)
 	}
 	fmt.Printf("  [verify] NODE SPREAD: %d members on %d distinct nodes %v\n", v.Size, len(distinct), nodes)
+	return nil
+}
+
+// psmdbAfterBackupMarker is the document the by-backup-reference scenario's
+// setup script wrote once the referenced backup was ready.
+const psmdbAfterBackupMarker = "marker-after-backup"
+
+// proveRolledBack asserts the restore took the cluster back to the backup:
+// the marker written after the backup was taken is gone.
+func (v *PsmdbClusterVerifier) proveRolledBack(ctx context.Context, kubeconfig, primary, user, password string) error {
+	out, err := v.mongosh(ctx, kubeconfig, primary, user, password,
+		fmt.Sprintf("print(db.getSiblingDB('e2e').dr_markers.countDocuments({_id: '%s'}));", psmdbAfterBackupMarker))
+	if err != nil {
+		return errors.Wrapf(err, "reading %s from the restored set", psmdbAfterBackupMarker)
+	}
+	lines := strings.Fields(strings.TrimSpace(out))
+	if len(lines) == 0 || lines[len(lines)-1] != "0" {
+		return errors.Errorf("RESTORE PROOF failed: %s, written after the backup, survived the restore (got %q) -- the cluster did not go back to the backup", psmdbAfterBackupMarker, strings.TrimSpace(out))
+	}
+	fmt.Printf("  [verify] RESTORE PROOF: %s is gone -- the cluster went back to the referenced backup\n", psmdbAfterBackupMarker)
 	return nil
 }
 

@@ -465,14 +465,27 @@ func GetVerifierFromManifest(manifestPath string) (ResourceVerifier, error) {
 		}, nil
 
 	// A restore run into a Percona MongoDB cluster: the run reaches ready
-	// and the seeded markers read back through the restored set; on a
-	// multi-node cluster (the gke- scenarios) its members spread across
-	// nodes.
+	// and the seeded markers read back through the restored set (or, for
+	// the in-place restore by reference to a KubernetesMongodbBackup, the
+	// marker written after the backup is gone); on a multi-node cluster
+	// (the gke- scenarios) its members spread across nodes.
 	case "kubernetesmongodbrestore":
 		return &PsmdbRestoreVerifier{
 			Namespace:    info.Namespace,
 			ResourceName: info.Name,
 			NodeSpread:   strings.Contains(manifestPath, "gke-"),
+			RolledBack:   strings.Contains(manifestPath, "by-backup-reference"),
+		}, nil
+
+	// An on-demand backup of a Percona MongoDB cluster: it reaches ready with
+	// a destination; a second act proves a spec change replaces it and a
+	// finalizer change keeps it; after the destroy, the cluster's PBM proves
+	// the data stayed, or went with percona.com/delete-backup.
+	case "kubernetesmongodbbackup":
+		return &PsmdbBackupVerifier{
+			Namespace:    info.Namespace,
+			Name:         info.Name,
+			ManifestPath: manifestPath,
 		}, nil
 
 	// A live migration into a Percona MongoDB cluster: the sync copies the

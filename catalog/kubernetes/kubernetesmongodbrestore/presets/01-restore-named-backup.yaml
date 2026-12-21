@@ -14,5 +14,11 @@ spec:
       kind: KubernetesMongodb
       name: prod-mongo
       fieldPath: status.outputs.cluster_name
-  # A backup the cluster took: `kubectl get psmdb-backup -n prod-mongo`.
-  backupName: <backup-name>
+  # The KubernetesMongodbBackup to restore. Percona starts the run once that
+  # backup is ready. For a scheduled task's backup, write its name as
+  # `value:` instead (`kubectl get psmdb-backup -n prod-mongo`).
+  backupName:
+    valueFrom:
+      kind: KubernetesMongodbBackup
+      name: before-schema-v2
+      fieldPath: status.outputs.backup_name

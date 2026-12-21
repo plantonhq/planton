@@ -24,3 +24,14 @@ spec:
         - the dollar value of this capacity is the target cluster's node economics
         - the MongoDB clusters this operator reconciles reserve their own capacity -- each rides its KubernetesMongodb resource
       notes: extra operator replicas are leader-elected warm standbys shortening operator failover -- they add standby capacity, not reconciliation throughput
+    - preset: 02-gke-workload-identity
+      capacity_footprint:
+        cpu_requests: 100m
+        memory_requests: 128Mi
+        cpu_limits: "1"
+        memory_limits: 512Mi
+        basis: 1 operator replica x (100m CPU / 128Mi memory requests, 1 CPU / 512Mi limits)
+      exclusions:
+        - the dollar value of this capacity is the target cluster's node economics
+        - the MongoDB clusters this operator reconciles reserve their own capacity -- each rides its KubernetesMongodb resource
+      notes: extra operator replicas are leader-elected warm standbys shortening operator failover -- they add standby capacity, not reconciliation throughput

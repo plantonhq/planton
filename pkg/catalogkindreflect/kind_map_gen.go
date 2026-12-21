@@ -783,6 +783,7 @@ import (
 	kubernetesmetricsserverv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmetricsserver/v1alpha1"
 	kubernetesmlflowv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmlflow/v1alpha1"
 	kubernetesmongodbv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodb/v1alpha1"
+	kubernetesmongodbbackupv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodbbackup/v1alpha1"
 	kubernetesmongodbclustersyncv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodbclustersync/v1alpha1"
 	kubernetesmongodbrestorev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmongodbrestore/v1alpha1"
 	kubernetesmysqlv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesmysql/v1alpha1"
@@ -1672,6 +1673,7 @@ var ProviderKubernetesMap = map[catalogkind.CatalogKind]proto.Message{
 	catalogkind.CatalogKind_KubernetesMetricsServer:                 &kubernetesmetricsserverv1alpha1.KubernetesMetricsServer{},
 	catalogkind.CatalogKind_KubernetesMlflow:                        &kubernetesmlflowv1alpha1.KubernetesMlflow{},
 	catalogkind.CatalogKind_KubernetesMongodb:                       &kubernetesmongodbv1alpha1.KubernetesMongodb{},
+	catalogkind.CatalogKind_KubernetesMongodbBackup:                 &kubernetesmongodbbackupv1alpha1.KubernetesMongodbBackup{},
 	catalogkind.CatalogKind_KubernetesMongodbClusterSync:            &kubernetesmongodbclustersyncv1alpha1.KubernetesMongodbClusterSync{},
 	catalogkind.CatalogKind_KubernetesMongodbRestore:                &kubernetesmongodbrestorev1alpha1.KubernetesMongodbRestore{},
 	catalogkind.CatalogKind_KubernetesMysql:                         &kubernetesmysqlv1alpha1.KubernetesMysql{},

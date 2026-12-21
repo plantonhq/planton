@@ -7,5 +7,7 @@ spec:
     value: test-gcp-project
   serviceAccountEmail:
     value: test-gsa@test-gcp-project.iam.gserviceaccount.com
-  ksaNamespace: cert-manager
-  ksaName: cert-manager
+  ksaNamespace:
+    value: cert-manager
+  ksaName:
+    value: cert-manager

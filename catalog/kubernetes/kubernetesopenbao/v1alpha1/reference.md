@@ -1547,10 +1547,10 @@ Keyless cloud identity for the backup job's ServiceAccount
 S3 (EKS IRSA), Google Cloud Storage (GKE Workload Identity), or
 Azure Blob (AKS Workload Identity) without stored keys. Pair with
 the store's `keyless: true`. The cloud-side binding names exactly
-that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding with
-`ksa_name` = `<name>-backup` and `ksa_namespace` = this namespace,
-one per OpenBao (a restore target is another OpenBao and needs its
-own). This is the JOB's identity; the server's identity for KMS
+that ServiceAccount: on GKE a GcpGkeWorkloadIdentityBinding whose
+`ksa_name` and `ksa_namespace` reference this resource's
+`backup_service_account_name` and `namespace` outputs, one per
+OpenBao (a restore target is another OpenBao and needs its own). This is the JOB's identity; the server's identity for KMS
 auto-unseal is declared on `auto_unseal` and `service_account`.
 
 ### spec.backup.workloadIdentity.gke
@@ -1911,6 +1911,9 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.backup_service_account_name` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
 | KubernetesMongodb | `spec.vault.endpointURL` | `status.outputs.api_endpoint` |
 
 ## See Also

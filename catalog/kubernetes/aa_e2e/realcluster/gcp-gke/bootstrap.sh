@@ -138,6 +138,7 @@ fi
 # The lanes read the outputs through env tokens. Emails and the bucket name
 # are deterministic from the manifests (every backup identity is keyless).
 mongo_gsa="planton-e2e-gke-mongo-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+mongo_operator_gsa="planton-e2e-gke-mongo-operator@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
 pg_gsa="planton-e2e-gke-pg-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
 openbao_backup_gsa="planton-e2e-gke-openbao-backup@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
 openbao_unseal_gsa="planton-e2e-gke-openbao-unseal@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
@@ -184,6 +185,7 @@ export PLANTON_E2E_GCP_REGION="${GCP_REGION}"
 export PLANTON_E2E_GKE_BACKUP_BUCKET="${bucket}"
 export PLANTON_E2E_GKE_PG_BACKUP_GSA="${pg_gsa}"
 export PLANTON_E2E_GKE_MONGO_BACKUP_GSA="${mongo_gsa}"
+export PLANTON_E2E_GKE_MONGO_OPERATOR_GSA="${mongo_operator_gsa}"
 export PLANTON_E2E_GKE_R2_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID}"
 export PLANTON_E2E_GKE_R2_BUCKET="${r2_bucket}"
 export PLANTON_E2E_GKE_R2_JURISDICTION="${r2_jurisdiction}"

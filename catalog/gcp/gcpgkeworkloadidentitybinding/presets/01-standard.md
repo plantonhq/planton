@@ -14,6 +14,7 @@ This preset creates a Workload Identity binding that allows a Kubernetes Service
 - **No service account key** -- Workload Identity eliminates the need for exported JSON keys, reducing secret sprawl
 - **One binding per KSA-GSA pair** -- each Kubernetes ServiceAccount maps to exactly one Google ServiceAccount
 - **Namespace-scoped** -- the binding is specific to a Kubernetes namespace, following least-privilege principles
+- **The ServiceAccount by reference** -- the namespace and name come from the KubernetesServiceAccount's outputs, so the principal follows the object. For a ServiceAccount another kind creates (the Percona MongoDB operator, OpenBao's backup job, cert-manager, external-dns), reference that kind instead
 
 ## Placeholders to Replace
 
@@ -21,5 +22,4 @@ This preset creates a Workload Identity binding that allows a Kubernetes Service
 |---|---|---|
 | `<gcp-project-id>` | GCP project hosting the GKE cluster | `GcpProject` outputs |
 | `<gsa-email>` | Email of the Google Service Account (e.g., `my-app@project.iam.gserviceaccount.com`) | `GcpServiceAccount` status outputs |
-| `<kubernetes-namespace>` | Kubernetes namespace where the KSA lives (e.g., `default`, `cert-manager`) | Your Kubernetes cluster |
-| `<kubernetes-service-account>` | Name of the Kubernetes ServiceAccount (e.g., `cert-manager`, `my-app`) | Your Kubernetes cluster |
+| `<kubernetes-service-account>` | The `KubernetesServiceAccount` resource the pods run as; the binding reads its namespace and name from its outputs | Your KubernetesServiceAccount's `metadata.name` |

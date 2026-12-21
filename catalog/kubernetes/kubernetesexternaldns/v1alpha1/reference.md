@@ -1035,6 +1035,15 @@ Fields that can point at another resource's outputs:
 | `spec.workloadIdentity.eks.roleArn` | AwsIamRole | `status.outputs.role_arn` |
 | `spec.workloadIdentity.aks.clientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
 
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
+
 ## See Also
 
 - [Overview](../README.md)

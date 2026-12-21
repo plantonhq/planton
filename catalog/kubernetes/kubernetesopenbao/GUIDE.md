@@ -333,11 +333,13 @@ spec:
       kind: GcpServiceAccount
       name: openbao-unseal
       fieldPath: status.outputs.email
-  ksaNamespace: openbao
+  ksaNamespace:
+    value: openbao
   # The chart names the server ServiceAccount after the release, so this is
   # the vault's metadata.name. A restore target is another vault and needs
   # its own binding on the same identity.
-  ksaName: openbao
+  ksaName:
+    value: openbao
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpKmsKeyRing

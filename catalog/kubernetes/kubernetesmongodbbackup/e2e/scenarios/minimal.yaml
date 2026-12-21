@@ -1,0 +1,26 @@
+# THE BACKUP PROOF on kind, act one: a logical backup of the fixture cluster
+# into the in-cluster MinIO, with no delete finalizer. The verifier waits for
+# the backup to reach ready with a destination. Act two
+# (minimal.to.yaml) changes its compression: the object is replaced under the
+# same name and a new backup is taken. After the destroy, the cluster's PBM
+# still lists both backups: without percona.com/delete-backup the data stays.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: e2e-mdb-backup
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-minio-keys.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-cluster.yaml"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  storageName: minio
+  type: logical

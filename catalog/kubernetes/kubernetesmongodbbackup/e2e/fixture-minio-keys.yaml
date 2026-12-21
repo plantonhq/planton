@@ -1,0 +1,17 @@
+# The MinIO keys the cluster's S3 storage reads (MinIO's well-known test
+# defaults; nothing here is a real secret).
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesSecret
+metadata:
+  name: e2e-mdb-backup-minio-keys
+spec:
+  name: e2e-mdb-backup-minio-keys
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: e2e-mdb-backup-ns
+      fieldPath: spec.name
+  opaque:
+    data:
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin

@@ -420,11 +420,13 @@ spec:
       kind: GcpServiceAccount
       name: planton-vault-unseal
       fieldPath: status.outputs.email
-  ksaNamespace: planton
+  ksaNamespace:
+    value: planton
   # The operator names the vault's ServiceAccount after its release,
   # "<platform>-openbao". A platform declared into a new cluster needs this
   # binding there too, before the platform.
-  ksaName: planton-openbao
+  ksaName:
+    value: planton-openbao
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpKmsKeyRing

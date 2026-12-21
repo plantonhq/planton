@@ -230,6 +230,8 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
 | KubernetesAgentSandbox | `spec.podTemplate.spec.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesAgentSandboxTemplate | `spec.podTemplate.spec.serviceAccountName` | `status.outputs.service_account_name` |
 | KubernetesAgentSubstrateWorkerPool | `spec.template.serviceAccountName` | `status.outputs.service_account_name` |

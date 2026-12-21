@@ -47,24 +47,100 @@ message GcpGkeWorkloadIdentityBindingSpec {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.email"
   ];
 
-  // Kubernetes namespace of the ServiceAccount running in the cluster.
-  // Validated as an RFC 1123 label — a typo here would otherwise produce a
+  // Kubernetes namespace of the ServiceAccount running in the cluster. A
+  // KubernetesServiceAccount by default (its `namespace` output); reference
+  // the kind that owns the ServiceAccount, the same one `ksaName` references,
+  // so the principal follows the object instead of a copied name. A literal
+  // is validated as an RFC 1123 label — a typo would otherwise produce a
   // syntactically valid but permanently broken principal.
-  string ksa_namespace = 3 [
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ksa_namespace = 3 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string = {
-      max_len: 63
-      pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.namespace",
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesServiceAccount
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesPerconaMongoOperator
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesOpenBao
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesVelero
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesExternalDns
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesCertManager
+      field_path: "status.outputs.namespace"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesKeda
+      field_path: "status.outputs.namespace"
+    },
+    (buf.validate.field).cel = {
+      id: "ksa_namespace.rfc1123_label"
+      message: "ksa_namespace must be an RFC 1123 label: lowercase letters, digits and '-', at most 63 characters, starting and ending with a letter or digit."
+      expression: "!has(this.value) || (this.value.size() <= 63 && this.value.matches('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'))"
     }
   ];
 
-  // Name of the Kubernetes ServiceAccount. Validated as an RFC 1123 DNS
-  // subdomain (Kubernetes object-name rules).
-  string ksa_name = 4 [
+  // Name of the Kubernetes ServiceAccount. A KubernetesServiceAccount by
+  // default (its `service_account_name` output). A ServiceAccount a kind
+  // creates itself is referenced on that kind: the
+  // KubernetesPerconaMongoOperator's own (`service_account_name`, named by
+  // its chart's naming rule), a KubernetesOpenBao's backup job
+  // (`backup_service_account_name`) or server (`service_account_name`), and
+  // the controllers of KubernetesVelero, KubernetesExternalDns,
+  // KubernetesCertManager and KubernetesKeda. A literal is validated as an
+  // RFC 1123 DNS subdomain (Kubernetes object-name rules).
+  dev.planton.shared.foreignkey.v1.StringValueOrRef ksa_name = 4 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string = {
-      max_len: 253
-      pattern: "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"
+    (dev.planton.shared.foreignkey.v1.default_kind) = KubernetesServiceAccount,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_account_name",
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesServiceAccount
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesPerconaMongoOperator
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesOpenBao
+      field_path: "status.outputs.backup_service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesOpenBao
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesVelero
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesExternalDns
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesCertManager
+      field_path: "status.outputs.service_account_name"
+    },
+    (dev.planton.shared.foreignkey.v1.candidate) = {
+      kind: KubernetesKeda
+      field_path: "status.outputs.operator_service_account_name"
+    },
+    (buf.validate.field).cel = {
+      id: "ksa_name.rfc1123_subdomain"
+      message: "ksa_name must be an RFC 1123 DNS subdomain: lowercase letters, digits, '-' and '.', at most 253 characters, starting and ending with a letter or digit."
+      expression: "!has(this.value) || (this.value.size() <= 253 && this.value.matches('^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$'))"
     }
   ];
 

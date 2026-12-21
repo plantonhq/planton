@@ -718,6 +718,7 @@ contained dev.planton.kubernetes.kubernetesmanifest.v1alpha1.KubernetesManifestS
 contained dev.planton.kubernetes.kubernetesmetricsserver.v1alpha1.KubernetesMetricsServerSpec.namespace -> KubernetesNamespace
 contained dev.planton.kubernetes.kubernetesmlflow.v1alpha1.KubernetesMlflowSpec.namespace -> KubernetesNamespace
 contained dev.planton.kubernetes.kubernetesmongodb.v1alpha1.KubernetesMongodbSpec.namespace -> KubernetesNamespace
+contained dev.planton.kubernetes.kubernetesmongodbbackup.v1alpha1.KubernetesMongodbBackupSpec.namespace -> KubernetesNamespace
 contained dev.planton.kubernetes.kubernetesmongodbclustersync.v1alpha1.KubernetesMongodbClusterSyncSpec.namespace -> KubernetesNamespace
 contained dev.planton.kubernetes.kubernetesmongodbrestore.v1alpha1.KubernetesMongodbRestoreSpec.namespace -> KubernetesNamespace
 contained dev.planton.kubernetes.kubernetesmysql.v1alpha1.KubernetesMysqlSpec.namespace -> KubernetesNamespace

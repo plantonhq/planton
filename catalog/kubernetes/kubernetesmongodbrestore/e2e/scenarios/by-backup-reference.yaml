@@ -1,0 +1,29 @@
+# THE RESTORE-BY-REFERENCE PROOF on kind: the undo for a bad change. A
+# KubernetesMongodbBackup of the cluster is declared; the setup script waits
+# for it to be ready, then writes a marker the backup cannot hold. The
+# restore references the backup by its output and restores the same cluster
+# in place. The verifier waits for the run to reach ready and asserts the
+# marker is gone: the cluster went back to the backup.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbRestore
+metadata:
+  name: e2e-mdb-restore-by-ref
+  annotations:
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesmongodb/e2e/fixture-minio.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-namespace.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-minio-keys.yaml,catalog/kubernetes/kubernetesmongodbbackup/e2e/fixture-cluster.yaml,catalog/kubernetes/kubernetesmongodbrestore/e2e/fixture-backup.yaml"
+    planton.dev/e2e-setup-script: "catalog/kubernetes/kubernetesmongodbrestore/e2e/scenarios/after-backup.setup.sh"
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: e2e-mdb-backup-src
+      fieldPath: status.outputs.cluster_name
+  backupName:
+    valueFrom:
+      kind: KubernetesMongodbBackup
+      name: e2e-mdb-restore-ref-backup
+      fieldPath: status.outputs.backup_name

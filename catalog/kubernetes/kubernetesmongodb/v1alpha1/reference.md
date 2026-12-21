@@ -31,8 +31,10 @@ KubernetesMongodbClusterSync) starts against a database that takes
 connections. A paused or unmanaged cluster never reports ready and is not
 waited on.
 
-Restoring a backup into the cluster is a KubernetesMongodbRestore, and
-migrating a live MongoDB into it is a KubernetesMongodbClusterSync.
+A backup taken at a moment you choose (before a migration) is a
+KubernetesMongodbBackup, restoring a backup into the cluster is a
+KubernetesMongodbRestore, and migrating a live MongoDB into it is a
+KubernetesMongodbClusterSync.
 
 ## Example
 
@@ -93157,6 +93159,8 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| KubernetesMongodbBackup | `spec.namespace` | `status.outputs.namespace` |
+| KubernetesMongodbBackup | `spec.clusterName` | `status.outputs.cluster_name` |
 | KubernetesMongodbClusterSync | `spec.namespace` | `status.outputs.namespace` |
 | KubernetesMongodbClusterSync | `spec.clusterName` | `status.outputs.cluster_name` |
 | KubernetesMongodbClusterSync | `spec.source.uri` | `status.outputs.connection_uri` |

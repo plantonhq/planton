@@ -27,5 +27,7 @@ The operator runs Percona ClusterSync for MongoDB (PCSM) beside the target. It c
 
 | Placeholder | Description |
 |---|---|
-| `<source-host-N>` | The source's member hosts. |
+| `<source-host-1>` | The source's first member host. |
+| `<source-host-2>` | The source's second member host. |
+| `<source-host-3>` | The source's third member host. |
 | `<source-replica-set>` | The source's replica set name. |

@@ -507,6 +507,7 @@ Fields on other kinds that can point at this resource:
 | KubernetesMetricsServer | `spec.namespace` | `spec.name` |
 | KubernetesMlflow | `spec.namespace` | `spec.name` |
 | KubernetesMongodb | `spec.namespace` | `spec.name` |
+| KubernetesMongodbBackup | `spec.namespace` | `spec.name` |
 | KubernetesMongodbClusterSync | `spec.namespace` | `spec.name` |
 | KubernetesMongodbRestore | `spec.namespace` | `spec.name` |
 | KubernetesMysql | `spec.namespace` | `spec.name` |

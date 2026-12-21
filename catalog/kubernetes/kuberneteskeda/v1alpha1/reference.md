@@ -723,6 +723,15 @@ Fields that can point at another resource's outputs:
 | `spec.certificates.certManagerIssuer.issuer.name` | KubernetesIssuer | `status.outputs.issuer_name` |
 | `spec.certificates.certManagerIssuer.clusterIssuer.name` | KubernetesClusterIssuer | `status.outputs.cluster_issuer_name` |
 
+## Referenced By
+
+Fields on other kinds that can point at this resource:
+
+| Kind | Field | Reads |
+|---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.operator_service_account_name` |
+
 ## See Also
 
 - [Overview](../README.md)

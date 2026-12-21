@@ -1,0 +1,20 @@
+# Full-surface manifest for the offline module proofs: every setting of a
+# PerconaServerMongoDBBackup, with the delete finalizer. An external (volume
+# snapshot) backup is the one type that takes volumeSnapshotClass.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: test-backup
+spec:
+  namespace:
+    value: test-mongodb-ns
+  finalizers:
+    - percona.com/delete-backup
+  clusterName:
+    value: test-mongodb
+  storageName: gcs
+  compressionType: zstd
+  compressionLevel: 3
+  type: external
+  volumeSnapshotClass: csi-snapclass
+  startingDeadlineSeconds: 300

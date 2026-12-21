@@ -48,8 +48,10 @@ const (
 // connections. A paused or unmanaged cluster never reports ready and is not
 // waited on.
 //
-// Restoring a backup into the cluster is a KubernetesMongodbRestore, and
-// migrating a live MongoDB into it is a KubernetesMongodbClusterSync.
+// A backup taken at a moment you choose (before a migration) is a
+// KubernetesMongodbBackup, restoring a backup into the cluster is a
+// KubernetesMongodbRestore, and migrating a live MongoDB into it is a
+// KubernetesMongodbClusterSync.
 type KubernetesMongodbSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The namespace the cluster runs in. A KubernetesNamespace by default.

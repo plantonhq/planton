@@ -42,8 +42,10 @@ spec:
       kind: GcpServiceAccount
       name: planton-e2e-gke-openbao-unseal
       fieldPath: status.outputs.email
-  ksaNamespace: e2e-bao-lab
-  ksaName: e2e-bao-src
+  ksaNamespace:
+    value: e2e-bao-lab
+  ksaName:
+    value: e2e-bao-src
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpGkeWorkloadIdentityBinding
@@ -57,8 +59,10 @@ spec:
       kind: GcpServiceAccount
       name: planton-e2e-gke-openbao-unseal
       fieldPath: status.outputs.email
-  ksaNamespace: e2e-bao-lab
-  ksaName: e2e-bao-tgt
+  ksaNamespace:
+    value: e2e-bao-lab
+  ksaName:
+    value: e2e-bao-tgt
 ---
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpKmsKeyRing

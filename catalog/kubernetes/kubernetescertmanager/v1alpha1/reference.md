@@ -769,6 +769,8 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
+| GcpGkeWorkloadIdentityBinding | `spec.ksaNamespace` | `status.outputs.namespace` |
+| GcpGkeWorkloadIdentityBinding | `spec.ksaName` | `status.outputs.service_account_name` |
 | KubernetesClusterIssuer | `spec.certManagerNamespace` | `status.outputs.cluster_resource_namespace` |
 
 ## See Also

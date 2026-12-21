@@ -21,9 +21,9 @@ Every data member runs a Percona Backup for MongoDB agent beside mongod, as the 
 ## Prerequisites
 
 - A `GcpServiceAccount` with no key, and a `KubernetesServiceAccount` named `prod-mongo-backup` in `prod-mongo` with `workloadIdentity.gke` set to that service account.
-- A `GcpGkeWorkloadIdentityBinding` that lets the Kubernetes ServiceAccount act as the Google service account.
+- A `GcpGkeWorkloadIdentityBinding` that lets the Kubernetes ServiceAccount act as the Google service account, its `ksaNamespace` and `ksaName` referencing the KubernetesServiceAccount.
 - The bucket grants that Google service account object access.
-- The KubernetesPerconaMongoOperator's own identity can read the bucket too: the operator checks a backup before a restore and deletes old ones.
+- The KubernetesPerconaMongoOperator's own identity on the bucket too (its `02-gke-workload-identity` preset, a binding referencing its `namespace` and `service_account_name` outputs, and a grant on the bucket): the operator checks a backup before a restore and deletes a backup's data.
 
 ## Placeholders to Replace
 

@@ -21,7 +21,8 @@ The outcome is the object's `status.state` (`ready` or `error`); read it
 with
 `kubectl get perconaservermongodbrestore -n <namespace>`.
 
-Name the backup (`backupName`), or point at it in storage (`backupSource`
+Name the backup (`backupName`, usually a reference to a
+KubernetesMongodbBackup), or point at it in storage (`backupSource`
 with its destination). With point-in-time recovery on, `pitr` replays the
 oplog up to a moment or to the latest chunk. The cluster must be ready
 first,
@@ -43,7 +44,8 @@ spec:
     value: test-mongodb-ns
   clusterName:
     value: test-mongodb
-  backupName: test-mongodb-nightly-2026-12-20
+  backupName:
+    value: test-mongodb-nightly-2026-12-20
   storageName: gcs
   pitr:
     type: date
@@ -66,7 +68,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 | Path | Type | Default | What it is |
 |---|---|---|---|
 | `spec.clusterName` | `string \| valueFrom` |  | The cluster to restore into. |
-| `spec.backupName` | `string` |  | A backup the cluster knows, by its PerconaServerMongoDBBackup name. |
+| `spec.backupName` | `string \| valueFrom` |  | A backup the cluster knows, by its PerconaServerMongoDBBackup name. |
 | `spec.backupSource` | `KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus` |  | A backup's location in storage, for a backup the cluster does not know (another cluster's, or one taken before a rebuild): its `type`, `destination` (`s3://bucket/prefix/<time>`, `gs://...`, `azure://...`) and the storage block to read it with. |
 | `spec.backupSource.s3.bucket` | `string` |  | The bucket's name. |
 | `spec.backupSource.s3.region` | `string` |  | The bucket's region. |
@@ -83,7 +85,7 @@ The settings most deployments decide. Every other setting is listed under Spec F
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`), KubernetesMongodb (`status.outputs.namespace`) |
 | `spec.clusterName` | `string \| valueFrom` | yes |  | KubernetesMongodb (`status.outputs.cluster_name`) |
-| `spec.backupName` | `string` |  |  |  |
+| `spec.backupName` | `string \| valueFrom` |  |  | KubernetesMongodbBackup (`status.outputs.backup_name`) |
 | `spec.backupSource` | `KubernetesPerconaMongodbApiPerconaServerMongoDBBackupStatus` |  |  |  |
 | `spec.backupSource.type` | `string` |  |  |  |
 | `spec.backupSource.state` | `string` |  |  |  |
@@ -235,12 +237,19 @@ The cluster to restore into. A KubernetesMongodb by default (its
 
 ### spec.backupName
 
-`string`
+`string | valueFrom`
 
-A backup the cluster knows, by its PerconaServerMongoDBBackup name. List
-them, newest last, with `kubectl get psmdb-backup -n <namespace>
---sort-by=.status.completed`; a scheduled task's backups are named after
-the task and the time.
+A backup the cluster knows, by its PerconaServerMongoDBBackup name. A
+KubernetesMongodbBackup by default (its `backup_name`): declare the
+backup and reference it, and the restore starts once that backup is
+ready (Percona waits for it, and fails the run if the backup failed).
+For a scheduled task's backup, give its name as a value: list them,
+newest last, with `kubectl get psmdb-backup -n <namespace>
+--sort-by=.status.completed`; they are named after the task and the
+time.
+
+- references: KubernetesMongodbBackup (`status.outputs.backup_name`)
+- rule: write as {value: <literal>} or {valueFrom: {kind: KubernetesMongodbBackup, name: <that resource's name>, fieldPath: status.outputs.backup_name}} -- a bare string does not parse
 
 ### spec.backupSource
 
@@ -1124,6 +1133,7 @@ Fields that can point at another resource's outputs:
 | `spec.namespace` | KubernetesNamespace | `spec.name` |
 | `spec.namespace` | KubernetesMongodb | `status.outputs.namespace` |
 | `spec.clusterName` | KubernetesMongodb | `status.outputs.cluster_name` |
+| `spec.backupName` | KubernetesMongodbBackup | `status.outputs.backup_name` |
 | `spec.backupSource.s3.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.minio.credentialsSecret` | KubernetesSecret | `status.outputs.secret_name` |
 | `spec.backupSource.minio.caBundle.name` | KubernetesSecret | `status.outputs.secret_name` |

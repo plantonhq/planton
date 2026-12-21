@@ -128,6 +128,17 @@ func TestOutputsConformance(t *testing.T) {
 			mustPopulate: []string{"restore_name", "namespace"},
 		},
 		{
+			// KubernetesMongodbBackup: the backup's object name (the
+			// resource's), which a restore references, and its namespace.
+			name: "KubernetesMongodbBackup",
+			kind: catalogkind.CatalogKind_KubernetesMongodbBackup,
+			rawOutputs: map[string]interface{}{
+				"backup_name": "before-schema-v2",
+				"namespace":   "team-alpha",
+			},
+			mustPopulate: []string{"backup_name", "namespace"},
+		},
+		{
 			name: "KubernetesMongodbClusterSync",
 			kind: catalogkind.CatalogKind_KubernetesMongodbClusterSync,
 			rawOutputs: map[string]interface{}{
