@@ -114,7 +114,9 @@ func loadCatalogPack(root string) (map[string][]byte, error) {
 			return nil
 		}
 		isPattern := strings.HasPrefix(rel, "_patterns/") && strings.HasSuffix(rel, ".md")
-		if !packFileNames[d.Name()] && !isPattern && !isPackCentralDoc(rel) {
+		// One generated page per message kinds share, which kind pages link to.
+		isSharedType := strings.HasPrefix(rel, "_docs/types/") && strings.HasSuffix(rel, ".md")
+		if !packFileNames[d.Name()] && !isPattern && !isSharedType && !isPackCentralDoc(rel) {
 			return nil
 		}
 		content, err := os.ReadFile(path)

@@ -54,13 +54,7 @@ spec:
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
-| `spec.containerResources` | `ContainerResources` |  |  |  |
-| `spec.containerResources.limits` | `CpuMemory` |  |  |  |
-| `spec.containerResources.limits.cpu` | `string` |  |  |  |
-| `spec.containerResources.limits.memory` | `string` |  |  |  |
-| `spec.containerResources.requests` | `CpuMemory` |  |  |  |
-| `spec.containerResources.requests.cpu` | `string` |  |  |  |
-| `spec.containerResources.requests.memory` | `string` |  |  |  |
+| `spec.containerResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.helmValues` | `map<string, string>` |  |  |  |
 | `spec.ingress` | `KubernetesJenkinsIngress` |  |  |  |
 | `spec.ingress.enabled` | `bool` |  |  |  |
@@ -86,39 +80,11 @@ flag to indicate if the namespace should be created
 
 ### spec.containerResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 The CPU and memory resources allocated to the Jenkins container.
 
-### spec.containerResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.containerResources.limits.cpu
-
-`string`
-
-### spec.containerResources.limits.memory
-
-`string`
-
-### spec.containerResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.containerResources.requests.cpu
-
-`string`
-
-### spec.containerResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.helmValues
 

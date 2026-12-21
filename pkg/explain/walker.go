@@ -42,6 +42,7 @@ func (e *Engine) renderField(fd protoreflect.FieldDescriptor, visited map[protor
 	case fd.IsMap():
 		f.Type = fmt.Sprintf("map<%s, %s>", fd.MapKey().Kind().String(), TypeLabel(fd.MapValue()))
 		if valueMsg := fd.MapValue().Message(); valueMsg != nil && expandable(valueMsg) {
+			f.MessageType = string(valueMsg.FullName())
 			f.Fields, f.Constraints = e.expandMessage(valueMsg, visited, f.Constraints)
 		}
 	case fd.IsList():
@@ -50,6 +51,9 @@ func (e *Engine) renderField(fd protoreflect.FieldDescriptor, visited map[protor
 	default:
 		f.Type = TypeLabel(fd)
 		f.Fields, f.Constraints = e.expandIfMessage(fd, visited, f.Constraints)
+	}
+	if md := fd.Message(); md != nil && !fd.IsMap() && expandable(md) {
+		f.MessageType = string(md.FullName())
 	}
 
 	// The foreign-key wrapper's docs describe the concept ("a literal or a

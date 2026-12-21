@@ -191,13 +191,7 @@ spec:
 | `spec.broker.bundledRedis` | `KubernetesAirflowBundledRedis` |  |  |  |
 | `spec.broker.bundledRedis.persistenceSize` | `string` |  | `1Gi` |  |
 | `spec.broker.bundledRedis.storageClass` | `string` |  |  |  |
-| `spec.broker.bundledRedis.resources` | `ContainerResources` |  |  |  |
-| `spec.broker.bundledRedis.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.broker.bundledRedis.resources.limits.cpu` | `string` |  |  |  |
-| `spec.broker.bundledRedis.resources.limits.memory` | `string` |  |  |  |
-| `spec.broker.bundledRedis.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.broker.bundledRedis.resources.requests.cpu` | `string` |  |  |  |
-| `spec.broker.bundledRedis.resources.requests.memory` | `string` |  |  |  |
+| `spec.broker.bundledRedis.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.broker.valkey` | `KubernetesAirflowValkeyBroker` |  |  |  |
 | `spec.broker.valkey.host` | `string \| valueFrom` | yes |  | KubernetesValkey (`status.outputs.service`) |
 | `spec.broker.valkey.port` | `int32` |  | `6379` |  |
@@ -218,13 +212,7 @@ spec:
 | `spec.dags.gitSync.credentialsSecret` | `string` |  |  |  |
 | `spec.dags.gitSync.sshKeySecret` | `string` |  |  |  |
 | `spec.dags.gitSync.knownHosts` | `string` |  |  |  |
-| `spec.dags.gitSync.resources` | `ContainerResources` |  |  |  |
-| `spec.dags.gitSync.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.dags.gitSync.resources.limits.cpu` | `string` |  |  |  |
-| `spec.dags.gitSync.resources.limits.memory` | `string` |  |  |  |
-| `spec.dags.gitSync.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.dags.gitSync.resources.requests.cpu` | `string` |  |  |  |
-| `spec.dags.gitSync.resources.requests.memory` | `string` |  |  |  |
+| `spec.dags.gitSync.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.dags.persistence` | `KubernetesAirflowDagsPersistence` |  |  |  |
 | `spec.dags.persistence.size` | `string` |  | `1Gi` |  |
 | `spec.dags.persistence.storageClass` | `string` |  |  |  |
@@ -232,51 +220,21 @@ spec:
 | `spec.components` | `KubernetesAirflowComponents` |  |  |  |
 | `spec.components.apiServer` | `KubernetesAirflowApiServer` |  |  |  |
 | `spec.components.apiServer.replicas` | `int32` |  | `1` |  |
-| `spec.components.apiServer.resources` | `ContainerResources` |  |  |  |
-| `spec.components.apiServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.apiServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.apiServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.apiServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.apiServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.apiServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.apiServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.components.scheduler` | `KubernetesAirflowScheduler` |  |  |  |
 | `spec.components.scheduler.replicas` | `int32` |  | `1` |  |
-| `spec.components.scheduler.resources` | `ContainerResources` |  |  |  |
-| `spec.components.scheduler.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.scheduler.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.scheduler.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.scheduler.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.scheduler.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.scheduler.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.scheduler.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.components.dagProcessor` | `KubernetesAirflowDagProcessor` |  |  |  |
 | `spec.components.dagProcessor.replicas` | `int32` |  | `1` |  |
-| `spec.components.dagProcessor.resources` | `ContainerResources` |  |  |  |
-| `spec.components.dagProcessor.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.dagProcessor.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.dagProcessor.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.dagProcessor.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.dagProcessor.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.dagProcessor.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.dagProcessor.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.components.triggerer` | `KubernetesAirflowTriggerer` |  |  |  |
 | `spec.components.triggerer.enabled` | `bool` |  | `true` |  |
 | `spec.components.triggerer.replicas` | `int32` |  | `1` |  |
 | `spec.components.triggerer.persistenceSize` | `string` |  | `100Gi` |  |
-| `spec.components.triggerer.resources` | `ContainerResources` |  |  |  |
-| `spec.components.triggerer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.triggerer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.triggerer.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.triggerer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.triggerer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.triggerer.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.triggerer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.components.workers` | `KubernetesAirflowWorkers` |  |  |  |
 | `spec.components.workers.replicas` | `int32` |  | `1` |  |
-| `spec.components.workers.resources` | `ContainerResources` |  |  |  |
-| `spec.components.workers.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.components.workers.resources.limits.cpu` | `string` |  |  |  |
-| `spec.components.workers.resources.limits.memory` | `string` |  |  |  |
-| `spec.components.workers.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.components.workers.resources.requests.cpu` | `string` |  |  |  |
-| `spec.components.workers.resources.requests.memory` | `string` |  |  |  |
+| `spec.components.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.components.workers.persistenceEnabled` | `bool` |  | `true` |  |
 | `spec.components.workers.persistenceSize` | `string` |  | `100Gi` |  |
 | `spec.components.workers.keda` | `KubernetesAirflowWorkersKeda` |  |  |  |
@@ -290,13 +248,7 @@ spec:
 | `spec.pgbouncer.metadataPoolSize` | `int32` |  | `10` |  |
 | `spec.pgbouncer.resultBackendPoolSize` | `int32` |  | `5` |  |
 | `spec.pgbouncer.maxClientConnections` | `int32` |  | `100` |  |
-| `spec.pgbouncer.resources` | `ContainerResources` |  |  |  |
-| `spec.pgbouncer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.pgbouncer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.pgbouncer.resources.limits.memory` | `string` |  |  |  |
-| `spec.pgbouncer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.pgbouncer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.pgbouncer.resources.requests.memory` | `string` |  |  |  |
+| `spec.pgbouncer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.logging` | `KubernetesAirflowLogging` |  |  |  |
 | `spec.logging.persistence` | `KubernetesAirflowLogsPersistence` |  |  |  |
 | `spec.logging.persistence.enabled` | `bool` |  |  |  |
@@ -333,12 +285,7 @@ spec:
 | `spec.loadExamples` | `bool` |  |  |  |
 | `spec.scheduling` | `KubernetesAirflowScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.images` | `KubernetesAirflowImages` |  |  |  |
 | `spec.images.airflowRepository` | `string` |  |  |  |
 | `spec.images.airflowTag` | `string` |  |  |  |
@@ -653,40 +600,12 @@ Storage class for the Redis PVC. Empty = the cluster default.
 
 ### spec.broker.bundledRedis.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the Redis container. Empty = the chart's defaults
 (no requests).
 
-### spec.broker.bundledRedis.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.broker.bundledRedis.resources.limits.cpu
-
-`string`
-
-### spec.broker.bundledRedis.resources.limits.memory
-
-`string`
-
-### spec.broker.bundledRedis.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.broker.bundledRedis.resources.requests.cpu
-
-`string`
-
-### spec.broker.bundledRedis.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.broker.valkey
 
@@ -891,40 +810,12 @@ recommended with `ssh_key_secret`.
 
 ### spec.dags.gitSync.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the git-sync sidecar containers. Empty = the
 chart's defaults (no requests).
 
-### spec.dags.gitSync.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.dags.gitSync.resources.limits.cpu
-
-`string`
-
-### spec.dags.gitSync.resources.limits.memory
-
-`string`
-
-### spec.dags.gitSync.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.dags.gitSync.resources.requests.cpu
-
-`string`
-
-### spec.dags.gitSync.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.dags.persistence
 
@@ -988,40 +879,12 @@ database; sessions ride the shared API secret key.
 
 ### spec.components.apiServer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the API server container. Empty = the chart's
 defaults.
 
-### spec.components.apiServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.apiServer.resources.limits.cpu
-
-`string`
-
-### spec.components.apiServer.resources.limits.memory
-
-`string`
-
-### spec.components.apiServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.apiServer.resources.requests.cpu
-
-`string`
-
-### spec.components.apiServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.components.scheduler
 
@@ -1042,40 +905,12 @@ recommended when running more than one).
 
 ### spec.components.scheduler.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the scheduler container. Empty = the chart's
 defaults.
 
-### spec.components.scheduler.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.scheduler.resources.limits.cpu
-
-`string`
-
-### spec.components.scheduler.resources.limits.memory
-
-`string`
-
-### spec.components.scheduler.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.scheduler.resources.requests.cpu
-
-`string`
-
-### spec.components.scheduler.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.components.dagProcessor
 
@@ -1095,40 +930,12 @@ Replicas. Empty = 1.
 
 ### spec.components.dagProcessor.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the DAG processor container. Empty = the chart's
 defaults.
 
-### spec.components.dagProcessor.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.dagProcessor.resources.limits.cpu
-
-`string`
-
-### spec.components.dagProcessor.resources.limits.memory
-
-`string`
-
-### spec.components.dagProcessor.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.dagProcessor.resources.requests.cpu
-
-`string`
-
-### spec.components.dagProcessor.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.components.triggerer
 
@@ -1169,40 +976,12 @@ the chart default is 100Gi — far more than most installs need;
 
 ### spec.components.triggerer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the triggerer container. Empty = the chart's
 defaults.
 
-### spec.components.triggerer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.triggerer.resources.limits.cpu
-
-`string`
-
-### spec.components.triggerer.resources.limits.memory
-
-`string`
-
-### spec.components.triggerer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.triggerer.resources.requests.cpu
-
-`string`
-
-### spec.components.triggerer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.components.workers
 
@@ -1224,41 +1003,13 @@ enabled (KEDA owns the replica count).
 
 ### spec.components.workers.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the worker containers. Empty = the chart's
 defaults (no requests — size these for production; every Celery
 worker runs up to 16 tasks concurrently by default).
 
-### spec.components.workers.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.components.workers.resources.limits.cpu
-
-`string`
-
-### spec.components.workers.resources.limits.memory
-
-`string`
-
-### spec.components.workers.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.components.workers.resources.requests.cpu
-
-`string`
-
-### spec.components.workers.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.components.workers.persistenceEnabled
 
@@ -1389,40 +1140,12 @@ chart default).
 
 ### spec.pgbouncer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the PgBouncer container. Empty = the chart's
 defaults.
 
-### spec.pgbouncer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.pgbouncer.resources.limits.cpu
-
-`string`
-
-### spec.pgbouncer.resources.limits.memory
-
-`string`
-
-### spec.pgbouncer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.pgbouncer.resources.requests.cpu
-
-`string`
-
-### spec.pgbouncer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.logging
 
@@ -1771,46 +1494,11 @@ Node selector for all Airflow pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for all Airflow pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.images
 

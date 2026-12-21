@@ -57,13 +57,8 @@ spec:
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
-| `spec.selector` | `KubernetesIstioApiWorkloadSelector` |  |  |  |
-| `spec.selector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.targetRefs` | `[]KubernetesIstioApiPolicyTargetReference` |  |  |  |
-| `spec.targetRefs[].group` | `string` |  |  |  |
-| `spec.targetRefs[].kind` | `string` | yes |  |  |
-| `spec.targetRefs[].name` | `string \| valueFrom` | yes |  | KubernetesGateway (`status.outputs.gateway_name`) |
-| `spec.targetRefs[].namespace` | `string` |  |  |  |
+| `spec.selector` | [`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) |  |  |  |
+| `spec.targetRefs` | [`[]KubernetesIstioApiPolicyTargetReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPolicyTargetReference.md) |  |  |  |
 | `spec.jwtRules` | `[]KubernetesRequestAuthenticationJwtRule` |  |  |  |
 | `spec.jwtRules[].issuer` | `string` | yes |  |  |
 | `spec.jwtRules[].audiences` | `[]string` |  |  |  |
@@ -98,7 +93,7 @@ or target_refs is set).
 
 ### spec.selector
 
-`KubernetesIstioApiWorkloadSelector`
+[`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md)
 
 Selects the workloads (by pod/VM label) this policy applies to. When omitted
 (and target_refs is also omitted), the policy applies to every workload in its
@@ -116,26 +111,11 @@ MUST express the dependency via metadata.relationships, e.g.:
         type: depends_on
 See the kind's "Composing in Infra Charts" docs for the full pattern.
 
-### spec.selector.matchLabels
-
-`map<string, string>`
-
-One or more labels indicating the set of pods/VMs the policy applies to.
-Faithful to istio.io/api `istio.type.v1beta1.WorkloadSelector.match_labels`,
-whose upstream CRD constraints are: max 4096 entries; each value <= 63 chars;
-label keys must be non-empty; and wildcards ('*') are not permitted in keys or
-values. The size/length bounds are expressed via the standard `map` rule; the
-non-empty-key and no-wildcard constraints map to upstream's CEL XValidation
-rules and are expressed here as field-level CEL.
-
-- rule: label selector keys must not be empty
-- rule: wildcard ('*') is not allowed in label selector keys
-- rule: wildcard ('*') is not allowed in label selector values
-- rule: {"map":{"maxPairs":"4096","values":{"string":{"maxLen":"63"}}}}
+Its fields are described once, on the [KubernetesIstioApiWorkloadSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) page.
 
 ### spec.targetRefs
 
-`[]KubernetesIstioApiPolicyTargetReference`
+[`[]KubernetesIstioApiPolicyTargetReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPolicyTargetReference.md)
 
 Attaches the policy to specific resources (Gateway, Service, ServiceEntry)
 instead of selecting workloads by label. At most one of `selector` and
@@ -150,49 +130,9 @@ resolves group/kind/name at runtime, so order this policy after such a target
 with metadata.relationships (`uses` -> KubernetesService / KubernetesServiceEntry).
 See the kind's "Composing in Infra Charts" docs.
 
+Its fields are described once, on the [[]KubernetesIstioApiPolicyTargetReference](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPolicyTargetReference.md) page.
+
 - rule: {"repeated":{"maxItems":"16"}}
-
-### spec.targetRefs[].group
-
-`string`
-
-Group of the target resource. Empty for the core API group (Services). Faithful
-to the upstream pattern (empty, or a DNS-1123 subdomain).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.targetRefs[].kind
-
-`string` · required
-
-Kind of the target resource (e.g. Gateway, Service, ServiceEntry). Required.
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.targetRefs[].name
-
-`string | valueFrom` · required
-
-Name of the target resource. Required. Defaults to a KubernetesGateway foreign
-key (the policy attaches to a Gateway API Gateway) — in an infra chart, wire it
-with valueFrom so the policy deploys after its gateway. For other target kinds,
-pass the literal name with `value:`. Upstream bounds the name at 253 characters;
-the API server enforces that at apply (a StringValueOrRef carries no bound).
-
-- references: KubernetesGateway (`status.outputs.gateway_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_name}}
-
-### spec.targetRefs[].namespace
-
-`string`
-
-Namespace of the target resource. Cross-namespace attachment is not supported
-upstream in the 1.30 line, so this must be empty (the target is resolved in the
-policy's own namespace). Mirrors the upstream XValidation rule
-"cross namespace referencing is not currently supported".
-
-- rule: cross-namespace target references are not supported; leave namespace empty
 
 ### spec.jwtRules
 

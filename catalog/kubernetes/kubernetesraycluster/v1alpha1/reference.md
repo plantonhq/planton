@@ -140,58 +140,30 @@ spec:
 | `spec.rayVersion` | `string` | yes |  |  |
 | `spec.image` | `string` |  |  |  |
 | `spec.head` | `KubernetesRayClusterHead` | yes |  |  |
-| `spec.head.resources` | `ContainerResources` | yes |  |  |
-| `spec.head.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.head.resources.limits.cpu` | `string` |  |  |  |
-| `spec.head.resources.limits.memory` | `string` |  |  |  |
-| `spec.head.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.head.resources.requests.cpu` | `string` |  |  |  |
-| `spec.head.resources.requests.memory` | `string` |  |  |  |
+| `spec.head.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) | yes |  |  |
 | `spec.head.scheduleTasksOnHead` | `bool` |  | `false` |  |
 | `spec.head.rayStartParams` | `map<string, string>` |  |  |  |
 | `spec.head.scheduling` | `KubernetesRayClusterScheduling` |  |  |  |
 | `spec.head.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.head.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.head.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.head.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.head.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.head.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.head.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.head.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.head.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.workerGroups` | `[]KubernetesRayClusterWorkerGroup` |  |  |  |
 | `spec.workerGroups[].name` | `string` | yes |  |  |
 | `spec.workerGroups[].replicas` | `int32` |  | `1` |  |
 | `spec.workerGroups[].minReplicas` | `int32` |  |  |  |
 | `spec.workerGroups[].maxReplicas` | `int32` |  |  |  |
-| `spec.workerGroups[].resources` | `ContainerResources` | yes |  |  |
-| `spec.workerGroups[].resources.limits` | `CpuMemory` |  |  |  |
-| `spec.workerGroups[].resources.limits.cpu` | `string` |  |  |  |
-| `spec.workerGroups[].resources.limits.memory` | `string` |  |  |  |
-| `spec.workerGroups[].resources.requests` | `CpuMemory` |  |  |  |
-| `spec.workerGroups[].resources.requests.cpu` | `string` |  |  |  |
-| `spec.workerGroups[].resources.requests.memory` | `string` |  |  |  |
+| `spec.workerGroups[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) | yes |  |  |
 | `spec.workerGroups[].rayStartParams` | `map<string, string>` |  |  |  |
 | `spec.workerGroups[].scheduling` | `KubernetesRayClusterScheduling` |  |  |  |
 | `spec.workerGroups[].scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.workerGroups[].scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.workerGroups[].scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.workerGroups[].scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.workerGroups[].extraResourceLimits` | `map<string, string>` |  |  |  |
 | `spec.autoscaling` | `KubernetesRayClusterAutoscaling` |  |  |  |
 | `spec.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.autoscaling.idleTimeoutSeconds` | `int32` |  |  |  |
 | `spec.autoscaling.upscalingMode` | `string` |  |  |  |
-| `spec.autoscaling.resources` | `ContainerResources` |  |  |  |
-| `spec.autoscaling.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.autoscaling.resources.limits.cpu` | `string` |  |  |  |
-| `spec.autoscaling.resources.limits.memory` | `string` |  |  |  |
-| `spec.autoscaling.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.autoscaling.resources.requests.cpu` | `string` |  |  |  |
-| `spec.autoscaling.resources.requests.memory` | `string` |  |  |  |
+| `spec.autoscaling.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.gcsFaultTolerance` | `KubernetesRayClusterGcsFaultTolerance` |  |  |  |
 | `spec.gcsFaultTolerance.enabled` | `bool` |  |  |  |
 | `spec.gcsFaultTolerance.redisAddress` | `string \| valueFrom` |  |  | KubernetesValkey (`status.outputs.kube_endpoint`) |
@@ -263,44 +235,16 @@ is on.
 
 ### spec.head.resources
 
-`ContainerResources` · required
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) · required
 
 CPU and memory for the head container. REQUIRED: an unsized head
 is the classic Ray outage (GCS + dashboard + scheduler share it;
 upstream guidance starts production heads at 4 CPU / 8Gi —
 scale with cluster size; labs run smaller consciously).
 
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+
 - rule: {"required":true}
-
-### spec.head.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.head.resources.limits.cpu
-
-`string`
-
-### spec.head.resources.limits.memory
-
-`string`
-
-### spec.head.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.head.resources.requests.cpu
-
-`string`
-
-### spec.head.resources.requests.memory
-
-`string`
 
 ### spec.head.scheduleTasksOnHead
 
@@ -340,46 +284,11 @@ Node selector for the pods.
 
 ### spec.head.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for tainted nodes (GPU taints live here).
 
-### spec.head.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.head.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.head.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.head.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.head.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.head.scheduling.priorityClassName
 
@@ -439,44 +348,16 @@ group). Meaningful only with spec.autoscaling enabled.
 
 ### spec.workerGroups[].resources
 
-`ContainerResources` · required
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) · required
 
 CPU and memory for each worker container — REQUIRED (Ray
 schedules against declared capacity; unsized workers make its
 scheduler blind). Accelerators are declared separately in
 extra_resource_limits.
 
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
+
 - rule: {"required":true}
-
-### spec.workerGroups[].resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.workerGroups[].resources.limits.cpu
-
-`string`
-
-### spec.workerGroups[].resources.limits.memory
-
-`string`
-
-### spec.workerGroups[].resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.workerGroups[].resources.requests.cpu
-
-`string`
-
-### spec.workerGroups[].resources.requests.memory
-
-`string`
 
 ### spec.workerGroups[].rayStartParams
 
@@ -500,46 +381,11 @@ Node selector for the pods.
 
 ### spec.workerGroups[].scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for tainted nodes (GPU taints live here).
 
-### spec.workerGroups[].scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.workerGroups[].scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.workerGroups[].scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.workerGroups[].scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.workerGroups[].scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.workerGroups[].scheduling.priorityClassName
 
@@ -596,40 +442,12 @@ demand as it arrives), "Aggressive" (upscale speculatively), or
 
 ### spec.autoscaling.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the autoscaler sidecar container. Empty = the
 operator defaults.
 
-### spec.autoscaling.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.autoscaling.resources.limits.cpu
-
-`string`
-
-### spec.autoscaling.resources.limits.memory
-
-`string`
-
-### spec.autoscaling.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.autoscaling.resources.requests.cpu
-
-`string`
-
-### spec.autoscaling.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.gcsFaultTolerance
 

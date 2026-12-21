@@ -318,13 +318,7 @@ spec:
 | `spec.database.bundled` | `KubernetesAgentSubstrateBundledDatabase` |  |  |  |
 | `spec.database.bundled.storageClass` | `string` |  |  |  |
 | `spec.database.bundled.volumeSize` | `string` |  | `500Gi` |  |
-| `spec.database.bundled.resources` | `ContainerResources` |  |  |  |
-| `spec.database.bundled.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.database.bundled.resources.limits.cpu` | `string` |  |  |  |
-| `spec.database.bundled.resources.limits.memory` | `string` |  |  |  |
-| `spec.database.bundled.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.database.bundled.resources.requests.cpu` | `string` |  |  |  |
-| `spec.database.bundled.resources.requests.memory` | `string` |  |  |  |
+| `spec.database.bundled.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.database.external` | `KubernetesAgentSubstrateExternalDatabase` |  |  |  |
 | `spec.database.external.readWriteConnectionString` | `KubernetesAgentSubstrateSecretKeyRef` | yes |  |  |
 | `spec.database.external.readWriteConnectionString.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
@@ -367,13 +361,7 @@ spec:
 | `spec.storage.snapshotPrefix` | `string` |  |  |  |
 | `spec.apiServer` | `KubernetesAgentSubstrateApiServer` |  |  |  |
 | `spec.apiServer.replicas` | `int32` |  | `2` |  |
-| `spec.apiServer.resources` | `ContainerResources` |  |  |  |
-| `spec.apiServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.apiServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.apiServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.apiServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.apiServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.apiServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.apiServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.apiServer.logLevel` | `enum` |  |  |  |
 | `spec.apiServer.authorization` | `KubernetesAgentSubstrateAuthorization` |  |  |  |
 | `spec.apiServer.authorization.bootstrapOwners` | `[]string` |  |  |  |
@@ -384,31 +372,14 @@ spec:
 | `spec.apiServer.drainTimeout` | `string` |  | `15s` |  |
 | `spec.apiServer.templateResyncInterval` | `string` |  | `20s` |  |
 | `spec.controller` | `KubernetesAgentSubstrateController` |  |  |  |
-| `spec.controller.resources` | `ContainerResources` |  |  |  |
-| `spec.controller.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controller.resources.limits.memory` | `string` |  |  |  |
-| `spec.controller.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controller.resources.requests.memory` | `string` |  |  |  |
+| `spec.controller.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.controller.logLevel` | `enum` |  |  |  |
 | `spec.controller.workerSyncConcurrency` | `int32` |  | `2` |  |
 | `spec.nodeAgent` | `KubernetesAgentSubstrateNodeAgent` |  |  |  |
-| `spec.nodeAgent.resources` | `ContainerResources` |  |  |  |
-| `spec.nodeAgent.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.nodeAgent.resources.limits.cpu` | `string` |  |  |  |
-| `spec.nodeAgent.resources.limits.memory` | `string` |  |  |  |
-| `spec.nodeAgent.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.nodeAgent.resources.requests.cpu` | `string` |  |  |  |
-| `spec.nodeAgent.resources.requests.memory` | `string` |  |  |  |
+| `spec.nodeAgent.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.nodeAgent.logLevel` | `enum` |  |  |  |
 | `spec.nodeAgent.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodeAgent.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.nodeAgent.tolerations[].key` | `string` |  |  |  |
-| `spec.nodeAgent.tolerations[].operator` | `string` |  |  |  |
-| `spec.nodeAgent.tolerations[].value` | `string` |  |  |  |
-| `spec.nodeAgent.tolerations[].effect` | `string` |  |  |  |
-| `spec.nodeAgent.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.nodeAgent.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.nodeAgent.actorStatsPollInterval` | `string` |  | `1m` |  |
 | `spec.nodeAgent.drainDelay` | `string` |  | `0s` |  |
 | `spec.nodeAgent.drainTimeout` | `string` |  | `5m` |  |
@@ -448,13 +419,7 @@ spec:
 | `spec.router` | `KubernetesAgentSubstrateRouter` |  |  |  |
 | `spec.router.dataplane` | `enum` |  |  |  |
 | `spec.router.replicas` | `int32` |  | `1` |  |
-| `spec.router.resources` | `ContainerResources` |  |  |  |
-| `spec.router.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.router.resources.limits.cpu` | `string` |  |  |  |
-| `spec.router.resources.limits.memory` | `string` |  |  |  |
-| `spec.router.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.router.resources.requests.cpu` | `string` |  |  |  |
-| `spec.router.resources.requests.memory` | `string` |  |  |  |
+| `spec.router.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.router.logLevel` | `enum` |  |  |  |
 | `spec.router.allowedClientSpiffeIds` | `[]string` |  |  |  |
 | `spec.router.routeTimeout` | `string` |  | `5m` |  |
@@ -474,13 +439,7 @@ spec:
 | `spec.egress.credentialProvider.kubernetesSecrets.grants` | `[]KubernetesAgentSubstrateNamespaceGrant` |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.grants[].atespace` | `string` | yes |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.grants[].allowedNamespaces` | `[]string` | yes |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources` | `ContainerResources` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.limits.cpu` | `string` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.limits.memory` | `string` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.requests.cpu` | `string` |  |  |  |
-| `spec.egress.credentialProvider.kubernetesSecrets.resources.requests.memory` | `string` |  |  |  |
+| `spec.egress.credentialProvider.kubernetesSecrets.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.logLevel` | `enum` |  |  |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.kubeApiQps` | `double` |  | `50` |  |
 | `spec.egress.credentialProvider.kubernetesSecrets.kubeApiBurst` | `int32` |  | `100` |  |
@@ -489,13 +448,7 @@ spec:
 | `spec.egress.credentialProvider.external.name` | `string` | yes |  |  |
 | `spec.egress.credentialProvider.external.address` | `string` | yes |  |  |
 | `spec.egress.replicas` | `int32` |  | `1` |  |
-| `spec.egress.resources` | `ContainerResources` |  |  |  |
-| `spec.egress.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.egress.resources.limits.cpu` | `string` |  |  |  |
-| `spec.egress.resources.limits.memory` | `string` |  |  |  |
-| `spec.egress.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.egress.resources.requests.cpu` | `string` |  |  |  |
-| `spec.egress.resources.requests.memory` | `string` |  |  |  |
+| `spec.egress.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.egress.logLevel` | `enum` |  |  |  |
 | `spec.egress.policyCacheTtl` | `string` |  | `10s` |  |
 | `spec.egress.interceptCertificateTtl` | `string` |  | `15m` |  |
@@ -506,13 +459,7 @@ spec:
 | `spec.egress.additionalExtProcService.port` | `int32` |  |  |  |
 | `spec.egress.drainDelay` | `string` |  | `13s` |  |
 | `spec.podCertificates` | `KubernetesAgentSubstratePodCertificates` |  |  |  |
-| `spec.podCertificates.resources` | `ContainerResources` |  |  |  |
-| `spec.podCertificates.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.podCertificates.resources.limits.cpu` | `string` |  |  |  |
-| `spec.podCertificates.resources.limits.memory` | `string` |  |  |  |
-| `spec.podCertificates.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.podCertificates.resources.requests.cpu` | `string` |  |  |  |
-| `spec.podCertificates.resources.requests.memory` | `string` |  |  |  |
+| `spec.podCertificates.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.podCertificates.workersPerSigner` | `int32` |  | `1` |  |
 | `spec.podCertificates.kubeApiQps` | `double` |  |  |  |
 | `spec.podCertificates.kubeApiBurst` | `int32` |  |  |  |
@@ -536,13 +483,7 @@ spec:
 | `spec.previewGates` | `[]string` |  |  |  |
 | `spec.identityServer` | `KubernetesAgentSubstrateIdentityServer` |  |  |  |
 | `spec.identityServer.replicas` | `int32` |  | `2` |  |
-| `spec.identityServer.resources` | `ContainerResources` |  |  |  |
-| `spec.identityServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.identityServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.identityServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.identityServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.identityServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.identityServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.identityServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.identityServer.logLevel` | `enum` |  |  |  |
 | `spec.identityServer.drainGrace` | `string` |  | `5s` |  |
 
@@ -741,41 +682,13 @@ install: a volume claim template cannot change.
 
 ### spec.database.bundled.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the database container. Empty = upstream's (2 CPUs and 1Gi
 requested; 16 CPUs and 2Gi limits), or size10's. Not settable with
 cluster_size size10, whose postgresql.conf assumes its own sizing.
 
-### spec.database.bundled.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.database.bundled.resources.limits.cpu
-
-`string`
-
-### spec.database.bundled.resources.limits.memory
-
-`string`
-
-### spec.database.bundled.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.database.bundled.resources.requests.cpu
-
-`string`
-
-### spec.database.bundled.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.database.external
 
@@ -1161,40 +1074,12 @@ keeps all but one up during node drains.
 
 ### spec.apiServer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the API server container. Empty = none set (upstream's
 manifest sets none).
 
-### spec.apiServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.apiServer.resources.limits.cpu
-
-`string`
-
-### spec.apiServer.resources.limits.memory
-
-`string`
-
-### spec.apiServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.apiServer.resources.requests.cpu
-
-`string`
-
-### spec.apiServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.apiServer.logLevel
 
@@ -1311,39 +1196,11 @@ The controller (`ate-controller`).
 
 ### spec.controller.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the controller container. Empty = none set.
 
-### spec.controller.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controller.resources.limits.cpu
-
-`string`
-
-### spec.controller.resources.limits.memory
-
-`string`
-
-### spec.controller.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controller.resources.requests.cpu
-
-`string`
-
-### spec.controller.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.controller.logLevel
 
@@ -1376,39 +1233,11 @@ nodes.
 
 ### spec.nodeAgent.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the node agent container. Empty = none set.
 
-### spec.nodeAgent.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.nodeAgent.resources.limits.cpu
-
-`string`
-
-### spec.nodeAgent.resources.limits.memory
-
-`string`
-
-### spec.nodeAgent.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.nodeAgent.resources.requests.cpu
-
-`string`
-
-### spec.nodeAgent.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.nodeAgent.logLevel
 
@@ -1433,47 +1262,12 @@ a pod per node).
 
 ### spec.nodeAgent.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the node agent, beyond upstream's own (any
 `ate.dev/sandboxClass` taint, the taint worker nodes carry).
 
-### spec.nodeAgent.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.nodeAgent.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.nodeAgent.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.nodeAgent.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.nodeAgent.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.nodeAgent.actorStatsPollInterval
 
@@ -1828,39 +1622,11 @@ Router pods; requests spread across them.
 
 ### spec.router.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the router container. Empty = none set.
 
-### spec.router.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.router.resources.limits.cpu
-
-`string`
-
-### spec.router.resources.limits.memory
-
-`string`
-
-### spec.router.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.router.resources.requests.cpu
-
-`string`
-
-### spec.router.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.router.logLevel
 
@@ -2043,39 +1809,11 @@ Namespaces whose Secrets its actors may have injected.
 
 ### spec.egress.credentialProvider.kubernetesSecrets.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the provider container. Empty = none set.
 
-### spec.egress.credentialProvider.kubernetesSecrets.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.egress.credentialProvider.kubernetesSecrets.resources.limits.cpu
-
-`string`
-
-### spec.egress.credentialProvider.kubernetesSecrets.resources.limits.memory
-
-`string`
-
-### spec.egress.credentialProvider.kubernetesSecrets.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.egress.credentialProvider.kubernetesSecrets.resources.requests.cpu
-
-`string`
-
-### spec.egress.credentialProvider.kubernetesSecrets.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.egress.credentialProvider.kubernetesSecrets.logLevel
 
@@ -2158,40 +1896,12 @@ Gateway pods.
 
 ### spec.egress.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the gateway's policy container (ext-proc). Empty = none
 set.
 
-### spec.egress.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.egress.resources.limits.cpu
-
-`string`
-
-### spec.egress.resources.limits.memory
-
-`string`
-
-### spec.egress.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.egress.resources.requests.cpu
-
-`string`
-
-### spec.egress.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.egress.logLevel
 
@@ -2288,39 +1998,11 @@ certificates.
 
 ### spec.podCertificates.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the controller container. Empty = none set.
 
-### spec.podCertificates.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.podCertificates.resources.limits.cpu
-
-`string`
-
-### spec.podCertificates.resources.limits.memory
-
-`string`
-
-### spec.podCertificates.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.podCertificates.resources.requests.cpu
-
-`string`
-
-### spec.podCertificates.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.podCertificates.workersPerSigner
 
@@ -2568,39 +2250,11 @@ node drains.
 
 ### spec.identityServer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the identity server container. Empty = none set.
 
-### spec.identityServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.identityServer.resources.limits.cpu
-
-`string`
-
-### spec.identityServer.resources.limits.memory
-
-`string`
-
-### spec.identityServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.identityServer.resources.requests.cpu
-
-`string`
-
-### spec.identityServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.identityServer.logLevel
 

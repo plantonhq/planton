@@ -130,13 +130,7 @@ spec:
 | `spec.containerMode.kubernetesWorkVolume.size` | `string` | yes |  |  |
 | `spec.runner` | `KubernetesGhaRunnerScaleSetRunner` |  |  |  |
 | `spec.runner.image` | `string` |  |  |  |
-| `spec.runner.resources` | `ContainerResources` |  |  |  |
-| `spec.runner.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.limits.cpu` | `string` |  |  |  |
-| `spec.runner.resources.limits.memory` | `string` |  |  |  |
-| `spec.runner.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.runner.resources.requests.cpu` | `string` |  |  |  |
-| `spec.runner.resources.requests.memory` | `string` |  |  |  |
+| `spec.runner.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.proxy` | `KubernetesGhaRunnerScaleSetProxy` |  |  |  |
 | `spec.proxy.http` | `KubernetesGhaRunnerScaleSetProxyServer` |  |  |  |
 | `spec.proxy.http.url` | `string` | yes |  |  |
@@ -375,41 +369,13 @@ pin a tag on production fleets; "latest" changes under you).
 
 ### spec.runner.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the runner container — sized for the JOBS the
 fleet runs, not for the runner agent (builds inherit these
 limits). Empty = no requests/limits.
 
-### spec.runner.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.runner.resources.limits.cpu
-
-`string`
-
-### spec.runner.resources.limits.memory
-
-`string`
-
-### spec.runner.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.runner.resources.requests.cpu
-
-`string`
-
-### spec.runner.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.proxy
 

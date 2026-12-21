@@ -162,8 +162,7 @@ spec:
 | `spec.trafficPolicy.tls.insecureSkipVerify` | `bool` |  |  |  |
 | `spec.trafficPolicy.tls.caCrl` | `string` |  |  |  |
 | `spec.trafficPolicy.portLevelSettings` | `[]KubernetesDestinationRulePortTrafficPolicy` |  |  |  |
-| `spec.trafficPolicy.portLevelSettings[].port` | `KubernetesIstioApiPortSelector` |  |  |  |
-| `spec.trafficPolicy.portLevelSettings[].port.number` | `uint32` |  |  |  |
+| `spec.trafficPolicy.portLevelSettings[].port` | [`KubernetesIstioApiPortSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md) |  |  |  |
 | `spec.trafficPolicy.portLevelSettings[].loadBalancer` | `KubernetesDestinationRuleLoadBalancerSettings` |  |  |  |
 | `spec.trafficPolicy.portLevelSettings[].loadBalancer.simple` | `string` |  |  |  |
 | `spec.trafficPolicy.portLevelSettings[].loadBalancer.consistentHash` | `KubernetesDestinationRuleConsistentHashLb` |  |  |  |
@@ -318,8 +317,7 @@ spec:
 | `spec.subsets[].trafficPolicy.tls.insecureSkipVerify` | `bool` |  |  |  |
 | `spec.subsets[].trafficPolicy.tls.caCrl` | `string` |  |  |  |
 | `spec.subsets[].trafficPolicy.portLevelSettings` | `[]KubernetesDestinationRulePortTrafficPolicy` |  |  |  |
-| `spec.subsets[].trafficPolicy.portLevelSettings[].port` | `KubernetesIstioApiPortSelector` |  |  |  |
-| `spec.subsets[].trafficPolicy.portLevelSettings[].port.number` | `uint32` |  |  |  |
+| `spec.subsets[].trafficPolicy.portLevelSettings[].port` | [`KubernetesIstioApiPortSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md) |  |  |  |
 | `spec.subsets[].trafficPolicy.portLevelSettings[].loadBalancer` | `KubernetesDestinationRuleLoadBalancerSettings` |  |  |  |
 | `spec.subsets[].trafficPolicy.portLevelSettings[].loadBalancer.simple` | `string` |  |  |  |
 | `spec.subsets[].trafficPolicy.portLevelSettings[].loadBalancer.consistentHash` | `KubernetesDestinationRuleConsistentHashLb` |  |  |  |
@@ -400,8 +398,7 @@ spec:
 | `spec.subsets[].trafficPolicy.retryBudget.percent` | `double` |  |  |  |
 | `spec.subsets[].trafficPolicy.retryBudget.minRetryConcurrency` | `uint32` |  |  |  |
 | `spec.exportTo` | `[]string` |  |  |  |
-| `spec.workloadSelector` | `KubernetesIstioApiWorkloadSelector` |  |  |  |
-| `spec.workloadSelector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.workloadSelector` | [`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) |  |  |  |
 
 ## Field Details
 
@@ -998,18 +995,12 @@ up to 4096.
 
 ### spec.trafficPolicy.portLevelSettings[].port
 
-`KubernetesIstioApiPortSelector`
+[`KubernetesIstioApiPortSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md)
 
 The destination service port these settings apply to. Reuses the shared
 istio.type.v1beta1 PortSelector (a single `number`).
 
-### spec.trafficPolicy.portLevelSettings[].port.number
-
-`uint32`
-
-Port number (1-65535).
-
-- rule: {"uint32":{"lte":65535,"gte":1}}
+Its fields are described once, on the [KubernetesIstioApiPortSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md) page.
 
 ### spec.trafficPolicy.portLevelSettings[].loadBalancer
 
@@ -2208,18 +2199,12 @@ up to 4096.
 
 ### spec.subsets[].trafficPolicy.portLevelSettings[].port
 
-`KubernetesIstioApiPortSelector`
+[`KubernetesIstioApiPortSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md)
 
 The destination service port these settings apply to. Reuses the shared
 istio.type.v1beta1 PortSelector (a single `number`).
 
-### spec.subsets[].trafficPolicy.portLevelSettings[].port.number
-
-`uint32`
-
-Port number (1-65535).
-
-- rule: {"uint32":{"lte":65535,"gte":1}}
+Its fields are described once, on the [KubernetesIstioApiPortSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiPortSelector.md) page.
 
 ### spec.subsets[].trafficPolicy.portLevelSettings[].loadBalancer
 
@@ -2845,7 +2830,7 @@ only; `*` exports to all namespaces.
 
 ### spec.workloadSelector
 
-`KubernetesIstioApiWorkloadSelector`
+[`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md)
 
 Selects the specific pods/VMs this DestinationRule applies to, by label, within the same
 namespace (selectors do not cross namespace boundaries). If omitted, the rule falls back
@@ -2867,22 +2852,7 @@ express the dependency via metadata.relationships, e.g.:
         type: depends_on
 See the kind's "Composing in Infra Charts" docs for the full pattern.
 
-### spec.workloadSelector.matchLabels
-
-`map<string, string>`
-
-One or more labels indicating the set of pods/VMs the policy applies to.
-Faithful to istio.io/api `istio.type.v1beta1.WorkloadSelector.match_labels`,
-whose upstream CRD constraints are: max 4096 entries; each value <= 63 chars;
-label keys must be non-empty; and wildcards ('*') are not permitted in keys or
-values. The size/length bounds are expressed via the standard `map` rule; the
-non-empty-key and no-wildcard constraints map to upstream's CEL XValidation
-rules and are expressed here as field-level CEL.
-
-- rule: label selector keys must not be empty
-- rule: wildcard ('*') is not allowed in label selector keys
-- rule: wildcard ('*') is not allowed in label selector values
-- rule: {"map":{"maxPairs":"4096","values":{"string":{"maxLen":"63"}}}}
+Its fields are described once, on the [KubernetesIstioApiWorkloadSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) page.
 
 ## Outputs
 

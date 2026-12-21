@@ -130,13 +130,7 @@ spec:
 | `spec.server.image.repository` | `string` |  | `ghcr.io/mlflow/mlflow` |  |
 | `spec.server.image.tag` | `string` |  | `v3.15.0-full` |  |
 | `spec.server.workers` | `int32` |  |  |  |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.backendStore` | `KubernetesMlflowBackendStore` |  |  |  |
 | `spec.backendStore.sqlitePvc` | `KubernetesMlflowSqlitePvc` |  |  |  |
 | `spec.backendStore.sqlitePvc.storageSize` | `string` |  | `5Gi` |  |
@@ -209,12 +203,7 @@ spec:
 | `spec.metrics.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.scheduling` | `KubernetesMlflowScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.extraEnv` | `map<string, string>` |  |  |  |
 | `spec.extraEnvFromSecret` | `map<string, KubernetesMlflowSecretKeyRef>` |  |  |  |
 | `spec.extraEnvFromSecret.*.secretName` | `string` | yes |  |  |
@@ -311,41 +300,13 @@ Number of uvicorn worker processes. Empty = the server default
 
 ### spec.server.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the server container. Empty = no requests (fine
 for dev; size for production — tracking servers are mostly
 memory-bound on large experiment queries).
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.backendStore
 
@@ -977,46 +938,11 @@ Node selector for the server (and GC) pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the server (and GC) pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.extraEnv
 

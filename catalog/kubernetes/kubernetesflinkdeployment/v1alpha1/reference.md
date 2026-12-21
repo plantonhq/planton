@@ -157,22 +157,10 @@ spec:
 | `spec.job.allowNonRestoredState` | `bool` |  |  |  |
 | `spec.job.savepointTriggerNonce` | `int64` |  |  |  |
 | `spec.jobManager` | `KubernetesFlinkDeploymentJobManager` |  |  |  |
-| `spec.jobManager.resources` | `ContainerResources` |  |  |  |
-| `spec.jobManager.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.jobManager.resources.limits.cpu` | `string` |  |  |  |
-| `spec.jobManager.resources.limits.memory` | `string` |  |  |  |
-| `spec.jobManager.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.jobManager.resources.requests.cpu` | `string` |  |  |  |
-| `spec.jobManager.resources.requests.memory` | `string` |  |  |  |
+| `spec.jobManager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.jobManager.replicas` | `int32` |  | `1` |  |
 | `spec.taskManager` | `KubernetesFlinkDeploymentTaskManager` |  |  |  |
-| `spec.taskManager.resources` | `ContainerResources` |  |  |  |
-| `spec.taskManager.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.taskManager.resources.limits.cpu` | `string` |  |  |  |
-| `spec.taskManager.resources.limits.memory` | `string` |  |  |  |
-| `spec.taskManager.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.taskManager.resources.requests.cpu` | `string` |  |  |  |
-| `spec.taskManager.resources.requests.memory` | `string` |  |  |  |
+| `spec.taskManager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.taskManager.replicas` | `int32` |  |  |  |
 | `spec.flinkConfiguration` | `map<string, string>` |  |  |  |
 | `spec.state` | `KubernetesFlinkDeploymentState` |  |  |  |
@@ -197,12 +185,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesFlinkDeploymentScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.restartNonce` | `int64` |  |  |  |
 
@@ -361,41 +344,13 @@ validator).
 
 ### spec.jobManager.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the JobManager. Empty = 1 CPU / 2Gi (the
 upstream example sizing). Flink derives its JVM sizing from the
 container memory — resize instead of tuning JVM flags.
 
-### spec.jobManager.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.jobManager.resources.limits.cpu
-
-`string`
-
-### spec.jobManager.resources.limits.memory
-
-`string`
-
-### spec.jobManager.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.jobManager.resources.requests.cpu
-
-`string`
-
-### spec.jobManager.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.jobManager.replicas
 
@@ -419,41 +374,13 @@ job in a scheduling wait, not an error.
 
 ### spec.taskManager.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for each TaskManager. Empty = 1 CPU / 2Gi. Flink
 derives managed/network memory from the container memory —
 resize instead of tuning JVM flags.
 
-### spec.taskManager.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.taskManager.resources.limits.cpu
-
-`string`
-
-### spec.taskManager.resources.limits.memory
-
-`string`
-
-### spec.taskManager.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.taskManager.resources.requests.cpu
-
-`string`
-
-### spec.taskManager.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.taskManager.replicas
 
@@ -687,46 +614,11 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for tainted nodes.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.scheduling.priorityClassName
 

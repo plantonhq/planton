@@ -69,24 +69,13 @@ spec:
 | `spec.runnerVersion` | `string` |  | `latest` |  |
 | `spec.imageRepository` | `string` |  | `ghcr.io/plantonhq/planton/runner` |  |
 | `spec.chartVersion` | `string` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.build` | `KubernetesPlantonRunnerBuild` |  |  |  |
 | `spec.build.enabled` | `bool` |  |  |  |
 | `spec.build.tektonNamespace` | `string` |  |  |  |
 | `spec.build.scheduling` | `KubernetesPlantonRunnerBuildScheduling` |  |  |  |
 | `spec.build.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.build.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.build.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.build.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.build.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.build.allowPrivilegedSteps` | `bool` |  |  |  |
 | `spec.build.largestSize` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
@@ -196,7 +185,7 @@ enrollment and are refused by the module.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the runner container. When omitted, the chart's own
 defaults apply (requests 100m/2Gi, limits 1/2Gi). The runner starts an
@@ -204,35 +193,7 @@ IaC operation only when it fits under the memory limit and queues the
 rest; raise the memory limit to run more at once, and keep the memory
 request equal to it, so the node reserves what the runner counts on.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.build
 
@@ -284,47 +245,12 @@ Every listed label must match the node (e.g.
 
 ### spec.build.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations that let build pods onto tainted nodes. A toleration only
 permits; pair it with `node_selector` so builds go nowhere else.
 
-### spec.build.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.build.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.build.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.build.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.build.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.build.allowPrivilegedSteps
 

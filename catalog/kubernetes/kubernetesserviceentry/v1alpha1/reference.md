@@ -78,8 +78,7 @@ spec:
 | `spec.endpoints[].serviceAccount` | `string` |  |  |  |
 | `spec.exportTo` | `[]string` |  |  |  |
 | `spec.subjectAltNames` | `[]string` |  |  |  |
-| `spec.workloadSelector` | `KubernetesIstioApiNetworkingWorkloadSelector` |  |  |  |
-| `spec.workloadSelector.labels` | `map<string, string>` |  |  |  |
+| `spec.workloadSelector` | [`KubernetesIstioApiNetworkingWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiNetworkingWorkloadSelector.md) |  |  |  |
 
 ## Field Details
 
@@ -279,7 +278,7 @@ matches one of these values. Applies when originating TLS to the external servic
 
 ### spec.workloadSelector
 
-`KubernetesIstioApiNetworkingWorkloadSelector`
+[`KubernetesIstioApiNetworkingWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiNetworkingWorkloadSelector.md)
 
 Selects in-mesh workloads (by pod/VM label) that back this service, instead of listing
 static `endpoints`. Mutually exclusive with `endpoints` (enforced above). Only
@@ -297,20 +296,7 @@ the dependency via metadata.relationships, e.g.:
         type: depends_on
 See the kind's "Composing in Infra Charts" docs for the full pattern.
 
-### spec.workloadSelector.labels
-
-`map<string, string>`
-
-One or more labels indicating the set of pods/VMs the resource applies to.
-Faithful to istio.io/api `istio.networking.v1alpha3.WorkloadSelector.labels`,
-whose ServiceEntry CRD constraints are: max 256 entries; each value <= 63 chars;
-and wildcards ('*') are not permitted in values. NOTE: unlike the policy selector
-(`match_labels` above), the ServiceEntry CRD does NOT enforce non-empty keys or
-no-wildcard keys, so those two rules are deliberately omitted here — adding them would
-reject configurations the CRD accepts (match the upstream validated outcome).
-
-- rule: wildcard ('*') is not allowed in label selector values
-- rule: {"map":{"maxPairs":"256","values":{"string":{"maxLen":"63"}}}}
+Its fields are described once, on the [KubernetesIstioApiNetworkingWorkloadSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiNetworkingWorkloadSelector.md) page.
 
 ## Validation Rules
 

@@ -5,6 +5,8 @@ kinds:
   - GcpServiceAccount
   - GcpGcsBucket
   - GcpGkeWorkloadIdentityBinding
+  - KubernetesNamespace
+  - KubernetesServiceAccount
   - KubernetesPostgres
   - KubernetesMongodb
   - KubernetesMongodbRestore
@@ -318,6 +320,226 @@ Three rules ride with the set:
   outputs. Without it a keyless restore fails the operator's check before it
   starts. The operator serves every cluster it watches, so its identity is
   one per operator, granted on each cluster's bucket.
+
+For MongoDB the set grows by the ServiceAccount the cluster names and by
+the operator's own identity. Composed whole, with a restore point taken
+before a risky change:
+
+```yaml
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpServiceAccount
+metadata:
+  name: prod-mongo-backup
+spec:
+  serviceAccountId: prod-mongo-backup
+  projectId:
+    value: my-gcp-project
+  displayName: MongoDB backups via Workload Identity
+  description: Keyless identity the backup agents in the cluster's pods assume to write backups and oplog chunks
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpServiceAccount
+metadata:
+  name: psmdb-operator
+spec:
+  serviceAccountId: psmdb-operator
+  projectId:
+    value: my-gcp-project
+  displayName: Percona MongoDB operator via Workload Identity
+  description: Keyless identity the operator assumes to check a backup before a restore and delete a backup's data
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGcsBucket
+metadata:
+  name: prod-mongo-backups
+spec:
+  projectId:
+    value: my-gcp-project
+  bucketName: prod-mongo-backups-my-gcp-project
+  location: asia-south1
+  uniformBucketLevelAccessEnabled: true
+  publicAccessPrevention: enforced
+  iamMembers:
+    - role: roles/storage.objectAdmin
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.member
+    - role: roles/storage.legacyBucketReader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.member
+    - role: roles/storage.objectAdmin
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.member
+    - role: roles/storage.legacyBucketReader
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.member
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesPerconaMongoOperator
+metadata:
+  name: psmdb-operator
+spec:
+  namespace:
+    value: percona-mongo
+  createNamespace: true
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: psmdb-operator
+          fieldPath: status.outputs.email
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGkeWorkloadIdentityBinding
+metadata:
+  name: psmdb-operator-wi
+spec:
+  projectId:
+    value: my-gcp-project
+  serviceAccountEmail:
+    valueFrom:
+      kind: GcpServiceAccount
+      name: psmdb-operator
+      fieldPath: status.outputs.email
+  # The operator's own ServiceAccount, from the operator's outputs.
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesPerconaMongoOperator
+      name: psmdb-operator
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesPerconaMongoOperator
+      name: psmdb-operator
+      fieldPath: status.outputs.service_account_name
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesNamespace
+metadata:
+  name: prod-mongo
+spec:
+  name: prod-mongo
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesServiceAccount
+metadata:
+  name: prod-mongo-backup
+spec:
+  name: prod-mongo-backup
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  workloadIdentity:
+    gke:
+      serviceAccountEmail:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.email
+---
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpGkeWorkloadIdentityBinding
+metadata:
+  name: prod-mongo-backup-wi
+spec:
+  projectId:
+    value: my-gcp-project
+  serviceAccountEmail:
+    valueFrom:
+      kind: GcpServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.email
+  # The ServiceAccount the cluster's pods run as (both fields default to it).
+  ksaNamespace:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.namespace
+  ksaName:
+    valueFrom:
+      kind: KubernetesServiceAccount
+      name: prod-mongo-backup
+      fieldPath: status.outputs.service_account_name
+---
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodb
+metadata:
+  name: prod-mongo
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesNamespace
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  replsets:
+    - name: rs0
+      size: 3
+      serviceAccountName:
+        valueFrom:
+          kind: KubernetesServiceAccount
+          name: prod-mongo-backup
+          fieldPath: status.outputs.service_account_name
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 100Gi
+  backup:
+    enabled: true
+    storages:
+      gcs:
+        type: gcs
+        main: true
+        gcs:
+          bucket:
+            valueFrom:
+              kind: GcpGcsBucket
+              name: prod-mongo-backups
+              fieldPath: status.outputs.bucket_name
+          prefix: prod-mongo
+          keyless: true
+    pitr:
+      enabled: true
+---
+# The restore point taken before the change; the change is ordered after it
+# and starts only once the backup is ready.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesMongodbBackup
+metadata:
+  name: before-schema-v2
+spec:
+  namespace:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.namespace
+  clusterName:
+    valueFrom:
+      kind: KubernetesMongodb
+      name: prod-mongo
+      fieldPath: status.outputs.cluster_name
+  storageName: gcs
+```
+
+The way back is declared only once the change has gone wrong: a
+`KubernetesMongodbRestore` whose `clusterName` is the live cluster and whose
+`backupName` references `before-schema-v2`. The operator reads the bucket
+through its own identity to check the backup before it starts, which is why
+the operator's binding and its two roles sit in the set from day one.
 
 The vault's `04-gke-ha-gcs-backups` preset is the instance on this set; its
 guide embeds the Cloud KMS seal set beside it (a declared restore needs the

@@ -25,6 +25,17 @@ import (
 //	## Referenced By    -- inbound foreign keys (catalog-computed, via options)
 //	## See Also         -- links to hand-written essays (never duplicated here)
 //
+// A field whose type is a message shared by many kinds (one defined outside
+// the kind's own package: Kubernetes' core types, an operator's resource
+// types) is described once, on that message's own page, when the caller
+// supplies MarkdownOptions.SharedTypeLink: the field's row and detail link
+// there instead of repeating the message's fields on every page. The
+// Essential Settings and References sections still walk the whole tree, so
+// an essential or referencing setting inside a shared message is listed on
+// the kind's page with its full path. A shared message's page
+// (RenderTypeMarkdown) follows the same grammar with `## Fields` in place of
+// `## Spec Fields`.
+//
 // The page head additionally carries a `**Guide**:` line linking the kind's
 // authored GUIDE.md when one exists at the kind root -- a line, not a
 // heading, but its prefix is part of the same stable grammar.
@@ -85,10 +96,14 @@ func RenderMarkdown(report *Report, opts MarkdownOptions) string {
 		b.WriteString("\n")
 	}
 	if len(specRows) > 0 {
+		detailRows := specRows
+		if opts.SharedTypeLink != nil {
+			detailRows = flattenLinked("spec", report.Spec, authoredName, opts.SharedTypeLink)
+		}
 		b.WriteString("## Spec Fields\n\n")
-		writeFieldTable(&b, specRows)
+		writeFieldTable(&b, detailRows)
 		b.WriteString("\n## Field Details\n\n")
-		for _, row := range specRows {
+		for _, row := range detailRows {
 			writeFieldDetail(&b, row)
 		}
 	}
@@ -169,6 +184,11 @@ type MarkdownOptions struct {
 	// file would teach every reader a falsehood. The `**Guide**:` prefix is
 	// stable grammar (like the headings above) -- greppable across the pack.
 	HasGuide bool
+	// SharedTypeLink, when set, names the page that describes a shared
+	// message (by its full proto name), relative to the page being
+	// rendered, or "" for a message the page expands itself. A linked
+	// field's children are rendered on that page, never here.
+	SharedTypeLink func(messageType string) string
 }
 
 // InboundRef is one inbound foreign-key edge: a field on another kind whose
@@ -197,6 +217,9 @@ type MarkdownLink struct {
 type flatField struct {
 	Path  string
 	Field Field
+	// Link names the page that describes the field's shared message, when
+	// the field's children are described there instead of here.
+	Link string
 }
 
 // authoredName and protoName select which of a field's two names a path is
@@ -227,12 +250,50 @@ func flattenFields(prefix string, fields []Field, nameOf func(Field) string) []f
 	return out
 }
 
+// flattenLinked is flattenFields that stops at a field whose message has its
+// own page: the field keeps its row (carrying the link), its children do not.
+func flattenLinked(prefix string, fields []Field, nameOf func(Field) string, link func(string) string) []flatField {
+	out := make([]flatField, 0, len(fields))
+	for _, f := range fields {
+		path := prefix + "." + nameOf(f)
+		if prefix == "" {
+			path = nameOf(f)
+		}
+		row := flatField{Path: path, Field: f}
+		if f.MessageType != "" {
+			row.Link = link(f.MessageType)
+		}
+		out = append(out, row)
+		if row.Link != "" {
+			continue
+		}
+		childPrefix := path
+		switch {
+		case strings.HasPrefix(f.Type, "[]"):
+			childPrefix += "[]"
+		case strings.HasPrefix(f.Type, "map<"):
+			childPrefix += ".*"
+		}
+		out = append(out, flattenLinked(childPrefix, f.Fields, nameOf, link)...)
+	}
+	return out
+}
+
+// typeCell is a field's type for a table or a detail line: linked to the
+// shared message's page when the field's children are described there.
+func typeCell(row flatField) string {
+	if row.Link != "" {
+		return "[`" + row.Field.Type + "`](" + row.Link + ")"
+	}
+	return "`" + row.Field.Type + "`"
+}
+
 func writeFieldTable(b *strings.Builder, rows []flatField) {
 	b.WriteString("| Path | Type | Required | Default | References |\n")
 	b.WriteString("|---|---|---|---|---|\n")
 	for _, row := range rows {
 		f := row.Field
-		typeCell := "`" + f.Type + "`"
+		typeCell := typeCell(row)
 		if f.Sensitive {
 			typeCell += " (sensitive)"
 		}
@@ -263,7 +324,7 @@ func writeFieldDetail(b *strings.Builder, row flatField) {
 	f := row.Field
 	fmt.Fprintf(b, "### %s\n\n", row.Path)
 
-	meta := []string{"`" + f.Type + "`"}
+	meta := []string{typeCell(row)}
 	if f.Required {
 		meta = append(meta, "required")
 	}
@@ -286,6 +347,9 @@ func writeFieldDetail(b *strings.Builder, row flatField) {
 	if f.Doc != "" {
 		b.WriteString(strings.TrimSpace(f.Doc))
 		b.WriteString("\n\n")
+	}
+	if row.Link != "" {
+		fmt.Fprintf(b, "Its fields are described once, on the [%s](%s) page.\n\n", f.Type, row.Link)
 	}
 	if f.SecretHome != "" {
 		fmt.Fprintf(b, "- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `%s`, which keeps it in a secret store the workload reads by reference\n", f.SecretHome)

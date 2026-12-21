@@ -209,13 +209,7 @@ spec:
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.chartVersion` | `string` |  | `12.8.0` |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.adminSecret` | `KubernetesGrafanaAdminSecret` |  |  |  |
 | `spec.adminSecret.name` | `string` | yes |  |  |
 | `spec.adminSecret.userKey` | `string` |  | `admin-user` |  |
@@ -297,22 +291,14 @@ spec:
 | `spec.image.pullSecretName` | `string` |  |  |  |
 | `spec.scheduling` | `KubernetesGrafanaScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 | `spec.agentReader` | `KubernetesGrafanaAgentReader` |  |  |  |
 | `spec.agentReader.serviceAccountName` | `string` | yes |  |  |
 | `spec.agentReader.tokenGeneration` | `int32` |  | `1` |  |
 | `spec.agentReader.disabled` | `bool` |  |  |  |
-| `spec.agentReader.image` | `ContainerImage` |  |  |  |
-| `spec.agentReader.image.repo` | `string` |  |  |  |
-| `spec.agentReader.image.tag` | `string` |  |  |  |
-| `spec.agentReader.image.pullSecretName` | `string` |  |  |  |
+| `spec.agentReader.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 
 ## Field Details
 
@@ -360,40 +346,12 @@ below). With a database, replicas serve behind one Service for HA.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the Grafana container. Empty = no requests/limits
 (the chart default).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.adminSecret
 
@@ -1088,46 +1046,11 @@ Node selector for the Grafana pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the Grafana pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.scheduling.priorityClassName
 
@@ -1206,7 +1129,7 @@ remove the block if you want the module to stop managing it.
 
 ### spec.agentReader.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the Job's image (air-gap path). The Job needs a POSIX shell
 with curl, jq and kubectl. Empty = `docker.io/alpine/k8s` at the
@@ -1214,23 +1137,7 @@ module's pinned tag, whose kubectl tracks a recent Kubernetes minor;
 the Job only reads a ServiceAccount and writes one Secret, which every
 supported cluster version answers the same way.
 
-### spec.agentReader.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.agentReader.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.agentReader.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ## Validation Rules
 

@@ -292,13 +292,7 @@ spec:
 | `spec.prometheus.diskSize` | `string` |  | `50Gi` |  |
 | `spec.prometheus.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.prometheus.ephemeral` | `bool` |  |  |  |
-| `spec.prometheus.resources` | `ContainerResources` |  |  |  |
-| `spec.prometheus.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.prometheus.resources.limits.cpu` | `string` |  |  |  |
-| `spec.prometheus.resources.limits.memory` | `string` |  |  |  |
-| `spec.prometheus.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.prometheus.resources.requests.cpu` | `string` |  |  |  |
-| `spec.prometheus.resources.requests.memory` | `string` |  |  |  |
+| `spec.prometheus.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.prometheus.externalLabels` | `map<string, string>` |  |  |  |
 | `spec.prometheus.scrapeInterval` | `string` |  |  |  |
 | `spec.prometheus.evaluationInterval` | `string` |  |  |  |
@@ -330,12 +324,7 @@ spec:
 | `spec.prometheus.additionalScrapeConfigs` | `string` |  |  |  |
 | `spec.prometheus.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.prometheus.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.prometheus.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.prometheus.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.prometheus.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.prometheus.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.prometheus.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.prometheus.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.prometheus.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.prometheus.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.alertmanager` | `KubernetesKubePrometheusStackAlertmanager` |  |  |  |
 | `spec.alertmanager.enabled` | `bool` |  | `true` |  |
@@ -344,22 +333,11 @@ spec:
 | `spec.alertmanager.diskSize` | `string` |  | `2Gi` |  |
 | `spec.alertmanager.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.alertmanager.ephemeral` | `bool` |  |  |  |
-| `spec.alertmanager.resources` | `ContainerResources` |  |  |  |
-| `spec.alertmanager.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.alertmanager.resources.limits.cpu` | `string` |  |  |  |
-| `spec.alertmanager.resources.limits.memory` | `string` |  |  |  |
-| `spec.alertmanager.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.alertmanager.resources.requests.cpu` | `string` |  |  |  |
-| `spec.alertmanager.resources.requests.memory` | `string` |  |  |  |
+| `spec.alertmanager.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.alertmanager.configYaml` | `string` |  |  |  |
 | `spec.alertmanager.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.alertmanager.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.alertmanager.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.alertmanager.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.alertmanager.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.alertmanager.notifications` | `KubernetesKubePrometheusStackAlertNotifications` |  |  |  |
 | `spec.alertmanager.notifications.receivers` | `[]KubernetesKubePrometheusStackAlertReceiver` | yes |  |  |
@@ -405,50 +383,21 @@ spec:
 | `spec.grafana.storage` | `KubernetesKubePrometheusStackGrafanaStorage` |  |  |  |
 | `spec.grafana.storage.size` | `string` |  | `10Gi` |  |
 | `spec.grafana.storage.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.grafana.resources` | `ContainerResources` |  |  |  |
-| `spec.grafana.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.grafana.resources.limits.cpu` | `string` |  |  |  |
-| `spec.grafana.resources.limits.memory` | `string` |  |  |  |
-| `spec.grafana.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.grafana.resources.requests.cpu` | `string` |  |  |  |
-| `spec.grafana.resources.requests.memory` | `string` |  |  |  |
+| `spec.grafana.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.operator` | `KubernetesKubePrometheusStackOperator` |  |  |  |
-| `spec.operator.resources` | `ContainerResources` |  |  |  |
-| `spec.operator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.operator.resources.limits.memory` | `string` |  |  |  |
-| `spec.operator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.operator.resources.requests.memory` | `string` |  |  |  |
+| `spec.operator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.operator.admissionWebhooks` | `KubernetesKubePrometheusStackAdmissionWebhooks` |  |  |  |
 | `spec.operator.admissionWebhooks.disabled` | `bool` |  |  |  |
 | `spec.operator.admissionWebhooks.certManager` | `bool` |  |  |  |
 | `spec.operator.scheduling` | `KubernetesKubePrometheusStackScheduling` |  |  |  |
 | `spec.operator.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.operator.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.operator.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.operator.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.operator.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.operator.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.operator.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.operator.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.operator.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.exporters` | `KubernetesKubePrometheusStackExporters` |  |  |  |
 | `spec.exporters.kubeStateMetricsEnabled` | `bool` |  | `true` |  |
-| `spec.exporters.kubeStateMetricsResources` | `ContainerResources` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.limits` | `CpuMemory` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.limits.cpu` | `string` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.limits.memory` | `string` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.requests` | `CpuMemory` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.requests.cpu` | `string` |  |  |  |
-| `spec.exporters.kubeStateMetricsResources.requests.memory` | `string` |  |  |  |
+| `spec.exporters.kubeStateMetricsResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.exporters.nodeExporterEnabled` | `bool` |  | `true` |  |
-| `spec.exporters.nodeExporterResources` | `ContainerResources` |  |  |  |
-| `spec.exporters.nodeExporterResources.limits` | `CpuMemory` |  |  |  |
-| `spec.exporters.nodeExporterResources.limits.cpu` | `string` |  |  |  |
-| `spec.exporters.nodeExporterResources.limits.memory` | `string` |  |  |  |
-| `spec.exporters.nodeExporterResources.requests` | `CpuMemory` |  |  |  |
-| `spec.exporters.nodeExporterResources.requests.cpu` | `string` |  |  |  |
-| `spec.exporters.nodeExporterResources.requests.memory` | `string` |  |  |  |
+| `spec.exporters.nodeExporterResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.controlPlaneScrapers` | `KubernetesKubePrometheusStackControlPlaneScrapers` |  |  |  |
 | `spec.controlPlaneScrapers.kubeApiServer` | `bool` |  | `true` |  |
 | `spec.controlPlaneScrapers.kubelet` | `bool` |  | `true` |  |
@@ -607,42 +556,14 @@ clusters only.
 
 ### spec.prometheus.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the Prometheus container. Memory scales with
 active series count — undersized limits are the most common cause of
 a crash-looping Prometheus on busy clusters. Empty = no
 requests/limits (the chart default).
 
-### spec.prometheus.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.prometheus.resources.limits.cpu
-
-`string`
-
-### spec.prometheus.resources.limits.memory
-
-`string`
-
-### spec.prometheus.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.prometheus.resources.requests.cpu
-
-`string`
-
-### spec.prometheus.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.prometheus.externalLabels
 
@@ -902,46 +823,11 @@ Node selector for the component's pods.
 
 ### spec.prometheus.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the component's pods.
 
-### spec.prometheus.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.prometheus.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.prometheus.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.prometheus.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.prometheus.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.prometheus.scheduling.priorityClassName
 
@@ -1022,41 +908,13 @@ silences and the notification log vanish with each pod restart.
 
 ### spec.alertmanager.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the Alertmanager container. Empty = no
 requests/limits (the chart default). Alertmanager is light — small
 requests suffice.
 
-### spec.alertmanager.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.alertmanager.resources.limits.cpu
-
-`string`
-
-### spec.alertmanager.resources.limits.memory
-
-`string`
-
-### spec.alertmanager.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.alertmanager.resources.requests.cpu
-
-`string`
-
-### spec.alertmanager.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.alertmanager.configYaml
 
@@ -1088,46 +946,11 @@ Node selector for the component's pods.
 
 ### spec.alertmanager.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the component's pods.
 
-### spec.alertmanager.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.alertmanager.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.alertmanager.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.alertmanager.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.alertmanager.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.alertmanager.scheduling.priorityClassName
 
@@ -1573,40 +1396,12 @@ Storage class for the PVC. Empty = the cluster's default class.
 
 ### spec.grafana.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the Grafana container. Empty = no requests/limits
 (the chart default).
 
-### spec.grafana.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.grafana.resources.limits.cpu
-
-`string`
-
-### spec.grafana.resources.limits.memory
-
-`string`
-
-### spec.grafana.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.grafana.resources.requests.cpu
-
-`string`
-
-### spec.grafana.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.operator
 
@@ -1617,40 +1412,12 @@ Prometheus/Alertmanager CRs and admission-validates rules).
 
 ### spec.operator.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the operator container. Empty = no
 requests/limits (the chart default).
 
-### spec.operator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.operator.resources.limits.cpu
-
-`string`
-
-### spec.operator.resources.limits.memory
-
-`string`
-
-### spec.operator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.operator.resources.requests.cpu
-
-`string`
-
-### spec.operator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.operator.admissionWebhooks
 
@@ -1693,46 +1460,11 @@ Node selector for the component's pods.
 
 ### spec.operator.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the component's pods.
 
-### spec.operator.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.operator.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.operator.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.operator.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.operator.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.operator.scheduling.priorityClassName
 
@@ -1760,39 +1492,11 @@ kubernetes-apps rules and dashboards are built on it. Default true.
 
 ### spec.exporters.kubeStateMetricsResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for kube-state-metrics. Empty = chart defaults.
 
-### spec.exporters.kubeStateMetricsResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.exporters.kubeStateMetricsResources.limits.cpu
-
-`string`
-
-### spec.exporters.kubeStateMetricsResources.limits.memory
-
-`string`
-
-### spec.exporters.kubeStateMetricsResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.exporters.kubeStateMetricsResources.requests.cpu
-
-`string`
-
-### spec.exporters.kubeStateMetricsResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.exporters.nodeExporterEnabled
 
@@ -1806,39 +1510,11 @@ dashboards are built on it. Default true.
 
 ### spec.exporters.nodeExporterResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for each node-exporter pod. Empty = chart defaults.
 
-### spec.exporters.nodeExporterResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.exporters.nodeExporterResources.limits.cpu
-
-`string`
-
-### spec.exporters.nodeExporterResources.limits.memory
-
-`string`
-
-### spec.exporters.nodeExporterResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.exporters.nodeExporterResources.requests.cpu
-
-`string`
-
-### spec.exporters.nodeExporterResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.controlPlaneScrapers
 

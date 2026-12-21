@@ -39,8 +39,15 @@ func main() {
 		fatal(err)
 	}
 
+	if err := removeOrphanTypePages(repoRoot, summary); err != nil {
+		fatal(err)
+	}
 	for _, path := range summary.SortedPaths() {
-		if err := os.WriteFile(filepath.Join(repoRoot, path), []byte(summary.Files[path]), 0644); err != nil {
+		target := filepath.Join(repoRoot, path)
+		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+			fatal(err)
+		}
+		if err := os.WriteFile(target, []byte(summary.Files[path]), 0644); err != nil {
 			fatal(err)
 		}
 	}
@@ -64,4 +71,25 @@ func main() {
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "refgen:", err)
 	os.Exit(1)
+}
+
+// removeOrphanTypePages deletes a shared message's page once no kind holds
+// the message any more, so the committed set is exactly the generated set.
+func removeOrphanTypePages(repoRoot string, summary *Summary) error {
+	pages, err := filepath.Glob(filepath.Join(repoRoot, catalogPath(sharedTypePage("*"))))
+	if err != nil {
+		return err
+	}
+	for _, page := range pages {
+		rel, err := filepath.Rel(repoRoot, page)
+		if err != nil {
+			return err
+		}
+		if _, ok := summary.Files[rel]; !ok {
+			if err := os.Remove(page); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

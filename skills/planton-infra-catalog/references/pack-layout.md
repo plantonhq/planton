@@ -16,6 +16,10 @@ resolves the pack from where you are working.
 │   ├── reference-commons.md      # the manifest grammar every kind
 │   │                             # shares + the pack's search grammar
 │   ├── reference-graph.yaml      # every foreign-key edge in the catalog
+│   ├── types/                    # one page per message many kinds share
+│   │                             # (Kubernetes' own types, an operator's
+│   │                             # resource types), named by full proto
+│   │                             # name; kind pages link here
 │   └── GUIDE.md                  # catalog-level wisdom: the substitution
 │                                 # workflow and verified alternatives
 ├── _patterns/                    # architecture patterns (README.md lists

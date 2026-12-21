@@ -124,26 +124,8 @@ spec:
 | `spec.listeners[].hostname` | `string` | yes |  |  |
 | `spec.listeners[].port` | `int32` | yes |  |  |
 | `spec.listeners[].protocol` | `string` | yes |  |  |
-| `spec.listeners[].tls` | `KubernetesGatewayApiListenerTlsConfig` |  |  |  |
-| `spec.listeners[].tls.mode` | `string` |  |  |  |
-| `spec.listeners[].tls.certificateRefs` | `[]KubernetesGatewayApiSecretObjectReference` |  |  |  |
-| `spec.listeners[].tls.certificateRefs[].group` | `string` |  |  |  |
-| `spec.listeners[].tls.certificateRefs[].kind` | `string` | yes |  |  |
-| `spec.listeners[].tls.certificateRefs[].name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.listeners[].tls.certificateRefs[].namespace` | `string` |  |  |  |
-| `spec.listeners[].tls.options` | `map<string, string>` |  |  |  |
-| `spec.listeners[].allowedRoutes` | `KubernetesGatewayApiAllowedRoutes` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces` | `KubernetesGatewayApiRouteNamespaces` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.from` | `string` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector` | `KubernetesGatewayApiLabelSelector` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions` | `[]KubernetesGatewayApiLabelSelectorRequirement` |  |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.listeners[].allowedRoutes.kinds` | `[]KubernetesGatewayApiRouteGroupKind` |  |  |  |
-| `spec.listeners[].allowedRoutes.kinds[].group` | `string` |  |  |  |
-| `spec.listeners[].allowedRoutes.kinds[].kind` | `string` | yes |  |  |
+| `spec.listeners[].tls` | [`KubernetesGatewayApiListenerTlsConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiListenerTlsConfig.md) |  |  |  |
+| `spec.listeners[].allowedRoutes` | [`KubernetesGatewayApiAllowedRoutes`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiAllowedRoutes.md) |  |  |  |
 | `spec.addresses` | `[]KubernetesGatewayAddress` |  |  |  |
 | `spec.addresses[].type` | `string` | yes |  |  |
 | `spec.addresses[].value` | `string` |  |  |  |
@@ -157,37 +139,20 @@ spec:
 | `spec.allowedListeners` | `KubernetesGatewayAllowedListeners` |  |  |  |
 | `spec.allowedListeners.namespaces` | `KubernetesGatewayListenerNamespaces` |  |  |  |
 | `spec.allowedListeners.namespaces.from` | `string` |  |  |  |
-| `spec.allowedListeners.namespaces.selector` | `KubernetesGatewayApiLabelSelector` |  |  |  |
-| `spec.allowedListeners.namespaces.selector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.allowedListeners.namespaces.selector.matchExpressions` | `[]KubernetesGatewayApiLabelSelectorRequirement` |  |  |  |
-| `spec.allowedListeners.namespaces.selector.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.allowedListeners.namespaces.selector.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.allowedListeners.namespaces.selector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.allowedListeners.namespaces.selector` | [`KubernetesGatewayApiLabelSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLabelSelector.md) |  |  |  |
 | `spec.tls` | `KubernetesGatewayTlsConfig` |  |  |  |
 | `spec.tls.backend` | `KubernetesGatewayBackendTls` |  |  |  |
-| `spec.tls.backend.clientCertificateRef` | `KubernetesGatewayApiSecretObjectReference` |  |  |  |
-| `spec.tls.backend.clientCertificateRef.group` | `string` |  |  |  |
-| `spec.tls.backend.clientCertificateRef.kind` | `string` | yes |  |  |
-| `spec.tls.backend.clientCertificateRef.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.tls.backend.clientCertificateRef.namespace` | `string` |  |  |  |
+| `spec.tls.backend.clientCertificateRef` | [`KubernetesGatewayApiSecretObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiSecretObjectReference.md) |  |  |  |
 | `spec.tls.frontend` | `KubernetesGatewayFrontendTlsConfig` |  |  |  |
 | `spec.tls.frontend.default` | `KubernetesGatewayFrontendTlsValidationConfig` | yes |  |  |
 | `spec.tls.frontend.default.validation` | `KubernetesGatewayFrontendTlsValidation` |  |  |  |
-| `spec.tls.frontend.default.validation.caCertificateRefs` | `[]KubernetesGatewayApiObjectReference` | yes |  |  |
-| `spec.tls.frontend.default.validation.caCertificateRefs[].group` | `string` | yes |  |  |
-| `spec.tls.frontend.default.validation.caCertificateRefs[].kind` | `string` | yes |  |  |
-| `spec.tls.frontend.default.validation.caCertificateRefs[].name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.tls.frontend.default.validation.caCertificateRefs[].namespace` | `string` |  |  |  |
+| `spec.tls.frontend.default.validation.caCertificateRefs` | [`[]KubernetesGatewayApiObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) | yes |  |  |
 | `spec.tls.frontend.default.validation.mode` | `string` |  |  |  |
 | `spec.tls.frontend.perPort` | `[]KubernetesGatewayTlsPortConfig` |  |  |  |
 | `spec.tls.frontend.perPort[].port` | `int32` | yes |  |  |
 | `spec.tls.frontend.perPort[].tls` | `KubernetesGatewayFrontendTlsValidationConfig` | yes |  |  |
 | `spec.tls.frontend.perPort[].tls.validation` | `KubernetesGatewayFrontendTlsValidation` |  |  |  |
-| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs` | `[]KubernetesGatewayApiObjectReference` | yes |  |  |
-| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].group` | `string` | yes |  |  |
-| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].kind` | `string` | yes |  |  |
-| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].namespace` | `string` |  |  |  |
+| `spec.tls.frontend.perPort[].tls.validation.caCertificateRefs` | [`[]KubernetesGatewayApiObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) | yes |  |  |
 | `spec.tls.frontend.perPort[].tls.validation.mode` | `string` |  |  |  |
 
 ## Field Details
@@ -281,7 +246,7 @@ Pattern: ^[a-zA-Z0-9]([-a-zA-Z0-9]*[a-zA-Z0-9])?$|<domain>/<path>
 
 ### spec.listeners[].tls
 
-`KubernetesGatewayApiListenerTlsConfig`
+[`KubernetesGatewayApiListenerTlsConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiListenerTlsConfig.md)
 
 TLS configuration for this listener. Required for HTTPS and TLS protocols;
 must be absent for HTTP, TCP, and UDP (enforced above). Certificate
@@ -290,193 +255,20 @@ against a KubernetesCertificate's status.outputs.secret_name to terminate
 with cert-manager-issued material. Shared Gateway API type (also used by
 KubernetesListenerSet listener entries).
 
+Its fields are described once, on the [KubernetesGatewayApiListenerTlsConfig](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiListenerTlsConfig.md) page.
+
 - rule: certificate_refs or options must be provided when tls mode is Terminate (the default)
-
-### spec.listeners[].tls.mode
-
-`string` · optional (explicit presence)
-
-How the listener handles the client's TLS session. "Terminate" (default)
-decrypts at the Gateway and requires a certificate. "Passthrough" forwards
-the encrypted stream untouched (TLSRoute only) and ignores certificate_refs.
-
-Upstream default: "Terminate". Closed enum: Terminate | Passthrough.
-
-- rule: tls mode must be either 'Terminate' or 'Passthrough'
-
-### spec.listeners[].tls.certificateRefs
-
-`[]KubernetesGatewayApiSecretObjectReference`
-
-References to Kubernetes Secrets holding the TLS certificate/key used to
-terminate the listener. A single reference to a kubernetes.io/tls Secret
-has Core support; multiple references are implementation-specific.
-
-Each reference's name is a KubernetesSecret foreign key; the Secret is
-typically produced by a KubernetesCertificate (cert-manager) — wire
-valueFrom against the Certificate's status.outputs.secret_name so the
-listener terminates with the issued certificate. See
-KubernetesGatewayApiSecretObjectReference.
-
-- rule: {"repeated":{"maxItems":"64"}}
-
-### spec.listeners[].tls.certificateRefs[].group
-
-`string` · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group.
-
-Upstream default: "" (core API group)
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.listeners[].tls.certificateRefs[].kind
-
-`string` · required · optional (explicit presence)
-
-Kind of the referent.
-
-Upstream default: "Secret"
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.listeners[].tls.certificateRefs[].name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesSecret foreign key. The
-Secret is typically produced by cert-manager: reference a
-KubernetesCertificate's status.outputs.secret_name with valueFrom to wire
-a certificate the moment it is issued, or a KubernetesSecret directly for
-externally provisioned material. Pass the literal name with `value:` when
-the Secret is not Planton-managed.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.listeners[].tls.certificateRefs[].namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the referenced object. When unspecified, the local namespace
-is inferred. Cross-namespace references require a ReferenceGrant.
-
-### spec.listeners[].tls.options
-
-`map<string, string>`
-
-Implementation-specific TLS options (for example minimum TLS version or
-cipher suites). Keys should be domain-prefixed to avoid ambiguity.
-
-Upstream key/value: Gateway API AnnotationKey (1-253) / AnnotationValue
-(0-4096).
-
-- rule: {"map":{"maxPairs":"16","keys":{"string":{"minLen":"1","maxLen":"253","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?([A-Za-z0-9][-A-Za-z0-9_.]{0,61})?[A-Za-z0-9]$"}},"values":{"string":{"maxLen":"4096"}}}}
 
 ### spec.listeners[].allowedRoutes
 
-`KubernetesGatewayApiAllowedRoutes`
+[`KubernetesGatewayApiAllowedRoutes`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiAllowedRoutes.md)
 
 Restricts which Routes (by kind and namespace) may attach to this
 listener. When unset, the controller selects routes by listener protocol
 and the same namespace as the Gateway. Shared Gateway API type (also used
 by KubernetesListenerSet listener entries).
 
-### spec.listeners[].allowedRoutes.namespaces
-
-`KubernetesGatewayApiRouteNamespaces`
-
-Namespaces from which Routes may attach. Defaults to the Gateway's own
-namespace.
-
-### spec.listeners[].allowedRoutes.namespaces.from
-
-`string` · optional (explicit presence)
-
-Where Routes are selected from: "All" (any namespace), "Selector"
-(namespaces matching the selector), or "Same" (the Gateway's namespace).
-
-Upstream default: "Same". Closed enum: All | Selector | Same.
-
-- rule: from must be one of 'All', 'Selector', or 'Same'
-
-### spec.listeners[].allowedRoutes.namespaces.selector
-
-`KubernetesGatewayApiLabelSelector`
-
-Namespace label selector. Required (and only honored) when `from` is
-"Selector".
-
-### spec.listeners[].allowedRoutes.namespaces.selector.matchLabels
-
-`map<string, string>`
-
-Map of {key,value} pairs. A namespace matches if it carries all of these
-labels.
-
-### spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions
-
-`[]KubernetesGatewayApiLabelSelectorRequirement`
-
-List of label selector requirements, ANDed together with match_labels.
-
-### spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].key
-
-`string` · required
-
-Label key the requirement applies to.
-
-- rule: {"required":true}
-
-### spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].operator
-
-`string` · required
-
-Relationship between the key and values: "In", "NotIn", "Exists", or
-"DoesNotExist". For "Exists"/"DoesNotExist", values must be empty.
-
-- rule: operator must be one of 'In', 'NotIn', 'Exists', or 'DoesNotExist'
-- rule: {"required":true}
-
-### spec.listeners[].allowedRoutes.namespaces.selector.matchExpressions[].values
-
-`[]string`
-
-Values for the requirement. Must be non-empty for "In"/"NotIn" and empty
-for "Exists"/"DoesNotExist".
-
-### spec.listeners[].allowedRoutes.kinds
-
-`[]KubernetesGatewayApiRouteGroupKind`
-
-Route kinds allowed to bind to this listener. When empty, allowed kinds
-are inferred from the listener protocol.
-
-- rule: {"repeated":{"maxItems":"8"}}
-
-### spec.listeners[].allowedRoutes.kinds[].group
-
-`string` · optional (explicit presence)
-
-API group of the Route. Empty string selects the core API group.
-
-Upstream default: "gateway.networking.k8s.io".
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.listeners[].allowedRoutes.kinds[].kind
-
-`string` · required
-
-Kind of the Route (for example "HTTPRoute", "GRPCRoute", "TLSRoute").
-
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
+Its fields are described once, on the [KubernetesGatewayApiAllowedRoutes](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiAllowedRoutes.md) page.
 
 ### spec.addresses
 
@@ -611,48 +403,12 @@ Upstream default: "None". Closed enum: All | Selector | Same | None.
 
 ### spec.allowedListeners.namespaces.selector
 
-`KubernetesGatewayApiLabelSelector`
+[`KubernetesGatewayApiLabelSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLabelSelector.md)
 
 Namespace label selector. Required (and only honored) when `from` is
 "Selector".
 
-### spec.allowedListeners.namespaces.selector.matchLabels
-
-`map<string, string>`
-
-Map of {key,value} pairs. A namespace matches if it carries all of these
-labels.
-
-### spec.allowedListeners.namespaces.selector.matchExpressions
-
-`[]KubernetesGatewayApiLabelSelectorRequirement`
-
-List of label selector requirements, ANDed together with match_labels.
-
-### spec.allowedListeners.namespaces.selector.matchExpressions[].key
-
-`string` · required
-
-Label key the requirement applies to.
-
-- rule: {"required":true}
-
-### spec.allowedListeners.namespaces.selector.matchExpressions[].operator
-
-`string` · required
-
-Relationship between the key and values: "In", "NotIn", "Exists", or
-"DoesNotExist". For "Exists"/"DoesNotExist", values must be empty.
-
-- rule: operator must be one of 'In', 'NotIn', 'Exists', or 'DoesNotExist'
-- rule: {"required":true}
-
-### spec.allowedListeners.namespaces.selector.matchExpressions[].values
-
-`[]string`
-
-Values for the requirement. Must be non-empty for "In"/"NotIn" and empty
-for "Exists"/"DoesNotExist".
+Its fields are described once, on the [KubernetesGatewayApiLabelSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLabelSelector.md) page.
 
 ### spec.tls
 
@@ -671,54 +427,12 @@ TLS configuration the Gateway uses as a client when connecting to backends.
 
 ### spec.tls.backend.clientCertificateRef
 
-`KubernetesGatewayApiSecretObjectReference`
+[`KubernetesGatewayApiSecretObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiSecretObjectReference.md)
 
 Reference to a Secret holding a client certificate and key the Gateway
 presents to backends. A kubernetes.io/tls Secret has Core support.
 
-### spec.tls.backend.clientCertificateRef.group
-
-`string` · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group.
-
-Upstream default: "" (core API group)
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.tls.backend.clientCertificateRef.kind
-
-`string` · required · optional (explicit presence)
-
-Kind of the referent.
-
-Upstream default: "Secret"
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.tls.backend.clientCertificateRef.name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesSecret foreign key. The
-Secret is typically produced by cert-manager: reference a
-KubernetesCertificate's status.outputs.secret_name with valueFrom to wire
-a certificate the moment it is issued, or a KubernetesSecret directly for
-externally provisioned material. Pass the literal name with `value:` when
-the Secret is not Planton-managed.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.tls.backend.clientCertificateRef.namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the referenced object. When unspecified, the local namespace
-is inferred. Cross-namespace references require a ReferenceGrant.
+Its fields are described once, on the [KubernetesGatewayApiSecretObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiSecretObjectReference.md) page.
 
 ### spec.tls.frontend
 
@@ -746,64 +460,15 @@ mutual TLS for connections to the Gateway.
 
 ### spec.tls.frontend.default.validation.caCertificateRefs
 
-`[]KubernetesGatewayApiObjectReference` · required
+[`[]KubernetesGatewayApiObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) · required
 
 References to ConfigMaps holding PEM-encoded CA bundles used as trust
 anchors for client certificates. At least one, up to sixteen. Each
 reference's name defaults to a KubernetesConfigMap foreign key.
 
+Its fields are described once, on the [[]KubernetesGatewayApiObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) page.
+
 - rule: {"repeated":{"minItems":"1","maxItems":"16"}}
-
-### spec.tls.frontend.default.validation.caCertificateRefs[].group
-
-`string` · required · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group
-(e.g. for ConfigMap CA bundles).
-
-Upstream requires the KEY to be present, but its Group type explicitly
-allows the empty value -- so this is a proto3 `optional` string with a
-presence `required` rule: it must be SET (and is therefore emitted to
-the rendered CR, whose CRD rejects a missing key) but may be empty.
-The `optional` is what keeps the projection faithful: protojson omits
-unset proto3 scalars, so a non-optional empty-string group would be
-dropped from the manifest and rejected by the API server.
-
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"required":true,"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.tls.frontend.default.validation.caCertificateRefs[].kind
-
-`string` · required
-
-Kind of the referent (e.g., "ConfigMap" or "Service").
-
-Upstream models Kind as a required value type.
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.tls.frontend.default.validation.caCertificateRefs[].name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesConfigMap foreign key (this
-reference's primary use is CA-bundle ConfigMaps for client-certificate
-validation): wire it with valueFrom against the ConfigMap resource, or
-pass the literal name with `value:` when the object is a different kind
-or not Planton-managed.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.tls.frontend.default.validation.caCertificateRefs[].namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the referenced object. When unspecified, the local namespace
-is inferred. Cross-namespace references require a ReferenceGrant.
 
 ### spec.tls.frontend.default.validation.mode
 
@@ -852,64 +517,15 @@ mutual TLS for connections to the Gateway.
 
 ### spec.tls.frontend.perPort[].tls.validation.caCertificateRefs
 
-`[]KubernetesGatewayApiObjectReference` · required
+[`[]KubernetesGatewayApiObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) · required
 
 References to ConfigMaps holding PEM-encoded CA bundles used as trust
 anchors for client certificates. At least one, up to sixteen. Each
 reference's name defaults to a KubernetesConfigMap foreign key.
 
+Its fields are described once, on the [[]KubernetesGatewayApiObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiObjectReference.md) page.
+
 - rule: {"repeated":{"minItems":"1","maxItems":"16"}}
-
-### spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].group
-
-`string` · required · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group
-(e.g. for ConfigMap CA bundles).
-
-Upstream requires the KEY to be present, but its Group type explicitly
-allows the empty value -- so this is a proto3 `optional` string with a
-presence `required` rule: it must be SET (and is therefore emitted to
-the rendered CR, whose CRD rejects a missing key) but may be empty.
-The `optional` is what keeps the projection faithful: protojson omits
-unset proto3 scalars, so a non-optional empty-string group would be
-dropped from the manifest and rejected by the API server.
-
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"required":true,"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].kind
-
-`string` · required
-
-Kind of the referent (e.g., "ConfigMap" or "Service").
-
-Upstream models Kind as a required value type.
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesConfigMap foreign key (this
-reference's primary use is CA-bundle ConfigMaps for client-certificate
-validation): wire it with valueFrom against the ConfigMap resource, or
-pass the literal name with `value:` when the object is a different kind
-or not Planton-managed.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.tls.frontend.perPort[].tls.validation.caCertificateRefs[].namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the referenced object. When unspecified, the local namespace
-is inferred. Cross-namespace references require a ReferenceGrant.
 
 ### spec.tls.frontend.perPort[].tls.validation.mode
 

@@ -139,13 +139,7 @@ spec:
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
-| `spec.parentRefs` | `[]KubernetesGatewayApiParentReference` |  |  |  |
-| `spec.parentRefs[].group` | `string` |  |  |  |
-| `spec.parentRefs[].kind` | `string` | yes |  |  |
-| `spec.parentRefs[].namespace` | `string` |  |  |  |
-| `spec.parentRefs[].name` | `string \| valueFrom` | yes |  | KubernetesGateway (`status.outputs.gateway_name`) |
-| `spec.parentRefs[].sectionName` | `string` | yes |  |  |
-| `spec.parentRefs[].port` | `int32` |  |  |  |
+| `spec.parentRefs` | [`[]KubernetesGatewayApiParentReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiParentReference.md) |  |  |  |
 | `spec.hostnames` | `[]string` |  |  |  |
 | `spec.rules` | `[]KubernetesHttpRouteRule` | yes |  |  |
 | `spec.rules[].name` | `string` | yes |  |  |
@@ -181,16 +175,9 @@ spec:
 | `spec.rules[].filters[].responseHeaderModifier.add[].value` | `string` | yes |  |  |
 | `spec.rules[].filters[].responseHeaderModifier.remove` | `[]string` |  |  |  |
 | `spec.rules[].filters[].requestMirror` | `KubernetesHttpRouteRequestMirrorFilter` |  |  |  |
-| `spec.rules[].filters[].requestMirror.backendRef` | `KubernetesGatewayApiBackendObjectReference` | yes |  |  |
-| `spec.rules[].filters[].requestMirror.backendRef.group` | `string` |  |  |  |
-| `spec.rules[].filters[].requestMirror.backendRef.kind` | `string` | yes |  |  |
-| `spec.rules[].filters[].requestMirror.backendRef.name` | `string \| valueFrom` | yes |  | KubernetesService (`status.outputs.service_name`) |
-| `spec.rules[].filters[].requestMirror.backendRef.namespace` | `string` |  |  |  |
-| `spec.rules[].filters[].requestMirror.backendRef.port` | `int32` |  |  |  |
+| `spec.rules[].filters[].requestMirror.backendRef` | [`KubernetesGatewayApiBackendObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) | yes |  |  |
 | `spec.rules[].filters[].requestMirror.percent` | `int32` |  |  |  |
-| `spec.rules[].filters[].requestMirror.fraction` | `KubernetesGatewayApiFraction` |  |  |  |
-| `spec.rules[].filters[].requestMirror.fraction.numerator` | `int32` | yes |  |  |
-| `spec.rules[].filters[].requestMirror.fraction.denominator` | `int32` |  |  |  |
+| `spec.rules[].filters[].requestMirror.fraction` | [`KubernetesGatewayApiFraction`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md) |  |  |  |
 | `spec.rules[].filters[].requestRedirect` | `KubernetesHttpRouteRequestRedirectFilter` |  |  |  |
 | `spec.rules[].filters[].requestRedirect.scheme` | `string` |  |  |  |
 | `spec.rules[].filters[].requestRedirect.hostname` | `string` | yes |  |  |
@@ -213,10 +200,7 @@ spec:
 | `spec.rules[].filters[].cors.allowHeaders` | `[]string` |  |  |  |
 | `spec.rules[].filters[].cors.exposeHeaders` | `[]string` |  |  |  |
 | `spec.rules[].filters[].cors.maxAge` | `int32` |  |  |  |
-| `spec.rules[].filters[].extensionRef` | `KubernetesGatewayApiLocalObjectReference` |  |  |  |
-| `spec.rules[].filters[].extensionRef.group` | `string` | yes |  |  |
-| `spec.rules[].filters[].extensionRef.kind` | `string` | yes |  |  |
-| `spec.rules[].filters[].extensionRef.name` | `string` | yes |  |  |
+| `spec.rules[].filters[].extensionRef` | [`KubernetesGatewayApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md) |  |  |  |
 | `spec.rules[].backendRefs` | `[]KubernetesHttpRouteBackendRef` |  |  |  |
 | `spec.rules[].backendRefs[].group` | `string` |  |  |  |
 | `spec.rules[].backendRefs[].kind` | `string` | yes |  |  |
@@ -243,16 +227,9 @@ spec:
 | `spec.rules[].backendRefs[].filters[].responseHeaderModifier.add[].value` | `string` | yes |  |  |
 | `spec.rules[].backendRefs[].filters[].responseHeaderModifier.remove` | `[]string` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestMirror` | `KubernetesHttpRouteRequestMirrorFilter` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef` | `KubernetesGatewayApiBackendObjectReference` | yes |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.group` | `string` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.kind` | `string` | yes |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.name` | `string \| valueFrom` | yes |  | KubernetesService (`status.outputs.service_name`) |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.namespace` | `string` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef.port` | `int32` |  |  |  |
+| `spec.rules[].backendRefs[].filters[].requestMirror.backendRef` | [`KubernetesGatewayApiBackendObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) | yes |  |  |
 | `spec.rules[].backendRefs[].filters[].requestMirror.percent` | `int32` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.fraction` | `KubernetesGatewayApiFraction` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.fraction.numerator` | `int32` | yes |  |  |
-| `spec.rules[].backendRefs[].filters[].requestMirror.fraction.denominator` | `int32` |  |  |  |
+| `spec.rules[].backendRefs[].filters[].requestMirror.fraction` | [`KubernetesGatewayApiFraction`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md) |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestRedirect` | `KubernetesHttpRouteRequestRedirectFilter` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestRedirect.scheme` | `string` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].requestRedirect.hostname` | `string` | yes |  |  |
@@ -275,10 +252,7 @@ spec:
 | `spec.rules[].backendRefs[].filters[].cors.allowHeaders` | `[]string` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].cors.exposeHeaders` | `[]string` |  |  |  |
 | `spec.rules[].backendRefs[].filters[].cors.maxAge` | `int32` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].extensionRef` | `KubernetesGatewayApiLocalObjectReference` |  |  |  |
-| `spec.rules[].backendRefs[].filters[].extensionRef.group` | `string` | yes |  |  |
-| `spec.rules[].backendRefs[].filters[].extensionRef.kind` | `string` | yes |  |  |
-| `spec.rules[].backendRefs[].filters[].extensionRef.name` | `string` | yes |  |  |
+| `spec.rules[].backendRefs[].filters[].extensionRef` | [`KubernetesGatewayApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md) |  |  |  |
 | `spec.rules[].timeouts` | `KubernetesHttpRouteTimeouts` |  |  |  |
 | `spec.rules[].timeouts.request` | `string` |  |  |  |
 | `spec.rules[].timeouts.backendRequest` | `string` |  |  |  |
@@ -299,7 +273,7 @@ ReferenceGrant rules.
 
 ### spec.parentRefs
 
-`[]KubernetesGatewayApiParentReference`
+[`[]KubernetesGatewayApiParentReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiParentReference.md)
 
 References to the parent resources (usually Gateways) this route attaches
 to. Each parent must allow attachment from HTTPRoutes of this namespace.
@@ -310,74 +284,9 @@ Gateway.
 Flattened from the upstream CommonRouteSpec; the experimental
 useDefaultGateways field is excluded (standard channel only).
 
+Its fields are described once, on the [[]KubernetesGatewayApiParentReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiParentReference.md) page.
+
 - rule: {"repeated":{"maxItems":"32"}}
-
-### spec.parentRefs[].group
-
-`string` · optional (explicit presence)
-
-Group of the referent.
-When unspecified, "gateway.networking.k8s.io" is inferred.
-Set to "" (empty string) for the core API group.
-
-Upstream default: "gateway.networking.k8s.io"
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.parentRefs[].kind
-
-`string` · required · optional (explicit presence)
-
-Kind of the referent.
-Core parent kinds: Gateway (Gateway conformance), Service (Mesh conformance).
-
-Upstream default: "Gateway"
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.parentRefs[].namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the referent. When unspecified, refers to the local
-namespace of the Route. Cross-namespace references require a
-ReferenceGrant in the target namespace.
-
-### spec.parentRefs[].name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesGateway foreign key: in an
-infra chart, wire it with valueFrom against the Gateway resource and the
-route deploys after (and follows renames of) its Gateway. When the parent
-is not a Planton-managed Gateway (a ListenerSet, a mesh Service, or an
-externally created Gateway), pass the literal name with `value:`.
-
-- references: KubernetesGateway (`status.outputs.gateway_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesGateway, name: <that resource's name>, fieldPath: status.outputs.gateway_name}}
-
-### spec.parentRefs[].sectionName
-
-`string` · required · optional (explicit presence)
-
-Name of a section within the target resource (e.g., a Gateway Listener
-name). When unspecified, references the entire resource.
-
-SectionName pattern: 1-253 chars, RFC 1123 subdomain
-^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.parentRefs[].port
-
-`int32` · optional (explicit presence)
-
-Network port this Route targets on the parent resource.
-
-- rule: {"int32":{"lte":65535,"gte":1}}
 
 ### spec.hostnames
 
@@ -742,64 +651,15 @@ type is "RequestMirror". Upstream support level: Extended.
 
 ### spec.rules[].filters[].requestMirror.backendRef
 
-`KubernetesGatewayApiBackendObjectReference` · required
+[`KubernetesGatewayApiBackendObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) · required
 
 Backend that mirrored requests are sent to. Required. Upstream support
 level: Extended for Kubernetes Service.
 
+Its fields are described once, on the [KubernetesGatewayApiBackendObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) page.
+
 - rule: {"required":true}
 - rule: port must be specified when referencing a core API Service (group is empty and kind is 'Service')
-
-### spec.rules[].filters[].requestMirror.backendRef.group
-
-`string` · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group.
-
-Upstream default: "" (core API group)
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.rules[].filters[].requestMirror.backendRef.kind
-
-`string` · required · optional (explicit presence)
-
-Kind of the referent.
-
-Upstream default: "Service"
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.rules[].filters[].requestMirror.backendRef.name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesService foreign key: in an
-infra chart, wire it with valueFrom against the backend Service and the
-route deploys after its backend. When the backend is not a
-Planton-managed Service (a custom backend kind, or a Service created
-outside Planton), pass the literal name with `value:`.
-
-- references: KubernetesService (`status.outputs.service_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}}
-
-### spec.rules[].filters[].requestMirror.backendRef.namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the backend. When unspecified, the local namespace is inferred.
-Cross-namespace references require a ReferenceGrant.
-
-### spec.rules[].filters[].requestMirror.backendRef.port
-
-`int32` · optional (explicit presence)
-
-Destination port number. Required when the referent is a core Service.
-
-- rule: {"int32":{"lte":65535,"gte":1}}
 
 ### spec.rules[].filters[].requestMirror.percent
 
@@ -812,32 +672,14 @@ is set, 100% are mirrored.
 
 ### spec.rules[].filters[].requestMirror.fraction
 
-`KubernetesGatewayApiFraction`
+[`KubernetesGatewayApiFraction`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md)
 
 Fraction of requests to mirror. When neither percent nor fraction is set,
 100% are mirrored.
 
+Its fields are described once, on the [KubernetesGatewayApiFraction](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md) page.
+
 - rule: numerator must be less than or equal to denominator
-
-### spec.rules[].filters[].requestMirror.fraction.numerator
-
-`int32` · required · optional (explicit presence)
-
-Numerator of the fraction. Must be non-negative. Required: the Gateway
-API refuses a fraction without it, and 0 (mirror nothing) is a valid
-value, so the field carries presence.
-
-- rule: {"required":true,"int32":{"gte":0}}
-
-### spec.rules[].filters[].requestMirror.fraction.denominator
-
-`int32` · optional (explicit presence)
-
-Denominator of the fraction.
-
-Upstream default: 100
-
-- rule: {"int32":{"gte":1}}
 
 ### spec.rules[].filters[].requestRedirect
 
@@ -1057,49 +899,13 @@ Upstream default: 5.
 
 ### spec.rules[].filters[].extensionRef
 
-`KubernetesGatewayApiLocalObjectReference`
+[`KubernetesGatewayApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md)
 
 Implementation-specific extension filter. Set when type is "ExtensionRef".
 Must not be used for core or extended filters. Upstream support:
 Implementation-specific.
 
-### spec.rules[].filters[].extensionRef.group
-
-`string` · required · optional (explicit presence)
-
-Group of the referent (e.g., "gateway.networking.k8s.io").
-Empty string infers the core API group.
-
-Upstream requires the KEY to be present, but its Group type explicitly
-allows the empty value -- so this is a proto3 `optional` string with a
-presence `required` rule: it must be SET (and is therefore emitted to
-the rendered CR, whose CRD rejects a missing key) but may be empty.
-The `optional` is what keeps the projection faithful: protojson omits
-unset proto3 scalars, so a non-optional empty-string group would be
-dropped from the manifest and rejected by the API server.
-
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"required":true,"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.rules[].filters[].extensionRef.kind
-
-`string` · required
-
-Kind of the referent (e.g., "HTTPRoute" or "Service").
-
-Upstream models Kind as a required value type.
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.rules[].filters[].extensionRef.name
-
-`string` · required
-
-Name of the referent.
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"253"}}
+Its fields are described once, on the [KubernetesGatewayApiLocalObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md) page.
 
 ### spec.rules[].backendRefs
 
@@ -1350,64 +1156,15 @@ type is "RequestMirror". Upstream support level: Extended.
 
 ### spec.rules[].backendRefs[].filters[].requestMirror.backendRef
 
-`KubernetesGatewayApiBackendObjectReference` · required
+[`KubernetesGatewayApiBackendObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) · required
 
 Backend that mirrored requests are sent to. Required. Upstream support
 level: Extended for Kubernetes Service.
 
+Its fields are described once, on the [KubernetesGatewayApiBackendObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiBackendObjectReference.md) page.
+
 - rule: {"required":true}
 - rule: port must be specified when referencing a core API Service (group is empty and kind is 'Service')
-
-### spec.rules[].backendRefs[].filters[].requestMirror.backendRef.group
-
-`string` · optional (explicit presence)
-
-Group of the referent. Empty string infers the core API group.
-
-Upstream default: "" (core API group)
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.rules[].backendRefs[].filters[].requestMirror.backendRef.kind
-
-`string` · required · optional (explicit presence)
-
-Kind of the referent.
-
-Upstream default: "Service"
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.rules[].backendRefs[].filters[].requestMirror.backendRef.name
-
-`string | valueFrom` · required
-
-Name of the referent. Defaults to a KubernetesService foreign key: in an
-infra chart, wire it with valueFrom against the backend Service and the
-route deploys after its backend. When the backend is not a
-Planton-managed Service (a custom backend kind, or a Service created
-outside Planton), pass the literal name with `value:`.
-
-- references: KubernetesService (`status.outputs.service_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesService, name: <that resource's name>, fieldPath: status.outputs.service_name}}
-
-### spec.rules[].backendRefs[].filters[].requestMirror.backendRef.namespace
-
-`string` · optional (explicit presence)
-
-Namespace of the backend. When unspecified, the local namespace is inferred.
-Cross-namespace references require a ReferenceGrant.
-
-### spec.rules[].backendRefs[].filters[].requestMirror.backendRef.port
-
-`int32` · optional (explicit presence)
-
-Destination port number. Required when the referent is a core Service.
-
-- rule: {"int32":{"lte":65535,"gte":1}}
 
 ### spec.rules[].backendRefs[].filters[].requestMirror.percent
 
@@ -1420,32 +1177,14 @@ is set, 100% are mirrored.
 
 ### spec.rules[].backendRefs[].filters[].requestMirror.fraction
 
-`KubernetesGatewayApiFraction`
+[`KubernetesGatewayApiFraction`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md)
 
 Fraction of requests to mirror. When neither percent nor fraction is set,
 100% are mirrored.
 
+Its fields are described once, on the [KubernetesGatewayApiFraction](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiFraction.md) page.
+
 - rule: numerator must be less than or equal to denominator
-
-### spec.rules[].backendRefs[].filters[].requestMirror.fraction.numerator
-
-`int32` · required · optional (explicit presence)
-
-Numerator of the fraction. Must be non-negative. Required: the Gateway
-API refuses a fraction without it, and 0 (mirror nothing) is a valid
-value, so the field carries presence.
-
-- rule: {"required":true,"int32":{"gte":0}}
-
-### spec.rules[].backendRefs[].filters[].requestMirror.fraction.denominator
-
-`int32` · optional (explicit presence)
-
-Denominator of the fraction.
-
-Upstream default: 100
-
-- rule: {"int32":{"gte":1}}
 
 ### spec.rules[].backendRefs[].filters[].requestRedirect
 
@@ -1665,49 +1404,13 @@ Upstream default: 5.
 
 ### spec.rules[].backendRefs[].filters[].extensionRef
 
-`KubernetesGatewayApiLocalObjectReference`
+[`KubernetesGatewayApiLocalObjectReference`](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md)
 
 Implementation-specific extension filter. Set when type is "ExtensionRef".
 Must not be used for core or extended filters. Upstream support:
 Implementation-specific.
 
-### spec.rules[].backendRefs[].filters[].extensionRef.group
-
-`string` · required · optional (explicit presence)
-
-Group of the referent (e.g., "gateway.networking.k8s.io").
-Empty string infers the core API group.
-
-Upstream requires the KEY to be present, but its Group type explicitly
-allows the empty value -- so this is a proto3 `optional` string with a
-presence `required` rule: it must be SET (and is therefore emitted to
-the rendered CR, whose CRD rejects a missing key) but may be empty.
-The `optional` is what keeps the projection faithful: protojson omits
-unset proto3 scalars, so a non-optional empty-string group would be
-dropped from the manifest and rejected by the API server.
-
-Group pattern: empty or an RFC 1123 subdomain (max 253).
-
-- rule: {"required":true,"string":{"maxLen":"253","pattern":"^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"}}
-
-### spec.rules[].backendRefs[].filters[].extensionRef.kind
-
-`string` · required
-
-Kind of the referent (e.g., "HTTPRoute" or "Service").
-
-Upstream models Kind as a required value type.
-Kind pattern: 1-63 chars, ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"63","pattern":"^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$"}}
-
-### spec.rules[].backendRefs[].filters[].extensionRef.name
-
-`string` · required
-
-Name of the referent.
-
-- rule: {"required":true,"string":{"minLen":"1","maxLen":"253"}}
+Its fields are described once, on the [KubernetesGatewayApiLocalObjectReference](../../../_docs/types/dev.planton.kubernetes.KubernetesGatewayApiLocalObjectReference.md) page.
 
 ### spec.rules[].timeouts
 

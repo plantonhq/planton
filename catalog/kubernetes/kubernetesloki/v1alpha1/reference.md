@@ -175,26 +175,14 @@ spec:
 | `spec.monolithic.replicas` | `int32` |  | `1` |  |
 | `spec.monolithic.diskSize` | `string` |  | `10Gi` |  |
 | `spec.monolithic.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.monolithic.resources` | `ContainerResources` |  |  |  |
-| `spec.monolithic.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.monolithic.resources.limits.cpu` | `string` |  |  |  |
-| `spec.monolithic.resources.limits.memory` | `string` |  |  |  |
-| `spec.monolithic.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.monolithic.resources.requests.cpu` | `string` |  |  |  |
-| `spec.monolithic.resources.requests.memory` | `string` |  |  |  |
+| `spec.monolithic.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.simpleScalable` | `KubernetesLokiSimpleScalable` |  |  |  |
 | `spec.simpleScalable.writeReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.readReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.backendReplicas` | `int32` |  | `3` |  |
 | `spec.simpleScalable.diskSize` | `string` |  | `10Gi` |  |
 | `spec.simpleScalable.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.simpleScalable.resources` | `ContainerResources` |  |  |  |
-| `spec.simpleScalable.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.simpleScalable.resources.limits.cpu` | `string` |  |  |  |
-| `spec.simpleScalable.resources.limits.memory` | `string` |  |  |  |
-| `spec.simpleScalable.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.simpleScalable.resources.requests.cpu` | `string` |  |  |  |
-| `spec.simpleScalable.resources.requests.memory` | `string` |  |  |  |
+| `spec.simpleScalable.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.storage` | `KubernetesLokiStorage` |  |  |  |
 | `spec.storage.filesystem` | `KubernetesLokiFilesystemStorage` |  |  |  |
 | `spec.storage.s3` | `KubernetesLokiS3Storage` |  |  |  |
@@ -247,13 +235,7 @@ spec:
 | `spec.gateway` | `KubernetesLokiGateway` |  |  |  |
 | `spec.gateway.enabled` | `bool` |  | `true` |  |
 | `spec.gateway.replicas` | `int32` |  | `1` |  |
-| `spec.gateway.resources` | `ContainerResources` |  |  |  |
-| `spec.gateway.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.gateway.resources.limits.cpu` | `string` |  |  |  |
-| `spec.gateway.resources.limits.memory` | `string` |  |  |  |
-| `spec.gateway.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.gateway.resources.requests.cpu` | `string` |  |  |  |
-| `spec.gateway.resources.requests.memory` | `string` |  |  |  |
+| `spec.gateway.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.caching` | `KubernetesLokiCaching` |  |  |  |
 | `spec.caching.chunksCacheEnabled` | `bool` |  | `true` |  |
 | `spec.caching.chunksCacheMemoryMb` | `int32` |  |  |  |
@@ -269,12 +251,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesLokiScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -353,41 +330,13 @@ cluster's default class.
 
 ### spec.monolithic.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the Loki container. Empty = no requests/limits
 (the chart default). Loki's memory scales with active streams and
 query concurrency.
 
-### spec.monolithic.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.monolithic.resources.limits.cpu
-
-`string`
-
-### spec.monolithic.resources.limits.memory
-
-`string`
-
-### spec.monolithic.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.monolithic.resources.requests.cpu
-
-`string`
-
-### spec.monolithic.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.simpleScalable
 
@@ -451,41 +400,13 @@ default class.
 
 ### spec.simpleScalable.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory applied to each tier's containers. Empty = no
 requests/limits (the chart default). Size the write tier first —
 it holds the ingest path's memory.
 
-### spec.simpleScalable.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.simpleScalable.resources.limits.cpu
-
-`string`
-
-### spec.simpleScalable.resources.limits.memory
-
-`string`
-
-### spec.simpleScalable.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.simpleScalable.resources.requests.cpu
-
-`string`
-
-### spec.simpleScalable.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.storage
 
@@ -960,40 +881,12 @@ Number of gateway replicas.
 
 ### spec.gateway.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the gateway container. Empty = no
 requests/limits (nginx is light).
 
-### spec.gateway.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.gateway.resources.limits.cpu
-
-`string`
-
-### spec.gateway.resources.limits.memory
-
-`string`
-
-### spec.gateway.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.gateway.resources.requests.cpu
-
-`string`
-
-### spec.gateway.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.caching
 
@@ -1144,46 +1037,11 @@ Node selector for the Loki pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the Loki pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.scheduling.priorityClassName
 

@@ -173,21 +173,10 @@ spec:
 | `spec.extraArgs` | `map<string, string>` |  |  |  |
 | `spec.deployment` | `KubernetesClusterAutoscalerDeployment` |  |  |  |
 | `spec.deployment.replicas` | `int32` |  | `1` |  |
-| `spec.deployment.resources` | `ContainerResources` |  |  |  |
-| `spec.deployment.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.limits.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.limits.memory` | `string` |  |  |  |
-| `spec.deployment.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.requests.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.requests.memory` | `string` |  |  |  |
+| `spec.deployment.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.deployment.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.deployment.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.deployment.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.deployment.tolerations[].key` | `string` |  |  |  |
-| `spec.deployment.tolerations[].operator` | `string` |  |  |  |
-| `spec.deployment.tolerations[].value` | `string` |  |  |  |
-| `spec.deployment.tolerations[].effect` | `string` |  |  |  |
-| `spec.deployment.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.deployment.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesClusterAutoscalerPrometheus` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitorSelectorRelease` | `string` |  |  |  |
@@ -797,40 +786,12 @@ warm standbys.
 
 ### spec.deployment.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources. Empty = no requests/limits (upstream's example
 starting point is 100m/300Mi).
 
-### spec.deployment.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.deployment.resources.limits.cpu
-
-`string`
-
-### spec.deployment.resources.limits.memory
-
-`string`
-
-### spec.deployment.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.deployment.resources.requests.cpu
-
-`string`
-
-### spec.deployment.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.deployment.priorityClassName
 
@@ -851,46 +812,11 @@ the autoscaler should not run on a node it may delete).
 
 ### spec.deployment.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the autoscaler pod.
 
-### spec.deployment.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.deployment.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.deployment.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.deployment.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.deployment.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.prometheus
 

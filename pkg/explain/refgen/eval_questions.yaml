@@ -853,8 +853,7 @@ questions:
       - kind: KubernetesMongodb
         file: reference.md
         pattern: 'spec\.keyless_storage_needs_service_accounts'
-      - kind: KubernetesMongodb
-        file: reference.md
+      - catalog: _docs/types/dev.planton.kubernetes.KubernetesPerconaMongodbApiBackupStorageSpec.md
         pattern: 'The operator refuses an s3 storage on storage\.googleapis\.com'
 
   - id: q34
@@ -955,18 +954,20 @@ questions:
       the outcome, and what does a restore that references the backup do if
       the backup failed?
     answer: >
-      The apply does not wait for the backup; its outcome is the object's
-      status: status.state ready (with the destination in storage) or error
-      (with the operator's reason), read with kubectl get psmdb-backup
-      <name> -n <namespace>. Anything ordered after the backup starts while
-      it is still running, so check the state first. A KubernetesMongodbRestore
-      that references the backup through backupName waits for it: Percona
-      starts the restore only once the backup is ready, and fails the run if
-      the backup failed.
+      The outcome is the object's status: status.state ready (with the
+      destination in storage), or error or canceled with the operator's
+      reason in status.error. The kind declares that outcome, so an infra job
+      that applies the backup waits for it and ends with it, and a migration
+      composed after the backup starts only once it is ready; a failed backup
+      is never taken again under its name. Applied with no such runner, read
+      it with kubectl get psmdb-backup <name> -n <namespace>. A
+      KubernetesMongodbRestore that references the backup through backupName
+      waits for it too: Percona starts the restore only once the backup is
+      ready, and fails the run if the backup failed.
     checks:
       - kind: KubernetesMongodbBackup
         file: reference.md
-        pattern: 'The\s+apply\s+does\s+not\s+wait\s+for\s+the\s+backup'
+        pattern: 'an\s+infra\s+job\s+that\s+applies\s+the\s+backup\s+waits\s+for\s+it'
       - kind: KubernetesMongodbBackup
         file: reference.md
         pattern: 'kubectl\s+get\s+psmdb-backup'

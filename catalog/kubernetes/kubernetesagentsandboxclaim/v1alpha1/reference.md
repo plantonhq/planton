@@ -94,42 +94,12 @@ spec:
 | `spec.lifecycle.shutdownTime` | `string` |  |  |  |
 | `spec.lifecycle.ttlSecondsAfterFinished` | `int32` |  |  |  |
 | `spec.lifecycle.shutdownPolicy` | `string` |  |  |  |
-| `spec.additionalPodMetadata` | `KubernetesAgentSandboxApiPodMetadata` |  |  |  |
-| `spec.additionalPodMetadata.labels` | `map<string, string>` |  |  |  |
-| `spec.additionalPodMetadata.annotations` | `map<string, string>` |  |  |  |
+| `spec.additionalPodMetadata` | [`KubernetesAgentSandboxApiPodMetadata`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.md) |  |  |  |
 | `spec.env` | `[]KubernetesAgentSandboxClaimEnvVar` |  |  |  |
 | `spec.env[].name` | `string` | yes |  |  |
 | `spec.env[].value` | `string` | yes |  |  |
 | `spec.env[].containerName` | `string` |  |  |  |
-| `spec.volumeClaimTemplates` | `[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate` |  |  |  |
-| `spec.volumeClaimTemplates[].metadata` | `KubernetesAgentSandboxApiEmbeddedObjectMetadata` | yes |  |  |
-| `spec.volumeClaimTemplates[].metadata.name` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].metadata.labels` | `map<string, string>` |  |  |  |
-| `spec.volumeClaimTemplates[].metadata.annotations` | `map<string, string>` |  |  |  |
-| `spec.volumeClaimTemplates[].spec` | `KubernetesCoreV1ApiPersistentVolumeClaimSpec` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.accessModes` | `[]string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.selector` | `KubernetesCoreV1ApiLabelSelector` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.selector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.selector.matchExpressions` | `[]KubernetesCoreV1ApiLabelSelectorRequirement` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.selector.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.selector.matchExpressions[].operator` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.selector.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.resources` | `KubernetesCoreV1ApiVolumeResourceRequirements` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.resources.limits` | `map<string, string>` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.resources.requests` | `map<string, string>` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.volumeName` | `string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.storageClassName` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.volumeClaimTemplates[].spec.volumeMode` | `string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSource` | `KubernetesCoreV1ApiTypedLocalObjectReference` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSource.apiGroup` | `string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSource.kind` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSource.name` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSourceRef` | `KubernetesCoreV1ApiTypedObjectReference` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSourceRef.apiGroup` | `string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSourceRef.kind` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSourceRef.name` | `string` | yes |  |  |
-| `spec.volumeClaimTemplates[].spec.dataSourceRef.namespace` | `string` |  |  |  |
-| `spec.volumeClaimTemplates[].spec.volumeAttributesClassName` | `string` |  |  |  |
+| `spec.volumeClaimTemplates` | [`[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md) |  |  |  |
 
 ## Field Details
 
@@ -229,7 +199,7 @@ apply recreates it; keep "Retain" for a declared claim.
 
 ### spec.additionalPodMetadata
 
-`KubernetesAgentSandboxApiPodMetadata`
+[`KubernetesAgentSandboxApiPodMetadata`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.md)
 
 Labels and annotations added to the claimed sandbox's pod, on top of the
 template's. The controller refuses a label whose key lacks one of its
@@ -240,23 +210,7 @@ annotation in a restricted system domain (except
 reports Ready=False with reason InvalidMetadata. A warm member takes
 these without a restart.
 
-### spec.additionalPodMetadata.labels
-
-`map<string, string>`
-
-Labels on the pod, which Services, NetworkPolicies and monitors select it
-by. More info:
-https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
-
-- rule: {"map":{"keys":{"string":{"minLen":"1","maxLen":"317","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"}},"values":{"string":{"maxLen":"63","pattern":"^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$"}}}}
-
-### spec.additionalPodMetadata.annotations
-
-`map<string, string>`
-
-Annotations on the pod: metadata for tools, such as a service mesh's
-sidecar switch or a scrape hint. More info:
-https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
+Its fields are described once, on the [KubernetesAgentSandboxApiPodMetadata](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPodMetadata.md) page.
 
 ### spec.env
 
@@ -299,7 +253,7 @@ the pool's template.
 
 ### spec.volumeClaimTemplates
 
-`[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate`
+[`[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate`](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md)
 
 Volumes the claim's sandbox owns in addition to (or, with "Overrides",
 instead of) the template's: one PersistentVolumeClaim per template,
@@ -308,289 +262,9 @@ and the pool's template must allow it through its
 `volume_claim_templates_policy`; otherwise the claim reports Ready=False
 with reason VolumeClaimTemplatesError.
 
+Its fields are described once, on the [[]KubernetesAgentSandboxApiPersistentVolumeClaimTemplate](../../../_docs/types/dev.planton.kubernetes.KubernetesAgentSandboxApiPersistentVolumeClaimTemplate.md) page.
+
 - rule: Each volume claim template needs a unique name: the pod mounts each claim by its template's name
-
-### spec.volumeClaimTemplates[].metadata
-
-`KubernetesAgentSandboxApiEmbeddedObjectMetadata` · required
-
-The claim's name, labels and annotations.
-
-- rule: {"required":true}
-
-### spec.volumeClaimTemplates[].metadata.name
-
-`string` · required
-
-The template's name: the pod's volume name (a `volumeMounts` entry names
-it) and the first half of the claim's name. Upstream marks it optional,
-but the controller names the pod volume and the claim after it, so a
-template without one produces no usable volume; it is required here.
-
-- rule: {"string":{"minLen":"1","maxLen":"63","pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}}
-
-### spec.volumeClaimTemplates[].metadata.labels
-
-`map<string, string>`
-
-Labels on the claim. More info:
-https://kubernetes.io/docs/concepts/overview/working-with-objects/labels
-
-- rule: {"map":{"keys":{"string":{"minLen":"1","maxLen":"317","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"}},"values":{"string":{"maxLen":"63","pattern":"^([A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?)?$"}}}}
-
-### spec.volumeClaimTemplates[].metadata.annotations
-
-`map<string, string>`
-
-Annotations on the claim, such as a storage provisioner's options. More
-info:
-https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations
-
-### spec.volumeClaimTemplates[].spec
-
-`KubernetesCoreV1ApiPersistentVolumeClaimSpec` · required
-
-The claim's specification: access modes, size, storage class.
-
-- rule: {"required":true}
-
-### spec.volumeClaimTemplates[].spec.accessModes
-
-`[]string`
-
-accessModes contains the desired access modes the volume should have. More
-info:
-https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1
-
-- rule: {"repeated":{"items":{"string":{"in":["ReadWriteOnce","ReadOnlyMany","ReadWriteMany","ReadWriteOncePod"]}}}}
-
-### spec.volumeClaimTemplates[].spec.selector
-
-`KubernetesCoreV1ApiLabelSelector`
-
-selector is a label query over volumes to consider for binding.
-
-### spec.volumeClaimTemplates[].spec.selector.matchLabels
-
-`map<string, string>`
-
-matchLabels is a map of {key,value} pairs. A single {key,value} in the
-matchLabels map is equivalent to an element of matchExpressions, whose key
-field is "key", the operator is "In", and the values array contains only
-"value". The requirements are ANDed.
-
-### spec.volumeClaimTemplates[].spec.selector.matchExpressions
-
-`[]KubernetesCoreV1ApiLabelSelectorRequirement`
-
-matchExpressions is a list of label selector requirements. The requirements
-are ANDed.
-
-- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
-
-### spec.volumeClaimTemplates[].spec.selector.matchExpressions[].key
-
-`string` · required
-
-key is the label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.selector.matchExpressions[].operator
-
-`string` · required
-
-operator represents a key's relationship to a set of values. Valid
-operators are In, NotIn, Exists and DoesNotExist.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.selector.matchExpressions[].values
-
-`[]string`
-
-values is an array of string values. If the operator is In or NotIn, the
-values array must be non-empty. If the operator is Exists or DoesNotExist,
-the values array must be empty. This array is replaced during a strategic
-merge patch.
-
-### spec.volumeClaimTemplates[].spec.resources
-
-`KubernetesCoreV1ApiVolumeResourceRequirements`
-
-resources represents the minimum resources the volume should have. Users
-are allowed to specify resource requirements that are lower than previous
-value but must still be higher than capacity recorded in the status field
-of the claim. More info:
-https://kubernetes.io/docs/concepts/storage/persistent-volumes#resources
-
-### spec.volumeClaimTemplates[].spec.resources.limits
-
-`map<string, string>`
-
-`limits` describes the maximum amount of compute resources allowed. More
-info:
-https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-
-- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
-
-### spec.volumeClaimTemplates[].spec.resources.requests
-
-`map<string, string>`
-
-`requests` describes the minimum amount of compute resources required. If
-Requests is omitted for a container, it defaults to Limits if that is
-explicitly specified, otherwise to an implementation-defined value.
-Requests cannot exceed Limits. More info:
-https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-
-- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
-
-### spec.volumeClaimTemplates[].spec.volumeName
-
-`string`
-
-volumeName is the binding reference to the PersistentVolume backing this
-claim.
-
-### spec.volumeClaimTemplates[].spec.storageClassName
-
-`string | valueFrom`
-
-storageClassName is the name of the StorageClass required by the claim.
-More info:
-https://kubernetes.io/docs/concepts/storage/persistent-volumes#class-1
-
-Defaults to a KubernetesStorageClass reference (its storage_class_name
-output); pass the literal name with `value:` for one Planton does not
-manage.
-
-- references: KubernetesStorageClass (`status.outputs.storage_class_name`)
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesStorageClass, name: <that resource's name>, fieldPath: status.outputs.storage_class_name}}
-
-### spec.volumeClaimTemplates[].spec.volumeMode
-
-`string` · optional (explicit presence)
-
-volumeMode defines what type of volume is required by the claim. Value of
-Filesystem is implied when not included in claim spec.
-
-- rule: {"string":{"in":["Block","Filesystem"]}}
-
-### spec.volumeClaimTemplates[].spec.dataSource
-
-`KubernetesCoreV1ApiTypedLocalObjectReference`
-
-dataSource field can be used to specify either: * An existing
-VolumeSnapshot object (snapshot.storage.k8s.io/VolumeSnapshot) * An
-existing PVC (PersistentVolumeClaim) If the provisioner or an external
-controller can support the specified data source, it will create a new
-volume based on the contents of the specified data source. dataSource
-contents will be copied to dataSourceRef, and dataSourceRef contents will
-be copied to dataSource when dataSourceRef.namespace is not specified. If
-the namespace is specified, then dataSourceRef will not be copied to
-dataSource.
-
-### spec.volumeClaimTemplates[].spec.dataSource.apiGroup
-
-`string` · optional (explicit presence)
-
-`apiGroup` is the group for the resource being referenced. If APIGroup is
-not specified, the specified Kind must be in the core API group. For any
-other third-party types, APIGroup is required.
-
-### spec.volumeClaimTemplates[].spec.dataSource.kind
-
-`string` · required
-
-`kind` is the type of resource being referenced.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.dataSource.name
-
-`string` · required
-
-`name` is the name of resource being referenced.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.dataSourceRef
-
-`KubernetesCoreV1ApiTypedObjectReference`
-
-dataSourceRef specifies the object from which to populate the volume with
-data, if a non-empty volume is desired. This may be any object from a
-non-empty API group (non core object) or a PersistentVolumeClaim object.
-When this field is specified, volume binding will only succeed if the type
-of the specified object matches some installed volume populator or dynamic
-provisioner. This field will replace the functionality of the dataSource
-field and as such if both fields are non-empty, they must have the same
-value. For backwards compatibility, when namespace isn't specified in
-dataSourceRef, both fields (dataSource and dataSourceRef) will be set to
-the same value automatically if one of them is empty and the other is
-non-empty. When namespace is specified in dataSourceRef, dataSource isn't
-set to the same value and must be empty. There are three important
-differences between dataSource and dataSourceRef: * While dataSource only
-allows two specific types of objects, dataSourceRef allows any non-core
-object, as well as PersistentVolumeClaim objects. * While dataSource
-ignores disallowed values (dropping them), dataSourceRef preserves all
-values, and generates an error if a disallowed value is specified. * While
-dataSource only allows local objects, dataSourceRef allows objects in any
-namespaces. (Alpha) Using the namespace field of dataSourceRef requires the
-CrossNamespaceVolumeDataSource feature gate to be enabled.
-
-### spec.volumeClaimTemplates[].spec.dataSourceRef.apiGroup
-
-`string` · optional (explicit presence)
-
-`apiGroup` is the group for the resource being referenced. If APIGroup is
-not specified, the specified Kind must be in the core API group. For any
-other third-party types, APIGroup is required.
-
-### spec.volumeClaimTemplates[].spec.dataSourceRef.kind
-
-`string` · required
-
-`kind` is the type of resource being referenced.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.dataSourceRef.name
-
-`string` · required
-
-`name` is the name of resource being referenced.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.volumeClaimTemplates[].spec.dataSourceRef.namespace
-
-`string` · optional (explicit presence)
-
-`namespace` is the namespace of resource being referenced Note that when a
-namespace is specified, a gateway.networking.k8s.io/ReferenceGrant object
-is required in the referent namespace to allow that namespace's owner to
-accept the reference. See the ReferenceGrant documentation for details.
-(Alpha) This field requires the CrossNamespaceVolumeDataSource feature gate
-to be enabled.
-
-### spec.volumeClaimTemplates[].spec.volumeAttributesClassName
-
-`string` · optional (explicit presence)
-
-volumeAttributesClassName may be used to set the VolumeAttributesClass used
-by this claim. If specified, the CSI driver will create or update the
-volume with the attributes defined in the corresponding
-VolumeAttributesClass. This has a different purpose than storageClassName,
-it can be changed after the claim is created. An empty string or nil value
-indicates that no VolumeAttributesClass will be applied to the claim. If
-the claim enters an Infeasible error state, this field can be reset to its
-previous value (including nil) to cancel the modification. If the resource
-referred to by volumeAttributesClass does not exist, this
-PersistentVolumeClaim will be set to a Pending state, as reflected by the
-modifyVolumeStatus field, until such as a resource exists. More info:
-https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/
 
 ## Outputs
 

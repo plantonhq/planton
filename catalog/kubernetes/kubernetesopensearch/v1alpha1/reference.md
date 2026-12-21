@@ -237,13 +237,7 @@ spec:
 | `spec.nodePools[].name` | `string` | yes |  |  |
 | `spec.nodePools[].replicas` | `int32` | yes |  |  |
 | `spec.nodePools[].roles` | `[]string` | yes |  |  |
-| `spec.nodePools[].resources` | `ContainerResources` |  |  |  |
-| `spec.nodePools[].resources.limits` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.limits.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.limits.memory` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.requests.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests.memory` | `string` |  |  |  |
+| `spec.nodePools[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.nodePools[].jvm` | `string` |  |  |  |
 | `spec.nodePools[].diskSize` | `string` |  |  |  |
 | `spec.nodePools[].persistence` | `KubernetesOpenSearchPersistence` |  |  |  |
@@ -253,12 +247,7 @@ spec:
 | `spec.nodePools[].persistence.emptyDir.sizeLimit` | `string` |  |  |  |
 | `spec.nodePools[].additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.nodePools[].nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodePools[].tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.nodePools[].tolerations[].key` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].operator` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].value` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].effect` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.nodePools[].tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.nodePools[].pdb` | `KubernetesOpenSearchPdb` |  |  |  |
 | `spec.nodePools[].pdb.enable` | `bool` |  |  |  |
 | `spec.nodePools[].pdb.minAvailable` | `string` |  |  |  |
@@ -269,13 +258,7 @@ spec:
 | `spec.drainDataNodes` | `bool` |  |  |  |
 | `spec.pluginsList` | `[]string` |  |  |  |
 | `spec.bootstrap` | `KubernetesOpenSearchBootstrap` |  |  |  |
-| `spec.bootstrap.resources` | `ContainerResources` |  |  |  |
-| `spec.bootstrap.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.bootstrap.resources.limits.cpu` | `string` |  |  |  |
-| `spec.bootstrap.resources.limits.memory` | `string` |  |  |  |
-| `spec.bootstrap.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.bootstrap.resources.requests.cpu` | `string` |  |  |  |
-| `spec.bootstrap.resources.requests.memory` | `string` |  |  |  |
+| `spec.bootstrap.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.bootstrap.jvm` | `string` |  |  |  |
 | `spec.bootstrap.additionalConfig` | `map<string, string>` |  |  |  |
 | `spec.security` | `KubernetesOpenSearchSecurity` |  |  |  |
@@ -297,13 +280,7 @@ spec:
 | `spec.dashboards.enabled` | `bool` |  |  |  |
 | `spec.dashboards.replicas` | `int32` |  | `1` |  |
 | `spec.dashboards.version` | `string` |  |  |  |
-| `spec.dashboards.resources` | `ContainerResources` |  |  |  |
-| `spec.dashboards.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.dashboards.resources.limits.cpu` | `string` |  |  |  |
-| `spec.dashboards.resources.limits.memory` | `string` |  |  |  |
-| `spec.dashboards.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.dashboards.resources.requests.cpu` | `string` |  |  |  |
-| `spec.dashboards.resources.requests.memory` | `string` |  |  |  |
+| `spec.dashboards.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.dashboards.tls` | `KubernetesOpenSearchDashboardsTls` |  |  |  |
 | `spec.dashboards.tls.enable` | `bool` |  |  |  |
 | `spec.dashboards.tls.generate` | `bool` |  | `true` |  |
@@ -334,10 +311,7 @@ spec:
 | `spec.additionalVolumes[].secretName` | `string` |  |  |  |
 | `spec.additionalVolumes[].configMapName` | `string` |  |  |  |
 | `spec.additionalVolumes[].restartPods` | `bool` |  |  |  |
-| `spec.image` | `ContainerImage` |  |  |  |
-| `spec.image.repo` | `string` |  |  |  |
-| `spec.image.tag` | `string` |  |  |  |
-| `spec.image.pullSecretName` | `string` |  |  |  |
+| `spec.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 
 ## Field Details
@@ -437,41 +411,13 @@ cluster_manager and one carrying data (one pool can carry both).
 
 ### spec.nodePools[].resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Node container resources. Empty = operator defaults. Size memory
 together with `jvm` — the JVM heap should be about half the
 container memory.
 
-### spec.nodePools[].resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.nodePools[].resources.limits.cpu
-
-`string`
-
-### spec.nodePools[].resources.limits.memory
-
-`string`
-
-### spec.nodePools[].resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.nodePools[].resources.requests.cpu
-
-`string`
-
-### spec.nodePools[].resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.nodePools[].jvm
 
@@ -541,46 +487,11 @@ Node selector for the pool's pods.
 
 ### spec.nodePools[].tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the pool's pods.
 
-### spec.nodePools[].tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.nodePools[].tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.nodePools[].tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.nodePools[].tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.nodePools[].tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.nodePools[].pdb
 
@@ -672,39 +583,11 @@ Rarely needed — the defaults serve.
 
 ### spec.bootstrap.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Bootstrap container resources. Empty = operator defaults.
 
-### spec.bootstrap.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.bootstrap.resources.limits.cpu
-
-`string`
-
-### spec.bootstrap.resources.limits.memory
-
-`string`
-
-### spec.bootstrap.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.bootstrap.resources.requests.cpu
-
-`string`
-
-### spec.bootstrap.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.bootstrap.jvm
 
@@ -895,39 +778,11 @@ aligned — Dashboards refuses mismatched clusters).
 
 ### spec.dashboards.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Dashboards container resources. Empty = operator defaults.
 
-### spec.dashboards.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.dashboards.resources.limits.cpu
-
-`string`
-
-### spec.dashboards.resources.limits.memory
-
-`string`
-
-### spec.dashboards.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.dashboards.resources.requests.cpu
-
-`string`
-
-### spec.dashboards.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.dashboards.tls
 
@@ -1172,7 +1027,7 @@ Restart cluster pods when the projected content changes.
 
 ### spec.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the OpenSearch node image (air-gap / custom-plugin
 path). Empty = opensearchproject/opensearch at `version`. The
@@ -1180,23 +1035,7 @@ image's pull_secret_name, when set, joins `image_pull_secrets` in
 the rendered cluster (deduplicated) — a private image travels
 with its own pull secret.
 
-### spec.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.imagePullSecrets
 

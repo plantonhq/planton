@@ -9,6 +9,9 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/reflect/protoregistry"
+
 	"github.com/plantonhq/planton/internal/manifest"
 	"github.com/plantonhq/planton/pkg/explain"
 )
@@ -58,7 +61,10 @@ type kindEntry struct {
 	protoDir string
 	provider string
 	report   *explain.Report
-	example  string
+	// pkg is the kind's own proto package: a message defined outside it is
+	// shared, and is described once on its own page.
+	pkg     protoreflect.FullName
+	example string
 	// hasGuide records whether an authored GUIDE.md sits beside the kind's
 	// protos -- surfaced on the page head and in the indexes, so guide
 	// coverage is a one-glance answer.
@@ -111,7 +117,7 @@ func Generate(repoRoot string) (*Summary, error) {
 			return nil, errors.Wrapf(err, "explain %s", name)
 		}
 
-		entry := kindEntry{name: name, protoDir: protoDir, provider: provider, report: report}
+		entry := kindEntry{name: name, protoDir: protoDir, provider: provider, report: report, pkg: res.Message.ParentFile().Package()}
 		// protoDir is the version directory (the versioned contract);
 		// the living kind -- GUIDE.md, README.md, e2e/, iac/ -- sits
 		// one level up at the kind root.
@@ -148,14 +154,33 @@ func Generate(repoRoot string) (*Summary, error) {
 		}
 	}
 
-	// Pass 3: render every page and the catalog-level files.
+	// Pass 3: the messages kinds share (defined outside a kind's own
+	// package), each with the kinds that hold it. Each is described once on
+	// its own page; kind pages link there instead of repeating it.
+	shared := map[string]map[string]bool{}
+	for _, entry := range entries {
+		collectSharedTypes(entry.report.Spec, entry.pkg, entry.name, shared)
+	}
+	if err := renderSharedTypes(summary, engine, shared); err != nil {
+		return nil, err
+	}
+	kindPageLink := func(messageType string) string {
+		if shared[messageType] == nil {
+			return ""
+		}
+		// A kind page sits at catalog/<provider>/<kind>/<version>/.
+		return "../../../_docs/" + sharedTypePage(messageType)
+	}
+
+	// Pass 4: render every page and the catalog-level files.
 	for _, entry := range entries {
 		kindPath := filepath.Dir(filepath.Join(repoRoot, entry.protoDir))
 		opts := explain.MarkdownOptions{
-			ExampleYAML:  entry.example,
-			ReferencedBy: inbound[entry.name],
-			SeeAlso:      seeAlso(kindPath),
-			HasGuide:     entry.hasGuide,
+			ExampleYAML:    entry.example,
+			ReferencedBy:   inbound[entry.name],
+			SeeAlso:        seeAlso(kindPath),
+			HasGuide:       entry.hasGuide,
+			SharedTypeLink: kindPageLink,
 		}
 		summary.Files[filepath.Join(entry.protoDir, "reference.md")] = explain.RenderMarkdown(entry.report, opts)
 	}
@@ -165,6 +190,56 @@ func Generate(repoRoot string) (*Summary, error) {
 	summary.Files[catalogPath("reference-commons.md")] = commonsContent
 
 	return summary, nil
+}
+
+// collectSharedTypes records every message under fields that is defined
+// outside the kind's own package, with the kind that holds it.
+func collectSharedTypes(fields []explain.Field, pkg protoreflect.FullName, kind string, shared map[string]map[string]bool) {
+	for _, f := range fields {
+		if f.MessageType != "" && !strings.HasPrefix(f.MessageType, string(pkg)+".") {
+			if shared[f.MessageType] == nil {
+				shared[f.MessageType] = map[string]bool{}
+			}
+			shared[f.MessageType][kind] = true
+		}
+		collectSharedTypes(f.Fields, pkg, kind, shared)
+	}
+}
+
+// sharedTypePage is a shared message's page, relative to the catalog's
+// _docs/ home: types/<full proto name>.md, unique by construction.
+func sharedTypePage(messageType string) string {
+	return "types/" + messageType + ".md"
+}
+
+// renderSharedTypes writes one page per shared message. A shared message
+// that holds another links to that one's page, a sibling in types/.
+func renderSharedTypes(summary *Summary, engine *explain.Engine, shared map[string]map[string]bool) error {
+	siblingLink := func(messageType string) string {
+		if shared[messageType] == nil {
+			return ""
+		}
+		return messageType + ".md"
+	}
+	for messageType, holders := range shared {
+		desc, err := protoregistry.GlobalFiles.FindDescriptorByName(protoreflect.FullName(messageType))
+		if err != nil {
+			return errors.Wrapf(err, "resolve shared message %s", messageType)
+		}
+		md, ok := desc.(protoreflect.MessageDescriptor)
+		if !ok {
+			return errors.Errorf("shared type %s is not a message", messageType)
+		}
+		usedBy := make([]string, 0, len(holders))
+		for kind := range holders {
+			usedBy = append(usedBy, kind)
+		}
+		sort.Strings(usedBy)
+		doc, fields, rules := engine.ExplainMessage(md)
+		summary.Files[catalogPath(sharedTypePage(messageType))] = explain.RenderTypeMarkdown(messageType, doc, fields, rules,
+			explain.TypeMarkdownOptions{UsedBy: usedBy, SharedTypeLink: siblingLink})
+	}
+	return nil
 }
 
 // catalogPath places a catalog-level file in the catalog's _docs/ home,

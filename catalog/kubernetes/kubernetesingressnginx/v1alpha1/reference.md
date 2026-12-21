@@ -145,13 +145,7 @@ spec:
 | `spec.autoscaling.maxReplicas` | `int32` |  | `11` |  |
 | `spec.autoscaling.targetCpuUtilizationPercent` | `int32` |  | `50` |  |
 | `spec.autoscaling.targetMemoryUtilizationPercent` | `int32` |  | `50` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.service` | `KubernetesIngressNginxService` |  |  |  |
 | `spec.service.type` | `enum` |  | `load_balancer` |  |
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
@@ -177,13 +171,7 @@ spec:
 | `spec.defaultBackend.enabled` | `bool` |  |  |  |
 | `spec.defaultBackend.replicas` | `int32` |  | `1` |  |
 | `spec.defaultBackend.image` | `string` |  |  |  |
-| `spec.defaultBackend.resources` | `ContainerResources` |  |  |  |
-| `spec.defaultBackend.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.defaultBackend.resources.limits.cpu` | `string` |  |  |  |
-| `spec.defaultBackend.resources.limits.memory` | `string` |  |  |  |
-| `spec.defaultBackend.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.defaultBackend.resources.requests.cpu` | `string` |  |  |  |
-| `spec.defaultBackend.resources.requests.memory` | `string` |  |  |  |
+| `spec.defaultBackend.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.admissionWebhooks` | `KubernetesIngressNginxAdmissionWebhooks` |  |  |  |
 | `spec.admissionWebhooks.enabled` | `bool` |  | `true` |  |
 | `spec.admissionWebhooks.failurePolicy` | `enum` |  | `fail` |  |
@@ -196,12 +184,7 @@ spec:
 | `spec.tcpServices` | `map<string, string>` |  |  |  |
 | `spec.udpServices` | `map<string, string>` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
@@ -360,42 +343,14 @@ Target average memory utilization percentage. Chart default: 50.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Controller container CPU/memory requests and limits. Chart default:
 requests cpu=100m memory=90Mi, no limits (upstream recommends leaving
 CPU unlimited — throttling an entry point converts load spikes into
 cluster-wide latency).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.service
 
@@ -658,39 +613,11 @@ Empty = the chart's registry.k8s.io/defaultbackend-amd64 image.
 
 ### spec.defaultBackend.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Default backend container CPU/memory requests and limits.
 
-### spec.defaultBackend.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.defaultBackend.resources.limits.cpu
-
-`string`
-
-### spec.defaultBackend.resources.limits.memory
-
-`string`
-
-### spec.defaultBackend.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.defaultBackend.resources.requests.cpu
-
-`string`
-
-### spec.defaultBackend.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.admissionWebhooks
 
@@ -801,47 +728,12 @@ Node selector for controller pods. Chart default:
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for controller pods (e.g. a dedicated ingress node pool's
 taint).
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.priorityClassName
 

@@ -153,6 +153,16 @@ hold across the entire catalog:
 | `## Referenced By` | Inbound foreign keys from the rest of the catalog |
 | `## See Also` | Links to the kind's hand-written essays |
 
+A field whose type is a message many kinds share (one of Kubernetes' own
+types, an operator's resource types) is described once, on that message's
+page in `types/` beside this page: the kind page keeps the field's row and
+detail, with its type linked, and the message's page lists its fields with
+paths relative to the message (`# <Message>`, `## Fields`,
+`## Field Details`, `## Validation Rules`, `## Used By`). A kind page's
+`## Essential Settings` and `## References` still give the full path of a
+setting inside a shared message, so the decisions and the references never
+need a second page.
+
 Absent sections are omitted, never rendered empty. Dotted paths mark list
 elements with `[]` (`spec.instances[].name`) and message-valued map entries
 with `.*` (`spec.envVars.*.value`). Useful patterns:
@@ -162,6 +172,7 @@ rg "^### spec.subnetIds" -A 12 <page>     # one field's full details
 rg "^## Outputs" -A 20 <page>             # a kind's outputs table
 rg -l "Allowed values" <provider dir>     # every kind with enum fields
 rg "to: \"AwsVpc\"" reference-graph.yaml  # every field that can point at a kind
+rg "^### resources" -A 12 types/<message>.md  # one field of a shared message
 ```
 
 ## The two layers: generated facts, authored wisdom
@@ -181,7 +192,7 @@ contributable through pull requests:
 - **`GUIDE.md` beside the root index** -- wisdom about using the catalog as
   a whole, including how to find a compatible alternative when the software
   you were asked for has no kind of its own.
-- **`_patterns/` beside the root index** -- named architecture patterns:
+- **`_patterns/` at the catalog root** -- named architecture patterns:
   compositions of multiple kinds with validated manifests and the
   trade-offs behind them.
 
@@ -199,5 +210,7 @@ every kind name they declare.
   page -- kind tables with purpose one-liners and page links.
 - `reference-graph.yaml` beside this page -- every foreign-key edge in the
   catalog.
-- `GUIDE.md` and `_patterns/` beside the root index -- catalog-level authored
+- `types/` beside this page -- one page per message kinds share, named by
+  its full proto name.
+- `GUIDE.md` beside the root index and `_patterns/` at the catalog root -- catalog-level authored
   wisdom.

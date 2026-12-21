@@ -115,41 +115,10 @@ spec:
 | `spec.template.labels` | `map<string, string>` |  |  |  |
 | `spec.template.annotations` | `map<string, string>` |  |  |  |
 | `spec.template.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.template.tolerations` | `[]KubernetesCoreV1ApiToleration` |  |  |  |
-| `spec.template.tolerations[].key` | `string` |  |  |  |
-| `spec.template.tolerations[].operator` | `string` |  |  |  |
-| `spec.template.tolerations[].value` | `string` |  |  |  |
-| `spec.template.tolerations[].effect` | `string` |  |  |  |
-| `spec.template.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.template.tolerations` | [`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) |  |  |  |
 | `spec.template.priorityClassName` | `string \| valueFrom` |  |  | KubernetesPriorityClass (`status.outputs.priority_class_name`) |
-| `spec.template.nodeAffinity` | `KubernetesCoreV1ApiNodeAffinity` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution` | `KubernetesCoreV1ApiNodeSelector` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms` | `[]KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key` | `string` | yes |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator` | `string` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key` | `string` | yes |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator` | `string` |  |  |  |
-| `spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values` | `[]string` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution` | `[]KubernetesCoreV1ApiPreferredSchedulingTerm` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight` | `int32` | yes |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference` | `KubernetesCoreV1ApiNodeSelectorTerm` | yes |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator` | `string` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values` | `[]string` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields` | `[]KubernetesCoreV1ApiNodeSelectorRequirement` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key` | `string` | yes |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator` | `string` |  |  |  |
-| `spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values` | `[]string` |  |  |  |
-| `spec.template.resources` | `KubernetesCoreV1ApiResourceRequirements` |  |  |  |
-| `spec.template.resources.limits` | `map<string, string>` |  |  |  |
-| `spec.template.resources.requests` | `map<string, string>` |  |  |  |
-| `spec.template.resources.claims` | `[]KubernetesCoreV1ApiResourceClaim` |  |  |  |
-| `spec.template.resources.claims[].name` | `string` | yes |  |  |
-| `spec.template.resources.claims[].request` | `string` |  |  |  |
+| `spec.template.nodeAffinity` | [`KubernetesCoreV1ApiNodeAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.md) |  |  |  |
+| `spec.template.resources` | [`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) |  |  |  |
 | `spec.template.serviceAccountName` | `string \| valueFrom` |  |  | KubernetesServiceAccount (`status.outputs.service_account_name`) |
 | `spec.sandboxClasses` | `[]KubernetesAgentSubstrateWorkerPoolSandboxClass` | yes |  |  |
 | `spec.sandboxClasses[].name` | `string` | yes |  |  |
@@ -265,62 +234,17 @@ advertises KVM as a device and the worker requests it.
 
 ### spec.template.tolerations
 
-`[]KubernetesCoreV1ApiToleration`
+[`[]KubernetesCoreV1ApiToleration`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md)
 
 Tolerations for the worker pods, at most 16, for placing a pool on
 tainted nodes (a tenant's own nodes, say). The controller always adds
 `ate.dev/sandboxClass=<class>:NoSchedule`, so nodes tainted that way take
 only workers of that class.
 
+Its fields are described once, on the [[]KubernetesCoreV1ApiToleration](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiToleration.md) page.
+
 - rule: {"repeated":{"maxItems":"16"}}
 - rule: A toleration with operator Exists matches any value, so it takes no value
-
-### spec.template.tolerations[].key
-
-`string`
-
-`key` is the taint key that the toleration applies to. Empty means match
-all taint keys. If the key is empty, operator must be Exists; this
-combination means to match all values and all keys.
-
-### spec.template.tolerations[].operator
-
-`string` · optional (explicit presence)
-
-`operator` represents a key's relationship to the value. Valid operators
-are Exists, Equal, Lt, and Gt. Defaults to Equal. Exists is equivalent to
-wildcard for value, so that a pod can tolerate all taints of a particular
-category. Lt and Gt perform numeric comparisons (requires feature gate
-TaintTolerationComparisonOperators).
-
-- rule: {"string":{"in":["Exists","Equal","Lt","Gt"]}}
-
-### spec.template.tolerations[].value
-
-`string`
-
-`value` is the taint value the toleration matches to. If the operator is
-Exists, the value should be empty, otherwise just a regular string.
-
-### spec.template.tolerations[].effect
-
-`string` · optional (explicit presence)
-
-`effect` indicates the taint effect to match. Empty means match all taint
-effects. When specified, allowed values are NoSchedule, PreferNoSchedule
-and NoExecute.
-
-- rule: {"string":{"in":["NoSchedule","PreferNoSchedule","NoExecute"]}}
-
-### spec.template.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-`tolerationSeconds` represents the period of time the toleration (which
-must be of effect NoExecute, otherwise this field is ignored) tolerates the
-taint. By default, it is not set, which means tolerate the taint forever
-(do not evict). Zero and negative values will be treated as 0 (evict
-immediately) by the system.
 
 ### spec.template.priorityClassName
 
@@ -335,203 +259,16 @@ reference (its priority_class_name output); pass the literal name with
 
 ### spec.template.nodeAffinity
 
-`KubernetesCoreV1ApiNodeAffinity`
+[`KubernetesCoreV1ApiNodeAffinity`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.md)
 
 Node affinity rules for the worker pods, written to the pods'
 `affinity.nodeAffinity`.
 
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution
-
-`KubernetesCoreV1ApiNodeSelector`
-
-If the affinity requirements specified by this field are not met at
-scheduling time, the pod will not be scheduled onto the node. If the
-affinity requirements specified by this field cease to be met at some point
-during pod execution (e.g. due to an update), the system may or may not try
-to eventually evict the pod from its node.
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms
-
-`[]KubernetesCoreV1ApiNodeSelectorTerm` · required
-
-Required. A list of node selector terms. The terms are ORed.
-
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions
-
-`[]KubernetesCoreV1ApiNodeSelectorRequirement`
-
-A list of node selector requirements by node's labels.
-
-- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].key
-
-`string` · required
-
-The label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].operator
-
-`string`
-
-Represents a key's relationship to a set of values. Valid operators are In,
-NotIn, Exists, DoesNotExist. Gt, and Lt.
-
-- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchExpressions[].values
-
-`[]string`
-
-An array of string values. If the operator is In or NotIn, the values array
-must be non-empty. If the operator is Exists or DoesNotExist, the values
-array must be empty. If the operator is Gt or Lt, the values array must
-have a single element, which will be interpreted as an integer. This array
-is replaced during a strategic merge patch.
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields
-
-`[]KubernetesCoreV1ApiNodeSelectorRequirement`
-
-A list of node selector requirements by node's fields.
-
-- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].key
-
-`string` · required
-
-The label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].operator
-
-`string`
-
-Represents a key's relationship to a set of values. Valid operators are In,
-NotIn, Exists, DoesNotExist. Gt, and Lt.
-
-- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
-
-### spec.template.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[].matchFields[].values
-
-`[]string`
-
-An array of string values. If the operator is In or NotIn, the values array
-must be non-empty. If the operator is Exists or DoesNotExist, the values
-array must be empty. If the operator is Gt or Lt, the values array must
-have a single element, which will be interpreted as an integer. This array
-is replaced during a strategic merge patch.
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution
-
-`[]KubernetesCoreV1ApiPreferredSchedulingTerm`
-
-The scheduler will prefer to schedule pods to nodes that satisfy the
-affinity expressions specified by this field, but it may choose a node that
-violates one or more of the expressions. The node that is most preferred is
-the one with the greatest sum of weights, i.e. for each node that meets all
-of the scheduling requirements (resource request, requiredDuringScheduling
-affinity expressions, etc.), compute a sum by iterating through the
-elements of this field and adding "weight" to the sum if the node matches
-the corresponding matchExpressions; the node(s) with the highest sum are
-the most preferred.
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].weight
-
-`int32` · required · optional (explicit presence)
-
-`weight` associated with matching the corresponding nodeSelectorTerm, in
-the range 1-100.
-
-- rule: {"required":true,"int32":{"lte":100,"gte":1}}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference
-
-`KubernetesCoreV1ApiNodeSelectorTerm` · required
-
-A node selector term, associated with the corresponding weight.
-
-- rule: {"required":true}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions
-
-`[]KubernetesCoreV1ApiNodeSelectorRequirement`
-
-A list of node selector requirements by node's labels.
-
-- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].key
-
-`string` · required
-
-The label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].operator
-
-`string`
-
-Represents a key's relationship to a set of values. Valid operators are In,
-NotIn, Exists, DoesNotExist. Gt, and Lt.
-
-- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchExpressions[].values
-
-`[]string`
-
-An array of string values. If the operator is In or NotIn, the values array
-must be non-empty. If the operator is Exists or DoesNotExist, the values
-array must be empty. If the operator is Gt or Lt, the values array must
-have a single element, which will be interpreted as an integer. This array
-is replaced during a strategic merge patch.
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields
-
-`[]KubernetesCoreV1ApiNodeSelectorRequirement`
-
-A list of node selector requirements by node's fields.
-
-- rule: In and NotIn need at least one value, Gt and Lt exactly one integer, and Exists and DoesNotExist none
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].key
-
-`string` · required
-
-The label key that the selector applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].operator
-
-`string`
-
-Represents a key's relationship to a set of values. Valid operators are In,
-NotIn, Exists, DoesNotExist. Gt, and Lt.
-
-- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist","Gt","Lt"]}}
-
-### spec.template.nodeAffinity.preferredDuringSchedulingIgnoredDuringExecution[].preference.matchFields[].values
-
-`[]string`
-
-An array of string values. If the operator is In or NotIn, the values array
-must be non-empty. If the operator is Exists or DoesNotExist, the values
-array must be empty. If the operator is Gt or Lt, the values array must
-have a single element, which will be interpreted as an integer. This array
-is replaced during a strategic merge patch.
+Its fields are described once, on the [KubernetesCoreV1ApiNodeAffinity](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiNodeAffinity.md) page.
 
 ### spec.template.resources
 
-`KubernetesCoreV1ApiResourceRequirements`
+[`KubernetesCoreV1ApiResourceRequirements`](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md)
 
 Compute resources of each worker pod. The cpu and memory limits are the
 capacity the worker advertises, a budget its actors share: each placed
@@ -543,56 +280,7 @@ the Kubernetes scheduler reserves per worker. Upstream's controller
 copies only requests and limits to the worker container; `claims` is
 accepted and not applied.
 
-### spec.template.resources.limits
-
-`map<string, string>`
-
-`limits` describes the maximum amount of compute resources allowed. More
-info:
-https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-
-- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
-
-### spec.template.resources.requests
-
-`map<string, string>`
-
-`requests` describes the minimum amount of compute resources required. If
-Requests is omitted for a container, it defaults to Limits if that is
-explicitly specified, otherwise to an implementation-defined value.
-Requests cannot exceed Limits. More info:
-https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
-
-- rule: {"map":{"values":{"string":{"pattern":"^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$"}}}}
-
-### spec.template.resources.claims
-
-`[]KubernetesCoreV1ApiResourceClaim`
-
-`claims` lists the names of resources, defined in spec.resourceClaims, that
-are used by this container.
-
-This field depends on the DynamicResourceAllocation feature gate.
-
-This field is immutable. It can only be set for containers.
-
-### spec.template.resources.claims[].name
-
-`string` · required
-
-`name` must match the name of one entry in pod.spec.resourceClaims of the
-Pod where this field is used. It makes that resource available inside a
-container.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.template.resources.claims[].request
-
-`string`
-
-`request` is the name chosen for a request in the referenced claim. If
-empty, everything from the claim is made available, otherwise only the
-result of this request.
+Its fields are described once, on the [KubernetesCoreV1ApiResourceRequirements](../../../_docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements.md) page.
 
 ### spec.template.serviceAccountName
 

@@ -230,20 +230,9 @@ spec:
 | `spec.nodePools[].storage.volumes[].storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.nodePools[].storage.volumes[].deleteClaim` | `bool` |  |  |  |
 | `spec.nodePools[].storage.volumes[].kraftMetadata` | `bool` |  |  |  |
-| `spec.nodePools[].resources` | `ContainerResources` |  |  |  |
-| `spec.nodePools[].resources.limits` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.limits.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.limits.memory` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests` | `CpuMemory` |  |  |  |
-| `spec.nodePools[].resources.requests.cpu` | `string` |  |  |  |
-| `spec.nodePools[].resources.requests.memory` | `string` |  |  |  |
+| `spec.nodePools[].resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.nodePools[].nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.nodePools[].tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.nodePools[].tolerations[].key` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].operator` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].value` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].effect` | `string` |  |  |  |
-| `spec.nodePools[].tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.nodePools[].tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.listeners` | `[]KubernetesKafkaListener` | yes |  |  |
 | `spec.listeners[].name` | `string` | yes |  |  |
 | `spec.listeners[].port` | `int32` | yes |  |  |
@@ -296,25 +285,13 @@ spec:
 | `spec.cruiseControl` | `KubernetesKafkaCruiseControl` |  |  |  |
 | `spec.cruiseControl.enabled` | `bool` |  |  |  |
 | `spec.cruiseControl.config` | `map<string, string>` |  |  |  |
-| `spec.cruiseControl.resources` | `ContainerResources` |  |  |  |
-| `spec.cruiseControl.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.cruiseControl.resources.limits.cpu` | `string` |  |  |  |
-| `spec.cruiseControl.resources.limits.memory` | `string` |  |  |  |
-| `spec.cruiseControl.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.cruiseControl.resources.requests.cpu` | `string` |  |  |  |
-| `spec.cruiseControl.resources.requests.memory` | `string` |  |  |  |
+| `spec.cruiseControl.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.cruiseControl.autoRebalanceModes` | `[]string` |  |  |  |
 | `spec.kafkaExporter` | `KubernetesKafkaExporter` |  |  |  |
 | `spec.kafkaExporter.enabled` | `bool` |  |  |  |
 | `spec.kafkaExporter.groupRegex` | `string` |  |  |  |
 | `spec.kafkaExporter.topicRegex` | `string` |  |  |  |
-| `spec.kafkaExporter.resources` | `ContainerResources` |  |  |  |
-| `spec.kafkaExporter.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.kafkaExporter.resources.limits.cpu` | `string` |  |  |  |
-| `spec.kafkaExporter.resources.limits.memory` | `string` |  |  |  |
-| `spec.kafkaExporter.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.kafkaExporter.resources.requests.cpu` | `string` |  |  |  |
-| `spec.kafkaExporter.resources.requests.memory` | `string` |  |  |  |
+| `spec.kafkaExporter.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.metrics` | `KubernetesKafkaMetrics` |  |  |  |
 | `spec.metrics.enabled` | `bool` |  |  |  |
 | `spec.clusterCa` | `KubernetesKafkaCa` |  |  |  |
@@ -530,41 +507,13 @@ per pool may carry it; default: the volume with the lowest ID).
 
 ### spec.nodePools[].resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for each node in the pool. Empty = no requests/limits
 (fine for kind/dev; always set for production — the JVM heap
 default derives from the memory limit).
 
-### spec.nodePools[].resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.nodePools[].resources.limits.cpu
-
-`string`
-
-### spec.nodePools[].resources.limits.memory
-
-`string`
-
-### spec.nodePools[].resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.nodePools[].resources.requests.cpu
-
-`string`
-
-### spec.nodePools[].resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.nodePools[].nodeSelector
 
@@ -574,46 +523,11 @@ Node selector for this pool's pods.
 
 ### spec.nodePools[].tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for this pool's pods.
 
-### spec.nodePools[].tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.nodePools[].tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.nodePools[].tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.nodePools[].tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.nodePools[].tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.listeners
 
@@ -1101,39 +1015,11 @@ bootstrap-server entries are operator-owned and ignored here.
 
 ### spec.cruiseControl.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Cruise Control container resources.
 
-### spec.cruiseControl.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.cruiseControl.resources.limits.cpu
-
-`string`
-
-### spec.cruiseControl.resources.limits.memory
-
-`string`
-
-### spec.cruiseControl.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.cruiseControl.resources.requests.cpu
-
-`string`
-
-### spec.cruiseControl.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.cruiseControl.autoRebalanceModes
 
@@ -1175,39 +1061,11 @@ Regex of topics to export. Empty = the operator default (".*").
 
 ### spec.kafkaExporter.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Exporter container resources.
 
-### spec.kafkaExporter.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.kafkaExporter.resources.limits.cpu
-
-`string`
-
-### spec.kafkaExporter.resources.limits.memory
-
-`string`
-
-### spec.kafkaExporter.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.kafkaExporter.resources.requests.cpu
-
-`string`
-
-### spec.kafkaExporter.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.metrics
 

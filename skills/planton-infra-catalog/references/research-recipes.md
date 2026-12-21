@@ -47,6 +47,18 @@ docs, validation rules, and allowed enum values. Enum lists sit BELOW the
 field's doc prose -- when a list looks truncated, widen `-A` rather than
 concluding the values are missing.
 
+A field whose type is a message many kinds share (one of Kubernetes' own
+types, an operator's resource types) links its type to that message's page
+in `_docs/types/`, which lists the message's fields with paths relative to
+it. Follow the link and look the rest of the path up there:
+
+```
+rg "^### resources" -A 12 _docs/types/dev.planton.kubernetes.KubernetesCoreV1ApiContainer.md
+```
+
+A kind page's `## Essential Settings` and `## References` still give the
+full path of a setting inside a shared message.
+
 ## Where a secret goes
 
 ```

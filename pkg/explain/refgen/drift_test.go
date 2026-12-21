@@ -33,6 +33,9 @@ func TestReferenceDrift(t *testing.T) {
 		want := summary.Files[path]
 		target := filepath.Join(root, path)
 		if regen {
+			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+				t.Fatalf("mkdir %s: %v", filepath.Dir(target), err)
+			}
 			if err := os.WriteFile(target, []byte(want), 0644); err != nil {
 				t.Fatalf("write %s: %v", target, err)
 			}
@@ -59,7 +62,8 @@ func TestReferenceDrift(t *testing.T) {
 // gate catches orphans in both directions. Patterns mirror the generator's
 // output layout (kind pages at <provider>/<kind>/<version>/, per-provider
 // indexes at the provider root, catalog-level files in _docs/ — the "*"
-// index glob covers both the provider indexes and _docs/reference-index.md).
+// index glob covers both the provider indexes and _docs/reference-index.md —
+// and one page per shared message in _docs/types/).
 func committedReferenceFiles(t *testing.T, root string) []string {
 	t.Helper()
 	catalogRoot := filepath.Join(root, catalogPathPrefix)
@@ -69,6 +73,7 @@ func committedReferenceFiles(t *testing.T, root string) []string {
 		filepath.Join(catalogRoot, "*", "reference-index.md"),
 		filepath.Join(catalogRoot, "_docs", "reference-graph.yaml"),
 		filepath.Join(catalogRoot, "_docs", "reference-commons.md"),
+		filepath.Join(catalogRoot, "_docs", "types", "*.md"),
 	} {
 		matches, err := filepath.Glob(pattern)
 		if err != nil {

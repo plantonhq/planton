@@ -142,10 +142,7 @@ spec:
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
 | `spec.createNamespace` | `bool` |  |  |  |
 | `spec.replicas` | `int32` |  | `1` |  |
-| `spec.image` | `ContainerImage` |  |  |  |
-| `spec.image.repo` | `string` |  |  |  |
-| `spec.image.tag` | `string` |  |  |  |
-| `spec.image.pullSecretName` | `string` |  |  |  |
+| `spec.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.service` | `KubernetesRabbitMqService` |  |  |  |
 | `spec.service.type` | `enum` |  |  |  |
@@ -155,13 +152,7 @@ spec:
 | `spec.diskSize` | `string` |  | `10Gi` |  |
 | `spec.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.ephemeral` | `bool` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.configuration` | `KubernetesRabbitMqConfiguration` |  |  |  |
 | `spec.configuration.additionalPlugins` | `[]string` |  |  |  |
 | `spec.configuration.additionalConfig` | `string` |  |  |  |
@@ -172,12 +163,7 @@ spec:
 | `spec.tls.secretName` | `string \| valueFrom` | yes |  | KubernetesCertificate (`status.outputs.secret_name`) |
 | `spec.tls.caSecretName` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
 | `spec.tls.disableNonTlsListeners` | `bool` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.spreadAcrossNodes` | `bool` |  |  |  |
 | `spec.terminationGracePeriodSeconds` | `int64` |  | `604800` |  |
 | `spec.delayStartSeconds` | `int32` |  | `30` |  |
@@ -229,7 +215,7 @@ spec. The operator does NOT support scaling down.
 
 ### spec.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the RabbitMQ server image. Empty = the operator's
 default (`rabbitmq:4.2.6-management` at the pinned operator
@@ -238,23 +224,7 @@ THIS: the image must be a `-management` variant — the operator's
 generated configuration expects the management plugin, and the
 plain `rabbitmq:<version>` tags do not carry it.
 
-### spec.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.imagePullSecrets
 
@@ -342,7 +312,7 @@ restart. Throwaway dev/test clusters only.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for each RabbitMQ node container. Empty = the
 operator defaults (requests 1 CPU / 2Gi, limits 2 CPU / 2Gi).
@@ -351,35 +321,7 @@ container memory LIMIT — always set requests and limits to the
 SAME memory value, or the broker's flow control triggers at the
 wrong threshold.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.configuration
 
@@ -490,46 +432,11 @@ this.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for every RabbitMQ node pod.
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.spreadAcrossNodes
 

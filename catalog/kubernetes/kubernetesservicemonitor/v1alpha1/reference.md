@@ -90,152 +90,30 @@ spec:
 | `spec.endpoints[].targetPort` | `string` |  |  |  |
 | `spec.endpoints[].path` | `string` |  |  |  |
 | `spec.endpoints[].scheme` | `string` |  |  |  |
-| `spec.endpoints[].params` | `map<string, KubernetesPrometheusOperatorApiStringList>` |  |  |  |
-| `spec.endpoints[].params.*.values` | `[]string` |  |  |  |
+| `spec.endpoints[].params` | [`map<string, KubernetesPrometheusOperatorApiStringList>`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiStringList.md) |  |  |  |
 | `spec.endpoints[].interval` | `string` |  |  |  |
 | `spec.endpoints[].scrapeTimeout` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig` | `KubernetesPrometheusOperatorApiTlsConfig` |  |  |  |
-| `spec.endpoints[].tlsConfig.ca` | `KubernetesPrometheusOperatorApiSecretOrConfigMap` |  |  |  |
-| `spec.endpoints[].tlsConfig.ca.secret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].tlsConfig.ca.secret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].tlsConfig.ca.secret.key` | `string` | yes |  |  |
-| `spec.endpoints[].tlsConfig.ca.secret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.ca.configMap` | `KubernetesPrometheusOperatorApiConfigMapKeySelector` |  |  |  |
-| `spec.endpoints[].tlsConfig.ca.configMap.name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.endpoints[].tlsConfig.ca.configMap.key` | `string` | yes |  |  |
-| `spec.endpoints[].tlsConfig.ca.configMap.optional` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.cert` | `KubernetesPrometheusOperatorApiSecretOrConfigMap` |  |  |  |
-| `spec.endpoints[].tlsConfig.cert.secret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].tlsConfig.cert.secret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].tlsConfig.cert.secret.key` | `string` | yes |  |  |
-| `spec.endpoints[].tlsConfig.cert.secret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.cert.configMap` | `KubernetesPrometheusOperatorApiConfigMapKeySelector` |  |  |  |
-| `spec.endpoints[].tlsConfig.cert.configMap.name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.endpoints[].tlsConfig.cert.configMap.key` | `string` | yes |  |  |
-| `spec.endpoints[].tlsConfig.cert.configMap.optional` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.keySecret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].tlsConfig.keySecret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].tlsConfig.keySecret.key` | `string` | yes |  |  |
-| `spec.endpoints[].tlsConfig.keySecret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.serverName` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig.insecureSkipVerify` | `bool` |  |  |  |
-| `spec.endpoints[].tlsConfig.minVersion` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig.maxVersion` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig.caFile` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig.certFile` | `string` |  |  |  |
-| `spec.endpoints[].tlsConfig.keyFile` | `string` |  |  |  |
+| `spec.endpoints[].tlsConfig` | [`KubernetesPrometheusOperatorApiTlsConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiTlsConfig.md) |  |  |  |
 | `spec.endpoints[].bearerTokenFile` | `string` |  |  |  |
-| `spec.endpoints[].bearerTokenSecret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].bearerTokenSecret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].bearerTokenSecret.key` | `string` | yes |  |  |
-| `spec.endpoints[].bearerTokenSecret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].authorization` | `KubernetesPrometheusOperatorApiSafeAuthorization` |  |  |  |
-| `spec.endpoints[].authorization.type` | `string` |  |  |  |
-| `spec.endpoints[].authorization.credentials` | `KubernetesPrometheusOperatorApiSecretKeySelector` | yes |  |  |
-| `spec.endpoints[].authorization.credentials.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].authorization.credentials.key` | `string` | yes |  |  |
-| `spec.endpoints[].authorization.credentials.optional` | `bool` |  |  |  |
-| `spec.endpoints[].basicAuth` | `KubernetesPrometheusOperatorApiBasicAuth` |  |  |  |
-| `spec.endpoints[].basicAuth.username` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].basicAuth.username.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].basicAuth.username.key` | `string` | yes |  |  |
-| `spec.endpoints[].basicAuth.username.optional` | `bool` |  |  |  |
-| `spec.endpoints[].basicAuth.password` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].basicAuth.password.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].basicAuth.password.key` | `string` | yes |  |  |
-| `spec.endpoints[].basicAuth.password.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2` | `KubernetesPrometheusOperatorApiOAuth2` |  |  |  |
-| `spec.endpoints[].oauth2.clientId` | `KubernetesPrometheusOperatorApiSecretOrConfigMap` | yes |  |  |
-| `spec.endpoints[].oauth2.clientId.secret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.clientId.secret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.clientId.secret.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.clientId.secret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.clientId.configMap` | `KubernetesPrometheusOperatorApiConfigMapKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.clientId.configMap.name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.endpoints[].oauth2.clientId.configMap.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.clientId.configMap.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.clientSecret` | `KubernetesPrometheusOperatorApiSecretKeySelector` | yes |  |  |
-| `spec.endpoints[].oauth2.clientSecret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.clientSecret.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.clientSecret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tokenUrl` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.scopes` | `[]string` |  |  |  |
-| `spec.endpoints[].oauth2.endpointParams` | `map<string, string>` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig` | `KubernetesPrometheusOperatorApiSafeTlsConfig` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca` | `KubernetesPrometheusOperatorApiSecretOrConfigMap` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.secret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.secret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.tlsConfig.ca.secret.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.secret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.configMap` | `KubernetesPrometheusOperatorApiConfigMapKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.configMap.name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.endpoints[].oauth2.tlsConfig.ca.configMap.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.ca.configMap.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert` | `KubernetesPrometheusOperatorApiSecretOrConfigMap` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.secret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.secret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.tlsConfig.cert.secret.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.secret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.configMap` | `KubernetesPrometheusOperatorApiConfigMapKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.configMap.name` | `string \| valueFrom` | yes |  | KubernetesConfigMap (`status.outputs.configmap_name`) |
-| `spec.endpoints[].oauth2.tlsConfig.cert.configMap.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.cert.configMap.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.keySecret` | `KubernetesPrometheusOperatorApiSecretKeySelector` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.keySecret.name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.tlsConfig.keySecret.key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.keySecret.optional` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.serverName` | `string` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.insecureSkipVerify` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.minVersion` | `string` |  |  |  |
-| `spec.endpoints[].oauth2.tlsConfig.maxVersion` | `string` |  |  |  |
-| `spec.endpoints[].oauth2.proxyUrl` | `string` |  |  |  |
-| `spec.endpoints[].oauth2.noProxy` | `string` |  |  |  |
-| `spec.endpoints[].oauth2.proxyFromEnvironment` | `bool` |  |  |  |
-| `spec.endpoints[].oauth2.proxyConnectHeader` | `map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>` |  |  |  |
-| `spec.endpoints[].oauth2.proxyConnectHeader.*.values` | `[]KubernetesPrometheusOperatorApiSecretKeySelector` | yes |  |  |
-| `spec.endpoints[].oauth2.proxyConnectHeader.*.values[].name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].oauth2.proxyConnectHeader.*.values[].key` | `string` | yes |  |  |
-| `spec.endpoints[].oauth2.proxyConnectHeader.*.values[].optional` | `bool` |  |  |  |
+| `spec.endpoints[].bearerTokenSecret` | [`KubernetesPrometheusOperatorApiSecretKeySelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelector.md) |  |  |  |
+| `spec.endpoints[].authorization` | [`KubernetesPrometheusOperatorApiSafeAuthorization`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSafeAuthorization.md) |  |  |  |
+| `spec.endpoints[].basicAuth` | [`KubernetesPrometheusOperatorApiBasicAuth`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiBasicAuth.md) |  |  |  |
+| `spec.endpoints[].oauth2` | [`KubernetesPrometheusOperatorApiOAuth2`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiOAuth2.md) |  |  |  |
 | `spec.endpoints[].honorLabels` | `bool` |  |  |  |
 | `spec.endpoints[].honorTimestamps` | `bool` |  |  |  |
 | `spec.endpoints[].trackTimestampsStaleness` | `bool` |  |  |  |
-| `spec.endpoints[].metricRelabelings` | `[]KubernetesPrometheusOperatorApiRelabelConfig` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].sourceLabels` | `[]string` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].separator` | `string` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].targetLabel` | `string` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].regex` | `string` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].modulus` | `uint32` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].replacement` | `string` |  |  |  |
-| `spec.endpoints[].metricRelabelings[].action` | `string` |  |  |  |
-| `spec.endpoints[].relabelings` | `[]KubernetesPrometheusOperatorApiRelabelConfig` |  |  |  |
-| `spec.endpoints[].relabelings[].sourceLabels` | `[]string` |  |  |  |
-| `spec.endpoints[].relabelings[].separator` | `string` |  |  |  |
-| `spec.endpoints[].relabelings[].targetLabel` | `string` |  |  |  |
-| `spec.endpoints[].relabelings[].regex` | `string` |  |  |  |
-| `spec.endpoints[].relabelings[].modulus` | `uint32` |  |  |  |
-| `spec.endpoints[].relabelings[].replacement` | `string` |  |  |  |
-| `spec.endpoints[].relabelings[].action` | `string` |  |  |  |
+| `spec.endpoints[].metricRelabelings` | [`[]KubernetesPrometheusOperatorApiRelabelConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md) |  |  |  |
+| `spec.endpoints[].relabelings` | [`[]KubernetesPrometheusOperatorApiRelabelConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md) |  |  |  |
 | `spec.endpoints[].proxyUrl` | `string` |  |  |  |
 | `spec.endpoints[].noProxy` | `string` |  |  |  |
 | `spec.endpoints[].proxyFromEnvironment` | `bool` |  |  |  |
-| `spec.endpoints[].proxyConnectHeader` | `map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>` |  |  |  |
-| `spec.endpoints[].proxyConnectHeader.*.values` | `[]KubernetesPrometheusOperatorApiSecretKeySelector` | yes |  |  |
-| `spec.endpoints[].proxyConnectHeader.*.values[].name` | `string \| valueFrom` | yes |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.endpoints[].proxyConnectHeader.*.values[].key` | `string` | yes |  |  |
-| `spec.endpoints[].proxyConnectHeader.*.values[].optional` | `bool` |  |  |  |
+| `spec.endpoints[].proxyConnectHeader` | [`map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelectorList.md) |  |  |  |
 | `spec.endpoints[].followRedirects` | `bool` |  |  |  |
 | `spec.endpoints[].enableHttp2` | `bool` |  |  |  |
 | `spec.endpoints[].filterRunning` | `bool` |  |  |  |
-| `spec.selector` | `KubernetesPrometheusOperatorApiLabelSelector` | yes |  |  |
-| `spec.selector.matchLabels` | `map<string, string>` |  |  |  |
-| `spec.selector.matchExpressions` | `[]KubernetesPrometheusOperatorApiLabelSelectorRequirement` |  |  |  |
-| `spec.selector.matchExpressions[].key` | `string` | yes |  |  |
-| `spec.selector.matchExpressions[].operator` | `string` |  |  |  |
-| `spec.selector.matchExpressions[].values` | `[]string` |  |  |  |
+| `spec.selector` | [`KubernetesPrometheusOperatorApiLabelSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiLabelSelector.md) | yes |  |  |
 | `spec.selectorMechanism` | `string` |  |  |  |
-| `spec.namespaceSelector` | `KubernetesPrometheusOperatorApiNamespaceSelector` |  |  |  |
-| `spec.namespaceSelector.any` | `bool` |  |  |  |
-| `spec.namespaceSelector.matchNames` | `[]string \| valueFrom` |  |  | KubernetesNamespace (`spec.name`) |
+| `spec.namespaceSelector` | [`KubernetesPrometheusOperatorApiNamespaceSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiNamespaceSelector.md) |  |  |  |
 | `spec.sampleLimit` | `uint32` |  |  |  |
 | `spec.targetLimit` | `uint32` |  |  |  |
 | `spec.scrapeProtocols` | `[]string` |  |  |  |
@@ -249,8 +127,7 @@ spec:
 | `spec.nativeHistogramMinBucketFactor` | `string` |  |  |  |
 | `spec.convertClassicHistogramsToNHCB` | `bool` |  |  |  |
 | `spec.keepDroppedTargets` | `uint32` |  |  |  |
-| `spec.attachMetadata` | `KubernetesPrometheusOperatorApiAttachMetadata` |  |  |  |
-| `spec.attachMetadata.node` | `bool` |  |  |  |
+| `spec.attachMetadata` | [`KubernetesPrometheusOperatorApiAttachMetadata`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiAttachMetadata.md) |  |  |  |
 | `spec.scrapeClass` | `string` | yes |  |  |
 | `spec.bodySizeLimit` | `string` |  |  |  |
 | `spec.serviceDiscoveryRole` | `string` |  |  |  |
@@ -376,7 +253,7 @@ The scheme scraped: "http" or "https" (either case). Unset, "http"; set
 
 ### spec.endpoints[].params
 
-`map<string, KubernetesPrometheusOperatorApiStringList>`
+[`map<string, KubernetesPrometheusOperatorApiStringList>`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiStringList.md)
 
 URL query parameters sent with every scrape, each with one or more
 values: `{format: {values: [prometheus]}}` in the manifest,
@@ -384,11 +261,7 @@ values: `{format: {values: [prometheus]}}` in the manifest,
 modules from one port (a blackbox or SNMP exporter's `module`) is told
 which through these.
 
-### spec.endpoints[].params.*.values
-
-`[]string`
-
-The parameter's values, each sent as its own `name=value` pair.
+Its fields are described once, on the [map<string, KubernetesPrometheusOperatorApiStringList>](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiStringList.md) page.
 
 ### spec.endpoints[].interval
 
@@ -412,266 +285,17 @@ It may not exceed `interval`: the operator skips the monitor otherwise.
 
 ### spec.endpoints[].tlsConfig
 
-`KubernetesPrometheusOperatorApiTlsConfig`
+[`KubernetesPrometheusOperatorApiTlsConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiTlsConfig.md)
 
 TLS for the scrape connection (with `scheme: https`).
+
+Its fields are described once, on the [KubernetesPrometheusOperatorApiTlsConfig](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiTlsConfig.md) page.
 
 - rule: Take the CA from ca or from ca_file, not both
 - rule: Take the client certificate from cert or from cert_file, not both
 - rule: Take the client key from key_secret or from key_file, not both
 - rule: A client certificate (cert or cert_file) and its private key (key_secret or key_file) are set together or not at all
 - rule: max_version must be at least min_version
-
-### spec.endpoints[].tlsConfig.ca
-
-`KubernetesPrometheusOperatorApiSecretOrConfigMap`
-
-The certificate authority used to verify the target's certificate, from a
-Secret or ConfigMap. Excludes ca_file.
-
-- rule: Take the value from a Secret or from a ConfigMap, not both
-
-### spec.endpoints[].tlsConfig.ca.secret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the value.
-
-### spec.endpoints[].tlsConfig.ca.secret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].tlsConfig.ca.secret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].tlsConfig.ca.secret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].tlsConfig.ca.configMap
-
-`KubernetesPrometheusOperatorApiConfigMapKeySelector`
-
-The ConfigMap key holding the value.
-
-### spec.endpoints[].tlsConfig.ca.configMap.name
-
-`string | valueFrom` · required
-
-Name of the ConfigMap, in the monitor's namespace. Defaults to a
-KubernetesConfigMap foreign key (its configmap_name output); pass the
-literal name with `value:` for a ConfigMap Planton does not manage.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.endpoints[].tlsConfig.ca.configMap.key
-
-`string` · required
-
-The key within the ConfigMap's `data` whose value is used. Keys under
-`binaryData` are not read.
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].tlsConfig.ca.configMap.optional
-
-`bool`
-
-When true, a missing ConfigMap or key is tolerated instead of making the
-operator skip the monitor.
-
-### spec.endpoints[].tlsConfig.cert
-
-`KubernetesPrometheusOperatorApiSecretOrConfigMap`
-
-The client certificate presented for mutual TLS, from a Secret or
-ConfigMap. Requires a key (key_secret or key_file); excludes cert_file.
-
-- rule: Take the value from a Secret or from a ConfigMap, not both
-
-### spec.endpoints[].tlsConfig.cert.secret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the value.
-
-### spec.endpoints[].tlsConfig.cert.secret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].tlsConfig.cert.secret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].tlsConfig.cert.secret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].tlsConfig.cert.configMap
-
-`KubernetesPrometheusOperatorApiConfigMapKeySelector`
-
-The ConfigMap key holding the value.
-
-### spec.endpoints[].tlsConfig.cert.configMap.name
-
-`string | valueFrom` · required
-
-Name of the ConfigMap, in the monitor's namespace. Defaults to a
-KubernetesConfigMap foreign key (its configmap_name output); pass the
-literal name with `value:` for a ConfigMap Planton does not manage.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.endpoints[].tlsConfig.cert.configMap.key
-
-`string` · required
-
-The key within the ConfigMap's `data` whose value is used. Keys under
-`binaryData` are not read.
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].tlsConfig.cert.configMap.optional
-
-`bool`
-
-When true, a missing ConfigMap or key is tolerated instead of making the
-operator skip the monitor.
-
-### spec.endpoints[].tlsConfig.keySecret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the client certificate's private key. Requires a
-certificate (cert or cert_file); excludes key_file.
-
-### spec.endpoints[].tlsConfig.keySecret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].tlsConfig.keySecret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].tlsConfig.keySecret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].tlsConfig.serverName
-
-`string` · optional (explicit presence)
-
-The hostname the target's certificate must carry, when it differs from
-the address Prometheus dials.
-
-### spec.endpoints[].tlsConfig.insecureSkipVerify
-
-`bool` · optional (explicit presence)
-
-Skips verification of the target's certificate. Prefer a CA.
-
-### spec.endpoints[].tlsConfig.minVersion
-
-`string` · optional (explicit presence)
-
-The minimum TLS version accepted: "TLS10", "TLS11", "TLS12" or "TLS13".
-Requires Prometheus >= 2.35.
-
-- rule: {"string":{"in":["TLS10","TLS11","TLS12","TLS13"]}}
-
-### spec.endpoints[].tlsConfig.maxVersion
-
-`string` · optional (explicit presence)
-
-The maximum TLS version accepted, at least min_version. Requires
-Prometheus >= 2.41.
-
-- rule: {"string":{"in":["TLS10","TLS11","TLS12","TLS13"]}}
-
-### spec.endpoints[].tlsConfig.caFile
-
-`string`
-
-Path of a CA certificate file inside the Prometheus container. Excludes
-ca. The in-cluster API server's CA is
-/var/run/secrets/kubernetes.io/serviceaccount/ca.crt.
-
-### spec.endpoints[].tlsConfig.certFile
-
-`string`
-
-Path of a client certificate file inside the Prometheus container.
-Requires a key; excludes cert.
-
-### spec.endpoints[].tlsConfig.keyFile
-
-`string`
-
-Path of the client certificate's private key file inside the Prometheus
-container. Requires a certificate; excludes key_secret.
 
 ### spec.endpoints[].bearerTokenFile
 
@@ -687,649 +311,45 @@ names one.
 
 ### spec.endpoints[].bearerTokenSecret
 
-`KubernetesPrometheusOperatorApiSecretKeySelector`
+[`KubernetesPrometheusOperatorApiSecretKeySelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelector.md)
 
 Deprecated upstream: use `authorization` instead, which reads the same
 Secret key. The Secret key holding a bearer token sent with every scrape.
 
-### spec.endpoints[].bearerTokenSecret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].bearerTokenSecret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].bearerTokenSecret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
+Its fields are described once, on the [KubernetesPrometheusOperatorApiSecretKeySelector](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelector.md) page.
 
 ### spec.endpoints[].authorization
 
-`KubernetesPrometheusOperatorApiSafeAuthorization`
+[`KubernetesPrometheusOperatorApiSafeAuthorization`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSafeAuthorization.md)
 
 The Authorization header sent with every scrape (`Bearer <token>` by
 default), the token read from a Secret key. Excludes the other
 authentication methods.
 
-### spec.endpoints[].authorization.type
-
-`string` · optional (explicit presence)
-
-The authentication scheme written before the credentials,
-case-insensitive. Unset, Prometheus sends "Bearer". "Basic" is refused
-upstream: use basic_auth instead.
-
-- rule: Basic authentication is basic_auth, not an authorization type
-
-### spec.endpoints[].authorization.credentials
-
-`KubernetesPrometheusOperatorApiSecretKeySelector` · required
-
-The Secret key holding the credentials (the token itself). Required: the
-operator skips a monitor whose authorization has none.
-
-- rule: {"required":true}
-
-### spec.endpoints[].authorization.credentials.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].authorization.credentials.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].authorization.credentials.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
+Its fields are described once, on the [KubernetesPrometheusOperatorApiSafeAuthorization](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSafeAuthorization.md) page.
 
 ### spec.endpoints[].basicAuth
 
-`KubernetesPrometheusOperatorApiBasicAuth`
+[`KubernetesPrometheusOperatorApiBasicAuth`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiBasicAuth.md)
 
 HTTP Basic authentication, both halves read from Secret keys. Excludes
 the other authentication methods.
 
-### spec.endpoints[].basicAuth.username
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the username.
-
-### spec.endpoints[].basicAuth.username.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].basicAuth.username.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].basicAuth.username.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].basicAuth.password
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the password.
-
-### spec.endpoints[].basicAuth.password.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].basicAuth.password.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].basicAuth.password.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
+Its fields are described once, on the [KubernetesPrometheusOperatorApiBasicAuth](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiBasicAuth.md) page.
 
 ### spec.endpoints[].oauth2
 
-`KubernetesPrometheusOperatorApiOAuth2`
+[`KubernetesPrometheusOperatorApiOAuth2`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiOAuth2.md)
 
 OAuth2 client-credentials authentication. Excludes the other
 authentication methods. Requires Prometheus >= 2.27.
+
+Its fields are described once, on the [KubernetesPrometheusOperatorApiOAuth2](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiOAuth2.md) page.
 
 - rule: client_id takes its value from a Secret or a ConfigMap
 - rule: proxy_connect_header needs proxy_url or proxy_from_environment
 - rule: proxy_from_environment takes the proxy from the environment, so proxy_url and no_proxy must be unset
 - rule: no_proxy needs proxy_url
-
-### spec.endpoints[].oauth2.clientId
-
-`KubernetesPrometheusOperatorApiSecretOrConfigMap` · required
-
-The OAuth2 client's id, from a Secret or (as it is not secret) a
-ConfigMap.
-
-- rule: {"required":true}
-- rule: Take the value from a Secret or from a ConfigMap, not both
-
-### spec.endpoints[].oauth2.clientId.secret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the value.
-
-### spec.endpoints[].oauth2.clientId.secret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.clientId.secret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.clientId.secret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].oauth2.clientId.configMap
-
-`KubernetesPrometheusOperatorApiConfigMapKeySelector`
-
-The ConfigMap key holding the value.
-
-### spec.endpoints[].oauth2.clientId.configMap.name
-
-`string | valueFrom` · required
-
-Name of the ConfigMap, in the monitor's namespace. Defaults to a
-KubernetesConfigMap foreign key (its configmap_name output); pass the
-literal name with `value:` for a ConfigMap Planton does not manage.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.endpoints[].oauth2.clientId.configMap.key
-
-`string` · required
-
-The key within the ConfigMap's `data` whose value is used. Keys under
-`binaryData` are not read.
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.clientId.configMap.optional
-
-`bool`
-
-When true, a missing ConfigMap or key is tolerated instead of making the
-operator skip the monitor.
-
-### spec.endpoints[].oauth2.clientSecret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector` · required
-
-The Secret key holding the OAuth2 client's secret.
-
-- rule: {"required":true}
-
-### spec.endpoints[].oauth2.clientSecret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.clientSecret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.clientSecret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].oauth2.tokenUrl
-
-`string` · required
-
-The token endpoint, "https://<issuer>/oauth2/token".
-
-- rule: {"string":{"minLen":"1","pattern":"^(http|https)://.+$"}}
-
-### spec.endpoints[].oauth2.scopes
-
-`[]string`
-
-The scopes requested with the token.
-
-### spec.endpoints[].oauth2.endpointParams
-
-`map<string, string>`
-
-Extra form parameters sent to the token endpoint (an `audience`, a
-`resource`).
-
-### spec.endpoints[].oauth2.tlsConfig
-
-`KubernetesPrometheusOperatorApiSafeTlsConfig`
-
-TLS for the connection to the token endpoint (not to the target).
-Requires Prometheus >= 2.43.
-
-- rule: A client certificate (cert) and its private key (key_secret) are set together or not at all
-- rule: max_version must be at least min_version
-
-### spec.endpoints[].oauth2.tlsConfig.ca
-
-`KubernetesPrometheusOperatorApiSecretOrConfigMap`
-
-The certificate authority used to verify the target's certificate. Unset,
-Prometheus trusts its container's system roots, which a cluster-internal
-CA is not among.
-
-- rule: Take the value from a Secret or from a ConfigMap, not both
-
-### spec.endpoints[].oauth2.tlsConfig.ca.secret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the value.
-
-### spec.endpoints[].oauth2.tlsConfig.ca.secret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.tlsConfig.ca.secret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.tlsConfig.ca.secret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].oauth2.tlsConfig.ca.configMap
-
-`KubernetesPrometheusOperatorApiConfigMapKeySelector`
-
-The ConfigMap key holding the value.
-
-### spec.endpoints[].oauth2.tlsConfig.ca.configMap.name
-
-`string | valueFrom` · required
-
-Name of the ConfigMap, in the monitor's namespace. Defaults to a
-KubernetesConfigMap foreign key (its configmap_name output); pass the
-literal name with `value:` for a ConfigMap Planton does not manage.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.endpoints[].oauth2.tlsConfig.ca.configMap.key
-
-`string` · required
-
-The key within the ConfigMap's `data` whose value is used. Keys under
-`binaryData` are not read.
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.tlsConfig.ca.configMap.optional
-
-`bool`
-
-When true, a missing ConfigMap or key is tolerated instead of making the
-operator skip the monitor.
-
-### spec.endpoints[].oauth2.tlsConfig.cert
-
-`KubernetesPrometheusOperatorApiSecretOrConfigMap`
-
-The client certificate presented for mutual TLS. Requires key_secret.
-
-- rule: Take the value from a Secret or from a ConfigMap, not both
-
-### spec.endpoints[].oauth2.tlsConfig.cert.secret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the value.
-
-### spec.endpoints[].oauth2.tlsConfig.cert.secret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.tlsConfig.cert.secret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.tlsConfig.cert.secret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].oauth2.tlsConfig.cert.configMap
-
-`KubernetesPrometheusOperatorApiConfigMapKeySelector`
-
-The ConfigMap key holding the value.
-
-### spec.endpoints[].oauth2.tlsConfig.cert.configMap.name
-
-`string | valueFrom` · required
-
-Name of the ConfigMap, in the monitor's namespace. Defaults to a
-KubernetesConfigMap foreign key (its configmap_name output); pass the
-literal name with `value:` for a ConfigMap Planton does not manage.
-
-- references: KubernetesConfigMap (`status.outputs.configmap_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesConfigMap, name: <that resource's name>, fieldPath: status.outputs.configmap_name}}
-
-### spec.endpoints[].oauth2.tlsConfig.cert.configMap.key
-
-`string` · required
-
-The key within the ConfigMap's `data` whose value is used. Keys under
-`binaryData` are not read.
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.tlsConfig.cert.configMap.optional
-
-`bool`
-
-When true, a missing ConfigMap or key is tolerated instead of making the
-operator skip the monitor.
-
-### spec.endpoints[].oauth2.tlsConfig.keySecret
-
-`KubernetesPrometheusOperatorApiSecretKeySelector`
-
-The Secret key holding the client certificate's private key. Requires
-cert.
-
-### spec.endpoints[].oauth2.tlsConfig.keySecret.name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.tlsConfig.keySecret.key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.tlsConfig.keySecret.optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
-
-### spec.endpoints[].oauth2.tlsConfig.serverName
-
-`string` · optional (explicit presence)
-
-The hostname the target's certificate must carry, when it differs from
-the address Prometheus dials (a pod IP never matches a certificate's
-names).
-
-### spec.endpoints[].oauth2.tlsConfig.insecureSkipVerify
-
-`bool` · optional (explicit presence)
-
-Skips verification of the target's certificate. The connection is still
-encrypted, but anyone on the path can impersonate the target; prefer `ca`
-with the issuing CA.
-
-### spec.endpoints[].oauth2.tlsConfig.minVersion
-
-`string` · optional (explicit presence)
-
-The minimum TLS version accepted: "TLS10", "TLS11", "TLS12" or "TLS13".
-Requires Prometheus >= 2.35.
-
-- rule: {"string":{"in":["TLS10","TLS11","TLS12","TLS13"]}}
-
-### spec.endpoints[].oauth2.tlsConfig.maxVersion
-
-`string` · optional (explicit presence)
-
-The maximum TLS version accepted, at least min_version: "TLS10",
-"TLS11", "TLS12" or "TLS13". Requires Prometheus >= 2.41.
-
-- rule: {"string":{"in":["TLS10","TLS11","TLS12","TLS13"]}}
-
-### spec.endpoints[].oauth2.proxyUrl
-
-`string` · optional (explicit presence)
-
-The proxy that token requests go through, "http://", "https://" or
-"socks5://". Excludes proxy_from_environment. Requires Prometheus >= 2.43.
-
-- rule: {"string":{"pattern":"^(http|https|socks5)://.+$"}}
-
-### spec.endpoints[].oauth2.noProxy
-
-`string` · optional (explicit presence)
-
-Comma-separated hosts, domains, IPs or CIDRs (ports allowed) that bypass
-proxy_url. Requires proxy_url. Requires Prometheus >= 2.43.
-
-### spec.endpoints[].oauth2.proxyFromEnvironment
-
-`bool` · optional (explicit presence)
-
-Take the proxy from the Prometheus container's HTTP_PROXY, HTTPS_PROXY and
-NO_PROXY environment variables. Excludes proxy_url and no_proxy. Requires
-Prometheus >= 2.43.
-
-### spec.endpoints[].oauth2.proxyConnectHeader
-
-`map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>`
-
-Headers sent to the proxy on CONNECT, each value read from Secret keys
-(a header may repeat): `{Proxy-Authorization: {values: [{name: ...,
-key: ...}]}}` in the manifest, `{Proxy-Authorization: [...]}` on the
-object. Requires proxy_url or proxy_from_environment. Requires Prometheus
->= 2.43.
-
-### spec.endpoints[].oauth2.proxyConnectHeader.*.values
-
-`[]KubernetesPrometheusOperatorApiSecretKeySelector` · required
-
-The Secret keys whose values are sent, one header line each. Upstream
-refuses an empty list.
-
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.endpoints[].oauth2.proxyConnectHeader.*.values[].name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].oauth2.proxyConnectHeader.*.values[].key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].oauth2.proxyConnectHeader.*.values[].optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
 
 ### spec.endpoints[].honorLabels
 
@@ -1357,10 +377,12 @@ false. Requires Prometheus >= 2.48.
 
 ### spec.endpoints[].metricRelabelings
 
-`[]KubernetesPrometheusOperatorApiRelabelConfig`
+[`[]KubernetesPrometheusOperatorApiRelabelConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md)
 
 Relabeling applied to each scraped sample before it is stored: drop
 expensive series (`action: drop` on `__name__`) or rename labels.
+
+Its fields are described once, on the [[]KubernetesPrometheusOperatorApiRelabelConfig](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md) page.
 
 - rule: replace (the default action), hashmod, lowercase, uppercase, keepequal and dropequal write a label, so they need target_label
 - rule: hashmod needs a non-zero modulus
@@ -1368,132 +390,22 @@ expensive series (`action: drop` on `__name__`) or rename labels.
 - rule: keepequal and dropequal take only source_labels and target_label
 - rule: labeldrop and labelkeep take only regex
 
-### spec.endpoints[].metricRelabelings[].sourceLabels
-
-`[]string`
-
-The labels whose values are joined (with `separator`) and matched against
-`regex`. Target-side relabelings read discovery labels such as
-`__meta_kubernetes_pod_label_app`; metric relabelings read the scraped
-series' labels, including `__name__`.
-
-### spec.endpoints[].metricRelabelings[].separator
-
-`string` · optional (explicit presence)
-
-The string joining the source labels' values. Unset, ";".
-
-### spec.endpoints[].metricRelabelings[].targetLabel
-
-`string`
-
-The label a replace, hashmod, lowercase, uppercase, keepequal or dropequal
-step writes or compares. Regex capture groups are available ("${1}").
-
-### spec.endpoints[].metricRelabelings[].regex
-
-`string`
-
-The RE2 expression the joined source value must match (anchored at both
-ends). Empty, "(.*)".
-
-### spec.endpoints[].metricRelabelings[].modulus
-
-`uint32` · optional (explicit presence)
-
-The modulus a hashmod step takes of the hash of the source value; with a
-`keep` step on the result it shards targets across Prometheus replicas.
-hashmod only, and required there.
-
-### spec.endpoints[].metricRelabelings[].replacement
-
-`string` · optional (explicit presence)
-
-The value a replace step writes, with regex capture groups ("$1",
-"${1}-suffix"); a labelmap step's label-name template. Unset, "$1".
-
-### spec.endpoints[].metricRelabelings[].action
-
-`string`
-
-What the step does, case-insensitive: "replace" (the default), "keep",
-"drop", "hashmod", "labelmap", "labeldrop", "labelkeep", "lowercase",
-"uppercase" (Prometheus >= 2.36), "keepequal" or "dropequal" (Prometheus
->= 2.41). keep and drop filter targets or series; labeldrop and labelkeep
-filter label names by regex.
-
-- rule: {"string":{"in":["","replace","Replace","keep","Keep","drop","Drop","hashmod","HashMod","labelmap","LabelMap","labeldrop","LabelDrop","labelkeep","LabelKeep","lowercase","Lowercase","uppercase","Uppercase","keepequal","KeepEqual","dropequal","DropEqual"]}}
-
 ### spec.endpoints[].relabelings
 
-`[]KubernetesPrometheusOperatorApiRelabelConfig`
+[`[]KubernetesPrometheusOperatorApiRelabelConfig`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md)
 
 Relabeling applied to each discovered target before it is scraped:
 filter targets, or copy discovery labels (`__meta_kubernetes_*`) onto the
 series. The operator adds its own steps first; the original job name is
 in `__tmp_prometheus_job_name`.
 
+Its fields are described once, on the [[]KubernetesPrometheusOperatorApiRelabelConfig](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiRelabelConfig.md) page.
+
 - rule: replace (the default action), hashmod, lowercase, uppercase, keepequal and dropequal write a label, so they need target_label
 - rule: hashmod needs a non-zero modulus
 - rule: lowercase, uppercase, keepequal and dropequal take no replacement
 - rule: keepequal and dropequal take only source_labels and target_label
 - rule: labeldrop and labelkeep take only regex
-
-### spec.endpoints[].relabelings[].sourceLabels
-
-`[]string`
-
-The labels whose values are joined (with `separator`) and matched against
-`regex`. Target-side relabelings read discovery labels such as
-`__meta_kubernetes_pod_label_app`; metric relabelings read the scraped
-series' labels, including `__name__`.
-
-### spec.endpoints[].relabelings[].separator
-
-`string` · optional (explicit presence)
-
-The string joining the source labels' values. Unset, ";".
-
-### spec.endpoints[].relabelings[].targetLabel
-
-`string`
-
-The label a replace, hashmod, lowercase, uppercase, keepequal or dropequal
-step writes or compares. Regex capture groups are available ("${1}").
-
-### spec.endpoints[].relabelings[].regex
-
-`string`
-
-The RE2 expression the joined source value must match (anchored at both
-ends). Empty, "(.*)".
-
-### spec.endpoints[].relabelings[].modulus
-
-`uint32` · optional (explicit presence)
-
-The modulus a hashmod step takes of the hash of the source value; with a
-`keep` step on the result it shards targets across Prometheus replicas.
-hashmod only, and required there.
-
-### spec.endpoints[].relabelings[].replacement
-
-`string` · optional (explicit presence)
-
-The value a replace step writes, with regex capture groups ("$1",
-"${1}-suffix"); a labelmap step's label-name template. Unset, "$1".
-
-### spec.endpoints[].relabelings[].action
-
-`string`
-
-What the step does, case-insensitive: "replace" (the default), "keep",
-"drop", "hashmod", "labelmap", "labeldrop", "labelkeep", "lowercase",
-"uppercase" (Prometheus >= 2.36), "keepequal" or "dropequal" (Prometheus
->= 2.41). keep and drop filter targets or series; labeldrop and labelkeep
-filter label names by regex.
-
-- rule: {"string":{"in":["","replace","Replace","keep","Keep","drop","Drop","hashmod","HashMod","labelmap","LabelMap","labeldrop","LabelDrop","labelkeep","LabelKeep","lowercase","Lowercase","uppercase","Uppercase","keepequal","KeepEqual","dropequal","DropEqual"]}}
 
 ### spec.endpoints[].proxyUrl
 
@@ -1521,52 +433,14 @@ Prometheus >= 2.43.
 
 ### spec.endpoints[].proxyConnectHeader
 
-`map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>`
+[`map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelectorList.md)
 
 Headers sent to the proxy on CONNECT, each value read from Secret keys:
 `{Proxy-Authorization: {values: [{name: ..., key: ...}]}}` in the
 manifest, `{Proxy-Authorization: [...]}` on the object. Requires
 proxy_url or proxy_from_environment. Requires Prometheus >= 2.43.
 
-### spec.endpoints[].proxyConnectHeader.*.values
-
-`[]KubernetesPrometheusOperatorApiSecretKeySelector` · required
-
-The Secret keys whose values are sent, one header line each. Upstream
-refuses an empty list.
-
-- rule: {"repeated":{"minItems":"1"}}
-
-### spec.endpoints[].proxyConnectHeader.*.values[].name
-
-`string | valueFrom` · required
-
-Name of the Secret, in the monitor's namespace. Defaults to a
-KubernetesSecret foreign key (its secret_name output); pass the literal
-name with `value:` for a Secret Planton does not manage. Upstream allows an
-empty name for backwards compatibility only and calls it "almost
-certainly wrong", so a name is required here.
-
-- references: KubernetesSecret (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecret, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.endpoints[].proxyConnectHeader.*.values[].key
-
-`string` · required
-
-The key within the Secret's data whose value is used ("token",
-"password", "ca.crt").
-
-- rule: {"string":{"minLen":"1","maxLen":"253","pattern":"^[-._a-zA-Z0-9]+$"}}
-
-### spec.endpoints[].proxyConnectHeader.*.values[].optional
-
-`bool`
-
-When true, a missing Secret or key is tolerated instead of making the
-operator skip the monitor. Leave it false for credentials: a scrape
-without its credentials fails anyway, and false makes the operator say so.
+Its fields are described once, on the [map<string, KubernetesPrometheusOperatorApiSecretKeySelectorList>](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelectorList.md) page.
 
 ### spec.endpoints[].followRedirects
 
@@ -1590,51 +464,16 @@ dropped.
 
 ### spec.selector
 
-`KubernetesPrometheusOperatorApiLabelSelector` · required
+[`KubernetesPrometheusOperatorApiLabelSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiLabelSelector.md) · required
 
 Which Services are scraped, by label, among those in the namespaces
 searched. Required. `{}` (match_labels and match_expressions both empty)
 selects every Service there -- usually too broad; match the labels the
 workload's Service carries.
 
+Its fields are described once, on the [KubernetesPrometheusOperatorApiLabelSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiLabelSelector.md) page.
+
 - rule: {"required":true}
-
-### spec.selector.matchLabels
-
-`map<string, string>`
-
-Labels an object must carry with exactly these values.
-
-### spec.selector.matchExpressions
-
-`[]KubernetesPrometheusOperatorApiLabelSelectorRequirement`
-
-Set-based requirements on an object's labels.
-
-- rule: In and NotIn need at least one value; Exists and DoesNotExist take none
-
-### spec.selector.matchExpressions[].key
-
-`string` · required
-
-The label key the requirement applies to.
-
-- rule: {"string":{"minLen":"1"}}
-
-### spec.selector.matchExpressions[].operator
-
-`string`
-
-How the key relates to the values: "In", "NotIn", "Exists" or
-"DoesNotExist".
-
-- rule: {"string":{"in":["In","NotIn","Exists","DoesNotExist"]}}
-
-### spec.selector.matchExpressions[].values
-
-`[]string`
-
-The values for In and NotIn; empty for Exists and DoesNotExist.
 
 ### spec.selectorMechanism
 
@@ -1650,31 +489,12 @@ Kubernetes API, which is cheaper in large clusters). Requires Prometheus
 
 ### spec.namespaceSelector
 
-`KubernetesPrometheusOperatorApiNamespaceSelector`
+[`KubernetesPrometheusOperatorApiNamespaceSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiNamespaceSelector.md)
 
 The namespaces searched for Services. Unset, only the monitor's own
 namespace.
 
-### spec.namespaceSelector.any
-
-`bool`
-
-Search every namespace. Takes precedence over match_names.
-
-### spec.namespaceSelector.matchNames
-
-`[]string | valueFrom`
-
-Search exactly these namespaces. Each is typically a reference to a
-KubernetesNamespace resource's `spec.name`; pass a literal with `value:`
-for a namespace Planton does not manage.
-
-containment_exempt: these are the namespaces the monitor WATCHES, not the
-namespace it lives in (that is the kind's own `namespace`), so a diagram
-never nests the monitor inside them.
-
-- references: KubernetesNamespace (`spec.name`)
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesNamespace, name: <that resource's name>, fieldPath: spec.name}}
+Its fields are described once, on the [KubernetesPrometheusOperatorApiNamespaceSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiNamespaceSelector.md) page.
 
 ### spec.sampleLimit
 
@@ -1782,17 +602,11 @@ its targets page. 0 means no limit. Requires Prometheus >= 2.47.
 
 ### spec.attachMetadata
 
-`KubernetesPrometheusOperatorApiAttachMetadata`
+[`KubernetesPrometheusOperatorApiAttachMetadata`](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiAttachMetadata.md)
 
 Metadata of related objects attached to the targets as discovery labels.
 
-### spec.attachMetadata.node
-
-`bool` · optional (explicit presence)
-
-Attach the node's metadata, as `__meta_kubernetes_node_*` labels that
-relabelings can copy onto the series (the node's zone or instance type).
-Prometheus's service account needs list and watch on Nodes.
+Its fields are described once, on the [KubernetesPrometheusOperatorApiAttachMetadata](../../../_docs/types/dev.planton.kubernetes.KubernetesPrometheusOperatorApiAttachMetadata.md) page.
 
 ### spec.scrapeClass
 

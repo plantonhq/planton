@@ -27,8 +27,8 @@ type KubernetesMongodbRestoreOutputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The PerconaServerMongoDBRestore object of this declaration:
 	// `<name>-<8 hex of the spec>`. Its `status.state` is the run's outcome
-	// (`ready` or `error`): `kubectl get perconaservermongodbrestore <this> -n
-	// <namespace>`.
+	// (`ready`, or `error` or `rejected` with the reason in `status.error`):
+	// `kubectl get perconaservermongodbrestore <this> -n <namespace>`.
 	RestoreName string `protobuf:"bytes,1,opt,name=restore_name,json=restoreName,proto3" json:"restore_name,omitempty"`
 	// The namespace the run is in: the target cluster's.
 	Namespace     string `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`

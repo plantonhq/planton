@@ -156,6 +156,12 @@ type Field struct {
 	Constraints []string `json:"constraints,omitempty"`
 
 	Fields []Field `json:"fields,omitempty"`
+
+	// MessageType is the full proto name of the message a message-typed
+	// field (or a map's message value) holds, set only for messages the walk
+	// expands. The reference renderer reads it to describe a message shared
+	// by many kinds once, on its own page, instead of on every kind's page.
+	MessageType string `json:"-"`
 }
 
 // RefTarget is one kind a reference field can point at and the output it
@@ -256,4 +262,11 @@ func outputPathNames(fields []Field) []Field {
 		fields[i].Fields = outputPathNames(fields[i].Fields)
 	}
 	return fields
+}
+
+// ExplainMessage documents one message on its own: its documentation, its
+// fields (expanded as a kind's spec is) and its cross-field rules. The
+// reference generator renders a message shared by many kinds this way, once.
+func (e *Engine) ExplainMessage(md protoreflect.MessageDescriptor) (doc string, fields []Field, rules []Rule) {
+	return e.doc(md.FullName()), e.walkFields(md, map[protoreflect.FullName]bool{md.FullName(): true}), messageCelRules(md)
 }

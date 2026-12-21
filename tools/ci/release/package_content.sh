@@ -224,6 +224,7 @@ if wants reference-pack; then
       -o -name 'permissions.yaml' \
       -o -name 'proof.yaml' \
       -o -path "$CATALOG_ROOT/_patterns/*.md" \
+      -o -path "$CATALOG_ROOT/_docs/types/*.md" \
       -o -path "$CATALOG_ROOT/_pricing/estimates/*.yaml" \
       -o -path "$CATALOG_ROOT/_compliance/*.yaml" \
     \) ! -path '*/_test/*' | create_zip "reference-pack.zip" "reference pack"

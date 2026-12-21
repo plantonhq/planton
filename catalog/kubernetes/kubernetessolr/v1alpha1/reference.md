@@ -165,13 +165,7 @@ spec:
 | `spec.zookeeper.provided.persistence` | `KubernetesSolrProvidedZookeeperPersistence` |  |  |  |
 | `spec.zookeeper.provided.persistence.size` | `string` |  |  |  |
 | `spec.zookeeper.provided.persistence.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.zookeeper.provided.resources` | `ContainerResources` |  |  |  |
-| `spec.zookeeper.provided.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.zookeeper.provided.resources.limits.cpu` | `string` |  |  |  |
-| `spec.zookeeper.provided.resources.limits.memory` | `string` |  |  |  |
-| `spec.zookeeper.provided.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.zookeeper.provided.resources.requests.cpu` | `string` |  |  |  |
-| `spec.zookeeper.provided.resources.requests.memory` | `string` |  |  |  |
+| `spec.zookeeper.provided.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.zookeeper.provided.chroot` | `string` |  | `/` |  |
 | `spec.zookeeper.external` | `KubernetesSolrExternalZookeeper` |  |  |  |
 | `spec.zookeeper.external.connectionString` | `string` | yes |  |  |
@@ -187,13 +181,7 @@ spec:
 | `spec.solrOpts` | `string` |  |  |  |
 | `spec.logLevel` | `string` |  | `INFO` |  |
 | `spec.gcTune` | `string` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.security` | `KubernetesSolrSecurity` |  |  |  |
 | `spec.security.authenticationType` | `string` |  |  |  |
 | `spec.security.basicAuthSecret` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
@@ -259,12 +247,7 @@ spec:
 | `spec.external.hideNodes` | `bool` |  |  |  |
 | `spec.podPort` | `int32` |  | `8983` |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 
 ## Field Details
 
@@ -367,40 +350,12 @@ name or a reference to a KubernetesStorageClass resource. Empty
 
 ### spec.zookeeper.provided.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 ZooKeeper container resources. Empty = zookeeper-operator
 defaults.
 
-### spec.zookeeper.provided.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.zookeeper.provided.resources.limits.cpu
-
-`string`
-
-### spec.zookeeper.provided.resources.limits.memory
-
-`string`
-
-### spec.zookeeper.provided.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.zookeeper.provided.resources.requests.cpu
-
-`string`
-
-### spec.zookeeper.provided.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.zookeeper.provided.chroot
 
@@ -523,40 +478,12 @@ GC tuning flags exported via GC_TUNE, e.g.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Solr node container resources. Empty = no requests/limits (set
 them for any real deployment; pair memory with `java_mem`).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.security
 
@@ -1084,46 +1011,11 @@ Node selector for Solr pods.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for Solr pods.
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ## Outputs
 

@@ -88,11 +88,7 @@ spec:
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
-| `spec.storeRef` | `KubernetesExternalSecretStoreRef` | yes |  |  |
-| `spec.storeRef.secretStore` | `KubernetesExternalSecretSecretStoreRef` |  |  |  |
-| `spec.storeRef.secretStore.name` | `string \| valueFrom` | yes |  | KubernetesSecretStore (`status.outputs.store_name`) |
-| `spec.storeRef.clusterSecretStore` | `KubernetesExternalSecretClusterSecretStoreRef` |  |  |  |
-| `spec.storeRef.clusterSecretStore.name` | `string \| valueFrom` | yes |  | KubernetesClusterSecretStore (`status.outputs.store_name`) |
+| `spec.storeRef` | [`KubernetesExternalSecretStoreRef`](../../../_docs/types/dev.planton.kubernetes.KubernetesExternalSecretStoreRef.md) | yes |  |  |
 | `spec.refreshInterval` | `string` |  | `1h` |  |
 | `spec.refreshPolicy` | `string` |  |  |  |
 | `spec.target` | `KubernetesExternalSecretTarget` |  |  |  |
@@ -143,46 +139,14 @@ resource.
 
 ### spec.storeRef
 
-`KubernetesExternalSecretStoreRef` · required
+[`KubernetesExternalSecretStoreRef`](../../../_docs/types/dev.planton.kubernetes.KubernetesExternalSecretStoreRef.md) · required
 
 The store this secret syncs from.
 
+Its fields are described once, on the [KubernetesExternalSecretStoreRef](../../../_docs/types/dev.planton.kubernetes.KubernetesExternalSecretStoreRef.md) page.
+
 - rule: {"required":true}
 - rule: A store is required -- choose 'secret_store' (a namespaced SecretStore in this secret's namespace) or 'cluster_secret_store' (a cluster-scoped ClusterSecretStore any namespace can read)
-
-### spec.storeRef.secretStore
-
-`KubernetesExternalSecretSecretStoreRef`
-
-A namespaced SecretStore in this secret's namespace, by name.
-
-### spec.storeRef.secretStore.name
-
-`string | valueFrom` · required
-
-SecretStore name. Accepts a literal name or a reference to a
-KubernetesSecretStore resource.
-
-- references: KubernetesSecretStore (`status.outputs.store_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}}
-
-### spec.storeRef.clusterSecretStore
-
-`KubernetesExternalSecretClusterSecretStoreRef`
-
-A cluster-scoped ClusterSecretStore, by name.
-
-### spec.storeRef.clusterSecretStore.name
-
-`string | valueFrom` · required
-
-ClusterSecretStore name. Accepts a literal name or a reference to a
-KubernetesClusterSecretStore resource.
-
-- references: KubernetesClusterSecretStore (`status.outputs.store_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterSecretStore, name: <that resource's name>, fieldPath: status.outputs.store_name}}
 
 ### spec.refreshInterval
 

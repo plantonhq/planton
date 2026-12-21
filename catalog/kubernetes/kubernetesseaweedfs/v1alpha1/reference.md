@@ -165,13 +165,7 @@ spec:
 | `spec.master.dataVolume.size` | `string` |  |  |  |
 | `spec.master.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.master.volumeSizeLimitMb` | `int32` |  | `1000` |  |
-| `spec.master.resources` | `ContainerResources` |  |  |  |
-| `spec.master.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.master.resources.limits.cpu` | `string` |  |  |  |
-| `spec.master.resources.limits.memory` | `string` |  |  |  |
-| `spec.master.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.master.resources.requests.cpu` | `string` |  |  |  |
-| `spec.master.resources.requests.memory` | `string` |  |  |  |
+| `spec.master.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.volume` | `KubernetesSeaweedFsVolume` |  |  |  |
 | `spec.volume.replicas` | `int32` |  | `1` |  |
 | `spec.volume.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -180,13 +174,7 @@ spec:
 | `spec.volume.maxVolumes` | `int32` |  |  |  |
 | `spec.volume.indexMode` | `string` |  |  |  |
 | `spec.volume.minFreeSpacePercent` | `int32` |  | `1` |  |
-| `spec.volume.resources` | `ContainerResources` |  |  |  |
-| `spec.volume.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.volume.resources.limits.cpu` | `string` |  |  |  |
-| `spec.volume.resources.limits.memory` | `string` |  |  |  |
-| `spec.volume.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.volume.resources.requests.cpu` | `string` |  |  |  |
-| `spec.volume.resources.requests.memory` | `string` |  |  |  |
+| `spec.volume.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.filer` | `KubernetesSeaweedFsFiler` |  |  |  |
 | `spec.filer.replicas` | `int32` |  | `1` |  |
 | `spec.filer.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
@@ -194,13 +182,7 @@ spec:
 | `spec.filer.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
 | `spec.filer.encryptVolumeData` | `bool` |  |  |  |
 | `spec.filer.extraEnvironmentVars` | `map<string, string>` |  |  |  |
-| `spec.filer.resources` | `ContainerResources` |  |  |  |
-| `spec.filer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.filer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.filer.resources.limits.memory` | `string` |  |  |  |
-| `spec.filer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.filer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.filer.resources.requests.memory` | `string` |  |  |  |
+| `spec.filer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.s3` | `KubernetesSeaweedFsS3` |  |  |  |
 | `spec.s3.enabled` | `bool` |  | `true` |  |
 | `spec.s3.enableAuth` | `bool` |  | `true` |  |
@@ -214,13 +196,7 @@ spec:
 | `spec.s3.domainName` | `string` |  |  |  |
 | `spec.s3.dedicated` | `KubernetesSeaweedFsS3Dedicated` |  |  |  |
 | `spec.s3.dedicated.replicas` | `int32` |  | `1` |  |
-| `spec.s3.dedicated.resources` | `ContainerResources` |  |  |  |
-| `spec.s3.dedicated.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.s3.dedicated.resources.limits.cpu` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.limits.memory` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.s3.dedicated.resources.requests.cpu` | `string` |  |  |  |
-| `spec.s3.dedicated.resources.requests.memory` | `string` |  |  |  |
+| `spec.s3.dedicated.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.replication` | `string` |  |  |  |
 | `spec.admin` | `KubernetesSeaweedFsAdmin` |  |  |  |
 | `spec.admin.enabled` | `bool` |  |  |  |
@@ -228,13 +204,7 @@ spec:
 | `spec.admin.dataVolume` | `KubernetesSeaweedFsDataVolume` |  |  |  |
 | `spec.admin.dataVolume.size` | `string` |  |  |  |
 | `spec.admin.dataVolume.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.admin.resources` | `ContainerResources` |  |  |  |
-| `spec.admin.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.admin.resources.limits.cpu` | `string` |  |  |  |
-| `spec.admin.resources.limits.memory` | `string` |  |  |  |
-| `spec.admin.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.admin.resources.requests.cpu` | `string` |  |  |  |
-| `spec.admin.resources.requests.memory` | `string` |  |  |  |
+| `spec.admin.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.serviceMonitorEnabled` | `bool` |  |  |  |
 | `spec.image` | `KubernetesSeaweedFsImage` |  |  |  |
 | `spec.image.registry` | `string` |  |  |  |
@@ -333,39 +303,11 @@ raise for large-object stores).
 
 ### spec.master.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for master pods.
 
-### spec.master.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.master.resources.limits.cpu
-
-`string`
-
-### spec.master.resources.limits.memory
-
-`string`
-
-### spec.master.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.master.resources.requests.cpu
-
-`string`
-
-### spec.master.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.volume
 
@@ -445,39 +387,11 @@ percentage (upstream default 1).
 
 ### spec.volume.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for volume-server pods.
 
-### spec.volume.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.volume.resources.limits.cpu
-
-`string`
-
-### spec.volume.resources.limits.memory
-
-`string`
-
-### spec.volume.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.volume.resources.requests.cpu
-
-`string`
-
-### spec.volume.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.filer
 
@@ -549,39 +463,11 @@ wired through `filer.secretExtraEnvironmentVars` in
 
 ### spec.filer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for filer pods.
 
-### spec.filer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.filer.resources.limits.cpu
-
-`string`
-
-### spec.filer.resources.limits.memory
-
-`string`
-
-### spec.filer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.filer.resources.requests.cpu
-
-`string`
-
-### spec.filer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.s3
 
@@ -698,39 +584,11 @@ Gateway replicas.
 
 ### spec.s3.dedicated.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for gateway pods.
 
-### spec.s3.dedicated.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.s3.dedicated.resources.limits.cpu
-
-`string`
-
-### spec.s3.dedicated.resources.limits.memory
-
-`string`
-
-### spec.s3.dedicated.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.s3.dedicated.resources.requests.cpu
-
-`string`
-
-### spec.s3.dedicated.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.replication
 
@@ -802,39 +660,11 @@ cluster's default class.
 
 ### spec.admin.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for the console pod.
 
-### spec.admin.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.admin.resources.limits.cpu
-
-`string`
-
-### spec.admin.resources.limits.memory
-
-`string`
-
-### spec.admin.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.admin.resources.requests.cpu
-
-`string`
-
-### spec.admin.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.serviceMonitorEnabled
 

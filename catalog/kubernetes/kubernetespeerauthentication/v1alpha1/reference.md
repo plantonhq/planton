@@ -46,8 +46,7 @@ spec:
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
 | `spec.namespace` | `string \| valueFrom` | yes |  | KubernetesNamespace (`spec.name`) |
-| `spec.selector` | `KubernetesIstioApiWorkloadSelector` |  |  |  |
-| `spec.selector.matchLabels` | `map<string, string>` |  |  |  |
+| `spec.selector` | [`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) |  |  |  |
 | `spec.mtls` | `KubernetesPeerAuthenticationMutualTls` |  |  |  |
 | `spec.mtls.mode` | `string` | yes |  |  |
 | `spec.portLevelMtls` | `map<uint32, KubernetesPeerAuthenticationMutualTls>` |  |  |  |
@@ -69,7 +68,7 @@ selector is set).
 
 ### spec.selector
 
-`KubernetesIstioApiWorkloadSelector`
+[`KubernetesIstioApiWorkloadSelector`](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md)
 
 Selects the workloads (by pod/VM label) this policy applies to. When omitted,
 the policy applies to every workload in its namespace (or, in the root
@@ -87,22 +86,7 @@ chart, an author MUST express the dependency via metadata.relationships, e.g.:
         type: depends_on
 See the kind's "Composing in Infra Charts" docs for the full pattern.
 
-### spec.selector.matchLabels
-
-`map<string, string>`
-
-One or more labels indicating the set of pods/VMs the policy applies to.
-Faithful to istio.io/api `istio.type.v1beta1.WorkloadSelector.match_labels`,
-whose upstream CRD constraints are: max 4096 entries; each value <= 63 chars;
-label keys must be non-empty; and wildcards ('*') are not permitted in keys or
-values. The size/length bounds are expressed via the standard `map` rule; the
-non-empty-key and no-wildcard constraints map to upstream's CEL XValidation
-rules and are expressed here as field-level CEL.
-
-- rule: label selector keys must not be empty
-- rule: wildcard ('*') is not allowed in label selector keys
-- rule: wildcard ('*') is not allowed in label selector values
-- rule: {"map":{"maxPairs":"4096","values":{"string":{"maxLen":"63"}}}}
+Its fields are described once, on the [KubernetesIstioApiWorkloadSelector](../../../_docs/types/dev.planton.kubernetes.KubernetesIstioApiWorkloadSelector.md) page.
 
 ### spec.mtls
 

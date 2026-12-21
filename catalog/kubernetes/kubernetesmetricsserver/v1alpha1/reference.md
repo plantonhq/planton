@@ -109,26 +109,11 @@ spec:
 | `spec.apiService.caBundle` | `string` |  |  |  |
 | `spec.tls` | `KubernetesMetricsServerTls` |  |  |  |
 | `spec.tls.type` | `enum` |  | `self_signed` |  |
-| `spec.tls.certManagerIssuer` | `CertManagerIssuerRef` |  |  |  |
-| `spec.tls.certManagerIssuer.issuer` | `CertManagerNamespacedIssuerRef` |  |  |  |
-| `spec.tls.certManagerIssuer.issuer.name` | `string \| valueFrom` | yes |  | KubernetesIssuer (`status.outputs.issuer_name`) |
-| `spec.tls.certManagerIssuer.clusterIssuer` | `CertManagerClusterIssuerRef` |  |  |  |
-| `spec.tls.certManagerIssuer.clusterIssuer.name` | `string \| valueFrom` | yes |  | KubernetesClusterIssuer (`status.outputs.cluster_issuer_name`) |
+| `spec.tls.certManagerIssuer` | [`CertManagerIssuerRef`](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md) |  |  |  |
 | `spec.tls.existingSecretName` | `string \| valueFrom` |  |  | KubernetesSecret (`status.outputs.secret_name`) |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.priorityClassName` | `string` |  | `system-cluster-critical` |  |
 | `spec.podDisruptionBudget` | `bool` |  |  |  |
 | `spec.prometheus` | `KubernetesMetricsServerPrometheus` |  |  |  |
@@ -302,7 +287,7 @@ Allowed values (use exactly as shown):
 
 ### spec.tls.certManagerIssuer
 
-`CertManagerIssuerRef`
+[`CertManagerIssuerRef`](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md)
 
 cert-manager issuer that signs the serving certificate (type
 cert_manager). Empty = the chart creates its own self-signed
@@ -311,41 +296,9 @@ Issuer + root Certificate chain in the installation namespace.
 The grain is the arm: `issuer` (a namespaced Issuer in the installation
 namespace) or `cluster_issuer` (a cluster-scoped ClusterIssuer).
 
+Its fields are described once, on the [CertManagerIssuerRef](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md) page.
+
 - rule: An issuer is required -- choose 'issuer' (a namespaced Issuer in the installation namespace) or 'cluster_issuer' (a cluster-scoped ClusterIssuer)
-
-### spec.tls.certManagerIssuer.issuer
-
-`CertManagerNamespacedIssuerRef`
-
-A namespaced Issuer in the installation namespace, by name.
-
-### spec.tls.certManagerIssuer.issuer.name
-
-`string | valueFrom` · required
-
-Issuer name. Accepts a literal name or a reference to a KubernetesIssuer
-resource.
-
-- references: KubernetesIssuer (`status.outputs.issuer_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesIssuer, name: <that resource's name>, fieldPath: status.outputs.issuer_name}}
-
-### spec.tls.certManagerIssuer.clusterIssuer
-
-`CertManagerClusterIssuerRef`
-
-A cluster-scoped ClusterIssuer, by name.
-
-### spec.tls.certManagerIssuer.clusterIssuer.name
-
-`string | valueFrom` · required
-
-ClusterIssuer name. Accepts a literal name or a reference to a
-KubernetesClusterIssuer resource.
-
-- references: KubernetesClusterIssuer (`status.outputs.cluster_issuer_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: status.outputs.cluster_issuer_name}}
 
 ### spec.tls.existingSecretName
 
@@ -358,42 +311,14 @@ Name of the existing kubernetes.io/tls Secret (type existing_secret).
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container CPU/memory requests and limits. Chart default: requests
 cpu=100m memory=200Mi, no limits — upstream's envelope for clusters
 up to 100 nodes (≤70 pods/node). Beyond 100 nodes, upstream guidance
 is +1m CPU and +2Mi memory per additional node.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.nodeSelector
 
@@ -403,47 +328,12 @@ Node selector for the metrics-server pods.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the metrics-server pods (e.g. to run on control-plane
 nodes).
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.priorityClassName
 

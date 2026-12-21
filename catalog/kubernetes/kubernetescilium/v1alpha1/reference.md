@@ -172,20 +172,8 @@ spec:
 | `spec.bandwidthManager.bbr` | `bool` |  |  |  |
 | `spec.operator` | `KubernetesCiliumOperator` |  |  |  |
 | `spec.operator.replicas` | `int32` |  | `2` |  |
-| `spec.operator.resources` | `ContainerResources` |  |  |  |
-| `spec.operator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.operator.resources.limits.memory` | `string` |  |  |  |
-| `spec.operator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.operator.resources.requests.memory` | `string` |  |  |  |
-| `spec.agentResources` | `ContainerResources` |  |  |  |
-| `spec.agentResources.limits` | `CpuMemory` |  |  |  |
-| `spec.agentResources.limits.cpu` | `string` |  |  |  |
-| `spec.agentResources.limits.memory` | `string` |  |  |  |
-| `spec.agentResources.requests` | `CpuMemory` |  |  |  |
-| `spec.agentResources.requests.cpu` | `string` |  |  |  |
-| `spec.agentResources.requests.memory` | `string` |  |  |  |
+| `spec.operator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.agentResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.prometheus` | `KubernetesCiliumPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -598,76 +586,20 @@ cannot schedule and the rollout never settles.
 
 ### spec.operator.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Operator container resources. Empty = chart defaults.
 
-### spec.operator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.operator.resources.limits.cpu
-
-`string`
-
-### spec.operator.resources.limits.memory
-
-`string`
-
-### spec.operator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.operator.resources.requests.cpu
-
-`string`
-
-### spec.operator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.agentResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Agent (cilium DaemonSet) container resources. Empty = chart defaults
 (no requests/limits — size deliberately for production).
 
-### spec.agentResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.agentResources.limits.cpu
-
-`string`
-
-### spec.agentResources.limits.memory
-
-`string`
-
-### spec.agentResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.agentResources.requests.cpu
-
-`string`
-
-### spec.agentResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.prometheus
 

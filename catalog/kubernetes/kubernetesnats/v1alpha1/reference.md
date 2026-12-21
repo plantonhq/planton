@@ -169,41 +169,18 @@ spec:
 | `spec.metrics.exporterEnabled` | `bool` |  |  |  |
 | `spec.metrics.podMonitorEnabled` | `bool` |  |  |  |
 | `spec.natsBoxEnabled` | `bool` |  | `true` |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.service` | `KubernetesNatsService` |  |  |  |
 | `spec.service.type` | `enum` |  |  |  |
 | `spec.service.annotations` | `map<string, string>` |  |  |  |
 | `spec.scheduling` | `KubernetesNatsScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.images` | `KubernetesNatsImages` |  |  |  |
-| `spec.images.nats` | `ContainerImage` |  |  |  |
-| `spec.images.nats.repo` | `string` |  |  |  |
-| `spec.images.nats.tag` | `string` |  |  |  |
-| `spec.images.nats.pullSecretName` | `string` |  |  |  |
-| `spec.images.reloader` | `ContainerImage` |  |  |  |
-| `spec.images.reloader.repo` | `string` |  |  |  |
-| `spec.images.reloader.tag` | `string` |  |  |  |
-| `spec.images.reloader.pullSecretName` | `string` |  |  |  |
-| `spec.images.exporter` | `ContainerImage` |  |  |  |
-| `spec.images.exporter.repo` | `string` |  |  |  |
-| `spec.images.exporter.tag` | `string` |  |  |  |
-| `spec.images.exporter.pullSecretName` | `string` |  |  |  |
-| `spec.images.natsBox` | `ContainerImage` |  |  |  |
-| `spec.images.natsBox.repo` | `string` |  |  |  |
-| `spec.images.natsBox.tag` | `string` |  |  |  |
-| `spec.images.natsBox.pullSecretName` | `string` |  |  |  |
+| `spec.images.nats` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.images.reloader` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.images.exporter` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.images.natsBox` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
 ## Field Details
@@ -616,42 +593,14 @@ streams and debugging.
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources for each NATS server. Empty = the chart's
 defaults (no requests — fine for dev). When `jet_stream` uses a
 memory store, set a memory limit comfortably above
 `memory_store_max_size`.
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.service
 
@@ -693,46 +642,11 @@ Node selector for the server pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the server pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.images
 
@@ -743,101 +657,37 @@ mirrors. Empty = the chart's pinned upstream images.
 
 ### spec.images.nats
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The NATS server image (upstream: nats, alpine tag).
 
-### spec.images.nats.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.nats.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.nats.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.images.reloader
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The config-reloader sidecar image (upstream:
 natsio/nats-server-config-reloader).
 
-### spec.images.reloader.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.reloader.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.reloader.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.images.exporter
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The metrics exporter image (upstream:
 natsio/prometheus-nats-exporter).
 
-### spec.images.exporter.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.exporter.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.exporter.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.images.natsBox
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 The nats-box image (upstream: natsio/nats-box).
 
-### spec.images.natsBox.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.images.natsBox.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.images.natsBox.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.helmValues
 

@@ -118,42 +118,20 @@ spec:
 | `spec.loadTest.excludeTags` | `[]string` |  |  |  |
 | `spec.loadTest.headless` | `bool` |  |  |  |
 | `spec.master` | `KubernetesLocustMaster` |  |  |  |
-| `spec.master.resources` | `ContainerResources` |  |  |  |
-| `spec.master.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.master.resources.limits.cpu` | `string` |  |  |  |
-| `spec.master.resources.limits.memory` | `string` |  |  |  |
-| `spec.master.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.master.resources.requests.cpu` | `string` |  |  |  |
-| `spec.master.resources.requests.memory` | `string` |  |  |  |
+| `spec.master.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.master.logLevel` | `string` |  | `INFO` |  |
 | `spec.master.pdbEnabled` | `bool` |  |  |  |
 | `spec.master.scheduling` | `KubernetesLocustScheduling` |  |  |  |
 | `spec.master.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.master.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.master.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.master.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.master.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.master.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.master.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.master.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.workers` | `KubernetesLocustWorkers` |  |  |  |
 | `spec.workers.replicas` | `int32` |  | `1` |  |
-| `spec.workers.resources` | `ContainerResources` |  |  |  |
-| `spec.workers.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.limits.cpu` | `string` |  |  |  |
-| `spec.workers.resources.limits.memory` | `string` |  |  |  |
-| `spec.workers.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.requests.cpu` | `string` |  |  |  |
-| `spec.workers.resources.requests.memory` | `string` |  |  |  |
+| `spec.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.workers.logLevel` | `string` |  | `INFO` |  |
 | `spec.workers.pdbEnabled` | `bool` |  |  |  |
 | `spec.workers.scheduling` | `KubernetesLocustScheduling` |  |  |  |
 | `spec.workers.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workers.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.workers.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.workers.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.workers.hpa` | `KubernetesLocustWorkerHpa` |  |  |  |
 | `spec.workers.hpa.minReplicas` | `int32` |  | `1` |  |
 | `spec.workers.hpa.maxReplicas` | `int32` |  |  |  |
@@ -434,41 +412,13 @@ defaults (no resource requests — size for real load tests).
 
 ### spec.master.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the master container. Empty = no requests (fine
 for trying it out; size for real tests — the master aggregates
 stats from every worker).
 
-### spec.master.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.master.resources.limits.cpu
-
-`string`
-
-### spec.master.resources.limits.memory
-
-`string`
-
-### spec.master.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.master.resources.requests.cpu
-
-`string`
-
-### spec.master.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.master.logLevel
 
@@ -500,46 +450,11 @@ Node selector.
 
 ### spec.master.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations.
 
-### spec.master.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.master.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.master.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.master.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.master.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.workers
 
@@ -562,7 +477,7 @@ set.
 
 ### spec.workers.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory per worker container. Empty = no requests. KNOW
 THIS: a worker saturates around one CPU core — more load per
@@ -570,35 +485,7 @@ worker needs more CPU, more concurrent users need more memory;
 HPA additionally requires CPU REQUESTS to compute utilization
 against.
 
-### spec.workers.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.workers.resources.limits.cpu
-
-`string`
-
-### spec.workers.resources.limits.memory
-
-`string`
-
-### spec.workers.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.workers.resources.requests.cpu
-
-`string`
-
-### spec.workers.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.workers.logLevel
 
@@ -630,46 +517,11 @@ Node selector.
 
 ### spec.workers.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations.
 
-### spec.workers.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.workers.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.workers.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.workers.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.workers.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.workers.hpa
 

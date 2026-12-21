@@ -56,54 +56,14 @@ spec:
 |---|---|---|---|---|
 | `spec.functionName` | `string` | yes |  |  |
 | `spec.region` | `enum` | yes |  |  |
-| `spec.git` | `DigitalOceanAppGitSource` |  |  |  |
-| `spec.git.repoCloneUrl` | `string` | yes |  |  |
-| `spec.git.branch` | `string` | yes |  |  |
-| `spec.github` | `DigitalOceanAppGithubSource` |  |  |  |
-| `spec.github.repo` | `string` | yes |  |  |
-| `spec.github.branch` | `string` | yes |  |  |
-| `spec.github.deployOnPush` | `bool` |  |  |  |
-| `spec.gitlab` | `DigitalOceanAppGitlabSource` |  |  |  |
-| `spec.gitlab.repo` | `string` | yes |  |  |
-| `spec.gitlab.branch` | `string` | yes |  |  |
-| `spec.gitlab.deployOnPush` | `bool` |  |  |  |
-| `spec.bitbucket` | `DigitalOceanAppBitbucketSource` |  |  |  |
-| `spec.bitbucket.repo` | `string` | yes |  |  |
-| `spec.bitbucket.branch` | `string` | yes |  |  |
-| `spec.bitbucket.deployOnPush` | `bool` |  |  |  |
+| `spec.git` | [`DigitalOceanAppGitSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitSource.md) |  |  |  |
+| `spec.github` | [`DigitalOceanAppGithubSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGithubSource.md) |  |  |  |
+| `spec.gitlab` | [`DigitalOceanAppGitlabSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitlabSource.md) |  |  |  |
+| `spec.bitbucket` | [`DigitalOceanAppBitbucketSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppBitbucketSource.md) |  |  |  |
 | `spec.sourceDirectory` | `string` |  |  |  |
-| `spec.envs` | `[]DigitalOceanAppEnvVar` |  |  |  |
-| `spec.envs[].key` | `string` | yes |  |  |
-| `spec.envs[].plaintext` | `string` |  |  |  |
-| `spec.envs[].secret` | `string` (sensitive) |  |  |  |
-| `spec.envs[].scope` | `enum` |  |  |  |
-| `spec.alerts` | `[]DigitalOceanAppComponentAlert` |  |  |  |
-| `spec.alerts[].rule` | `enum` | yes |  |  |
-| `spec.alerts[].operator` | `enum` | yes |  |  |
-| `spec.alerts[].window` | `enum` | yes |  |  |
-| `spec.alerts[].value` | `double` |  |  |  |
-| `spec.alerts[].disabled` | `bool` |  |  |  |
-| `spec.alerts[].destinations` | `DigitalOceanAppAlertDestinations` |  |  |  |
-| `spec.alerts[].destinations.emails` | `[]string` |  |  |  |
-| `spec.alerts[].destinations.slackWebhooks` | `[]DigitalOceanAppSlackWebhook` |  |  |  |
-| `spec.alerts[].destinations.slackWebhooks[].channel` | `string` | yes |  |  |
-| `spec.alerts[].destinations.slackWebhooks[].url` | `string` (sensitive) | yes |  |  |
-| `spec.logDestinations` | `[]DigitalOceanAppLogDestination` |  |  |  |
-| `spec.logDestinations[].name` | `string` | yes |  |  |
-| `spec.logDestinations[].papertrail` | `DigitalOceanAppPapertrailLog` |  |  |  |
-| `spec.logDestinations[].papertrail.endpoint` | `string` | yes |  |  |
-| `spec.logDestinations[].datadog` | `DigitalOceanAppDatadogLog` |  |  |  |
-| `spec.logDestinations[].datadog.apiKey` | `string` (sensitive) | yes |  |  |
-| `spec.logDestinations[].datadog.endpoint` | `string` |  |  |  |
-| `spec.logDestinations[].logtail` | `DigitalOceanAppLogtailLog` |  |  |  |
-| `spec.logDestinations[].logtail.token` | `string` (sensitive) | yes |  |  |
-| `spec.logDestinations[].openSearch` | `DigitalOceanAppOpenSearchLog` |  |  |  |
-| `spec.logDestinations[].openSearch.endpoint` | `string` |  |  |  |
-| `spec.logDestinations[].openSearch.indexName` | `string` |  |  |  |
-| `spec.logDestinations[].openSearch.clusterName` | `string` |  |  |  |
-| `spec.logDestinations[].openSearch.basicAuth` | `DigitalOceanAppOpenSearchBasicAuth` |  |  |  |
-| `spec.logDestinations[].openSearch.basicAuth.user` | `string` |  |  |  |
-| `spec.logDestinations[].openSearch.basicAuth.password` | `string` (sensitive) |  |  |  |
+| `spec.envs` | [`[]DigitalOceanAppEnvVar`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppEnvVar.md) |  |  |  |
+| `spec.alerts` | [`[]DigitalOceanAppComponentAlert`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppComponentAlert.md) |  |  |  |
+| `spec.logDestinations` | [`[]DigitalOceanAppLogDestination`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppLogDestination.md) |  |  |  |
 | `spec.projectId` | `string \| valueFrom` |  |  | DigitalOceanProject (`status.outputs.project_id`) |
 | `spec.appName` | `string` | yes |  |  |
 
@@ -147,89 +107,27 @@ Allowed values (use exactly as shown):
 
 ### spec.git
 
-`DigitalOceanAppGitSource`
+[`DigitalOceanAppGitSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitSource.md)
 
-### spec.git.repoCloneUrl
-
-`string` · required
-
-HTTPS or git clone URL, for example https://github.com/example/app.git
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.git.branch
-
-`string` · required
-
-Branch to deploy. Example: main
-
-- rule: {"required":true,"string":{"minLen":"1"}}
+Its fields are described once, on the [DigitalOceanAppGitSource](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitSource.md) page.
 
 ### spec.github
 
-`DigitalOceanAppGithubSource`
+[`DigitalOceanAppGithubSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGithubSource.md)
 
-### spec.github.repo
-
-`string` · required
-
-Repository in owner/repo form, for example plantonhq/demo
-
-- rule: {"required":true,"string":{"pattern":"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"}}
-
-### spec.github.branch
-
-`string` · required
-
-Branch to deploy. Example: main
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.github.deployOnPush
-
-`bool`
-
-Redeploy automatically when this branch is pushed.
+Its fields are described once, on the [DigitalOceanAppGithubSource](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGithubSource.md) page.
 
 ### spec.gitlab
 
-`DigitalOceanAppGitlabSource`
+[`DigitalOceanAppGitlabSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitlabSource.md)
 
-### spec.gitlab.repo
-
-`string` · required
-
-- rule: {"required":true,"string":{"pattern":"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"}}
-
-### spec.gitlab.branch
-
-`string` · required
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.gitlab.deployOnPush
-
-`bool`
+Its fields are described once, on the [DigitalOceanAppGitlabSource](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppGitlabSource.md) page.
 
 ### spec.bitbucket
 
-`DigitalOceanAppBitbucketSource`
+[`DigitalOceanAppBitbucketSource`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppBitbucketSource.md)
 
-### spec.bitbucket.repo
-
-`string` · required
-
-- rule: {"required":true,"string":{"pattern":"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"}}
-
-### spec.bitbucket.branch
-
-`string` · required
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.bitbucket.deployOnPush
-
-`bool`
+Its fields are described once, on the [DigitalOceanAppBitbucketSource](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppBitbucketSource.md) page.
 
 ### spec.sourceDirectory
 
@@ -244,205 +142,25 @@ App Platform build minutes into the deploy, never at validation.
 
 ### spec.envs
 
-`[]DigitalOceanAppEnvVar`
+[`[]DigitalOceanAppEnvVar`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppEnvVar.md)
+
+Its fields are described once, on the [[]DigitalOceanAppEnvVar](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppEnvVar.md) page.
 
 - rule: set either plaintext or secret for this environment variable - App Platform needs a value
 
-### spec.envs[].key
-
-`string` · required
-
-Variable name, for example DATABASE_URL or NODE_ENV.
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.envs[].plaintext
-
-`string`
-
-Non-secret value. Visible in the App Platform UI and in build logs.
-
-### spec.envs[].secret
-
-`string` · sensitive
-
-Secret value (API keys, database URLs, tokens). Stored in App Platform's
-secret store; the IaC modules send type=SECRET.
-
-### spec.envs[].scope
-
-`enum`
-
-When the variable is injected. Omit to use run_and_build_time.
-
-Allowed values (use exactly as shown):
-
-- `digital_ocean_app_env_scope_unspecified`
-- `run_and_build_time` -- Injected during the build and at runtime (provider default).
-- `run_time` -- Injected only at runtime.
-- `build_time` -- Injected only during the build.
-- `unset` -- Provider UNSET - treated as run_and_build_time by the API.
-
 ### spec.alerts
 
-`[]DigitalOceanAppComponentAlert`
+[`[]DigitalOceanAppComponentAlert`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppComponentAlert.md)
 
-### spec.alerts[].rule
-
-`enum` · required
-
-- rule: {"required":true}
-
-Allowed values (use exactly as shown):
-
-- `digital_ocean_app_component_alert_rule_unspecified`
-- `cpu_utilization`
-- `mem_utilization`
-- `restart_count`
-
-### spec.alerts[].operator
-
-`enum` · required
-
-- rule: {"required":true}
-
-Allowed values (use exactly as shown):
-
-- `digital_ocean_app_alert_operator_unspecified`
-- `greater_than`
-- `less_than`
-
-### spec.alerts[].window
-
-`enum` · required
-
-- rule: {"required":true}
-
-Allowed values (use exactly as shown):
-
-- `digital_ocean_app_alert_window_unspecified`
-- `five_minutes`
-- `ten_minutes`
-- `thirty_minutes`
-- `one_hour`
-
-### spec.alerts[].value
-
-`double`
-
-Threshold. For cpu_utilization / mem_utilization this is a percent; for
-restart_count it is a count.
-
-- rule: {"double":{"gte":0}}
-
-### spec.alerts[].disabled
-
-`bool`
-
-### spec.alerts[].destinations
-
-`DigitalOceanAppAlertDestinations`
-
-### spec.alerts[].destinations.emails
-
-`[]string`
-
-### spec.alerts[].destinations.slackWebhooks
-
-`[]DigitalOceanAppSlackWebhook`
-
-### spec.alerts[].destinations.slackWebhooks[].channel
-
-`string` · required
-
-- rule: {"required":true}
-
-### spec.alerts[].destinations.slackWebhooks[].url
-
-`string` · required · sensitive
-
-- rule: {"required":true}
+Its fields are described once, on the [[]DigitalOceanAppComponentAlert](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppComponentAlert.md) page.
 
 ### spec.logDestinations
 
-`[]DigitalOceanAppLogDestination`
+[`[]DigitalOceanAppLogDestination`](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppLogDestination.md)
+
+Its fields are described once, on the [[]DigitalOceanAppLogDestination](../../../_docs/types/dev.planton.digitalocean.DigitalOceanAppLogDestination.md) page.
 
 - rule: set exactly one sink: papertrail, datadog, logtail, or open_search
-
-### spec.logDestinations[].name
-
-`string` · required
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.logDestinations[].papertrail
-
-`DigitalOceanAppPapertrailLog`
-
-### spec.logDestinations[].papertrail.endpoint
-
-`string` · required
-
-Syslog endpoint, for example logs.papertrailapp.com:12345
-
-- rule: {"required":true}
-
-### spec.logDestinations[].datadog
-
-`DigitalOceanAppDatadogLog`
-
-### spec.logDestinations[].datadog.apiKey
-
-`string` · required · sensitive
-
-- rule: {"required":true}
-
-### spec.logDestinations[].datadog.endpoint
-
-`string`
-
-Defaults to https://http-intake.logs.datadoghq.com when omitted.
-
-### spec.logDestinations[].logtail
-
-`DigitalOceanAppLogtailLog`
-
-### spec.logDestinations[].logtail.token
-
-`string` · required · sensitive
-
-- rule: {"required":true}
-
-### spec.logDestinations[].openSearch
-
-`DigitalOceanAppOpenSearchLog`
-
-### spec.logDestinations[].openSearch.endpoint
-
-`string`
-
-### spec.logDestinations[].openSearch.indexName
-
-`string`
-
-### spec.logDestinations[].openSearch.clusterName
-
-`string`
-
-### spec.logDestinations[].openSearch.basicAuth
-
-`DigitalOceanAppOpenSearchBasicAuth`
-
-The provider requires this block even when user and password are empty
-(App Platform's OpenSearch integration uses it as a placeholder).
-
-### spec.logDestinations[].openSearch.basicAuth.user
-
-`string`
-
-### spec.logDestinations[].openSearch.basicAuth.password
-
-`string` · sensitive
 
 ### spec.projectId
 

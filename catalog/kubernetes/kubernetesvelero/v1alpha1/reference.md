@@ -175,19 +175,8 @@ spec:
 | `spec.fsBackup` | `KubernetesVeleroFsBackup` |  |  |  |
 | `spec.fsBackup.deployNodeAgent` | `bool` |  |  |  |
 | `spec.fsBackup.defaultVolumesToFsBackup` | `bool` |  |  |  |
-| `spec.fsBackup.nodeAgentResources` | `ContainerResources` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits` | `CpuMemory` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits.cpu` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.limits.memory` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests` | `CpuMemory` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests.cpu` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentResources.requests.memory` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].key` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].operator` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].value` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].effect` | `string` |  |  |  |
-| `spec.fsBackup.nodeAgentTolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.fsBackup.nodeAgentResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.fsBackup.nodeAgentTolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.schedules` | `[]KubernetesVeleroSchedule` |  |  |  |
 | `spec.schedules[].name` | `string` | yes |  |  |
 | `spec.schedules[].schedule` | `string` | yes |  |  |
@@ -210,21 +199,10 @@ spec:
 | `spec.server.logLevel` | `string` |  | `info` |  |
 | `spec.server.logFormat` | `string` |  | `text` |  |
 | `spec.deployment` | `KubernetesVeleroDeployment` |  |  |  |
-| `spec.deployment.resources` | `ContainerResources` |  |  |  |
-| `spec.deployment.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.limits.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.limits.memory` | `string` |  |  |  |
-| `spec.deployment.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.deployment.resources.requests.cpu` | `string` |  |  |  |
-| `spec.deployment.resources.requests.memory` | `string` |  |  |  |
+| `spec.deployment.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.deployment.priorityClassName` | `string` |  |  |  |
 | `spec.deployment.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.deployment.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.deployment.tolerations[].key` | `string` |  |  |  |
-| `spec.deployment.tolerations[].operator` | `string` |  |  |  |
-| `spec.deployment.tolerations[].value` | `string` |  |  |  |
-| `spec.deployment.tolerations[].effect` | `string` |  |  |  |
-| `spec.deployment.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.deployment.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesVeleroPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  | `true` |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -639,83 +617,20 @@ get fs-backup.
 
 ### spec.fsBackup.nodeAgentResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Node-agent container resources.
 
-### spec.fsBackup.nodeAgentResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.fsBackup.nodeAgentResources.limits.cpu
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.limits.memory
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.fsBackup.nodeAgentResources.requests.cpu
-
-`string`
-
-### spec.fsBackup.nodeAgentResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.fsBackup.nodeAgentTolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Node-agent tolerations (the agent must run on EVERY node whose
 volumes need backup — tolerate dedicated-pool taints here).
 
-### spec.fsBackup.nodeAgentTolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.fsBackup.nodeAgentTolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.fsBackup.nodeAgentTolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.fsBackup.nodeAgentTolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.fsBackup.nodeAgentTolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.schedules
 
@@ -887,41 +802,13 @@ Deployment sizing and platform scheduling for the Velero server pod.
 
 ### spec.deployment.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Velero server container resources. Empty = chart defaults (no
 requests/limits; upstream's documented starting point is 500m/128Mi
 requests).
 
-### spec.deployment.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.deployment.resources.limits.cpu
-
-`string`
-
-### spec.deployment.resources.limits.memory
-
-`string`
-
-### spec.deployment.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.deployment.resources.requests.cpu
-
-`string`
-
-### spec.deployment.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.deployment.priorityClassName
 
@@ -937,46 +824,11 @@ Node selector for the server pod.
 
 ### spec.deployment.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the server pod.
 
-### spec.deployment.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.deployment.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.deployment.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.deployment.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.deployment.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.prometheus
 

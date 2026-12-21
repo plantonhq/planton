@@ -33,8 +33,11 @@ const (
 // its spec again. So each declaration is its own run: the object is named
 // after the resource plus a hash of its spec, an unchanged spec applies as a
 // no-op, and a changed spec (another backup, a later point in time) starts a
-// new run. The outcome is the object's `status.state` (`ready` or `error`);
-// read it with `kubectl get perconaservermongodbrestore -n <namespace>`.
+// new run. The outcome is the object's `status.state`: `ready`, or `error` or
+// `rejected` with the operator's reason in `status.error`. The kind declares
+// that outcome, so an infra job that applies the restore waits for it and
+// ends with it; applied with no such runner, read it with `kubectl get
+// perconaservermongodbrestore -n <namespace>`.
 //
 // A restore from a physical or incremental backup stops every mongod and
 // rebuilds the cluster's StatefulSets, so the cluster takes no connections

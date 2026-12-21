@@ -116,33 +116,15 @@ spec:
 | `spec.watchNamespace` | `string` |  |  |  |
 | `spec.operator` | `KubernetesKedaComponent` |  |  |  |
 | `spec.operator.replicas` | `int32` |  | `1` |  |
-| `spec.operator.resources` | `ContainerResources` |  |  |  |
-| `spec.operator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.operator.resources.limits.memory` | `string` |  |  |  |
-| `spec.operator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.operator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.operator.resources.requests.memory` | `string` |  |  |  |
+| `spec.operator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.metricsServer` | `KubernetesKedaComponent` |  |  |  |
 | `spec.metricsServer.replicas` | `int32` |  | `1` |  |
-| `spec.metricsServer.resources` | `ContainerResources` |  |  |  |
-| `spec.metricsServer.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.metricsServer.resources.limits.cpu` | `string` |  |  |  |
-| `spec.metricsServer.resources.limits.memory` | `string` |  |  |  |
-| `spec.metricsServer.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.metricsServer.resources.requests.cpu` | `string` |  |  |  |
-| `spec.metricsServer.resources.requests.memory` | `string` |  |  |  |
+| `spec.metricsServer.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.webhooks` | `KubernetesKedaWebhooks` |  |  |  |
 | `spec.webhooks.enabled` | `bool` |  | `true` |  |
 | `spec.webhooks.failurePolicy` | `string` |  | `Ignore` |  |
 | `spec.webhooks.replicas` | `int32` |  | `1` |  |
-| `spec.webhooks.resources` | `ContainerResources` |  |  |  |
-| `spec.webhooks.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.webhooks.resources.limits.cpu` | `string` |  |  |  |
-| `spec.webhooks.resources.limits.memory` | `string` |  |  |  |
-| `spec.webhooks.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.webhooks.resources.requests.cpu` | `string` |  |  |  |
-| `spec.webhooks.resources.requests.memory` | `string` |  |  |  |
+| `spec.webhooks.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.podIdentity` | `KubernetesKedaPodIdentity` |  |  |  |
 | `spec.podIdentity.awsIrsa` | `KubernetesKedaAwsIrsa` |  |  |  |
 | `spec.podIdentity.awsIrsa.enabled` | `bool` |  |  |  |
@@ -156,20 +138,11 @@ spec:
 | `spec.podIdentity.gcpWorkloadIdentity.serviceAccountEmail` | `string` |  |  |  |
 | `spec.certificates` | `KubernetesKedaCertificates` |  |  |  |
 | `spec.certificates.type` | `string` |  | `operator` |  |
-| `spec.certificates.certManagerIssuer` | `CertManagerIssuerRef` |  |  |  |
-| `spec.certificates.certManagerIssuer.issuer` | `CertManagerNamespacedIssuerRef` |  |  |  |
-| `spec.certificates.certManagerIssuer.issuer.name` | `string \| valueFrom` | yes |  | KubernetesIssuer (`status.outputs.issuer_name`) |
-| `spec.certificates.certManagerIssuer.clusterIssuer` | `CertManagerClusterIssuerRef` |  |  |  |
-| `spec.certificates.certManagerIssuer.clusterIssuer.name` | `string \| valueFrom` | yes |  | KubernetesClusterIssuer (`status.outputs.cluster_issuer_name`) |
+| `spec.certificates.certManagerIssuer` | [`CertManagerIssuerRef`](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md) |  |  |  |
 | `spec.httpTimeoutMs` | `int32` |  | `3000` |  |
 | `spec.priorityClassName` | `string` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.prometheus` | `KubernetesKedaPrometheus` |  |  |  |
 | `spec.prometheus.enabled` | `bool` |  |  |  |
 | `spec.prometheus.serviceMonitor` | `bool` |  |  |  |
@@ -279,40 +252,12 @@ guidance.
 
 ### spec.operator.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources. Empty = chart defaults (requests 100m/100Mi,
 limits 1/1000Mi).
 
-### spec.operator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.operator.resources.limits.cpu
-
-`string`
-
-### spec.operator.resources.limits.memory
-
-`string`
-
-### spec.operator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.operator.resources.requests.cpu
-
-`string`
-
-### spec.operator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.metricsServer
 
@@ -335,40 +280,12 @@ guidance.
 
 ### spec.metricsServer.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources. Empty = chart defaults (requests 100m/100Mi,
 limits 1/1000Mi).
 
-### spec.metricsServer.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.metricsServer.resources.limits.cpu
-
-`string`
-
-### spec.metricsServer.resources.limits.memory
-
-`string`
-
-### spec.metricsServer.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.metricsServer.resources.requests.cpu
-
-`string`
-
-### spec.metricsServer.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.webhooks
 
@@ -411,39 +328,11 @@ Replica count. Chart default: 1.
 
 ### spec.webhooks.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Container resources. Empty = chart defaults.
 
-### spec.webhooks.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.webhooks.resources.limits.cpu
-
-`string`
-
-### spec.webhooks.resources.limits.memory
-
-`string`
-
-### spec.webhooks.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.webhooks.resources.requests.cpu
-
-`string`
-
-### spec.webhooks.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.podIdentity
 
@@ -556,7 +445,7 @@ the cluster).
 
 ### spec.certificates.certManagerIssuer
 
-`CertManagerIssuerRef`
+[`CertManagerIssuerRef`](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md)
 
 cert-manager issuer that signs KEDA's certificates (type cert_manager).
 Empty = the chart generates its own self-signed CA + Issuer chain.
@@ -564,41 +453,9 @@ Empty = the chart generates its own self-signed CA + Issuer chain.
 The grain is the arm: `issuer` (a namespaced Issuer in the installation
 namespace) or `cluster_issuer` (a cluster-scoped ClusterIssuer).
 
+Its fields are described once, on the [CertManagerIssuerRef](../../../_docs/types/dev.planton.kubernetes.CertManagerIssuerRef.md) page.
+
 - rule: An issuer is required -- choose 'issuer' (a namespaced Issuer in the installation namespace) or 'cluster_issuer' (a cluster-scoped ClusterIssuer)
-
-### spec.certificates.certManagerIssuer.issuer
-
-`CertManagerNamespacedIssuerRef`
-
-A namespaced Issuer in the installation namespace, by name.
-
-### spec.certificates.certManagerIssuer.issuer.name
-
-`string | valueFrom` · required
-
-Issuer name. Accepts a literal name or a reference to a KubernetesIssuer
-resource.
-
-- references: KubernetesIssuer (`status.outputs.issuer_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesIssuer, name: <that resource's name>, fieldPath: status.outputs.issuer_name}}
-
-### spec.certificates.certManagerIssuer.clusterIssuer
-
-`CertManagerClusterIssuerRef`
-
-A cluster-scoped ClusterIssuer, by name.
-
-### spec.certificates.certManagerIssuer.clusterIssuer.name
-
-`string | valueFrom` · required
-
-ClusterIssuer name. Accepts a literal name or a reference to a
-KubernetesClusterIssuer resource.
-
-- references: KubernetesClusterIssuer (`status.outputs.cluster_issuer_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesClusterIssuer, name: <that resource's name>, fieldPath: status.outputs.cluster_issuer_name}}
 
 ### spec.httpTimeoutMs
 
@@ -626,46 +483,11 @@ Node selector applied to all KEDA components.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations applied to all KEDA components.
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.prometheus
 

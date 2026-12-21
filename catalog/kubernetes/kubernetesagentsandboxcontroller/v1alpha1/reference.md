@@ -266,25 +266,11 @@ spec:
 | `spec.extensions.template` | `KubernetesAgentSandboxControllerTemplateSettings` |  |  |  |
 | `spec.extensions.template.concurrentWorkers` | `int32` |  | `1` |  |
 | `spec.controller` | `KubernetesAgentSandboxControllerManager` |  |  |  |
-| `spec.controller.image` | `ContainerImage` |  |  |  |
-| `spec.controller.image.repo` | `string` |  |  |  |
-| `spec.controller.image.tag` | `string` |  |  |  |
-| `spec.controller.image.pullSecretName` | `string` |  |  |  |
+| `spec.controller.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.controller.replicas` | `int32` |  | `1` |  |
-| `spec.controller.resources` | `ContainerResources` |  |  |  |
-| `spec.controller.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.limits.cpu` | `string` |  |  |  |
-| `spec.controller.resources.limits.memory` | `string` |  |  |  |
-| `spec.controller.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.controller.resources.requests.cpu` | `string` |  |  |  |
-| `spec.controller.resources.requests.memory` | `string` |  |  |  |
+| `spec.controller.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.controller.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.controller.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.controller.tolerations[].key` | `string` |  |  |  |
-| `spec.controller.tolerations[].operator` | `string` |  |  |  |
-| `spec.controller.tolerations[].value` | `string` |  |  |  |
-| `spec.controller.tolerations[].effect` | `string` |  |  |  |
-| `spec.controller.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.controller.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.controller.leaderElection` | `KubernetesAgentSandboxControllerLeaderElection` |  |  |  |
 | `spec.controller.leaderElection.enabled` | `bool` |  | `true` |  |
 | `spec.controller.leaderElection.namespace` | `string` |  |  |  |
@@ -326,25 +312,11 @@ spec:
 | `spec.controller.logging.timeEncoding` | `enum` |  |  |  |
 | `spec.router` | `KubernetesAgentSandboxControllerRouter` |  |  |  |
 | `spec.router.enabled` | `bool` |  | `true` |  |
-| `spec.router.image` | `ContainerImage` |  |  |  |
-| `spec.router.image.repo` | `string` |  |  |  |
-| `spec.router.image.tag` | `string` |  |  |  |
-| `spec.router.image.pullSecretName` | `string` |  |  |  |
+| `spec.router.image` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
 | `spec.router.replicas` | `int32` |  | `2` |  |
-| `spec.router.resources` | `ContainerResources` |  |  |  |
-| `spec.router.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.router.resources.limits.cpu` | `string` |  |  |  |
-| `spec.router.resources.limits.memory` | `string` |  |  |  |
-| `spec.router.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.router.resources.requests.cpu` | `string` |  |  |  |
-| `spec.router.resources.requests.memory` | `string` |  |  |  |
+| `spec.router.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.router.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.router.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.router.tolerations[].key` | `string` |  |  |  |
-| `spec.router.tolerations[].operator` | `string` |  |  |  |
-| `spec.router.tolerations[].value` | `string` |  |  |  |
-| `spec.router.tolerations[].effect` | `string` |  |  |  |
-| `spec.router.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.router.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.router.minAvailable` | `int32` |  | `1` |  |
 | `spec.router.authorization` | `KubernetesAgentSandboxControllerRouterAuthorization` | yes |  |  |
 | `spec.router.authorization.allowAll` | `KubernetesAgentSandboxControllerRouterAllowAll` |  |  |  |
@@ -659,29 +631,13 @@ release manifest as published.
 
 ### spec.controller.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the controller image (a patched build, or a private mirror's
 path). Empty = registry.k8s.io/agent-sandbox/agent-sandbox-controller at
 the pinned release (moved to image_registry when that is set).
 
-### spec.controller.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.controller.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.controller.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.controller.replicas
 
@@ -695,40 +651,12 @@ than one needs leader election (on by default).
 
 ### spec.controller.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the controller container. Empty = none set (upstream's
 manifest sets none); set requests on clusters with resource quotas.
 
-### spec.controller.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.controller.resources.limits.cpu
-
-`string`
-
-### spec.controller.resources.limits.memory
-
-`string`
-
-### spec.controller.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.controller.resources.requests.cpu
-
-`string`
-
-### spec.controller.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.controller.nodeSelector
 
@@ -738,46 +666,11 @@ Node selector for the controller pods.
 
 ### spec.controller.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the controller pods.
 
-### spec.controller.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.controller.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.controller.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.controller.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.controller.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.controller.leaderElection
 
@@ -1170,29 +1063,13 @@ Install the router. False keeps the settings below while removing it.
 
 ### spec.router.image
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the router image. Empty =
 registry.k8s.io/agent-sandbox/sandbox-router-go at the pinned release
 (moved to image_registry when that is set).
 
-### spec.router.image.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.router.image.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.router.image.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.router.replicas
 
@@ -1207,40 +1084,12 @@ request rates.
 
 ### spec.router.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the router container. Empty = upstream's: requests 250m
 CPU and 256Mi memory, limits 2 CPU and 1Gi.
 
-### spec.router.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.router.resources.limits.cpu
-
-`string`
-
-### spec.router.resources.limits.memory
-
-`string`
-
-### spec.router.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.router.resources.requests.cpu
-
-`string`
-
-### spec.router.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.router.nodeSelector
 
@@ -1250,46 +1099,11 @@ Node selector for the router pods.
 
 ### spec.router.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the router pods.
 
-### spec.router.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.router.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.router.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.router.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.router.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.router.minAvailable
 

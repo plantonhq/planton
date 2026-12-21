@@ -177,23 +177,8 @@ spec:
 | `spec.target` | `KubernetesKafkaMirrorMaker2Target` | yes |  |  |
 | `spec.target.alias` | `string` |  | `target` |  |
 | `spec.target.bootstrapServers` | `string \| valueFrom` | yes |  | KubernetesKafka (`status.outputs.internal_bootstrap_endpoint`) |
-| `spec.target.tls` | `StrimziKafkaClientTls` |  |  |  |
-| `spec.target.tls.trustedCertificates` | `[]StrimziKafkaClientTrustedCertificate` | yes |  |  |
-| `spec.target.tls.trustedCertificates[].secretName` | `string \| valueFrom` | yes |  | KubernetesKafka (`status.outputs.cluster_ca_cert_secret_name`) |
-| `spec.target.tls.trustedCertificates[].certificate` | `string` |  |  |  |
-| `spec.target.tls.trustedCertificates[].pattern` | `string` |  |  |  |
-| `spec.target.authentication` | `StrimziKafkaClientAuthentication` |  |  |  |
-| `spec.target.authentication.type` | `string` | yes |  |  |
-| `spec.target.authentication.certificateAndKey` | `StrimziKafkaClientCertificateAndKey` |  |  |  |
-| `spec.target.authentication.certificateAndKey.secretName` | `string \| valueFrom` | yes |  | KubernetesKafkaUser (`status.outputs.secret_name`) |
-| `spec.target.authentication.certificateAndKey.certificate` | `string` |  | `user.crt` |  |
-| `spec.target.authentication.certificateAndKey.key` | `string` |  | `user.key` |  |
-| `spec.target.authentication.username` | `string` |  |  |  |
-| `spec.target.authentication.passwordSecret` | `StrimziKafkaClientPasswordSecret` |  |  |  |
-| `spec.target.authentication.passwordSecret.secretName` | `string \| valueFrom` | yes |  | KubernetesKafkaUser (`status.outputs.secret_name`) |
-| `spec.target.authentication.passwordSecret.password` | `string` |  | `password` |  |
-| `spec.target.authentication.sasl` | `bool` |  |  |  |
-| `spec.target.authentication.config` | `map<string, string>` |  |  |  |
+| `spec.target.tls` | [`StrimziKafkaClientTls`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md) |  |  |  |
+| `spec.target.authentication` | [`StrimziKafkaClientAuthentication`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md) |  |  |  |
 | `spec.target.groupId` | `string` |  |  |  |
 | `spec.target.configStorageTopic` | `string` |  |  |  |
 | `spec.target.statusStorageTopic` | `string` |  |  |  |
@@ -203,23 +188,8 @@ spec:
 | `spec.mirrors[].source` | `KubernetesKafkaMirrorMaker2Source` | yes |  |  |
 | `spec.mirrors[].source.alias` | `string` | yes |  |  |
 | `spec.mirrors[].source.bootstrapServers` | `string \| valueFrom` | yes |  | KubernetesKafka (`status.outputs.internal_bootstrap_endpoint`) |
-| `spec.mirrors[].source.tls` | `StrimziKafkaClientTls` |  |  |  |
-| `spec.mirrors[].source.tls.trustedCertificates` | `[]StrimziKafkaClientTrustedCertificate` | yes |  |  |
-| `spec.mirrors[].source.tls.trustedCertificates[].secretName` | `string \| valueFrom` | yes |  | KubernetesKafka (`status.outputs.cluster_ca_cert_secret_name`) |
-| `spec.mirrors[].source.tls.trustedCertificates[].certificate` | `string` |  |  |  |
-| `spec.mirrors[].source.tls.trustedCertificates[].pattern` | `string` |  |  |  |
-| `spec.mirrors[].source.authentication` | `StrimziKafkaClientAuthentication` |  |  |  |
-| `spec.mirrors[].source.authentication.type` | `string` | yes |  |  |
-| `spec.mirrors[].source.authentication.certificateAndKey` | `StrimziKafkaClientCertificateAndKey` |  |  |  |
-| `spec.mirrors[].source.authentication.certificateAndKey.secretName` | `string \| valueFrom` | yes |  | KubernetesKafkaUser (`status.outputs.secret_name`) |
-| `spec.mirrors[].source.authentication.certificateAndKey.certificate` | `string` |  | `user.crt` |  |
-| `spec.mirrors[].source.authentication.certificateAndKey.key` | `string` |  | `user.key` |  |
-| `spec.mirrors[].source.authentication.username` | `string` |  |  |  |
-| `spec.mirrors[].source.authentication.passwordSecret` | `StrimziKafkaClientPasswordSecret` |  |  |  |
-| `spec.mirrors[].source.authentication.passwordSecret.secretName` | `string \| valueFrom` | yes |  | KubernetesKafkaUser (`status.outputs.secret_name`) |
-| `spec.mirrors[].source.authentication.passwordSecret.password` | `string` |  | `password` |  |
-| `spec.mirrors[].source.authentication.sasl` | `bool` |  |  |  |
-| `spec.mirrors[].source.authentication.config` | `map<string, string>` |  |  |  |
+| `spec.mirrors[].source.tls` | [`StrimziKafkaClientTls`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md) |  |  |  |
+| `spec.mirrors[].source.authentication` | [`StrimziKafkaClientAuthentication`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md) |  |  |  |
 | `spec.mirrors[].source.config` | `map<string, string>` |  |  |  |
 | `spec.mirrors[].topicsPattern` | `string` |  | `.*` |  |
 | `spec.mirrors[].topicsExcludePattern` | `string` |  |  |  |
@@ -237,13 +207,7 @@ spec:
 | `spec.mirrors[].checkpointConnector.autoRestart` | `KubernetesKafkaMirrorMaker2AutoRestart` |  |  |  |
 | `spec.mirrors[].checkpointConnector.autoRestart.enabled` | `bool` |  |  |  |
 | `spec.mirrors[].checkpointConnector.autoRestart.maxRestarts` | `int32` |  |  |  |
-| `spec.resources` | `ContainerResources` |  |  |  |
-| `spec.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.resources.limits.cpu` | `string` |  |  |  |
-| `spec.resources.limits.memory` | `string` |  |  |  |
-| `spec.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.resources.requests.cpu` | `string` |  |  |  |
-| `spec.resources.requests.memory` | `string` |  |  |  |
+| `spec.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.jvm` | `KubernetesKafkaMirrorMaker2Jvm` |  |  |  |
 | `spec.jvm.xms` | `string` |  |  |  |
 | `spec.jvm.xmx` | `string` |  |  |  |
@@ -252,12 +216,7 @@ spec:
 | `spec.metrics` | `KubernetesKafkaMirrorMaker2Metrics` |  |  |  |
 | `spec.metrics.enabled` | `bool` |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 
 ## Field Details
 
@@ -337,180 +296,26 @@ deployed inside it.
 
 ### spec.target.tls
 
-`StrimziKafkaClientTls`
+[`StrimziKafkaClientTls`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md)
 
 TLS trust for the target connection. For a Strimzi-managed
 target, reference the KubernetesKafka resource to trust its
 cluster CA. Omitted = plaintext.
 
-### spec.target.tls.trustedCertificates
-
-`[]StrimziKafkaClientTrustedCertificate` · required
-
-Certificates to trust. For a Strimzi-managed cluster, reference
-the cluster's CA certificate Secret (the KubernetesKafka
-resource's `cluster_ca_cert_secret_name` output — the default
-wiring below); for external clusters, name any Secret in the
-consumer's namespace holding the PEM certificate(s).
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: set exactly one of certificate (a single file name in the Secret, e.g. "ca.crt") or pattern (a glob over the Secret's files, e.g. "*.crt")
-
-### spec.target.tls.trustedCertificates[].secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the certificate. Accepts a literal Secret name or a
-reference to a KubernetesKafka resource, which resolves to that
-cluster's CA certificate Secret — the common wiring when the
-target is a Strimzi-managed cluster in the same namespace.
-
-containment_exempt: trust material fetched FROM the cluster —
-access, never placement.
-
-- references: KubernetesKafka (`status.outputs.cluster_ca_cert_secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.cluster_ca_cert_secret_name}}
-
-### spec.target.tls.trustedCertificates[].certificate
-
-`string`
-
-The certificate file name within the Secret. Strimzi cluster CA
-Secrets carry "ca.crt". Exactly one of certificate or pattern
-must be set.
-
-### spec.target.tls.trustedCertificates[].pattern
-
-`string`
-
-Glob pattern selecting certificate files within the Secret (e.g.
-"*.crt") — the multi-certificate alternative to naming one file.
-Exactly one of certificate or pattern must be set.
+Its fields are described once, on the [StrimziKafkaClientTls](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md) page.
 
 ### spec.target.authentication
 
-`StrimziKafkaClientAuthentication`
+[`StrimziKafkaClientAuthentication`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md)
 
 How the workers authenticate to the target. Must match the
 target listener's authentication type.
 
+Its fields are described once, on the [StrimziKafkaClientAuthentication](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md) page.
+
 - rule: tls authentication requires certificate_and_key (the client certificate the workload presents — reference a KubernetesKafkaUser with tls authentication)
 - rule: scram-sha-512, scram-sha-256 and plain authentication require username and password_secret (reference a KubernetesKafkaUser with scram-sha-512 authentication for Strimzi-managed clusters)
 - rule: certificate_and_key is only used with tls authentication
-
-### spec.target.authentication.type
-
-`string` · required
-
-Authentication type:
-"tls" (mutual TLS — the client presents the certificate in
-`certificate_and_key`; pairs with tls-auth listeners),
-"scram-sha-512" / "scram-sha-256" (SASL username/password from
-`username` + `password_secret`; Strimzi-managed clusters use
-scram-sha-512),
-"plain" (SASL PLAIN — username/password in the clear inside the
-TLS session; for external clusters that only offer PLAIN), or
-"custom" (bring-your-own SASL mechanism via `sasl` + `config`).
-
-- rule: authentication type must be one of tls, scram-sha-512, scram-sha-256, plain, custom
-- rule: {"required":true}
-
-### spec.target.authentication.certificateAndKey
-
-`StrimziKafkaClientCertificateAndKey`
-
-tls type only: the client certificate and key the workload
-presents. Reference a KubernetesKafkaUser resource (tls
-authentication) to use its operator-generated credential Secret
-— the default wiring below.
-
-### spec.target.authentication.certificateAndKey.secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the client certificate and key. Accepts a literal Secret
-name or a reference to a KubernetesKafkaUser resource, which
-resolves to that user's operator-generated credential Secret.
-
-- references: KubernetesKafkaUser (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.target.authentication.certificateAndKey.certificate
-
-`string` · optional (explicit presence)
-
-Certificate file name within the Secret. KubernetesKafkaUser
-credential Secrets carry "user.crt"; cert-manager Secrets carry
-"tls.crt".
-
-- default: `user.crt`
-
-### spec.target.authentication.certificateAndKey.key
-
-`string` · optional (explicit presence)
-
-Private-key file name within the Secret. KubernetesKafkaUser
-credential Secrets carry "user.key"; cert-manager Secrets carry
-"tls.key".
-
-- default: `user.key`
-
-### spec.target.authentication.username
-
-`string`
-
-SASL username (scram-sha-512, scram-sha-256, plain).
-
-### spec.target.authentication.passwordSecret
-
-`StrimziKafkaClientPasswordSecret`
-
-SASL password source (scram-sha-512, scram-sha-256, plain) — a
-key within a Secret. Reference a KubernetesKafkaUser resource
-(scram-sha-512 authentication) to use its operator-generated
-Secret, whose password lives under the "password" key.
-
-### spec.target.authentication.passwordSecret.secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the password. Accepts a literal Secret name or a
-reference to a KubernetesKafkaUser resource, which resolves to
-that user's operator-generated credential Secret.
-
-- references: KubernetesKafkaUser (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.target.authentication.passwordSecret.password
-
-`string` · optional (explicit presence)
-
-The key within the Secret whose value is the password.
-KubernetesKafkaUser credential Secrets carry it under
-"password".
-
-- default: `password`
-
-### spec.target.authentication.sasl
-
-`bool`
-
-custom type only: enable SASL for the custom mechanism.
-
-### spec.target.authentication.config
-
-`map<string, string>`
-
-custom type only: the mechanism's client configuration entries
-(sasl.mechanism, sasl.jaas.config references, callback handlers).
-Values are Kafka configuration strings — write numbers and
-booleans as strings.
 
 ### spec.target.groupId
 
@@ -599,178 +404,24 @@ deployed inside it.
 
 ### spec.mirrors[].source.tls
 
-`StrimziKafkaClientTls`
+[`StrimziKafkaClientTls`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md)
 
 TLS trust for the source connection. Omitted = plaintext.
 
-### spec.mirrors[].source.tls.trustedCertificates
-
-`[]StrimziKafkaClientTrustedCertificate` · required
-
-Certificates to trust. For a Strimzi-managed cluster, reference
-the cluster's CA certificate Secret (the KubernetesKafka
-resource's `cluster_ca_cert_secret_name` output — the default
-wiring below); for external clusters, name any Secret in the
-consumer's namespace holding the PEM certificate(s).
-
-- rule: {"repeated":{"minItems":"1"}}
-- rule: set exactly one of certificate (a single file name in the Secret, e.g. "ca.crt") or pattern (a glob over the Secret's files, e.g. "*.crt")
-
-### spec.mirrors[].source.tls.trustedCertificates[].secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the certificate. Accepts a literal Secret name or a
-reference to a KubernetesKafka resource, which resolves to that
-cluster's CA certificate Secret — the common wiring when the
-target is a Strimzi-managed cluster in the same namespace.
-
-containment_exempt: trust material fetched FROM the cluster —
-access, never placement.
-
-- references: KubernetesKafka (`status.outputs.cluster_ca_cert_secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafka, name: <that resource's name>, fieldPath: status.outputs.cluster_ca_cert_secret_name}}
-
-### spec.mirrors[].source.tls.trustedCertificates[].certificate
-
-`string`
-
-The certificate file name within the Secret. Strimzi cluster CA
-Secrets carry "ca.crt". Exactly one of certificate or pattern
-must be set.
-
-### spec.mirrors[].source.tls.trustedCertificates[].pattern
-
-`string`
-
-Glob pattern selecting certificate files within the Secret (e.g.
-"*.crt") — the multi-certificate alternative to naming one file.
-Exactly one of certificate or pattern must be set.
+Its fields are described once, on the [StrimziKafkaClientTls](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientTls.md) page.
 
 ### spec.mirrors[].source.authentication
 
-`StrimziKafkaClientAuthentication`
+[`StrimziKafkaClientAuthentication`](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md)
 
 How the workers authenticate to the source (for Confluent Cloud:
 plain with the API key/secret; for MSK SCRAM: scram-sha-512).
 
+Its fields are described once, on the [StrimziKafkaClientAuthentication](../../../_docs/types/dev.planton.kubernetes.StrimziKafkaClientAuthentication.md) page.
+
 - rule: tls authentication requires certificate_and_key (the client certificate the workload presents — reference a KubernetesKafkaUser with tls authentication)
 - rule: scram-sha-512, scram-sha-256 and plain authentication require username and password_secret (reference a KubernetesKafkaUser with scram-sha-512 authentication for Strimzi-managed clusters)
 - rule: certificate_and_key is only used with tls authentication
-
-### spec.mirrors[].source.authentication.type
-
-`string` · required
-
-Authentication type:
-"tls" (mutual TLS — the client presents the certificate in
-`certificate_and_key`; pairs with tls-auth listeners),
-"scram-sha-512" / "scram-sha-256" (SASL username/password from
-`username` + `password_secret`; Strimzi-managed clusters use
-scram-sha-512),
-"plain" (SASL PLAIN — username/password in the clear inside the
-TLS session; for external clusters that only offer PLAIN), or
-"custom" (bring-your-own SASL mechanism via `sasl` + `config`).
-
-- rule: authentication type must be one of tls, scram-sha-512, scram-sha-256, plain, custom
-- rule: {"required":true}
-
-### spec.mirrors[].source.authentication.certificateAndKey
-
-`StrimziKafkaClientCertificateAndKey`
-
-tls type only: the client certificate and key the workload
-presents. Reference a KubernetesKafkaUser resource (tls
-authentication) to use its operator-generated credential Secret
-— the default wiring below.
-
-### spec.mirrors[].source.authentication.certificateAndKey.secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the client certificate and key. Accepts a literal Secret
-name or a reference to a KubernetesKafkaUser resource, which
-resolves to that user's operator-generated credential Secret.
-
-- references: KubernetesKafkaUser (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.mirrors[].source.authentication.certificateAndKey.certificate
-
-`string` · optional (explicit presence)
-
-Certificate file name within the Secret. KubernetesKafkaUser
-credential Secrets carry "user.crt"; cert-manager Secrets carry
-"tls.crt".
-
-- default: `user.crt`
-
-### spec.mirrors[].source.authentication.certificateAndKey.key
-
-`string` · optional (explicit presence)
-
-Private-key file name within the Secret. KubernetesKafkaUser
-credential Secrets carry "user.key"; cert-manager Secrets carry
-"tls.key".
-
-- default: `user.key`
-
-### spec.mirrors[].source.authentication.username
-
-`string`
-
-SASL username (scram-sha-512, scram-sha-256, plain).
-
-### spec.mirrors[].source.authentication.passwordSecret
-
-`StrimziKafkaClientPasswordSecret`
-
-SASL password source (scram-sha-512, scram-sha-256, plain) — a
-key within a Secret. Reference a KubernetesKafkaUser resource
-(scram-sha-512 authentication) to use its operator-generated
-Secret, whose password lives under the "password" key.
-
-### spec.mirrors[].source.authentication.passwordSecret.secretName
-
-`string | valueFrom` · required
-
-Name of the Secret (in the consuming resource's namespace)
-holding the password. Accepts a literal Secret name or a
-reference to a KubernetesKafkaUser resource, which resolves to
-that user's operator-generated credential Secret.
-
-- references: KubernetesKafkaUser (`status.outputs.secret_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: KubernetesKafkaUser, name: <that resource's name>, fieldPath: status.outputs.secret_name}}
-
-### spec.mirrors[].source.authentication.passwordSecret.password
-
-`string` · optional (explicit presence)
-
-The key within the Secret whose value is the password.
-KubernetesKafkaUser credential Secrets carry it under
-"password".
-
-- default: `password`
-
-### spec.mirrors[].source.authentication.sasl
-
-`bool`
-
-custom type only: enable SASL for the custom mechanism.
-
-### spec.mirrors[].source.authentication.config
-
-`map<string, string>`
-
-custom type only: the mechanism's client configuration entries
-(sasl.mechanism, sasl.jaas.config references, callback handlers).
-Values are Kafka configuration strings — write numbers and
-booleans as strings.
 
 ### spec.mirrors[].source.config
 
@@ -915,40 +566,12 @@ operator default (7).
 
 ### spec.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for each worker pod. Empty = no requests/limits
 (fine for kind/dev; always set for production).
 
-### spec.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.resources.limits.cpu
-
-`string`
-
-### spec.resources.limits.memory
-
-`string`
-
-### spec.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.resources.requests.cpu
-
-`string`
-
-### spec.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.jvm
 
@@ -1010,46 +633,11 @@ Node selector for the worker pods.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the worker pods.
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ## Validation Rules
 

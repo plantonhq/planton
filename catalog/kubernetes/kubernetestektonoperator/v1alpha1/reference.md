@@ -93,35 +93,12 @@ spec:
 
 | Path | Type | Required | Default | References |
 |---|---|---|---|---|
-| `spec.operatorImage` | `ContainerImage` |  |  |  |
-| `spec.operatorImage.repo` | `string` |  |  |  |
-| `spec.operatorImage.tag` | `string` |  |  |  |
-| `spec.operatorImage.pullSecretName` | `string` |  |  |  |
-| `spec.webhookImage` | `ContainerImage` |  |  |  |
-| `spec.webhookImage.repo` | `string` |  |  |  |
-| `spec.webhookImage.tag` | `string` |  |  |  |
-| `spec.webhookImage.pullSecretName` | `string` |  |  |  |
-| `spec.operatorResources` | `ContainerResources` |  |  |  |
-| `spec.operatorResources.limits` | `CpuMemory` |  |  |  |
-| `spec.operatorResources.limits.cpu` | `string` |  |  |  |
-| `spec.operatorResources.limits.memory` | `string` |  |  |  |
-| `spec.operatorResources.requests` | `CpuMemory` |  |  |  |
-| `spec.operatorResources.requests.cpu` | `string` |  |  |  |
-| `spec.operatorResources.requests.memory` | `string` |  |  |  |
-| `spec.webhookResources` | `ContainerResources` |  |  |  |
-| `spec.webhookResources.limits` | `CpuMemory` |  |  |  |
-| `spec.webhookResources.limits.cpu` | `string` |  |  |  |
-| `spec.webhookResources.limits.memory` | `string` |  |  |  |
-| `spec.webhookResources.requests` | `CpuMemory` |  |  |  |
-| `spec.webhookResources.requests.cpu` | `string` |  |  |  |
-| `spec.webhookResources.requests.memory` | `string` |  |  |  |
+| `spec.operatorImage` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.webhookImage` | [`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) |  |  |  |
+| `spec.operatorResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
+| `spec.webhookResources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.tolerations[].key` | `string` |  |  |  |
-| `spec.tolerations[].operator` | `string` |  |  |  |
-| `spec.tolerations[].value` | `string` |  |  |  |
-| `spec.tolerations[].effect` | `string` |  |  |  |
-| `spec.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.imageRegistry` | `string` |  |  |  |
 
@@ -129,7 +106,7 @@ spec:
 
 ### spec.operatorImage
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the operator image (air-gap / private-mirror path).
 Applied to both containers of the operator Deployment
@@ -138,125 +115,37 @@ Applied to both containers of the operator Deployment
 the release manifest's digest-pinned image
 (`ghcr.io/tektoncd/operator/operator-*` at the release tag).
 
-### spec.operatorImage.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.operatorImage.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.operatorImage.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.webhookImage
 
-`ContainerImage`
+[`ContainerImage`](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md)
 
 Override the operator webhook image (air-gap / private-mirror
 path). Empty = the release manifest's digest-pinned image
 (`ghcr.io/tektoncd/operator/webhook-*` at the release tag).
 
-### spec.webhookImage.repo
-
-`string`
-
-The repository of the image (e.g., "gcr.io/project/image").
-
-### spec.webhookImage.tag
-
-`string`
-
-The tag of the image (e.g., "latest" or "1.0.0").
-
-### spec.webhookImage.pullSecretName
-
-`string`
-
-The name of the image pull secret for private image repositories.
+Its fields are described once, on the [ContainerImage](../../../_docs/types/dev.planton.kubernetes.ContainerImage.md) page.
 
 ### spec.operatorResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the operator Deployment's containers (applied to
 both). Empty = the release manifest's defaults (none set — the
 operator runs unbounded; set requests on production clusters
 with resource quotas).
 
-### spec.operatorResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.operatorResources.limits.cpu
-
-`string`
-
-### spec.operatorResources.limits.memory
-
-`string`
-
-### spec.operatorResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.operatorResources.requests.cpu
-
-`string`
-
-### spec.operatorResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.webhookResources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 Resources for the webhook container. Empty = the release
 manifest's defaults (none set).
 
-### spec.webhookResources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.webhookResources.limits.cpu
-
-`string`
-
-### spec.webhookResources.limits.memory
-
-`string`
-
-### spec.webhookResources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.webhookResources.requests.cpu
-
-`string`
-
-### spec.webhookResources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.nodeSelector
 
@@ -266,46 +155,11 @@ Node selector for the operator and webhook pods.
 
 ### spec.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the operator and webhook pods.
 
-### spec.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.imagePullSecrets
 

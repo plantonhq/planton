@@ -140,12 +140,7 @@ spec:
 | `spec.targetNamespaceMetadata.annotations` | `map<string, string>` |  |  |  |
 | `spec.placement` | `KubernetesTektonPlacement` |  |  |  |
 | `spec.placement.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.placement.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.placement.tolerations[].key` | `string` |  |  |  |
-| `spec.placement.tolerations[].operator` | `string` |  |  |  |
-| `spec.placement.tolerations[].value` | `string` |  |  |  |
-| `spec.placement.tolerations[].effect` | `string` |  |  |  |
-| `spec.placement.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.placement.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.placement.priorityClassName` | `string` |  |  |  |
 | `spec.pipeline` | `KubernetesTektonPipeline` |  |  |  |
 | `spec.pipeline.cloudEventsSinkUrl` | `string` |  |  |  |
@@ -266,46 +261,11 @@ Node selector for all Tekton component pods.
 
 ### spec.placement.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for all Tekton component pods.
 
-### spec.placement.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.placement.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.placement.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.placement.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.placement.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.placement.priorityClassName
 

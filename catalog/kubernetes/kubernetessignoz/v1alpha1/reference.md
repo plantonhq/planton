@@ -176,13 +176,7 @@ spec:
 | `spec.server` | `KubernetesSignozServer` |  |  |  |
 | `spec.server.diskSize` | `string` |  | `1Gi` |  |
 | `spec.server.storageClass` | `string \| valueFrom` |  |  | KubernetesStorageClass (`status.outputs.storage_class_name`) |
-| `spec.server.resources` | `ContainerResources` |  |  |  |
-| `spec.server.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.server.resources.limits.cpu` | `string` |  |  |  |
-| `spec.server.resources.limits.memory` | `string` |  |  |  |
-| `spec.server.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.server.resources.requests.cpu` | `string` |  |  |  |
-| `spec.server.resources.requests.memory` | `string` |  |  |  |
+| `spec.server.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.server.externalUrl` | `string` |  |  |  |
 | `spec.server.smtp` | `KubernetesSignozSmtp` |  |  |  |
 | `spec.server.smtp.address` | `string` | yes |  |  |
@@ -195,13 +189,7 @@ spec:
 | `spec.server.env` | `map<string, string>` |  |  |  |
 | `spec.otelCollector` | `KubernetesSignozOtelCollector` |  |  |  |
 | `spec.otelCollector.replicas` | `int32` |  | `1` |  |
-| `spec.otelCollector.resources` | `ContainerResources` |  |  |  |
-| `spec.otelCollector.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.otelCollector.resources.limits.cpu` | `string` |  |  |  |
-| `spec.otelCollector.resources.limits.memory` | `string` |  |  |  |
-| `spec.otelCollector.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.otelCollector.resources.requests.cpu` | `string` |  |  |  |
-| `spec.otelCollector.resources.requests.memory` | `string` |  |  |  |
+| `spec.otelCollector.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.otelCollector.autoscaling` | `KubernetesSignozOtelCollectorAutoscaling` |  |  |  |
 | `spec.otelCollector.autoscaling.enabled` | `bool` |  |  |  |
 | `spec.otelCollector.autoscaling.minReplicas` | `int32` |  | `1` |  |
@@ -217,12 +205,7 @@ spec:
 | `spec.imagePullSecrets` | `[]string` |  |  |  |
 | `spec.scheduling` | `KubernetesSignozScheduling` |  |  |  |
 | `spec.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.scheduling.priorityClassName` | `string` |  |  |  |
 | `spec.helmValues` | `string` |  |  |  |
 
@@ -413,40 +396,12 @@ class.
 
 ### spec.server.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for the server container. Empty = the chart's
 defaults (requests only).
 
-### spec.server.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.server.resources.limits.cpu
-
-`string`
-
-### spec.server.resources.limits.memory
-
-`string`
-
-### spec.server.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.server.resources.requests.cpu
-
-`string`
-
-### spec.server.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.server.externalUrl
 
@@ -553,41 +508,13 @@ as ingest volume grows — the collector is stateless.
 
 ### spec.otelCollector.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU and memory for each collector container. Empty = the chart's
 defaults. The collector's memory limiter derives from the limit —
 set limits in production.
 
-### spec.otelCollector.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.otelCollector.resources.limits.cpu
-
-`string`
-
-### spec.otelCollector.resources.limits.memory
-
-`string`
-
-### spec.otelCollector.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.otelCollector.resources.requests.cpu
-
-`string`
-
-### spec.otelCollector.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.otelCollector.autoscaling
 
@@ -717,46 +644,11 @@ Node selector for the pods.
 
 ### spec.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations for the pods.
 
-### spec.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.scheduling.priorityClassName
 

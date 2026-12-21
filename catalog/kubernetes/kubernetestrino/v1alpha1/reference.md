@@ -189,21 +189,10 @@ spec:
 | `spec.coordinator.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.coordinator.heapHeadroomPerNode` | `string` |  |  |  |
 | `spec.coordinator.includeInScheduling` | `bool` |  |  |  |
-| `spec.coordinator.resources` | `ContainerResources` |  |  |  |
-| `spec.coordinator.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.coordinator.resources.limits.cpu` | `string` |  |  |  |
-| `spec.coordinator.resources.limits.memory` | `string` |  |  |  |
-| `spec.coordinator.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.coordinator.resources.requests.cpu` | `string` |  |  |  |
-| `spec.coordinator.resources.requests.memory` | `string` |  |  |  |
+| `spec.coordinator.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.coordinator.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.coordinator.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.coordinator.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.coordinator.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.coordinator.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.workers` | `KubernetesTrinoWorkers` |  |  |  |
 | `spec.workers.replicas` | `int32` |  | `2` |  |
 | `spec.workers.jvm` | `KubernetesTrinoJvm` |  |  |  |
@@ -211,21 +200,10 @@ spec:
 | `spec.workers.jvm.maxHeapPercent` | `int32` |  |  |  |
 | `spec.workers.maxQueryMemoryPerNode` | `string` |  | `1GB` |  |
 | `spec.workers.heapHeadroomPerNode` | `string` |  |  |  |
-| `spec.workers.resources` | `ContainerResources` |  |  |  |
-| `spec.workers.resources.limits` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.limits.cpu` | `string` |  |  |  |
-| `spec.workers.resources.limits.memory` | `string` |  |  |  |
-| `spec.workers.resources.requests` | `CpuMemory` |  |  |  |
-| `spec.workers.resources.requests.cpu` | `string` |  |  |  |
-| `spec.workers.resources.requests.memory` | `string` |  |  |  |
+| `spec.workers.resources` | [`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) |  |  |  |
 | `spec.workers.scheduling` | `KubernetesTrinoScheduling` |  |  |  |
 | `spec.workers.scheduling.nodeSelector` | `map<string, string>` |  |  |  |
-| `spec.workers.scheduling.tolerations` | `[]WorkloadToleration` |  |  |  |
-| `spec.workers.scheduling.tolerations[].key` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].operator` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].value` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].effect` | `string` |  |  |  |
-| `spec.workers.scheduling.tolerations[].tolerationSeconds` | `int64` |  |  |  |
+| `spec.workers.scheduling.tolerations` | [`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) |  |  |  |
 | `spec.workers.gracefulShutdown` | `KubernetesTrinoGracefulShutdown` |  |  |  |
 | `spec.workers.gracefulShutdown.enabled` | `bool` |  |  |  |
 | `spec.workers.gracefulShutdown.gracePeriodSeconds` | `int32` |  | `120` |  |
@@ -453,7 +431,7 @@ stay dedicated to planning and scheduling.
 
 ### spec.coordinator.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory for the coordinator container. Empty = no requests
 (fine for dev; size for production). KNOW THIS: the chart's JVM
@@ -461,35 +439,7 @@ default is an 8G max heap — when setting container limits,
 either size them above the heap or switch to
 `jvm.max_heap_percent` so the heap follows the limit.
 
-### spec.coordinator.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.coordinator.resources.limits.cpu
-
-`string`
-
-### spec.coordinator.resources.limits.memory
-
-`string`
-
-### spec.coordinator.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.coordinator.resources.requests.cpu
-
-`string`
-
-### spec.coordinator.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.coordinator.scheduling
 
@@ -505,46 +455,11 @@ Node selector.
 
 ### spec.coordinator.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations.
 
-### spec.coordinator.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.coordinator.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.coordinator.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.coordinator.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.coordinator.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.workers
 
@@ -614,40 +529,12 @@ default.
 
 ### spec.workers.resources
 
-`ContainerResources`
+[`ContainerResources`](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md)
 
 CPU/memory per worker container. Empty = no requests. The same
 heap-vs-limit rule as the coordinator applies.
 
-### spec.workers.resources.limits
-
-`CpuMemory`
-
-The resource limits for the container.
-Specify the maximum amount of CPU and memory that the container can use.
-
-### spec.workers.resources.limits.cpu
-
-`string`
-
-### spec.workers.resources.limits.memory
-
-`string`
-
-### spec.workers.resources.requests
-
-`CpuMemory`
-
-The resource requests for the container.
-Specify the minimum amount of CPU and memory that the container is guaranteed.
-
-### spec.workers.resources.requests.cpu
-
-`string`
-
-### spec.workers.resources.requests.memory
-
-`string`
+Its fields are described once, on the [ContainerResources](../../../_docs/types/dev.planton.kubernetes.ContainerResources.md) page.
 
 ### spec.workers.scheduling
 
@@ -663,46 +550,11 @@ Node selector.
 
 ### spec.workers.scheduling.tolerations
 
-`[]WorkloadToleration`
+[`[]WorkloadToleration`](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md)
 
 Tolerations.
 
-### spec.workers.scheduling.tolerations[].key
-
-`string`
-
-Taint key to tolerate. Empty key with operator "Exists" tolerates every taint.
-
-### spec.workers.scheduling.tolerations[].operator
-
-`string`
-
-How key/value match: "Equal" (default — value must match too) or "Exists"
-(key presence alone matches).
-
-- rule: Toleration operator must be either "Equal" or "Exists"
-
-### spec.workers.scheduling.tolerations[].value
-
-`string`
-
-Taint value to match when operator is "Equal".
-
-### spec.workers.scheduling.tolerations[].effect
-
-`string`
-
-Which taint effect is tolerated: "NoSchedule", "PreferNoSchedule", or
-"NoExecute". Empty tolerates all effects for the key.
-
-- rule: Toleration effect must be one of "NoSchedule", "PreferNoSchedule", or "NoExecute"
-
-### spec.workers.scheduling.tolerations[].tolerationSeconds
-
-`int64` · optional (explicit presence)
-
-For "NoExecute" taints only: how many seconds already-running pods stay bound
-after the taint appears. Unset means tolerate forever.
+Its fields are described once, on the [[]WorkloadToleration](../../../_docs/types/dev.planton.kubernetes.WorkloadToleration.md) page.
 
 ### spec.workers.gracefulShutdown
 

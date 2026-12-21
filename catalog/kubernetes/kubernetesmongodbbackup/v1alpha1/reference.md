@@ -22,9 +22,14 @@ replaces the object: the old one is deleted first (its finalizers decide
 whether its data goes with it), then the new one takes a new backup under
 the same name. A change to `finalizers` alone is applied in place.
 
-The apply does not wait for the backup: its outcome is the object's
-`status.state`, `ready` (with the destination in storage) or `error`
-(with the operator's reason):
+The module's apply does not wait for the backup: its outcome is the
+object's `status.state`, `ready` (with the destination in storage), or
+`error` or `canceled` (with the operator's reason in `status.error`). The
+kind declares that outcome, so an infra job that applies the backup waits
+for it and ends with it, and a change composed after the backup starts
+only once the backup is ready. A failed backup is never taken again under
+its name: change the spec, or declare a new backup. Applied with no such
+runner, read the outcome with:
 
   kubectl get psmdb-backup <name> -n <namespace>
 
